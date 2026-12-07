@@ -87,7 +87,7 @@ function state(L, id) {
 		}
 	}
 	// No view shows fewer pipe fields with the rule than without it (the whole-network check lives in the
-	// browser harness, label-pipe-fields-browser-harness.js; this one is the headless sample).
+	// browser harness, label-pipe-fields-lib.js; this one is the headless sample).
 	for (const sc of [V.SCENES[1], V.SCENES[2]]) {
 		const on = await V.openScene(stub, sc, null), off = await V.openScene(stub, sc, OFF);
 		let fewer = 0, more = 0;
