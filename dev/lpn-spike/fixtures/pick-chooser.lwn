@@ -1,0 +1,1193 @@
+{
+	"format": "hawsedc-lpn",
+	"app": "https://hawsedc.com/engcalcs/Looped-Network.php",
+	"v": 6,
+	"project": {
+		"name": "Pick chooser",
+		"activeScenario": "base"
+	},
+	"scenarios": [
+		{
+			"id": "base",
+			"name": "Base",
+			"isBase": true,
+			"overrides": {}
+		}
+	],
+	"nodes": [
+		{
+			"id": "R1",
+			"type": "reservoir",
+			"x": 0,
+			"y": 0,
+			"_head": 800,
+			"tok": {
+				"x": "0.00",
+				"y": "0.00"
+			},
+			"_initQuality": 1
+		},
+		{
+			"id": "A",
+			"type": "junction",
+			"x": 30,
+			"y": 0,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "30.00",
+				"y": "0.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "B",
+			"type": "junction",
+			"x": 90,
+			"y": 0,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "90.00",
+				"y": "0.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "M",
+			"type": "junction",
+			"x": 60,
+			"y": 0,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "60.00",
+				"y": "0.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J1",
+			"type": "junction",
+			"x": 60,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "60.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J2",
+			"type": "junction",
+			"x": 60,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "60.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J3",
+			"type": "junction",
+			"x": 60,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "60.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "D1",
+			"type": "junction",
+			"x": 20,
+			"y": 40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "20.00",
+				"y": "40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "D2",
+			"type": "junction",
+			"x": 80,
+			"y": 40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "80.00",
+				"y": "40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J4",
+			"type": "junction",
+			"x": 20,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "20.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J5",
+			"type": "junction",
+			"x": 20,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "20.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J6",
+			"type": "junction",
+			"x": 88,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "88.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "J7",
+			"type": "junction",
+			"x": 88,
+			"y": -40,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "88.00",
+				"y": "-40.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "K2",
+			"type": "junction",
+			"x": 88,
+			"y": -75,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "88.00",
+				"y": "-75.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "W1",
+			"type": "junction",
+			"x": 40,
+			"y": 15,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "40.00",
+				"y": "15.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z1",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z2",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z3",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z4",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z5",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z6",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z7",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "Z8",
+			"type": "junction",
+			"x": 50,
+			"y": 60,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "50.00",
+				"y": "60.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "N1",
+			"type": "junction",
+			"x": 32,
+			"y": 45,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "32.00",
+				"y": "45.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "N2",
+			"type": "junction",
+			"x": 37,
+			"y": 45,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "37.00",
+				"y": "45.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "O1",
+			"type": "junction",
+			"x": 70,
+			"y": 70,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "70.00",
+				"y": "70.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "O2",
+			"type": "junction",
+			"x": 71.0,
+			"y": 70,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "71.00",
+				"y": "70.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "G1",
+			"type": "junction",
+			"x": 60,
+			"y": 52,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "60.00",
+				"y": "52.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "G2",
+			"type": "junction",
+			"x": 63.5,
+			"y": 52,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "63.50",
+				"y": "52.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "TK",
+			"type": "tank",
+			"x": 80,
+			"y": 22,
+			"elev": 131.9,
+			"_level": 13.1,
+			"minLevel": 0.1,
+			"maxLevel": 32.1,
+			"tankDiameter": 85,
+			"tok": {
+				"x": "80.00",
+				"y": "22.00"
+			},
+			"minVolume": 0
+		},
+		{
+			"id": "TJ",
+			"type": "junction",
+			"x": 85.5,
+			"y": 22,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "85.50",
+				"y": "22.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "PAa",
+			"type": "junction",
+			"x": 115,
+			"y": -20,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-20.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PAb",
+			"type": "junction",
+			"x": 155,
+			"y": -20,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-20.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PAj",
+			"type": "junction",
+			"x": 135,
+			"y": -20,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "135.00",
+				"y": "-20.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PBa",
+			"type": "junction",
+			"x": 115,
+			"y": -35,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-35.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PBb",
+			"type": "junction",
+			"x": 155,
+			"y": -35,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-35.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PBj",
+			"type": "junction",
+			"x": 139,
+			"y": -35,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "139.00",
+				"y": "-35.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VAa",
+			"type": "junction",
+			"x": 115,
+			"y": -50,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-50.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VAb",
+			"type": "junction",
+			"x": 155,
+			"y": -50,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-50.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VAj",
+			"type": "junction",
+			"x": 135,
+			"y": -50,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "135.00",
+				"y": "-50.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VBa",
+			"type": "junction",
+			"x": 115,
+			"y": -65,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-65.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VBb",
+			"type": "junction",
+			"x": 155,
+			"y": -65,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-65.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VBj",
+			"type": "junction",
+			"x": 138,
+			"y": -65,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "138.00",
+				"y": "-65.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PNa",
+			"type": "junction",
+			"x": 115,
+			"y": -80,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-80.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PNb",
+			"type": "junction",
+			"x": 155,
+			"y": -80,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-80.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "PNj",
+			"type": "junction",
+			"x": 143,
+			"y": -80,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "143.00",
+				"y": "-80.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VNa",
+			"type": "junction",
+			"x": 115,
+			"y": -95,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "115.00",
+				"y": "-95.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VNb",
+			"type": "junction",
+			"x": 155,
+			"y": -95,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "155.00",
+				"y": "-95.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "VNj",
+			"type": "junction",
+			"x": 143,
+			"y": -95,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "143.00",
+				"y": "-95.00"
+			},
+			"_initQuality": 0
+		},
+		{
+			"id": "HJ",
+			"type": "junction",
+			"x": 175,
+			"y": 21,
+			"elev": 710,
+			"_demand": 0,
+			"tok": {
+				"x": "175.00",
+				"y": "21.00"
+			},
+			"_initQuality": 0.5
+		},
+		{
+			"id": "HT",
+			"type": "tank",
+			"x": 175,
+			"y": 20,
+			"elev": 131.9,
+			"_level": 13.1,
+			"minLevel": 0.1,
+			"maxLevel": 32.1,
+			"tankDiameter": 85,
+			"tok": {
+				"x": "175.00",
+				"y": "20.00"
+			},
+			"minVolume": 0
+		}
+	],
+	"links": [
+		{
+			"id": "PR",
+			"type": "pipe",
+			"from": "R1",
+			"to": "A",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "P1",
+			"type": "pipe",
+			"from": "A",
+			"to": "B",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "PU9",
+			"type": "pump",
+			"from": "J1",
+			"to": "J2",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"curvePoints": [
+				[
+					1500,
+					250
+				]
+			],
+			"curveRef": null,
+			"h0": 101.600508,
+			"a": 2836.195251533382,
+			"b": 2,
+			"curveId": "1"
+		},
+		{
+			"id": "P2",
+			"type": "pipe",
+			"from": "J2",
+			"to": "J3",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "P3",
+			"type": "pipe",
+			"from": "A",
+			"to": "J1",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "P4",
+			"type": "pipe",
+			"from": "J3",
+			"to": "B",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "Q1",
+			"type": "pipe",
+			"from": "D1",
+			"to": "D2",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "Q2",
+			"type": "pipe",
+			"from": "D1",
+			"to": "D2",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "P6",
+			"type": "pipe",
+			"from": "J6",
+			"to": "K2",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "NP",
+			"type": "pipe",
+			"from": "N1",
+			"to": "N2",
+			"verts": [],
+			"_diameter": 18,
+			"_roughness": 100,
+			"_length": 1000,
+			"lenAuto": false,
+			"_status": "open",
+			"_k": 0
+		},
+		{
+			"id": "PA",
+			"type": "pump",
+			"from": "PAa",
+			"to": "PAb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"curvePoints": [
+				[
+					1500,
+					250
+				]
+			],
+			"curveRef": null,
+			"h0": 101.6,
+			"a": 2836.19,
+			"b": 2,
+			"curveId": "1"
+		},
+		{
+			"id": "PB",
+			"type": "pump",
+			"from": "PBa",
+			"to": "PBb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"curvePoints": [
+				[
+					1500,
+					250
+				]
+			],
+			"curveRef": null,
+			"h0": 101.6,
+			"a": 2836.19,
+			"b": 2,
+			"curveId": "1"
+		},
+		{
+			"id": "VA",
+			"type": "valve",
+			"from": "VAa",
+			"to": "VAb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"_setting": 0,
+			"_status": "open",
+			"_valveType": "PRV"
+		},
+		{
+			"id": "VB",
+			"type": "valve",
+			"from": "VBa",
+			"to": "VBb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"_setting": 0,
+			"_status": "open",
+			"_valveType": "PRV"
+		},
+		{
+			"id": "PN",
+			"type": "pump",
+			"from": "PNa",
+			"to": "PNb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"curvePoints": [
+				[
+					1500,
+					250
+				]
+			],
+			"curveRef": null,
+			"h0": 101.6,
+			"a": 2836.19,
+			"b": 2,
+			"curveId": "1"
+		},
+		{
+			"id": "VN",
+			"type": "valve",
+			"from": "VNa",
+			"to": "VNb",
+			"verts": [],
+			"_diameter": 18,
+			"lenAuto": false,
+			"_k": 0,
+			"_setting": 0,
+			"_status": "open",
+			"_valveType": "PRV"
+		}
+	],
+	"labels": [
+		{
+			"id": "X1",
+			"text": "Booster",
+			"x": 15,
+			"y": -39,
+			"anchorNode": null,
+			"sizeMult": 2
+		}
+	],
+	"nextId": {
+		"J": 6,
+		"R": 2,
+		"T": 1,
+		"L": 1,
+		"P": 7,
+		"V": 1,
+		"X": 2
+	},
+	"labelSettings": {
+		"node": {
+			"id": true,
+			"elev": true,
+			"demand": true,
+			"head": false,
+			"pressure": true
+		},
+		"link": {
+			"id": true,
+			"diameter": false,
+			"length": false,
+			"roughness": false,
+			"km": false,
+			"flow": true,
+			"velocity": true,
+			"headloss": false,
+			"gradient": false
+		},
+		"prefix": {
+			"node": {
+				"id": "N"
+			},
+			"link": {
+				"id": "L"
+			}
+		},
+		"separator": " ",
+		"markExtrema": true
+	},
+	"backdrop": null,
+	"settings": {
+		"idPrefixes": {
+			"J": "J",
+			"R": "R",
+			"T": "T",
+			"L": "L",
+			"P": "P",
+			"V": "V",
+			"X": "X"
+		},
+		"emitterExponent": 0.5,
+		"hydraulics": {
+			"specificGravity": 1,
+			"viscosity": 1,
+			"trials": 40,
+			"accuracy": 0.001,
+			"checkFreq": 2,
+			"maxCheck": 10,
+			"dampLimit": 0,
+			"unbalanced": "continue",
+			"unbalancedTrials": 10,
+			"demandMultiplier": 1,
+			"emitterExponent": 0.5
+		},
+		"engine": "epanet",
+		"defaults": {
+			"nodeElev": 0,
+			"demand": 0,
+			"diameter": 4,
+			"roughness": 100,
+			"k": 2,
+			"tankLevel": 20,
+			"tankMinLevel": 0,
+			"tankMaxLevel": 30,
+			"tankDiameter": 50
+		},
+		"sectionsOpen": {
+			"idPrefixes": false,
+			"defaults": false,
+			"mapDisplay": true,
+			"computation": true,
+			"files": false
+		},
+		"textSize": 12,
+		"symbolSize": 12,
+		"linkWidth": 4,
+		"symbolOpacity": 1,
+		"backdropOpacity": 0.5,
+		"alignPipeLabels": true,
+		"labelFlipLeftOfVertical": 20,
+		"maskLabels": true,
+		"legendPosition": "top-right",
+		"labelReadabilityBias": 110,
+		"mapHeight": 900,
+		"method": "hw",
+		"qualityOptions": {
+			"quality": "Chlorine mg/L",
+			"diffusivity": "1.0",
+			"tolerance": "0.01"
+		},
+		"quality": {
+			"mode": "chemical",
+			"traceNode": "",
+			"src": "Chlorine mg/L"
+		},
+		"reactions": {
+			"orderBulk": 1,
+			"orderTank": 1,
+			"orderWall": 1,
+			"globalBulk": -0.5,
+			"globalWall": -1,
+			"limitingPotential": 0,
+			"roughnessCorrelation": 0,
+			"tank": {}
+		},
+		"energy": {
+			"globalEfficiency": 75,
+			"globalPrice": 0,
+			"demandCharge": 0,
+			"effic": {}
+		}
+	},
+	"view": {
+		"cx": 45,
+		"cy": -5,
+		"s": 3.5
+	},
+	"units": {
+		"lpn_u_length": "ft",
+		"lpn_u_elevhead": "fth2o",
+		"lpn_u_pressure": "psi",
+		"lpn_u_diameter": "in",
+		"lpn_u_flow": "gpm",
+		"lpn_u_velocity": "ftps",
+		"lpn_u_gradient": "gradePercent"
+	},
+	"patterns": [
+		{
+			"id": "1",
+			"multipliers": [
+				1,
+				1.2,
+				1.4,
+				1.6,
+				1.4,
+				1.2,
+				1,
+				0.8,
+				0.6,
+				0.4,
+				0.6,
+				0.8
+			],
+			"note": "Demand Pattern",
+			"head": [
+				";ID              \tMultipliers"
+			],
+			"tok": {
+				"m0": "1.0",
+				"m6": "1.0"
+			}
+		}
+	],
+	"defaultPattern": "1",
+	"curves": [
+		{
+			"id": "1",
+			"kind": "head",
+			"points": [
+				[
+					1500,
+					250
+				]
+			],
+			"src": [
+				";PUMP: Pump Curve for Pump 9",
+				" 1               \t1500        \t250"
+			],
+			"note": "Pump Curve for Pump 9"
+		}
+	],
+	"times": {
+		"duration": 86400,
+		"hydraulicStep": 3600,
+		"patternStep": 7200,
+		"patternStart": 0,
+		"reportStep": 3600,
+		"reportStart": 0,
+		"startClock": 0,
+		"text": {
+			"duration": "24:00",
+			"hydraulicStep": "1:00",
+			"patternStep": "2:00",
+			"patternStart": "0:00",
+			"reportStep": "1:00",
+			"reportStart": "0:00",
+			"startClock": "12 am",
+			"qualityStep": "0:05",
+			"statistic": "None"
+		},
+		"qualityStep": 300,
+		"statistic": "NONE"
+	},
+	"controls": [],
+	"rules": [],
+	"inpSections": {},
+	"shapes": [
+		{
+			"id": "S1",
+			"pts": [
+				{
+					"x": 40,
+					"y": 15
+				}
+			],
+			"closed": false
+		},
+		{
+			"id": "S2",
+			"pts": [
+				{
+					"x": 46,
+					"y": -6
+				},
+				{
+					"x": 46,
+					"y": 6
+				}
+			],
+			"closed": false
+		},
+		{
+			"id": "S3",
+			"pts": [
+				{
+					"x": 80,
+					"y": -85
+				},
+				{
+					"x": 96,
+					"y": -85
+				},
+				{
+					"x": 96,
+					"y": -75
+				},
+				{
+					"x": 80,
+					"y": -75
+				}
+			],
+			"closed": true
+		}
+	]
+}
