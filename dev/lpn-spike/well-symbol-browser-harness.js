@@ -128,11 +128,14 @@ async function main() {
 				ok('at ' + size + ' px the ' + name + ' icon\'s arrow stands clear of the circle (open beside the shaft) and the shaft shows', r.gap < 0.5 && r.shaft > 0.4 && r.diff > 0.6, JSON.stringify(r));
 			}
 		}
-		// The joined forms: place a Well with tank and a Well with pressure tank (three presses each: the well, the tee, the tank) and read what the map draws for each.
-		const spots = await P.evaluate(() => { const out = []; for (let y = 330; y < 880 && out.length < 12; y += 40) { for (let x = 330; x < 1300 && out.length < 12; x += 45) { const e = document.elementFromPoint(x, y); if (e && e.closest && e.closest('#lpn_canvas') && !e.closest('[data-node],[data-link],.lpn-node-symbol-box,.lpn-link-symbol,text')) { if (out.every((q) => Math.hypot(q.x - x, q.y - y) > 170)) { out.push({ x: x, y: y }); } } } } return out; });
+		// The two tank forms (round 17): three presses at three screen points, and the map draws three elements, each as itself at its own point. The Well is the
+		// Well's circle and arrow alone, never joined to a vessel; the tee is a junction; the tank is a tank symbol.
+		const spots = await P.evaluate(() => { const out = []; for (let y = 330; y < 880 && out.length < 12; y += 40) { for (let x = 330; x < 1300 && out.length < 12; x += 45) { const e = document.elementFromPoint(x, y); if (e && e.closest && e.closest('#lpn_canvas') && !e.closest('[data-node],[data-link],.lpn-node-symbol-box,.lpn-link-symbol,text')) { if (out.every((q) => Math.hypot(q.x - x, q.y - y) > 90)) { out.push({ x, y }); } } } } return out; });
 		const far = spots.filter((q) => Math.hypot(q.x - free.x, q.y - free.y) > 170);
-		ok('the walk found open ground for the two joined forms', far.length >= 6, JSON.stringify(far.length));
+		ok('the walk found open ground for the two tank forms', far.length >= 6, JSON.stringify(far.length));
 		const forms = [['Well with tank', far.slice(0, 3), 'welltank', 'W2'], ['Well with pressure tank', far.slice(3, 6), 'welltankp', 'W3']];
+		const stored = () => P.evaluate(() => { const i = JSON.parse(localStorage.getItem('lpn_index') || '{}').openId; return JSON.parse(localStorage.getItem('lpn_project_' + i) || 'null'); });
+		const symbolAt = (q) => P.evaluate((q) => Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-tank')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid') && Math.hypot(r.left + r.width / 2 - q.x, r.top + r.height / 2 - q.y) < 14; }).length, q);
 		for (const [label, pts, kind, id] of forms) {
 			await a.menuClickSub('Insert', label, 'project');
 			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(700);
@@ -140,55 +143,28 @@ async function main() {
 			await P.mouse.click(pts[1].x, pts[1].y); await a.settle(500);
 			await P.mouse.click(pts[2].x, pts[2].y); await a.settle(900);
 			await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(500);
-			const all = await drawn(), mine = all.filter((d) => d.back === firstD(icons[kind]));
-			ok(label + ': after the well press the symbol is the Well alone, and once the tank is placed it is redrawn as the joined symbol', first === 2 && mine.length === 1, JSON.stringify([first, all.map((d) => d.back && d.back.slice(0, 40))]));
-			ok(label + ': the joined symbol is the circle, the arrow and the run to ' + (kind === 'welltank' ? 'a rectangle' : 'a capsule'), mine.length === 1 && mine[0].paths.length === 3 && /V3M/.test(mine[0].paths[1]) && /^M11\.3 14H13\.5$/.test(mine[0].paths[2]) && (kind === 'welltank' ? /h9v10h-9Z/ : /a4\.5 4\.5 0 0 1 9 0v7/).test(mine[0].paths[0]), JSON.stringify(mine[0] && mine[0].paths));
-			const m = mine[0] && mine[0].box;
-			// the circle (left edge at x 2.7 of 24, centre at 7, the whole drawing 19.8 wide) stands on the well's press
-			ok(label + ': the circle stands on the point the Well was placed at, the vessel reaching out to the right', !!m && Math.abs((pts[0].x - m.l) / m.w - 4.3 / 19.8) < 0.03 && m.w > m.h * 0.9, JSON.stringify([m, pts[0]]));
-			// **ONE POINT ON THE MAP** (Tom, round 13, option a): while assembled the tank draws only as the joined symbol's vessel, so its own symbol, its label and the two short
-			// pipes are not drawn at the tank's own point; a press on the circle selects the Well and a press on the vessel selects the tank.
-			const nearTank = () => P.evaluate((q) => {
-				const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid') && Math.hypot(r.left + r.width / 2 - q.x, r.top + r.height / 2 - q.y) < 30; };
-				return { symbols: Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-tank')).filter(vis).length, pipes: Array.from(document.querySelectorAll('#lpn_canvas polyline.lpn-link')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid') && r.left <= q.x + 4 && r.right >= q.x - 4 && Math.abs(r.top + r.height / 2 - q.y) < 12 && r.width < 400 && (r.left > q.x0 + 20); }).length };
-			}, { x: pts[2].x, y: pts[2].y, x0: pts[0].x });
-			const hidden = await nearTank();
-			ok(label + ': the tank\'s own symbol is not drawn at its point while assembled, and no pipe is drawn into it', hidden.symbols === 0 && hidden.pipes === 0, JSON.stringify(hidden));
+			const st = await stored(), g = st.assemblies.filter((x) => x.tank && x.tee).pop();
+			const at = (nid) => st.nodes.filter((n) => n.id === nid)[0];
+			const wellN = at(g.id), teeN = at(g.tee), tankN = at(g.tank);
+			ok(label + ': three presses at three screen points give three distinct model positions', [[wellN, teeN], [wellN, tankN], [teeN, tankN]].every(([p, q]) => Math.hypot(p.x - q.x, p.y - q.y) > 5), JSON.stringify([wellN, teeN, tankN].map((n) => [n.x, n.y])));
+			const all = await drawn(), mine = all.filter((d) => d.back === firstD(icons.well));
+			ok(label + ': the Well is the circle and arrow alone (never the joined drawing)', first === (kind === 'welltank' ? 2 : 3) && mine.length === first && !all.some((d) => d.back === firstD(icons.welltank) || d.back === firstD(icons.welltankp)), JSON.stringify([first, all.map((d) => d.back && d.back.slice(0, 40))]));
+			const m = mine.filter((d) => Math.hypot(d.box.l + d.box.w / 2 - pts[0].x, d.box.t + d.box.h * 0.65 - pts[0].y) < 40)[0].box;
+			ok(label + ': the circle stands on the point the Well was pressed at', Math.abs(m.l + m.w * 4.3 / 8.6 - pts[0].x) < 14 || Math.hypot((m.l + m.w / 2) - pts[0].x, (m.t + m.h * 0.65) - pts[0].y) < 24, JSON.stringify([m, pts[0]]));
+			ok(label + ': the tank is a tank symbol at the third press, and none stands at the first', (await symbolAt(pts[2])) === 1 && (await symbolAt(pts[0])) === 0, JSON.stringify([await symbolAt(pts[2]), await symbolAt(pts[0])]));
+			const joinedPipes = await P.evaluate((q) => Array.from(document.querySelectorAll('#lpn_canvas polyline.lpn-link')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid') && r.right >= Math.min(q[0].x, q[2].x) - 6 && r.left <= Math.max(q[0].x, q[2].x) + 6; }).length, pts);
+			ok(label + ': the two pipes are drawn between the three points', joinedPipes >= 2, String(joinedPipes));
 			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(700);
 			const wsel = await P.evaluate(() => ({ explode: !!document.querySelector('[data-assembly-explode]') }));
-			ok(label + ': a press on the circle selects the Well (its box with Explode)', wsel.explode, JSON.stringify(wsel));
+			ok(label + ': a press on the Well\'s circle selects the Well (its box with Explode)', wsel.explode, JSON.stringify(wsel));
 			await P.keyboard.press('Escape'); await a.settle(300);
-			await P.mouse.click(m.l + m.w * 0.85, m.t + m.h * 0.5); await a.settle(700);
+			await P.mouse.click(pts[2].x, pts[2].y); await a.settle(700);
 			const tsel = await P.evaluate(() => ({ explode: !!document.querySelector('[data-assembly-explode]'), note: !!document.querySelector('#lpn_popup_fields .lpn-owned-note') }));
-			ok(label + ': a press on the vessel selects the tank (its box, with the sentence naming the Well)', !tsel.explode && tsel.note, JSON.stringify(tsel));
+			ok(label + ': a press on the tank selects the tank (its box, with the sentence naming the Well)', !tsel.explode && tsel.note, JSON.stringify(tsel));
 			await P.keyboard.press('Escape'); await a.settle(300);
-			// a tank selected by its vessel wears the selection on the vessel (its own circle is not drawn)
-			await P.mouse.click(m.l + m.w * 0.85, m.t + m.h * 0.5); await a.settle(500);
-			const mark = await P.evaluate(() => { const e = document.querySelector('#lpn_canvas .lpn-vessel-mark.lpn-selected'); if (!e) { return null; } const r = e.getBoundingClientRect(); return { w: r.width, stroke: getComputedStyle(e).stroke }; });
-			ok(label + ': a tank selected by its vessel shows the selection on the vessel', !!mark && mark.w > 5 && mark.stroke !== 'none', JSON.stringify(mark));
-			await P.keyboard.press('Escape'); await a.settle(300);
-			if (kind === 'welltank') {
-				// dragging the Well takes the vessel's grab shape along: a press at the vessel's new place selects the tank
-				await P.mouse.move(pts[0].x, pts[0].y); await P.mouse.down(); await P.mouse.move(pts[0].x, pts[0].y + 30, { steps: 4 }); await P.mouse.move(pts[0].x, pts[0].y + 60, { steps: 4 }); await P.mouse.up(); await a.settle(800);
-				await P.keyboard.press('Escape'); await a.settle(300);
-				await P.mouse.click(m.l + m.w * 0.85, m.t + m.h * 0.5 + 60); await a.settle(700);
-				const moved = await P.evaluate(() => ({ explode: !!document.querySelector('[data-assembly-explode]'), note: !!document.querySelector('#lpn_popup_fields .lpn-owned-note') }));
-				ok(label + ': after the Well is dragged, a press on the vessel at its new place selects the tank, and the old place selects nothing', !moved.explode && moved.note, JSON.stringify(moved));
-				await P.keyboard.press('Escape'); await a.settle(300);
-				const oldHit = await P.evaluate((q) => { const e = document.elementFromPoint(q.x, q.y); return e && e.closest ? { node: (e.closest('[data-node]') || {}).dataset ? e.closest('[data-node]').dataset.node : null, cls: e.getAttribute && e.getAttribute('class') } : null; }, { x: m.l + m.w * 0.85, y: m.t + m.h * 0.5 });
-				ok(label + ': and nothing answers a press at the vessel\'s old place', !oldHit || !oldHit.node, JSON.stringify(oldHit));
-				await P.keyboard.press('Escape'); await a.settle(300);
-			}
-			if (kind === 'welltankp') {
-				await P.mouse.click(pts[0].x, pts[0].y); await a.settle(700);
-				await P.evaluate(() => { const b = document.querySelector('[data-assembly-explode]'); if (b) { b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); } });
-				await a.settle(900); await P.keyboard.press('Escape'); await a.settle(300);
-				const back = await nearTank();
-				ok(label + ': after Explode the tank draws as its own symbol again, at its own point', back.symbols === 1, JSON.stringify(back));
-			}
 			if (process.env.EC_WELL_SHOT_DIR) {   // a picture of the whole assembly on Net1's ground, for Tom: EC_WELL_SHOT_DIR=/path
 				const xs = pts.map((q) => q.x), ys = pts.map((q) => q.y), x0 = Math.max(0, Math.min.apply(null, xs) - 90), y0 = Math.max(0, Math.min.apply(null, ys) - 110);
-				await P.screenshot({ path: path.join(process.env.EC_WELL_SHOT_DIR, 'r13-' + kind + '.png'), clip: { x: x0, y: y0, width: Math.min(1400 - x0, Math.max.apply(null, xs) + 120 - x0), height: Math.min(1000 - y0, Math.max.apply(null, ys) + 110 - y0) } });
+				await P.screenshot({ path: path.join(process.env.EC_WELL_SHOT_DIR, 'r17-' + kind + '.png'), clip: { x: x0, y: y0, width: Math.min(1400 - x0, Math.max.apply(null, xs) + 120 - x0), height: Math.min(1000 - y0, Math.max.apply(null, ys) + 110 - y0) } });
 			}
 		}
 		if (process.env.EC_WELL_SHOT) {   // a picture of the Well's symbol, for a review: EC_WELL_SHOT=/path/to.png

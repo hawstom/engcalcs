@@ -1,10 +1,11 @@
-// A WELL'S JOINED TANK CAN BE DRAGGED, AND A NEGATIVE TANK DIAMETER IS FLAGGED, IN A REAL CHROME. Run with:
+// A WELL WITH TANK IS THREE POINTS, PLACED WHERE THE THREE CLICKS WERE, AND DELETING THE WELL DELETES THE ASSEMBLY, IN A REAL CHROME. Run with:
 //   node dev/lpn-spike/well-tank-drag-browser-harness.js
 //
-// Task 822, round 16 (Tom: "The tank has its independent position. Allow it to be dragged."). Before: a press on the vessel of a joined Well with tank (or pressure tank)
-// and a drag moved the tank's own point, which the joined drawing does not draw, so nothing moved on the screen and Explode later showed the tank somewhere else.
-// Now the drag takes the tank out of the joined drawing (`apart` on the group): the tank, the tee and the pipes are drawn as themselves and the tank follows the pointer.
-// The group stays. Also: a negative Tank diameter typed on a Well's box shows the page's own value warning (lpn_valwarn_negative; the page flags and never refuses).
+// Task 822, round 17 (Tom, round 16 pass: "It asked me for three clicks. But then it ignored clicks 2 and 3 and put the entire assembly at click 1."; "When I delete the
+// assembly, only part of it deletes."). Reproduced in Chromium first: the model held three distinct positions all along; the joined drawing (the Well's circle joined to a
+// vessel, the tee, tank and pipes drawn as nothing) hid them, so the screen showed everything at click 1. The joined drawing is gone: three presses at three screen points
+// give three distinct model positions, each element drawn as itself. Selecting the Well and pressing Delete deletes every member in one undo step; Undo restores them.
+// A tank is dragged like any tank, and the group stays. Also: a negative Tank diameter typed on a Well's box shows the page's value warning (the page flags, never refuses).
 //
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
@@ -63,51 +64,47 @@ async function main() {
 		const hasExplode = () => P.evaluate(() => !!document.querySelector('[data-assembly-explode]'));
 		const drag = async (x, y, dx, dy) => { await P.mouse.move(x, y); await P.mouse.down(); await P.mouse.move(x + dx / 2, y + dy / 2, { steps: 6 }); await P.mouse.move(x + dx, y + dy, { steps: 6 }); await P.mouse.up(); await a.settle(1000); };
 
+		const names = (p) => p.nodes.map((n) => n.id + '@' + n.x + ',' + n.y).sort().join(' ') + ' | ' + p.links.map((l) => l.id).sort().join(' ');
 		for (const [label, kind] of [['Well with tank', 'welltank'], ['Well with pressure tank', 'welltankp']]) {
 			console.log('\n--- ' + label + ' ---');
 			await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
 			await a.menuClickSub('Insert', label, 'project');
-			await P.mouse.click(500, 400); await a.settle(700);
-			await P.mouse.click(600, 400); await a.settle(500);
-			await P.mouse.click(700, 400); await a.settle(900);
+			const pts = [{ x: 500, y: 400 }, { x: 700, y: 400 }, { x: 900, y: 620 }];
+			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(700);
+			await P.mouse.click(pts[1].x, pts[1].y); await a.settle(500);
+			await P.mouse.click(pts[2].x, pts[2].y); await a.settle(900);
 			await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(900);
-			const m = await joinedBox();
-			ok(label + ': drawn joined to start with, the tank not drawn on its own', !!m && (await drawnTank()).length === 0);
-			const t0 = await tankAt();
-			const vx = m.l + m.w * 0.85, vy = m.t + m.h * 0.5;
-			await drag(vx, vy, 80, 120);
-			const t1 = await tankAt();
+			const st0 = await stored(), g = st0.assemblies.filter((x) => x.kind === 'well')[0];
+			const at = (id) => st0.nodes.filter((n) => n.id === id)[0];
+			const pos = [at(g.id), at(g.tee), at(g.tank)];
+			ok(label + ': three clicks at three screen points give three distinct model positions (the well, the tee, the tank)', [[0, 1], [0, 2], [1, 2]].every(([i, j]) => Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y) > 20), JSON.stringify(pos.map((q) => [q.x, q.y])));
+			ok(label + ': and the three are in the order clicked, the screen offsets matching the model offsets', Math.abs((pos[1].x - pos[0].x) - 200) < 3 && Math.abs((pos[2].x - pos[0].x) - 400) < 3 && Math.abs((pos[0].y - pos[2].y) - 220) < 3, JSON.stringify(pos.map((q) => [q.x, q.y])));
 			const dt = await drawnTank();
-			ok(label + ': dragging the vessel moves the tank\'s point', Math.abs(t1.x - t0.x) > 20 || Math.abs(t1.y - t0.y) > 20, JSON.stringify([t0, t1]));
-			ok(label + ': the tank is then drawn as itself, under the pointer (what moved is what is seen)', dt.length === 1 && Math.hypot(dt[0].x - (vx + 80), dt[0].y - (vy + 120)) < 12, JSON.stringify([dt, vx + 80, vy + 120]));
-			const alone = await joinedBox();
-			ok(label + ': the Well is drawn alone again (its symbol narrower than the joined one)', !alone || alone.w < m.w * 0.8, JSON.stringify([alone && alone.w, m.w]));
-			const st = await stored();
-			ok(label + ': the group stays and says the tank is apart (saved)', !!(st.assemblies || []).filter((x) => x.kind === 'well' && x.apart)[0], JSON.stringify((st.assemblies || []).map((x) => [x.id, x.apart])));
-			// Undo puts the joined drawing and the old point back.
+			ok(label + ': the tank is drawn as itself, at the third click', dt.length === 1 && Math.hypot(dt[0].x - pts[2].x, dt[0].y - pts[2].y) < 14, JSON.stringify([dt, pts[2]]));
+			ok(label + ': the Well is drawn alone (no joined drawing)', !(await joinedBox()) || (await joinedBox()).w < 40);
+			ok(label + ': the group carries no apart state', !JSON.stringify(st0.assemblies).includes('apart'));
+			// Delete the Well: select it by its circle, press Delete.
 			await P.keyboard.press('Escape'); await a.settle(300);
-			await P.keyboard.press('Control+z'); await a.settle(900);
-			const t2 = await tankAt(), m2 = await joinedBox();
-			ok(label + ': Undo restores the tank\'s point and the joined drawing', Math.abs(t2.x - t0.x) < 0.01 && Math.abs(t2.y - t0.y) < 0.01 && !!m2 && (await drawnTank()).length === 0, JSON.stringify([t2, m2]));
-			// Drag it out again, then drag the tank by its own symbol: it follows.
-			await drag(vx, vy, 80, 120);
-			const dt2 = (await drawnTank())[0];
+			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(800);
+			ok(label + ': the Well\'s box has Explode', await hasExplode());
+			await P.keyboard.press('Delete'); await a.settle(150);
+			const note = await P.evaluate(() => (document.querySelector('#lpn_map_notice') || {}).textContent || '');
+			await a.settle(1000);
+			const st1 = await stored();
+			ok(label + ': Delete on the selected Well removes every member: nodes, pipes, pump, valve and the group', st1.nodes.length === 0 && st1.links.length === 0 && (st1.assemblies || []).length === 0, JSON.stringify([st1.nodes.map((n) => n.id), st1.links.map((l) => l.id), st1.assemblies]));
+			ok(label + ': the status bar says what was deleted', /Deleted W1 with/.test(note) && new RegExp(g.tank).test(note) && new RegExp(g.tee).test(note), note.slice(0, 160));
+			await P.keyboard.press('Control+z'); await a.settle(1000);
+			const st2 = await stored();
+			ok(label + ': one Undo restores every member exactly (ids and positions)', names(st2) === names(st0) && (st2.assemblies || []).length === 1, names(st2).slice(0, 120));
+			ok(label + ': and the group\'s controls and curve come back', JSON.stringify(st2.controls || []) === JSON.stringify(st0.controls || []) && JSON.stringify(st2.curves || []) === JSON.stringify(st0.curves || []));
+			// The tank drags like any tank: only its own point moves, and the group stays.
 			await P.keyboard.press('Escape'); await a.settle(300);
-			await drag(dt2.x, dt2.y, 50, -70);
-			const dt3 = (await drawnTank())[0];
-			ok(label + ': the tank drawn as itself drags by its own symbol', !!dt3 && Math.abs(dt3.x - (dt2.x + 50)) < 12 && Math.abs(dt3.y - (dt2.y - 70)) < 12, JSON.stringify([dt2, dt3]));
-			// Dragged right onto the Well's own outlet, the tank does not snap onto the Well's node (the pointer is the tank's centre, a few px off the Well's own point at most)
+			const d0 = (await drawnTank())[0];
+			await drag(d0.x, d0.y, 60, -80);
+			const st3 = await stored(), tk = st3.nodes.filter((n) => n.id === g.tank)[0], wl = st3.nodes.filter((n) => n.id === g.id)[0];
+			ok(label + ': dragging the tank moves the tank only (the Well and the tee stay) and the group stays', Math.abs(tk.x - (pos[2].x + 60)) < 6 && Math.abs(tk.y - (pos[2].y + 80)) < 6 && wl.x === pos[0].x && (st3.assemblies || []).length === 1, JSON.stringify([tk.x, tk.y]));
 			await P.keyboard.press('Escape'); await a.settle(300);
-			const wc = await P.evaluate(() => { const e = Array.from(document.querySelectorAll('#lpn_canvas [data-node="W1"]')).filter((x) => x.getBoundingClientRect().width > 0)[0]; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-			await drag(dt3.x, dt3.y, wc.x + 2 - dt3.x, wc.y - dt3.y);
-			const stW = await stored();
-			const wN = stW.nodes.filter((n) => n.id === 'W1')[0], tN = stW.nodes.filter((n) => n.type === 'tank')[0];
-			ok(label + ': a tank dropped on its Well\'s outlet is not snapped onto it (its point is not the Well\'s)', Math.hypot(tN.x - wN.x, tN.y - wN.y) > 0.5, JSON.stringify([wN.x, wN.y, tN.x, tN.y]));
-			await drag((await drawnTank())[0].x, (await drawnTank())[0].y, 120, 90);
-			// Select the Well (its box has Explode): the group is still there.
-			await P.keyboard.press('Escape'); await a.settle(300);
-			const wc2 = await P.evaluate(() => { const e = Array.from(document.querySelectorAll('#lpn_canvas [data-node="W1"]')).filter((x) => x.getBoundingClientRect().width > 0)[0]; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-			await P.mouse.click(wc2.x, wc2.y); await a.settle(800);
+			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(800);
 			ok(label + ': the Well\'s box still has Explode', await hasExplode());
 			if (kind === 'welltank') {
 				// A negative tank diameter on the Well's box is flagged (zero is legal and is not, checked below) with the page's own words.
