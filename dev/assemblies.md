@@ -280,7 +280,7 @@ takes 0.037 m3/s and the pump 0.047 (the engines agree to 5e-6).
   kind of node is refused in the status bar and asked again. Result: an ordinary Well, an ordinary junction, an ordinary tank and two ordinary pipes with
   lengths from the drawing (Auto), the whole act one Undo step. Escape or another tool stops it, leaving what is placed.
   - **Grouping:** the Well's grouping gains `tee`, `tank` and `branch` [the two pipes]. They are ordinary elements at their own points: not coincident
-    members (clicking the tank selects the tank, a drag of the well moves the well), but the group knows them, so deleting or morphing any of them ends
+    members (clicking the tank selects the tank, a drag of the well moves the well), but the group knows them, so morphing any of them, or deleting the tank or the tee alone, ends
     the group, a rename follows, and `.inp` and the project file carry them. This is what keeps the pump's controls in one place: the Well's box asks Pump on
     below / Pump off above once; the tank's depths and elevations are typed in the tank's section of the Well's box (Round 13).
   - **`.inp`:** `;ASSEMBLY: well R D P V W ON=3 OFF=6 TEE=x TANK=y PIPES=a,b`.
