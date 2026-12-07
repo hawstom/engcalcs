@@ -39,7 +39,7 @@ const L = loadLoopedNetwork(
 	"\t\topenPopup: openPopup, getPopup: function () { return currentPopup; },\n" +
 	"\t\tapplySaved: applySaved, migrateSaved: migrateSaved, serializeProject: serializeProject,\n" +
 	"\t\tdocFromInp: docFromInp, inpUnitSelections: inpUnitSelections, applyUnitSelections: applyUnitSelections,\n" +
-	"\t\tdeleteNode: deleteNode, deleteLink: deleteLink, deleteElement: deleteElement, deleteSelection: deleteSelection,\n" +
+	"\t\tdeleteNode: deleteNode, deleteLink: deleteLink, deleteElement: deleteElement, deleteSelection: deleteSelection, setSelectionList: setSelectionList,\n" +
 	"\t\tapplyNodeRename: applyNodeRename, applyLinkRename: applyLinkRename,\n" +
 	"\t\tassemblyOfNode: assemblyOfNode, explode: explodeAssembly, snap: saveUndoSnapshot, syncWellControls: syncWellControls,\n" +
 	"\t\tlastNotice: function () { return lastNoticeText; }, pending: function () { return wellTankPending; },\n" +
@@ -310,6 +310,30 @@ console.log('\n--- 5. Explode, delete, rename ---');
 	L.deleteElement('node', 'W1');
 	ok('a tee spliced into a pipe stays and the pipe stays as two pipes; the tank and its pipe go',
 		doc.assemblies.length === 0 && doc.nodes.some((n) => n.id === tee) && doc.links.filter((l) => l.type === 'pipe').length === 2 && !doc.nodes.some((n) => n.type === 'tank') && doc.nodes.length === 3, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+}
+{
+	// an existing tank that other pipes use stays, with those pipes; and the notice names only this Well's members, however much else is selected
+	const doc = fresh();
+	const tk0 = L.addNode('tank', 800, 300), o1 = L.addNode('junction', 900, 300), o2 = L.addNode('junction', 50, 50), o3 = L.addNode('junction', 60, 50);
+	const op = L.addLink('pipe', tk0.id, o1.id, []);
+	L.setMode('add-welltank'); press(200, 150); press(500, 150); press(800, 300, hitNode(tk0.id));
+	const a = doc.assemblies[0];
+	curves(doc, a); a.pumpOn = 3; a.pumpOff = 6; L.syncWellControls(a);
+	L.setSelectionList(L.selected().concat([{ kind: 'node', id: o2.id }, { kind: 'node', id: o3.id }]));
+	L.deleteSelection();
+	ok('an existing tank with another pipe stays, with that pipe, and the Well and its controls go', doc.nodes.some((n) => n.id === tk0.id) && doc.links.some((l) => l.id === op.id) && !doc.nodes.some((n) => /^W1/.test(n.id)) && doc.controls.length === 0 && doc.assemblies.length === 0, JSON.stringify([doc.nodes.map((n) => n.id), doc.controls.length]));
+	ok('and the notice names this Well\'s own members, not the other elements selected with it', /W1/.test(L.lastNotice()) && !new RegExp('\\b' + o2.id + '\\b').test(L.lastNotice()) && !new RegExp('\\b' + o3.id + '\\b').test(L.lastNotice()), L.lastNotice());
+}
+{
+	// in a scenario the members are only excluded: no "Deleted" notice, the group and its controls stay
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
+	curves(doc, a); a.pumpOn = 3; a.pumpOff = 6; L.syncWellControls(a);
+	const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
+	L.createScenario('Excl');
+	L.deleteElement('node', 'W1');
+	ok('in a scenario nothing is deleted, the group and its controls stay, and the notice is not "Deleted"', doc.assemblies.length === 1 && doc.controls.length === 2 && doc.nodes.some((n) => n.id === 'W1') && !/^Deleted/.test(L.lastNotice()), L.lastNotice());
+	L.switchScenario(baseX);
 }
 {
 	// the tank or the tee deleted alone: the group ends and the rest stays (unchanged)

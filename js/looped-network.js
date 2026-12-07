@@ -954,7 +954,7 @@ var EngCalcs = EngCalcs || {};
 		if (asmA && asmA.kind === 'well') {
 			// The Well's drawing (circle and arrow) stands round the node: candidates whose leader would run over it come after every other.
 			// Its bounds are in the symbol's 24-unit frame, with the circle's centre on the node: wellGeometry().
-			var wsz = nodeSymbolSize(n).w, cb = wellGeometry('well'), pad = wsz * 0.04,
+			var wsz = nodeSymbolSize(n).w, cb = wellGeometry(), pad = wsz * 0.04,
 				bx0 = at0.x + wsz * (cb.x0 - cb.ax) / 24 - pad, bx1 = at0.x + wsz * (cb.x1 - cb.ax) / 24 + pad, by0 = at0.y + wsz * (cb.y0 - cb.ay) / 24 - pad, by1 = at0.y + wsz * (cb.y1 - cb.ay) / 24 + pad,
 				onPump = function (c) { var t, x, y; for (t = 0; t <= 1; t += 0.02) { x = at0.x + (c.x - at0.x) * t; y = at0.y + (c.y - at0.y) * t; if (x >= bx0 && x <= bx1 && y >= by0 && y <= by1) { return true; } } return false; };
 			up = sides.filter(function (c) { return !onPump(c); });
@@ -12034,11 +12034,11 @@ var EngCalcs = EngCalcs || {};
 	// is written twice. The silhouette is the backdrop and the grab shape. The Well's tank is a tank, drawn at its own point (round 17); the two tank toolbar icons keep their joined pictures
 	// because they name the form. The literal is for a page with no icons.
 	var WELL_GEOMETRY_FALLBACK = { d: 'M7.7 14a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z', ax: 12, ay: 14, x0: 7.7, y0: 3, x1: 16.3, y1: 21.5 };
-	var wellGeometryCache = {};
-	function wellGeometry(kind) {
+	var wellGeometryCache = null;
+	function wellGeometry() {
 		var svgEl, p, g;
-		if (wellGeometryCache[kind]) { return wellGeometryCache[kind]; }
-		svgEl = buildMapIconSvg(kind, '');
+		if (wellGeometryCache) { return wellGeometryCache; }
+		svgEl = buildMapIconSvg('well', '');
 		p = svgEl && svgEl.querySelector ? svgEl.querySelector('path') : null;
 		if (!p) { return WELL_GEOMETRY_FALLBACK; }
 		g = { d: p.getAttribute('d') };
@@ -12046,13 +12046,13 @@ var EngCalcs = EngCalcs || {};
 			var v = p.getAttribute('data-' + k);
 			g[k] = v === null || v === undefined || v === '' ? WELL_GEOMETRY_FALLBACK[k] : +v;
 		});
-		wellGeometryCache[kind] = g;
+		wellGeometryCache = g;
 		return g;
 	}
-	function wellSilhouette() { return wellGeometry('well').d; }
+	function wellSilhouette() { return wellGeometry().d; }
 	// How far the Well's drawing reaches from the node, in the symbol's own 24-unit frame: the farthest corner of its bounds from the circle's centre.
 	function wellReach() {
-		var g = wellGeometry('well');
+		var g = wellGeometry();
 		return Math.max(Math.hypot(g.x0 - g.ax, g.y0 - g.ay), Math.hypot(g.x1 - g.ax, g.y0 - g.ay), Math.hypot(g.x0 - g.ax, g.y1 - g.ay), Math.hypot(g.x1 - g.ax, g.y1 - g.ay));
 	}
 	var RESERVOIR_HALF_W = 1.9878;
@@ -12099,7 +12099,7 @@ var EngCalcs = EngCalcs || {};
 		return (n && (n.type === 'reservoir' || n.type === 'tank')) ? SYMBOL_SILHOUETTE[n.type] : null;
 	}
 	// Where in a symbol's 24-unit frame the node stands: the middle, except a Well's, whose circle stands on it.
-	function symbolAnchor(n) { return wellRoleOf(n.id) === 'T' ? wellGeometry('well') : null; }
+	function symbolAnchor(n) { return wellRoleOf(n.id) === 'T' ? wellGeometry() : null; }
 	function syncNodeHit(n, hitEl) {
 		var ne = nodeEls[n.id],
 			hit = hitEl || (ne && ne.hit),
@@ -23647,14 +23647,15 @@ var EngCalcs = EngCalcs || {};
 	// confirm, or (inside a scenario) deactivate rather than destroy, and none of those should find
 	// a selection still pointing at what they are working on.
 	function deleteSelection() {
-		var subject = selectedRefs(), deletedGroups = [], seen = {};
+		var subject = selectedRefs(), deletedGroups = [], seen = {}, have = {};
 		if (!subject.length) { return false; }
-		// A Well in the subject takes its tank, tee and pipes with it (round 17), as deleteElement() does for a lone press of Delete.
+		// A Well in the subject takes its tank, tee and pipes with it (round 17), as deleteElement() does for a lone press of Delete (groupDeleteRefs()).
+		subject.forEach(function (r) { have[r.kind + ':' + r.id] = true; });
 		subject.slice().forEach(function (r) {
 			var g = r.kind === 'node' || r.kind === 'link' ? assemblyOfRef(r.kind, r.id) : null;
 			if (!g || seen[g.id]) { return; }
-			seen[g.id] = true; deletedGroups.push(g);
-			wellTankDeleteRefs(g).forEach(function (x) { if (!subject.some(function (q) { return q.kind === x.kind && q.id === x.id; })) { subject.push(x); } });
+			seen[g.id] = true; deletedGroups.push({ g: g, refs: groupDeleteRefs(g) });
+			deletedGroups[deletedGroups.length - 1].refs.forEach(function (x) { if (!have[x.kind + ':' + x.id]) { have[x.kind + ':' + x.id] = true; subject.push(x); } });
 		});
 		clearSelection();
 		// **LINKS FIRST, THEN NODES.** Deleting a node CASCADES to the pipes on it, so a list that
@@ -23665,20 +23666,26 @@ var EngCalcs = EngCalcs || {};
 		// ask first (scenario overrides) takes its own step when it is answered.
 		undoGroup = { taken: false };
 		try {
-			deletedGroups.forEach(dropGroupControls);
 			subject.filter(function (s) { return s.kind !== 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
 			subject.filter(function (s) { return s.kind === 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
 		} finally { undoGroup = null; }
-		if (deletedGroups.length === 1) { assemblyDeletedNotice(deletedGroups[0], subject); }
+		finishGroupDelete(deletedGroups);
 		return true;
 	}
-	// The status bar says what a group's delete took: the group's own id, then every other element that went with it.
-	function assemblyDeletedNotice(g, refs) {
-		var names = refs.map(function (r) { return r.id; }).filter(function (x) { return x !== g.id; });
-		setNotice(String((EngCalcs.pageConfig || {}).lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
-			.replace('{parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }).replace(' with .', '.'));
+	// The status bar says what the delete took, once it really happened (a Well whose outlet is gone). In a scenario the members are only excluded, and a delete that stops to ask
+	// has not happened yet: deleteElement()'s own notice stands then. One sentence per Well, each naming only its own members.
+	function finishGroupDelete(list) {
+		var pc = EngCalcs.pageConfig || {}, out = [];
+		list.forEach(function (x) {
+			var g = x.g, names;
+			if (g.kind !== 'well' || nodeById(g.nodes[2])) { return; }
+			names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && !nodeById(id) && !linkById(id); });
+			out.push(String(pc.lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
+				.replace('{parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }));
+		});
+		if (out.length) { setNotice(out.join(' ')); }
 	}
 	// A typed Delete/Backspace belongs to whatever field has focus, always. Without this, editing an
 	// element's ID in the property popup and hitting Backspace would delete the element.
@@ -41457,21 +41464,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		applyNodeRename(old, newId);
 		if (nextId[key] > 1 && old === prefix + (nextId[key] - 1)) { nextId[key]--; }
 	}
-	// The controls a group wrote go with the group when it is deleted whole (Base only: in a scenario the elements are only excluded), after the undo snapshot, so Undo brings them back.
-	function dropGroupControls(g) {
-		if (!inBaseScenario() || !(doc.controls || []).some(function (c) { return c && c.asm === g.id; })) { return; }
-		saveUndoSnapshot();
-		doc.controls = doc.controls.filter(function (c) { return !(c && c.asm === g.id); });
-		libControlsShown();
-	}
-	// What a Well's delete takes beyond its coincident members: the tank, the two pipes, and the tee unless a pipe that is not one of the two still ends on it
-	// (a tee spliced into a pipe leaves that pipe whole as two pipes; a tee on a junction other pipes use stays as an ordinary junction).
-	function wellTankDeleteRefs(a) {
-		var t = assemblyTankIds(a), refs = [], keepTee;
+	// **EVERYTHING A GROUP'S DELETE TAKES** (round 17, the one list both doors use): its coincident members, the two branch pipes, and the tank and the tee, each of those two unless a pipe
+	// that is not one of the two still ends on it (a tee spliced into a pipe leaves that pipe whole as two pipes; a tee on a junction, or an existing tank, that other pipes use stays as an
+	// ordinary element). The controls the group wrote go in forgetAssembliesOf(), when the Well's own members really are deleted.
+	function groupDeleteRefs(a) {
+		var t = assemblyTankIds(a), refs = assemblyRefs(a);
 		if (!a.tank) { return refs; }
-		keepTee = a.tee && (incidentLinks[a.tee] || []).some(function (lid) { return t.links.indexOf(lid) < 0; });
+		function used(id) { return (incidentLinks[id] || []).some(function (lid) { return t.links.indexOf(lid) < 0; }); }
 		t.links.forEach(function (id) { if (linkById(id)) { refs.push({ kind: 'link', id: id }); } });
-		t.nodes.forEach(function (id) { if (nodeById(id) && !(id === a.tee && keepTee)) { refs.push({ kind: 'node', id: id }); } });
+		t.nodes.forEach(function (id) { if (nodeById(id) && !used(id)) { refs.push({ kind: 'node', id: id }); } });
 		return refs;
 	}
 	function assemblyRefs(a, lastRef) {
@@ -41826,7 +41827,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		if (gone.length) {
 			doc.assemblies = doc.assemblies.filter(function (a) { return gone.indexOf(a) < 0; });
-			gone.forEach(function (a) { releaseAssemblyControls(a.id); });
+			// The Well's own members deleted: the controls it wrote name a pump and a tank that are going, so they go too. A tank or tee deleted alone frees them as ordinary controls.
+			gone.forEach(function (a) {
+				if (a.kind === 'well' && (a.nodes.indexOf(id) >= 0 || a.links.indexOf(id) >= 0)) { doc.controls = (doc.controls || []).filter(function (c) { return !(c && c.asm === a.id); }); libControlsShown(); }
+				else { releaseAssemblyControls(a.id); }
+			});
 			syncAssemblyGlyphs();
 			gone.forEach(function (a) { assemblyNodeIds(a).forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } }); });
 			labelCacheTaint(); labelRefreshPending = true; flushLabelRefresh();
@@ -42371,17 +42376,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			return;
 		}
 		// **DELETING ONE MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822). A Well's group also holds its tank,
-		// its tee and the two pipes between them (round 17): they go with it, the tee unless some other pipe still ends on it (wellTankDeleteRefs()).
+		// its tee and the two pipes between them (round 17): they go with it (groupDeleteRefs()).
 		var asmDel = el && !undoGroup && (kind === 'node' || kind === 'link') ? assemblyOfRef(kind, id) : null;
 		if (asmDel) {
-			var refsDel = assemblyRefs(asmDel).concat(wellTankDeleteRefs(asmDel));
+			var refsDel = groupDeleteRefs(asmDel);
 			undoGroup = { taken: false };
 			try {
-				dropGroupControls(asmDel);
 				refsDel.filter(function (r) { return r.kind === 'link'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
 				refsDel.filter(function (r) { return r.kind === 'node'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
 			} finally { undoGroup = null; }
-			assemblyDeletedNotice(asmDel, refsDel);
+			finishGroupDelete([{ g: asmDel, refs: refsDel }]);
 			return;
 		}
 		// One guard for both branches. A delete gesture can name an element that is already gone --
