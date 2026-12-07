@@ -5,7 +5,9 @@
 // then (a centre within half a pixel of the silhouette's edge is printed, not asserted). The same glyph is also
 // pressed on a point of its own ink well clear of the junction: that is never a box.
 //
-//   node dev/lpn-spike/pick-glyph-contact-browser-harness.js   (takes the browser lock itself)
+// Run through its four harnesses, pick-glyph-contact-{pump,valve}-{a,b}-browser-harness.js: two sessions each, so
+// each stays well under run_harnesses.sh's 300 s (all eight in one file took ~650 s). By hand, the whole sweep:
+//   GC_TYPES=pump,valve GC_DEGS=0,40,90,200 node dev/lpn-spike/pick-glyph-contact-lib.js   (takes the browser lock itself)
 //
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
@@ -14,7 +16,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFileSync, spawnSync } = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..');
-const NAME = 'pick-glyph-contact-browser-harness';
+const NAME = process.env.GC_NAME || 'pick-glyph-contact';
 const LOCK_FILE = process.env.EC_BROWSER_LOCK || '/tmp/engcalcs-browser.lock';
 const LOCK_ENV = 'EC_PICKGLYPH_LOCKED';
 if (process.env[LOCK_ENV] !== '1') {
