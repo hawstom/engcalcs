@@ -13,7 +13,7 @@ the faults left over are the small, deliberate kind. Prior rounds: `leaders-and-
   (js/looped-network.js:3508, flag `LPN_LEADER_NEAREST_ROW`, :3488), and a leader through another label's row is
   dropped by `dropStruckLeaders()` (:3436).
 
-**What made N163's leader odd in Tom's 2020-10-20 picture (inference, not reproduced):** before `ef210af6a`
+**What made N163's leader odd in Tom's 2026-10-20 picture (inference, not reproduced):** before `ef210af6a`
 a stack's leader always ended on the FIRST row, wherever the node stood. A stack hanging below-right of N163
 was reached across its whole height, beside the pipe label L180 and the pipe. That is the "far corner" fault, and
 `attachToNearestRow()` is its fix. I did not rebuild the 10-20 tree, so this is the cause the 11-14 note found,
