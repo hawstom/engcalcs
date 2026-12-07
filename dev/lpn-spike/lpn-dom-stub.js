@@ -34,6 +34,7 @@ function mkEl(tag, svgNS) {
     // harness would have reported a multi-line label moving when the real page leaves its rows
     // behind. A createTextNode() result already carries nodeType 3 below.
     nodeType: 1,
+    clientLeft: 0, clientTop: 0,   // a real element has a border width (0 here); the pick code adds it to the client box
     // Whether this element was made through createElementNS, so cloneNode() below can make a clone
     // of the same kind rather than quietly turning an SVG node into an HTML one.
     _svg: !!svgNS,
@@ -201,6 +202,12 @@ function mkEl(tag, svgNS) {
       const st = this.style || {};
       const l = px(st.left), t = px(st.top), w = px(st.width), h = px(st.height);
       const L = l === null ? 0 : l, T = t === null ? 0 : t;
+      // A map <text> (a Text object, a label) is as wide as its words and sits at its own x, y: the
+      // chooser asks whether two symbols overlap, and a 1000 x 500 word covers every dot in the page.
+      if (w === null && h === null && this._tag === 'text' && this.getAttribute) {
+        const bb = this.getBBox(), tx = parseFloat(this.getAttribute('x')), ty = parseFloat(this.getAttribute('y'));
+        if (isFinite(tx) && isFinite(ty)) { return { left: tx, top: ty - bb.height, right: tx + bb.width, bottom: ty, width: bb.width, height: bb.height }; }
+      }
       const W = w === null ? 1000 : w, H = h === null ? 500 : h;
       return { left: L, top: T, right: L + W, bottom: T + H, width: W, height: H };
     },

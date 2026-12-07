@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "ru",
-        "expected_key_count": 3385,
-        "delta_key_count": 14,
+        "expected_key_count": 3386,
+        "delta_key_count": 15,
         "english_changed_key_count": 4,
         "exempt_key_count": 37,
         "exempt_keys": [
@@ -84,6 +84,7 @@
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
+        "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_inp_dup_comma": ", "
     },
     "keys": {
@@ -100,6 +101,7 @@
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
+        "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_inp_dup_comma": ", "
     },
     "key_context": {
@@ -313,6 +315,22 @@
                     "key": "lpn_status_converted",
                     "value": "Значения ({n}) были переписаны в {unit}.",
                     "english": "Values ({n}) were rewritten into {unit}."
+                }
+            }
+        },
+        "lpn_pick_chooser_label": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ctx_reset_position_off_tip",
+                    "value": "Сбросить положение можно только у подписи или прикреплённого текста, которые перетащили со своего места.",
+                    "english": "Only a label or an attached Text that has been dragged from its own position can be reset."
+                },
+                "next_translated": {
+                    "key": "lpn_tsb_off_tip",
+                    "value": "Нужны результаты расчёта с продолжённым периодом. Задайте общую продолжительность расчёта в «Настройки, Расчёт, Время» и выполните расчёт.",
+                    "english": "Needs extended period results. Set a Total run time in Settings, Calculation, Time, and calculate."
                 }
             }
         },

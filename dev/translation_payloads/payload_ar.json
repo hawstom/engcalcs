@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "ar",
-        "expected_key_count": 3385,
-        "delta_key_count": 13,
+        "expected_key_count": 3386,
+        "delta_key_count": 14,
         "english_changed_key_count": 4,
         "exempt_key_count": 39,
         "exempt_keys": [
@@ -85,7 +85,8 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
-        "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0."
+        "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
+        "lpn_pick_chooser_label": "Select one of the elements here"
     },
     "keys": {
         "u_gal": "gal",
@@ -100,7 +101,8 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
-        "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0."
+        "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
+        "lpn_pick_chooser_label": "Select one of the elements here"
     },
     "key_context": {
         "u_gal": {
@@ -313,6 +315,22 @@
                     "key": "lpn_status_converted",
                     "value": "القيم ({n}) أُعيدت كتابتها بوحدة {unit}.",
                     "english": "Values ({n}) were rewritten into {unit}."
+                }
+            }
+        },
+        "lpn_pick_chooser_label": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ctx_reset_position_off_tip",
+                    "value": "لا يمكن إعادة تعيين الموضع إلا لتسمية أو نص مرتبط سُحب من موضعه الأصلي.",
+                    "english": "Only a label or an attached Text that has been dragged from its own position can be reset."
+                },
+                "next_translated": {
+                    "key": "lpn_tsb_off_tip",
+                    "value": "يحتاج إلى نتائج الفترة الممتدة. اضبط مدة تشغيل كلية في الإعدادات، الحساب، الوقت، ثم احسب.",
+                    "english": "Needs extended period results. Set a Total run time in Settings, Calculation, Time, and calculate."
                 }
             }
         }

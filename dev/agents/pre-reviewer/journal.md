@@ -5035,6 +5035,28 @@ OBSERVED (re-verify; real Chromium via the branch's own env.js server, Net1 well
 - Symbol tint equals reservoir and tank (same class, one colour). Phone 390x844: box fits, no sideways scroll, Well label hidden at the opening view.
 - NOT DONE: scenario in the browser (my New-scenario click made no scenario), Tables and Find renames, rename refusal wording (the harness answers dialogs, a plain junction shows none either), builder's harness mutation test, light/dark.
 
+## 2026-11-16 feat/pick-chooser round 4 (5f4e3d383), Task 861
+OBSERVED (re-verify; real Chromium via env.js server; probes in scratchpad p/: geo.js measures the drawn ink of each glyph and node by sampling isPointInFill/Stroke, sweep.js presses at the overlap, node centre and nearest ink point):
+- Net3 pumps 10 and 335, mouse, opening view and 4/8/12 notches out, and phone 8 out: every pair whose ink visibly overlaps opens a box at the overlap (junctions 10, 60, 61 and the Lake at opening); no pair with a clear gap opened one (601 at 3.8-8 px gap, 123, River at 0.7 px gap with zero ink overlap, none). Phone opening view: pump 10 is off screen (x -151).
+- Synthetic sweep (junction at 4 px steps along, and 8..34 px off, a pump or valve at 0/40/90/200 degrees, mouse 3 runs, phone 24 configs): 0 false boxes. MISSES only where the ink contact is a graze about 1.5 px deep: pump tail ends (0.25 to 9 px2 of contact), and a valve with a junction 8 px off its middle over the notch between its triangles (19.5 to 24 px2 of contact, no box, while a 5 px2 contact at another spot does open one).
+- Round 3 cases: Z1 gives 6 rows (Z8 Z1 Z2 Z3 Z4 Z5), O1 gives O2+O1, G1 none, pump/valve LINE 12/25/35 percent along: no box, selects the link; repo harnesses pick-symbols and pick-chooser-browser 129/129 pass.
+- NOT DONE: mutation test of the harness; Net3 phone at opening view for pump 10; tank 3 over junction 20 at opening; light/dark; hidden-node touch fix; duplicate-Text IDs.
+
+## 2026-11-18 feat/pick-chooser round 6 (75d1c441e), Task 861: box only on a press on two inks
+OBSERVED (re-verify; real Chromium via env.js server, probes in scratchpad p/: sweep.js presses a 1.5 px grid round every pair of symbols whose boxes meet and compares the box with the SVG shapes' own isPointInFill/disc test; pair.js presses every overlap point):
+- check_all --fast: only payload freshness fails. Branch harnesses pick-symbols, pick-chooser-browser (150), pick-chooser-zoom (39), pick-glyph-contact all pass.
+- Net3 mouse at opening, 4 and 8 notches, phone at opening and 8: no overlap point (two inks under the pressed point, margin 0.5 to 2 px) without a box, except 3 of 9 rim points of Junction 60 / Pump 335 and the discs of 239/241 and 247/249 (a floating "wrong" button sits over them at the opening view, clicks go to it). Lake over Pump 10 and Pump 10 / Junction 10, Pump 335 / Junction 61: box on every overlap point.
+- Box with fewer than two inks under the press: only (a) a symbol fully covered by others (Tank 1 / Junction 40, Tank 3 / 20, Tank 2 / 50 from 4 notches; Lake / Pump 10 from 8 notches: screenshot shows no pump glyph), by Tom's exception; (b) single points on a rim (0.6 px stroke).
+- Fixture pick-chooser.lwn: HJ under Tank HT shows a ~1 px dome above the tank, so it is not fully hidden at the opening view; the dome selects HJ plainly, the HJ disc under the tank opens [Tank HT, Junction HJ], the rest of the tank selects HT; choosing HJ selects it. Pump free ink beside a junction stack: no box.
+- Beside ink (2 to 30 px) mouse and touch: selects NOTHING on the branch AND on master 8100 (Net3 Junction 601). Not a regression; contradicts "the nearest thing".
+- 1 px fix: screenToWorld() and worldToScreen() still omit svg.clientLeft/Top; only picking, snip, map rect use it.
+- NOT DONE: mutation test of the harnesses; phone fixture; light/dark; other zooms than 0/4/8; 12 and 20 notches.
+
+## 2026-11-18 feat/pick-chooser round 7 (32a927688), Task 861: finger's exact point on ink
+OBSERVED (re-verify; real Chromium via env.js server, scratchpad perry2.js: taps on Pump 335's free ink, then 3/6/9/12 px off it, at 0/2/4/6/8 notches, phone 390x844 touch and PC):
+- Branch harnesses pick-chooser-zoom (54) and pick-chooser-browser (153) pass. Phone taps ON Pump 335's ink select the pump at every notch 0-8 (the one overlap point with N61 at 8 notches opens the box, correct).
+- Pump 335 is 13x18 px at the opening view, 9x12 at 4 notches, 6x8 at 8 notches (N60-N61 9 px apart). Phone tap 3 px OFF the ink: pump up to 2 notches, N61 from 4 notches (off3), River/N60/N61/601 at 6 px+. So the fix helps only a finger that lands exactly on the glyph; a 3 px miss still selects N61 at 4+ notches. PC: no tap off ink selects a node.
+- NOT DONE: Tank 1 four notches, Lake, test project HJ by own probe (relied on harnesses); mutation test; light/dark.
 ## 2026-11-16 feat/volume-unit (Task 857)
 OBSERVED (re-verify; real Chromium via the branch's own env.js server, scratchpad scripts p1-p4):
 - Net3 US run, 9:00: Tanks table, Properties and time-series graph agree for tanks 1 and 3 in all seven units; hand check 125,239 ft^3 = 936,849 gal = 3546.4 m^3 = 2.88 ac-ft. Graph axis title and ticks follow the selector.
@@ -5095,6 +5117,30 @@ OBSERVED (re-verify; real Chromium, Net1 EPS 25 frames to 24 h, desktop 1400x900
 - OBSERVED: the run-finished Calculate dialog sits over the right of the bottom graph on first run (pre-existing, not this branch).
 - Not checked: how it feels under a real finger; pixel look beyond screenshots.
 
+## 2026-11-18 feat/pick-chooser round 8 (937be3668), Task 861, Perry
+OBSERVED (re-verify; real Chromium phone 412x915 2.6x, real touch taps, Net3, own grid probes):
+- pick-chooser-zoom harness 64 pass, pick-chooser-browser 153 pass (run WITHOUT an outer flock: they take the lock themselves; an outer flock deadlocks them into "NOT RUN").
+- Far-zoom cluster, tap grid around Pump 335: 12 notches (glyph 4x6 px) a tap within about 2-3 px of the glyph gives the pump, 4+ px right River, left Junction 601, below Junction 61; box only in a 1-2 px sliver (pump+J60/J61). 8 notches (6x8 px) a tap up to ~12 px right of the pump on bare map gives the pump. 16 notches (3x4 px) the pump is selectable by 5 pixels in a 1 px grid, otherwise River, or a box "River / Junction 60" on any tap in River's body (J60 is wholly hidden under River's ink: the hidden-under rule).
+- No 16-notch tap selecting nothing found within +-5 px of the pump; only far bare map selects nothing.
+- Tank 1 box with Junction 40 at 2, 4, 8 notches (none at opening view); zoomed in 3 and 6 notches: pump, J60, J61, River, J601, J123 each selected by tapping its centre, no box.
+- NOT DONE: pipe-body taps near a pump glyph (the new nearest-ink rule now includes pump glyphs, so a pipe tap within 24 px of a glyph may go to the pump), mutation test, a real finger.
+
+## 2026-11-20 feat/pick-chooser round 9 (d4f8f0eed), Task 861, Perry
+OBSERVED (re-verify; real Chromium phone 412x915 2.6x, CDP touch taps, Net3, own tap probes):
+- pick-chooser-zoom harness: no FAIL (opening view 2 boxes, 20 notches 46, none listing a pipe); touch-radius: all passed.
+- Pump 335 tap grid (+-6 px of glyph centre, 8 points) at opening, 4, 8, 10, 12, 16 notches: pump selected on almost every tap on or beside the glyph; 6 px above gives the box Junction 60 / Pump 335 at 8-10 notches, 6 px below gives Junction 61 at every view. At 16 notches (glyph 5.7x7.8) centre and sides give the pump, 3 px above a box, 6 px left Junction 601. Pump line itself is part of what is tapped (P regions run 16 px right of the glyph).
+- Pump 10 (Lake end) is off-screen at the opening view and to 12 notches on a 412 phone (glyph x = -149 .. -14), so Tom cannot see it without panning. At 16 notches every tap within 10 px gives box "Reservoir Lake / Pump 10" or Lake/J10; the pump alone is only reachable through the box.
+- Unreproduced: one first-tap-after-zoom "selects nothing" at the glyph centre (4 and 8 notches); repeated, 6 of 6 gave the pump. Zoom by wheel notches is not repeatable in size run to run (glyph 12.2 vs 9.1 px at "4 notches").
+- NOT DONE: the 5-12 px junction-vs-pipe percentages (taken from the builder), long-press and drag harnesses, a real finger, mutation test.
+
+## 2026-11-22 feat/pick-chooser round 10 (429054e4b), Task 861, Perry
+OBSERVED (re-verify; real Chromium 390x844 DPR 3 isMobile touch, CDP touch taps, Net3; own scripts, builder's coordinates not used):
+- Pump 10 / Lake, panned (Lake x 105..129): ink masks from screenshots with each symbol hidden in turn: Lake ink 198 css px2, pump ink 127, overlap 36.7 (29% of the pump's ink is under the Lake; 71% visible). The Lake is drawn on top (z-order) but covers only a corner of the pump circle.
+- 1 px tap grid over Lake+pump (1645 touch taps): box iff on the ink of both (all 17 boxes off both inks and all non-boxes on both were within 1.2 px of an ink edge, antialiasing). Taps on the visible pump alone select the pump; taps on the visible Lake alone select the Lake. Taps off any ink within ~24 px reach still select Lake (finger allowance, by design).
+- River/Junction 60, pinch 0.8 per step: opening view gap 9.7 px (bbox), tap on J60 gives J60, no box; first box at scale 0.41 of the opening view (0.51 none); at 0.33 three rows. DOM bbox overlap begins at 0.64 but the triangle's ink does not reach the dot until about 0.45.
+- Round-9 text promised "At 16 notches or closer": wrong direction (box needs MORE zoomed out) and a phone has no notches.
+- Harnesses: zoom ALL PASS 74; pick-chooser-browser see report.
+- NOT DONE: real finger, mutation test of the B7 harness, Text-label overlaps (a Text RIVER shows in boxes at a 0.6 pinch).
 ## 2026-11-18 feat/volume-unit round 4 (0d78e562d), Perry
 - OBSERVED (Chromium, Net1 and Net3 US): the unit question's Decimals box opens blank; typed 0 and 2 are obeyed exactly (Net3 tank 85 ft -> 25.91 m at 2; pipe 457 at 0; pump-curve points rounded likewise); Ctrl+Z after one Convert restores numbers and unit.
 - OBSERVED: blank Convert stores binary noise (609.5999999999999 mm, 40.203120000000006 m, curve point 126.18039279999998); Settings tolerances are held to 6 sig figs, element inputs are not.
