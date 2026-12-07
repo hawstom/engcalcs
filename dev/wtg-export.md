@@ -793,15 +793,38 @@ Observed from two saves of Tom's WaterGEMS 26.0.0.532 (schema 1.0.54.0), read as
 7. A child of a child (`Level` 3) with one override each, so a nested scenario can be written.
 8. A child that overrides a calculation option (accuracy, trials, demand multiplier) or a control, to learn which alternative type holds it.
 
-## Test sheet for the page's scenario export (Tom, 2026-11-20)
+## Test sheet for the page's scenario export (Tom, 2026-11-20; example changed 2026-12-06)
 
-1. In the page open the Basic example (US units) from the gallery. **First, in Base, type the lengths of L2 and L3** (every pipe of this example follows the drawing, and J3's two pipes are L2 and L3; a length that follows the drawing moves when an elevation does, and this export does not write length overrides, so `Higher ground` would be refused): open each pipe, turn Auto length off, and leave the number it shows. Then add a scenario `Wet year`: set pipe L2's diameter to 8 in and junction J2's demand to 90 gpm. Add a scenario `Wider pipe and rougher`: set L4's diameter to 8 in and its roughness to 110. Add a scenario `Higher ground`: set J3's elevation 5 ft higher. Add a scenario `Longer`: set L3's length to 500 ft (its length is typed now, so this is a plain length override). Add a scenario `Deeper`, a child of `Wet year`, with J2's demand 100 gpm.
-2. File > Export > Network > `.wtg file…`. The box should say the file holds Base and, as children of Base, `Wet year`, `Wider pipe and rougher`, and `Higher ground` (the order may differ), and list `Longer` (it differs from Base in pipe length) and `Deeper` (only children of Base are written) as not written. Click Export. The download is `Basic-example-US-units.wtg.zip`, whatever scenario was open.
-3. Unzip both files into one folder and open the `.wtg` in WaterGEMS. In the Scenario Manager there should be Base and three children under it, named as above, and no `Longer` or `Deeper`. Base should be the active scenario.
-4. Make `Wet year` current: pipe L2 is 8 in and J2's demand is 90 gpm; in Base they are the project's own values. Make `Wider pipe and rougher` current: L4 is 8 in and its Hazen-Williams C is 110. Make `Higher ground` current: J3's elevation is 5 ft above Base's. Anything else that differs from Base in a child is a defect.
-5. Compute each. The results should agree with this page's results for the same scenario (the page's Water menu comparison lists minimum pressure and maximum velocity for each).
-6. If you skip step 1's typing, `Higher ground` is refused with "it changes junction elevation, and the lengths of pipes that follow the drawing (L2, L3) change with it. Type those lengths to write this scenario." That is the expected answer, not a defect.
-7. The two to report on, because no save of yours has shown them yet: **the roughness (step 4, `Wider pipe and rougher`) and the elevation (`Higher ground`)**. If either shows Base's value in the child, or the file does not open, say which.
+The example is **Johnson City extension, gpm (US)** from the gallery (7 nodes, 7 links, one pump standing for the existing system, steady state, every pipe length typed). The old sheet used the Basic example, which the gallery no longer offers.
+
+**In the page**
+
+1. Open the page. In the gallery click the card **Johnson City extension, gpm (US)**. The card brings four scenarios of its own (1. Flow test: Static, 2. Flow test: Mid, 3. Flow test: Max, 4. Max Day); leave them alone.
+2. Make sure **Base** is the open scenario (the Scenario button at the top says Scenario: Base). Choose Water, Scenarios, **New scenario…**, type `Wet year`, click OK. Click pipe **EXT-B** on the map and type 6 for Diameter. Click junction **EXT-2** and type 150 for Base demand. (Wet year now has 2 overrides.)
+3. Click the Scenario button and choose **Base** again (a new scenario is made under the one that is open, so go back first). Water, Scenarios, New scenario…, type `Wider pipe and rougher`, OK. Click pipe **EXT-E**: Diameter 12, Roughness 100. (2 overrides.)
+4. Back to **Base** again. New scenario `Higher ground`. Click junction **EXT-3** and type 1223.83 for Elevation (Base has 1218.83, so 5 ft higher). (1 override.)
+5. Choose **Base** again. Water, Reports, **Scenario comparison**. Write down the "Lowest pressure" column for the three new scenarios (below). Close the box.
+6. File, Export…, Network, **.wtg file…**. The box should say the file holds Base and, as children of Base, scenarios (3): Higher ground, Wet year, Wider pipe and rougher (order may differ). It should also list the card's own four scenarios as "not written" (they differ in demand rows or project settings): that is the expected answer, not a defect. Click **Export**. The download is `Extension-with-fire-flow.wtg.zip`. Click OK on the receipt.
+
+**In WaterGEMS**
+
+7. Unzip both files into one folder and open the `.wtg`. Scenario Manager: Base with three children named as above, and none of the card's four. Base is the active scenario.
+8. For each scenario: make it current, Compute, and read the values below (junction properties: Hydraulic Grade and Pressure; pipe properties: Flow, absolute value). Anything in a child that differs from Base other than what is listed under "Differs from Base" is a defect.
+
+| Scenario | Differs from Base | EXT-3 pressure (psi) | EXT-3 grade (ft) | EXT-2 pressure (psi) | EXT-B flow (gpm) | EXT-E flow (gpm) |
+|---|---|---|---|---|---|---|
+| Base | nothing | 54.97 | 1345.64 | 59.81 | 11.05 | 10.95 |
+| Wet year | EXT-B diameter 6 in; EXT-2 demand 150 gpm | 53.83 | 1343.00 | 58.62 | 70.46 | 89.54 |
+| Wider pipe and rougher | EXT-E diameter 12 in and C 100 | 54.97 | 1345.64 | 59.81 | 8.49 | 13.51 |
+| Higher ground | EXT-3 elevation 1223.83 ft | 52.81 | 1345.64 | 59.81 | 11.05 | 10.95 |
+
+Also in Wet year: the reservoir feed (pump PMP-1 and pipe MAIN-1) carries 166.00 gpm instead of 28.00 gpm, and EXT-B's velocity is 0.80 ft/s. Base 28.00 gpm, 0.08 ft/s.
+
+The page's own numbers for the same runs (step 5, page psi at 0.4333 psi per ft; WaterGEMS uses 0.43353, so its pressures read about 0.03 psi higher; grades should agree to 0.01 ft): Lowest pressure at EXT-3 is Base 54.94, Wet year 53.8, Wider pipe and rougher 54.95, Higher ground 52.78. Highest velocity is Base MAIN-1 0.0794 ft/s, Wet year EXT-B 0.8, Wider pipe and rougher EXT-A 0.0794, Higher ground MAIN-1 0.0794.
+
+**The two to report on**, because no save of yours has shown them yet: the roughness (Wider pipe and rougher, EXT-E reads C 100 and flows 13.51 gpm, not 10.95) and the elevation (Higher ground, EXT-3 at 1223.83 ft and 52.81 psi). If a child shows Base's value, or the file does not open, say which.
+
+Numbers: EPANET on each scenario's own `.inp` exported by the page, steady state (no patterns, controls or rules, so the rule step does not matter). Harness: part 6 of `dev/lpn-spike/wtg-page-export-browser-harness.js` performs steps 1 to 6 in real Chromium and reads the file back (children, parents, each override).
 
 
 ## Expected for `wtg-scenario-test`, 2026-11-13 (kept out of Tom's README)
