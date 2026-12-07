@@ -5180,3 +5180,9 @@ OBSERVED (re-verify; real Chromium, branch's env.js server, scratchpad probe.js/
 - OBSERVED: out-of-range Decimals (13, -1) are treated as no rounding by Convert and the warning agrees; 1.5 behaves as 1 decimal.
 - OBSERVED: Convert as line sits tight under the Head row with no gap; the warning glyph renders as a box in headless Chromium (font, probably environmental).
 - Not checked: scenario overrides with numbers (Net1's are empty; harness covers only convert); how the glyph looks in Tom's browser.
+
+## 2026-12-06 feat/assembly round 17 (116f3123e), Perry
+- OBSERVED (Chromium, US new project): Well with tank and Well with pressure tank both place W1 at click 1, tee J1 at click 2, tank T1 at click 3, two pipes, each drawn as itself; Insert prompts name tee then tank at clicks 2 and 3; tank box says "Associated with Well W1"; dragging the tank moves only the tank; Delete on the Well removes 8 parts in one step with a notice; Ctrl+Z restores ids, positions, controls and curves exactly.
+- OBSERVED: tee clicked on an existing pipe, Well deleted: pipe stays as L1 and L2 on the kept tee. Well elevation 50 -> tee 50, tank 0 (does not follow). Spanish page: the new notice shows in English (key absent from es).
+- OBSERVED: deleting tank or tee alone ends the group entirely, leaving the Well's reservoir, valve and pump as loose ordinary elements.
+- Not checked: scenario delete, old APART files, mutation test, look in Tom's browser.
