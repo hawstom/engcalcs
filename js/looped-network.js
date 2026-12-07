@@ -10402,9 +10402,11 @@ var EngCalcs = EngCalcs || {};
 		el.textContent = String(nice) + (unit ? ' ' + unit : '');
 	}
 
+	// **THE DRAWING STARTS INSIDE THE CANVAS'S BORDER** (`clientLeft`/`clientTop`), as the browser draws it and
+	// pickItemsNear() measures it. Leaving the border out put every finder one pixel off the drawn ink.
 	function screenToWorld(sx, sy) {
 		var r = svg.getBoundingClientRect();
-		return { x: (sx - r.left - state.tx) / state.s, y: (sy - r.top - state.ty) / state.s };
+		return { x: (sx - r.left - (svg.clientLeft || 0) - state.tx) / state.s, y: (sy - r.top - (svg.clientTop || 0) - state.ty) / state.s };
 	}
 	// ---- AN ID LOOKUP IS A MAP, NOT A SCAN ------------------------------------------------------
 	//
@@ -10491,6 +10493,21 @@ var EngCalcs = EngCalcs || {};
 	// things are within reach of each other, since zooming in separates them in screen pixels
 	// while this number stands still.
 	var TOUCH_REACH_PX = 24;
+	// **A JUNCTION'S OWN GROUND AGAINST A PIPE, FOR A FINGER** (Task 861, round 9). A pipe's line now answers a finger on it
+	// (touchNodeOver), and zoomed out a junction is drawn a pixel or two across with its pipes running through it, so without
+	// this it could be had only on that pixel, and a drag meant for it moved the map: Task 562's *"pipes would edit when I was
+	// trying to edit nodes"* back again. So within this many px of a junction's centre a line never takes the press: the symbol
+	// whose ink is nearest does (that junction, or a pump glyph nearer still). Not a reach, and touch only.
+	var TOUCH_NODE_MIN_PX = 5;
+	// **THE SWITCH FOR "A FINGER PICKS EXACTLY AS A MOUSE DOES"** (Task 861, round 10; a measuring switch, never a visitor setting, and
+	// the default stays false: Tom decides). On, a touch press skips touchNodeOver() and the chooser reads its candidates at the mouse's
+	// reach, so the browser's own hit (the bands and skirts in css/engcalcs.css) and the exact point alone decide. The tap's size
+	// and the ghost-click shield stay the finger's. The test hook `window.EC_TOUCH_PICK_LIKE_MOUSE = true` (an init script) turns it on
+	// without editing this file; `dev/lpn-spike/pick-touch-rule-measure.js` compares the two rules.
+	var TOUCH_PICK_LIKE_MOUSE = false;
+	function fingerRule(e) {
+		return !!e && e.pointerType === 'touch' && !(TOUCH_PICK_LIKE_MOUSE || window.EC_TOUCH_PICK_LIKE_MOUSE === true);
+	}
 	// **THE POINTER'S NUMBER IS NOT PART OF THAT FAMILY AND DOES NOT MOVE.** CLAUDE.md: a 44 px
 	// touch target is not an argument here -- phone ergonomics must not drive the desktop design.
 	// A mouse has a visible cursor, a hover readout and sub-pixel aim, and 14 px is the slop it has
@@ -10517,9 +10534,10 @@ var EngCalcs = EngCalcs || {};
 	// (`.lpn-link-hit`), and a pump or valve carries a hit rect over its drawn symbol.
 	//
 	// **TOTAL WIDTH, so the slop is HALF of it on each side of the centreline.** 12 gives 6 px of
-	// pointer slop, deliberately less than POINTER_REACH_PX above: near a junction the node must
-	// stay the easier target, and a node's own disc is drawn over the links layer, so the band only
-	// ever wins where a press was NOT on the dot. It is not one of the reach numbers and must not be
+	// pointer slop, deliberately less than POINTER_REACH_PX above: a node's own disc is drawn over
+	// the links layer, so the band only ever wins where a press was NOT on the dot. A finger measures
+	// the line by the same band (lineFingerBandPx(), touchNodeOver()), where a junction keeps
+	// TOUCH_NODE_MIN_PX of its own ground around its centre. It is not one of the reach numbers and must not be
 	// folded into them -- those answer "how near may a hand land", this one is the width of a mark
 	// on the drawing. A press inside the band still falls through to a PAN if it is a drag
 	// (wirePointerEvents() arms no drag for a link), so widening it costs no panning anywhere.
@@ -10636,37 +10654,23 @@ var EngCalcs = EngCalcs || {};
 		}
 		return best;
 	}
-	// The element a FINGER meant, when the real hit test found bare map (Task 417). Returns the
-	// drawn element so the caller's existing `t.dataset.*` branches read it exactly as they read a
-	// genuine hit -- there is no second dispatch and no second vocabulary.
+	// **A SYMBOL THE POINT IS ON OUTRANKS A NODE NEARBY** (Tom, 2026-11-18, of Pump 335 beside Junctions 60
+	// and 61: *"I repeatedly select N60 or N61"*): when the finger's point is on the drawn ink of exactly one
+	// symbol (a pump or valve glyph, a Text, a Shape, a node), that symbol is the press, whatever node is within
+	// reach; on two or more the chooser asks (pickPressAt). Everything below is for a point on no ink.
 	//
-	// A NODE WINS A TIE, deliberately: every link ends at a node, so near a junction both are in
-	// tolerance, and the node is the more specific thing the user can have meant. Same ordering the
-	// add-Text branch uses, for the same reason.
-	// **ONLY A NODE GETS REACH. Tom, 2026-09-01, after using it:** *"I was wrong. Everything other
-	// than a node is easy to tap. I would be tempted to remove the padding from all objects (text,
-	// label, link) other than nodes."* Measured by him on the device, which is the only place this
-	// question can be answered — a pipe is a long stroke with a wide halo, a label is drawn text,
-	// and a Text object is a whole sentence; all three are already finger-sized and none of them
-	// needed help. **The node is the only small target on the map**, and giving reach to its rivals
-	// was spending the same 24 px on things that never asked for it.
-	function touchAssetNear(cx, cy) {
-		var n = nearestNodeNearScreen(cx, cy, TOUCH_REACH_PX);
-		return (n && nodeEls[n.id]) ? nodeEls[n.id].circle : null;
-	}
-	// **WHAT A NEARBY NODE OUTRANKS.** (ROADMAP Task 562. Tom, 2026-09-01: *"nodes need to get
-	// precedence always, because they are hardest to aim at"*, and the defect underneath it:
-	// *"many times pipes would edit when I was trying to edit nodes."*)
+	// **WHAT A NEARBY NODE OUTRANKS, AND WHERE A PIPE'S LINE OUTRANKS IT.** (ROADMAP Task 562. Tom, 2026-09-01:
+	// *"nodes need to get precedence always, because they are hardest to aim at"*, against *"many times pipes would edit
+	// when I was trying to edit nodes."* Then Task 861, Tom on his phone, 2026-11-19: *"I can't select the pipes even
+	// though they are clearly visible ... the real need is to let me select what I tap."*)
 	//
-	// A pipe is a stroke with a wide invisible halo; a junction is `settings.symbolSize` = 7 screen
-	// pixels of drawn disc. Nodes paint over links, so the browser answers with the node whenever
-	// the point is actually ON the dot -- and a finger 8 px off a junction is off that dot and
-	// inside the halo, so the pipe wins outright and the pipe editor opens. That is the report.
-	//
-	// **THIS REVERSES THE RULE THE TOUCH FALLBACK SHIPPED UNDER**, which was *"it can add a hit,
-	// never overrule one"* -- reached only where the browser found BARE MAP. That constraint was
-	// right when it was written and Tom's ruling supersedes it: filling in bare map cannot fix a
-	// case where the browser confidently returned the wrong element, and this is that case.
+	// A pipe is a stroke with a wide invisible band; a junction is a few screen pixels of drawn disc. The browser's answer
+	// is not the rule for a finger: a press off every symbol's ink goes to what is DRAWN nearest. A pipe's line counts as
+	// drawn: on it, or within its band, the press is the pipe unless a symbol's mark is nearer. A junction drawn smaller
+	// than TOUCH_NODE_MIN_PX keeps that much ground around its centre from any line, so zoomed out a press just off it, on the pipes through
+	// it, is still the junction and a drag from there moves it. Off every line, the node nearest within the finger's reach.
+	// The rejected alternative is the one this replaced: any node within reach outranking the line, which zoomed out made
+	// every pipe untappable (3 to 10 % of taps on a Net3 pipe selected it).
 	//
 	// **A NODE ALSO OUTRANKS A LABEL, AND THE ARGUMENT THAT IT SHOULD NOT WAS BACKWARDS.** It stood
 	// here for one review and was this: a node's data label is drawn a few pixels from its node,
@@ -10689,10 +10693,6 @@ var EngCalcs = EngCalcs || {};
 	// interaction on the phone (Tom, 2026-09-01, test 6: *"Dragging is fine on PC, even near nodes,
 	// but not on phone anywhere"*) and taking their handle away would deepen a defect that is
 	// already its own roadmap task rather than fix anything.
-	//
-	// **THE COST, SAID OUT LOUD:** a pipe drawn shorter on screen than twice the reach is entirely
-	// inside its own end nodes' reach and cannot be tapped. Screen pixels, so zooming in separates
-	// them and the pipe comes back.
 	function nodeOutranks(t) {
 		if (!t || t === svg) { return true; }
 		if (t.classList && t.classList.contains('lpn-vhandle')) { return false; }
@@ -10714,9 +10714,88 @@ var EngCalcs = EngCalcs || {};
 	// the desktop design. The ONE KNOB is still one knob -- reachPx(e) answers per press for both
 	// hands at every call site -- it is the PRECEDENCE that a finger gets and a pointer does not.
 	function touchNodeOver(cx, cy, hit) {
-		if (!nodeOutranks(hit)) { return hit; }
-		var n = nearestNodeNearScreen(cx, cy, TOUCH_REACH_PX);
-		return (n && nodeEls[n.id]) ? nodeEls[n.id].circle : hit;
+		var ink, pick;
+		// What a node never outranks (a vertex handle, a meter, a grip, ...) is kept before anything is measured.
+		if (hit && !(hit.dataset && hit.dataset.node !== undefined) && !nodeOutranks(hit)) { return hit; }
+		// A node's or pipe's data label over a symbol is read as it always was (the node outranks it, else it stays).
+		ink = hit && hit.dataset && (hit.dataset.nodelbl !== undefined || hit.dataset.linklbl !== undefined) ? [] : Geom.pickInkHits(pickItemsNear(cx, cy, 0), cx, cy);
+		// A finger whose POINT is on exactly one symbol's drawn ink (a pump or valve glyph, a Text, a Shape, a node)
+		// meant that symbol, whatever node is within reach.
+		if (ink.length === 1) {
+			pick = inkElement(ink[0]);
+			if (pick) { return pick; }
+		}
+		// Two or more inks are the chooser's: whatever was hit goes on to pickPressAt(), which reads the point itself.
+		if (ink.length > 1) { return hit; }
+		// **ON NO SYMBOL'S INK, WHAT IS DRAWN NEAREST, WHICHEVER BAND WAS HIT** (Tom, 2026-11-18: zoomed far out "I get
+		// either reservoir River or junction 61"). A reservoir keeps its size on the screen while a junction and a pump shrink to a
+		// few px beneath it, so its band lay over the whole cluster and took every press. One rule for a node band, a pipe's halo and
+		// bare map alike, so the outcome does not depend on which band is on top.
+		// **A PIPE'S LINE IS DRAWN INK TOO** (Tom, 2026-11-19, on his phone: *"I can't select the pipes even though they are
+		// clearly visible ... I think the real need is to let me select what I tap"*). A press on a pipe's line, or within its
+		// band, is that pipe unless a node's or glyph's ink is nearer; before, any node whose ink was within the finger's 24 px
+		// took it, and zoomed out every pipe is within 24 px of a junction. **A LABEL OVER THE PIPE DOES NOT HIDE IT EITHER**:
+		// where a data label or a Text was hit, a node within reach used to take the press and the pipe under the finger was
+		// never asked; the pipe's line now outranks that node by the same nearness, but never the label itself.
+		var lab = !!(hit && hit.dataset && (hit.dataset.nodelbl !== undefined || hit.dataset.linklbl !== undefined || hit.dataset.lbl !== undefined)),
+			sym = nearestSymbolInk(cx, cy, TOUCH_REACH_PX), line = nearestLineInk(cx, cy);
+		if (line && !(sym && sym.ground) && (lab ? sym && line.d < sym.d : !sym || line.d < sym.d)) { return line.el; }
+		return sym ? sym.el : hit;
+	}
+	// The element a picked ink item stands for (the one a plain press on it would hit), or null.
+	function inkElement(m) {
+		return m.kind === 'node' ? (nodeEls[m.id] && nodeEls[m.id].circle)
+			: m.kind === 'link' ? (linkEls[m.id] && linkEls[m.id].symbolHit)
+			: m.kind === 'label' ? (labelEls[m.id] && labelEls[m.id].text)
+			: (shapeEls[m.id] && shapeEls[m.id].g);
+	}
+	// The node or pump/valve symbol whose drawn ink is nearest the press, within `reach` px of it: {el: its element, d: px from
+	// the press to its ink, ground: whether the press is within TOUCH_NODE_MIN_PX of a junction's centre}, or null (a node wins a tie). pickItemsNear() bounds the candidates by the press, the reach and the
+	// largest symbol, so a tank or reservoir whose ink is nearest is eligible however far its centre is.
+	function nearestSymbolInk(cx, cy, reach) {
+		var items = pickItemsNear(cx, cy, reach), best = null, bestD = reach, ground = false, i, m, d;
+		for (i = 0; i < items.length; i++) {
+			m = items[i];
+			if (m.soft || (m.kind !== 'node' && m.kind !== 'link') || !inkElement(m)) { continue; }
+			d = Geom.pickExtentDistance(m, cx, cy);
+			// Within TOUCH_NODE_MIN_PX of a junction's centre the press is on the junction's own ground, which a line does not take.
+			if (m.kind === 'node' && m.circle && Math.hypot(cx - m.circle.x, cy - m.circle.y) <= TOUCH_NODE_MIN_PX) { ground = true; }
+			if (d < bestD || (d === bestD && best && m.kind === 'node' && best.kind !== 'node') || (!best && d <= bestD)) { best = m; bestD = d; }
+		}
+		return best ? { el: inkElement(best), d: bestD, ground: ground } : null;
+	}
+	// Half the width of the band a finger finds a line by, either side of its centreline: the pipe's own hit band, or the drawn
+	// stroke where that is wider. **Only a node gets the finger's 24 px of reach** (Tom, 2026-09-01: *"Everything other than a
+	// node is easy to tap"*): a line keeps its own mark.
+	function lineFingerBandPx() {
+		return Math.max(LPN_LINK_HIT_PX / 2, linkStrokeWidth() * (state.s || 1) / 2);
+	}
+	// The drawn line nearest a press, within lineFingerBandPx() of its centreline: {el: its band (`.lpn-link-hit`), d: px from the
+	// press to the stroke's edge, 0 on the stroke}, else null. Only a line that is drawn competes (a hidden one is passed over,
+	// not allowed to hide the next nearest), and never a zero-length pipe: an exploded assembly's is a point, offered by the
+	// chooser as a row (pickItemsNear), not a line. A link whose points all lie outside the band's box is not measured.
+	// One press asks up to three times (the long-press watch, the press, the tap), so the answer is kept for the same point and
+	// view until the next press begins (the long-press watch's pointerdown, which runs first, clears it).
+	var lineInkMemo = null;
+	function nearestLineInk(cx, cy) {
+		var key = cx + ',' + cy + ',' + state.s + ',' + state.tx + ',' + state.ty + ',' + doc.links.length, now = Date.now(), m = lineInkMemo;
+		if (m && m.key === key && now - m.t < 1000 && (!m.v || (m.v.el.isConnected !== false && linkEls[m.v.id] && linkEls[m.v.id].hit === m.v.el))) { return m.v; }
+		var w = screenToWorld(cx, cy), s = state.s || 1, half = lineFingerBandPx(), tol = half / s, best = null, bestPx = half,
+			i, j, l, le, pts, lo, hi, lox, hix, dPx, v;
+		for (i = 0; i < doc.links.length; i++) {
+			l = doc.links[i]; le = linkEls[l.id];
+			if (!le || !le.hit || !nodeById(l.from) || !nodeById(l.to)) { continue; }
+			pts = linkPointList(l);
+			lox = hix = pts[0].x; lo = hi = pts[0].y;
+			for (j = 1; j < pts.length; j++) { lox = Math.min(lox, pts[j].x); hix = Math.max(hix, pts[j].x); lo = Math.min(lo, pts[j].y); hi = Math.max(hi, pts[j].y); }
+			if (w.x < lox - tol || w.x > hix + tol || w.y < lo - tol || w.y > hi + tol) { continue; }
+			if (pts.length === 2 && Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) <= ZERO_LEN_EPS) { continue; }
+			dPx = Geom.nearestFractionOnPolyline(pts, w.x, w.y).dist * s;
+			if (dPx <= bestPx && hitIsVisible(le.line)) { best = le; bestPx = dPx; }
+		}
+		v = best ? { el: best.hit, id: best.hit.getAttribute('data-link'), d: Math.max(0, bestPx - linkStrokeWidth() * s / 2) } : null;
+		lineInkMemo = { key: key, t: now, v: v };
+		return v;
 	}
 	function nearestNodeNearScreen(clientX, clientY, pxTolerance) {
 		var w = screenToWorld(clientX, clientY), best = null, bestPx = pxTolerance, i, n, dPx;
@@ -10953,7 +11032,7 @@ var EngCalcs = EngCalcs || {};
 	// (it outranks every asset, see above), then the nearest Shape whose line or point is in reach.
 	// Returns { shape, pidx } with pidx -1 for the line, or null.
 	function shapeHitNear(cx, cy, px, gripsOnly) {
-		var w = screenToWorld(cx, cy), tolW = px / (state.s || 1), best = null, bestD = tolW, list = docShapesRead(), i, j, s, d, n;
+		var w = screenToWorld(cx, cy), best = null, bestD = px / (state.s || 1), list = docShapesRead(), i, j, s, d, n;
 		for (i = 0; i < list.length; i++) {
 			s = list[i];
 			if (!isSelected('shape', s.id) || !shapeEls[s.id]) { continue; }
@@ -10967,11 +11046,7 @@ var EngCalcs = EngCalcs || {};
 			s = list[i]; n = s.pts.length;
 			if (!shapeEls[s.id] || !n) { continue; }
 			if (n === 1) { d = Math.hypot(s.pts[0].x - w.x, s.pts[0].y - w.y); }
-			else {
-				d = Infinity;
-				for (j = 0; j + 1 < n; j++) { d = Math.min(d, distToSegment(w, s.pts[j], s.pts[j + 1])); }
-				if (s.closed) { d = Math.min(d, distToSegment(w, s.pts[n - 1], s.pts[0])); }
-			}
+			else { d = Geom.pointToPolylineDistance(s.closed ? s.pts.concat([s.pts[0]]) : s.pts, w.x, w.y); }
 			if (d <= bestD) { best = { shape: s, pidx: -1 }; bestD = d; }
 		}
 		return best;
@@ -14630,8 +14705,9 @@ var EngCalcs = EngCalcs || {};
 		// after nodes -- so what a reader sees on top is what a press must reach. The old worry that
 		// this steals a node's press is answered by the shape rather than by the layer: the grab
 		// shape is now the symbol's OWN OUTLINE (SYMBOL_SILHOUETTE) rather than a square round it,
-		// so it claims only the ground the pump covers. A FINGER still gives the node precedence
-		// wherever it is near one -- that is touchNodeOver(), unchanged, and it reads data-link.
+		// so it claims only the ground the pump covers. A FINGER off every symbol's ink gets what is
+		// drawn nearest, a node or a pipe's line -- that is touchNodeOver(), which lets one symbol
+		// under the point win.
 		var symbolG = null, symbolSvg = null, symbolHit = null, symbolBox = null;
 		if (l.type === 'pump' || l.type === 'valve') {
 			// `|| nodesLayer` is for the spike harnesses that build their own layer stack by hand and
@@ -16722,6 +16798,9 @@ var EngCalcs = EngCalcs || {};
 	var labelPassDeferred = false;
 	function buildDom() {
 		var i;
+		// A chooser open over the old drawing lists elements the new one may not have, or other ones
+		// under the same ids (undo, a project opened): it closes with the drawing it was about.
+		if (paneCtxMenuEl && paneCtxMenuEl.classList.contains('lpn-pick-chooser')) { paneCloseContextMenu(); }
 		// The elements laid out as the scenario showing sees them (Morph) before any is drawn.
 		morphViewSync();
 		linksLayer.innerHTML = ''; nodesLayer.innerHTML = ''; labelsLayer.innerHTML = '';
@@ -17105,12 +17184,7 @@ var EngCalcs = EngCalcs || {};
 		updateLinkGeometry(linkId);
 		scheduleSolve();
 	}
-	function distToSegment(p, a, b) {
-		var dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy,
-			t = len2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2 : 0;
-		t = Math.max(0, Math.min(1, t));
-		return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-	}
+	function distToSegment(p, a, b) { return Geom.pointToSegmentDistance(p.x, p.y, a.x, a.y, b.x, b.y); }
 	// **EVERY SVG ELEMENT ONE LINK OWNS, TORN DOWN IN ONE PLACE** (Tom, 2026-09-01: *"left zombie
 	// labels on the map on the phone and PC. Their size no longer scales. They don't move. I can't
 	// drag them. But I can use them to edit their pipe. Bad, bad, bad."*).
@@ -17928,10 +18002,10 @@ var EngCalcs = EngCalcs || {};
 			if (n) {
 				h = nodeLabelBase(n); ax = h.x; ay = h.y;
 			} else {
-				ax = (b.left + b.width / 2 - rr.left - state.tx) / sc;
-				ay = (b.top + b.height / 2 - rr.top - state.ty) / sc;
+				ax = (b.left + b.width / 2 - rr.left - (svg.clientLeft || 0) - state.tx) / sc;
+				ay = (b.top + b.height / 2 - rr.top - (svg.clientTop || 0) - state.ty) / sc;
 			}
-			var sx = state.tx + sc * ax + rr.left, sy = state.ty + sc * ay + rr.top;
+			var sx = state.tx + sc * ax + rr.left + (svg.clientLeft || 0), sy = state.ty + sc * ay + rr.top + (svg.clientTop || 0);
 			fitItem(out, ax, ay, sx - b.left, b.right - sx, sy - b.top, b.bottom - sy);
 		}
 		return out;
@@ -23697,6 +23771,9 @@ var EngCalcs = EngCalcs || {};
 	document.addEventListener('keydown', function (e) {
 		if (e.key !== 'Delete' && e.key !== 'Backspace') { return; }
 		if (keyboardIsTyping()) { return; }
+		// A key typed in an open menu (the pick chooser holds the focus on its first row) is the menu's:
+		// the selection it leaves untouched is not what the reader is looking at.
+		if (paneCtxMenuEl && paneCtxMenuContains(document.activeElement)) { return; }
 		if (!selection) {
 			// Only for Delete. Backspace with nothing selected is a browser gesture people press by
 			// habit and answering it with a notice would be noise on a page they are only reading.
@@ -36486,6 +36563,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		else if (key === 'End') { i = n - 1; }
 		else if (key === 'Escape' || key === 'Esc' || key === 'Tab') {
 			back = paneCtxReturnFocus;
+			paneCtxReturnFocus = null;
 			paneCloseContextMenu();
 			if (back && back.focus) { try { back.focus(); } catch (err) { /* gone with a rebuild */ } }
 			if (e.preventDefault) { e.preventDefault(); }
@@ -36542,14 +36620,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return false;
 	}
 	function paneCloseContextMenu() {
-		if (paneCtxMenuEl && paneCtxMenuEl.parentNode) { paneCtxMenuEl.parentNode.removeChild(paneCtxMenuEl); }
+		var gone = paneCtxMenuEl;
+		if (gone && gone.parentNode) { gone.parentNode.removeChild(gone); }
 		paneCtxMenuEl = null;
+		if (gone && gone._lpnOnClose) { gone._lpnOnClose(); }
 	}
 	// Closed by anything else that happens on the page -- a left click elsewhere, a key, or the
 	// table rebuilding out from under it (renderPaneTable never reaches into this, so a stale
 	// row/column would otherwise sit in a menu whose target no longer exists).
 	document.addEventListener('mousedown', function (e) {
-		if (paneCtxMenuEl && !paneCtxMenuContains(e.target)) { paneCloseContextMenu(); }
+		// A finger's lift sends a compatibility mousedown to whatever is under it, which is the map and
+		// not a just-opened menu: `_lpnGhostUntil` is the chooser's window for ignoring that one.
+		if (paneCtxMenuEl && !paneCtxMenuContains(e.target) && !(Date.now() < (paneCtxMenuEl._lpnGhostUntil || 0))) { paneCloseContextMenu(); }
 	});
 	document.addEventListener('keydown', function (e) {
 		if (paneCtxMenuEl && e && e.key === 'Escape') { paneCloseContextMenu(); }
@@ -60676,7 +60758,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		//
 		// One layer between the two answers both: above every pipe, below every node, by
 		// construction rather than by anybody remembering. `touchNodeOver()` is the finger's
-		// separate rule and is unaffected -- it reads `nodeOutranks()` and is deliberately touch-only
+		// separate rule, reading the ink under the point and then `nodeOutranks()`, and is deliberately touch-only
 		// (a pointer can see what it is over and move three pixels; a finger covers the target).
 		linkSymbolLayer = el('g', { 'class': 'lpn-symbols' }, modelLayer);
 		nodesLayer = el('g', { 'class': 'lpn-symbols' }, modelLayer);
@@ -61594,6 +61676,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var gestureMoved = false;
 		svg.addEventListener('pointerdown', function (e) {
 			gestureMoved = false;
+			pickPress = null;
 			if (regMode) { return; } // a Scale/Position registration click sequence is pending -- see wireBackdropMenu()
 			// **GUARDED, BECAUSE A THROW HERE TAKES THE WHOLE GESTURE WITH IT.** setPointerCapture()
 			// rejects with NotFoundError when the browser no longer considers the pointer active, and
@@ -61719,15 +61802,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Touch only, so no pointer gesture changes at all; and ABOVE selectFromHit(), so the
 			// promoted node is what gets selected -- the pointerdown-selects rule of Task 415 stays
 			// true of a near-miss drag exactly as it is of a direct one.
-			if (e.pointerType === 'touch') {
+			if (fingerRule(e)) {
 				t = touchNodeOver(e.clientX, e.clientY, t);
 			}
 			// A Shape is found by distance, under every asset; a selected Shape's grip over them all.
 			t = shapeHitOver(e.clientX, e.clientY, t, reachPx(e));
+			// **A PRESS THAT COULD EQUALLY MEAN SEVERAL ELEMENTS SELECTS NONE OF THEM YET**:
+			// the tap that ends it opens the chooser (pointerup, below), and a drag from it moves what
+			// the press landed on as it always did, selecting that at the first frame of the drag
+			// (`drag.deferSel`). So a dismissed chooser has changed nothing.
+			pickPress = pickPressAt(e, t);
 			// **SHIFT ADDS, AND ADDS BY TOGGLING** (Task 266). It is how a marquee that caught one
 			// thing too many is corrected, and how a selection of three unrelated pipes is built at
 			// all -- neither of which any ring can do.
-			if (e.shiftKey) { toggleFromHit(t); } else { selectFromHit(t); }
+			if (!pickPress) { if (e.shiftKey) { toggleFromHit(t); } else { selectFromHit(t); } }
 			if (t.dataset.shape !== undefined || t.dataset.shapept !== undefined) {
 				// A Shape moves whole; its grip moves one point (Task 779).
 				drag = shapeDragStart(t, e, common) || Object.assign({ type: 'pan', tx0: state.tx, ty0: state.ty }, common);
@@ -61815,6 +61903,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			} else {
 				drag = { type: 'pan', tx0: state.tx, ty0: state.ty }; Object.assign(drag, common);
 			}
+			if (pickPress && drag) { drag.deferSel = t; drag.deferShift = !!e.shiftKey; }
 		});
 		svg.addEventListener('pointermove', function (e) {
 			if (!pointers.has(e.pointerId)) { return; }
@@ -61830,11 +61919,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (typeof drag.startX === 'number' &&
 					Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < tapMovePx(e)) { return; }
 				gestureMoved = true;
+				if (drag.deferSel) {
+					// The press that would have been a chooser became a drag: select what it grabbed.
+					if (drag.deferShift) { toggleFromHit(drag.deferSel); } else { selectFromHit(drag.deferSel); }
+					drag.deferSel = null; pickPress = null;
+				}
 			}
 			dragDirty = true;
 		});
 		function endPointer(e, cancelled) {
 			pointers.delete(e.pointerId);
+			if (cancelled) { pickPress = null; }
 			// The Zoom Window release (ROADMAP Task 682; R-180) -- a cancelled pointer drops the box
 			// rather than zooming to wherever the browser happened to take the gesture away, the
 			// same rule select-area's own cancel follows two lines down. A release that is not
@@ -62010,7 +62105,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// still not a tap. Both, because neither alone is the whole question. See TAP_MOVE_PX
 			// for why the number is now the gesture's own rather than a flat 4.
 			if (!downPt || gestureMoved ||
-				Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) >= tapMovePx(e)) { downPt = null; return; }
+				Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) >= tapMovePx(e)) { downPt = null; pickPress = null; return; }
 			// WHAT KIND OF PRESS THIS WAS, decided here because this is where both halves of it
 			// are known. A pointer is always a plain 'click'; a finger is a 'tap' or, past the
 			// long-press threshold, a 'hold'. Nothing but the profile chooser reads it today.
@@ -62023,32 +62118,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// noteMapTap().
 			noteMapTap(downPt.touch);
 			downPt = null;
+			// A tap that could equally mean several elements asks which; see pickPressAt().
+			if (mode === 'select' && pickPress && pickPress.id === e.pointerId) {
+				var pickAsk = pickPress;
+				pickPress = null;
+				openPickChooser(pickAsk);
+				return;
+			}
 			// elementFromPoint, not e.target: setPointerCapture(svg) retargets pointerup's
 			// target to the capturing element (svg itself) on desktop Chrome, so e.target here
 			// is never the actual node/link/label clicked -- see phase0-acceptance.md round 2.
 			var w = screenToWorld(e.clientX, e.clientY), t = mapHitAt(e.clientX, e.clientY);
-			// **AND ON A FINGER, A NEAR MISS ON AN EXISTING ASSET STILL COUNTS** (Task 417, and this
-			// is the half Tom's parenthesis names -- *"any asset, not just a new asset"*). The
-			// add-* branches below have always had a screen-pixel snap; SELECT mode never did. It
-			// asks the browser what is under the point and accepts it within HIT_SLOP_PX, which is
-			// 2 -- so tapping a junction and missing its dot by five pixels opens nothing at all,
-			// and the user cannot tell that from a press the page dropped.
-			//
-			// **TOUCH ONLY, WHICH IS WHY IT IS SAFE TO ADD AT ALL.** A pointer gesture never reaches
-			// these two lines, so no desktop behaviour moves.
-			//
-			// **AND SINCE TASK 562 THE SECOND LINE OVERRULES THE BROWSER RATHER THAN MERELY FILLING
-			// IN FOR IT.** The note here used to say the fallback *"only runs where the real hit
-			// test found BARE MAP, so it can never overrule what the browser did find"*; that was a
-			// deliberate safety property and Tom's ruling supersedes it (*"nodes need to get
-			// precedence always, because they are hardest to aim at"*). Filling in bare map cannot
-			// fix a tap 8 px off a junction, because that tap is not on bare map -- it is on the
-			// pipe's halo, and the pipe editor is what opened. So: the first line still fills in
-			// bare map with the nearest ASSET of any kind, and the second then lets a node within
-			// reach outrank a link. touchNodeOver() carries the rule and names what a node does not
-			// outrank.
-			if (e.pointerType === 'touch' && mode === 'select') {
-				if (t === svg) { t = touchAssetNear(e.clientX, e.clientY) || t; }
+			// **ON A FINGER, WHAT IS DRAWN UNDER OR NEAREST THE PRESS** (Task 417: *"any asset, not just a new asset"*;
+			// Task 562; Task 861 round 9). The browser accepts a hit only within HIT_SLOP_PX of a mark, so a junction missed
+			// by five pixels would open nothing. touchNodeOver() is the one door, the same one the press went through: a
+			// symbol's own ink, else a pipe's line within its band unless a symbol's mark is nearer, else the node nearest
+			// within reach. Touch only, so a pointer gesture never reaches it and no desktop behaviour moves.
+			if (fingerRule(e) && mode === 'select') {
 				t = touchNodeOver(e.clientX, e.clientY, t);
 				// **AND A METER GETS THE SAME REACH A NODE DOES, for the same reason** (Task 247):
 				// it is deliberately a 3 px dot at system zoom, which makes it the one symbol on
@@ -62722,10 +62808,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// **THE MAP'S RIGHT-CLICK MENU, AS A ROW LIST** -- [{label, enabled, tip, run}] -- so a later command
 	// (Task 784's Time series graph) is one more entry. A row that does not apply is greyed, never hidden.
-	function openMapContextMenu(x, y, rows) {
+	// `opts` (optional): cls, an extra class; onClose(), run when it closes by any door; ghostMs, a
+	// window after a finger's tap in which the lift's compatibility mousedown does not close it; place(menu), placing it itself instead of the edge clamp. A
+	// row may carry hover(on), called when the pointer or the keyboard is on it and when it leaves.
+	function openMapContextMenu(x, y, rows, opts) {
 		var menu = document.createElement('div'), first = null;
 		paneCloseContextMenu();
-		menu.className = 'lpn-pane-ctxmenu';
+		paneCtxReturnFocus = null;   // a table menu's cell is not where Escape on this one goes back to
+		menu.className = 'lpn-pane-ctxmenu' + (opts && opts.cls ? ' ' + opts.cls : '');
+		if (opts && opts.onClose) { menu._lpnOnClose = opts.onClose; }
+		if (opts && opts.ghostMs) { menu._lpnGhostUntil = Date.now() + opts.ghostMs; }
 		menu.setAttribute('role', 'menu');
 		menu.style.left = x + 'px';
 		menu.style.top = y + 'px';
@@ -62740,14 +62832,279 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			off = r.enabled === false;
 			if (off) { b.setAttribute('aria-disabled', 'true'); if (r.tip) { b.title = r.tip; } }
 			b.addEventListener('click', function () { if (off) { return; } paneCloseContextMenu(); r.run(); });
+			if (r.hover) {
+				['mouseenter', 'focus'].forEach(function (ev) { b.addEventListener(ev, function () { r.hover(true); }); });
+				['mouseleave', 'blur'].forEach(function (ev) { b.addEventListener(ev, function () { r.hover(false); }); });
+			}
 			menu.appendChild(b);
 			if (!first && !off) { first = b; }
 		});
 		document.body.appendChild(menu);
 		paneCtxMenuEl = menu;
-		paneClampMenu(menu, x, y);
+		if (opts && opts.place) { opts.place(menu); } else { paneClampMenu(menu, x, y); }
 		if (first) { first.focus(); }
 	}
+	// ---- THE PICK CHOOSER --------------------------------------------------------------
+	//
+	// **WHEN ONE CLICK HITS MORE THAN ONE SYMBOL, ASK WHICH.** Tom, 2026-11-14: *"a disambiguating
+	// chooser when there are multiple elements in one click such as when any assembly is exploded
+	// ... I find that it's hard for me to work with this without that feature."* His earlier call on
+	// coincident plain elements: *"a box asking which one (AutoCAD's Ctrl selection cycling noted,
+	// not wanted first)."* So a box, not cycling.
+	//
+	// **THE BOX IS STRICTLY AN OVERLAP DISAMBIGUATOR** (Tom, 2026-11-16: *"If you see a Properties box,
+	// it's because you picked an unambiguous symbol ... If you see a disambiguator box, you know that you
+	// picked an overlap"*): it opens only when the pressed POINT lies on the drawn ink of two or more
+	// symbols, wherever else they touch. Any other press is a plain click, nearest within the pickbox or
+	// finger's reach. The one exception: a symbol with none of its ink showing (all of it under other
+	// symbols) joins the box when the press lands on any symbol hiding it. **NO LINE IS IN THE LIST**: no pipe
+	// and no Shape that is an open polyline (*"all symbols, shapes, and text, but not pipes"*); a
+	// click with only lines under it is an ordinary click, which may select a pipe. The one pipe that
+	// is a row is a point: its two ends at one point (an exploded
+	// assembly's zero-length pipe); two pipes drawn exactly over each other cannot be reached by a click.
+	// The element the browser itself hit (never a plain pipe), when it is a row, is the first (`first`). The symbols are
+	// a node (any kind), a pump or valve glyph, a Text, and a Shape that is a point or closed.
+	// **AT MOST PICK_MAX_ROWS (6) ROWS** (*"a list of more than about 4 to 5 elements is not
+	// helpful"*): the symbol nearest the press and those truly coincident with it first, then the
+	// nearest others that overlap it, by distance from the press. A mouse press is a point.
+	// **A FINGER'S POINT ON INK IS READ AS A MOUSE'S** (Tom, 2026-11-18, of Pump 335 beside Junctions 60 and
+	// 61 on a phone: *"I repeatedly select N60 or N61"*): one symbol under the point is selected (touchNodeOver)
+	// though a node is within reach, and two inks open the box. Off all ink the finger's reach is the old one.
+	// Geom.pickSymbols() is the rule, pure and in screen pixels; pickItemsNear() hands it
+	// the drawn extents, from the draw code's own size helpers. pickCandidatesAt() is the one door;
+	// an assembly group would map the list it returns (members to one row) and nothing else here
+	// would change. `dev/lpn-spike/pick-chooser-zoom-browser-harness.js` counts it on Net3.
+	//
+	// **THE BOX IS THE MAP'S OWN MENU** (openMapContextMenu), so arrows, Home/End, Enter and Escape are
+	// the menu's. **A PRESS ELSEWHERE ON THE MAP CLOSES IT AND GOES THROUGH** (Tom, 2026-11-15: *"Let
+	// it go through"*): the same press is an ordinary press on what it hit, and on bare map does what a
+	// bare-map press always does. Rows are
+	// buttons, finger-sized on a coarse pointer by CSS; nothing depends on hover. The element a row
+	// is on wears the hover mark on the map as an extra. Choosing a row selects and opens that
+	// element the way a click on it does, Shift-added when the press was Shift-held.
+	var PICK_KIND_RANK = { node: 0, link: 1, label: 2, shape: 3 };
+	var PICK_MAX_ROWS = 6;
+	// The bounding box of each symbol's drawn silhouette in the icon's own 24-unit frame (the box the
+	// symbol is stretched to is bigger: the silhouette is what the reader sees). Read off
+	// SYMBOL_SILHOUETTE above: reservoir M3.5 5.5H20.5L12 20Z, tank M4 6.5H20V17.5H4Z, the pump's
+	// casing (a circle of 6 about 9,13) and tail, the valve's two triangles.
+	var SYMBOL_INK = {
+		reservoir: { x0: 3.5, y0: 5.5, x1: 20.5, y1: 20 }, tank: { x0: 4, y0: 6.5, x1: 20, y1: 17.5 },
+		pump: { x0: 3, y0: 7, x1: 22.5, y1: 19 }, valve: { x0: 3, y0: 3, x1: 21, y1: 21 }
+	};
+	// A node's drawn extent in client px, centred at (px, py): a junction's disc (nodeRadius), a
+	// reservoir's or tank's silhouette (nodeSymbolSize and SYMBOL_INK).
+	function pickNodeItem(n, s, px, py) {
+		var sz, ink, k;
+		if (n.type === 'reservoir' || n.type === 'tank') {
+			sz = nodeSymbolSize(n); ink = SYMBOL_INK[n.type];
+			k = { kind: 'node', id: n.id, type: n.type, rank: PICK_KIND_RANK.node, rect: {
+				l: px - sz.w * s / 2 + sz.w * s * ink.x0 / SYMBOL_VIEWBOX, r: px - sz.w * s / 2 + sz.w * s * ink.x1 / SYMBOL_VIEWBOX,
+				t: py - sz.h * s / 2 + sz.h * s * ink.y0 / SYMBOL_VIEWBOX, b: py - sz.h * s / 2 + sz.h * s * ink.y1 / SYMBOL_VIEWBOX } };
+			// A reservoir is drawn as a downward triangle (SYMBOL_SILHOUETTE.reservoir, M3.5 5.5H20.5L12 20Z): the empty corners of its box are not ink.
+			if (n.type === 'reservoir') {
+				k.parts = [{ poly: [[3.5, 5.5], [20.5, 5.5], [12, 20]].map(function (c) { return { x: px - sz.w * s / 2 + sz.w * s * c[0] / SYMBOL_VIEWBOX, y: py - sz.h * s / 2 + sz.h * s * c[1] / SYMBOL_VIEWBOX }; }) }];
+			}
+			return k;
+		}
+		k = nodeRadius(n) * s;
+		return { kind: 'node', id: n.id, type: n.type, rank: PICK_KIND_RANK.node, circle: { x: px, y: py, r: k } };
+	}
+	// A pump's or valve's glyph: its silhouette's pieces (casing and tail, or two triangles) and the box round them, turned with the glyph (place, angle and flip as
+	// positionPumpSymbol() writes them), centred where the casing is, not where the pipe's midpoint is.
+	function pickGlyphItem(l, pl, s, px, py) {
+		var k = pumpSymbolSize(l.type) * s / SYMBOL_VIEWBOX, ink = SYMBOL_INK[l.type], a = pl.angle * Math.PI / 180,
+			ux = Math.cos(a), uy = Math.sin(a), ox = ((ink.x0 + ink.x1) / 2 - SYMBOL_VIEWBOX / 2) * k,
+			oy = ((ink.y0 + ink.y1) / 2 - SYMBOL_VIEWBOX / 2) * k * (pl.flip ? -1 : 1);
+		// The silhouette's own pieces (SYMBOL_SILHOUETTE), turned the same way: a pump's casing and tail, a valve's
+		// two triangles. The quad is only the box round them.
+		function at(lx, ly) {
+			var X = (lx - SYMBOL_VIEWBOX / 2) * k, Y = (ly - SYMBOL_VIEWBOX / 2) * k * (pl.flip ? -1 : 1);
+			return { x: px + X * ux - Y * uy, y: py + X * uy + Y * ux };
+		}
+		function tri(a, b, c) { return { poly: [at(a[0], a[1]), at(b[0], b[1]), at(c[0], c[1])] }; }
+		var c9 = at(9, 13), parts = l.type === 'pump'
+			? [{ circle: { x: c9.x, y: c9.y, r: 6 * k } }, { poly: [at(9, 7), at(22.5, 7), at(22.5, 13), at(9, 13)] }]
+			: [tri([3, 3], [3, 21], [12, 12]), tri([21, 3], [21, 21], [12, 12])];
+		return { kind: 'link', id: l.id, type: l.type, rank: PICK_KIND_RANK.link, parts: parts, quad: {
+			cx: px + ox * ux - oy * uy, cy: py + ox * uy + oy * ux, hw: (ink.x1 - ink.x0) * k / 2, hh: (ink.y1 - ink.y0) * k / 2, ux: ux, uy: uy } };
+	}
+	// A node's distance in client px from a press to its drawn extent (0 on the ink).
+	function nodeInkDistPx(n, cx, cy, rect) {
+		var r = rect || svg.getBoundingClientRect(), s = state.s || 1;
+		return Geom.pickExtentDistance(pickNodeItem(n, s, r.left + svg.clientLeft + state.tx + nodeDrawX(n) * s, r.top + svg.clientTop + state.ty + nodeDrawY(n) * s), cx, cy);
+	}
+	// Every SYMBOL the page drew near a press, as a client-px extent for Geom.pickSymbols(): a
+	// junction's disc, a reservoir's or tank's silhouette, a pump's or valve's turned glyph, a Text's
+	// words, a Shape that is a point or closed. Never a pipe and never an open polyline, with ONE
+	// exception that is not a line on the screen: **a pipe whose two ends are at one point
+	// in the drawing (never merely close on screen) is a point**, and is a circle at its midpoint (an exploded assembly's zero-length pipe, which no
+	// click could otherwise reach). The sizes are the draw code's own helpers, so what overlaps here
+	// is what the reader sees overlap. Every kind is bounded by the press, `reach` and the largest
+	// symbol before anything is measured.
+	function pickItemsNear(cx, cy, reach) {
+		var items = [], at = {}, r = svg.getBoundingClientRect(), s = state.s || 1, i, n, l, le, lb, shp, px, py, b, pl, pts, fa, fb, len, qx, qy,
+			big = Math.max(pumpSymbolSize('pump'), nodeSymbolSize({ type: 'tank' }).w, nodeSymbolSize({ type: 'reservoir' }).w, 2 * JUNCTION_R * symbolFactor()) * s,
+			near = reach + big, textNear = reach + 600;
+		// The drawing starts inside the svg's border: the origin is the client box, as the drawn ink is.
+		function sx(wx) { return r.left + svg.clientLeft + state.tx + wx * s; }
+		function sy(wy) { return r.top + svg.clientTop + state.ty + wy * s; }
+		function rectOf(box) { return box.width > 0 || box.height > 0 ? { l: box.left, t: box.top, r: box.right, b: box.bottom } : null; }
+		function inNear(x, y, w) { return Math.abs(x - cx) <= w && Math.abs(y - cy) <= w; }
+		// One pass over the nodes holds every drawn position, so the links never ask for one again.
+		for (i = 0; i < doc.nodes.length; i++) {
+			n = doc.nodes[i];
+			px = nodeDrawX(n); py = nodeDrawY(n);
+			at[n.id] = { x: px, y: py, r: nodeRadius(n) };
+			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
+		}
+		for (i = 0; i < doc.links.length; i++) {
+			l = doc.links[i]; le = linkEls[l.id]; fa = at[l.from]; fb = at[l.to];
+			if (!le || !fa || !fb) { continue; }
+			if (le.symbolHit) {
+				// With no bend the symbol is at the chord's middle: a link whose middle is far off is not looked at further.
+				if (!(l.verts && l.verts.length) && !inNear(sx((fa.x + fb.x) / 2), sy((fa.y + fb.y) / 2), near)) { continue; }
+				pl = linkSymbolPlace(l);
+				if (pl && inNear(sx(pl.x), sy(pl.y), near) && hitIsVisible(le.symbolHit)) { items.push(pickGlyphItem(l, pl, s, sx(pl.x), sy(pl.y))); }
+				continue;
+			}
+			// A visible line is never a row. A pipe is a point only when its two ends are at one point
+			// in the drawing (ZERO_LEN_EPS, at any zoom): an exploded assembly's zero-length pipe.
+			if (Math.hypot(fa.x - fb.x, fa.y - fb.y) > ZERO_LEN_EPS || !inNear(sx(fa.x), sy(fa.y), near + 2 * fa.r * s)) { continue; }
+			pts = linkPointList(l);
+			len = Geom.polylineLength(pts) * s;
+			pl = Geom.pointAlongPolyline(pts, 0.5); qx = sx(pl.x); qy = sy(pl.y);
+			if (inNear(qx, qy, near)) { items.push({ kind: 'link', id: l.id, type: l.type, rank: PICK_KIND_RANK.link, soft: true, circle: { x: qx, y: qy, r: Math.max(len / 2, 0.5) } }); }
+		}
+		for (i = 0; i < (doc.labels || []).length; i++) {
+			lb = doc.labels[i]; le = labelEls[lb.id];
+			if (!le || !le.text) { continue; }
+			pl = textLabelPoint(lb);
+			if (!pl || !inNear(sx(pl.x), sy(pl.y), textNear) || !hitIsVisible(le.text)) { continue; }
+			b = rectOf(le.text.getBoundingClientRect());
+			if (b) { items.push({ kind: 'label', id: lb.id, type: lb.type, rank: PICK_KIND_RANK.label, rect: b }); }
+		}
+		docShapesRead().forEach(function (sh) {
+			var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+			shp = sh; pts = shp.pts || [];
+			if (!shapeEls[shp.id] || !pts.length || (pts.length > 1 && !shp.closed)) { return; }   // an open polyline is a line
+			pts = pts.map(function (p) { return { x: sx(p.x), y: sy(p.y) }; });
+			pts.forEach(function (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+			if (cx < x0 - reach || cx > x1 + reach || cy < y0 - reach || cy > y1 + reach) { return; }
+			items.push({ kind: 'shape', id: shp.id, type: shp.type, rank: PICK_KIND_RANK.shape, outline: { pts: pts, closed: !!shp.closed } });
+		});
+		return items;
+	}
+	// The chooser's rows for a press: [] when the click is ordinary, else two to PICK_MAX_ROWS rows.
+	// The reach is the pickbox's own, unchanged: a finger's 24 px, a mouse's half the node band.
+	function pickCandidatesAt(cx, cy, touch, first) {
+		var reach = touch ? TOUCH_REACH_PX : LPN_NODE_HIT_PX / 2;
+		return Geom.pickSymbols(pickItemsNear(cx, cy, reach), cx, cy, { cap: PICK_MAX_ROWS, first: first });
+	}
+	// "Junction J1", "Pump 9", "Shape S1", "Text" and its first words. The type word is the one the toolbar uses.
+	function pickRowLabel(c) {
+		var pc = EngCalcs.pageConfig || {}, el, words;
+		if (c.kind === 'shape') { return shapeNoun(shapeById(c.id)); }
+		if (c.kind === 'label') {
+			el = labelById(c.id);
+			words = String((el && effective(el, 'text')) || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+			// A Text still saying just "Text" is named by its ID, as the other rows are.
+			return (pc.lpn_tool_add_text || 'Text') + ' ' + ((words && words !== (pc.lpn_tool_add_text || 'Text')) ? words : c.id);
+		}
+		return reportTypeNoun(c.kind, c.type) + ' ' + c.id;
+	}
+	// The rows' words, no two alike: a Text whose first words match another row's is named by its ID too.
+	function pickRowLabels(list) {
+		var out = list.map(pickRowLabel), seen = {}, i;
+		out.forEach(function (w) { seen[w] = (seen[w] || 0) + 1; });
+		for (i = 0; i < list.length; i++) {
+			if (seen[out[i]] > 1 && list[i].kind === 'label') { out[i] = out[i] + ' (' + list[i].id + ')'; }
+		}
+		return out;
+	}
+	var pickPress = null;
+	// The press that may become a chooser: Select mode, the main button, on bare map, a junction, a
+	// pipe, a Text or a Shape (never a data label, a handle, a meter or a Shape's grip: those were pressed on purpose).
+	function pickPressAt(e, t) {
+		var list;
+		if (mode !== 'select' || (e.button !== undefined && e.button !== 0)) { return null; }
+		// A Text over a pile is one more thing the press could mean, so it may start a chooser too.
+		if (!t || (t !== svg && t.dataset.node === undefined && t.dataset.lbl === undefined && t.dataset.shape === undefined &&
+			!(t.dataset.link !== undefined && !t.classList.contains('lpn-vhandle')))) { return null; }
+		list = pickCandidatesAt(e.clientX, e.clientY, fingerRule(e), pickHitOf(t));
+		return list.length >= 2 ? { id: e.pointerId, x: e.clientX, y: e.clientY, shift: !!e.shiftKey,
+			touch: e.pointerType === 'touch', list: list } : null;
+	}
+	// What a plain click on the element the browser hit would select, as {kind, id}; the box leads with it
+	// when it is one of the rows. A plain pipe is not offered (a line).
+	function pickHitOf(h) {
+		var d = (h && h.dataset) || {}, sh;
+		if (d.node !== undefined) { return { kind: 'node', id: d.node }; }
+		if (d.link !== undefined && h.classList.contains('lpn-link-symbol-hit')) { return { kind: 'link', id: d.link }; }
+		if (d.lbl !== undefined) { return { kind: 'label', id: d.lbl }; }
+		if (d.shape !== undefined) { sh = shapeById(d.shape); if (sh && (sh.pts.length === 1 || sh.closed)) { return { kind: 'shape', id: d.shape }; } }
+		return null;
+	}
+	// The row's element wears the hover mark through setHoverPreview(), the one write site, so the
+	// page's record of what is marked cannot go stale; viaLabel lights it and opens no hover card.
+	function pickHover(c, on) {
+		setHoverPreview(on ? { kind: c.kind, id: c.id, viaLabel: true } : null);
+	}
+	function pickChoose(c, p) {
+		// A Shape has no popup of its own: its Properties are the multi-properties box.
+		var open = { node: openPopup, link: openLinkPopup, label: openLabelPopup,
+			shape: function () { openMultiProperties(); } }[c.kind];
+		if (!selectionExists({ kind: c.kind, id: c.id })) { return; }
+		if (p.shift) {
+			toggleInSelection(c.kind, c.id);
+			if (selectionCount()) { openMultiProperties(); } else { closePopup(); }
+			return;
+		}
+		setSelection(c.kind, c.id);
+		open(c.id, p.x, p.y);
+	}
+	// **NO ROW SITS UNDER THE PRESS POINT.** The box goes to the lower right of the point (a finger
+	// covers more, so a bigger gap), else lower left, upper right, upper left: the first that lies
+	// wholly in the window. A box taller than the window is pinned to its top and scrolls.
+	function pickPlace(menu, p) {
+		var r = menu.getBoundingClientRect(), vw = window.innerWidth || 0, vh = window.innerHeight || 0,
+			gap = p.touch ? 28 : 8, pad = 4;
+		// One axis at a time: the side of the press that fits whole, else the side kept clear of the press
+		// and pinned to the window edge. The box then clears the press on at least one axis whenever it can.
+		function axis(at, size, room) {
+			var c = [at + gap, at - gap - size], i, v;
+			for (i = 0; i < 2; i++) { if (c[i] >= pad && c[i] + size <= room - pad) { return { v: c[i], fit: true }; } }
+			for (i = 0; i < 2; i++) {
+				v = Math.max(pad, Math.min(c[i], room - pad - size));
+				if (v > at || v + size < at) { return { v: v, fit: false }; }
+			}
+			return { v: Math.max(pad, Math.min(c[0], room - pad - size)), fit: false };
+		}
+		menu.style.left = axis(p.x, r.width, vw).v + 'px';
+		menu.style.top = axis(p.y, r.height, vh).v + 'px';
+	}
+	function openPickChooser(p) {
+		var pc = EngCalcs.pageConfig || {};
+		var words = pickRowLabels(p.list);
+		openMapContextMenu(p.x, p.y, p.list.map(function (c, i) {
+			return { label: words[i], enabled: true, hover: function (on) { pickHover(c, on); },
+				run: function () { pickChoose(c, p); } };
+		}), { cls: 'lpn-pick-chooser', ghostMs: p.touch ? GHOST_CLICK_MS : 0,
+			place: function (menu) { pickPlace(menu, p); },
+			onClose: function () { pickHover(null, false); } });
+		if (paneCtxMenuEl) {
+			paneCtxMenuEl.setAttribute('aria-label', pc.lpn_pick_chooser_label || 'Select one of the elements here');
+			// A finger's lift sends a compatibility click to the point it pressed: no row answers it.
+			ghostClickShield(paneCtxMenuEl);
+		}
+	}
+	// A press elsewhere on the map while the chooser is open closes it and goes on to do what it
+	// always does (Tom, 2026-11-15: "Let it go through"); it is not swallowed.
+	document.addEventListener('pointerdown', function (e) {
+		if (!paneCtxMenuEl || !paneCtxMenuEl.classList.contains('lpn-pick-chooser')) { return; }
+		if (paneCtxMenuContains(e.target) || !ctxOnCanvas(e)) { return; }
+		paneCloseContextMenu();
+	}, true);
 	// **ONLY A NODE, A LINK OR A TEXT IS INTERCEPTED** (a node's or link's own label counts as that
 	// asset, marked `onLabel`). Captured on the document ahead of the map's press handlers, so the
 	// press neither selects, drags nor opens a property sheet; empty canvas (right-drag pans) and
@@ -62800,11 +63157,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	document.addEventListener('pointerdown', function (e) {
 		var t;
+		lineInkMemo = null;   // a new press measures afresh; the memo serves only this press's own repeats (nearestLineInk)
 		if (lpress && lpress.id !== e.pointerId) { lpCancel(); lpSwallowClickUntil = 0; return; } // a second finger
 		lpress = null;
 		if ((e.pointerType !== 'touch' && e.pointerType !== 'pen') || !ctxOnCanvas(e) || mode !== 'select' || profileDrawActive() || profileEditActive()) { return; }
 		t = mapHitAt(e.clientX, e.clientY);
-		if (e.pointerType === 'touch') { t = touchNodeOver(e.clientX, e.clientY, t); }
+		if (fingerRule(e)) { t = touchNodeOver(e.clientX, e.clientY, t); }
 		t = ctxTargetFromHit(t);
 		if (!t) { return; }
 		lpSwallowClickUntil = 0;
@@ -76897,7 +77255,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// which is what a position:fixed popup wants.
 	function worldToScreen(wx, wy) {
 		var r = svg.getBoundingClientRect();
-		return { x: r.left + state.tx + wx * state.s, y: r.top + state.ty + wy * state.s };
+		return { x: r.left + (svg.clientLeft || 0) + state.tx + wx * state.s, y: r.top + (svg.clientTop || 0) + state.ty + wy * state.s };
 	}
 	// Where an element's property popup opens. NOT at the click point: on an orthogonal network a
 	// popup centred on the element covers the elements directly north and south of it, which are

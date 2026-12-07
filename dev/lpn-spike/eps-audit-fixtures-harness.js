@@ -8,6 +8,7 @@
 // the page's own export of it must run the same in EPANET (a [TIMES] value or tank column the page drops shows here), and
 // each fixture must still exercise what it is for (a negative emitter flow, a tank that fills and empties, a pump that
 // stops, a valve that changes setting), so a fixture cannot go on passing by no longer testing anything.
+// Fifth and sixth passes (2026-12-06, dev/audits/pbv-gpv-vs-epanet-2026-12-06.md): pbvgpv and pbvgpv-us (PBV and GPV in every case of EPANET's pbvcoeff() and gpvcoeff()), with scenario overrides of a PBV's setting and a GPV's curve in SI and in US units.
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
 'use strict';
@@ -15,6 +16,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), cp = requi
 const ROOT = path.join(__dirname, '..', '..') + path.sep;
 let fails = 0;
 function ok(name, cond, extra) { console.log((cond ? '  ok   ' : '  FAIL ') + name + (extra === undefined ? '' : '   ' + extra)); if (!cond) { fails++; } }
+const PBVGPV = (c) => c.pbvActive >= 10 && c.pbvOpenByLoss >= 3 && c.pbvClosed >= 2 && c.pbvNoFlow >= 10 && c.gpvBelow >= 1 && c.gpvAbove >= 1 && c.gpvInside >= 5 && c.gpvReverse >= 10 && c.gpvClosed >= 4 && c.valveSettings >= 6 && c.statusChanges >= 4;
 const NEEDS = {
 	tanks: (c) => c.tankVolSpan > 300,
 	pumps: (c) => c.pumpSettings >= 6 && c.pumpStops > 0 && c.statusChanges > 0,
@@ -24,6 +26,9 @@ const NEEDS = {
 	valves2: (c) => c.valveSettings >= 8 && c.statusChanges > 3,
 	valves3: (c) => c.valveSettings >= 2,
 	valves4: (c) => c.valveSettings >= 4 && c.statusChanges > 2,
+	// Fifth pass (2026-12-06): PBV and GPV, SI and US twins; every case of EPANET's pbvcoeff() and gpvcoeff() is reached at some reporting time
+	pbvgpv: (c) => PBVGPV(c),
+	'pbvgpv-us': (c) => PBVGPV(c),
 	emitters: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	emitters2: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	'emitters-pda': (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3
@@ -40,7 +45,12 @@ const SCENARIOS = {
 	'tanks.diameter': (c) => c.scenarioMoved > 0.05 && c.tankVolSpan > 300,
 	'tanks.level': (c) => c.scenarioMoved > 0.05 && c.tankVolSpan > 300,
 	'tanks.minmax': (c) => c.scenarioMoved > 0.05 && c.tankVolSpan > 300,
-	'valves4.setting': (c) => c.scenarioMoved > 0.5 && c.valveSettings >= 4
+	'valves4.setting': (c) => c.scenarioMoved > 0.5 && c.valveSettings >= 4,
+	// Sixth pass (2026-12-06): a PBV's pressure drop and which head loss curve a GPV states, overridden by a scenario, SI and US
+	'pbvgpv.setting': (c) => c.scenarioMoved > 0.5 && c.pbvActive >= 10 && c.pbvOpenByLoss >= 1,
+	'pbvgpv.curve': (c) => c.scenarioMoved > 0.05 && c.gpvInside >= 5 && c.gpvReverse >= 10,
+	'pbvgpv-us.setting': (c) => c.scenarioMoved > 0.5 && c.pbvActive >= 10 && c.pbvOpenByLoss >= 1,
+	'pbvgpv-us.curve': (c) => c.scenarioMoved > 0.05 && c.gpvInside >= 5 && c.gpvReverse >= 10
 };
 const RUNS = Object.keys(NEEDS).map((n) => ({ name: n, base: n, scn: null, needs: NEEDS[n] })).concat(Object.keys(SCENARIOS).map((n) => ({ name: n + ' (scenario)', base: n.split('.')[0], scn: n, needs: SCENARIOS[n] })));
 RUNS.forEach((run) => {

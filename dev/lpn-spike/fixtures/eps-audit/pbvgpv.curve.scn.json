@@ -1,0 +1,6 @@
+{
+ "name": "Other GPV curves",
+ "note": "Scenario override of which head loss curve two GPVs state (GPV1 GC2 to GC3, GPV2 GC1 to GC3; GPV3 stays on GC1). The curve points are the same in every scenario; only the reference changes. Reference: pbvgpv.inp with the two curve names written in by hand.",
+ "props": [["link", "GPV1", "curveId", "GC3"], ["link", "GPV2", "curveId", "GC3"]],
+ "edits": [["^(GPV1 A  F  150 GPV )GC2", "$1GC3"], ["^(GPV2 A  G  150 GPV )GC1", "$1GC3"]]
+}

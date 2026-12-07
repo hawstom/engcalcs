@@ -1,0 +1,6 @@
+{
+ "name": "Other PBV settings (US)",
+ "note": "The US-unit twin of pbvgpv.setting.scn.json: the pressure drop of four PBVs typed in psi (PBV1 17.06 to 25, PBV2 135.09 to 80, PBV3 14.22 to 20, PBV4 7.11 to 3). The reference is pbvgpv-us.inp with the four numbers written in by hand, run in its own US units by the engine and brought to SI with the parser's scale.",
+ "props": [["link", "PBV1", "setting", 25], ["link", "PBV2", "setting", 80], ["link", "PBV3", "setting", 20], ["link", "PBV4", "setting", 3]],
+ "edits": [["^(PBV1  A  B  5.906  PBV  )[0-9.]+", "$125"], ["^(PBV2  A  C  5.906  PBV  )[0-9.]+", "$180"], ["^(PBV3  A  D  5.906  PBV  )[0-9.]+", "$120"], ["^(PBV4  A  E  5.906  PBV  )[0-9.]+", "$13"]]
+}

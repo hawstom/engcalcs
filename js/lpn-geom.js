@@ -906,6 +906,197 @@ EngCalcs.lpnGeom = (function () {
 	function mercY(latDeg) { return mercRadY(latDeg) * 180 / Math.PI; }
 	function mercLat(yDeg) { return mercLatFromRad(yDeg * Math.PI / 180); }
 
+	// ---- WHICH SYMBOLS A SINGLE CLICK COULD EQUALLY MEAN ----------------------------
+	//
+	// Pure, in SCREEN pixels: the caller hands in what it DREW, each item's extent as the draw code
+	// sizes it, and nothing here touches the DOM. Returns the ordered candidate list for a press at
+	// (x, y). **AN EMPTY LIST MEANS THE PRESS IS ORDINARY** (the page's own hit test names the
+	// element, the nearest within the pickbox or the finger's reach); **A LIST (always two or more)
+	// MEANS THE PRESSED POINT ITSELF LIES ON THE DRAWN INK OF TWO OR MORE SYMBOLS**, so the box is
+	// strictly an overlap disambiguator and a person can see it coming (Tom, 2026-11-16: "If you see a
+	// Properties box, it's because you picked an unambiguous symbol even if you were uncertain about
+	// that due to your vision, the resolution, or your fat finger. If you see a disambiguator box, you
+	// know that you picked an overlap"). Where symbols touch or overlap elsewhere does not matter.
+	//
+	// **NO LINE IS EVER AN ITEM**: not a pipe, not a Shape that is an open polyline (Tom, 2026-11-16:
+	// "all symbols, shapes, and text, but not pipes"). The one exception is the caller's, and it is not
+	// a line on the screen: a pipe drawn shorter than its end symbols is a point, handed in as a circle
+	// with `soft` (an exploded assembly's zero-length pipe).
+	//
+	// An item is {kind, id, type, rank, soft?, and one extent}: circle {x, y, r}; rect {l, t, r, b};
+	// quad {cx, cy, hw, hh, ux, uy} (a rect rotated, u the unit vector of its x axis); `parts` (a pump's
+	// or valve's drawn pieces, see below); or outline {pts: [{x, y}], closed} (a Shape: a point or a
+	// closed outline; an open one is dropped). `rank` breaks ties (a symbol over a Text over a Shape).
+	//   1. THE INK SET is every item whose drawn ink holds the press point: a circle's disc and a rect with their
+	//      stroke, each piece of `parts`, a Shape's line within PICK_SHAPE_INK px. None or one:
+	//      ordinary. Two or more: the box.
+	//   2. A HIDDEN SYMBOL JOINS (Tom: "a symbol hidden entirely under other symbols so that the user
+	//      cannot visually find it to pick it ... must appear in a chooser box with the symbol(s) that
+	//      are hiding them"). A node or glyph none of whose ink shows, because every point of it lies
+	//      in the ink of other nodes or glyphs, is in the box whenever one of those hiders is in the ink
+	//      set, even if the press is on that hider alone. A `soft` point (a buried pipe) joins when its
+	//      point lies in an ink-set item, and is never the reason for a box. A Text or a Shape neither
+	//      hides nor is hidden (a Text's box is mostly empty). A hider is painted OVER what it hides (nodes over
+	//      pump and valve symbols, a later node over an earlier one), so a junction on a pump is never hidden by it. Measured on the extents handed in, so it
+	//      follows the view and the zoom.
+	//   3. ORDER: the ink-set item the caller names in `first` (what a plain click would select), else the one
+	//      nearest the press, FIRST AND NEVER CUT, then items whose anchor is
+	//      within `coincident` px of its, then the rest of the ink set, then the hidden ones; each by
+	//      distance from the press, then rank, then id in natural order. At most `cap` (6) rows.
+	// opts: cap (6), coincident (1), first ({kind, id}).
+	//
+	// **A PUMP'S OR VALVE'S SYMBOL IS A SYMBOL** (Tom, 2026-11-16). Its item carries `parts`, the convex
+	// pieces of its drawn silhouette (a pump's casing and tail, a valve's two triangles), so the empty
+	// corners of its bounding box are not ink. The glyph's LINE is never an item.
+	var PICK_SHAPE_INK = 3;
+	function pickRectDist(r, px, py) { return Math.hypot(Math.max(r.l - px, 0, px - r.r), Math.max(r.t - py, 0, py - r.b)); }
+	function pickQuadLocal(q, px, py) {
+		var dx = px - q.cx, dy = py - q.cy;
+		return { x: dx * q.ux + dy * q.uy, y: -dx * q.uy + dy * q.ux };
+	}
+	function pickQuadRect(q) { return { l: -q.hw, t: -q.hh, r: q.hw, b: q.hh }; }
+	function pickOutlinePts(g) { return g.closed && g.pts.length > 2 ? g.pts.concat([g.pts[0]]) : g.pts; }
+	// Distance in screen px from a point to an item's drawn extent; 0 on or inside it.
+	function pickExtentDistance(m, px, py) {
+		var q;
+		if (m.parts) { return Math.min.apply(null, m.parts.map(function (p) { return pickPartDist(p, px, py); })); }
+		if (m.circle) { return Math.max(0, Math.hypot(px - m.circle.x, py - m.circle.y) - m.circle.r); }
+		if (m.rect) { return pickRectDist(m.rect, px, py); }
+		if (m.quad) { q = pickQuadLocal(m.quad, px, py); return pickRectDist(pickQuadRect(m.quad), q.x, q.y); }
+		return pointToPolylineDistance(pickOutlinePts(m.outline), px, py);
+	}
+	function pickAnchor(m) {
+		if (m.circle) { return { x: m.circle.x, y: m.circle.y }; }
+		if (m.rect) { return { x: (m.rect.l + m.rect.r) / 2, y: (m.rect.t + m.rect.b) / 2 }; }
+		if (m.quad) { return { x: m.quad.cx, y: m.quad.cy }; }
+		return null;
+	}
+	function pickCorners(m) {
+		var r = m.rect, q = m.quad, ax, ay;
+		if (r) { return [{ x: r.l, y: r.t }, { x: r.r, y: r.t }, { x: r.r, y: r.b }, { x: r.l, y: r.b }]; }
+		ax = q.ux; ay = q.uy;
+		return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (c) {
+			var lx = c[0] * q.hw, ly = c[1] * q.hh;
+			return { x: q.cx + lx * ax - ly * ay, y: q.cy + lx * ay + ly * ax };
+		});
+	}
+	// A GLYPH (a pump's or valve's drawn symbol) carries `parts`: the convex pieces its silhouette is
+	// made of, each {circle: {x, y, r}} or {poly: [{x, y}]} (client px, in order), beside the bounding
+	// `quad` that stands for it wherever a box is enough (its anchor, a Shape's outline). A pump is its
+	// casing (a circle) and its tail (a rectangle), a valve is two triangles, so the empty corners of
+	// the glyph's bounding box are not part of what a press or an overlap sees.
+	function pickPolyInside(poly, px, py) {
+		var i, n = poly.length, sign = 0, c, a, b;
+		for (i = 0; i < n; i++) {
+			a = poly[i]; b = poly[(i + 1) % n];
+			c = (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x);
+			if (c !== 0) { if (sign && (c > 0) !== (sign > 0)) { return false; } sign = c; }
+		}
+		return sign !== 0;   // a polygon collapsed to a line or a point holds nothing
+	}
+	function pickPolyEdgeDist(poly, px, py) { return pointToPolylineDistance(poly.concat([poly[0]]), px, py); }
+	function pickPartDist(p, px, py) {
+		if (p.circle) { return Math.max(0, Math.hypot(px - p.circle.x, py - p.circle.y) - p.circle.r); }
+		return pickPolyInside(p.poly, px, py) ? 0 : pickPolyEdgeDist(p.poly, px, py);
+	}
+	function pickPolyOf(m) {
+		if (m.poly) { return m.poly; }
+		if (m.rect || m.quad) { return pickCorners(m); }
+		return null;
+	}
+	var PICK_STROKE_HALF = 0.6;
+	function pickPartsOf(m) {
+		if (m.parts) { return m.parts; }
+		// A node's disc is drawn with a stroke about 1.2 px wide round its radius: that ink is seen too.
+		if (m.circle) { return [{ circle: { x: m.circle.x, y: m.circle.y, r: m.circle.r + PICK_STROKE_HALF } }]; }
+		// A box's drawn outline has the same stroke: the box is grown by it.
+		if (m.rect) { return [{ poly: pickCorners({ rect: { l: m.rect.l - PICK_STROKE_HALF, t: m.rect.t - PICK_STROKE_HALF, r: m.rect.r + PICK_STROKE_HALF, b: m.rect.b + PICK_STROKE_HALF } }) }]; }
+		return [{ poly: pickPolyOf(m) }];
+	}
+	function pickPartHas(parts, x, y) {
+		var i, p;
+		for (i = 0; i < parts.length; i++) {
+			p = parts[i];
+			if (p.circle ? Math.hypot(x - p.circle.x, y - p.circle.y) <= p.circle.r : pickPolyInside(p.poly, x, y)) { return true; }
+		}
+		return false;
+	}
+	function pickPartsBox(parts) {
+		var b = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+		parts.forEach(function (p) {
+			var pts = p.circle ? [{ x: p.circle.x - p.circle.r, y: p.circle.y - p.circle.r }, { x: p.circle.x + p.circle.r, y: p.circle.y + p.circle.r }] : p.poly;
+			pts.forEach(function (q) { b.l = Math.min(b.l, q.x); b.r = Math.max(b.r, q.x); b.t = Math.min(b.t, q.y); b.b = Math.max(b.b, q.y); });
+		});
+		return b;
+	}
+	function pickInInk(m, x, y) {
+		if (m.outline && m.outline.pts.length > 1 && !m.outline.closed) { return false; }   // an open polyline is a line, never ink
+		if (m.outline) { return pointToPolylineDistance(pickOutlinePts(m.outline), x, y) <= PICK_SHAPE_INK; }
+		return pickPartHas(pickPartsOf(m), x, y);
+	}
+	// Paint order, bottom to top (the page's own layers): Shapes, pump and valve symbols, nodes, Texts; within a
+	// layer the later item in the list is on top (the caller hands nodes and links in the order it drew them).
+	var PICK_LAYER = { shape: 0, link: 1, node: 2, label: 3 };
+	function pickBoxesMeet(a, b) { return a.l <= b.r && b.l <= a.r && a.t <= b.b && b.t <= a.b; }
+	// One pass per press: each item's ink pieces, their box and its paint order, so nothing is rebuilt in the sampling loops.
+	function pickInfos(items) {
+		return items.map(function (m, i) {
+			var parts = (m.outline || m.kind === 'label') ? null : pickPartsOf(m);
+			return { m: m, parts: parts, box: parts ? pickPartsBox(parts) : null, z: (PICK_LAYER[m.kind] || 0) * 1e6 + i };
+		});
+	}
+	// Is every point of the item's ink in the ink of some node or glyph painted over it, and is one of those in the
+	// ink set (so the press is on a symbol hiding it)?
+	function pickHiddenUnder(h, infos, inkSet) {
+		var box = h.box, step = Math.max(0.5, Math.sqrt((box.r - box.l) * (box.b - box.t) / 1600)), x, y, i, cover, seen = false, any = false,
+			hiders = infos.filter(function (o) { return o !== h && o.z > h.z && o.parts && !o.m.soft && pickBoxesMeet(box, o.box); });
+		if (!hiders.some(function (o) { return inkSet.indexOf(o.m) >= 0; })) { return false; }
+		for (x = box.l + step / 2; x < box.r; x += step) {
+			for (y = box.t + step / 2; y < box.b; y += step) {
+				if (!pickPartHas(h.parts, x, y)) { continue; }
+				any = true; cover = false;
+				for (i = 0; i < hiders.length; i++) {
+					if (pickPartHas(hiders[i].parts, x, y)) { cover = true; if (inkSet.indexOf(hiders[i].m) >= 0) { seen = true; } }
+				}
+				if (!cover) { return false; }
+			}
+		}
+		return any && seen;
+	}
+	// The items whose drawn ink holds the point itself (a Text or Shape included), for a caller that must know
+	// whether a press is on exactly one.
+	function pickInkHits(items, x, y) {
+		return items.filter(function (m) { return !m.soft && pickInInk(m, x, y); });
+	}
+	function pickSymbols(items, x, y, opts) {
+		var o = opts || {}, cap = o.cap === undefined ? 6 : o.cap, coin = o.coincident === undefined ? 1 : o.coincident,
+			inkSet = [], hidden = [], list, primary, pa, i, it, infos;
+		function natural(a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); }
+		function order(a, b) {
+			return (b.coin - a.coin) || (a.d - b.d) || ((a.m.rank || 0) - (b.m.rank || 0)) || natural(a.m.id, b.m.id);
+		}
+		function entry(m) { return { m: m, d: pickExtentDistance(m, x, y), coin: (pa && pickAnchor(m) && Math.hypot(pa.x - pickAnchor(m).x, pa.y - pickAnchor(m).y) <= coin) ? 1 : 0 }; }
+		// A line is never an item, whoever hands it in: an open polyline (a point and a closed outline are not lines).
+		items = items.filter(function (m) { return !(m.outline && m.outline.pts.length > 1 && !m.outline.closed); });
+		inkSet = pickInkHits(items, x, y);
+		if (!inkSet.length) { return []; }
+		infos = pickInfos(items);
+		primary = inkSet.filter(function (m) { return o.first && m.kind === o.first.kind && m.id === o.first.id; })[0] || inkSet.map(entry).sort(order)[0].m;
+		pa = pickAnchor(primary);
+		for (i = 0; i < items.length; i++) {
+			it = items[i];
+			if (inkSet.indexOf(it) >= 0 || it.outline || it.kind === 'label') { continue; }
+			if (it.soft ? inkSet.some(function (m) { return !m.outline && m.kind !== 'label' && pickPartHas(pickPartsOf(m), it.circle.x, it.circle.y); }) : pickHiddenUnder(infos[i], infos, inkSet)) { hidden.push(it); }
+		}
+		if (inkSet.length + hidden.filter(function (m) { return !m.soft; }).length < 2) { return []; }
+		list = inkSet.filter(function (m) { return m !== primary; }).map(entry).sort(order);
+		hidden = hidden.map(entry).sort(order);
+		list = [entry(primary)].concat(list, hidden);
+		return list.slice(0, cap).map(function (e) {
+			return { kind: e.m.kind, id: e.m.id, type: e.m.type, distPx: e.d };
+		});
+	}
+
 	return {
 		pointInPolygon: pointInPolygon,
 		rectRing: rectRing,
@@ -930,6 +1121,9 @@ EngCalcs.lpnGeom = (function () {
 		serviceLabelSpots: serviceLabelSpots,
 		rotatedLabelBox: rotatedLabelBox,
 		orientedLabelBox: orientedLabelBox,
+		pickSymbols: pickSymbols,
+		pickInkHits: pickInkHits,
+		pickExtentDistance: pickExtentDistance,
 		pointToSegmentDistance: pointToSegmentDistance,
 		pointToPolylineDistance: pointToPolylineDistance,
 		buildSegmentIndex: buildSegmentIndex,
