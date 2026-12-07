@@ -62942,6 +62942,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// click could otherwise reach). The sizes are the draw code's own helpers, so what overlaps here
 	// is what the reader sees overlap. Every kind is bounded by the press, `reach` and the largest
 	// symbol before anything is measured.
+	// A node of an unexploded assembly the chooser does not offer: a coincident member that is not the outlet, and a Well's tee standing on the Well's own point (the Well wins a press on its symbol).
+	function pickMemberHidden(n) {
+		var g = assemblyOfNode(n.id), w, o;
+		if (g) { return assemblyOutNode(g) !== n.id; }
+		w = assemblyOfAnyMember('node', n.id);
+		if (!w || w.kind !== 'well' || w.tee !== n.id) { return false; }
+		o = nodeById(wellOutNode(w));
+		return !!o && Math.hypot(nodeDrawX(n) - nodeDrawX(o), nodeDrawY(n) - nodeDrawY(o)) <= ZERO_LEN_EPS;
+	}
 	function pickItemsNear(cx, cy, reach) {
 		var items = [], at = {}, r = svg.getBoundingClientRect(), s = state.s || 1, i, n, l, le, lb, shp, px, py, b, pl, pts, fa, fb, len, qx, qy,
 			big = Math.max(pumpSymbolSize('pump'), nodeSymbolSize({ type: 'tank' }).w, nodeSymbolSize({ type: 'reservoir' }).w, 2 * JUNCTION_R * symbolFactor()) * s,
@@ -62958,11 +62967,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			at[n.id] = { x: px, y: py, r: nodeRadius(n) };
 			// **AN UNEXPLODED ASSEMBLY IS ONE THING TO PICK** (Tom): of its coincident members only the outlet node is offered (it carries the drawing, and one press selects the whole group);
 			// the rest never open the chooser among themselves. Explode ends the group, and every member is then a row.
-			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle) && !(assemblyOfNode(n.id) && assemblyOutNode(assemblyOfNode(n.id)) !== n.id)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
+			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle) && !pickMemberHidden(n)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
 		}
 		for (i = 0; i < doc.links.length; i++) {
 			l = doc.links[i]; le = linkEls[l.id]; fa = at[l.from]; fb = at[l.to];
-			if (!le || !fa || !fb || assemblyOfLink(l.id)) { continue; }
+			if (!le || !fa || !fb || assemblyOfLink(l.id) || (assemblyOfAnyMember('link', l.id) && Math.hypot(fa.x - fb.x, fa.y - fb.y) <= ZERO_LEN_EPS)) { continue; }
 			if (le.symbolHit) {
 				// With no bend the symbol is at the chord's middle: a link whose middle is far off is not looked at further.
 				if (!(l.verts && l.verts.length) && !inNear(sx((fa.x + fb.x) / 2), sy((fa.y + fb.y) / 2), near)) { continue; }
