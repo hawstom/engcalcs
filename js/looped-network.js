@@ -62956,11 +62956,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			n = doc.nodes[i];
 			px = nodeDrawX(n); py = nodeDrawY(n);
 			at[n.id] = { x: px, y: py, r: nodeRadius(n) };
-			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
+			// **AN UNEXPLODED ASSEMBLY IS ONE THING TO PICK** (Tom): of its coincident members only the outlet node is offered (it carries the drawing, and one press selects the whole group);
+			// the rest never open the chooser among themselves. Explode ends the group, and every member is then a row.
+			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle) && !(assemblyOfNode(n.id) && assemblyOutNode(assemblyOfNode(n.id)) !== n.id)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
 		}
 		for (i = 0; i < doc.links.length; i++) {
 			l = doc.links[i]; le = linkEls[l.id]; fa = at[l.from]; fb = at[l.to];
-			if (!le || !fa || !fb) { continue; }
+			if (!le || !fa || !fb || assemblyOfLink(l.id)) { continue; }
 			if (le.symbolHit) {
 				// With no bend the symbol is at the chord's middle: a link whose middle is far off is not looked at further.
 				if (!(l.verts && l.verts.length) && !inNear(sx((fa.x + fb.x) / 2), sy((fa.y + fb.y) / 2), near)) { continue; }

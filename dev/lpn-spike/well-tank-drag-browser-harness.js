@@ -87,6 +87,7 @@ async function main() {
 			await P.keyboard.press('Escape'); await a.settle(300);
 			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(800);
 			ok(label + ': the Well\'s box has Explode', await hasExplode());
+			ok(label + ': an unexploded Well is one thing to pick: one click opened its box and no chooser (Task 861 seam)', !(await P.evaluate(() => !!document.querySelector('.lpn-pick-chooser'))));
 			await P.keyboard.press('Delete'); await a.settle(150);
 			const note = await P.evaluate(() => (document.querySelector('#lpn_map_notice') || {}).textContent || '');
 			await a.settle(1000);
@@ -131,6 +132,14 @@ async function main() {
 				ok('a Tank diameter of ' + good + ' shows no warning', clear);
 				}
 			}
+			// Exploded, its coincident members are what the chooser is for: a click on the Well's point lists them.
+			await P.keyboard.press('Escape'); await a.settle(300); await P.mouse.click(pts[0].x, pts[0].y); await a.settle(800);
+			await P.evaluate(() => { const b = document.querySelector('[data-assembly-explode]'); if (b) { b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); } });
+			await a.settle(900); await P.keyboard.press('Escape'); await a.settle(300);
+			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(900);
+			const rows = await P.evaluate(() => Array.from(document.querySelectorAll('.lpn-pick-chooser [role="menuitem"], .lpn-pick-chooser button, .lpn-pick-chooser li')).map((e) => e.textContent.trim()).filter(Boolean));
+			ok(label + ': after Explode a click on the Well\'s point opens the chooser listing its coincident members', rows.length >= 3 && rows.some((r) => /W1\b/.test(r)), JSON.stringify(rows));
+			await P.keyboard.press('Escape'); await a.settle(300);
 		}
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.slice(0, 2).join(' | '));
 	} finally { await browser.close(); env.stopServer(); }
