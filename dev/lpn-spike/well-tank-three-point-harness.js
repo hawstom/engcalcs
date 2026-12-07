@@ -28,7 +28,7 @@ require(ROOT + 'js/lpn-native-run.js');
 
 const L = loadLoopedNetwork(
 	"\t\townerOfProp: ownerOfProp, pushSpecList: pushSpecList, replaceOwnedNote: replaceOwnedNote, paneTables: paneTables, paneCellIsPlain: paneCellIsPlain,\n" +
-	"\t\tviaOwnerDoor: viaOwnerDoor, paneCellText: paneCellText, wellJoined: wellJoined, wellKindOf: wellKindOf, elementsInRing: elementsInRing, joinedTankPoint: joinedTankPoint, nodeLabelAt: nodeLabelAt, staticObstacles: staticObstacles, incidentBearings: incidentBearings, joinedHiddenNow: function () { return joinedHidden; }, terrainFillElevations: terrainFillElevations,\n" +
+	"\t\tviaOwnerDoor: viaOwnerDoor, paneCellText: paneCellText, elementsInRing: elementsInRing, staticObstacles: staticObstacles, incidentBearings: incidentBearings, terrainFillElevations: terrainFillElevations,\n" +
 	"\t\tgetDoc: function () { return doc; }, seedDefaultInputs: seedDefaultInputs, dragSnapOpts: dragSnapOpts, valueWarnText: valueWarnText,\n" +
 	"\t\taddNode: addNode, addLink: addLink, buildDom: buildDom,\n" +
 	"\t\twirePointerEvents: wirePointerEvents, setMode: setMode, getMode: function () { return mode; },\n" +
@@ -39,7 +39,7 @@ const L = loadLoopedNetwork(
 	"\t\topenPopup: openPopup, getPopup: function () { return currentPopup; },\n" +
 	"\t\tapplySaved: applySaved, migrateSaved: migrateSaved, serializeProject: serializeProject,\n" +
 	"\t\tdocFromInp: docFromInp, inpUnitSelections: inpUnitSelections, applyUnitSelections: applyUnitSelections,\n" +
-	"\t\tdeleteNode: deleteNode, deleteLink: deleteLink, deleteElement: deleteElement,\n" +
+	"\t\tdeleteNode: deleteNode, deleteLink: deleteLink, deleteElement: deleteElement, deleteSelection: deleteSelection,\n" +
 	"\t\tapplyNodeRename: applyNodeRename, applyLinkRename: applyLinkRename,\n" +
 	"\t\tassemblyOfNode: assemblyOfNode, explode: explodeAssembly, snap: saveUndoSnapshot, syncWellControls: syncWellControls,\n" +
 	"\t\tlastNotice: function () { return lastNoticeText; }, pending: function () { return wellTankPending; },\n" +
@@ -266,8 +266,57 @@ console.log('\n--- 5. Explode, delete, rename ---');
 {
 	const doc = fresh();
 	let a = place3(200, 150, 500, 150, 500, 400);
+	curves(doc, a); a.pumpOn = 3; a.pumpOff = 6; L.syncWellControls(a);
+	const before = JSON.stringify(L.serializeProject());
+	L.snap(); L.getDoc();
 	L.deleteElement('node', 'W1');
-	ok('deleting the well takes its five members; the tee and the tank stay, plain', L.getDoc().assemblies.length === 0 && !L.getDoc().nodes.some((n) => /^W1/.test(n.id)) && L.getDoc().nodes.some((n) => n.id === 'T1') && L.getDoc().nodes.some((n) => n.id === 'J1'), L.getDoc().nodes.map((n) => n.id).join() + ' / ' + JSON.stringify(L.getDoc().assemblies));
+	ok('deleting the well deletes the assembly: the five members, the tee, the tank and both pipes, and the group (round 17)', L.getDoc().assemblies.length === 0 && L.getDoc().nodes.length === 0 && L.getDoc().links.length === 0 && L.getDoc().controls.length === 0, JSON.stringify([L.getDoc().assemblies.length, L.getDoc().controls.length, L.getDoc().nodes.map((n) => n.id), L.getDoc().links.map((l) => l.id)]));
+	ok('and the status bar says what went', /W1/.test(L.lastNotice()) && /T1/.test(L.lastNotice()) && /J1/.test(L.lastNotice()), L.lastNotice());
+	L.undo();
+	ok('one Undo restores everything exactly: ids, positions, properties, controls, curves', JSON.stringify(L.serializeProject()) === before && L.getDoc().assemblies.length === 1, String(JSON.stringify(L.serializeProject()).length) + ' vs ' + before.length);
+}
+{
+	// the same through the selection (what the Delete key does): a Well selected by its circle, Delete
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
+	curves(doc, a);
+	const before = JSON.stringify(L.serializeProject()), depth = L.undoDepth();
+	ok('the wizard leaves the Well selected', L.selected().some((r) => r.kind === 'node' && r.id === 'W1'));
+	L.deleteSelection();
+	ok('the Delete key on the selected Well takes the whole assembly', doc.assemblies.length === 0 && doc.nodes.length === 0 && doc.links.length === 0 && /T1/.test(L.lastNotice()), L.lastNotice());
+	ok('in one undo step', L.undoDepth() === depth + 1, depth + ' ' + L.undoDepth());
+	L.undo();
+	ok('and Undo restores it exactly', JSON.stringify(L.serializeProject()) === before);
+}
+{
+	// a tee on an existing junction that other pipes use stays, as an ordinary junction
+	const doc = fresh();
+	const j = L.addNode('junction', 600, 100), k = L.addNode('junction', 900, 100);
+	L.addLink('pipe', j.id, k.id, []);
+	L.setMode('add-welltank'); press(200, 150); press(600, 100, hitNode(j.id)); press(500, 400);
+	const a = doc.assemblies[0];
+	const before = JSON.stringify(L.serializeProject());
+	L.snap(); L.deleteElement('node', 'W1');
+	ok('a tee that is an existing junction with another pipe stays, with that pipe; the rest goes', doc.assemblies.length === 0 && doc.nodes.map((n) => n.id).sort().join() === [j.id, k.id].sort().join() && doc.links.length === 1, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	L.undo();
+	ok('Undo restores it exactly', JSON.stringify(L.serializeProject()) === before);
+}
+{
+	// a tee spliced into a pipe stays as a junction, leaving that pipe whole as two pipes
+	const doc = fresh();
+	const a0 = L.addNode('junction', 0, 400), b0 = L.addNode('junction', 800, 400), p0 = L.addLink('pipe', a0.id, b0.id, []);
+	L.setMode('add-welltank'); press(200, 150); press(400, 400, hitLink(p0.id)); press(400, 600);
+	const tee = doc.assemblies[0].tee;
+	L.deleteElement('node', 'W1');
+	ok('a tee spliced into a pipe stays and the pipe stays as two pipes; the tank and its pipe go',
+		doc.assemblies.length === 0 && doc.nodes.some((n) => n.id === tee) && doc.links.filter((l) => l.type === 'pipe').length === 2 && !doc.nodes.some((n) => n.type === 'tank') && doc.nodes.length === 3, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+}
+{
+	// the tank or the tee deleted alone: the group ends and the rest stays (unchanged)
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
+	L.deleteElement('node', a.tee);
+	ok('deleting the tee alone ends the group and leaves the Well and the tank', doc.assemblies.length === 0 && doc.nodes.some((n) => n.id === 'W1') && doc.nodes.some((n) => n.id === 'T1'));
 }
 {
 	const doc = fresh();
@@ -825,32 +874,18 @@ setUnitSet('si');
 	ok('and the .inp export keeps both comments', /;A\b/.test(out) && /;B\b/.test(out));
 }
 
-console.log('\n--- 12. round 13 review: joined only when nothing else joins, box-select, the DEM fill ---');
+console.log('\n--- 12. round 17: every element is drawn as itself (no joined drawing); box-select; the DEM fill ---');
 {
 	const sq = (x, y, r) => [{ x: x - r, y: y - r }, { x: x + r, y: y - r }, { x: x + r, y: y + r }, { x: x - r, y: y + r }];
 	const caught = (x, y, r) => L.elementsInRing(sq(x, y, r)).map((e) => e.id);
 	let doc = fresh();
 	let a = place3(200, 150, 500, 150, 500, 400);
 	const tk = L.nodeById(a.tank);
-	ok('a Well whose tank and tee join nothing but the assembly is drawn joined: the tank, the tee and both branch pipes are the hidden set', L.wellJoined(a) && L.wellKindOf(a) === 'welltank' && L.joinedHiddenNow().nodes[a.tank] && L.joinedHiddenNow().nodes[a.tee] && a.branch.every((id) => L.joinedHiddenNow().links[id]));
-	const vp = L.joinedTankPoint(tk);
-	ok('the tank\'s place on the map is the vessel\'s, beside the Well and not at the tank\'s own point', Math.abs(vp.y - 150) < 40 && vp.x > 200 && Math.hypot(vp.x - 500, vp.y - 400) > 100, JSON.stringify(vp));
-	ok('a box round the empty place the tank really is catches nothing, and a box round the vessel catches the tank', !caught(500, 400, 30).includes(a.tank) && caught(vp.x, vp.y, 6).includes(a.tank), JSON.stringify([caught(500, 400, 30), caught(vp.x, vp.y, 6)]));
-	ok('and the hidden tee and branch pipes are not caught at their places', !caught(500, 150, 30).includes(a.tee) && a.branch.every((id) => !L.elementsInRing(sq(350, 270, 400)).some((e) => e.id === id)));
-	const la = L.nodeLabelAt(tk);
-	ok('the tank\'s label is anchored at its vessel (a drag measures its offset from there too), not at the tank\'s own point', Math.abs(la.x - vp.x) < 1e-9 && Math.abs(la.y - vp.y) < 1e-9);
+	ok('a box round the tank\'s own point catches the tank, and a box round the tee\'s catches the tee (they are drawn where they are)', caught(500, 400, 30).includes(a.tank) && caught(500, 150, 30).includes(a.tee));
+	ok('the two branch pipes are caught by a box round all of them', a.branch.every((id) => L.elementsInRing(sq(350, 270, 400)).some((e) => e.id === id)));
 	const ob = L.staticObstacles();
-	ok('the joined tee and the two hidden branch pipes are not obstacles (drawn as nothing), and the tank is one box at its vessel, not a round one at its own point',
-		!ob.segments.some((sg) => a.branch.some((id) => sg.owner === 'l:' + id)) && !ob.boxes.some((bx) => Math.hypot(bx.cx - 500, bx.cy - 150) < 1e-6 && bx.owner === 'n:' + a.tee) && ob.boxes.some((bx) => bx.owner === 'n:' + a.tank && Math.abs(bx.cx - vp.x) < 1e-6 && Math.abs(bx.cy - vp.y) < 1e-6 && bx.round === false), JSON.stringify(ob.boxes.filter((bx) => bx.owner === 'n:' + a.tank)));
-	ok('and no pipe drawn as nothing gives the tank a bearing', L.incidentBearings(tk).length === 0, JSON.stringify(L.incidentBearings(tk)));
-	const j = L.addNode('junction', 700, 100);
-	L.addLink('pipe', a.tee, j.id, []);
-	ok('a pipe on the tee ends the joined drawing: the Well alone, and the tank, tee and both pipes are drawn as themselves', !L.wellJoined(a) && L.wellKindOf(a) === 'well' && Object.keys(L.joinedHiddenNow().nodes).length === 0 && Object.keys(L.joinedHiddenNow().links).length === 0);
-	ok('and a box round the tank\'s own point catches it again', caught(500, 400, 30).includes(a.tank) && caught(500, 150, 30).includes(a.tee));
-	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
-	const j2 = L.addNode('junction', 800, 450);
-	L.addLink('pipe', a.tank, j2.id, []);
-	ok('a pipe on the tank alone ends it too', !L.wellJoined(a) && L.wellKindOf(a) === 'well');
+	ok('the tank is a round obstacle at its own point', ob.boxes.some((bx) => Math.abs(bx.cx - 500) < 1e-6 && Math.abs(bx.cy - 400) < 1e-6 && bx.round === true));
+	ok('and the pipe between the tee and the tank gives the tank a bearing', L.incidentBearings(tk).length === 1, JSON.stringify(L.incidentBearings(tk)));
 	// the tank's Elevation is its own (round 14): typed, and filled from the DEM, and the Well's never moves it
 	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
 	const t2 = L.nodeById(a.tank);
@@ -862,53 +897,32 @@ console.log('\n--- 12. round 13 review: joined only when nothing else joins, box
 	ok('and the Well\'s ground elevation does not move the tank', L.effective(t2, 'elev') === 12.5 && !a.tankFollow);
 }
 
-console.log('\n--- 12. a moved tank is apart (round 16) ---');
+console.log('\n--- 12b. a moved tank is simply moved; an old APART token is ignored (round 17) ---');
 {
-	// Typing the tank's X in Properties/Tables/Find and replace goes through setProp() and writeNodeCoord(): it ends the joined drawing as a drag does.
 	let doc = fresh(); let a = place3(200, 150, 500, 150, 500, 400);
-	const joinedLine = (L.serializeProject && EC.lpnExportInp(L.serializeProject(), {}).inp.match(/^;ASSEMBLY.*$/m) || [''])[0];
-	ok('an unedited joined Well writes no APART token (byte-identical to before)', !/APART/.test(joinedLine) && /TANK=T1/.test(joinedLine), joinedLine);
 	const tk = L.nodeById(a.tank);
-	ok('the Well is joined before the move', L.wellJoined(a));
 	L.setProp(tk, 'x', 650);
-	ok('typing the tank\'s X ends the joined drawing (Base): the grouping says apart, the Well is drawn alone and the tank, tee and pipes are drawn as themselves', !L.wellJoined(a) && a.apart === true && L.wellKindOf(a) === 'well' && Object.keys(L.joinedHiddenNow().nodes).length === 0);
+	ok('typing the tank\'s X moves the tank and writes nothing on the group', tk.x === 650 && a.apart === undefined && a.apartIn === undefined && L.getDoc().assemblies.length === 1);
 	const out1 = EC.lpnExportInp(L.serializeProject(), {});
 	const line1 = (out1.inp.match(/^;ASSEMBLY.*$/m) || [''])[0];
-	ok('the .inp comment carries APART, once', / APART$/.test(line1) && (line1.match(/APART/g) || []).length === 1, line1);
-	const p1 = EC.lpnInpParse(out1.inp);
-	ok('read back, the grouping is restored and apart, with nothing reported', p1.ok && p1.assemblies.length === 1 && p1.assemblies[0].apart === true && !(p1.dropped || []).some((d) => /^assembly/.test(d.code)), JSON.stringify(p1.assemblies[0] && [p1.assemblies[0].tank, p1.assemblies[0].apart]));
+	ok('the .inp comment never carries APART', !/APART/.test(line1) && /TANK=T1/.test(line1), line1);
+	// a file an earlier build wrote, with the token
+	const old = out1.inp.replace(line1, line1 + ' APART');
+	const p1 = EC.lpnInpParse(old);
+	ok('an old APART token is read, ignored silently, and reported as nothing', p1.ok && p1.assemblies.length === 1 && p1.assemblies[0].apart === undefined && !(p1.dropped || []).some((d) => /^assembly/.test(d.code)), JSON.stringify(p1.dropped));
 	L.applyUnitSelections(L.inpUnitSelections(p1));
 	L.applySaved(L.migrateSaved(L.docFromInp(p1, ''))); L.buildDom();
 	const a1 = L.getDoc().assemblies[0];
-	ok('and after the import the Well is still not joined', a1.apart === true && !L.wellJoined(a1));
-	ok('export, import, export is byte-identical for an apart tank', EC.lpnExportInp(L.serializeProject(), { title: '' }).inp === EC.lpnExportInp(L.serializeProject(), { title: '' }).inp && (EC.lpnExportInp(L.serializeProject(), {}).inp.match(/^;ASSEMBLY.*$/m) || [''])[0] === line1);
+	ok('the group is restored with its tank at its own point', a1.tank === 'T1' && L.nodeById('T1').x === 650);
+	ok('and export writes the line back without the token', !/APART/.test(EC.lpnExportInp(L.serializeProject(), {}).inp));
 	const sv = JSON.parse(JSON.stringify(L.serializeProject()));
+	sv.assemblies.forEach((g) => { g.apart = true; g.apartIn = { x: true }; });
 	L.applySaved(L.migrateSaved(sv)); L.buildDom();
-	ok('the project file keeps it apart', L.getDoc().assemblies[0].apart === true);
-	// A move of Y is the same; a move of the tank of a Well that is not joined writes nothing new.
-	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
-	L.setProp(L.nodeById(a.tank), 'y', 420);
-	ok('typing the tank\'s Y ends it too', a.apart === true && !L.wellJoined(a));
-	// the Well's own x does not (the vessel follows the Well on the screen)
-	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
-	L.setProp(L.nodeById('W1'), 'x', 260);
-	ok('moving the WELL keeps the joined drawing', L.wellJoined(a) && !a.apart);
+	ok('an old project file\'s apart and apartIn are dropped on opening', L.getDoc().assemblies[0].apart === undefined && L.getDoc().assemblies[0].apartIn === undefined && !JSON.stringify(L.serializeProject()).includes('apart'));
 	// the snap never lands the tank on its own Well's nodes or tee
+	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
 	const ex = L.dragSnapOpts({ type: 'node', id: a.tank }).exclude.nodes;
 	ok('dragging a Well\'s tank excludes the Well\'s own nodes and the tee from the snap', ['W1', 'W1R', 'W1D', a.tee].every((id) => ex[id]), JSON.stringify(Object.keys(ex)));
-	// per scenario: a move made in a scenario ends the joined drawing in that scenario only
-	doc = fresh(); a = place3(200, 150, 500, 150, 500, 400);
-	const baseId = L.getScenarios().filter((x) => x.isBase)[0].id;
-	const sc = L.createScenario('Moved');
-	L.setProp(L.nodeById(a.tank), 'x', 650);
-	ok('a tank moved inside a scenario is apart in that scenario', !L.wellJoined(a) && !a.apart && a.apartIn && a.apartIn[sc.id] === true, JSON.stringify([a.apart, a.apartIn]));
-	L.switchScenario(baseId);
-	ok('and still joined in Base, where it was not moved', L.wellJoined(a) && L.wellKindOf(a) === 'welltank' && Object.keys(L.joinedHiddenNow().nodes).length > 0);
-	L.switchScenario(sc.id);
-	ok('and apart again when that scenario is current', !L.wellJoined(a));
-	const sv3 = JSON.parse(JSON.stringify(L.serializeProject()));
-	L.applySaved(L.migrateSaved(sv3)); L.buildDom();
-	ok('the scenario\'s apart state is saved with the project', !!L.getDoc().assemblies[0].apartIn && L.getDoc().assemblies[0].apartIn[sc.id] === true && !L.getDoc().assemblies[0].apart);
 }
 
 console.log('\n--- 13. the tank diameter warning (round 16) ---');

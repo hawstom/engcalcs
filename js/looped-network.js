@@ -117,7 +117,7 @@ var EngCalcs = EngCalcs || {};
 	var LABEL_LEADER_THRESHOLD = 3.4;
 	function leaderThreshold() { return LABEL_LEADER_THRESHOLD * Math.max(textFactor(), symbolFactor()); }
 	function nodeLabelBase(n, full) {
-		var d = defaultLabelOffset(full), at = nodeLabelAt(n);
+		var d = defaultLabelOffset(full), at = nodeAt(n);
 		return { x: at.x + (n.lx !== undefined ? n.lx : d.x),
 			y: at.y + (n.ly !== undefined ? n.ly : d.y) };
 	}
@@ -486,7 +486,7 @@ var EngCalcs = EngCalcs || {};
 		// repair (Task 539 phase three) and KEEPS the ground it stands on. See shedCrossingLabels().
 		setLabelAssemblyHidden(ne, !!ne.hiddenDropped || !!ne.hiddenCrossed);
 		if (n.lx !== undefined) { ne.leaderAttach = null; }   // a label the user placed keeps the end they gave its leader
-		var anchor = nodeLabelAt(n), end = nodeLabelPos(n),
+		var anchor = nodeAt(n), end = nodeLabelPos(n),
 			org = dataLabelOrigin(ne, anchor, end, n.lx !== undefined ? n : null, labelInHand(ne));
 		repositionMultilineText(ne.text, justifyDataLabel(ne.text, ne.side, end, org), org.y);
 		updateDataLeader(ne, anchor, end);
@@ -945,16 +945,16 @@ var EngCalcs = EngCalcs || {};
 	function nodeFirstFitSpec(n, ne, fs) {
 		var d = defaultLabelOffset(), ctx = nodeContextFor(n.id), s0 = state.s || 1, f = ne.inlineFrom,
 			reach = Math.max(Math.hypot(d.x, d.y) * 3, fs * LPN_NODE_MIN_REACH_TEXT_HEIGHTS),
-			sides = Collide.cardinalSides(nodeLabelAt(n), d,
+			sides = Collide.cardinalSides(nodeAt(n), d,
 				(ctx && ctx.arcs) || Collide.openArcs([]), { raster: true, outer: reach });
 		// **AN ASSEMBLY'S LABEL BLOCK NEVER LIES ON A PIPE, AND A WELL'S LEADER IS KEPT OFF ITS OWN PUMP BOX** (Task 822; Perry's round 6 review:
 		// the block's rows were drawn across a pipe when the last sweep took "a pipe under it or not"). `offLinks` makes the first-fit refuse a side any
 		// pipe runs under, so the pass sheds rows (nodeShedOrder()) and then drops before it crosses; every other label is unchanged.
 		var asmBlock = !!assemblyOfNode(n.id), asmA = asmBlock ? assemblyOfNode(n.id) : null, up, at0 = nodeAt(n);
 		if (asmA && asmA.kind === 'well') {
-			// The Well's drawing (circle, arrow and any vessel) stands round the node: candidates whose leader would run over it come after every other.
+			// The Well's drawing (circle and arrow) stands round the node: candidates whose leader would run over it come after every other.
 			// Its bounds are in the symbol's 24-unit frame, with the circle's centre on the node: wellGeometry().
-			var wsz = nodeSymbolSize(n).w, cb = wellGeometry(wellKindOf(asmA)), pad = wsz * 0.04,
+			var wsz = nodeSymbolSize(n).w, cb = wellGeometry('well'), pad = wsz * 0.04,
 				bx0 = at0.x + wsz * (cb.x0 - cb.ax) / 24 - pad, bx1 = at0.x + wsz * (cb.x1 - cb.ax) / 24 + pad, by0 = at0.y + wsz * (cb.y0 - cb.ay) / 24 - pad, by1 = at0.y + wsz * (cb.y1 - cb.ay) / 24 + pad,
 				onPump = function (c) { var t, x, y; for (t = 0; t <= 1; t += 0.02) { x = at0.x + (c.x - at0.x) * t; y = at0.y + (c.y - at0.y) * t; if (x >= bx0 && x <= bx1 && y >= by0 && y <= by1) { return true; } } return false; };
 			up = sides.filter(function (c) { return !onPump(c); });
@@ -965,12 +965,12 @@ var EngCalcs = EngCalcs || {};
 		// measures banked when the line was chosen), so every pass places the drawing's stacks
 		// exactly as the content pass did, and insertInlineNodeLabels() sets the line afterwards.
 		if (f) {
-			return { id: nodeLabelKey(n.id), anchor: nodeLabelAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
+			return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
 				dragged: false, sides: sides, priority: 0, dropKey: nodeDropKey(n),
 				w: f.wPx / s0, h: dataLabelBoxHeight(f.lineCount), yOff: -fs * 0.85,
 				lines: f.rowWPx ? f.rowWPx.map(function (v) { return v / s0; }) : null };
 		}
-		return { id: nodeLabelKey(n.id), anchor: nodeLabelAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
+		return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
 			dragged: false, sides: sides, priority: 0, dropKey: nodeDropKey(n),
 			w: labelBoxWidth(ne), h: dataLabelBoxHeight(ne.lineCount), yOff: -fs * 0.85,
 			lines: labelRowWidths(ne) };
@@ -982,7 +982,7 @@ var EngCalcs = EngCalcs || {};
 		// pipe grazing the first pixel of the glyphs, which are a pixel taller than the box the first-fit
 		// reasons with).
 		return { w: w, h: dataLabelBoxHeight(1), lines: null, leaderClean: true, offLinks: true, linkMargin: 2 / (state.s || 1),
-			sides: inlineNodeSides(nodeLabelAt(n), d, fs, Math.max(Math.hypot(d.x, d.y) * 3, fs * LPN_NODE_MIN_REACH_TEXT_HEIGHTS)) };
+			sides: inlineNodeSides(nodeAt(n), d, fs, Math.max(Math.hypot(d.x, d.y) * 3, fs * LPN_NODE_MIN_REACH_TEXT_HEIGHTS)) };
 	}
 	// **WHERE A ONE-LINE NODE LABEL MAY GO: EAST OR WEST OF ITS NODE** (Task 734, Tom 2026-09-26:
 	// *"where there is infinite space east or west, we might want to recognize that infinity and
@@ -1093,7 +1093,7 @@ var EngCalcs = EngCalcs || {};
 			}
 		}
 		doc.nodes.forEach(function (n) {
-			if (n.lx !== undefined) { add(nodeLabelKey(n.id), nodeEls[n.id], nodeLabelAt(n), nodeLabelBase(n), n); }
+			if (n.lx !== undefined) { add(nodeLabelKey(n.id), nodeEls[n.id], nodeAt(n), nodeLabelBase(n), n); }
 		});
 		doc.links.forEach(function (l) {
 			if (l.lx !== undefined) { add(linkLabelKey(l.id), linkEls[l.id], linkLabelMid(l), linkLabelBase(l), l); }
@@ -1157,7 +1157,7 @@ var EngCalcs = EngCalcs || {};
 			// link label against ground nothing occupies, clearing a conflict that is really there.
 			var at = nodeLabelBase(n),
 				w = labelBoxWidth(ne), h = dataLabelBoxHeight(ne.lineCount),
-				b = Collide.boxFromRect({ x: movedLabelSide(ne, n, nodeLabelAt(n), at, labelInHand(ne)) === 'right' ? at.x : at.x - w,
+				b = Collide.boxFromRect({ x: movedLabelSide(ne, n, nodeAt(n), at, labelInHand(ne)) === 'right' ? at.x : at.x - w,
 					y: at.y - fs * 0.85, w: w, h: h });
 			b.kind = 'label';
 			obs.boxes.push(b);
@@ -1868,7 +1868,7 @@ var EngCalcs = EngCalcs || {};
 		// any member of it is a bearing here (Task 822): the block keeps off the upstream pipe as well as the downstream one.
 		if (asm) { mates = assemblyNodeIds(asm); ids = []; mates.forEach(function (mid) { (incidentLinks[mid] || []).forEach(function (lid) { if (ids.indexOf(lid) < 0) { ids.push(lid); } }); }); }
 		for (i = 0; i < ids.length; i++) {
-			l = linkById(ids[i]); if (!l || joinedHidden.links[l.id]) { continue; }   // a pipe drawn as nothing is no bearing
+			l = linkById(ids[i]); if (!l) { continue; }
 			pts = linkPointList(l);
 			next = (l.from === n.id || (asm && assemblyNodeIds(asm).indexOf(l.from) >= 0)) ? pts[1] : pts[pts.length - 2];
 			if (!next) { continue; }
@@ -2052,25 +2052,7 @@ var EngCalcs = EngCalcs || {};
 			// so no side was clear for three rows at that scale and the shed took the rows. A drawn nothing blocks nothing; the Well's symbol blocks every other label
 			// but its own (an ordinary node's label never starts inside its own symbol either).
 			if (role === 'R' || role === 'S') { return; }
-			// A tee a joined Well draws as nothing blocks nothing either (the tank is handled below: it is where its vessel is).
-			if (joinedHidden.nodes[n.id] && !(n.type === 'tank' && hostWellOfTank(n))) { return; }
-			var sb, hw = n.type === 'tank' ? hostWellOfTank(n) : null, jp = hw ? joinedTankPoint(n) : null, wa = role === 'T' ? assemblyOfNode(n.id) : null, g, k, rc;
-			// **A JOINED WELL IS TWO OBSTACLES, THE CIRCLE AND THE VESSEL** (round 15): the Well's label ignores its own circle, the tank's label ignores its own vessel,
-			// and each keeps off the other's. A tank drawn with its Well is an obstacle where its vessel is, never at its own point, where nothing of it is drawn.
-			if (jp) {
-				g = wellGeometry(wellKindOf(hw)); k = nodeSymbolSize(nodeById(hw.nodes[2]));
-				// The drawn vessel's own box: centred on (vx, vy) of the icon, its half-extents the silhouette's to the right and below that centre, at the symbol's scale on each axis.
-				sb = Collide.box(jp.x, jp.y, (g.x1 - g.vx) * 2 * k.w / 24, (g.y1 - g.vy) * 2 * k.h / 24, 0);
-				sb.kind = 'symbol'; sb.round = false; sb.owner = nodeLabelKey(n.id);
-				out.boxes.push(sb);
-				return;
-			}
-			sb = Collide.box(nodeDrawX(n), nodeDrawY(n), r * 2, r * 2, 0);
-			if (wa && wa.tank && nodeById(wa.tank) && hostWellOfTank(nodeById(wa.tank))) {
-				g = wellGeometry(wellSymbolKind(n)); k = nodeSymbolSize(n).w / 24;
-				rc = Math.max(g.ax - g.x0, g.ay - g.y0, g.y1 - g.ay) * k;
-				sb = Collide.box(nodeDrawX(n), nodeDrawY(n), rc * 2, rc * 2, 0);
-			}
+			var sb = Collide.box(nodeDrawX(n), nodeDrawY(n), r * 2, r * 2, 0);
 			sb.kind = 'symbol'; sb.round = true;   // a node symbol is a circle (hideCoveringMovedLabels())
 			if (role === 'T') { sb.owner = nodeLabelKey(n.id); }
 			out.boxes.push(sb);
@@ -2106,7 +2088,6 @@ var EngCalcs = EngCalcs || {};
 				textOwner: lb.id });
 		});
 		doc.links.forEach(function (l) {
-			if (joinedHidden.links[l.id]) { return; }   // drawn as nothing, so it blocks nothing
 			var pts = linkPointList(l), i, le = linkEls[l.id], a, b, sz, vb;
 			// **A PUMP OR VALVE SYMBOL IS A SYMBOL, exactly as a node's is**, and it is an obstacle
 			// to EVERY label, its own link's included: the link's label belongs beside its volute,
@@ -3257,7 +3238,7 @@ var EngCalcs = EngCalcs || {};
 			if (d > lo && d <= min && bs.length) { cands.push({ r: r, sp: sp, bs: bs }); }
 		});
 		if (!cands.length) { return out; }
-		pts = doc.nodes.map(function (n) { var p = nodeLabelAt(n); return { id: nodeLabelKey(n.id), x: p.x, y: p.y }; });
+		pts = doc.nodes.map(function (n) { var p = nodeAt(n); return { id: nodeLabelKey(n.id), x: p.x, y: p.y }; });
 		entries = crossingEntries(nodeLabels, nodePlaced, ringLabels, ringPlaced, obs);
 		cands.forEach(function (c) {
 			var own = dist(c.sp.anchor.x, c.sp.anchor.y, c.bs), near = false, g, clear = true, i, j, e, o;
@@ -3979,7 +3960,7 @@ var EngCalcs = EngCalcs || {};
 			var ne = nodeEls[n.id]; if (!ne) { return; }
 			ne.hiddenDropped = false;
 			if (n.lx !== undefined) {
-				addDataLabel(nodeLabelKey(n.id), ne, nodeLabelAt(n), nodeLabelBase(n), true, ne.lineCount, n);
+				addDataLabel(nodeLabelKey(n.id), ne, nodeAt(n), nodeLabelBase(n), true, ne.lineCount, n);
 				return;
 			}
 			addNodeFirstFit(n, ne);
@@ -5190,12 +5171,6 @@ var EngCalcs = EngCalcs || {};
 	// STRAIGHT THROUGH**: linkPointList() puts a dangling link's missing end into its own point list
 	// and the geometry pass already knows what that means, so this must not invent a point there.
 	function nodeAt(n) { return n ? { x: nodeDrawX(n), y: nodeDrawY(n) } : n; }
-	// **WHERE A NODE'S LABEL IS ANCHORED**: its own point, except a tank drawn with its Well (Tom, round 15: "Draw it beside the vessel"), whose
-	// label stands beside the vessel the joined symbol draws, not at the tank node's own point, where nothing of it is drawn.
-	function nodeLabelAt(n) {
-		var jp = n && n.type === 'tank' && hostWellOfTank(n) ? joinedTankPoint(n) : null;
-		return jp || nodeAt(n);
-	}
 	// Whether this scenario has moved this node at all -- what the `.inp` exporter reports and what
 	// a harness counts.
 	function nodeHasCoordOverride(n) {
@@ -5226,9 +5201,6 @@ var EngCalcs = EngCalcs || {};
 	 */
 	function writeNodeCoord(n, isY, inward, outward) {
 		if (!n) { return; }
-		// A tank drawn joined to its Well has no place of its own on the screen: moving its point ends the joined drawing (wellApartEnd()).
-		var hostW = n.type === 'tank' ? hostWellOfTank(n) : null;
-		if (hostW) { wellApartEnd(hostW); syncAssemblyGlyphs(); }
 		if (!inBaseFor(categoryOf(isY ? 'y' : 'x', 'node'))) {
 			if (outward === undefined) { outward = isY ? outwardY(inward) : outwardX(inward); }
 			setOverride(n, isY ? 'y' : 'x', outward);
@@ -6121,16 +6093,6 @@ var EngCalcs = EngCalcs || {};
 	// in a scenario ends it for that scenario only (`followOff` on the grouping: scenario id -> { tee }), because the same typing there is an override, which
 	// is that scenario's and not Base's. A follower is written through setProp(), so inside a scenario it is an override too, and clearing the outlet's override
 	// there clears the followers' (wellTankFollowClear()).
-	// **A TANK DRAGGED OR TYPED OUT OF THE JOINED DRAWING IS APART** (Tom, round 15: "The tank has its independent position. Allow it to be dragged."): the joined drawing has no place of its own for the
-	// tank, so a move of the tank's point ends the joined drawing, and the tank, tee and pipes are drawn as themselves. The same shape as the tee's following, and per scenario for the same reason:
-	// a move written in Base (`apart` on the grouping, saved, and written to the .inp as APART) ends it everywhere; one written in a scenario is that scenario's position and ends the joined
-	// drawing in that scenario only (`apartIn`: scenario id -> true). Asked at writeNodeCoord(), the one place a node's position is written, so a drag, Properties, Tables and Find and replace agree.
-	function wellApart(asm) { return !!asm.apart || !!(asm.apartIn && asm.apartIn[activeScenario().id]); }
-	function wellApartEnd(asm) {
-		if (inBaseFor(categoryOf('x', 'node'))) { asm.apart = true; return; }
-		if (!asm.apartIn) { asm.apartIn = {}; }
-		asm.apartIn[activeScenario().id] = true;
-	}
 	var wellTankAuto = false;
 	function wellTeeFollowing(asm) {
 		var off = (asm.followOff || {})[activeScenario().id];
@@ -11275,7 +11237,7 @@ var EngCalcs = EngCalcs || {};
 		var ex = { nodes: {}, links: {} }, l;
 		if (dr.type === 'node') {
 			ex.nodes[dr.id] = true;
-			// A Well's tank never snaps onto its own Well's nodes (the outlet stands where the joined vessel is drawn) or its tee.
+			// A Well's tank never snaps onto its own Well's nodes (the outlet is the Well's own point) or its tee.
 			(function () {
 				var tn = nodeById(dr.id), wa = tn && tn.type === 'tank' ? wellTankOwner(tn) : null;
 				if (wa) { assemblyNodeIds(wa).concat([wa.tee]).forEach(function (id) { if (id) { ex.nodes[id] = true; } }); }
@@ -12067,11 +12029,11 @@ var EngCalcs = EngCalcs || {};
 		pump: 'M9 7H22.5V13H15A6 6 0 1 1 9 7Z',
 		valve: 'M3 3v18l9-9zM21 3v18l-9-9z'
 	};
-	// **A WELL'S SYMBOL IS ITS TOOLBAR ICON** (lib/Icons.lib.php, ecWellMark(); Tom's sketches, round 12): a circle on a vertical arrow, joined to a rectangle (Well with tank) or a
-	// capsule (Well with pressure tank). The icon's FIRST path is the silhouette, the circle and the vessel, and carries the circle's centre (`data-ax`, `data-ay`, the point that
-	// stands on the node) and the drawing's bounds (`data-x0 .. data-y1`), all in the 24-unit frame, so no number is written twice. The silhouette is the backdrop and the grab
-	// shape. The literal is for a page with no icons.
-	var WELL_GEOMETRY_FALLBACK = { d: 'M7.7 14a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z', ax: 12, ay: 14, x0: 7.7, y0: 3, x1: 16.3, y1: 21.5, vx: 18, vy: 14 };
+	// **A WELL'S SYMBOL IS ITS TOOLBAR ICON** (lib/Icons.lib.php, ecWellMark(); Tom's sketches, round 12): a circle on a vertical arrow. The icon's FIRST path is the silhouette and
+	// carries the circle's centre (`data-ax`, `data-ay`, the point that stands on the node) and the drawing's bounds (`data-x0 .. data-y1`), all in the 24-unit frame, so no number
+	// is written twice. The silhouette is the backdrop and the grab shape. The Well's tank is a tank, drawn at its own point (round 17); the two tank toolbar icons keep their joined pictures
+	// because they name the form. The literal is for a page with no icons.
+	var WELL_GEOMETRY_FALLBACK = { d: 'M7.7 14a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z', ax: 12, ay: 14, x0: 7.7, y0: 3, x1: 16.3, y1: 21.5 };
 	var wellGeometryCache = {};
 	function wellGeometry(kind) {
 		var svgEl, p, g;
@@ -12080,40 +12042,17 @@ var EngCalcs = EngCalcs || {};
 		p = svgEl && svgEl.querySelector ? svgEl.querySelector('path') : null;
 		if (!p) { return WELL_GEOMETRY_FALLBACK; }
 		g = { d: p.getAttribute('d') };
-		['ax', 'ay', 'x0', 'y0', 'x1', 'y1', 'vx', 'vy'].forEach(function (k) {
+		['ax', 'ay', 'x0', 'y0', 'x1', 'y1'].forEach(function (k) {
 			var v = p.getAttribute('data-' + k);
 			g[k] = v === null || v === undefined || v === '' ? WELL_GEOMETRY_FALLBACK[k] : +v;
 		});
 		wellGeometryCache[kind] = g;
 		return g;
 	}
-	// Which of the three drawings a Well is: alone, with an open-air tank, with a pressure tank.
-	// **A WELL AND ITS TANK ARE DRAWN AS ONE JOINED SYMBOL ONLY WHEN THE TANK AND THE TEE JOIN NOTHING BUT THE ASSEMBLY** (round 13): the tank, the tee and the two short pipes are then
-	// not drawn at their own points. A pipe that joins the tee or the tank means the network goes on from them, so everything is drawn as itself and the Well as the Well alone.
-	function wellJoined(a) {
-		var br = a && a.kind === 'well' && wellHasTank(a) ? a.branch : null;
-		function only(id) { return (incidentLinks[id] || []).every(function (l) { return br.indexOf(l) >= 0; }); }
-		return !!(br && br.length >= 2 && a.tee && nodeById(a.tee) && only(a.tank) && only(a.tee) && !wellApart(a));
-	}
-	function wellKindOf(a) { return wellJoined(a) ? (a.pt ? 'welltankp' : 'welltank') : 'well'; }
-	function wellSymbolKind(n) { var a = n ? assemblyOfNode(n.id) : null; return a && a.kind === 'well' ? wellKindOf(a) : 'well'; }
-	function wellSilhouette(kind) { return wellGeometry(kind || 'well').d; }
-	// A joined symbol's two grab shapes: the circle (the Well's) and the vessel (the tank's). The silhouette is the circle's subpath, then the vessel's.
-	function wellCircleD(kind) { var d = wellGeometry(kind || 'well').d, i = d.indexOf('Z'); return i < 0 ? d : d.slice(0, i + 1); }
-	function wellVesselD(kind) { var d = wellGeometry(kind || 'well').d, i = d.indexOf('Z'); return i < 0 || i === d.length - 1 ? '' : d.slice(i + 1); }
-	// The grab shape of a Well (its circle when joined, else its silhouette) or of the tank drawn with it (the vessel).
-	function wellGrabD(n) {
-		if (wellRoleOf(n.id) === 'T') { return wellSymbolKind(n) === 'well' ? wellSilhouette('well') : wellCircleD(wellSymbolKind(n)); }
-		return wellVesselD(wellKindOf(hostWellOfTank(n)));
-	}
-	// The Well whose joined symbol draws this tank, else null: the tank is drawn with the Well, at its outlet.
-	function hostWellOfTank(n) {
-		var a = wellTankOwner(n);
-		return a && wellJoined(a) && nodeById(a.nodes[2]) && nodeEls[a.nodes[2]] ? a : null;
-	}
+	function wellSilhouette() { return wellGeometry('well').d; }
 	// How far the Well's drawing reaches from the node, in the symbol's own 24-unit frame: the farthest corner of its bounds from the circle's centre.
-	function wellReach(kind) {
-		var g = wellGeometry(kind);
+	function wellReach() {
+		var g = wellGeometry('well');
 		return Math.max(Math.hypot(g.x0 - g.ax, g.y0 - g.ay), Math.hypot(g.x1 - g.ax, g.y0 - g.ay), Math.hypot(g.x0 - g.ax, g.y1 - g.ay), Math.hypot(g.x1 - g.ax, g.y1 - g.ay));
 	}
 	var RESERVOIR_HALF_W = 1.9878;
@@ -12156,20 +12095,17 @@ var EngCalcs = EngCalcs || {};
 	// path rides a transform into the symbol's own box, exactly as positionNodeSymbol() places the
 	// drawing, so there is one opinion about where a reservoir is.
 	function nodeHitSilhouette(n) {
-		if (n && (wellRoleOf(n.id) === 'T' || hostWellOfTank(n))) { return wellGrabD(n); }
+		if (n && wellRoleOf(n.id) === 'T') { return wellSilhouette(); }
 		return (n && (n.type === 'reservoir' || n.type === 'tank')) ? SYMBOL_SILHOUETTE[n.type] : null;
 	}
-	// Where in a symbol's 24-unit frame the node stands: the middle, except a Well's, whose circle stands on it and whose vessel reaches out to one side.
-	function symbolAnchor(n) { return wellRoleOf(n.id) === 'T' ? wellGeometry(wellSymbolKind(n)) : null; }
+	// Where in a symbol's 24-unit frame the node stands: the middle, except a Well's, whose circle stands on it.
+	function symbolAnchor(n) { return wellRoleOf(n.id) === 'T' ? wellGeometry('well') : null; }
 	function syncNodeHit(n, hitEl) {
 		var ne = nodeEls[n.id],
 			hit = hitEl || (ne && ne.hit),
-			s = state.s || 1, box, kx, ky, an, hw, tk;
+			s = state.s || 1, box, kx, ky, an;
 		if (!hit) { return; }
 		if (String(hit.tagName || '').toLowerCase() === 'path') {
-			// A tank drawn with its Well has its grab shape on the joined symbol's vessel, so it is placed as the Well's symbol is.
-			hw = hostWellOfTank(n);
-			if (hw) { n = nodeById(hw.nodes[2]); }
 			box = nodeSymbolSize(n);
 			kx = box.w / 24; ky = box.h / 24;
 			an = symbolAnchor(n);
@@ -12177,8 +12113,6 @@ var EngCalcs = EngCalcs || {};
 				'translate(' + (nodeDrawX(n) - (an ? an.ax * kx : box.w / 2)) + ',' + (nodeDrawY(n) - (an ? an.ay * ky : box.h / 2)) + ') scale(' + kx + ',' + ky + ')');
 			// Local units: the path lives inside that scale, so a screen pixel is 1 / (s * kx) of one.
 			hit.style.setProperty('--lpn-nhit', LPN_NODE_HIT_PX / (s * kx));
-			// A Well that moves takes the grab shape and the selection mark of the tank drawn with it along.
-			if (!hw && wellRoleOf(n.id) === 'T') { tk = assemblyOfNode(n.id); tk = tk && tk.tank ? nodeById(tk.tank) : null; if (tk && hostWellOfTank(tk) && nodeEls[tk.id] && nodeEls[tk.id].hit) { syncNodeHit(tk, nodeEls[tk.id].hit); vesselMarkSync(tk, nodeEls[tk.id].hit.getAttribute('d')); } }
 			return;
 		}
 		hit.setAttribute('cx', nodeDrawX(n)); hit.setAttribute('cy', nodeDrawY(n));
@@ -12197,7 +12131,7 @@ var EngCalcs = EngCalcs || {};
 		// circumscribing radius of what is DRAWN is exactly U for both. One number, and it moves
 		// with the junction unit rather than with the boxes.
 		// The two declared exceptions to the maximum map size (Task 705) -- symbolFactorFull().
-		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach(wellSymbolKind(n)) / 24; }   // a Well's drawing, the one thing at its point that is not a dot
+		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach() / 24; }   // a Well's drawing, the one thing at its point that is not a dot
 		if (n.type === 'reservoir' || n.type === 'tank') { return JUNCTION_UNIT_W * symbolFactorFull(); }
 		return JUNCTION_R * symbolFactor();
 	}
@@ -12214,7 +12148,7 @@ var EngCalcs = EngCalcs || {};
 	// symbol were still at its full, unshrunk screen size -- conservative rather than wrong, since
 	// the true capped size past the fitted scale can only be smaller than what was reserved.
 	function nodeRadiusFull(n) {
-		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach(wellSymbolKind(n)) / 24; }
+		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach() / 24; }
 		if (n.type === 'reservoir' || n.type === 'tank') { return JUNCTION_UNIT_W * symbolFactorFull(); }
 		return JUNCTION_R * symbolFactorFull();
 	}
@@ -17346,7 +17280,7 @@ var EngCalcs = EngCalcs || {};
 		for (i = 0; i < doc.nodes.length; i++) {
 			var n = doc.nodes[i], r = nodeRadius(n) + 0.2, ne = nodeEls[n.id] || {},
 				tw = labelBoxWidth(ne) || 8, lc = ne.lineCount || 1,
-				nat = nodeLabelAt(n),
+				nat = nodeAt(n),
 				nlx = ne.text ? +ne.text.getAttribute('x') - (ne.text.getAttribute('text-anchor') === 'end' ? tw : 0) : nat.x + 2, nly = ne.text ? +ne.text.getAttribute('y') : nat.y - 2;
 			inc(nat.x - r, nat.y - r); inc(nat.x + r, nat.y + r);
 			// **A LABEL THAT IS NOT DRAWN RESERVES NO ROOM.** Zoom-to-fit is a question about what is
@@ -17479,7 +17413,7 @@ var EngCalcs = EngCalcs || {};
 			if (subset && !subset.node[n.id]) { return; }
 			// nodeRadiusFull(), NEVER nodeRadius() -- see its own comment. The fit must not bake in
 			// whichever scale happened to be live when it was asked for.
-			var rad = nodeRadiusFull(n) * sc + 1, ne = nodeEls[n.id] || {}, nat = nodeLabelAt(n);
+			var rad = nodeRadiusFull(n) * sc + 1, ne = nodeEls[n.id] || {}, nat = nodeAt(n);
 			fitItem(out, nat.x, nat.y, rad, rad, rad, rad);
 			if (ignoreDataLabels || !ne.text || ne.empty) { return; }
 			// **THE SIDE COMES FROM THE MODEL, NOT FROM ne.side.** ne.side is render state left over
@@ -23222,7 +23156,7 @@ var EngCalcs = EngCalcs || {};
 	// override mark does.
 	function selectionMarkEl(sel) {
 		if (!sel) { return null; }
-		if (sel.kind === 'node') { return nodeEls[sel.id] && (nodeEls[sel.id].vesselMark || nodeEls[sel.id].circle); }
+		if (sel.kind === 'node') { return nodeEls[sel.id] && nodeEls[sel.id].circle; }
 		if (sel.kind === 'link') { return linkEls[sel.id] && (linkEls[sel.id].halo || linkEls[sel.id].line); }
 		// A meter wears the mark on its BOX, which is the whole symbol -- there is no halo under it
 		// and the connector is not pickable, so the box is what a reader sees and grabs.
@@ -23713,8 +23647,15 @@ var EngCalcs = EngCalcs || {};
 	// confirm, or (inside a scenario) deactivate rather than destroy, and none of those should find
 	// a selection still pointing at what they are working on.
 	function deleteSelection() {
-		var subject = selectedRefs();
+		var subject = selectedRefs(), deletedGroups = [], seen = {};
 		if (!subject.length) { return false; }
+		// A Well in the subject takes its tank, tee and pipes with it (round 17), as deleteElement() does for a lone press of Delete.
+		subject.slice().forEach(function (r) {
+			var g = r.kind === 'node' || r.kind === 'link' ? assemblyOfRef(r.kind, r.id) : null;
+			if (!g || seen[g.id]) { return; }
+			seen[g.id] = true; deletedGroups.push(g);
+			wellTankDeleteRefs(g).forEach(function (x) { if (!subject.some(function (q) { return q.kind === x.kind && q.id === x.id; })) { subject.push(x); } });
+		});
 		clearSelection();
 		// **LINKS FIRST, THEN NODES.** Deleting a node CASCADES to the pipes on it, so a list that
 		// took the nodes first would hand deleteElement() link ids that had already gone -- and a
@@ -23724,12 +23665,20 @@ var EngCalcs = EngCalcs || {};
 		// ask first (scenario overrides) takes its own step when it is answered.
 		undoGroup = { taken: false };
 		try {
+			deletedGroups.forEach(dropGroupControls);
 			subject.filter(function (s) { return s.kind !== 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
 			subject.filter(function (s) { return s.kind === 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
 		} finally { undoGroup = null; }
+		if (deletedGroups.length === 1) { assemblyDeletedNotice(deletedGroups[0], subject); }
 		return true;
+	}
+	// The status bar says what a group's delete took: the group's own id, then every other element that went with it.
+	function assemblyDeletedNotice(g, refs) {
+		var names = refs.map(function (r) { return r.id; }).filter(function (x) { return x !== g.id; });
+		setNotice(String((EngCalcs.pageConfig || {}).lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
+			.replace(names.length ? '{parts}' : ' with {parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }));
 	}
 	// A typed Delete/Backspace belongs to whatever field has focus, always. Without this, editing an
 	// element's ID in the property popup and hitting Backspace would delete the element.
@@ -24160,14 +24109,10 @@ var EngCalcs = EngCalcs || {};
 		var out = [];
 		if (!ring || ring.length < 3) { return out; }
 		doc.nodes.forEach(function (n) {
-			// A tank drawn with its Well is where its vessel is, and its hidden tee stays where it is not drawn: neither is caught at an empty place.
-			var jp = joinedHidden.nodes[n.id] ? joinedTankPoint(n) : null;
-			if (joinedHidden.nodes[n.id] && !jp) { return; }
-			if (inArea(ring, jp ? jp.x : nodeDrawX(n), jp ? jp.y : nodeDrawY(n))) { out.push({ kind: 'node', id: n.id }); }
+			if (inArea(ring, nodeDrawX(n), nodeDrawY(n))) { out.push({ kind: 'node', id: n.id }); }
 		});
 		doc.links.forEach(function (l) {
 			var a = nodeAt(nodeById(l.from)), b = nodeAt(nodeById(l.to));
-			if (joinedHidden.links[l.id]) { return; }
 			// BOTH ends, and a link missing one of them is not caught at all: a dangling link is a
 			// defect of the document and a marquee is not the place to make a decision about it.
 			if (a && b && inArea(ring, a.x, a.y) && inArea(ring, b.x, b.y)) {
@@ -41228,7 +41173,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		doc.links.push(l);
 		incidentLinks[fromId].push(id); incidentLinks[toId].push(id);
 		buildLinkEls(l);
-		joinedChanged();
 		scheduleSolve();
 		return l;
 	}
@@ -41349,8 +41293,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (a.tee && a.tank && Array.isArray(a.branch) && a.branch.length === 2 && nodeIds[a.tee] && nodeIds[a.tank] && a.branch.every(function (id) { return linkIds[id]; })) {
 						w.tee = a.tee; w.tank = a.tank; w.branch = a.branch.slice();
 						if (a.teeFollow) { w.teeFollow = true; }
-						if (a.apart) { w.apart = true; }
-						if (a.apartIn && typeof a.apartIn === 'object') { w.apartIn = JSON.parse(JSON.stringify(a.apartIn)); }
 						if (a.followOff && typeof a.followOff === 'object') { w.followOff = JSON.parse(JSON.stringify(a.followOff)); }
 						// A pressure tank's own numbers; the curve, the limits and the controls are in the file already and are not rewritten here.
 						if (a.pt && typeof a.pt === 'object' && ['vol', 'on', 'off'].every(function (k) { return typeof a.pt[k] === 'number'; })) {
@@ -41470,7 +41412,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (n.type !== 'junction' || !ne.hit) { return; }
 		isPath = String(ne.hit.tagName).toLowerCase() === 'path';
 		if (on !== isPath) {
-			shape = on ? el('path', { d: wellSilhouette(wellSymbolKind(n)), 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer) : el('circle', { 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer);
+			shape = on ? el('path', { d: wellSilhouette(), 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer) : el('circle', { 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer);
 			nodesLayer.insertBefore(shape, ne.hit);
 			ne.hit.remove(); ne.hit = shape;
 			syncNodeHit(n, ne.hit);
@@ -41489,13 +41431,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// A junction that carries the drawing keeps its circle as the selection ring and draws nothing else of it, as a tank's circle does.
 			if (ne.circle) { ne.circle.classList.toggle('lpn-asm-host', isT && n.type === 'junction'); }
 			if (!ne.symbolG || (n.type !== 'tank' && n.type !== 'junction')) { return; }
-			// The drawing follows the form: a Well that has gained its tank (or lost it) is redrawn as the joined symbol (or the Well alone).
-			if (isT && ne.wellSym && ne.wellKind !== wellSymbolKind(n)) { ne.wellSym.remove(); ne.wellSym = null; }
 			if (isT && !ne.wellSym) {
-				ne.wellKind = wellSymbolKind(n);
-				ne.wellSym = buildMapIconSvg(ne.wellKind, 'lpn-node-symbol lpn-node-symbol-well');
+				ne.wellSym = buildMapIconSvg('well', 'lpn-node-symbol lpn-node-symbol-well');
 				sizeSymbolViewport(ne.wellSym);
-				prependSymbolBackdrop(ne.wellSym, 'path', { d: wellSilhouette(ne.wellKind) }, 'lpn-node-symbol-backdrop');
+				prependSymbolBackdrop(ne.wellSym, 'path', { d: wellSilhouette() }, 'lpn-node-symbol-backdrop');
 				ne.symbolG.appendChild(ne.wellSym);
 			}
 			if (ne.wellSym) { ne.wellSym.classList.toggle('lpn-asm-hid', !isT); }
@@ -41511,84 +41450,29 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var le = linkEls[l.id];
 			if (le && le.symbolG) { le.symbolG.classList.toggle('lpn-asm-hid', !!wellLinks[l.id]); }
 		});
-		hideJoinedTanks();
-	}
-	// **A JOINED WELL WITH A TANK IS ONE DRAWING OF TWO PARTS** (Tom, round 13, option a): the Well's circle and arrow, and the tank's vessel beside them; the pump and the drawdown
-	// valve are drawn as nothing. The tank node's own symbol is not drawn, nor are its short pipes and the tee when nothing else joins the tee. Picking: the circle is the Well's and the
-	// vessel is the tank's (the tank's grab shape moves to it). **The tank's label IS drawn, beside the vessel** (round 15; nodeLabelAt()); the tee's is not.
-	// Explode, or a lost member, draws every element as itself again.
-	var joinedHidden = { nodes: {}, links: {} }, joinedSeen = {};
-	function hideJoinedTanks() {
-		var nodes = {}, links = {};
-		assemblyList().forEach(function (a) {
-			if (a.kind !== 'well') { return; }
-			joinedSeen[a.id] = wellJoined(a);
-			if (!joinedSeen[a.id] || !nodeEls[a.nodes[2]]) { return; }
-			nodes[a.tank] = 1; nodes[a.tee] = 1;
-			a.branch.forEach(function (id) { links[id] = 1; });
-		});
-		joinedHidden = { nodes: nodes, links: links };
-		function hid(e, on) { if (!e) { return; } if (e.length !== undefined && !e.classList) { Array.prototype.forEach.call(e, function (x) { hid(x, on); }); return; } if (e.classList) { e.classList.toggle('lpn-asm-hid', on); } }
-		doc.nodes.forEach(function (n) {
-			var ne = nodeEls[n.id], on = !!nodes[n.id], host = on ? hostWellOfTank(n) : null, d;
-			if (!ne) { return; }
-			if (on || ne.joinedHid) {
-				[ne.circle, ne.symbolG, ne.symbol].forEach(function (e) { hid(e, on); });
-				// **THE JOINED TANK'S LABEL IS DRAWN BESIDE THE VESSEL** (round 15); the tee has no vessel, so its label stays hidden.
-				// Only what this pass hid is cleared by it: another pass's hiding of the label is not ours to undo.
-				if ((on && !host) || ne.joinedLblHid) { [ne.text, ne.leader, ne.lblHit].forEach(function (e) { hid(e, on && !host); }); }
-				ne.joinedLblHid = on && !host;
-				ne.joinedHid = on;
-				if (ne.hit && !host) { hid(ne.hit, on); }
-			}
-			// The tank drawn with its Well keeps a grab shape on the vessel, and wears its selection there; both follow the Well.
-			if (host && ne.hit) {
-				d = nodeHitSilhouette(n);
-				if (ne.hit.getAttribute('d') !== d) { ne.hit.setAttribute('d', d); if (ne.hit.parentNode === nodesLayer) { nodesLayer.appendChild(ne.hit); } }
-				syncNodeHit(n, ne.hit);
-				vesselMarkSync(n, d);
-			} else if (ne.vesselMark) {
-				ne.vesselMark.remove(); ne.vesselMark = null;
-				if (ne.hit && n.type === 'tank') { ne.hit.setAttribute('d', nodeHitSilhouette(n)); syncNodeHit(n, ne.hit); }
-			}
-		});
-		doc.links.forEach(function (l) {
-			var le = linkEls[l.id], on = !!links[l.id];
-			if (!le || !(on || le.joinedHid)) { return; }
-			[le.line, le.halo, le.hit, le.handles, le.arrows, le.text, le.leader, le.lblHit, le.symbolG].forEach(function (e) { hid(e, on); });
-			le.joinedHid = on;
-		});
-	}
-	// The mark a selected tank wears when its own circle is not drawn: the vessel's outline, placed as the grab shape is.
-	function vesselMarkSync(n, d) {
-		var ne = nodeEls[n.id], hw = hostWellOfTank(n), host = hw && nodeById(hw.nodes[2]), box, kx, an;
-		if (!ne || !host) { return; }
-		if (!ne.vesselMark) {
-			ne.vesselMark = el('path', { 'class': 'lpn-vessel-mark' }, nodesLayer);
-			if (isSelected('node', n.id)) { ne.vesselMark.classList.add('lpn-selected'); }
-		}
-		box = nodeSymbolSize(host); kx = box.w / 24; an = symbolAnchor(host);
-		ne.vesselMark.setAttribute('d', d);
-		ne.vesselMark.setAttribute('transform', 'translate(' + (nodeDrawX(host) - an.ax * kx) + ',' + (nodeDrawY(host) - an.ay * kx) + ') scale(' + kx + ',' + (box.h / 24) + ')');
-	}
-	// Where a joined tank is on the map: the vessel's centre, the point a box-select must test.
-	function joinedTankPoint(n) {
-		var hw = hostWellOfTank(n), host = hw && nodeById(hw.nodes[2]), g, box;
-		if (!host) { return null; }
-		g = wellGeometry(wellKindOf(hw)); box = nodeSymbolSize(host);
-		return { x: nodeDrawX(host) + (g.vx - g.ax) * box.w / 24, y: nodeDrawY(host) + (g.vy - g.ay) * box.h / 24 };
-	}
-	// A change in what joins a tank or a tee can end (or begin) the joined drawing: redraw only then.
-	function joinedChanged() {
-		var changed = false;
-		assemblyList().forEach(function (a) { if (a.kind === 'well' && wellHasTank(a) && !!joinedSeen[a.id] !== wellJoined(a)) { changed = true; } });
-		if (changed) { syncAssemblyGlyphs(); }
 	}
 	// A node a split has just made takes the group's ID, and the counter its own prefix advanced for it is given back.
 	function renameFresh(node, newId) {
 		var old = node.id, key = LPN_ID_KEY[node.type], prefix = (scnSetting('idPrefixes') || {})[key] || key;
 		applyNodeRename(old, newId);
 		if (nextId[key] > 1 && old === prefix + (nextId[key] - 1)) { nextId[key]--; }
+	}
+	// The controls a group wrote go with the group when it is deleted whole (Base only: in a scenario the elements are only excluded), after the undo snapshot, so Undo brings them back.
+	function dropGroupControls(g) {
+		if (!inBaseScenario() || !(doc.controls || []).some(function (c) { return c && c.asm === g.id; })) { return; }
+		saveUndoSnapshot();
+		doc.controls = doc.controls.filter(function (c) { return !(c && c.asm === g.id); });
+		libControlsShown();
+	}
+	// What a Well's delete takes beyond its coincident members: the tank, the two pipes, and the tee unless a pipe that is not one of the two still ends on it
+	// (a tee spliced into a pipe leaves that pipe whole as two pipes; a tee on a junction other pipes use stays as an ordinary junction).
+	function wellTankDeleteRefs(a) {
+		var t = assemblyTankIds(a), refs = [], keepTee;
+		if (!a.tank) { return refs; }
+		keepTee = a.tee && (incidentLinks[a.tee] || []).some(function (lid) { return t.links.indexOf(lid) < 0; });
+		t.links.forEach(function (id) { if (linkById(id)) { refs.push({ kind: 'link', id: id }); } });
+		t.nodes.forEach(function (id) { if (nodeById(id) && !(id === a.tee && keepTee)) { refs.push({ kind: 'node', id: id }); } });
+		return refs;
 	}
 	function assemblyRefs(a, lastRef) {
 		var refs = assemblyNodeIds(a).map(function (id) { return { kind: 'node', id: id }; }).concat(a.links.map(function (id) { return { kind: 'link', id: id }; }));
@@ -42378,7 +42262,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		l[end] = newId;   // base-write: identity -- a link's ends are not overridable, like its ID
 		incidentLinks[old] = (incidentLinks[old] || []).filter(function (x) { return x !== l.id; });
 		(incidentLinks[newId] = incidentLinks[newId] || []).push(l.id);
-		joinedChanged();
 		touched = [old, newId];
 		beginMapBoxHold();
 		beginLinkGeomHold();
@@ -42487,15 +42370,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			deleteCustomerById(id);
 			return;
 		}
-		// **DELETING ONE MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822).
+		// **DELETING ONE MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822). A Well's group also holds its tank,
+		// its tee and the two pipes between them (round 17): they go with it, the tee unless some other pipe still ends on it (wellTankDeleteRefs()).
 		var asmDel = el && !undoGroup && (kind === 'node' || kind === 'link') ? assemblyOfRef(kind, id) : null;
 		if (asmDel) {
-			var refsDel = assemblyRefs(asmDel);
+			var refsDel = assemblyRefs(asmDel).concat(wellTankDeleteRefs(asmDel));
 			undoGroup = { taken: false };
 			try {
+				dropGroupControls(asmDel);
 				refsDel.filter(function (r) { return r.kind === 'link'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
 				refsDel.filter(function (r) { return r.kind === 'node'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
 			} finally { undoGroup = null; }
+			assemblyDeletedNotice(asmDel, refsDel);
 			return;
 		}
 		// One guard for both branches. A delete gesture can name an element that is already gone --
@@ -44272,7 +44158,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		incidentLinks[l.from] = incidentLinks[l.from].filter(function (x) { return x !== id; });
 		incidentLinks[l.to] = incidentLinks[l.to].filter(function (x) { return x !== id; });
 		doc.links = doc.links.filter(function (x) { return x.id !== id; });
-		joinedChanged();
 		purgeOverrides(ovKeyFor('link', id));   // see deleteNode()
 		if (currentPopup && currentPopup.kind === 'link' && currentPopup.id === id) { closePopup(); }
 		scheduleSolve();
@@ -63144,8 +63029,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (drag.type === 'node') {
 			snapshotDragOnce();
 			var w = screenToWorld(p.x, p.y), n = nodeById(drag.id);
-			// A tank drawn joined to its Well is taken out of the joined drawing by the write below (writeNodeCoord()) and is then in the hand, centred on the pointer.
-			if (n && n.type === 'tank' && hostWellOfTank(n)) { drag.offX = 0; drag.offY = 0; }
 
 			// **A DRAGGED POSITION AND A TYPED ONE GO THROUGH THE SAME DOOR** (Task 674), so inside
 			// a scenario a drag records that scenario's own position exactly as the boxes do, and
@@ -63287,7 +63170,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (drag.type === 'nodelbl') {
 			snapshotDragOnce();
 			restackNodeLabelInHand();
-			var w6 = screenToWorld(p.x, p.y), nn2 = nodeById(drag.id), an2 = nodeLabelAt(nn2),   // the label's anchor: a joined tank's is its vessel
+			var w6 = screenToWorld(p.x, p.y), nn2 = nodeById(drag.id), an2 = nodeAt(nn2),   // the label's anchor
 				held6 = (drag.gx !== null && drag.gx !== undefined && nodeEls[drag.id])
 					? heldLabelEnd(nodeEls[drag.id], an2, w6, drag) : { x: w6.x + drag.offX, y: w6.y + drag.offY },
 				t6 = snapLeaderOffset(held6.x - an2.x, held6.y - an2.y);

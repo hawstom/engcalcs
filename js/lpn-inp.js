@@ -492,8 +492,8 @@
 						gt.forEach(function (tk) { var eq = tk.indexOf('='); markVirtual.push(eq < 0 ? { id: tk } : { id: tk.slice(0, eq), tok: tk.slice(eq + 1).split('|') }); });
 						continue;
 					}
-					// `APART` (no value): the tank was dragged out of the joined drawing. Written only when it is so.
-					gt = gt.filter(function (tk) { if (tk === 'APART') { gOpt.apart = true; return false; } return true; });
+					// `APART` (no value) was written by an earlier build, for a tank dragged out of the joined drawing, which is no longer drawn: read and ignored.
+					gt = gt.filter(function (tk) { return tk !== 'APART'; });
 					gt = gt.filter(function (tk) { var kv = /^(ID|ON|OFF|TEE|TANK|PIPES|PT)=(.+)$/.exec(tk); if (kv) { gOpt[kv[1].toLowerCase()] = kv[2]; return false; } return true; });
 					if (!gt.length) { assemblyMalformed.push(cmt); continue; }
 					if (gt[0] === 'well') {
@@ -1501,7 +1501,6 @@
 					if (nodeIndex[opt.tee] && nodeIndex[opt.tee].type === 'junction' && nodeIndex[opt.tank] && nodeIndex[opt.tank].type === 'tank' && pipes.length === 2 &&
 						pipes.every(function (id) { return !!linkIndex[id]; })) {
 						w.tee = opt.tee; w.tank = opt.tank; w.branch = pipes;
-						if (opt.apart) { w.apart = true; }
 						ptf = String(opt.pt || '').split(',');
 						if (opt.pt !== undefined) {
 							// Five fields, as written; anything else is reported and the group is not restored, never half-restored without its tank's numbers.
@@ -4123,7 +4122,6 @@
 				if (a.kind === 'well' && wellOwns(a, 'closed')) { toks.push('OFF=' + a.pumpOff); }
 				if (tail.length) { toks.push('TEE=' + tail[0], 'TANK=' + tail[1], 'PIPES=' + tail[2] + ',' + tail[3]); }
 				if (tail.length && a.pt && a.pt.curve) { toks.push('PT=' + [ptNum(cVolume(), a.pt, 'vol', a.pt.vol), a.pt.pre === undefined ? '' : ptNum(cPress, a.pt, 'pre', a.pt.pre), ptNum(cPress, a.pt, 'on', a.pt.on), ptNum(cPress, a.pt, 'off', a.pt.off), a.pt.curve].join(',')); }
-				if (tail.length && a.apart) { toks.push('APART'); }
 				// Several lines, none over 254 characters (EPANET reads a line to 255), as the ;VIRTUAL: lines are: a continuation reads `;ASSEMBLY: + tokens`.
 				cur = ';ASSEMBLY:';
 				toks.forEach(function (t) {
