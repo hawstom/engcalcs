@@ -84,7 +84,9 @@ function isReport(t, times) {
 }
 
 // RAW: the engine alone on `inp`. Returns frames keyed by time, quantities in the engine's own (LPS/m) units.
-async function rawRun(inp, model, times, withQuality) {
+async function rawRun(inp, model, times, withQuality, sc) {
+	// `sc` (the file's own units, from lpnInpParse().scale, SI per one unit): set when the .inp is in US units and the frames must come back in SI (US scenario references).
+	const U = sc || { len: 1, head: 1, press: 1, flow: 0.001 }, VOLSC = U.head * U.head * U.head;
 	const ws = new MOD.Workspace();
 	await ws.loadModule();
 	ws.writeFile('a.inp', inp);
@@ -98,7 +100,7 @@ async function rawRun(inp, model, times, withQuality) {
 	ids.forEach((id) => { ni[id] = p.getNodeIndex(id); });
 	lids.forEach((id) => { li[id] = p.getLinkIndex(id); });
 	const frames = {}, order = [], setScale = {};
-	model.links.forEach((l) => { if (l.type === 'valve' && String(l.valveType).toUpperCase() === 'FCV') { setScale[l.id] = 1 / 1000; } });
+	model.links.forEach((l) => { const vt = l.type === 'valve' ? String(l.valveType).toUpperCase() : ''; if (vt === 'FCV') { setScale[l.id] = U.flow; } else if (vt === 'PRV' || vt === 'PSV' || vt === 'PBV') { setScale[l.id] = U.press; } });
 	const get = (f, key, f2) => f2;
 	p.openH(); p.initH(1);
 	for (;;) {
@@ -106,15 +108,15 @@ async function rawRun(inp, model, times, withQuality) {
 		if (isReport(t, times)) {
 			const f = { t, heads: {}, pressures: {}, demands: {}, emit: {}, deficit: {}, vol: {}, levels: {}, flows: {}, vel: {}, hl: {}, st: {}, set: {}, qual: {}, lqual: {} };
 			ids.forEach((id) => {
-				f.heads[id] = p.getNodeValue(ni[id], N_HEAD); f.pressures[id] = p.getNodeValue(ni[id], N_PRESS);
-				f.demands[id] = p.getNodeValue(ni[id], N_DEMAND) / 1000;
-				try { f.emit[id] = p.getNodeValue(ni[id], N_EMITQ) / 1000; } catch (e) { f.emit[id] = 0; }
-				try { f.deficit[id] = p.getNodeValue(ni[id], N_DEFICIT) / 1000; } catch (e) { f.deficit[id] = 0; }
+				f.heads[id] = p.getNodeValue(ni[id], N_HEAD) * U.head; f.pressures[id] = p.getNodeValue(ni[id], N_PRESS) * U.press;
+				f.demands[id] = p.getNodeValue(ni[id], N_DEMAND) * U.flow;
+				try { f.emit[id] = p.getNodeValue(ni[id], N_EMITQ) * U.flow; } catch (e) { f.emit[id] = 0; }
+				try { f.deficit[id] = p.getNodeValue(ni[id], N_DEFICIT) * U.flow; } catch (e) { f.deficit[id] = 0; }
 			});
-			model.nodes.forEach((n) => { if (n.type === 'tank') { try { f.vol[n.id] = p.getNodeValue(ni[n.id], N_TANKVOL); } catch (e) { } f.levels[n.id] = f.heads[n.id] - (n.elev || 0); } });
+			model.nodes.forEach((n) => { if (n.type === 'tank') { try { f.vol[n.id] = p.getNodeValue(ni[n.id], N_TANKVOL) * (sc ? VOLSC : 1); } catch (e) { } f.levels[n.id] = f.heads[n.id] - (n.elev || 0); } });
 			lids.forEach((id) => {
-				f.flows[id] = p.getLinkValue(li[id], L_FLOW) / 1000; f.vel[id] = p.getLinkValue(li[id], L_VEL);
-				f.hl[id] = p.getLinkValue(li[id], L_HL); f.st[id] = p.getLinkValue(li[id], L_STATUS) > 0 ? 'open' : 'closed';
+				f.flows[id] = p.getLinkValue(li[id], L_FLOW) * U.flow; f.vel[id] = p.getLinkValue(li[id], L_VEL) * U.head;
+				f.hl[id] = p.getLinkValue(li[id], L_HL) * U.head; f.st[id] = p.getLinkValue(li[id], L_STATUS) > 0 ? 'open' : 'closed';
 				f.set[id] = p.getLinkValue(li[id], L_SETTING);
 				if (setScale[id]) { f.set[id] *= setScale[id]; }
 			});
@@ -239,7 +241,7 @@ function line(c) {
 			// Third pass (scenario overrides): --scenario=<json> makes a scenario of the imported Base, writes the override(s)
 			// through the page's own setProp(), and the REFERENCE is the ORIGINAL file text with the same change made by hand
 			// (the json's `edits`: [regex, replacement] pairs), never our export of the scenario.
-			let refText = null, baseSnap = null;
+			let refText = null, baseSnap = null, refScale = null;
 			// Fourth pass: what Base says before the scenario exists, so that after the scenario is made, overridden and switched away from, Base can be asked again
 			// (the override must not have reached Base) and a switch back must give the scenario its own answer (a cached run of the other would show here).
 			const fpOf = (m) => JSON.stringify(m, (k, v) => (k === 'demand' ? undefined : v));
@@ -255,8 +257,9 @@ function line(c) {
 					L.setProp(el, o[2], o[3]);
 				});
 				// The reference is read as the engine's own LPS/metre numbers and compared with the engines' SI frames unscaled, so the fixture must be SI.
-				const sc = EC.lpnInpParse(text).scale;
-				if (!sc || sc.head !== 1 || sc.flow !== 0.001 || sc.len !== 1) { throw new Error('scenario fixture must be an LPS (metre) file: scale ' + JSON.stringify(sc)); }
+				// A US file's reference is run in the file's own units and brought to SI with the parser's scale (SI per one unit), so a typed psi, gpm or ft is the engine's own reading.
+				refScale = EC.lpnInpParse(text).scale;
+				if (!refScale) { throw new Error('scenario: no unit scale for the file'); }
 				refText = text;
 				// switch to Base and back, as the page's own scenario menu does
 				{
@@ -286,7 +289,7 @@ function line(c) {
 			if (refText !== null) { res.scenarioExportVsReference = true; }
 			if (process.env.EPS_AUDIT_INP) { fs.writeFileSync(process.env.EPS_AUDIT_INP, built.inp); }
 			let raw, unedited = null;
-			try { raw = await rawRun(refText !== null ? refText : built.inp, model, times, hasQ); } catch (e) {
+			try { raw = await rawRun(refText !== null ? refText : built.inp, model, times, hasQ, refScale); } catch (e) {
 				// EPANET refuses our own export: say what the page itself then does (the bridge, the built-in solver)
 				const bm0 = JSON.parse(JSON.stringify(model)), br0 = await EC.lpnEpanetRun(bm0, {}), nt0 = EC.lpnNativeRun(model, { quality: true });
 				const diag = EC.lpnDiagnose ? JSON.stringify(EC.lpnDiagnose(model, { engine: 'epanet' }) || '').slice(0, 160) : '';
@@ -295,7 +298,7 @@ function line(c) {
 			}
 			// what the run exercised, so a fixture that stops exercising its feature is seen (dev/lpn-spike/eps-audit-fixtures-harness.js)
 			res.cover = (function () {
-				const c = { minEmit: 0, maxEmit: 0, tankVolSpan: 0, pumpSettings: 0, valveSettings: 0, statusChanges: 0, pumpStops: 0 };
+				const c = { minEmit: 0, maxEmit: 0, tankVolSpan: 0, pumpSettings: 0, valveSettings: 0, statusChanges: 0, pumpStops: 0, pbvActive: 0, pbvOpenByLoss: 0, pbvClosed: 0, pbvNoFlow: 0, gpvBelow: 0, gpvAbove: 0, gpvInside: 0, gpvReverse: 0, gpvClosed: 0 };
 				const sets = {}, vsets = {}, last = {};
 				raw.order.forEach((t) => {
 					const g = raw.frames[t];
@@ -303,6 +306,17 @@ function line(c) {
 					model.links.forEach((l) => {
 						if (l.type === 'pump') { sets[l.id + ':' + g.set[l.id].toFixed(6)] = 1; if (g.st[l.id] === 'closed') { c.pumpStops++; } }
 						if (l.type === 'valve') { vsets[l.id + ':' + g.set[l.id].toFixed(6)] = 1; }
+						// PBV and GPV: which of EPANET's cases each reporting time lands in, so a fixture that stops reaching one is seen (pbvgpv fixtures)
+						if (l.type === 'valve' && String(l.valveType).toUpperCase() === 'PBV') {
+							if (g.st[l.id] === 'closed') { c.pbvClosed++; } else if (Math.abs(g.flows[l.id]) < 1e-6) { c.pbvNoFlow++; } else if (g.set[l.id] > 0 && Math.abs(g.hl[l.id] - g.set[l.id]) < 1e-3) { c.pbvActive++; } else if (g.set[l.id] > 0 && g.hl[l.id] > g.set[l.id] + 1e-3) { c.pbvOpenByLoss++; }
+						}
+						if (l.type === 'valve' && String(l.valveType).toUpperCase() === 'GPV' && (l.curvePoints || []).length) {
+							const q = Math.abs(g.flows[l.id]), pts = l.curvePoints;
+							if (g.st[l.id] === 'closed') { c.gpvClosed++; } else {
+								if (g.flows[l.id] < -1e-6) { c.gpvReverse++; }
+								if (q > 1e-6) { if (q < pts[0][0]) { c.gpvBelow++; } else if (q > pts[pts.length - 1][0]) { c.gpvAbove++; } else { c.gpvInside++; } }
+							}
+						}
 						if (last[l.id] !== undefined && last[l.id] !== g.st[l.id]) { c.statusChanges++; }
 						last[l.id] = g.st[l.id];
 					});
@@ -318,7 +332,7 @@ function line(c) {
 			// scenario mode: how far the override moved the answer, on the engine alone (the unedited file against the edited one), so
 			// a scenario that changes nothing cannot go on passing
 			if (refText !== null) {
-				const b0 = unedited = await rawRun(text, model, times, false); let mv = 0;
+				const b0 = unedited = await rawRun(text, model, times, false, refScale); let mv = 0;
 				raw.order.forEach((t) => { if (b0.frames[t]) { model.nodes.forEach((n) => { mv = Math.max(mv, Math.abs(b0.frames[t].heads[n.id] - raw.frames[t].heads[n.id])); mv = Math.max(mv, Math.abs((b0.frames[t].vol[n.id] || 0) - (raw.frames[t].vol[n.id] || 0)) / 1000); }); } });
 				res.cover.scenarioMoved = mv;
 			}
@@ -330,7 +344,7 @@ function line(c) {
 					const parsed = EC.lpnInpParse(text);
 					unedited = unedited || await rawRun(text, model, times, false);
 					const fileRun = refText !== null ? raw : unedited, exportRun = refText !== null ? await rawRun(built.inp, model, times, false) : raw;
-					let d = 0, at = ''; const sh = parsed.scale.head;
+					let d = 0, at = ''; const sh = refText !== null ? 1 : parsed.scale.head;   // a scenario reference comes back in SI already
 					fileRun.order.forEach((t) => { if (!exportRun.frames[t]) { d = Infinity; at = 'time ' + t; return; } model.nodes.forEach((n) => { const x = Math.abs(fileRun.frames[t].heads[n.id] * sh - exportRun.frames[t].heads[n.id]); if (x > d) { d = x; at = n.id + '@' + t / 3600 + 'h'; } if (process.env.EPS_AUDIT_ORIG && x > 1e-4) { console.log('  orig-vs-export ' + n.id + '@' + t / 3600 + 'h ' + x.toExponential(2)); } }); });
 					res.origVsExport = { head: d, at, frames: fileRun.order.length, exportFrames: exportRun.order.length };
 				} catch (e) { res.notes.push('original-file raw run: ' + e.message); }

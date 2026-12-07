@@ -1,0 +1,6 @@
+{
+ "name": "Other PBV settings",
+ "note": "Scenario override of the pressure drop of four PBVs (PBV1 12 to 20, PBV2 95 to 60, PBV3 10 to 15, PBV4 5 to 2). A control later sets PBV1 to 18, closes and reopens it, and sets it to 7, so the override holds only for the first 10 hours of PBV1; PBV2 and PBV3 hold it the whole run; PBV4 is open by its own minor loss at some hours and holds 2 at the others. Reference: pbvgpv.inp with the four settings written in by hand.",
+ "props": [["link", "PBV1", "setting", 20], ["link", "PBV2", "setting", 60], ["link", "PBV3", "setting", 15], ["link", "PBV4", "setting", 2]],
+ "edits": [["^(PBV1 A  B  150 PBV )12", "$120"], ["^(PBV2 A  C  150 PBV )95", "$160"], ["^(PBV3 A  D  150 PBV )10", "$115"], ["^(PBV4 A  E  150 PBV )5 ", "$12 "]]
+}

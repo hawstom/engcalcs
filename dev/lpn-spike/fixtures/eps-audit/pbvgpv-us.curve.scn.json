@@ -1,0 +1,6 @@
+{
+ "name": "Other GPV curves (US)",
+ "note": "The US-unit twin of pbvgpv.curve.scn.json: GPV1 GC2 to GC3 and GPV2 GC1 to GC3, curves in gpm and feet. Reference: pbvgpv-us.inp with the two curve names written in by hand, run in its own US units.",
+ "props": [["link", "GPV1", "curveId", "GC3"], ["link", "GPV2", "curveId", "GC3"]],
+ "edits": [["^(GPV1  A  F  5.906  GPV  )GC2", "$1GC3"], ["^(GPV2  A  G  5.906  GPV  )GC1", "$1GC3"]]
+}
