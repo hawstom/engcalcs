@@ -1,7 +1,8 @@
 // PIPE LABELS PREFER ALL THEIR FIELDS ON A LEADER TO SOME ALONG THE PIPE, IN A REAL CHROMIUM (ROADMAP Task
 // 812, round 5; Tom, 2026-11-09: *"It's bad that pipe leaders are so eager to get along the pipes that they
 // shed properties when there is convenient open space to show everything on a leader."*). Run with:
-//   node dev/lpn-spike/label-pipe-fields-browser-harness.js
+//   PIPE_FIELDS_HVM_CEILING=100 node dev/lpn-spike/label-pipe-fields-lib.js   (all four scenes; the suite runs it as
+//   label-pipe-fields-{novato,n600,phones}-browser-harness.js, each well under run_harnesses.sh's 300 s; whole, ~281 s alone)
 //   PIPE_FIELDS_SHOTS=<dir> PIPE_FIELDS_TAG=<suffix>   saves the pictures Tom is shown
 //   PIPE_FIELDS_BEFORE=<sha>   the commit the views are also laid out with (the "before"; default 20550276b, pinned: master holds the change now)
 // Every view is laid out twice from the same files, the rule on and the rule off (LPN_LEVEL_FULL_FIRST),
@@ -22,7 +23,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const REPO = path.resolve(__dirname, '..', '..');
 const LOCK_FILE = process.env.EC_BROWSER_LOCK || '/tmp/engcalcs-browser.lock';
 const LOCK_ENV = 'EC_PIPE_FIELDS_BROWSER_LOCKED';
-const NAME = 'label-pipe-fields-browser-harness';
+const NAME = process.env.PIPE_FIELDS_NAME || 'label-pipe-fields';
 
 if (process.env[LOCK_ENV] !== '1') {
 	const r = spawnSync('flock', ['-E', '75', '-w', '280', LOCK_FILE, process.execPath, __filename], {
