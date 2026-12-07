@@ -107,3 +107,7 @@
 2	start-fresh-consent-harness.js
 1	help-calculators-harness.js
 0	zoom-control-harness.js
+160	pick-glyph-contact-pump-a-browser-harness.js
+160	pick-glyph-contact-pump-b-browser-harness.js
+160	pick-glyph-contact-valve-a-browser-harness.js
+160	pick-glyph-contact-valve-b-browser-harness.js
