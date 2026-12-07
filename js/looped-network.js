@@ -23678,7 +23678,7 @@ var EngCalcs = EngCalcs || {};
 	function assemblyDeletedNotice(g, refs) {
 		var names = refs.map(function (r) { return r.id; }).filter(function (x) { return x !== g.id; });
 		setNotice(String((EngCalcs.pageConfig || {}).lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
-			.replace(names.length ? '{parts}' : ' with {parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }));
+			.replace('{parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }).replace(' with .', '.'));
 	}
 	// A typed Delete/Backspace belongs to whatever field has focus, always. Without this, editing an
 	// element's ID in the property popup and hitting Backspace would delete the element.
