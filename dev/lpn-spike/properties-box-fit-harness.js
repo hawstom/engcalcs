@@ -58,12 +58,21 @@ const info = (page) => page.evaluate(() => {
 	const p = document.getElementById('lpn_popup'), r = p.getBoundingClientRect();
 	return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height), title: (document.getElementById('lpn_popup_title') || {}).textContent };
 });
-async function openKind(a, page, sel) {
+// A click where symbols overlap opens the pick chooser (Task 861): take this kind's row.
+async function chooseRow(page, kind) {
+	for (const b of await page.$$('.lpn-pick-chooser button')) {
+		if ((await b.textContent()).toLowerCase().indexOf(kind) >= 0) { await b.click(); return true; }
+	}
+	if (await page.$('.lpn-pick-chooser')) { await page.keyboard.press('Escape'); }
+	return false;
+}
+async function openKind(a, page, sel, kind) {
 	const pts = await page.evaluate((s) => Array.prototype.slice.call(document.querySelectorAll(s))
 		.sort((p, q) => q.getBoundingClientRect().x - p.getBoundingClientRect().x).slice(0, 8)
 		.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }), sel);
 	for (const at of pts) {
 		await page.mouse.click(at.x, at.y); await a.settle(600);
+		if (await chooseRow(page, kind)) { await a.settle(600); }
 		if ((await info(page)).w > 0) { return true; }
 	}
 	return false;
@@ -86,7 +95,7 @@ async function main() {
 			await a.openExampleCard(await a.lang('lpn_ex_net3_title'));
 			await a.settle(500);
 			await page.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } });
-			const opened = await openKind(a, page, sel);
+			const opened = await openKind(a, page, sel, kind);
 			ok('the Properties box is shown', opened);
 			if (!opened) { await a.close(); continue; }
 			const o = await info(page);
