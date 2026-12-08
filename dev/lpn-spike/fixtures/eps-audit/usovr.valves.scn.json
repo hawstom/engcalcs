@@ -1,0 +1,6 @@
+{
+ "name": "Other valve settings (US)",
+ "note": "Scenario override of valve settings typed in US units: PRV1 40 to 48 psi, PSV1 50 to 80 psi, FCV1 80 to 120 gpm, TCV1 loss coefficient 4 to 9. Reference: usovr.inp with the four settings written in by hand.",
+ "props": [["link", "PRV1", "setting", 48], ["link", "PSV1", "setting", 80], ["link", "FCV1", "setting", 120], ["link", "TCV1", "setting", 9]],
+ "edits": [["^(PRV1 A  B  6  PRV  )40", "$148"], ["^(PSV1 E  F  6  PSV  )50", "$180"], ["^(FCV1 A  C  6  FCV  )80", "$1120"], ["^(TCV1 A  D  6  TCV  )4", "$19"]]
+}

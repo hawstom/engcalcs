@@ -1,0 +1,6 @@
+{
+ "name": "Other pump curve (US)",
+ "note": "Scenario override of which curve a pump states (PC1 to PC2, both in gpm and feet). Reference: usovr.inp with the pump's curve id written in by hand.",
+ "props": [["link", "PU1", "curveId", "PC2"]],
+ "edits": [["^(PU1  R1  K  HEAD )PC1", "$1PC2"]]
+}

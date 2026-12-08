@@ -254,7 +254,8 @@ function line(c) {
 				spec.props.forEach((o) => {
 					const el = (o[0] === 'link' ? dd.links : dd.nodes).filter((x) => String(x.id) === o[1])[0];
 					if (!el) { throw new Error('scenario: no ' + o[0] + ' ' + o[1]); }
-					L.setProp(el, o[2], o[3]);
+					// a value written "x2" is the element's own Base number times 2 (an emitter coefficient is stored in SI and has no display unit, so it is not typed)
+					L.setProp(el, o[2], (typeof o[3] === 'string' && /^x[0-9.]+$/.test(o[3])) ? (el[o[2]] !== undefined ? el[o[2]] : el['_' + o[2]]) * parseFloat(o[3].slice(1)) : o[3]);
 				});
 				// The reference is read as the engine's own LPS/metre numbers and compared with the engines' SI frames unscaled, so the fixture must be SI.
 				// A US file's reference is run in the file's own units and brought to SI with the parser's scale (SI per one unit), so a typed psi, gpm or ft is the engine's own reading.

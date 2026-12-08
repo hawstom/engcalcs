@@ -1,0 +1,6 @@
+{
+ "name": "Other pipes (US)",
+ "note": "Scenario override of pipe values typed in US units: diameter in inches (P0 12 to 14, PT 8 to 6), Hazen-Williams C (P4 120 to 100, P1 120 to 140), minor loss K (P11 2 to 8, P2 0 to 5) and status (P13 Closed to Open, P12 Open to Closed). Reference: usovr.inp with the numbers written in by hand.",
+ "props": [["link", "P0", "diameter", 14], ["link", "PT", "diameter", 6], ["link", "P4", "roughness", 100], ["link", "P1", "roughness", 140], ["link", "P11", "k", 8], ["link", "P2", "k", 5], ["link", "P13", "status", "open"], ["link", "P12", "status", "closed"]],
+ "edits": [["^(P0  K   A   1600  )12", "$114"], ["^(PT  A   T1  500   )8", "$16"], ["^(P4  A   E   1300  10  )120", "$1100"], ["^(P1  B   B2  330   6   )120", "$1140"], ["^(P11 C2  A   3000  3   120  )2", "$18"], ["^(P2  C   C2  330   6   120  )0", "$15"], ["^(P13 D2  F2  400   4   120  0  )Closed", "$1Open"], ["^(P12 F2  A   3000  3   120  0  )Open", "$1Closed"]]
+}

@@ -194,6 +194,7 @@
 	function solveInFeet(stepModel, sOpts) {
 		var o = Object.assign({}, sOpts), r;
 		if (o.flows0) { o.flows0 = scaleFlowMap(o.flows0, FLOW_G); }
+		if (o.eflow0) { o.eflow0 = scaleFlowMap(o.eflow0, FLOW_G); }
 		var scaled = scaleFlowIn(stepModel), orig = o.pswitch;
 		// A control on a junction's pressure changes the original link objects inside the solve
 		// (pswitch() above); the solver holds the scaled copies, so they follow.
@@ -211,6 +212,7 @@
 		if (!r.ok) { return r; }
 		r.flows = scaleFlowMap(r.flows, 1 / FLOW_G);
 		if (r.leakFlows) { r.leakFlows = scaleFlowMap(r.leakFlows, 1 / FLOW_G); }
+		if (r.emitterQ) { r.emitterQ = scaleFlowMap(r.emitterQ, 1 / FLOW_G); }
 		if (r.demands) { r.demands = scaleFlowMap(r.demands, 1 / FLOW_G); }
 		if (r.demandDeficits) { r.demandDeficits = scaleFlowMap(r.demandDeficits, 1 / FLOW_G); }
 		return r;
@@ -1150,13 +1152,14 @@
 				if (st.s === XHEAD && st.kind === 'pump') { sOpts.xhead[links[k].id] = true; }
 				if (st.kind === 'cv' && st.s === CLOSED) { sOpts.cvClosed[links[k].id] = true; }
 			});
-			if (opts.warm !== false && res) { sOpts.flows0 = Object.assign({}, res.flows, res.leakFlows || {}); }
+			if (opts.warm !== false && res) { sOpts.flows0 = Object.assign({}, res.flows, res.leakFlows || {}); sOpts.eflow0 = res.emitterQ; }
 			else if (!res) { sOpts.flows0 = initFlows; }
 			res = solveInFeet(stepModel, sOpts);
 			if (!res.ok) { return { ok: false, issues: res.issues || [], t: htime }; }
 			trialsSoFar = res.iterations;
 			for (vTrial = 0; vTrial < 20 && (syncValves(stepLinks, res), valveSwitch(stepLinks, function (id) { return res.heads[id]; })); vTrial++) {
 				sOpts.flows0 = Object.assign({}, res.flows, res.leakFlows || {});
+				sOpts.eflow0 = res.emitterQ;
 				// and goes on from the statuses the trials had reached (a link a full tank shut, a pump that could not lift, a check
 				// valve, a pressure valve), not the ones the step began with
 				sOpts.tempClosed = {}; sOpts.xhead = {}; sOpts.cvClosed = {};
