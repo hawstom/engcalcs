@@ -41516,6 +41516,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var ne = nodeEls[n.id], role = wellRoleOf(n.id), hid = role === 'R' || role === 'S' || role === 'D', isT = role === 'T';
 			if (!ne) { return; }
 			wellJunctionHost(n, ne, isT);
+			// The ring is sized to what the node now draws: a node made as a plain junction is built with the junction's radius, and the Well that takes it over (insertion, a spliced pipe) is bigger, so the selection mark lay hidden under the Well's symbol until a rebuild (Tom, round 17: no 'selected' indication on a fresh Well).
+			if (ne.circle) { ne.circle.setAttribute('r', nodeRadius(n)); }
 			[ne.circle, ne.hit, ne.symbolG].forEach(function (e) { if (e) { e.classList.toggle('lpn-asm-hid', hid); } });
 			// A junction that carries the drawing keeps its circle as the selection ring and draws nothing else of it, as a tank's circle does.
 			if (ne.circle) { ne.circle.classList.toggle('lpn-asm-host', isT && n.type === 'junction'); }

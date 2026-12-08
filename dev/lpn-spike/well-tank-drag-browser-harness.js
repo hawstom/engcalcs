@@ -61,6 +61,7 @@ async function main() {
 		const tankAt = async () => { const p = await stored(); const t = p.nodes.filter((n) => n.type === 'tank')[0]; return { x: t.x, y: t.y }; };
 		const drawnTank = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-tank')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid'); }).map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
 		const joinedBox = () => P.evaluate(() => { const e = Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-well')).filter((x) => x.getBoundingClientRect().width > 0 && !x.closest('.lpn-asm-hid'))[0]; if (!e) { return null; } const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; });
+		const wellRing = (id) => P.evaluate((id) => { const c = document.querySelector('#lpn_canvas circle.lpn-node[data-node="' + id + '"]'); if (!c) { return { found: false }; } const r = c.getBoundingClientRect(), cs = getComputedStyle(c); return { found: true, selected: c.classList.contains('lpn-selected'), w: Math.round(r.width), stroke: cs.stroke }; }, id);
 		const hasExplode = () => P.evaluate(() => !!document.querySelector('[data-assembly-explode]'));
 		const drag = async (x, y, dx, dy) => { await P.mouse.move(x, y); await P.mouse.down(); await P.mouse.move(x + dx / 2, y + dy / 2, { steps: 6 }); await P.mouse.move(x + dx, y + dy, { steps: 6 }); await P.mouse.up(); await a.settle(1000); };
 
@@ -87,6 +88,8 @@ async function main() {
 			await P.keyboard.press('Escape'); await a.settle(300);
 			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(800);
 			ok(label + ': the Well\'s box has Explode', await hasExplode());
+			const ring = await wellRing(g.id);
+			ok(label + ': a freshly inserted Well shows its selection ring, as big as its symbol (round 18: it was a junction-sized ring hidden under the symbol until a rebuild)', ring.selected && ring.w > 20 && ring.stroke !== 'none', JSON.stringify(ring));
 			ok(label + ': an unexploded Well is one thing to pick: one click opened its box and no chooser (Task 861 seam)', !(await P.evaluate(() => !!document.querySelector('.lpn-pick-chooser'))));
 			await P.keyboard.press('Delete'); await a.settle(150);
 			const note = await P.evaluate(() => (document.querySelector('#lpn_map_notice') || {}).textContent || '');
@@ -141,6 +144,15 @@ async function main() {
 			ok(label + ': after Explode a click on the Well\'s point opens the chooser listing its coincident members', rows.length >= 3 && rows.some((r) => /W1\b/.test(r)), JSON.stringify(rows));
 			await P.keyboard.press('Escape'); await a.settle(300);
 		}
+		// The plain Well, spliced into a pipe or on open ground, shows the same ring at once.
+		console.log('\n--- Well ---');
+		await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
+		await a.menuClickSub('Insert', 'Well', 'project');
+		await P.mouse.click(500, 400); await a.settle(800);
+		await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(400);
+		await P.mouse.click(500, 400); await a.settle(800);
+		const wring = await wellRing('W1');
+		ok('Well: a freshly inserted plain Well shows its selection ring, as big as its symbol', wring.selected && wring.w > 20 && wring.stroke !== 'none', JSON.stringify(wring));
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.slice(0, 2).join(' | '));
 	} finally { await browser.close(); env.stopServer(); }
 	console.log('\n' + (failures ? failures + ' of ' + checks + ' FAILED' : 'ALL PASS (' + checks + ' checks)'));
