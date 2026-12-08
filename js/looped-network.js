@@ -23739,12 +23739,14 @@ var EngCalcs = EngCalcs || {};
 		// ONE undo step for the whole subject (saveUndoSnapshot()'s group). A delete that stops to
 		// ask first (scenario overrides) takes its own step when it is answered.
 		undoGroup = { taken: false };
+		deletedGroups.forEach(function (x) { groupDeleting[x.g.id] = true; });
 		try {
 			subject.filter(function (s) { return s.kind !== 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
 			subject.filter(function (s) { return s.kind === 'node'; })
 				.forEach(function (s) { deleteElement(s.kind, s.id); });
-		} finally { undoGroup = null; }
+			deletedGroups.forEach(function (x) { if (x.g.kind === 'well' && x.g.tee && !nodeById(x.g.nodes[2])) { x.healed = healSplitTee(x.g.tee, x.g.teeSplit); } });
+		} finally { undoGroup = null; deletedGroups.forEach(function (x) { delete groupDeleting[x.g.id]; }); }
 		finishGroupDelete(deletedGroups);
 		return true;
 	}
@@ -23755,7 +23757,7 @@ var EngCalcs = EngCalcs || {};
 		list.forEach(function (x) {
 			var g = x.g, names;
 			if (g.kind !== 'well' || nodeById(g.nodes[2])) { return; }
-			names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && !nodeById(id) && !linkById(id); });
+			names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && !nodeById(id) && !linkById(id); }).concat(x.healed || []);
 			out.push(String(pc.lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
 				.replace('{parts}', function () { return names.join(', '); }).replace('{id}', function () { return String(g.id); }));
 		});
@@ -41382,6 +41384,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (a.tee && a.tank && Array.isArray(a.branch) && a.branch.length === 2 && nodeIds[a.tee] && nodeIds[a.tank] && a.branch.every(function (id) { return linkIds[id]; })) {
 						w.tee = a.tee; w.tank = a.tank; w.branch = a.branch.slice();
 						if (a.teeFollow) { w.teeFollow = true; }
+						if (a.teeSplit && typeof a.teeSplit.pipe === 'string' && typeof a.teeSplit.half === 'string') { w.teeSplit = { pipe: a.teeSplit.pipe, half: a.teeSplit.half }; }
 						if (a.followOff && typeof a.followOff === 'object') { w.followOff = JSON.parse(JSON.stringify(a.followOff)); }
 						// A pressure tank's own numbers; the curve, the limits and the controls are in the file already and are not rewritten here.
 						if (a.pt && typeof a.pt === 'object' && ['vol', 'on', 'off'].every(function (k) { return typeof a.pt[k] === 'number'; })) {
@@ -41786,7 +41789,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The node a press names, if any: the one under the pointer, else the nearest within the gesture's own reach.
 	function wellTankHitNode(e, t) { var id = (t && t.dataset && t.dataset.node) || (nearestNodeNearScreen(e.clientX, e.clientY, reachPx(e)) || {}).id; return id ? nodeById(id) : null; }
 	function wellTankStep(e, w, t) {
-		var a = wellTankPending && assemblyById(wellTankPending.id), hit, wellOut, tee, tank, pid, pipe, r, p1, p2, from, teeFollows = false;
+		var a = wellTankPending && assemblyById(wellTankPending.id), hit, wellOut, tee, tank, pid, pipe, r, p1, p2, from, teeFollows = false, split = null;
 		if (wellTankPending && (!a || a.tank)) { wellTankPending = null; a = null; }
 		if (!a) { return false; }
 		wellOut = nodeById(a.nodes[2]);
@@ -41798,7 +41801,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			else {
 				pid = tapLinkId(t); pipe = pid ? linkById(pid) : null;
 				if (pipe && pipe.type === 'pipe' && inBaseScenario() && !assemblyIndex().anyLink[pipe.id] && wellTankNotOurs(a, pipe.id) && nodeById(pipe.from) && nodeById(pipe.to)) {
-					r = breakPipeAtPoint(pipe, 'junction', w.x, w.y, null); tee = r.node;
+					r = breakPipeAtPoint(pipe, 'junction', w.x, w.y, null); tee = r.node; split = { pipe: r.original.id, half: r.added.id };   // kept so a delete of the Well can join the pipe again (healSplitTee())
 				} else {
 					tee = addNode('junction', w.x, w.y);
 				}
@@ -41808,7 +41811,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// Well's elevation reaches the followers through setProp(). Only an existing junction pressed as the tee, whose elevation was already the user's, does not.
 				if (!elevSourceIsDem()) { if (typeof wellOut.elev === 'number') { tee.elev = wellOut.elev; } teeFollows = true; }   // base-write: construction
 			}
-			wellTankPending.tee = tee.id; wellTankPending.stage = 'tank'; wellTankPending.teeFollow = teeFollows;
+			wellTankPending.tee = tee.id; wellTankPending.stage = 'tank'; wellTankPending.teeFollow = teeFollows; wellTankPending.split = split;
 			wellTankPending.pipe1 = wellTankPipe(wellOut.id, tee.id).id;
 			if (wellTankPending.form === 'pressure') { wellTankPrompt('lpn_welltankp_tank_prompt', 'Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.'); }
 			else { wellTankPrompt('lpn_welltank_tank_prompt', 'Now specify the tank: a tank or a point on the map. Press Escape to stop with the well and its tee.'); }
@@ -41826,6 +41829,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		p2 = wellTankPipe(wellTankPending.tee, tank.id);
 		a.tee = wellTankPending.tee; a.tank = tank.id; a.branch = [wellTankPending.pipe1, p2.id];
 		if (wellTankPending.teeFollow) { a.teeFollow = true; }
+		if (wellTankPending.split) { a.teeSplit = wellTankPending.split; }
 		assemblyIndexDirty();
 		if (wellTankPending.form === 'pressure') { a.pt = pressureTankDefaults(); syncPressureTank(a); }
 		wellTankPending = null;
@@ -41906,6 +41910,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// A member deleted dissolves its group: what is left are plain elements.
 	function forgetAssembliesOf(id) {
 		var gone = assemblyList().filter(function (a) { return assemblyAllNodeIds(a).indexOf(id) >= 0 || assemblyAllLinkIds(a).indexOf(id) >= 0; });
+		// **A TANK, TEE OR BRANCH PIPE DELETED ALONE TURNS THE WELL INTO A PLAIN WELL** (Tom, round 17 pass: "OK. I like that idea."), still one group; only a member of the Well's own, or a delete of the whole group, ends it.
+		gone = gone.filter(function (a) {
+			if (a.kind !== 'well' || !a.tank || groupDeleting[a.id] || a.nodes.indexOf(id) >= 0 || a.links.indexOf(id) >= 0) { return true; }
+			wellToPlain(a, id);
+			return false;
+		});
 		gone.forEach(function (a) {
 				if (currentPopup && currentPopup.kind === 'assembly' && currentPopup.id === a.id) { closePopup(); }
 		});
@@ -41921,6 +41931,73 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			labelCacheTaint(); labelRefreshPending = true; flushLabelRefresh();
 		}
 	}
+	// **A WELL WITH TANK THAT LOSES ITS TANK FORM IS A FRESHLY INSERTED PLAIN WELL** (round 18): the group keeps its ID, members and values and drops the tee, tank, branch pipes, the controls it wrote
+	// (and a pressure tank's curve once no tank uses it); those members go by the rule a whole-Well delete uses (a tee or tank that other pipes still end on stays as an ordinary element). A
+	// tee that was spliced into a pipe and is left with that pipe's two halves is healed (healSplitTee()). The caller has taken the undo snapshot; `id` is the member the user deleted.
+	var groupDeleting = {};
+	function wellToPlain(a, id) {
+		var t = assemblyTankIds(a), teeId = a.tee, split = a.teeSplit, curve = a.pt && a.pt.curve, parts = [], pc = EngCalcs.pageConfig || {}, healed;
+		function used(nid) { return (incidentLinks[nid] || []).some(function (lid) { return t.links.indexOf(lid) < 0; }); }
+		var links = t.links.filter(function (lid) { return lid !== id && linkById(lid); }),
+			nodes = t.nodes.filter(function (nid) { return nid !== id && nodeById(nid) && !used(nid); });
+		['tee', 'tank', 'branch', 'teeFollow', 'followOff', 'pt', 'pumpOn', 'pumpOff', 'teeSplit'].forEach(function (k) { delete a[k]; });
+		assemblyIndexDirty();
+		doc.controls = (doc.controls || []).filter(function (c) { return !(c && c.asm === a.id); });
+		libControlsShown();
+		links.forEach(function (lid) { deleteLink(lid); parts.push(lid); });
+		nodes.forEach(function (nid) { deleteNode(nid); parts.push(nid); });
+		if (curve && !doc.nodes.some(function (n) { return n.id !== id && n.volCurve === curve; })) { doc.curves = docCurves().filter(function (c) { return c.id !== curve; }); }
+		if (teeId !== id) { healed = healSplitTee(teeId, split); healed.forEach(function (x) { parts.push(x); }); }
+		if (currentPopup && currentPopup.kind === 'assembly' && currentPopup.id === a.id) { closePopup(); }
+		syncAssemblyGlyphs();
+		assemblyNodeIds(a).forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } });
+		labelCacheTaint(); labelRefreshPending = true; flushLabelRefresh();
+		if (parts.length) {
+			setNotice(String(pc.lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
+				.replace('{parts}', function () { return parts.join(', '); }).replace('{id}', function () { return String(id); }));
+		}
+	}
+	// **THE TEE A WELL SPLICED INTO A PIPE GOES, AND THE PIPE IS ONE PIPE AGAIN** (Tom, round 17 pass: "why doesn't the tee disappear and the pipes join?"). `teeSplit` on the group is
+	// {pipe, half}: the original pipe (its ID kept) and the half breakPipeAtPoint() added. When the tee is left with exactly those two, and they are still the same apart from ID, ends,
+	// bends and length, the tee is merged away (mergeAtJunction(), the Morph-to-vertex merge) and the vertex at the tee is dropped if it lies on the straight line. Base only. Returns the IDs that went.
+	function healSplitTee(teeId, rec) {
+		var info = {}, n = teeId && rec ? nodeById(teeId) : null, S = n && linkById(rec.pipe), O = n && linkById(rec.half), ids, sums = [], tx, ty, k, pts, a, b, len, v;
+		var IGN = ['id', 'from', 'to', 'verts', 'lx', 'ly', 'lside', 'tag', '_k', 'fittingsId', '_fittingsId', '_length', 'lenAuto'];
+		function core(l) {
+			var c = JSON.parse(JSON.stringify(l));
+			IGN.forEach(function (x) { delete c[x]; });
+			if (c.tok) { delete c.tok._length; delete c.tok._k; if (!Object.keys(c.tok).length) { delete c.tok; } }
+			return canonJSON(c);
+		}
+		function ovCore(o) { var c = JSON.parse(JSON.stringify(o || {})); delete c.length; delete c.k; delete c.fittingsId; return canonJSON(c); }
+		if (!S || !O || !inBaseFor('topology')) { return []; }
+		ids = (incidentLinks[teeId] || []).slice();
+		if (ids.length !== 2 || ids.indexOf(S.id) < 0 || ids.indexOf(O.id) < 0 || S.type !== 'pipe' || O.type !== 'pipe' || S.to !== teeId || O.from !== teeId || S.from === O.to) { return []; }
+		if (doc.links.indexOf(S) > doc.links.indexOf(O)) { return []; }
+		if (vertexMorphProblem(n, info)) { return []; }
+		if (info.demands || info.quality) { return []; }   // the Morph asks about these; a delete must not drop them silently
+		if (core(S) !== core(O) || (O.tag && O.tag !== S.tag) || O._k || O.fittingsId || O._fittingsId) { return []; }
+		v = true;
+		eachOverrideMap(function (map) {
+			var os = map[ovKeyFor('link', S.id)], oo = map[ovKeyFor('link', O.id)], ls = !!os && typeof os.length === 'number', lo = !!oo && typeof oo.length === 'number';
+			if (ovCore(os) !== ovCore(oo) || ls !== lo || (oo && (oo.k !== undefined || oo.fittingsId !== undefined))) { v = false; return; }
+			if (ls) { sums.push({ map: map, key: ovKeyFor('link', S.id), sum: os.length + oo.length }); }
+		}, null, true);
+		if (!v) { return []; }
+		tx = n.x; ty = n.y;
+		mergeAtJunction(n);
+		sums.forEach(function (x) { if (!x.map[x.key]) { x.map[x.key] = {}; } x.map[x.key].length = x.sum; });   // base-write: the sum of the two halves' overrides, the inverse of the split's division
+		S = linkById(rec.pipe);
+		for (k = 0; S && k < S.verts.length; k++) { if (S.verts[k].x === tx && S.verts[k].y === ty) { break; } }
+		if (S && k < S.verts.length) {
+			pts = linkPointList(S); a = pts[k]; b = pts[k + 2]; len = Math.hypot(b.x - a.x, b.y - a.y);
+			if (len > 0 && Geom.pointToSegmentDistance(tx, ty, a.x, a.y, b.x, b.y) <= 1e-7 * len) {
+				S.verts.splice(k, 1);   // base-write: identity, as mergeAtJunction() writes it
+				rebuildLink(S); updateLinkGeometry(S.id);
+			}
+		}
+		return [teeId, O.id];
+	}
 	function renameInAssemblies(oldId, newId, group) {
 		assemblyIndexDirty();
 		assemblyList().forEach(function (a) {
@@ -41935,6 +42012,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (a.tank === oldId) { a.tank = newId; }
 			} else {
 				a.links = a.links.map(function (x) { return x === oldId ? newId : x; });
+				if (a.teeSplit) { if (a.teeSplit.pipe === oldId) { a.teeSplit.pipe = newId; } if (a.teeSplit.half === oldId) { a.teeSplit.half = newId; } }
 				if (a.branch) { a.branch = a.branch.map(function (x) { return x === oldId ? newId : x; }); }
 			}
 			// The group's own id follows its bearer only (a node and a link may share a text), and is read before the lists above changed it.
@@ -42464,12 +42542,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var asmDel = el && !undoGroup && (kind === 'node' || kind === 'link') ? assemblyOfRef(kind, id) : null;
 		if (asmDel) {
 			var refsDel = groupDeleteRefs(asmDel);
+			var healedDel = [];
 			undoGroup = { taken: false };
+			groupDeleting[asmDel.id] = true;
 			try {
 				refsDel.filter(function (r) { return r.kind === 'link'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
 				refsDel.filter(function (r) { return r.kind === 'node'; }).forEach(function (r) { deleteElement(r.kind, r.id); });
-			} finally { undoGroup = null; }
-			finishGroupDelete([{ g: asmDel, refs: refsDel }]);
+				if (asmDel.kind === 'well' && asmDel.tee && !nodeById(asmDel.nodes[2])) { healedDel = healSplitTee(asmDel.tee, asmDel.teeSplit); }
+			} finally { undoGroup = null; delete groupDeleting[asmDel.id]; }
+			finishGroupDelete([{ g: asmDel, refs: refsDel, healed: healedDel }]);
 			return;
 		}
 		// One guard for both branches. A delete gesture can name an element that is already gone --
@@ -44220,6 +44301,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function deleteLink(id) {
 		forgetAssembliesOf(id);
 		var l = linkById(id);
+		if (!l) { return; }   // a branch pipe deleted alone turns its Well into a plain Well, which takes the tee, and the tee takes this pipe with it (wellToPlain())
 		if (isSelected('link', id)) { deselectOne('link', id); }   // Task 415: the subject may be deleted by a cascade, not only by its own verb
 		// The ONE teardown list, shared with rebuildLink() -- see removeLinkEls(). A repeat is a real
 		// element in a shared layer, so a deleted pipe forgetting one leaves its extra labels
