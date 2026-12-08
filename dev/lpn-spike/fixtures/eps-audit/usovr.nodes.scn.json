@@ -1,0 +1,6 @@
+{
+ "name": "Other junctions and head (US)",
+ "note": "Scenario override of junction values typed in US units: base demand in gpm (B 70 to 110, C 90 to 60), elevation in feet (E 100 to 120, F 96 to 80, B 98 to 110), emitter coefficient (stored in SI, which the page never displays; B and D2 doubled) and the reservoir's head in feet (R1 12 to 30). Reference: usovr.inp with the numbers written in by hand.",
+ "props": [["node", "B", "demand", 110], ["node", "C", "demand", 60], ["node", "E", "elev", 120], ["node", "F", "elev", 80], ["node", "B", "elev", 110], ["node", "B", "emitter", "x2"], ["node", "D2", "emitter", "x2"], ["node", "R1", "head", 30]],
+ "edits": [["^(B   98   )70", "$1110"], ["^(C   98   )90", "$160"], ["^(E   )100", "$1120"], ["^(F   )96", "$180"], ["^(B   )98(   110)", "$1110$2"], ["^B   4\\.0", "B   8.0"], ["^D2  2\\.5", "D2  5.0"], ["^(R1  )12", "$130"]]
+}

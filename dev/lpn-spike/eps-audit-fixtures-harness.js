@@ -9,6 +9,7 @@
 // each fixture must still exercise what it is for (a negative emitter flow, a tank that fills and empties, a pump that
 // stops, a valve that changes setting), so a fixture cannot go on passing by no longer testing anything.
 // Fifth and sixth passes (2026-12-06, dev/audits/pbv-gpv-vs-epanet-2026-12-06.md): pbvgpv and pbvgpv-us (PBV and GPV in every case of EPANET's pbvcoeff() and gpvcoeff()), with scenario overrides of a PBV's setting and a GPV's curve in SI and in US units.
+// Seventh pass (2026-12-07, dev/audits/us-scenario-overrides-vs-epanet-2026-12-07.md): usovr, a US-unit network (GPM, feet, inches, psi), with scenario overrides typed in US units of pipes, junctions, a tank, a pump, a pump curve reference and the four valve settings.
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
 'use strict';
@@ -29,6 +30,10 @@ const NEEDS = {
 	// Fifth pass (2026-12-06): PBV and GPV, SI and US twins; every case of EPANET's pbvcoeff() and gpvcoeff() is reached at some reporting time
 	pbvgpv: (c) => PBVGPV(c),
 	'pbvgpv-us': (c) => PBVGPV(c),
+	// Seventh pass (2026-12-07): a US-unit network (GPM, feet, inches, psi) that every kind of element override is run against
+	usovr: (c) => c.valveSettings >= 4 && c.statusChanges >= 2 && c.tankVolSpan > 250 && c.pumpSettings >= 1 && c.maxEmit > 1e-3,
+	// Eighth pass (2026-12-07, audit 6 row 3): usovr plus a tie B2-C2 that lifts PRV1's downstream side above its setting, PRV1 closed and reopened by controls
+	usovrtie: (c) => c.valveSettings >= 4 && c.statusChanges >= 4,
 	emitters: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	emitters2: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	'emitters-pda': (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3
@@ -50,7 +55,14 @@ const SCENARIOS = {
 	'pbvgpv.setting': (c) => c.scenarioMoved > 0.5 && c.pbvActive >= 10 && c.pbvOpenByLoss >= 1,
 	'pbvgpv.curve': (c) => c.scenarioMoved > 0.05 && c.gpvInside >= 5 && c.gpvReverse >= 10,
 	'pbvgpv-us.setting': (c) => c.scenarioMoved > 0.5 && c.pbvActive >= 10 && c.pbvOpenByLoss >= 1,
-	'pbvgpv-us.curve': (c) => c.scenarioMoved > 0.05 && c.gpvInside >= 5 && c.gpvReverse >= 10
+	'pbvgpv-us.curve': (c) => c.scenarioMoved > 0.05 && c.gpvInside >= 5 && c.gpvReverse >= 10,
+	// Seventh pass (2026-12-07): overrides typed in US units (inches, gpm, feet, psi) on every kind of element, SI never touched by hand
+	'usovr.pipes': (c) => c.scenarioMoved > 0.5,
+	'usovr.nodes': (c) => c.scenarioMoved > 0.5 && c.maxEmit > 1e-3,
+	'usovr.tank': (c) => c.scenarioMoved > 0.5 && c.tankVolSpan > 300,
+	'usovr.pump': (c) => c.scenarioMoved > 0.5 && c.pumpSettings >= 1,
+	'usovr.pumpcurve': (c) => c.scenarioMoved > 0.5,
+	'usovr.valves': (c) => c.scenarioMoved > 0.5 && c.valveSettings >= 4
 };
 const RUNS = Object.keys(NEEDS).map((n) => ({ name: n, base: n, scn: null, needs: NEEDS[n] })).concat(Object.keys(SCENARIOS).map((n) => ({ name: n + ' (scenario)', base: n.split('.')[0], scn: n, needs: SCENARIOS[n] })));
 RUNS.forEach((run) => {

@@ -1976,3 +1976,13 @@ Existing machinery that already answers half of it: Show scenarios + Overrides o
 
 ### Questions I could not settle (SPECULATION)
 SPECULATION: whether the manager should be a Tables-pane tab (grid, Declan-friendly, paste/fill/sort/filter free) versus a modal box (Bentley shape, Ida's call). Not measured; re-derive before relying.
+
+## Invocation, 2026-12-07 -- Join / "Replace with vertex" on Delete of a two-pipe junction (entry at volume)
+
+Tom, 2026-12-06: no Join command; should Delete always offer "Replace with vertex" for a junction with two identical pipes?
+
+**OBSERVED** Delete today: Delete/Backspace -> deleteSelection() (js/looped-network.js:23510) -> deleteElement() -> deleteNode() (:41265) which calls deleteLink() on every incident pipe, so the node AND its pipes go; one undo step for the whole selection (undoGroup). No prompt in Base. The only confirm is askDialog 'lpn_delete_drops_overrides' (~:41262) when the element holds scenario overrides. Inside a non-Base scenario, delete deactivates (active=false override) instead (:41195-).
+
+**CITED** Bentley Skelebrator "Series Pipe Merging" (HAMMER/WaterCAD help GUID-C8EFD691-22CF-49C2-8676-A90E4CF4F889; community wiki 23443, 62533): a BATCH operation, removes zero-demand junctions with exactly two pipes, not tank/reservoir/valve/pump; resulting pipe follows the dominant pipe; minor losses summed; removed junction's demand split to neighbours; a Conditions-tab "Tolerance" operator can restrict merging to equal diameters. It is a tool run over a selection, not a side effect of Delete. Bentley forum thread "SewerGEMS convert pressure junctions to bends or delete them without deleting the pipe" (communities.bentley.com .../178078) shows users ask for this; I could not fetch its body (redirect to service-now), so I do not know the answer given.
+
+**SPECULATION** (re-derive) Recommendation: (1) separate Join command on selected junction(s), also in right-click and Tables-selection scope, acting on all selected, eligibility-filtered, one undo, one summary notice ("Joined 212; skipped 9: 4 differ in diameter, 5 have demand"); (2) Delete stays prompt-free and literal; (3) the well-assembly rejoin is the only silent join, because it undoes a split we made. Prompt on Delete = 400 dismissals for 400 junctions; a modifier (Shift+Delete) is fine as a keyboard twin but undiscoverable; a per-delete "Replace with vertex" offer is a prompt by another name unless it is muffleable. Differing pipes: do not guess; refuse by default and report; offer "keep dominant (longer) pipe's properties" as a deliberate option. Length is sum of the two (or recomputed from vertices), vertices kept, middle node's coordinates become a vertex.
