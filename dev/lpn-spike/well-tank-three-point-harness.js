@@ -1140,6 +1140,47 @@ function splitScene(opts) {
 	ok('and one Undo restores the Well in the pipe', JSON.stringify(L.serializeProject()) === split);
 }
 {
+	// Perry, round 18, finding 2: the tee of a spliced Well with tank deleted alone gives what deleting the tank gives
+	const { doc, a0, b0, p0, a } = splitScene();
+	const tee = a.tee, half = a.teeSplit.half, before = JSON.stringify(L.serializeProject());
+	L.snap(); L.deleteElement('node', tee);
+	ok('deleting the spliced tee alone: a plain Well, the branch pipe and tank gone, the user\'s pipe joined under its own ID', doc.assemblies.length === 1 && isPlainWell(doc.assemblies[0]) && !doc.nodes.some((n) => n.id === tee) && !doc.nodes.some((n) => n.type === 'tank') && doc.links.filter((l) => l.type === 'pipe').length === 1 && L.linkById(p0.id) && L.linkById(p0.id).from === a0.id && L.linkById(p0.id).to === b0.id, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	ok('and the status bar names the tee and the absorbed half', new RegExp('\\b' + tee + '\\b').test(L.lastNotice()) && new RegExp('\\b' + half + '\\b').test(L.lastNotice()), L.lastNotice());
+	L.undo();
+	ok('one Undo restores everything', JSON.stringify(L.serializeProject()) === before);
+}
+{
+	// ... and when the halves are no longer the same, the tee stays as an ordinary junction holding the user's two pipes
+	const { doc, a } = splitScene();
+	const tee = a.tee, half = a.teeSplit.half, pipe = a.teeSplit.pipe;
+	L.linkById(half)._diameter = 99;
+	L.snap(); L.deleteElement('node', tee);
+	ok('a spliced tee whose halves differ is kept with them: only the branch pipe and the tank go, and the Well is plain', isPlainWell(doc.assemblies[0]) && doc.nodes.some((n) => n.id === tee) && L.linkById(pipe) && L.linkById(half) && !doc.nodes.some((n) => n.type === 'tank') && doc.links.filter((l) => l.type === 'pipe').length === 2, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	ok('and the sentence does not say the tee was deleted', !/^Deleted J\d+ /.test(L.lastNotice()) && /Deleted /.test(L.lastNotice()), L.lastNotice());
+}
+{
+	// finding 3: a spliced plain Well's sentence names the Well once
+	const doc = fresh();
+	const a0 = L.addNode('junction', 0, 400), b0 = L.addNode('junction', 800, 400), p0 = L.addLink('pipe', a0.id, b0.id, []);
+	L.setMode('add-well'); press(300, 400, hitLink(p0.id));
+	L.snap(); L.deleteElement('node', 'W1');
+	ok('Deleted W1 with ... names W1 once', (L.lastNotice().match(/\bW1\b/g) || []).length === 1, L.lastNotice());
+}
+{
+	// finding 1: the confirm counts what the heal removes (the tee) with the branch pipe and the tank
+	const { doc, a } = splitScene();
+	const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
+	L.createScenario('Ov');
+	L.setProp(L.nodeById(a.tee), 'elev', 5); L.setProp(L.linkById(a.branch[1]), 'roughness', 77); L.setProp(L.nodeById(a.tank), 'elev', 9);
+	L.switchScenario(baseX);
+	let asked = '';
+	const prev = global.window.lpnDialogAnswerer;
+	global.window.lpnDialogAnswerer = function (req) { asked = String(req && req.text); return false; };
+	L.deleteElement('node', a.tank);
+	global.window.lpnDialogAnswerer = prev;
+	ok('deleting the tank of a spliced Well counts the tee, the branch pipe and the tank: (3)', /\(?3\)?/.test(asked) && !/\b2\b/.test(asked), asked);
+}
+{
 	// in a scenario nothing is deleted, so nothing is healed
 	const doc = fresh();
 	const a0 = L.addNode('junction', 0, 400), b0 = L.addNode('junction', 800, 400), p0 = L.addLink('pipe', a0.id, b0.id, []);
