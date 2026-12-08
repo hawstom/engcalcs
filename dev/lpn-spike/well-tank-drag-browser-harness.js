@@ -144,6 +144,20 @@ async function main() {
 			ok(label + ': after Explode a click on the Well\'s point opens the chooser listing its coincident members', rows.length >= 3 && rows.some((r) => /W1\b/.test(r)), JSON.stringify(rows));
 			await P.keyboard.press('Escape'); await a.settle(300);
 		}
+		// Round 18: the tank deleted alone turns the Well into a plain Well (one group, the tee and pipes gone); one Undo restores the tank form.
+		console.log('\n--- Well with tank, tank deleted alone ---');
+		await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
+		await a.menuClickSub('Insert', 'Well with tank', 'project');
+		for (const q of [[500, 400], [700, 400], [900, 620]]) { await P.mouse.click(q[0], q[1]); await a.settle(700); }
+		await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(600);
+		const s0 = await stored();
+		await P.mouse.click(900, 620); await a.settle(700);
+		await P.keyboard.press('Delete'); await a.settle(1000);
+		const s1 = await stored();
+		ok('Well with tank: Delete on the tank alone leaves a plain Well (one group, three nodes, two links)', (s1.assemblies || []).length === 1 && s1.nodes.length === 3 && s1.links.length === 2 && !s1.assemblies[0].tank, JSON.stringify([s1.nodes.map((n) => n.id), s1.links.map((l) => l.id)]));
+		await P.keyboard.press('Control+z'); await a.settle(1000);
+		const s2 = await stored();
+		ok('Well with tank: one Undo restores the tank form', s2.nodes.length === s0.nodes.length && s2.links.length === s0.links.length && s2.assemblies[0].tank === s0.assemblies[0].tank);
 		// The plain Well, spliced into a pipe or on open ground, shows the same ring at once.
 		console.log('\n--- Well ---');
 		await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
