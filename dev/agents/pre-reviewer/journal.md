@@ -5232,3 +5232,19 @@ OBSERVED (re-verify; real Chromium 390x844 DPR 3 isMobile touch, CDP touch taps,
 - OBSERVED: tee clicked on an existing pipe, Well deleted: pipe stays as L1 and L2 on the kept tee. Well elevation 50 -> tee 50, tank 0 (does not follow). Spanish page: the new notice shows in English (key absent from es).
 - OBSERVED: deleting tank or tee alone ends the group entirely, leaving the Well's reservoir, valve and pump as loose ordinary elements.
 - Not checked: scenario delete, old APART files, mutation test, look in Tom's browser.
+
+## 2026-12-07 Perry, feat/assembly round 18 (0627d6dd5..HEAD)
+- OBSERVED (real Chromium, Net1, own scripts in scratchpad perry18*.js): fresh Well (plain, tank, pressure) shows ring, 53 px, selected on click. Delete Well spliced on pipe 11 gives back pipe 11 (5280, 11>12) and original node/link set; one Undo restores. Tank-only, branch-pipe-only deletes: plain Well, pipe 11 healed to 5280. Pressure tank curve count 2->1 after tank-only.
+- OBSERVED DEFECT: Base delete of tank with scenario overrides on tee J1 (n:J1), L2, T1: confirm counts 2 (T1, L2), should be 3. J1 is spared by tankFormRest() as "used" by the splice halves, but healSplitTee merges it away, so its override is lost uncounted (Undo restores).
+- OBSERVED: delete tee only on a spliced tee: J1, L2, L3, T1 go AND pipes 11 and L1, so pipe 11-12 is missing from the network; notice does not name 11 or L1. Documented as "not done" in assemblies.md.
+- OBSERVED: plain Well spliced into a pipe, Delete: notice "Deleted W1 with W1R, W1D, W1DV, W1P, W1, L1." names W1 twice.
+- OBSERVED: round-17 project (teeSplit/wellSplit stripped) reopens, tank-only and Well delete work, no heal, no errors.
+- OBSERVED: Morph > Vertex on open-ground tee works, group dissolves, no errors; on a spliced tee refused by name (4 pipes).
+- TRAP: Session installs window.lpnDialogAnswerer that auto-answers confirms; delete it to see a confirm. Pipe click targets: polyline.lpn-link, not path[data-link].
+
+### Addendum, re-run on 6237f70b5 (OBSERVED, real Chromium)
+- Confirm now says (3) for tank delete with overrides on J1, L2, T1; Cancel keeps tank; OK drops them; Undo restores them.
+- Tee-only on spliced pipe 11: pipe 11 rejoined (5280, 11>12), J1/L1 gone, notice "Deleted J1 with L2, L3, T1, L1."; Undo exact; Well delete after restores original.
+- Same with L1 diameter changed: tee J1 stays holding both halves (11 and L1 intact), Well plain. Notice reads "Deleted L2 with L3, T1." (names L2 though user pressed Delete on the tee; tee itself survives).
+- Plain spliced Well delete: "Deleted W1 with W1R, W1D, W1DV, W1P, L1." W1 once.
+- Re-passed: branch pipes L2/L3, pressure tank, Morph (open ground and spliced), r17-style reopen, ring.
