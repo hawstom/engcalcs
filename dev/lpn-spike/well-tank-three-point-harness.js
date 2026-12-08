@@ -46,6 +46,7 @@ const L = loadLoopedNetwork(
 	"\t\tcurrentModel: function () { return assembleModel(); }, scnLabels: scnLabels, nodeLines: nodeLabelFieldLines,\n" +
 	"\t\tassemblyOfAnyMember: assemblyOfAnyMember, effective: effective, createScenario: createScenario, switchScenario: switchScenario, getScenarios: function () { return scenarios; },\n" +
 	"\t\tlastResult: function () { return lastSolveResult; }, setLastResult: function (r) { lastSolveResult = r; }, notices: function () { return lastNoticeText; }, convertUnits: convertUnitValues, applyOneUnit: applyOneUnit,\n" +
+	"\t\tmergeAtJunction: mergeAtJunction, vertexMorphProblem: vertexMorphProblem,\n" +
 	"\t\tassemblyById: assemblyById, curveById: curveById, pressureTankPoints: pressureTankPoints, pressureTankSI: pressureTankSI, syncPressureTank: syncPressureTank, toSI: toSI,\n" +
 	"\t\tresetIds: function () { nextId = newNextId(); }, linkAutoLength: linkAutoLength, wellHasTank: wellHasTank,\n" +
 	"\t\tsetScale: function (s) { state.s = s; state.tx = 0; state.ty = 0; },\n" +
@@ -1085,6 +1086,58 @@ function splitScene(opts) {
 	ok('the Delete key on the selected Well heals the pipe', d.assemblies.length === 0 && d.nodes.length === 2 && d.links.length === 1 && d.links[0].id === p0.id, JSON.stringify([d.nodes.map((n) => n.id), d.links.map((l) => l.id)]));
 	L.undo();
 	ok('and one Undo restores it exactly', JSON.stringify(L.serializeProject()) === before);
+}
+{
+	// review findings 1, 2, 4, 7 and the plain Well spliced into a pipe
+	// 1. Morph > Vertex on a Well-with-tank's tee: the merge's own deletes must not turn the Well plain (it threw a TypeError)
+	const doc = fresh();
+	const a = place3(200, 150, 500, 150, 800, 150);
+	const tee = a.tee;
+	let threw = '';
+	ok('the Morph to vertex is allowed on the tee of a Well with tank (two equal branch pipes)', L.vertexMorphProblem(L.nodeById(tee), {}) === '', L.vertexMorphProblem(L.nodeById(tee), {}));
+	try { L.snap(); L.mergeAtJunction(L.nodeById(tee)); } catch (e) { threw = String(e && e.stack || e); }
+	ok('merging the tee does not throw, leaves no dangling link, and the group is not made plain mid-merge', !threw && doc.links.every((l) => L.nodeById(l.from) && L.nodeById(l.to)) && !doc.nodes.some((n) => n.id === tee), threw.slice(0, 200));
+	ok('the Well is whole after it: its own members all stand', ['W1', 'W1R', 'W1D'].every((id) => L.nodeById(id)) && ['W1DV', 'W1P'].every((id) => L.linkById(id)));
+}
+{
+	// 2. the pipe between the Well and a spliced tee deleted alone: the tee heals once that delete has finished
+	const { doc, a0, b0, p0, a } = splitScene();
+	const tee = a.tee;
+	L.snap(); L.deleteElement('link', a.branch[0]);
+	ok('deleting the Well-to-tee pipe alone: the Well is plain and the spliced tee heals', doc.assemblies.length === 1 && isPlainWell(doc.assemblies[0]) && !doc.nodes.some((n) => n.id === tee) && doc.links.filter((l) => l.type === 'pipe').length === 1 && L.linkById(p0.id) && L.linkById(p0.id).from === a0.id && L.linkById(p0.id).to === b0.id, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	ok('and the sentence names the tee', new RegExp('\\b' + tee + '\\b').test(L.lastNotice()), L.lastNotice());
+}
+{
+	// 4. one half typed and one Auto: not joined (the merge could keep only one)
+	const { doc, p0, a } = splitScene({ typed: 1000 });
+	L.linkById(a.teeSplit.half).lenAuto = true;
+	L.snap(); L.deleteElement('node', 'W1');
+	ok('halves that differ in Auto length are not joined: the tee stays with its two pipes and the typed length is not lost', doc.nodes.some((n) => n.id === a.tee) && doc.links.filter((l) => l.type === 'pipe').length === 2, JSON.stringify(doc.links.map((l) => [l.id, l._length])));
+}
+{
+	// 7. a marquee that reaches a branch pipe and the tank before the Well's own links: the controls still go
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
+	curves(doc, a); a.pumpOn = 3; a.pumpOff = 6; L.syncWellControls(a);
+	ok('the Well wrote two controls', doc.controls.filter((c) => c.asm === 'W1').length === 2);
+	L.setSelectionList([{ kind: 'link', id: a.branch[0] }, { kind: 'node', id: a.tank }, { kind: 'node', id: 'W1' }]);
+	L.deleteSelection();
+	ok('the Well and its controls go whatever the order the marquee caught them in', doc.assemblies.length === 0 && doc.nodes.length === 0 && doc.controls.length === 0, JSON.stringify([doc.nodes.length, doc.controls.length]));
+}
+{
+	// a plain Well spliced into a pipe: Delete joins the pipe again
+	const doc = fresh();
+	const a0 = L.addNode('junction', 0, 400), b0 = L.addNode('junction', 800, 400), p0 = L.addLink('pipe', a0.id, b0.id, []);
+	L.setMode('add-well'); press(300, 400, hitLink(p0.id));
+	const before = JSON.stringify(L.serializeProject());
+	const w = doc.assemblies[0];
+	ok('a Well spliced into a pipe remembers the pipe', w.wellSplit && w.wellSplit.pipe === p0.id, JSON.stringify(w.wellSplit));
+	const split = JSON.stringify(L.serializeProject());
+	L.snap(); L.deleteElement('node', 'W1');
+	const p = L.linkById(p0.id);
+	ok('Delete on a spliced plain Well joins the pipe again: one pipe, original ID, both old ends, no bend', doc.assemblies.length === 0 && doc.nodes.length === 2 && doc.links.length === 1 && p && p.from === a0.id && p.to === b0.id && p.verts.length === 0, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	L.undo();
+	ok('and one Undo restores the Well in the pipe', JSON.stringify(L.serializeProject()) === split);
 }
 {
 	// in a scenario nothing is deleted, so nothing is healed
