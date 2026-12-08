@@ -1,0 +1,6 @@
+{
+ "name": "Other tank (US)",
+ "note": "Scenario override of a tank typed in feet: base elevation 230 to 225 (EPANET's tank Elevation is the page's tank base, `bottomElev`; the ground `elev` is moved with it, since the page measures a tank's pressure from the ground and EPANET from the base), initial level 12 to 18, diameter 60 to 45, minimum level 2 to 4, maximum level 30 to 26. Reference: usovr.inp with the T1 row written in by hand.",
+ "props": [["node", "T1", "bottomElev", 225], ["node", "T1", "elev", 225], ["node", "T1", "level", 18], ["node", "T1", "tankDiameter", 45], ["node", "T1", "minLevel", 4], ["node", "T1", "maxLevel", 26]],
+ "edits": [["^T1  230  12  2  30  60", "T1  225  18  4  26  45"]]
+}

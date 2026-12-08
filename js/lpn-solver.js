@@ -933,6 +933,26 @@ EngCalcs.lpnSolve = function (model, options) {
 	// Junction heads start at their own elevation; only emitters read H before the
 	// first solve, and they need something physical rather than zero.
 	for (i = 0; i < nn; i++) { H[i] = junctions[i].elev || 0; }
+	// **AN EMITTER IS A FICTITIOUS PIPE, SOLVED IN ITS FLOW** (hydcoeffs.c emittercoeffs() and emitterheadloss(), hydsolver.c
+	// newemitterflows(), hydraul.c inithyd()), in the extended-period loop (`opts.epAcc`), whose trial path is EPANET's.
+	// `eQ` is EmitterFlow: 1 cfs to begin with, then carried from step to step (`opts.eflow0`). The head-form linearization below
+	// reaches the same answer but not by the same trials, and a pressure valve whose downstream side another path holds up
+	// is decided on each trial (audit 6, row 3: it closed, re-opened and cycled where EPANET converged).
+	var eQ = null, emKe = [], emN = emitterExp ? 1 / emitterExp : 2;
+	if (opts.epAcc) {
+		eQ = new Float64Array(nn);
+		for (i = 0; i < nn; i++) {
+			if (!(junctions[i].emitter > 0)) { continue; }
+			emKe[i] = Math.max(1e-6 * 0.3048 / (0.3048 * 0.3048 * 0.3048), Math.pow(junctions[i].emitter, -emN));   // ke = C^(-1/n), floored at CSMALL
+			eQ[i] = opts.eflow0 && typeof opts.eflow0[junctions[i].id] === 'number' && isFinite(opts.eflow0[junctions[i].id]) ? opts.eflow0[junctions[i].id] : 0.3048 * 0.3048 * 0.3048;
+		}
+	}
+	// emitterheadloss(): the head loss through the emitter and its gradient, at its present flow.
+	function emitterLoss(i3, out) {
+		var q3 = eQ[i3], g3 = emN * emKe[i3] * Math.pow(Math.abs(q3), emN - 1), RQ = 1e-7 * 0.3048 / (0.3048 * 0.3048 * 0.3048);
+		if (g3 < RQ) { out[0] = RQ * q3; out[1] = RQ; } else { out[0] = g3 * q3 / emN; out[1] = g3; }
+	}
+	var emOut = [0, 0];
 
 	// THE SYSTEM'S SHAPE DOES NOT CHANGE BETWEEN NEWTON ITERATIONS, so its storage is allocated
 	// once per solve and reused. This used to be four fresh typed arrays per iteration, of which A
@@ -1657,7 +1677,12 @@ EngCalcs.lpnSolve = function (model, options) {
 			} else {
 				F[i] -= (junctions[i].demand || 0);
 			}
-			if (junctions[i].emitter > 0) {
+			if (junctions[i].emitter > 0 && eQ !== null) {
+				emitterLoss(i, emOut);
+				M[envDiag[i]] += 1 / emOut[1];
+				F[i] += (emOut[0] + (junctions[i].elev || 0)) / emOut[1] - eQ[i];   // nodecoeffs(): F takes Xflow, which has the emitter flow out of it
+				if (X !== null) { X[i] -= eQ[i]; }
+			} else if (junctions[i].emitter > 0) {
 				// Outflow C (H - z)^gamma, linearized about the current head. Below the junction's elevation it is an INFLOW of the
 				// same law (EngCalcs.lpnEmitterFlow): EPANET 2.2's default is Emitter Backflow allowed, measured against js/vendor/epanet-js.js.
 				var dh = (H[i] - (junctions[i].elev || 0)),
@@ -1707,6 +1732,19 @@ EngCalcs.lpnSolve = function (model, options) {
 			sumAbsDq += Math.abs(dq);
 			sumAbsQ += Math.abs(qNew);
 			Q[k] = qNew;
+		}
+
+		// hydsolver.c newemitterflows(): each emitter's flow steps by its own Newton correction, and counts in the relative flow change.
+		if (eQ !== null) {
+			for (i = 0; i < nn; i++) {
+				if (!(junctions[i].emitter > 0)) { continue; }
+				emitterLoss(i, emOut);
+				dq = (emOut[0] - (Hnew[i] - (junctions[i].elev || 0))) / emOut[1];
+				dq *= relax;
+				eQ[i] -= dq;
+				sumAbsDq += Math.abs(dq);
+				sumAbsQ += Math.abs(eQ[i]);
+			}
 		}
 
 		// hydsolver.c newdemandflows(): step each pressure-driven demand toward the head just solved.
@@ -1910,6 +1948,7 @@ EngCalcs.lpnSolve = function (model, options) {
 			if (links[k].status === 'closed' || tClosed[k] || pX[k] || cvShut[k]) { report.leakFlows[links[k].id] = Q[k]; }
 		}
 	}
+	if (eQ !== null) { report.emitterQ = {}; for (i = 0; i < nn; i++) { if (junctions[i].emitter > 0) { report.emitterQ[junctions[i].id] = eQ[i]; } } }
 	report.epRelErr = epRelErr;   // EPANET's relative flow change at the last trial
 	report.tankClosed = [];
 	for (k = 0; k < tk.length; k++) { if (tClosed[tk[k]]) { report.tankClosed.push(links[tk[k]].id); } }
