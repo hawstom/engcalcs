@@ -32,6 +32,8 @@ const NEEDS = {
 	'pbvgpv-us': (c) => PBVGPV(c),
 	// Seventh pass (2026-12-07): a US-unit network (GPM, feet, inches, psi) that every kind of element override is run against
 	usovr: (c) => c.valveSettings >= 4 && c.statusChanges >= 2 && c.tankVolSpan > 250 && c.pumpSettings >= 1 && c.maxEmit > 1e-3,
+	// Eighth pass (2026-12-07, audit 6 row 3): usovr plus a tie B2-C2 that lifts PRV1's downstream side above its setting, PRV1 closed and reopened by controls
+	usovrtie: (c) => c.valveSettings >= 4 && c.statusChanges >= 4,
 	emitters: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	emitters2: (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3,
 	'emitters-pda': (c) => c.minEmit < -1e-3 && c.maxEmit > 1e-3
