@@ -275,6 +275,9 @@ the block.
   could get too heavy for the browser or find limitations. Until then, let's just play and plan and see
   what happens."*
 - 75|772| **AutoCAD: import, export, and perhaps sync, on a long-lived branch.**
+- 75|869| **The pale end of a colour scale vanishes on a white map.** Maurizio (Italy, 2026-12-08: *"the pipes are hidden"*): coloured by velocity, his one pipe fell in viridis's top class, rgb(253,231,37), and he could not see it. Keep every class readable on the paper and the basemaps, e.g. a dark casing under a coloured link. Priority set by CC; Tom chose to open it.
+- 75|870| **Draw a check valve on its pipe.** Maurizio, 2026-12-08: see on the map, as in EPANET, whether a pipe has a check valve. Today only the Check valve tick and a CV label show it. A symbol at the pipe's middle pointing the allowed way. Priority set by CC; Tom chose to open it.
+- 75|871| **Reverse a pipe's direction.** Maurizio, 2026-12-08: swap a pipe's start and end nodes without redrawing it. A Reverse command for a selection of links, in Edit and the right-click menu, one Undo, vertices reversed with it, a scenario override where scenarios apply. Tom set 75.
   **DXF import slice 1 MERGED 2026-10-30** (reads what our export writes; round trip on Net1-3 and a lat/lon project). Slice 2 (a stranger's drawing, the Interface Manager table) not started.
   Tom, 2026-10-05: *"I am an AutoCAD power user and developer... I would like to know what's already
   been done first."* Mary's survey of prior art: `dev/agents/market-researcher/autocad-interop.md`.
