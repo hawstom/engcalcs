@@ -64,6 +64,8 @@ const IN_TO_FT = 1 / 12;
 // ONE PLACE for what a Base element and a child scenario's override both state (Task 749): the pipe's diameter and a junction's
 // demand row, with the unit conversion and the column each is stored in. The Base writer and the scenario writer both read these.
 const PIPE_DIAMETER = { table: 'IdahoPipe_Physical_Data', column: 'Physical_PipeDiameter', toStored: (inches) => inches * IN_TO_FT };
+const PIPE_ROUGHNESS = { table: 'IdahoPipe_Physical_Data', column: 'Physical_HazenWilliamsC' };   // the same row as the diameter (Hazen-Williams only: any other head loss method is refused)
+const NODE_ELEVATION = { table: 'BaseIdahoNode_Physical_Data', column: 'Physical_NodeElevation' };   // a junction's, in the Physical alternative, in feet
 const DEMAND_FLOW = { table: 'IdahoDemandNode_Demand_DemandCollection', column: 'DemandCollection_BaseFlow', toStored: (gpm, mult) => gpm * (mult === undefined ? 1 : mult) * GPM_TO_CFS };
 // A junction's demand rows, in the order it states them (row 0 is its own demand, the rest are `extraDemands`); a row that
 // states no flow is not written. The writer and scenarioOverrides() must agree on this list, so there is one.
@@ -747,6 +749,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 	const realLinks = {};
 	levelCtl.forEach((c) => { realLinks[c.link] = 1; });
 	ruleCtl.forEach((c) => { c.thenActs.concat(c.elseAct ? [c.elseAct] : []).forEach((a) => { realLinks[a.link] = 1; }); });
+	// (realControlLinks() below is this same set for a caller that has no writer running.)
 	const fmt2 = (v) => Number(v).toFixed(2);
 	function setRows(table, id, rowObj) { insert(db, table, Object.assign({ SupportElementID: id }, rowObj)); }
 	// One action row set: a pump's action is the pump itself, a pipe's the pipe (status only). Returns its id and text.
@@ -1002,8 +1005,9 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 
 	// ---- CHILD SCENARIOS (candidate, Task 749, 2026-11-13): `opts.candidate.scenarios` = [{ name, parsed | inp }], each the
 	// project scenario's resolved network read as the Base's is (lpnInpParse of lpnExportInp with that scenario's resolver),
-	// a child of Base. Written only when every difference from Base is a pipe diameter or a junction's demand rows' base
-	// flows (the two a saved pair shows; scenarioOverrides() names the rest and the scenario is then left out whole).
+	// a child of Base. Written only when every difference from Base is a pipe's diameter or roughness, a junction's elevation or
+	// its demand rows' base flows (diameter and demand a saved pair shows; roughness and elevation are the same Physical rows;
+	// scenarioOverrides() names the rest and the scenario is then left out whole). The page hands it every project scenario.
 	// Structure OBSERVED (dev/wtg-export.md, "Child scenarios"): an HMIScenario row with ParentID Base; per alternative type
 	// an HMIScenarioAlternative row, IsLocal 0 naming Base's alternative, or IsLocal 1 naming a child alternative (an
 	// HMIAlternative row with ParentID the Base alternative and Level 2) that holds, for each element edited, ALL that element's
@@ -1027,9 +1031,11 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			});
 			return out;
 		};
-		const plans = {};
-		plans[physAlt] = copyPlan(proto.pipe, physAlt);
-		plans[demandAlt] = copyPlan(proto.junction, demandAlt);
+		// Per kind of element (a pipe's rows and a junction's are different tables), per alternative.
+		const plans = { pipe: {}, junction: {} };
+		plans.pipe[physAlt] = copyPlan(proto.pipe, physAlt);
+		plans.junction[physAlt] = copyPlan(proto.junction, physAlt);
+		plans.junction[demandAlt] = copyPlan(proto.junction, demandAlt);
 		const typeOfAlt = { };
 		typeOfAlt[physAlt] = 4; typeOfAlt[demandAlt] = 20;
 		// Names are compared without regard to case, against every scenario AND every alternative label the project holds.
@@ -1037,8 +1043,8 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 		rowsOf(db, 'SELECT Label FROM HMIModelingElement WHERE ElementType IN (1, 2)').forEach((r) => { taken[String(r.Label).toLowerCase()] = 1; });
 		report.scenarios = [];
 		let qbat = false;
-		function copyRows(e, from, to) {
-			(plans[from] || []).forEach((pl) => {
+		function copyRows(kind, e, from, to) {
+			(plans[kind][from] || []).forEach((pl) => {
 				const rows = [];
 				pl.st.bind([e, from]);
 				while (pl.st.step()) { rows.push(pl.st.getAsObject()); }
@@ -1050,19 +1056,28 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			const name = String((s && s.name) || '').trim(), rec = { name: name, written: false };
 			report.scenarios.push(rec);
 			if (!name || taken[name.toLowerCase()]) { rec.reason = 'name'; lost('scenario "' + name + '" not written: its name is empty, or already used by a scenario or an alternative (capitals do not tell names apart)'); return; }
-			if (s.parent !== undefined && s.parent !== null && s.parent !== '') { rec.reason = 'nested'; lost('scenario ' + name + ' not written: only children of Base are written'); return; }
-			const sp = s.parsed || (s.inp ? EngCalcs.lpnInpParse(s.inp) : null);
-			if (!sp || sp.ok === false) { rec.reason = 'unreadable'; lost('scenario ' + name + ' not written: its network could not be read'); return; }
-			const ov = scenarioOverrides(parsed, sp);
-			if (ov.unsupported.length) {
-				rec.reason = 'unsupported'; rec.unsupported = ov.unsupported;
+			const j = judgeScenario(parsed, s);
+			if (j.reason === 'root') { rec.reason = 'root'; lost('scenario ' + name + ' not written: it is a Base of its own'); return; }
+			if (j.reason === 'nested') { rec.reason = 'nested'; lost('scenario ' + name + ' not written: only children of Base are written'); return; }
+			if (j.reason === 'unreadable') { rec.reason = 'unreadable'; lost('scenario ' + name + ' not written: its network could not be read'); return; }
+			const ov = j.ov;
+			if (j.reason === 'unsupported' || j.reason === 'autolength') {
+				rec.reason = j.reason; rec.unsupported = ov.unsupported;
 				lost('scenario ' + name + ' not written, it overrides what this writer does not store: ' + ov.unsupported.map((u) => u.what + ' (' + u.ids.slice(0, 6).join(', ') + (u.ids.length > 6 ? ', ...' : '') + ')').join('; '));
 				return;
 			}
+			// The file states one switching schedule for pumps and controls, Base's; a child whose own run switches differently would compute otherwise.
+			if (s.switching) { rec.reason = 'switching'; lost('scenario ' + name + ' not written: its pumps and controls switch at different times than in Base'); return; }
 			// The row each override edits must be one the template's elements hold, or the edit would land on nothing.
-			const holds = (alt, table) => !!alt && (plans[alt] || []).some((pl) => pl.table === table);
-			if ((ov.diameters.length && !holds(physAlt, PIPE_DIAMETER.table)) || (ov.demands.length && !holds(demandAlt, DEMAND_FLOW.table))) {
-				rec.reason = 'layout'; lost('scenario ' + name + ' not written: the saved project holds no ' + (ov.diameters.length && !holds(physAlt, PIPE_DIAMETER.table) ? PIPE_DIAMETER.table : DEMAND_FLOW.table) + ' rows to copy');
+			const holds = (kind, alt, table) => !!alt && (plans[kind][alt] || []).some((pl) => pl.table === table);
+			const needs = [];
+			if (ov.diameters.length) { needs.push(['pipe', physAlt, PIPE_DIAMETER.table]); }
+			if (ov.roughness.length) { needs.push(['pipe', physAlt, PIPE_ROUGHNESS.table]); }
+			if (ov.elevations.length) { needs.push(['junction', physAlt, NODE_ELEVATION.table]); }
+			if (ov.demands.length) { needs.push(['junction', demandAlt, DEMAND_FLOW.table]); }
+			const missing = needs.find((nd) => !holds(nd[0], nd[1], nd[2]));
+			if (missing) {
+				rec.reason = 'layout'; lost('scenario ' + name + ' not written: the saved project holds no ' + missing[2] + ' rows to copy');
 				return;
 			}
 			taken[name.toLowerCase()] = 1;
@@ -1082,7 +1097,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 				local[parentAlt] = id;
 				return id;
 			}
-			const pAlt = ov.diameters.length ? childAlt(physAlt) : null, dAlt = ov.demands.length ? childAlt(demandAlt) : null;
+			const pAlt = (ov.diameters.length || ov.roughness.length || ov.elevations.length) ? childAlt(physAlt) : null, dAlt = ov.demands.length ? childAlt(demandAlt) : null;
 			const sid = newId();
 			modeling(sid, 2, name);
 			insert(db, 'HMIScenario', { ScenarioID: sid, ParentID: baseScen, IsDeleted: 0, DomainDataSetID: 1 });
@@ -1093,26 +1108,40 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			rowsOf(db, 'SELECT NumericalEngineTypeID AS n, CalculationOptionsID AS c FROM HMIScenarioCalculationOptions WHERE ScenarioID = ?', [baseScen]).forEach((r) => {
 				insert(db, 'HMIScenarioCalculationOptions', { ScenarioID: sid, NumericalEngineTypeID: r.n, CalculationOptionsID: r.c, IsLocal: 0 });
 			});
+			// A pipe edited in both its diameter and its roughness is copied once; so is a junction edited in elevation and demand
+			// (the copy is per alternative, the rows of the two alternatives being different tables).
+			const copied = {};
+			const copyOnce = (kind, e, from, to) => { const k = kind + e + ':' + to; if (!copied[k]) { copied[k] = 1; copyRows(kind, e, from, to); } };
 			ov.diameters.forEach((d) => {
 				const e = pipeElId[d.id];
-				copyRows(e, physAlt, pAlt);
+				copyOnce('pipe', e, physAlt, pAlt);
 				db.run('UPDATE ' + PIPE_DIAMETER.table + ' SET ' + PIPE_DIAMETER.column + ' = ? WHERE DomainElementID = ? AND AlternativeID = ?', [PIPE_DIAMETER.toStored(d.inches), e, pAlt]);
+			});
+			ov.roughness.forEach((d) => {
+				const e = pipeElId[d.id];
+				copyOnce('pipe', e, physAlt, pAlt);
+				db.run('UPDATE ' + PIPE_ROUGHNESS.table + ' SET ' + PIPE_ROUGHNESS.column + ' = ? WHERE DomainElementID = ? AND AlternativeID = ?', [d.c, e, pAlt]);
+			});
+			ov.elevations.forEach((d) => {
+				const e = elId['n:' + d.id];
+				copyOnce('junction', e, physAlt, pAlt);
+				db.run('UPDATE ' + NODE_ELEVATION.table + ' SET ' + NODE_ELEVATION.column + ' = ? WHERE DomainElementID = ? AND AlternativeID = ?', [d.feet, e, pAlt]);
 			});
 			ov.demands.forEach((d) => {
 				const e = elId['n:' + d.id];
-				copyRows(e, demandAlt, dAlt);
+				copyOnce('junction', e, demandAlt, dAlt);
 				const items = rowsOf(db, 'SELECT ItemID FROM ' + DEMAND_FLOW.table + ' WHERE DomainElementID = ? AND AlternativeID = ? ORDER BY ItemID', [e, dAlt]);
 				items.forEach((it, i) => {
 					db.run('UPDATE ' + DEMAND_FLOW.table + ' SET ' + DEMAND_FLOW.column + ' = ? WHERE ItemID = ?', [DEMAND_FLOW.toStored(d.bases[i], demandMult), it.ItemID]);
 				});
 			});
 			scenTally.scenarios++;
-			rec.written = true; rec.id = sid; rec.pipeDiameters = ov.diameters.length; rec.junctionDemands = ov.demands.length;
+			rec.written = true; rec.id = sid; rec.pipeDiameters = ov.diameters.length; rec.junctionDemands = ov.demands.length; rec.pipeRoughness = ov.roughness.length; rec.junctionElevations = ov.elevations.length;
 			(report.addedScenarios = report.addedScenarios || []).push(sid);
-			carried('scenario ' + name + ' (child of Base): ' + ov.diameters.length + ' pipe diameter' + (ov.diameters.length === 1 ? '' : 's') + ', ' + ov.demands.length + ' junction demand' + (ov.demands.length === 1 ? '' : 's') + ' overridden');
+			carried('scenario ' + name + ' (child of Base): ' + ov.diameters.length + ' pipe diameter' + (ov.diameters.length === 1 ? '' : 's') + ', ' + ov.roughness.length + ' pipe roughness value' + (ov.roughness.length === 1 ? '' : 's') + ', ' + ov.elevations.length + ' junction elevation' + (ov.elevations.length === 1 ? '' : 's') + ', ' + ov.demands.length + ' junction demand' + (ov.demands.length === 1 ? '' : 's') + ' overridden');
 			report.candidateWritten = (report.candidateWritten || 0) + 1;
 		});
-		Object.keys(plans).forEach((a) => { plans[a].forEach((pl) => { pl.st.free(); }); });
+		Object.keys(plans).forEach((k) => { Object.keys(plans[k]).forEach((a) => { plans[k][a].forEach((pl) => { pl.st.free(); }); }); });
 	}
 
 	// ---- AN AGE OR TRACE RUN: written on the page's path (Tom's round 3, 2026-11-03). He saw Age and Trace R in the
@@ -1347,6 +1376,25 @@ function patchWtgXml(text, removedScenarios, keepScenario, removedAlternatives, 
 // gives the status each pump and controlled pipe holds at the start and the times it changes, which
 // the clock-time controls carry. `mod` is the epanet-js module namespace the caller loaded.
 // ---------------------------------------------------------------------------------------------
+/**
+ * The links WaterGEMS switches by a control of its own (a tank-level control or a written rule), so their switching times are
+ * computed there and need not match EPANET's. Every other pump and controlled link is written as the fixed clock times of the reference run.
+ */
+function realControlLinks(parsed) {
+	const out = {}, byId = {};
+	(parsed.nodes || []).forEach((n) => { byId[n.id] = n; });
+	(parsed.controls || []).forEach((c) => {
+		const cd = c.condition;
+		if (cd && cd.kind === 'node' && byId[cd.node] && (byId[cd.node].type === 'tank' || byId[cd.node].type === 'junction') && (cd.cmp === 'below' || cd.cmp === 'above')) { out[c.link] = 1; }
+	});
+	carriableRules(parsed).written.forEach((c) => { c.thenActs.concat(c.elseAct ? [c.elseAct] : []).forEach((a) => { out[a.link] = 1; }); });
+	return out;
+}
+/** A reference run's schedule as the file states it: every initial status, and the switching times of the links written as clock controls. */
+function frozenSchedule(sched, real) {
+	return JSON.stringify({ initial: sched.initial, changes: sched.changes.filter((c) => !real[c.link]) });
+}
+
 async function referenceSchedule(mod, inpText, watchLinks) {
 	const ws = new mod.Workspace();
 	await ws.loadModule();
@@ -1506,14 +1554,21 @@ function energyNotWritten(lines, patternIds) {
 /**
  * What a project scenario overrides, as this writer can store it (candidate; dev/wtg-export.md, "Child scenarios").
  * Both arguments are the lpnInpParse() of a network: Base's, and the scenario's resolved values written as Base's are.
- * Returns { diameters: [{ id, inches }], demands: [{ id, bases: [gpm, ...] }], unsupported: [{ what, ids }] }.
- * The two supported kinds: a pipe's diameter, and the base flows of a junction's demand rows (the same rows, the same
- * patterns). Every other difference, an asset in one network only, any other property of any asset, any other part
- * of the file, is named in `unsupported`, and the caller leaves the scenario out whole.
+ * Returns { diameters: [{ id, inches }], roughness: [{ id, c }], elevations: [{ id, feet }], demands: [{ id, bases: [gpm, ...] }],
+ *            unsupported: [{ what, scope, field, type, ids }] }.
+ * The supported kinds: a pipe's diameter and roughness, a junction's elevation, and the base flows of a junction's demand rows
+ * (the same rows, the same patterns). A junction's elevation is NOT supported where the junction is an end of a pump or a valve,
+ * because the Base writer copies that elevation onto the pump's or valve's own node, which a child would not change.
+ * Every other difference, an asset in one network only, any other property of any asset, any other part of the file, is named
+ * in `unsupported` (`what` for a developer; `scope` is 'assets', 'property', 'demand_rows', 'pump_valve_elevation' or 'file';
+ * `field` and `type` name the property and the asset type for the page to word), and the caller leaves the scenario out whole.
+ * `autoLengthIds` names the pipes whose length follows the drawing: such a pipe's length that differs because an end's elevation
+ * differs is scope 'auto_length' (the elevation is the override; the length is its consequence, and no length override is written).
  */
-function scenarioOverrides(base, scen) {
-	const out = { diameters: [], demands: [], unsupported: [] }, bad = {};
-	const flag = (what, id) => { (bad[what] = bad[what] || []).push(id); };
+function scenarioOverrides(base, scen, autoLengthIds) {
+	const out = { diameters: [], roughness: [], elevations: [], demands: [], unsupported: [] }, bad = {};
+	const meta = {};
+	const flag = (what, id, m) => { (bad[what] = bad[what] || []).push(id); if (!meta[what]) { meta[what] = m || { scope: 'property' }; } };
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 	const without = (o, drop) => { const c = {}; Object.keys(o).forEach((k) => { if (k !== 'tok' && drop.indexOf(k) < 0) { c[k] = o[k]; } }); return c; };
 	const rowsOfNode = demandRowsOf;
@@ -1521,25 +1576,36 @@ function scenarioOverrides(base, scen) {
 		const bm = {}, sm = {};
 		(a || []).forEach((x) => { bm[x.id] = x; });
 		(b || []).forEach((x) => { sm[x.id] = x; });
-		Object.keys(bm).forEach((id) => { if (!sm[id]) { flag('asset only in Base', id); } });
-		Object.keys(sm).forEach((id) => { if (!bm[id]) { flag('asset only in the scenario', id); } });
+		Object.keys(bm).forEach((id) => { if (!sm[id]) { flag('asset only in Base', id, { scope: 'assets' }); } });
+		Object.keys(sm).forEach((id) => { if (!bm[id]) { flag('asset only in the scenario', id, { scope: 'assets' }); } });
 		Object.keys(bm).forEach((id) => { if (sm[id]) { test(bm[id], sm[id]); } });
 	}
 	function keysDiffer(label, id, x, y) {
-		Object.keys(Object.assign({}, x, y)).forEach((k) => { if (!same(x[k], y[k])) { flag(label + ' ' + k, id); } });
+		Object.keys(Object.assign({}, x, y)).forEach((k) => { if (!same(x[k], y[k])) { flag(label + ' ' + k, id, { scope: 'property', field: k, type: label }); } });
 	}
+	const pumpValveEnds = {}, autoIds = {}, elevMoved = {};
+	(autoLengthIds || []).forEach((id) => { autoIds[id] = 1; });
+	(base.nodes || []).forEach((a) => { const b = (scen.nodes || []).find((x) => x.id === a.id); if (b && a.elev !== b.elev) { elevMoved[a.id] = 1; } });
+	(base.links || []).forEach((l) => { if (l.type !== 'pipe') { pumpValveEnds[l.from] = 1; pumpValveEnds[l.to] = 1; } });
 	each(base.nodes, scen.nodes, (a, b) => {
 		if (a.type !== 'junction' || b.type !== 'junction') { keysDiffer(a.type, a.id, without(a, []), without(b, [])); return; }
 		const ra = rowsOfNode(a), rb = rowsOfNode(b);
-		const norm = (n) => Object.assign(without(n, ['demand', 'extraDemands']), { extra: (n.extraDemands || []).map((d) => without(d, ['base'])) });
+		const norm = (n) => Object.assign(without(n, ['demand', 'extraDemands', 'elev']), { extra: (n.extraDemands || []).map((d) => without(d, ['base'])) });
 		keysDiffer('junction', a.id, norm(a), norm(b));
-		if (ra.length !== rb.length || ra.some((d, i) => (d.pattern || null) !== (rb[i].pattern || null))) { flag('junction demand rows (number or pattern)', a.id); return; }
+		if (a.elev !== b.elev) {
+			if (pumpValveEnds[a.id]) { flag('junction elevation at a pump or valve', a.id, { scope: 'pump_valve_elevation' }); } else { out.elevations.push({ id: a.id, feet: b.elev }); }
+		}
+		if (ra.length !== rb.length || ra.some((d, i) => (d.pattern || null) !== (rb[i].pattern || null))) { flag('junction demand rows (number or pattern)', a.id, { scope: 'demand_rows' }); return; }
 		if (ra.some((d, i) => d.base !== rb[i].base)) { out.demands.push({ id: a.id, bases: rb.map((d) => d.base) }); }
 	});
 	each(base.links, scen.links, (a, b) => {
 		if (a.type === 'pipe' && b.type === 'pipe') {
-			keysDiffer('pipe', a.id, without(a, ['diameter']), without(b, ['diameter']));
+			// A length that follows the drawing moves with an end's elevation: named as that, not as a length override.
+			const lenAuto = a.length !== b.length && autoIds[a.id] && (elevMoved[a.from] || elevMoved[a.to]);
+			if (lenAuto) { flag('length of a pipe that follows the drawing', a.id, { scope: 'auto_length' }); }
+			keysDiffer('pipe', a.id, without(a, lenAuto ? ['diameter', 'roughness', 'length'] : ['diameter', 'roughness']), without(b, lenAuto ? ['diameter', 'roughness', 'length'] : ['diameter', 'roughness']));
 			if (a.diameter !== b.diameter) { out.diameters.push({ id: a.id, inches: b.diameter }); }
+			if (a.roughness !== b.roughness) { out.roughness.push({ id: a.id, c: b.roughness }); }
 		} else {
 			// A pump states no diameter; the .inp reader lends it the largest pipe's at its ends (js/lpn-inp.js), which is no override.
 			const drop = a.type === 'pump' ? ['diameter'] : [];
@@ -1549,10 +1615,26 @@ function scenarioOverrides(base, scen) {
 	const SKIP = { nodes: 1, links: 1, title: 1, dropped: 1, ok: 1 };
 	Object.keys(Object.assign({}, base, scen)).forEach((k) => {
 		if (SKIP[k] || same(base[k], scen[k])) { return; }
-		flag('file part ' + k, '');
+		flag('file part ' + k, '', { scope: 'file' });
 	});
-	out.unsupported = Object.keys(bad).map((w) => ({ what: w, ids: bad[w].filter((x) => x !== '') }));
+	out.unsupported = Object.keys(bad).map((w) => ({ what: w, scope: meta[w].scope, field: meta[w].field || '', type: meta[w].type || '', ids: bad[w].filter((x) => x !== '') }));
 	return out;
+}
+
+/**
+ * Whether a project scenario can be written as a child of Base, and why not (the page asks this before it writes, to say so
+ * in the box it shows; the writer asks it again). `s` is { name, parent?, inp | parsed }.
+ * Returns { reason: '' | 'root' | 'nested' | 'unreadable' | 'autolength' | 'unsupported', ov }. `s.root` is a scenario with a Base of its own.
+ * The network read is kept on `s.parsed`, so the plan's reading is the writer's. The name checks are the writer's, against the file.
+ */
+function judgeScenario(base, s) {
+	if (s.root === true) { return { reason: 'root', ov: null }; }
+	if (s.parent !== undefined && s.parent !== null && s.parent !== '') { return { reason: 'nested', ov: null }; }
+	const sp = s.parsed || (s.inp ? EngCalcs.lpnInpParse(s.inp) : null);
+	if (!sp || sp.ok === false) { return { reason: 'unreadable', ov: null }; }
+	s.parsed = sp;
+	const ov = scenarioOverrides(base, sp, s.autoLengthIds);
+	return { reason: ov.unsupported.length ? (ov.unsupported.every((u) => u.scope === 'auto_length') ? 'autolength' : 'unsupported') : '', ov: ov };
 }
 
 function plan(doc, opts) {
@@ -1729,10 +1811,18 @@ async function build(planned, o) {
 	const watch = Array.from(new Set(parsed.links.filter((l) => l.type === 'pump').map((l) => l.id).concat((parsed.controls || []).map((c) => c.link))));
 	let sched = { initial: {}, changes: [] };
 	if (watch.length) { sched = await referenceSchedule(o.epanet, planned.inp, watch); }
+	// A child is written only where its own run switches pumps and controls as Base's does (the file holds Base's schedule).
+	if (watch.length && planned.scenarios) {
+		const real = realControlLinks(parsed), same = frozenSchedule(sched, real);
+		for (const sc of planned.scenarios) {
+			if (!sc.inp || judgeScenario(parsed, sc).reason) { continue; }
+			try { sc.switching = frozenSchedule(await referenceSchedule(o.epanet, sc.inp, watch), real) !== same; } catch (e) { sc.switching = true; }
+		}
+	}
 	const eff = Number((/Global Efficiency\s+([\d.]+)/i.exec(planned.inp) || [])[1]) || 75;
 	let crsJson = o.crsJson || '';
 	if (planned.crs === CRS_WRITTEN && !crsJson) { crsJson = await loadCrs(); }
-	const out = writeWtg(SQL, o.sqlite, parsed, sched, { crsJson: crsJson, name: o.name || 'Network', efficiency: eff, qualityStepSeconds: planned.qualityStepSeconds || 0, allowUntestedSchema: !!o.allowUntestedSchema });
+	const out = writeWtg(SQL, o.sqlite, parsed, sched, { crsJson: crsJson, name: o.name || 'Network', efficiency: eff, qualityStepSeconds: planned.qualityStepSeconds || 0, allowUntestedSchema: !!o.allowUntestedSchema, candidate: (planned.scenarios && planned.scenarios.length) ? { scenarios: planned.scenarios } : undefined });
 	const R = out.report;
 	if (R.integrity !== 'ok' || R.foreignKeyViolations) {
 		throw fail('integrity', 'The file written failed its own integrity check (' + R.integrity + ', ' + R.foreignKeyViolations + ' foreign key violations), so it was not offered.', null, 'integrity');
@@ -1742,6 +1832,14 @@ async function build(planned, o) {
 }
 
 EngCalcs.lpnWtgExportPlan = plan;
+EngCalcs.lpnWtgScenarioJudge = judgeScenario;
+// The scenario and alternative labels the template already holds (lower case), so the plan can say a name is taken before the box opens.
+EngCalcs.lpnWtgTakenLabels = async function () {
+	const tpl = templateInjected || await loadTemplate();
+	const SQL = await getEngine();
+	const db = new SQL.Database(new Uint8Array(tpl.sqlite));
+	try { return rowsOf(db, 'SELECT Label FROM HMIModelingElement WHERE ElementType IN (1, 2)').map((r) => String(r.Label).toLowerCase()); } finally { db.close(); }
+};
 EngCalcs.lpnWtgExportBuild = build;
 EngCalcs.lpnWtgExportSetTemplate = function (sqliteBytes, wtgText) { templateInjected = sqliteBytes ? { sqlite: sqliteBytes, wtg: wtgText } : null; };
 EngCalcs.lpnWtgExportSetEngine = function (initSqlJs, wasmBinary) { injected = { init: initSqlJs, wasmBinary: wasmBinary }; engine = null; };

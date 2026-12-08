@@ -46071,9 +46071,112 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * Two files travel in ONE .zip, because Chrome lets a
 	 * click download one file (exportInpFile()). Exporting is not saving: no stampProjectSaved().
 	 */
-	function wtgExportPlan() {
+	function wtgExportPlan(taken) {
+		var was, planned, list;
 		saveToStorage();   // export what is on screen, including edits not yet saved
-		return withLightMap(function () { return EngCalcs.lpnWtgExportPlan(inpExportDocument(), inpExportOptions()); });
+		was = project.activeScenario;
+		try {
+			// **THE FILE'S BASE IS THE PROJECT'S BASE, WHATEVER SCENARIO IS OPEN**, because the scenarios ride beside it as
+			// children of Base (Task 749). Each is assembled by making it active in turn, the way the scenario comparison
+			// builds its models (scenarioCompareModels()): the one resolver, put back in a `finally`.
+			if (scenarios.length > 1) { project.activeScenario = baseScenario().id; morphViewFollow(); }
+			planned = withLightMap(function () { return EngCalcs.lpnWtgExportPlan(inpExportDocument(), inpExportOptions()); });
+			if (planned.ok && scenarios.length > 1) { list = wtgScenarioList(); wtgJudgeScenarios(planned, list, taken); }
+		} finally {
+			project.activeScenario = was;
+			if (scenarios.length > 1) { morphViewFollow(); }
+		}
+		return planned;
+	}
+	// Every scenario but Base, each as its own resolved network written as an .inp: { name, parent, root, inp }. `parent` is the
+	// name of a parent that is not Base (a deeper scenario, which the writer leaves out); `root` is a scenario with a Base of its
+	// own, which is no child of this Base.
+	function wtgScenarioList() {
+		var out = [];
+		scenariosForDisplay().forEach(function (s) {
+			var p, r;
+			if (s.isBase) { return; }
+			project.activeScenario = s.id;
+			morphViewFollow();
+			r = withLightMap(function () { return EngCalcs.lpnExportInp(inpExportDocument(), inpExportOptions()); });
+			p = s.root === true ? null : parentScenarioOf(s);
+			out.push({ autoLengthIds: doc.links.filter(function (l) { return l.lenAuto; }).map(function (l) { return l.id; }), name: scenarioDisplayName(s), root: s.root === true, parent: (p && !p.isBase) ? scenarioDisplayName(p) : undefined, inp: (r && r.ok) ? r.inp : null });
+		});
+		return out;
+	}
+	// What the writer will do with each, said before it is asked: `planned.scenarios` is what it is handed, and each one it
+	// will leave out is a line of `planned.notCarried` (the list the box and the receipt print). The writer's name and
+	// template checks that need the file's labels use `taken` (lower-case labels the template holds, from
+	// EngCalcs.lpnWtgTakenLabels()), in the writer's own order. What only the run can show (a switching schedule that differs
+	// from Base's) comes out of the report afterwards (wtgExportFinish()).
+	function wtgJudgeScenarios(planned, list, taken) {
+		var used = {};
+		(taken || []).forEach(function (t) { used[t] = 1; });
+		planned.scenarios = list;
+		planned.scenarioWritten = [];
+		list.forEach(function (s) {
+			var key = String(s.name || '').trim().toLowerCase(), j;
+			if (!key || used[key]) { planned.notCarried.push(wtgScenarioLeftOut(s.name, 'name')); return; }
+			j = EngCalcs.lpnWtgScenarioJudge(planned.parsed, s);
+			if (!j.reason) { used[key] = 1; planned.scenarioWritten.push(s.name); return; }
+			planned.notCarried.push(wtgScenarioLeftOut(s.name, j.reason, j.ov && j.ov.unsupported));
+		});
+	}
+	// What a difference between a scenario and Base is called to a visitor: the label the Properties box uses.
+	function wtgDifferenceLabel(u) {
+		var pcX = EngCalcs.pageConfig || {}, f = u.field, byField = {
+			elev: ['lpn_field_elev', 'Elevation'], emitter: ['lpn_field_emitter', 'Emitter coefficient'], head: ['lpn_field_head', 'Head'],
+			demandPattern: ['lpn_field_demand_pattern', 'Demand pattern'], headPattern: ['lpn_field_head_pattern', 'Head pattern'],
+			level: ['lpn_field_tank_level', 'Water depth'], minLevel: ['lpn_field_tank_minlevel', 'Lowest water depth'],
+			maxLevel: ['lpn_field_tank_maxlevel', 'Highest water depth'], minVol: ['lpn_field_tank_minvol', 'Minimum volume'],
+			length: ['lpn_field_length', 'Length'], k: ['lpn_field_km_short', 'Minor loss, k'], status: ['lpn_result_status', 'Status'],
+			roughness: ['lpn_field_roughness', 'Roughness'], setting: ['lpn_field_valve_setting', 'Setting'],
+			valveType: ['lpn_field_valve_type', 'Valve type'], diameter: [u.type === 'tank' ? 'lpn_field_tank_diameter' : 'lpn_field_diameter', u.type === 'tank' ? 'Tank diameter' : 'Diameter']
+		}, hit = byField[f];
+		if (u.scope === 'assets') { return wtgFill('lpn_wtg_export_scn_what_assets', 'Assets added or removed', {}); }
+		if (u.scope === 'demand_rows') { return wtgFill('lpn_wtg_export_scn_what_demand_rows', 'The number of demands, or a demand pattern', {}); }
+		if (u.scope === 'pump_valve_elevation') { return wtgFill('lpn_wtg_export_scn_what_pv_elev', 'Elevation at a pump or valve', {}); }
+		if (u.scope === 'auto_length') { return wtgFill('lpn_wtg_export_scn_what_auto_length', 'Length of pipes that follow the drawing', {}); }
+		if (u.scope === 'file') { return wtgFill('lpn_wtg_export_scn_what_file', 'Project settings', {}); }
+		return hit ? String(pcX[hit[0]] || hit[1]) : wtgFill('lpn_wtg_export_scn_what_other', 'Other properties', {});
+	}
+	function wtgScenarioLeftOut(name, reason, unsupported) {
+		var what = [], fb = {
+			root: 'it is a Base of its own, and only children of Base are written.',
+			nested: 'only children of Base are written.',
+			unreadable: 'its network could not be read.',
+			name: 'its name is already used by a scenario or an alternative in the file.',
+			layout: 'the export template holds no rows to copy for it.',
+			autolength: 'it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.',
+			switching: 'its pumps and controls switch at different times than in Base, and the file states Base\'s switching schedule only.',
+			unsupported: 'it differs from Base in properties this export does not write: {value}.'
+		};
+		(unsupported || []).forEach(function (u) {
+			var l = wtgDifferenceLabel(u);
+			what.push(l + (u.ids.length ? ' (' + wtgIdList(u.ids.slice(0, 3)) + ')' : ''));
+		});
+		if (reason === 'autolength') {
+			what = [];
+			(unsupported || []).forEach(function (u) { what = what.concat(u.ids.slice(0, 6)); });
+			what = [wtgIdList(what)];
+		}
+		return { code: 'scenario', ids: [name], value: wtgFill('lpn_wtg_export_scn_' + reason, fb[reason] || reason, { value: what.join(', ') }) };
+	}
+	// Said once after the list, not in every line: what a scenario must differ in to be written.
+	function wtgScenarioRule(items) {
+		var any = (items || []).some(function (it) { return it.code === 'scenario'; });
+		return any ? wtgFill('lpn_wtg_export_scn_rule', 'A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.', {}) : '';
+	}
+	// Which scenarios the file holds, in a sentence; nothing is said of one when the project is Base alone.
+	function wtgScenarioSentence(names) {
+		var pcX = EngCalcs.pageConfig || {}, out;
+		if (!exportLeavesSomething()) { return ''; }
+		out = names.length ? wtgFill('lpn_wtg_export_holds_children', 'It holds the Base scenario and, as children of Base, scenarios ({n}): {scenarios}.', { n: String(names.length), scenarios: names.join(', ') })
+			: (pcX.lpn_export_holds_base || 'It holds the Base scenario only.');
+		if ((doc.alternatives || []).length || (doc.calcSets || []).length) {
+			out += ' ' + (pcX.lpn_export_leaves_alternatives || 'The alternatives stored in this project are not in the file.');
+		}
+		return out;
 	}
 	function wtgIdList(ids) {
 		var shown = (ids || []).slice(0, 12).join(', ');
@@ -46098,6 +46201,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			demand_model: 'Demand model {value} (pressure-driven analysis). It is not written, so a run uses the demands as stated.',
 			texts: 'Text on the map.',
 			backdrop: 'The background picture.',
+			scenario: 'Scenario {ids} is not written: {value}',
 			positions: 'True map positions. Assets are placed in feet at one scale, so the drawing keeps its shape but not its location.'
 		};
 		return (items || []).map(function (it) {
@@ -46133,7 +46237,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return (e && e.message) ? e.message : String(e);
 	}
 	function exportWtgFile() {
-		var pcX = EngCalcs.pageConfig || {}, planned = wtgExportPlan(), fmt, scnSentence;
+		// The template's labels come first (a name it already holds cannot be a scenario's), so the box promises only what the file will hold.
+		if (scenarios.length < 2) { exportWtgBox(wtgExportPlan([])); return; }   // Base alone: no name to check
+		Promise.resolve(EngCalcs.lpnWtgTakenLabels()).catch(function () { return []; }).then(function (taken) { exportWtgBox(wtgExportPlan(taken)); });
+	}
+	function exportWtgBox(planned) {
+		var pcX = EngCalcs.pageConfig || {}, fmt, scnSentence;
 		fmt = String(pcX.lpn_file_export_item_wtg || '.wtg file…').replace(/…$/, '');
 		if (!planned.ok) {
 			askDialog({ kind: 'alert', title: (pcX.lpn_export_confirm_title || 'Export {format}').split('{format}').join(fmt),
@@ -46145,7 +46254,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				text: planned.refused.map(wtgRefusalText).join('\n') });
 			return;
 		}
-		scnSentence = exportScenarioSentence().replace(/^\s+/, '');
+		scnSentence = wtgScenarioSentence(planned.scenarioWritten || []);
 		openDialog(function (body) {
 			function p(text) {
 				var e = document.createElement('p');
@@ -46164,21 +46273,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ul.appendChild(li);
 			});
 			body.appendChild(ul);
+			if (wtgScenarioRule(planned.notCarried)) { p(wtgScenarioRule(planned.notCarried)); }
 		}, [
-			{ label: pcX.lpn_export_table_go || 'Export', isDefault: true, fn: runWtgExport },
+			{ label: pcX.lpn_export_table_go || 'Export', isDefault: true, fn: function () { runWtgExport(planned); } },
 			{ label: pcX.lpn_cancel || 'Cancel', cancel: true, fn: function () { } }
 		], { title: (pcX.lpn_export_confirm_title || 'Export {format}').split('{format}').join(fmt) });
 	}
-	function runWtgExport() {
+	function runWtgExport(planned) {
 		setNotice(wtgFill('lpn_wtg_export_working', 'Writing the .wtg project…', {}));
-		wtgExportWrite(wtgExportFinish);
+		wtgExportWrite(wtgExportFinish, planned);
 	}
 	/**
 	 * Writes the pair from the built-in template (js/data/wtg-template/, fetched here for the first time). `done`
 	 * is called with the Blob of the .zip and its name, or with an error message; a harness drives this.
 	 */
-	function wtgExportWrite(done) {
-		var base = inpExportBaseName(), planned = wtgExportPlan();
+	function wtgExportWrite(done, kept) {
+		// The file's Base is the project's Base, so the name is the project's, whatever scenario is open. `kept` is the plan the box
+		// showed, not made again (the box is modal, so the project has not changed).
+		var base = safeFileName(projectDisplayName(project)), planned = kept || wtgExportPlan();
 		if (!planned.ok || planned.refused.length) {
 			done(null, wtgFill('lpn_wtg_export_failed', 'The .wtg project was not written: {detail}', { detail: planned.ok ? planned.refused.map(wtgRefusalText).join(' ') : (planned.detail || planned.error || '?') }));
 			return;
@@ -46196,13 +46308,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}).catch(fail);
 	}
 	function wtgExportFinish(out, err) {
-		var left, extract = wtgFill('lpn_wtg_export_extract', 'Extract both files into one folder, then open the .wtg.', {});
+		var left, extract = wtgFill('lpn_wtg_export_extract', 'Extract both files into one folder, then open the .wtg.', {}), recs, items, holds, written = [];
 		if (!out) { setWarning(err); return; }
 		downloadBlob(out.zip, out.zipName);
+		// What the writer did with each scenario, from the file's own report: the two refusals the plan could not foresee
+		// (a name the file already holds, a template with no rows to copy) join the ones it did.
+		recs = (out.report && out.report.scenarios) || [];
+		items = out.planned.notCarried.slice();
+		recs.forEach(function (r) {
+			var named = items.some(function (it) { return it.code === 'scenario' && it.ids[0] === r.name; });
+			if (r.written) { written.push(r.name); } else if (!named && (r.reason === 'name' || r.reason === 'layout' || r.reason === 'switching')) { items.push(wtgScenarioLeftOut(r.name, r.reason)); }
+		});
+		holds = wtgScenarioSentence(written);
 		setNotice(wtgFill('lpn_wtg_export_exported', 'Exported {zip}, holding {wtg} and {sqlite}.',
-			{ zip: out.zipName, wtg: out.wtgName, sqlite: out.sqliteName }) + ' ' + extract + exportScenarioSentence());
-		left = wtgNotCarriedLines(out.planned.notCarried).join(' ');
-		showExportReceipt(out.zipName, [], [extract, wtgFill('lpn_wtg_export_left_out', 'Not written: {items}', { items: left })]);
+			{ zip: out.zipName, wtg: out.wtgName, sqlite: out.sqliteName }) + ' ' + extract + (holds ? ' ' + holds : ''));
+		left = wtgNotCarriedLines(items).join(' ');
+		showExportReceipt(out.zipName, [], [extract, wtgFill('lpn_wtg_export_left_out', 'Not written: {items}', { items: left }) + (wtgScenarioRule(items) ? ' ' + wtgScenarioRule(items) : '')], { scenario: baseScenario(), holds: holds });
 	}
 	/**
 	 * **EXPORT GeoJSON (ROADMAP Task 728, Tom 2026-10-06, approving Mary's order: GeoJSON out
@@ -47700,8 +47821,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * only when something is left behind (confirmExportLeaves); this one reports the file as written.
 	 * `lines` are the .inp's flattening sentences; `extra` are further sentences (GeoJSON results).
 	 */
-	function showExportReceipt(fileName, lines, extra) {
-		var pc = EngCalcs.pageConfig || {}, scn = activeScenario();
+	// `over`, where a file is not the open scenario's: { scenario: the one the heading names, holds: the sentence saying what the file holds }.
+	function showExportReceipt(fileName, lines, extra, over) {
+		var pc = EngCalcs.pageConfig || {}, scn = (over && over.scenario) || activeScenario();
 		lines = lines || [];
 		openDialog(function (body) {
 			function p(text, bold) {
@@ -47711,7 +47833,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				e.textContent = text;
 				body.appendChild(e);
 			}
-			var left = exportScenarioSentence().replace(/^\s+/, ''), ul = document.createElement('ul');
+			var left = (over && over.holds !== undefined) ? over.holds : exportScenarioSentence().replace(/^\s+/, ''), ul = document.createElement('ul');
 			p((pc.lpn_export_receipt_heading || 'Exported {file} from {scenario} of {project}.').split('{file}').join('\u0001')
 				.split('{scenario}').join('\u0002').split('{project}').join('\u0003')
 				.split('\u0001').join(fileName).split('\u0002').join(scn ? scenarioDisplayName(scn) : '')
