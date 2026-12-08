@@ -1,0 +1,6 @@
+{
+ "name": "Faster pump (US)",
+ "note": "Scenario override of a pump's relative speed (1.0 to 1.08) on a curve stated in gpm and feet. Reference: usovr.inp with the speed written in by hand.",
+ "props": [["link", "PU1", "speed", 1.08]],
+ "edits": [["^(PU1  R1  K  HEAD PC1  SPEED )1\\.0", "$11.08"]]
+}
