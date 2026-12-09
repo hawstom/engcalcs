@@ -5159,3 +5159,12 @@ OBSERVED (re-verify; real Chromium 390x844 DPR 3 isMobile touch, CDP touch taps,
 - OBSERVED: out-of-range Decimals (13, -1) are treated as no rounding by Convert and the warning agrees; 1.5 behaves as 1 decimal.
 - OBSERVED: Convert as line sits tight under the Head row with no gap; the warning glyph renders as a box in headless Chromium (font, probably environmental).
 - Not checked: scenario overrides with numbers (Net1's are empty; harness covers only convert); how the glyph looks in Tom's browser.
+
+# Perry, feat/assembly round 19 (tip 77aab5d72), 2026-12-08
+OBSERVED: builder harness well-tank-drag (52 checks) and three-point harness pass. My own Chromium drive: open ground and on-pipe Well with tank / pressure tank, delete well/tank/tee by Delete key: whole assembly goes, one Undo restores exactly; Properties title "Pressure tank T1" / "Tank T1"; nothing selected after insert. Halves identical: pipe rejoins. Halves differing (L2 diameter doubled): tee J3 and both halves stay, notice omits J3. Existing junction as tee, existing tank with other pipes: they stay, notice omits them. Delete tool: same. Scenario Peak: members only excluded, no "Deleted".
+NOT VERIFIED: override confirm (my injected overrides did not trigger even the plain-junction confirm; probe flaw). Tables delete.
+
+## Perry, 2026-12-08, feat/control-set 938c30ab9 (Task 860)
+OBSERVED (real Chromium, Net1, UI-driven): New set + two timed controls; scenario chose it in Settings. Pump 9 at hour 6: Base 1813.1 gpm, scenario 0, in EPANET and in built-in solver. .inp export: Base writes Set 1's two level controls, scenario writes its own two timed ones. Rename (follows into Settings row), Undo of rename, Delete (names the scenario), Undo of delete (scenario's statement returns), duplicate and empty names refused. Libraries follow a scenario switch. Phone 390 wide: bar wraps to two lines, no overflow.
+OBSERVED defect (minor): delete confirmation says "its 1 lines" for a one-line set.
+Not checked: WaterGEMS export, saved-file reopen in browser, translations, rules UI per set beyond harness.
