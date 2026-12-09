@@ -44,7 +44,7 @@ const L = loadLoopedNetwork(
 	"\t\tassemblyOfNode: assemblyOfNode, explode: explodeAssembly, snap: saveUndoSnapshot, syncWellControls: syncWellControls,\n" +
 	"\t\tlastNotice: function () { return lastNoticeText; }, pending: function () { return wellTankPending; },\n" +
 	"\t\tcurrentModel: function () { return assembleModel(); }, scnLabels: scnLabels, nodeLines: nodeLabelFieldLines,\n" +
-	"\t\tassemblyOfAnyMember: assemblyOfAnyMember, effective: effective, createScenario: createScenario, switchScenario: switchScenario, getScenarios: function () { return scenarios; },\n" +
+	"\t\tassemblyOfAnyMember: assemblyOfAnyMember, effective: effective, createScenario: createScenario, switchScenario: switchScenario, getScenarios: function () { return scenarios; }, overrideCountForElement: overrideCountForElement, ovKeyFor: ovKeyFor,\n" +
 	"\t\tlastResult: function () { return lastSolveResult; }, setLastResult: function (r) { lastSolveResult = r; }, notices: function () { return lastNoticeText; }, convertUnits: convertUnitValues, applyOneUnit: applyOneUnit,\n" +
 	"\t\tmergeAtJunction: mergeAtJunction, vertexMorphProblem: vertexMorphProblem,\n" +
 	"\t\tassemblyById: assemblyById, curveById: curveById, pressureTankPoints: pressureTankPoints, pressureTankSI: pressureTankSI, syncPressureTank: syncPressureTank, toSI: toSI,\n" +
@@ -97,7 +97,6 @@ function escape() {
 	(global.document._listeners.keydown || []).slice().forEach(function (fn) { if (!ev.stopped) { fn(ev); } });
 }
 // A plain Well's group is exactly what a fresh insertion writes: no tee, tank, branch, pump levels, pressure tank or follow state.
-function isPlainWell(a) { return a.kind === 'well' && Object.keys(a).filter((k) => a[k] !== undefined && k !== 'staticTyped').sort().join() === 'id,idBy,kind,links,nodes'; }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const near = (x, y) => typeof x === 'number' && typeof y === 'number' && Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y));
 function walk(root, fn) { (function go(e) { if (!e) { return; } fn(e); (e.children || e.childNodes || []).forEach(go); }(root)); }
@@ -284,7 +283,8 @@ console.log('\n--- 5. Explode, delete, rename ---');
 	let a = place3(200, 150, 500, 150, 500, 400);
 	curves(doc, a);
 	const before = JSON.stringify(L.serializeProject()), depth = L.undoDepth();
-	ok('the wizard leaves the Well selected', L.selected().some((r) => r.kind === 'node' && r.id === 'W1'));
+	ok('the wizard leaves nothing selected (Tom, 2026-12-08), so the Well is selected the way a click does', L.selected().length === 0);
+	L.setSelectionList([{ kind: 'node', id: 'W1' }]);
 	L.deleteSelection();
 	ok('the Delete key on the selected Well takes the whole assembly', doc.assemblies.length === 0 && doc.nodes.length === 0 && doc.links.length === 0 && /T1/.test(L.lastNotice()), L.lastNotice());
 	ok('in one undo step', L.undoDepth() === depth + 1, depth + ' ' + L.undoDepth());
@@ -322,7 +322,7 @@ console.log('\n--- 5. Explode, delete, rename ---');
 	L.setMode('add-welltank'); press(200, 150); press(500, 150); press(800, 300, hitNode(tk0.id));
 	const a = doc.assemblies[0];
 	curves(doc, a); a.pumpOn = 3; a.pumpOff = 6; L.syncWellControls(a);
-	L.setSelectionList(L.selected().concat([{ kind: 'node', id: o2.id }, { kind: 'node', id: o3.id }]));
+	L.setSelectionList([{ kind: 'node', id: 'W1' }, { kind: 'node', id: o2.id }, { kind: 'node', id: o3.id }]);
 	L.deleteSelection();
 	ok('an existing tank with another pipe stays, with that pipe, and the Well and its controls go', doc.nodes.some((n) => n.id === tk0.id) && doc.links.some((l) => l.id === op.id) && !doc.nodes.some((n) => /^W1/.test(n.id)) && doc.controls.length === 0 && doc.assemblies.length === 0, JSON.stringify([doc.nodes.map((n) => n.id), doc.controls.length]));
 	ok('and the notice names this Well\'s own members, not the other elements selected with it', /W1/.test(L.lastNotice()) && !new RegExp('\\b' + o2.id + '\\b').test(L.lastNotice()) && !new RegExp('\\b' + o3.id + '\\b').test(L.lastNotice()), L.lastNotice());
@@ -517,9 +517,11 @@ console.log('\n--- 9. the Well with pressure tank (round 11) ---');
 	ok('Explode ends the group; the tank, the curve and the controls stay as ordinary elements', L.getDoc().assemblies.length === 0 && !!L.curveById('W1TV') && L.getDoc().controls.length === 2 && L.getDoc().controls.every((x) => !x.asm) && L.nodeById(b.tank).volCurve === 'W1TV');
 	L.undo();
 	ok('Undo regroups it, pressure tank and all', L.getDoc().assemblies.length === 1 && !!L.getDoc().assemblies[0].pt && L.getDoc().controls.filter((x) => x.asm === 'W1').length === 2);
-	L.deleteElement('node', L.getDoc().assemblies[0].tank);
-	const curveAfterWell = true;   // deleting the Well leaves the curve (the group's delete never removed it)
-	ok('deleting the tank deletes the whole assembly exactly as deleting the Well does (curve included), and its controls go', L.getDoc().assemblies.length === 0 && !!L.curveById('W1TV') === curveAfterWell && L.getDoc().controls.length === 0);
+	const beforeDel = JSON.stringify(L.serializeProject());
+	L.snap(); L.deleteElement('node', L.getDoc().assemblies[0].tank);
+	ok('deleting the tank deletes the whole assembly and the volume curve the group wrote (no tank or override names it), and its controls', L.getDoc().assemblies.length === 0 && !L.curveById('W1TV') && L.getDoc().controls.length === 0);
+	L.undo();
+	ok('Undo brings the assembly, the curve and the controls back', JSON.stringify(L.serializeProject()) === beforeDel && !!L.curveById('W1TV'));
 }
 
 console.log('\n--- 10. round 11 review fixes ---');
@@ -1177,18 +1179,64 @@ function splitScene(opts) {
 	ok('Deleted W1 with ... names W1 once', (L.lastNotice().match(/\bW1\b/g) || []).length === 1, L.lastNotice());
 }
 {
-	// finding 1: the confirm counts what the heal removes (the tee) with the branch pipe and the tank
-	const { doc, a } = splitScene();
+	// 2026-12-08: the Delete key and deleteElement() are one rule. A member the user selected that the group does not take stays, silently.
+	for (const pickWhat of ['tee', 'tank']) {
+		// the Delete key on a spliced tee, identical halves: the whole assembly goes, the pipe is whole again
+		const { doc, a0, b0, p0, a } = splitScene();
+		L.snap(); L.setSelectionList([{ kind: 'node', id: a[pickWhat] }]); L.deleteSelection();
+		ok('Delete key on the ' + pickWhat + ' of a spliced Well (identical halves): the assembly goes and the user\'s pipe is whole, ends kept', doc.assemblies.length === 0 && doc.nodes.length === 2 && doc.links.length === 1 && L.linkById(p0.id) && L.linkById(p0.id).from === a0.id && L.linkById(p0.id).to === b0.id, JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+	}
+	{
+		// differing halves: the tee stays and so do both of the user's pipes (the key used to cut them)
+		const { doc, a } = splitScene();
+		const tee = a.tee, half = a.teeSplit.half, pipe = a.teeSplit.pipe;
+		L.linkById(half)._diameter = 99;
+		L.setSelectionList([{ kind: 'node', id: tee }]); L.deleteSelection();
+		ok('Delete key on the spliced tee, halves differ: the tee stays holding both pipes, silently', doc.assemblies.length === 0 && doc.nodes.some((n) => n.id === tee) && L.linkById(pipe) && L.linkById(half) && doc.links.length === 2 && !new RegExp('\\b' + tee + '\\b').test(L.lastNotice()), JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]) + ' ' + L.lastNotice());
+	}
+	{
+		// an adopted junction that other pipes use, selected with the Delete key
+		const doc = fresh();
+		const j = L.addNode('junction', 600, 100), k = L.addNode('junction', 900, 100), jp = L.addLink('pipe', j.id, k.id, []);
+		L.setMode('add-welltank'); press(200, 150); press(600, 100, hitNode(j.id)); press(500, 400);
+		const a = doc.assemblies[0];
+		L.setSelectionList([{ kind: 'node', id: j.id }]); L.deleteSelection();
+		ok('Delete key on an adopted junction other pipes use: the whole assembly goes, the junction and its pipe stay', doc.assemblies.length === 0 && L.nodeById(j.id) && L.nodeById(k.id) && L.linkById(jp.id) && !L.nodeById('W1') && !doc.nodes.some((n) => n.type === 'tank'), JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id), a.tee]));
+	}
+	{
+		// an adopted tank that other pipes use, selected with the Delete key
+		const doc = fresh();
+		const tk0 = L.addNode('tank', 800, 300), o1 = L.addNode('junction', 900, 300), op = L.addLink('pipe', tk0.id, o1.id, []);
+		L.setMode('add-welltank'); press(200, 150); press(500, 150); press(800, 300, hitNode(tk0.id));
+		L.setSelectionList([{ kind: 'node', id: tk0.id }]); L.deleteSelection();
+		ok('Delete key on an adopted tank other pipes use: the whole assembly goes, the tank and its pipe stay', doc.assemblies.length === 0 && L.nodeById(tk0.id) && L.nodeById(o1.id) && L.linkById(op.id) && !L.nodeById('W1'), JSON.stringify([doc.nodes.map((n) => n.id), doc.links.map((l) => l.id)]));
+		L.undo();
+		ok('and one Undo restores the assembly', doc.assemblies.length === 1 || L.getDoc().assemblies.length === 1);
+	}
+}
+for (const door of ['deleteElement', 'deleteSelection']) {
+	// the one consolidated override question: the count of every member's overrides, asked once, before anything is deleted (2026-12-08)
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
 	const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
-	L.createScenario('Ov');
-	L.setProp(L.nodeById(a.tee), 'elev', 5); L.setProp(L.linkById(a.branch[1]), 'roughness', 77); L.setProp(L.nodeById(a.tank), 'elev', 9);
+	L.createScenario('Ov' + door);
+	L.setProp(L.nodeById(a.tee), 'elev', 5); L.setProp(L.linkById(a.branch[1]), 'roughness', 77); L.setProp(L.nodeById(a.tank), 'elev', 9); L.setProp(L.nodeById('W1'), 'elev', 11);
 	L.switchScenario(baseX);
-	let asked = '';
+	const before = JSON.stringify(L.serializeProject());
+	let asked = [], answer = false;
 	const prev = global.window.lpnDialogAnswerer;
-	global.window.lpnDialogAnswerer = function (req) { asked = String(req && req.text); return false; };
-	L.deleteElement('node', a.tank);
+	global.window.lpnDialogAnswerer = function (req) { asked.push(String(req && req.text)); return answer; };
+	const del = () => { if (door === 'deleteElement') { L.deleteElement('node', a.tank); } else { L.setSelectionList([{ kind: 'node', id: a.tank }]); L.deleteSelection(); } };
+	del();
+	const memberKeys = ['W1', 'W1R', 'W1D', 'W1DV', 'W1P', a.tee, a.tank].concat(a.branch);
+	const expectN = memberKeys.reduce((n, id, k) => n + L.overrideCountForElement(L.ovKeyFor(k < 5 || id === a.tee || id === a.tank ? (['W1DV', 'W1P'].includes(id) ? 'link' : 'node') : 'link', id)), 0);
+	ok(door + ': the count is every member\'s overrides, asked once before anything is deleted (expected ' + expectN + ')', expectN > 0 && asked.length === 1 && asked[0].indexOf('(' + expectN + ')') >= 0, JSON.stringify(asked));
+	ok(door + ': answering no deletes nothing', JSON.stringify(L.serializeProject()) === before);
+	asked = []; answer = true; L.snap(); del();
 	global.window.lpnDialogAnswerer = prev;
-	ok('deleting the tank of a Well with scenario overrides asks the override question, as deleting the Well does (the whole assembly goes)', /\(\d+\)/.test(asked), asked);
+	ok(door + ': answering yes asks once in all and deletes the whole assembly', asked.length === 1 && doc.assemblies.length === 0 && doc.nodes.length === 0 && doc.links.length === 0, JSON.stringify(asked));
+	L.undo();
+	ok(door + ': one Undo restores everything', JSON.stringify(L.serializeProject()) === before);
 }
 {
 	// in a scenario nothing is deleted, so nothing is healed

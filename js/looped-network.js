@@ -23721,16 +23721,8 @@ var EngCalcs = EngCalcs || {};
 	// confirm, or (inside a scenario) deactivate rather than destroy, and none of those should find
 	// a selection still pointing at what they are working on.
 	function deleteSelection() {
-		var subject = selectedRefs(), deletedGroups = [], seen = {}, have = {};
+		var subject = selectedRefs();
 		if (!subject.length) { return false; }
-		// Any member of a group in the subject (a Well's tank, tee or branch pipe too) takes the whole group with it (Tom, 2026-12-08), as deleteElement() does for a lone press of Delete (groupDeleteRefs()).
-		subject.forEach(function (r) { have[r.kind + ':' + r.id] = true; });
-		subject.slice().forEach(function (r) {
-			var g = r.kind === 'node' || r.kind === 'link' ? assemblyOfAnyMember(r.kind, r.id) : null;
-			if (!g || seen[g.id]) { return; }
-			seen[g.id] = true; deletedGroups.push({ g: g, refs: groupDeleteRefs(g) });
-			deletedGroups[deletedGroups.length - 1].refs.forEach(function (x) { if (!have[x.kind + ':' + x.id]) { have[x.kind + ':' + x.id] = true; subject.push(x); } });
-		});
 		clearSelection();
 		// **LINKS FIRST, THEN NODES.** Deleting a node CASCADES to the pipes on it, so a list that
 		// took the nodes first would hand deleteElement() link ids that had already gone -- and a
@@ -23738,20 +23730,53 @@ var EngCalcs = EngCalcs || {};
 		// routinely catches both ends of a pipe and the pipe itself.
 		// ONE undo step for the whole subject (saveUndoSnapshot()'s group). A delete that stops to
 		// ask first (scenario overrides) takes its own step when it is answered.
-		runGroupDelete(deletedGroups, subject);
+		deleteWithGroups(subject);
 		return true;
 	}
-	// **THE ONE DELETE OF WHOLE GROUPS** (deleteSelection() and deleteElement() both come here): links first, then nodes, in one undo step. A Well's outlet that was spliced into a pipe is joined
-	// back between the two (healSplitTee()) once its own links are gone and before it is, and a spliced tee after the nodes. `groupDeleting` keeps a member's delete from converting the Well to plain.
+	// **THE ONE DOOR FOR EVERY DELETE THAT MAY TOUCH AN ASSEMBLY** (the Delete key, the Delete tool, the Tables; Tom, 2026-12-08). Any member of a group in the subject takes the whole group with it,
+	// by groupDeleteRefs() alone: a member the user selected that the group does not take (a tee spliced into a pipe, a tee or tank other pipes use) stays, silently, and is never added back to the
+	// subject. What the group's members hold in scenario overrides is asked about once, before anything is deleted (Base only; a scenario only excludes).
+	function deleteWithGroups(subject) {
+		var groups = [], seen = {}, member = {}, list = [], listed = {}, lost = 0, counted = {}, pc = EngCalcs.pageConfig || {};
+		function add(r) { var k = r.kind + ':' + r.id; if (!listed[k]) { listed[k] = true; list.push(r); } }
+		subject.forEach(function (r) {
+			var g = r.kind === 'node' || r.kind === 'link' ? assemblyOfAnyMember(r.kind, r.id) : null;
+			if (!g || seen[g.id]) { return; }
+			seen[g.id] = true; groups.push({ g: g, refs: groupDeleteRefs(g) });
+			assemblyAllNodeIds(g).forEach(function (id) { member['node:' + id] = true; });
+			assemblyAllLinkIds(g).forEach(function (id) { member['link:' + id] = true; });
+		});
+		subject.forEach(function (r) { if (!member[r.kind + ':' + r.id]) { add(r); } });
+		groups.forEach(function (x) { x.refs.forEach(add); });
+		if (groups.length && inBaseScenario()) {
+			groups.forEach(function (x) { x.refs.forEach(function (r) { var k = ovKeyFor(r.kind, r.id); if (!counted[k]) { counted[k] = true; lost += overrideCountForElement(k); } }); });
+		}
+		if (!lost) { runGroupDelete(groups, list); return; }
+		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this asset also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
+			if (yes) { runGroupDelete(groups, list); }
+		});
+	}
+	// **THE ONE RUN OF A GROUP DELETE** (deleteWithGroups() only): links first, then nodes, in one undo step. A Well's outlet that was spliced into a pipe is joined back between the two
+	// (healSplitTee()) once its own links are gone and before it is, and a spliced tee after the nodes. `groupDeleting` makes the controls the group wrote go with it, and `groupAsked` marks
+	// the members whose scenario overrides the one question already covered. The curve a pressure tank's group wrote goes when no tank and no override still names it.
+	var groupAsked = {};
 	function runGroupDelete(list, subject) {
+		var curves = [];
 		undoGroup = { taken: false };
-		list.forEach(function (x) { groupDeleting[x.g.id] = true; x.healed = []; });
+		list.forEach(function (x) { groupDeleting[x.g.id] = true; x.healed = []; if (x.g.pt && x.g.pt.curve) { curves.push({ g: x.g, curve: x.g.pt.curve }); } x.refs.forEach(function (r) { groupAsked[r.kind + ':' + r.id] = true; }); });
 		try {
 			subject.filter(function (s) { return s.kind !== 'node'; }).forEach(function (s) { deleteElement(s.kind, s.id); });
 			list.forEach(function (x) { if (x.g.kind === 'well' && x.g.wellSplit) { x.healed = x.healed.concat(healSplitTee(x.g.nodes[2], x.g.wellSplit)); } });
 			subject.filter(function (s) { return s.kind === 'node'; }).forEach(function (s) { deleteElement(s.kind, s.id); });
 			list.forEach(function (x) { if (x.g.kind === 'well' && x.g.tee && !nodeById(x.g.nodes[2])) { x.healed = x.healed.concat(healSplitTee(x.g.tee, x.g.teeSplit)); } });
-		} finally { undoGroup = null; list.forEach(function (x) { delete groupDeleting[x.g.id]; }); }
+			curves.forEach(function (c) {
+				var used;
+				if (nodeById(c.g.nodes[2])) { return; }   // a scenario only excluded the members: nothing was deleted
+				used = doc.nodes.some(function (n) { return n.volCurve === c.curve; });
+				eachOverrideMap(function (map) { Object.keys(map).forEach(function (k) { if (map[k] && map[k].volCurve === c.curve) { used = true; } }); }, null, true);
+				if (!used) { doc.curves = docCurves().filter(function (q) { return q.id !== c.curve; }); }
+			});
+		} finally { undoGroup = null; groupAsked = {}; list.forEach(function (x) { delete groupDeleting[x.g.id]; }); }
 		finishGroupDelete(list);
 	}
 	function deletedNotice(id, parts) {
@@ -41563,10 +41588,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **EVERYTHING A GROUP'S DELETE TAKES** (round 17, the one list both doors use): its coincident members, the two branch pipes, and the tank and the tee, each of those two unless a pipe
 	// that is not one of the two still ends on it (a tee spliced into a pipe leaves that pipe whole as two pipes; a tee on a junction, or an existing tank, that other pipes use stays as an
 	// ordinary element). The controls the group wrote go in forgetAssembliesOf(), when the Well's own members really are deleted.
-	function tankFormRest(a, skipId) {
+	function tankFormRest(a) {
 		var t = assemblyTankIds(a);
 		function used(id) { return (incidentLinks[id] || []).some(function (lid) { return t.links.indexOf(lid) < 0; }); }
-		return { links: t.links.filter(function (id) { return id !== skipId && linkById(id); }), nodes: t.nodes.filter(function (id) { return id !== skipId && nodeById(id) && !used(id); }) };
+		return { links: t.links.filter(function (id) { return linkById(id); }), nodes: t.nodes.filter(function (id) { return nodeById(id) && !used(id); }) };
 	}
 	function groupDeleteRefs(a) {
 		var refs = assemblyRefs(a), rest;
@@ -41932,7 +41957,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		if (gone.length) {
 			doc.assemblies = doc.assemblies.filter(function (a) { return gone.indexOf(a) < 0; });
-			// The Well's own members deleted: the controls it wrote name a pump and a tank that are going, so they go too. A tank or tee deleted alone frees them as ordinary controls.
+			// The Well's own members deleted: the controls it wrote name a pump and a tank that are going, so they go too. A member removed by anything but a group delete (a Morph merge) frees them as ordinary controls.
 			gone.forEach(function (a) {
 				if (a.kind === 'well' && (groupDeleting[a.id] || a.nodes.indexOf(id) >= 0 || a.links.indexOf(id) >= 0)) { doc.controls = (doc.controls || []).filter(function (c) { return !(c && c.asm === a.id); }); libControlsShown(); }
 				else { releaseAssemblyControls(a.id); }
@@ -41946,7 +41971,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE TEE A WELL SPLICED INTO A PIPE GOES, AND THE PIPE IS ONE PIPE AGAIN** (Tom, round 17 pass: "why doesn't the tee disappear and the pipes join?"). `teeSplit` on the group is
 	// {pipe, half}: the original pipe (its ID kept) and the half breakPipeAtPoint() added. When the tee is left with exactly those two, and they are still the same apart from ID, ends,
 	// bends and length, the tee is merged away (mergeAtJunction(), the Morph-to-vertex merge) and the vertex at the tee is dropped if it lies on the straight line. Base only. Returns the IDs that went.
-	function healSplitTee(teeId, rec, dry) {
+	function healSplitTee(teeId, rec) {
 		var info = {}, n = teeId && rec ? nodeById(teeId) : null, S = n && linkById(rec.pipe), O = n && linkById(rec.half), ids, sums = [], tx, ty, k, pts, a, b, len, v;
 		var IGN = ['id', 'from', 'to', 'verts', 'lx', 'ly', 'lside', 'tag', '_k', 'fittingsId', '_fittingsId', '_length', 'lenAuto'];
 		function core(l) {
@@ -41971,7 +41996,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (ls) { sums.push({ map: map, key: ovKeyFor('link', S.id), sum: os.length + oo.length }); }
 		}, null, true);
 		if (!v) { return []; }
-		if (dry) { return [teeId, O.id]; }
 		tx = n.x; ty = n.y;
 		mergeAtJunction(n);
 		sums.forEach(function (x) { if (!x.map[x.key]) { x.map[x.key] = {}; } x.map[x.key].length = x.sum; });   // base-write: the sum of the two halves' overrides, the inverse of the split's division
@@ -42526,14 +42550,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			deleteCustomerById(id);
 			return;
 		}
-		// **DELETING ANY MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822). A Well's group also holds its tank,
-		// its tee and the two pipes between them: they go with it, and a member selected alone does the same (Tom, 2026-12-08; groupDeleteRefs()).
-		var asmDel = el && !undoGroup && (kind === 'node' || kind === 'link') ? assemblyOfAnyMember(kind, id) : null;
-		if (asmDel) {
-			var refsDel = groupDeleteRefs(asmDel);
-			runGroupDelete([{ g: asmDel, refs: refsDel }], refsDel);
-			return;
-		}
+		// **DELETING ANY MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822; Tom, 2026-12-08): deleteWithGroups(), the door the Delete key shares.
+		if (el && !undoGroup && (kind === 'node' || kind === 'link') && assemblyOfAnyMember(kind, id)) { deleteWithGroups([{ kind: kind, id: id }]); return; }
 		// One guard for both branches. A delete gesture can name an element that is already gone --
 		// a cascade beat it to it, or a second tap landed on the same handle -- and the Base branch
 		// would otherwise walk an incidentLinks entry that no longer exists.
@@ -42575,6 +42593,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		var lost = 0;
 		keys.forEach(function (k) { lost += overrideCountForElement(k); });
+		if (groupAsked[kind + ':' + id]) { lost = 0; }   // the group's one question covered it (deleteWithGroups())
 		// A scenario-only asset's overrides in THIS scenario are what made it exist here (its `active`
 		// among them); deleting it is the request, so only the other scenarios' values are a loss.
 		// The maps that are this scenario's alone: its own values, and a stored alternative no other
@@ -78181,7 +78200,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!el) { return base; }
 			// The tank of an intact Well with pressure tank is a "Pressure tank" (the map symbol is the same tank); after Explode, or in the open-air form, it is a Tank.
 			asm = currentPopup.kind === 'node' && el.type === 'tank' ? assemblyOfAnyMember('node', el.id) : null;
-			what = asm && asm.kind === 'well' && asm.pt && asm.tank === el.id ? String(pc.lpn_popup_pressure_tank || 'Pressure tank {id}').replace('{id}', el.id)
+			what = asm && asm.kind === 'well' && asm.pt && asm.tank === el.id ? String(pc.lpn_popup_pressure_tank || 'Pressure tank {id}').replace('{id}', function () { return el.id; })
 				: (propsTypeWord(el, currentPopup.kind) + ' ' + el.id).replace(/^ /, '');
 		} else if (currentPopup.kind === 'assembly') {
 			el = assemblyById(currentPopup.id);
