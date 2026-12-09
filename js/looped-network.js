@@ -7818,6 +7818,7 @@ var EngCalcs = EngCalcs || {};
 			return;
 		}
 		if (path[0] === 'defaultPattern') { doc.defaultPattern = v; return; }
+		if (path[0] === 'controlSet') { if (v) { doc.controlSet = v; } else { delete doc.controlSet; } return; }
 		if (path[0] === 'bubbles') { doc.bubbles = tsbClean(v); if (!doc.bubbles.length) { delete doc.bubbles; } return; }
 		root = settingProjectRoot(path[0]);
 		if (!root) { return; }
@@ -7850,7 +7851,7 @@ var EngCalcs = EngCalcs || {};
 				ids[ovKey(el)] = true;
 			}
 		});
-		libControlsRead().forEach(function (c) {
+		ctlAllControls().forEach(function (c) {
 			if (c && (ids[ovKeyFor('link', c.link)] || (c.condition && c.condition.kind === 'node' && ids[ovKeyFor('node', c.condition.node)]))) { libAnnotateControl(c); }
 		});
 	}
@@ -8098,7 +8099,7 @@ var EngCalcs = EngCalcs || {};
 		'project.scenarioOrdered': null, 'project.compareSet': null,
 		// -- document objects: an element's reference varies, the object does not (CLAUDE.md)
 		patterns: null, curves: null, pipeTypes: null, fittingSets: null, profiles: null,
-		controls: null, rules: null, inpSections: null, msx: null,
+		controls: null, rules: null, controlSets: null, controlSetName: null, inpSections: null, msx: null,
 		// -- coordinate-bearing, and megabytes
 		backdrop: null,
 		// **A SCENARIO MAY HOLD ITS OWN VIEW** (Tom, 2026-10-06: *"A scenario may have map overrides,
@@ -8110,7 +8111,9 @@ var EngCalcs = EngCalcs || {};
 		// balloons/bubbles should be a Presentation override."*): the whole set, one value.
 		bubbles: 'presentation',
 		'project.basemap': 'presentation', 'project.basemapLast': 'presentation',
-		labelSettings: 'presentation', times: 'calculation', defaultPattern: 'demand'
+		labelSettings: 'presentation', times: 'calculation', defaultPattern: 'demand',
+		// The control set a run uses (Task 860); the sets themselves are the document's.
+		controlSet: 'calculation'
 	};
 	// The members of `settings`, by category. Listed by MEMBER NAME rather than as dotted
 	// 'settings.x' keys, so a harness counting the readers of one setting in this file's source
@@ -8157,7 +8160,7 @@ var EngCalcs = EngCalcs || {};
 	var LPN_SETTING_ELSEWHERE = { 'settings.hydraulics.demandMultiplier': true,
 		'times.duration': true, 'times.hydraulicStep': true,
 		'times.text.duration': true, 'times.text.hydraulicStep': true };
-	var LPN_SETTING_ROOTS = ['settings', 'labelSettings', 'project', 'times', 'defaultPattern', 'view', 'bubbles'];
+	var LPN_SETTING_ROOTS = ['settings', 'labelSettings', 'project', 'times', 'defaultPattern', 'controlSet', 'view', 'bubbles'];
 	function settingPath(path) { return Array.isArray(path) ? path.slice() : String(path).split('.'); }
 	function plainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
 	/**
@@ -8182,6 +8185,7 @@ var EngCalcs = EngCalcs || {};
 			case 'project': return project;
 			case 'times': return projectTimes();
 			case 'defaultPattern': return doc.defaultPattern || null;
+			case 'controlSet': return ctlSetKnown(doc.controlSet) ? String(doc.controlSet) : ctlSetDefaultName();
 			// Where the reader is looking, in the frame a scenario's own view is stored in.
 			case 'view': return outwardViewOf(currentView());
 			case 'bubbles': return doc.bubbles;
@@ -32136,7 +32140,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (p[0] === 'customProps') { return 'lpn_set_sub_customProps'; }
 		if (p[0] === 'project' || p[0] === 'view' || p[0] === 'bubbles') { return 'lpn_set_sub_mapDisplay'; }
 		if (p[0] === 'times') { return 'lpn_set_sub_time'; }
-		if (p[0] === 'defaultPattern') { return 'lpn_set_sub_hydraulics'; }
+		if (p[0] === 'defaultPattern' || p[0] === 'controlSet') { return 'lpn_set_sub_hydraulics'; }
 		if (/^(basemapStyle|backdropOpacity|contour|legendPosition|colorLegendPosition)/.test(m)) { return 'lpn_set_sub_mapDisplay'; }
 		if (m === 'idPrefixes') { return 'lpn_set_sub_idPrefixes'; }
 		if (m === 'defaults' || m === 'nodeElevSource') { return 'lpn_set_sub_defaults'; }
@@ -32200,6 +32204,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		'labelSettings.suffix': 'lpn_labels_col_after', 'labelSettings.show': 'lpn_pane_manage_cols_show',
 		'labelSettings.node': 'lpn_pane_manage_cols_show', 'labelSettings.link': 'lpn_pane_manage_cols_show',
 		'labelSettings.customer': 'lpn_pane_manage_cols_show', 'defaultPattern': 'lpn_settings_default_pattern',
+		'controlSet': 'lpn_settings_control_set',
 		'times.statistic': 'lpn_time_statistic'
 	};
 	(function (members) {
@@ -32465,7 +32470,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		[['settings', 'energy', 'globalPattern'], undefined], [['settings', 'energy', 'demandCharge'], 0],
 		[['settings', 'energy', 'currency'], undefined],
 		[['settings', 'velocityLimit'], undefined],
-		[['defaultPattern'], undefined], [['view'], undefined], [['bubbles'], undefined],
+		[['defaultPattern'], undefined], [['controlSet'], undefined], [['view'], undefined], [['bubbles'], undefined],
 		[['project', 'basemap'], 'osm']
 	];
 	// A legacy setting a project may still carry, hidden while the setting that replaced it is
@@ -32511,6 +32516,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				['satellite', pc.lpn_settings_row_basemap_satellite || 'Satellite images'],
 				['outdoors', pc.lpn_settings_row_basemap_topo || 'Topo map'], ['off', pc.lpn_settings_legend_off || 'None']];
 		}
+		if (s === 'controlSet') { return ctlSetNames().map(function (n) { return [n, n]; }); }
 		if (s === 'times.statistic') {
 			return (EngCalcs.LPN_STATISTICS || []).map(function (n) {
 				return [n, { NONE: pc.lpn_time_stat_none, AVERAGED: pc.lpn_time_stat_averaged, MINIMUM: pc.lpn_time_stat_minimum,
@@ -32598,7 +32604,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		LPN_SETTAB_OPTIONAL.forEach(function (o) { if (o[1] !== undefined) { dflt[JSON.stringify(o[0])] = o[1]; } add(o[0]); });
 		settingLeaves({ settings: settings, labelSettings: labelSettings,
 			project: { basemap: project.basemap, basemapLast: project.basemapLast },
-			defaultPattern: doc.defaultPattern === undefined ? null : doc.defaultPattern }).forEach(function (l) { add(l.path); });
+			defaultPattern: doc.defaultPattern === undefined ? null : doc.defaultPattern,
+			controlSet: doc.controlSet || null }).forEach(function (l) { add(l.path); });
 		(EngCalcs.LPN_TIME_FIELDS || LPN_SCENARIO_TIME_KEYS.map(function (k) { return [k]; })).forEach(function (t) { add(['times', t[0]]); });
 		Object.keys(projectTimes()).forEach(function (k) { add(['times', k]); });
 		add(['times', 'statistic']);
@@ -32854,6 +32861,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (row.path[0] === 'view') { if (viewShowsModel(inwardViewOf(p.v))) { applyView(inwardViewOf(p.v)); } return true; }
 		if (row.path[0] === 'defaultPattern') { doc.defaultPattern = p.v; return true; }
+		if (row.path[0] === 'controlSet') { if (p.v) { doc.controlSet = p.v; } else { delete doc.controlSet; } return true; }
 		root = row.path[0] === 'settings' ? settings : row.path[0] === 'labelSettings' ? labelSettings : project;
 		node = root;
 		for (i = 1; i < row.path.length - 1; i++) {
@@ -41526,7 +41534,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// 17.1`). Crossing that line leaves the sentence as written and changes what it says.
 		var crosses = (from === 'junction') !== (to === 'junction');
 		if (crosses) {
-			libControlsRead().forEach(function (c) {
+			ctlAllControls().forEach(function (c) {
 				if (c && c.condition && c.condition.kind === 'node' && c.condition.node === n.id) {
 					meaning.push(libControlText(c));
 				}
@@ -41535,7 +41543,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A RULE names its object by kind (EPANET's [RULES] grammar, js/lpn-rules.js): a clause that
 		// says TANK about what is now a junction, or NODE across the pressure/level line, is listed.
 		var kw = { junction: 'JUNCTION', reservoir: 'RESERVOIR', tank: 'TANK' }[to];
-		(doc.rules || []).forEach(function (line) {
+		ctlAllRuleLines().forEach(function (line) {
 			var t = String(line).replace(/;.*$/, '').trim().split(/\s+/), i, w;
 			for (i = 0; i + 1 < t.length; i++) {
 				if (t[i + 1] !== n.id) { continue; }
@@ -41723,7 +41731,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// kept, and nothing else on the line moves.
 	function ruleKindRewrites(id, to) {
 		var kw = { pipe: 'PIPE', pump: 'PUMP', valve: 'VALVE' }[to], out = [];
-		(doc.rules || []).forEach(function (line, i) {
+		ctlSetNames().forEach(function (setName) { ctlSetRulesOf(setName).forEach(function (line, i) {
 			var s = String(line), cut = s.indexOf(';'), code = cut < 0 ? s : s.slice(0, cut),
 				rest = cut < 0 ? '' : s.slice(cut), changed = false, re, now;
 			re = /(^|\s)(PIPE|PUMP|VALVE)(\s+)(\S+)(?=\s|$)/gi;
@@ -41734,8 +41742,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					: (word === word.toUpperCase() ? kw : kw.charAt(0) + kw.slice(1).toLowerCase());
 				return pre + w + gap + wid;
 			});
-			if (changed) { out.push({ index: i, line: now + rest }); }
-		});
+			if (changed) { out.push({ set: setName, index: i, line: now + rest }); }
+		}); });
 		return out;
 	}
 	// Customers served by this pipe. A customer connects to a pipe and nothing else (Task 247).
@@ -41836,12 +41844,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// pressure, flow or loss coefficient, and on a pipe EPANET reads any setting as open or
 		// closed (input3.c, controldata(); rules.c, newaction()). A control or rule that gives or
 		// tests this link's setting is listed, because its number will mean something else.
-		libControlsRead().forEach(function (c) {
+		ctlAllControls().forEach(function (c) {
 			if (c && String(c.link) === String(l.id) && c.action && c.action.setting !== undefined && !c.action.status) {
 				meaning.push(libControlText(c));
 			}
 		});
-		(doc.rules || []).forEach(function (line) {
+		ctlAllRuleLines().forEach(function (line) {
 			var t = String(line).replace(/;.*$/, '').trim().split(/\s+/), i, w;
 			for (i = 0; i + 2 < t.length; i++) {
 				w = t[i].toUpperCase();
@@ -41892,7 +41900,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			delete customersByLink[l.id];
 		}
-		ruleKindRewrites(l.id, to).forEach(function (r) { doc.rules[r.index] = r.line; });
+		ruleKindRewrites(l.id, to).forEach(function (r) { ctlSetRulesLive(r.set)[r.index] = r.line; });
 		l.type = to;
 		birth = linkBirthFields(to, l);
 		for (k in birth) {
@@ -41978,7 +41986,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// **A CONTROL CARRIES WHAT ITS NUMBERS MEASURE**, read from the types when it was read
 			// (libAnnotateControl()): a valve's setting unit, a node's pressure or level. Read again
 			// for every control naming a changed asset, or the engine converts by the old type.
-			libControlsRead().forEach(function (c) {
+			ctlAllControls().forEach(function (c) {
 				if (!c) { return; }
 				if ((!isNode && ids[c.link]) || (isNode && c.condition && c.condition.kind === 'node' && ids[c.condition.node])) {
 					libAnnotateControl(c);
@@ -42361,7 +42369,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var nodes = {}, links = {};
 		if (!list.length) { return; }
 		list.forEach(function (e) { (elGroup(e.el) === 'link' ? links : nodes)[e.el.id] = true; });
-		libControlsRead().forEach(function (c) {
+		ctlAllControls().forEach(function (c) {
 			if (c && (links[c.link] || (c.condition && c.condition.kind === 'node' && nodes[c.condition.node]))) { libAnnotateControl(c); }
 		});
 	}
@@ -43586,6 +43594,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// The rule text, carried with the drawing so a project saved and reopened still holds
 			// what its `.inp` stated (Task 248.03).
 			rules: doc.rules || [],
+			// **THE CONTROL SETS BEYOND THE FIRST, THE FIRST'S NAME, AND THE SET BASE RUNS** (Task 860). Each written only
+			// when there is one, so a project with a single set is byte for byte what it was.
+			controlSets: ctlSetExtras().length ? altCopy(ctlSetExtras()) : undefined,
+			controlSetName: doc.controlSetName || undefined,
+			controlSet: doc.controlSet || undefined,
 			// The carried EPANET sections, saved with the drawing for the same reason the rule text is:
 			// a project saved and reopened still holds everything its `.inp` stated.
 			inpSections: doc.inpSections || {},
@@ -44782,6 +44795,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		doc.times = saved.times || null;
 		doc.controls = EngCalcs.lpnControlsUpgrade(saved.controls);
 		doc.rules = saved.rules || [];
+		// Control sets (Task 860): a file written before them has none, and runs the one set it always had.
+		if (Array.isArray(saved.controlSets) && saved.controlSets.length) {
+			doc.controlSets = saved.controlSets.filter(function (x) { return x && typeof x === 'object' && x.id !== undefined && x.id !== ''; })
+				.map(function (x) { return { id: String(x.id), controls: EngCalcs.lpnControlsUpgrade(x.controls), rules: Array.isArray(x.rules) ? x.rules : [] }; });
+			if (!doc.controlSets.length) { delete doc.controlSets; }
+		} else { delete doc.controlSets; }
+		if (typeof saved.controlSetName === 'string' && saved.controlSetName) { doc.controlSetName = saved.controlSetName; } else { delete doc.controlSetName; }
+		if (typeof saved.controlSet === 'string' && saved.controlSet) { doc.controlSet = saved.controlSet; } else { delete doc.controlSet; }
+		libCtlViewed = null;
 		doc.inpSections = saved.inpSections || {};
 		doc.msx = saved.msx || null;
 		// A scenario tree from a later reader (shared alternatives, calculation sets) rides through
@@ -45694,7 +45716,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// it always was, character for character. [TIMES] goes by inpExportOptions().times instead,
 	// beside the run time and time step that were there first.
 	function inpExportDocument() {
-		var snap = serializeProject(true), block = scenarioSettingsBlock(activeScenario()), out;
+		var snap = serializeProject(true), block = scenarioSettingsBlock(activeScenario()), out, set = ctlActiveName();
+		// **THE `.inp` HAS ONE CONTROL SET: THE OPEN SCENARIO'S** (Task 860). The first set is what serializeProject() already carries.
+		if (set !== ctlSetDefaultName()) { snap = Object.assign({}, snap, { controls: altCopy(ctlSetControlsOf(set)), rules: ctlSetRulesOf(set).slice() }); }
 		if (!block || (!plainObject(block.settings) && block.defaultPattern === undefined)) { return snap; }
 		out = Object.assign({}, snap);
 		if (plainObject(block.settings)) { out.settings = settingOverlay(snap.settings, block.settings, ['settings']); }
@@ -66929,6 +66953,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// about how hard the arithmetic tries, which is why it sits with the method above rather
 		// than among the tolerances below. See settingsDefaultPatternRow().
 		settingsDefaultPatternRow(compBody, row);
+		settingsControlSetRow(compBody, row);
 		// **A SCENARIO CARRIES ITS OWN DEMAND MULTIPLIER**, which is what makes average
 		// day / maximum day / peak hour one number each instead of one edit per junction. The
 		// default quoted in the tip is what BLANK would inherit -- inside a scenario that is the
@@ -70389,8 +70414,84 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function libPatterns() { return (doc.patterns = doc.patterns || []); }
 	function libPatternsRead() { return doc.patterns || []; }
 	// Same split, same reason -- see savedProfiles() above.
-	function libControls() { return (doc.controls = doc.controls || []); }
-	function libControlsRead() { return doc.controls || []; }
+	// **THE LIBRARY EDITS THE VIEWED CONTROL SET** (Task 860): the set the open scenario runs unless the Libraries box was pointed at another.
+	function libControls() { return ctlSetControlsLive(ctlViewedName()); }
+	function libControlsRead() { return ctlSetControlsOf(ctlViewedName()); }
+	function libSetControls(arr) { ctlSetStore(ctlViewedName(), 'controls', arr); return arr; }
+	function libSetRules(arr) { ctlSetStore(ctlViewedName(), 'rules', arr); return arr; }
+	// ---- CONTROL SETS (Task 860) --------------------------------------------------------------
+	//
+	// **A SET IS A DOCUMENT OBJECT; A SCENARIO HOLDS ONLY A REFERENCE TO IT**, as a curve is (Tom, 2026-11-14: *"Sets as recommended."*).
+	// The set every project already has is `doc.controls` and `doc.rules`, named `doc.controlSetName` (CTLSET_DEFAULT until renamed),
+	// so a project that never makes a second set saves, opens and exports exactly as it did. Further sets are `doc.controlSets`,
+	// `[{id, controls, rules}]`, written only when there is one. The setting is the root `controlSet` (the way `defaultPattern` is):
+	// Base's own value is `doc.controlSet`, a scenario's is in its settings block, and settingFor() resolves it. Whatever it names that
+	// no longer exists runs the default set. The `.inp` has one set per file, so the export and both engines read ONE set, the open
+	// scenario's: ctlActiveName().
+	var CTLSET_DEFAULT = 'Set 1';
+	// Which set the Libraries box edits, by name; null follows the set the open scenario runs. Page state, never saved.
+	var libCtlViewed = null;
+	function ctlSetDefaultName() { return doc.controlSetName || CTLSET_DEFAULT; }
+	function ctlSetExtras() { return Array.isArray(doc.controlSets) ? doc.controlSets : []; }
+	function ctlSetNames() { return [ctlSetDefaultName()].concat(ctlSetExtras().map(function (x) { return String(x.id); })); }
+	function ctlSetKnown(name) { return name !== null && name !== undefined && ctlSetNames().indexOf(String(name)) >= 0; }
+	function ctlSetExtra(name) { return ctlSetExtras().filter(function (x) { return String(x.id) === String(name); })[0] || null; }
+	function ctlSetControlsOf(name) { var x = ctlSetExtra(name); return x ? (x.controls || []) : (doc.controls || []); }
+	function ctlSetRulesOf(name) { var x = ctlSetExtra(name); return x ? (x.rules || []) : (doc.rules || []); }
+	function ctlSetControlsLive(name) { var x = ctlSetExtra(name); return x ? (x.controls = x.controls || []) : (doc.controls = doc.controls || []); }
+	function ctlSetRulesLive(name) { var x = ctlSetExtra(name); return x ? (x.rules = x.rules || []) : (doc.rules = doc.rules || []); }
+	function ctlSetStore(name, key, arr) { var x = ctlSetExtra(name); if (x) { x[key] = arr; } else { doc[key] = arr; } }
+	function scenarioControlSetFor(scn) { var v = settingFor(scn, ['controlSet']); return ctlSetKnown(v) ? String(v) : ctlSetDefaultName(); }
+	function ctlActiveName() { return scenarioControlSetFor(activeScenario()); }
+	function ctlViewedName() { return ctlSetKnown(libCtlViewed) ? String(libCtlViewed) : ctlActiveName(); }
+	// Every control, or every rule line, of every set: what a reader asking "what names this asset" must see.
+	function ctlAllControls() {
+		var out = [];
+		ctlSetNames().forEach(function (n) { out = out.concat(ctlSetControlsOf(n)); });
+		return out;
+	}
+	function ctlAllRuleLines() {
+		var out = [];
+		ctlSetNames().forEach(function (n) { out = out.concat(ctlSetRulesOf(n)); });
+		return out;
+	}
+	function ctlSetUniqueName(stem) {
+		var used = {}, n = 2, name = stem;
+		ctlSetNames().forEach(function (x) { used[x] = true; });
+		while (used[name]) { name = stem + ' (' + n + ')'; n++; }
+		return name;
+	}
+	// One set the same as another, or empty. Copying is how a regime is varied; the copy is deep, so editing one never edits the other.
+	function ctlSetAdd(name, fromName) {
+		var src = fromName === null || fromName === undefined ? null : fromName;
+		doc.controlSets = ctlSetExtras();
+		doc.controlSets.push({ id: name,
+			controls: src === null ? [] : altCopy(ctlSetControlsOf(src)), rules: src === null ? [] : ctlSetRulesOf(src).slice() });
+	}
+	function ctlSetRename(was, to) {
+		var x = ctlSetExtra(was);
+		if (x) { x.id = to; } else { doc.controlSetName = (to === CTLSET_DEFAULT) ? undefined : to; if (doc.controlSetName === undefined) { delete doc.controlSetName; } }
+		if (doc.controlSet === was) { doc.controlSet = to; }
+		if (libCtlViewed === was) { libCtlViewed = to; }
+		repointScenarioSetting(['controlSet'], was, to);
+	}
+	// A deleted set is cleared from every holder, so a scenario that named it inherits again (repointScenarioSetting(), `to` null).
+	function ctlSetDelete(name) {
+		doc.controlSets = ctlSetExtras().filter(function (x) { return String(x.id) !== String(name); });
+		if (!doc.controlSets.length) { delete doc.controlSets; }
+		if (doc.controlSet === name) { delete doc.controlSet; }
+		if (libCtlViewed === name) { libCtlViewed = null; }
+		repointScenarioSetting(['controlSet'], name, null);
+	}
+	// Which scenarios state this set, by name, so a rename or delete can say whom it reaches.
+	function ctlSetUsers(name) {
+		var out = [];
+		scenarios.forEach(function (s) {
+			if (s.isBase) { if (doc.controlSet === name) { out.push(s.name); } return; }
+			if (scenarioStatesSetting(s, ['controlSet']) && settingFor(s, ['controlSet']) === name) { out.push(s.name); }
+		});
+		return out;
+	}
 	// Every curve this document holds (Task 586). The same split as the patterns above and for the
 	// same reason: a RENDER must not write `curves: []` into a document that stated none.
 	function libCurves() { return docCurves(); }
@@ -70757,7 +70858,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return { push: function (clone) {
 			var items = libRuleItems(libRules());
 			items.push({ kind: clone.comment ? 'comment' : 'rule', name: clone.id || '', lines: clone.lines || [], gap: clone.comment ? (clone.gap | 0) : 0 });
-			doc.rules = libRuleItemsText(items);
+			libSetRules(libRuleItemsText(items));
 		} };
 	}
 	var LIB_IMPORTABLE = {
@@ -71662,10 +71763,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		to = libOrderTarget(how, i, info.n, info.first);
 		if (to === i) { return false; }
 		saveUndoSnapshot();
-		if (sec === 'rules') { doc.rules = libRulesMoved(libRulesRead(), i, to, info.es); }
+		if (sec === 'rules') { libSetRules(libRulesMoved(libRulesRead(), i, to, info.es)); }
 		else {
 			libArrayMove(LIB_ORDER[sec].write(), i, to, LIB_ORDER[sec].slotted);
-			if (sec === 'controls') { EngCalcs.lpnControlsSeparate(doc.controls); }
+			if (sec === 'controls') { EngCalcs.lpnControlsSeparate(libControls()); }
 		}
 		// The rules are not counted: their items are cut from the text, and a move can add a blank line between two comment rows.
 		libOrderSelect(sec, to, sec === 'rules' ? { n: undefined } : info);
@@ -71872,6 +71973,47 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		setboxTag(rowFn(host, pc.lpn_settings_default_pattern || 'Default demand pattern', sel,
 			pc.lpn_settings_default_pattern_tip), [['defaultPattern']]);
+	}
+	// **THE CONTROL SET A SCENARIO RUNS** (Task 860): a choice from the Libraries' control sets, stated by the scenario or inherited, as the
+	// default demand pattern is. Authoring stays in Libraries, Controls. Refilled when used, so a set made since is on the list.
+	function settingsControlSetRow(host, rowFn) {
+		var pc = EngCalcs.pageConfig || {}, sel = document.createElement('select');
+		function fill() {
+			var cur = ctlActiveName();
+			sel.innerHTML = '';
+			ctlSetNames().forEach(function (n) {
+				var o = document.createElement('option');
+				o.value = n; o.textContent = n;
+				if (n === cur) { o.selected = true; }
+				sel.appendChild(o);
+			});
+			sel.value = cur;
+		}
+		sel.id = 'lpn_set_control_set';
+		fill();
+		['focus', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) {
+			sel.addEventListener(ev, function () {
+				var shown = Array.prototype.map.call(sel.children, function (o) { return o.value; }).join('\u0001');
+				if (shown !== ctlSetNames().join('\u0001') || sel.value !== ctlActiveName()) { fill(); }
+			});
+		});
+		sel.addEventListener('change', function () {
+			var v = sel.value;
+			if (v === ctlActiveName()) { fill(); return; }
+			saveUndoSnapshot();
+			if (!inBaseFor('calculation')) {
+				// The scenario states it. Clearing its own value first means a pick equal to what it would inherit holds nothing.
+				setScenarioSetting(activeScenario(), ['controlSet'], undefined);
+				if (scenarioControlSetFor(activeScenario()) !== v) { setScenarioSetting(activeScenario(), ['controlSet'], v); }
+			} else if (v === ctlSetDefaultName()) { delete doc.controlSet; } else { doc.controlSet = v; }
+			libCtlViewed = null;
+			libCommit();
+			settingTableAfterEditNow();
+			fill();
+			refreshScenarioStatus();
+			if (libBoxIsOpen()) { rebuildLibraryBox(); }
+		});
+		setboxTag(rowFn(host, pc.lpn_settings_control_set || 'Control set', sel, pc.lpn_settings_control_set_tip), [['controlSet']]);
 	}
 	// ---- WATER QUALITY, THE TWO CONTROLS (Tom, 2026-09-01: quality is the priority) --------------
 	//
@@ -73647,8 +73789,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			return out;
 		}
-		if (!(doc.rules || []).length || !EngCalcs.lpnRuleParse) { return out; }
-		EngCalcs.lpnRuleParse(doc.rules).forEach(function (b) {
+		if (!libRulesRead().length || !EngCalcs.lpnRuleParse) { return out; }
+		EngCalcs.lpnRuleParse(libRulesRead()).forEach(function (b) {
 			var off = false, missing = false;
 			b.nodes.forEach(function (id) { var n = nodeById(id); if (!n) { missing = true; } else if (!isActive(n)) { off = true; } });
 			b.links.forEach(function (id) { var l = linkById(id); if (!l) { missing = true; } else if (!linkLive(l)) { off = true; } });
@@ -73697,8 +73839,79 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		entry.appendChild(del);
 		host.appendChild(entry);
 	}
+	// **THE CONTROL SET BAR** (Task 860), at the top of both Controls and Rules: which set this box shows and edits, and the four acts on
+	// sets. The set a scenario RUNS is a Settings row; this bar only chooses what is on screen, and says when that is not what the open
+	// scenario runs. Never saved.
+	function ctlSetNameProblem(name, except) {
+		var pc = EngCalcs.pageConfig || {}, t = String(name === null || name === undefined ? '' : name).trim();
+		if (!t) { return pc.lpn_ctlset_name_empty || 'A control set needs a name.'; }
+		if (ctlSetNames().some(function (n) { return n.toLowerCase() === t.toLowerCase() && n !== except; })) {
+			return (pc.lpn_ctlset_name_taken || 'A control set named {name} already exists.').replace('{name}', t);
+		}
+		return '';
+	}
+	function ctlSetAsk(text, value, done) {
+		askDialog({ kind: 'prompt', text: text, value: value }, function (v) {
+			var bad;
+			if (v === null || v === undefined) { return; }
+			bad = ctlSetNameProblem(v, null);
+			if (bad) { askDialog({ kind: 'alert', text: bad }, function () { }); return; }
+			done(String(v).trim());
+		});
+	}
+	function libCtlSetBar(host) {
+		var pc = EngCalcs.pageConfig || {}, bar = libEl('div', 'lpn-lib-ctlset'), sel = document.createElement('select'),
+			label = libEl('label', 'lpn-lib-fieldname', (pc.lpn_ctlset_label || 'Control set') + ' '), cur = ctlViewedName(), runs = ctlActiveName(), del, ren;
+		bar.id = 'lpn_ctlset_bar';
+		sel.id = 'lpn_ctlset_select';
+		ctlSetNames().forEach(function (n) {
+			var o = document.createElement('option');
+			o.value = n; o.textContent = n;
+			if (n === cur) { o.selected = true; }
+			sel.appendChild(o);
+		});
+		label.appendChild(sel);
+		bar.appendChild(label);
+		sel.addEventListener('change', function () { libCtlViewed = sel.value; libSelForgetIndexed(); rebuildLibraryBox(); });
+		bar.appendChild(libButton(pc.lpn_ctlset_new || 'New set', function () {
+			ctlSetAsk(pc.lpn_ctlset_new_prompt || 'Name of the new control set.', ctlSetUniqueName('Set 2'), function (name) {
+				saveUndoSnapshot(); ctlSetAdd(name, null); libCtlViewed = name; libSelForgetIndexed(); libCommit(); rebuildLibraryBox();
+			});
+		}, pc.lpn_ctlset_new_tip));
+		bar.appendChild(libButton(pc.lpn_ctlset_copy || 'Copy set', function () {
+			ctlSetAsk((pc.lpn_ctlset_copy_prompt || 'Name of the copy of control set {name}.').replace('{name}', cur), ctlSetUniqueName(cur), function (name) {
+				saveUndoSnapshot(); ctlSetAdd(name, cur); libCtlViewed = name; libSelForgetIndexed(); libCommit(); rebuildLibraryBox();
+			});
+		}, pc.lpn_ctlset_copy_tip));
+		ren = libButton(pc.lpn_ctlset_rename || 'Rename set', function () {
+			askDialog({ kind: 'prompt', text: (pc.lpn_ctlset_rename_prompt || 'New name for control set {name}.').replace('{name}', cur), value: cur }, function (v) {
+				var bad;
+				if (v === null || v === undefined || String(v).trim() === cur) { return; }
+				bad = ctlSetNameProblem(v, cur);
+				if (bad) { askDialog({ kind: 'alert', text: bad }, function () { }); return; }
+				saveUndoSnapshot(); ctlSetRename(cur, String(v).trim()); libCommit(); rebuildLibraryBox(); rebuildSettingsFields();
+			});
+		}, pc.lpn_ctlset_rename_tip);
+		bar.appendChild(ren);
+		del = libButton(pc.lpn_ctlset_delete || 'Delete set', function () {
+			var users = ctlSetUsers(cur), n = ctlSetControlsOf(cur).length + ctlSetRulesOf(cur).length,
+				text = (pc.lpn_ctlset_delete_confirm || 'Delete control set {name}, with its {n} lines of controls and rules?').replace('{name}', cur).replace('{n}', String(n));
+			if (users.length) { text += ' ' + (pc.lpn_ctlset_delete_users || 'These scenarios name it and will use the set they inherit instead: {list}.').replace('{list}', users.join(', ')); }
+			askDialog({ kind: 'confirm', text: text }, function (yes) {
+				if (!yes) { return; }
+				saveUndoSnapshot(); ctlSetDelete(cur); libCommit(); rebuildLibraryBox(); rebuildSettingsFields(); refreshScenarioStatus();
+			});
+		}, ctlSetExtra(cur) ? pc.lpn_ctlset_delete_tip : (pc.lpn_ctlset_delete_first_tip || 'The first set cannot be deleted. Its name can be changed.'));
+		if (!ctlSetExtra(cur)) { del.disabled = true; }
+		bar.appendChild(del);
+		if (cur !== runs) {
+			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario runs {name}, not this set.').replace('{name}', runs)));
+		}
+		host.appendChild(bar);
+	}
 	function buildControlSection(host) {
 		var pc = EngCalcs.pageConfig || {}, list = libControlsRead();
+		libCtlSetBar(host);
 		libInactiveNote(host, 'control');
 		host.appendChild(libButton(pc.lpn_library_control_add || 'Add a control', function () {
 			// **THE STARTER SENTENCE IS BUILT FROM THIS NETWORK**, so the box opens on something
@@ -73738,7 +73951,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}, function () {
 					var all = libControls();
 					libItemGapPass(all, i);
-					doc.controls = EngCalcs.lpnControlsSeparate(all.filter(function (c, k) { return k !== i; }));
+					libSetControls(EngCalcs.lpnControlsSeparate(all.filter(function (c, k) { return k !== i; })));
 				});
 				return;
 			}
@@ -73806,7 +74019,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var all = libControls();
 				saveUndoSnapshot();
 				libItemGapPass(all, i);
-				doc.controls = EngCalcs.lpnControlsSeparate(all.filter(function (c, k) { return k !== i; }));
+				libSetControls(EngCalcs.lpnControlsSeparate(all.filter(function (c, k) { return k !== i; })));
 				libSelForgetIndexed();
 				libCommit();
 				rebuildLibraryBox();
@@ -73837,8 +74050,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// Read through libRulesRead(); write through libRules(). Same split and same reason as the
 	// patterns and the controls above: `doc.rules = []` on a document that stated none is a change
 	// to the document, and dev/lpn-spike/unit-change-harness.js measures exactly that.
-	function libRules() { return (doc.rules = doc.rules || []); }
-	function libRulesRead() { return doc.rules || []; }
+	function libRules() { return ctlSetRulesLive(ctlViewedName()); }
+	function libRulesRead() { return ctlSetRulesOf(ctlViewedName()); }
 	function libRuleChunks() {
 		return EngCalcs.lpnRuleSplit ? EngCalcs.lpnRuleSplit(libRulesRead()) : [];
 	}
@@ -73916,6 +74129,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return { ok: true, block: block };
 	}
 	function buildRuleSection(host) {
+		libCtlSetBar(host);
 		var pc = EngCalcs.pageConfig || {}, chunks = libRuleChunks(), entries = libRuleItems(libRulesRead());
 		host.appendChild(libButton(pc.lpn_library_rule_add || 'Add a rule', function () {
 			// **THE STARTER RULE IS BUILT FROM THIS NETWORK**, exactly as the starter control
@@ -73928,19 +74142,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			while (used['R' + n]) { n++; }
 			name = 'R' + n;
 			saveUndoSnapshot();
-			doc.rules = libRules().concat([
+			libSetRules(libRules().concat([
 				'RULE ' + name,
 				'IF TANK ' + (tank ? tank.id : '1') + ' LEVEL ABOVE 0',
 				'THEN ' + (pump && pump.type === 'pump' ? 'PUMP' : 'LINK') + ' ' +
 					(pump ? pump.id : '1') + ' STATUS IS CLOSED'
-			]);
+			]));
 			libSelForgetIndexed();
 			libCommit();
 			rebuildLibraryBox();
 		}));
 		host.appendChild(libButton(pc.lpn_library_comment_add || 'Add a comment', function () {
 			saveUndoSnapshot();
-			doc.rules = libRules().concat(entries.length && entries[entries.length - 1].kind === 'comment' ? ['', ';'] : [';']);
+			libSetRules(libRules().concat(entries.length && entries[entries.length - 1].kind === 'comment' ? ['', ';'] : [';']));
 			libSelForgetIndexed();
 			libCommit();
 			rebuildLibraryBox();
@@ -73956,8 +74170,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var entry, box, verdict, del;
 			if (e.kind === 'comment') {
 				libCommentEntry(host, function () { var cur = libRuleItemAt(i); return cur ? libCommentText(cur.lines) : ''; }, function (t) {
-					doc.rules = libRulesWith(i, libCommentLines(t));
-				}, function () { doc.rules = libRulesWith(i, null); });
+					libSetRules(libRulesWith(i, libCommentLines(t)));
+				}, function () { libSetRules(libRulesWith(i, null)); });
 				return;
 			}
 			entry = libEl('div', 'lpn-lib-entry');
@@ -73988,7 +74202,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// is visibly there, plainly marked as not understood, and inert.
 				if (!libRuleItemAt(i)) { return; }
 				saveUndoSnapshot();
-				doc.rules = libRulesWith(i, String(box.value).split(/\r?\n/));
+				libSetRules(libRulesWith(i, String(box.value).split(/\r?\n/)));
 				libCommit();
 				// A text that now holds more or fewer items than this box has entries (a RULE line typed in, or the text emptied): the entries
 				// here are stale, so the box is built again, and the selection by position with them.
@@ -74000,7 +74214,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// The rule only: a comment is a row of its own.
 				if (!libRuleItemAt(i)) { return; }
 				saveUndoSnapshot();
-				doc.rules = libRulesWith(i, null);
+				libSetRules(libRulesWith(i, null));
 				libSelForgetIndexed();
 				libCommit();
 				rebuildLibraryBox();
@@ -76802,7 +77016,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// Every control that names `oldId` in the given role follows the rename, record and text alike.
 	function renameInControls(role, oldId, newId) {
-		EngCalcs.lpnControlsOnly(doc.controls).forEach(function (c) {
+		EngCalcs.lpnControlsOnly(ctlAllControls()).forEach(function (c) {
 			if (!c) { return; }
 			if (role === 'link' && c.link === oldId) {
 				c.link = newId;
@@ -81338,7 +81552,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * use rather than a second one.
 	 */
 	function modelRules() {
-		var text = doc.rules || [], blocks, out = [], dropped = [], warn = [], unread = [], inactive = [];
+		var text = ctlSetRulesOf(ctlActiveName()), blocks, out = [], dropped = [], warn = [], unread = [], inactive = [];
 		ruleWarningsOut = [];
 		EngCalcs.lpnRuleDrops = [];
 		if (!text.length || !EngCalcs.lpnRuleParse) { return []; }
@@ -91126,6 +91340,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		EngCalcs.lpnTimeInit({
 			tabs: paneTabs,
 			doc: function () { return doc; },
+			// The controls of the set the open scenario runs (Task 860).
+			controls: function () { return ctlSetControlsOf(ctlActiveName()); },
 			// The [TIMES] block the open scenario runs under (Task 755): the project's own unless the
 			// scenario states its own total run time or hydraulic time step.
 			times: effectiveTimes,

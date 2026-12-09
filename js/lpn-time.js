@@ -662,7 +662,10 @@
 	 */
 	EC.lpnTimeAttach = function (model) {
 		if (!host || !EC.lpnTimesDefaults) { return model; }
-		model.time = EC.lpnTimeModelBlock(host.doc(), host.toSI, docTimes());
+		var d = host.doc();
+		// The control set the open scenario runs (Task 860); the document's own list where the host names none.
+		if (typeof host.controls === 'function') { d = Object.assign({}, d, { controls: host.controls() }); }
+		model.time = EC.lpnTimeModelBlock(d, host.toSI, docTimes());
 		EC.lpnTankVolumeAttach(model, host.doc(), host.toSI);
 		return model;
 	};
