@@ -127,6 +127,25 @@ async function main() {
 		s = await bar();
 		ok('Rules carries the same bar, on Night', s && s.value === 'Night' && s.options.length === 2, JSON.stringify(s));
 
+		console.log('\n--- 6b. the open scenario changes while Libraries is open ---');
+		const pickScenario = async (label) => {
+			await P.click('#lpn_scenario_btn');
+			await P.waitForSelector('#lpn_menu_popup', { state: 'visible' });
+			for (const r of await P.$$('#lpn_menu_list button.lpn-menu-row')) {
+				const t = (await r.textContent()).trim().replace(/^✓\s*/, '').replace(/\s*\(\d+\)$/, '');
+				if (t === label) { await r.click(); break; }
+			}
+			await settle(900);
+		};
+		await openLib('controls');
+		await pickScenario(await L('lpn_scenario_base'));
+		ok('the Libraries box is still open', await P.evaluate(() => getComputedStyle(document.getElementById('lpn_library_box')).display !== 'none'));
+		s = await bar();
+		ok('in Base the bar follows to Set 1 (two controls)', s && s.value === 'Set 1' && s.entries === 2, JSON.stringify(s));
+		await pickScenario(CHILD);
+		s = await bar();
+		ok('back in the scenario it follows to Night (one control)', s && s.value === 'Night' && s.entries === 1, JSON.stringify(s));
+
 		console.log('\n--- 7. Delete set ---');
 		await openLib('controls');
 		await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ctlset_bar button')).pop().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })));

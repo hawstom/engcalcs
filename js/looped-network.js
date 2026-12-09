@@ -8633,6 +8633,9 @@ var EngCalcs = EngCalcs || {};
 		// open would leave that field showing the number belonging to the scenario you just left --
 		// and the next keystroke would write it into the wrong place.
 		perfDebugTime('settings', function () { rebuildSettingsBox(); });
+		// The Libraries follow the scenario too: the Control set bar shows the set the new scenario runs (Task 860).
+		libCtlViewed = null;
+		if (libBoxIsOpen()) { rebuildLibraryBox(); }
 		// Each scenario shows its own time series graphs (Task 804).
 		tsbFollow();
 		// A scenario may run on its own clock (Task 755), so the transport is redrawn for it.
@@ -70487,8 +70490,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function ctlSetUsers(name) {
 		var out = [];
 		scenarios.forEach(function (s) {
-			if (s.isBase) { if (doc.controlSet === name) { out.push(s.name); } return; }
-			if (scenarioStatesSetting(s, ['controlSet']) && settingFor(s, ['controlSet']) === name) { out.push(s.name); }
+			if (s.isBase) { if (doc.controlSet === name) { out.push(scenarioDisplayName(s)); } return; }
+			if (scenarioStatesSetting(s, ['controlSet']) && settingFor(s, ['controlSet']) === name) { out.push(scenarioDisplayName(s)); }
 		});
 		return out;
 	}
