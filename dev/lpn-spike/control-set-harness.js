@@ -39,6 +39,10 @@ const L = loadLoopedNetwork(
 	"\t\tctlActiveName: ctlActiveName, ctlSetControlsLive: ctlSetControlsLive, ctlSetRulesLive: ctlSetRulesLive, ctlSetStore: ctlSetStore,\n" +
 	"\t\tsetScenarioSetting: setScenarioSetting, settingFor: settingFor, scenarioStatesSetting: scenarioStatesSetting, overrideCount: overrideCount,\n" +
 	"\t\tlibReadControl: libReadControl, saveUndoSnapshot: saveUndoSnapshot, undo: undo, clearUndo: clearUndo,\n" +
+	"\t\tlibInactiveNote: libInactiveNote, setProp: setProp, linkById: linkById,\n" +
+	"\t\tctlNamedLines: ctlNamedLines, ctlSetNameProblem: ctlSetNameProblem, libImportRun: libImportRun, libraryExportSheets: libraryExportSheets,\n" +
+	"\t\tsetViewed: function (n) { libCtlViewed = n; }, viewed: function () { return libCtlViewed; }, libSel: function () { return libSel; },\n" +
+	"\t\tapplyScenarioChange: applyScenarioChange, ctlSetExtras: ctlSetExtras, ctlViewedName: ctlViewedName,\n" +
 	"\t\tsettingTableChoices: settingTableChoices, categoryOfSetting: categoryOfSetting,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
@@ -180,6 +184,81 @@ function fixInpUnits(text) {
 	L.ctlSetAdd('Temp', null);
 	L.undo();
 	ok('undo takes a set made back out', L.ctlSetNames().join() === 'Set 1');
+
+
+	head('7. review fixes: the viewed set, load, export sheets, import, warnings, names');
+	open();
+	L.ctlSetAdd('Night', null);
+	L.ctlSetStore('Night', 'controls', shutSet());
+	L.setViewed('Night');
+	L.libSel().controls = { proj: 'x', i: 0 };
+	L.applyScenarioChange();
+	ok('a change in the same scenario (a Settings edit) leaves the viewed set alone', L.viewed() === 'Night' && L.libSel().controls !== undefined);
+	const S7 = L.createScenario('Other');
+	L.switchScenario(S7.id);
+	ok('an actual scenario switch sends the viewed set back to the one it runs, and forgets the positional selection', L.viewed() === null && L.libSel().controls === undefined);
+	L.setViewed('Night'); L.libSel().controls = { proj: 'x', i: 0 };
+	delete L.getDoc().controlSets;   // gone by another road (an undo, a load)
+	L.applyScenarioChange();
+	ok('a viewed set that no longer exists falls back, forgetting the selection', L.viewed() === null && L.libSel().controls === undefined);
+	L.switchScenario(L.baseScenario().id);
+
+	open();
+	{
+		const sv = JSON.parse(fs.readFileSync(NET1, 'utf8'));
+		sv.controlSets = [{ id: 'A', controls: [], rules: [] }, { id: 'A', controls: [], rules: [] }, { id: 'Set 1', controls: [], rules: [] }, { id: 'B', controls: [], rules: [] }];
+		L.applySaved(L.migrateSaved(sv));
+		ok('on load a repeated set name and one equal to the first set\'s are dropped', L.ctlSetNames().join() === 'Set 1,A,B', L.ctlSetNames().join());
+	}
+
+	open();
+	L.ctlSetAdd('Night', null);
+	L.ctlSetStore('Night', 'controls', shutSet());
+	{
+		const one = L.libraryExportSheets().filter((x) => /Controls/.test(x.name))[0];
+		ok('export sheets, one control set with one extra: a Control set column names each row\'s set', one && one.heads[0] === 'Control set' && one.rows.some((r) => r[0] === 'Night') && one.rows.some((r) => r[0] === 'Set 1'), JSON.stringify(one && one.heads));
+		L.ctlSetDelete('Night');
+		const plain = L.libraryExportSheets().filter((x) => /Controls/.test(x.name))[0];
+		ok('...and with one set the sheet has no such column', plain && plain.heads[0] !== 'Control set' && plain.heads.length === 2);
+	}
+
+	open();
+	L.ctlSetAdd('Night', null);
+	L.setViewed('Night');
+	const firstBefore = L.getDoc().controls.length;
+	L.libImportRun({ v: 6, units: {}, controls: [L.libReadControl('LINK 9 CLOSED AT TIME 3').rec], rules: [],
+		controlSets: [{ id: 'Night', controls: shutSet(), rules: [] }, { id: 'Day', controls: [], rules: ['RULE Q', 'IF SYSTEM CLOCKTIME >= 5 AM', 'THEN PUMP 9 STATUS IS CLOSED'] }] }, 'from.lwn', ['controls', 'ctlsets']);
+	ok('import: the file\'s other sets come in as sets, a clashing name renamed', L.ctlSetNames().join() === 'Set 1,Night,Night (2),Day', L.ctlSetNames().join());
+	ok('import: the file\'s first set merged into this project\'s first set, not the one shown', L.getDoc().controls.length === firstBefore + 1 && L.ctlSetExtras()[0].controls.length === 0);
+	ok('import: a set arrives whole, with its rules', L.ctlSetExtras().filter((x) => x.id === 'Day')[0].rules.length === 3 && L.ctlSetExtras().filter((x) => x.id === 'Night (2)')[0].controls.length === 2);
+
+	{
+		const two = L.ctlNamedLines([{ text: 'LINK 9 OPEN AT TIME 1', set: 'Set 1' }, { text: 'LINK 9 OPEN AT TIME 1', set: 'Night' }, { text: 'LINK 9 SETTING 2', set: 'Night' }]);
+		ok('type-change warnings list a statement once and name its sets', two.length === 2 && two[0] === 'LINK 9 OPEN AT TIME 1 (Set 1, Night)' && two[1] === 'LINK 9 SETTING 2 (Night)', JSON.stringify(two));
+		L.ctlSetDelete('Night'); L.ctlSetDelete('Night (2)'); L.ctlSetDelete('Day');
+		ok('...and with one set they are plain', L.ctlNamedLines([{ text: 'X', set: 'Set 1' }]).join() === 'X');
+	}
+	{
+		L.ctlSetAdd('a$&b$1', null);
+		ok('a set name with replacement patterns in it reaches the message as typed', L.ctlSetNameProblem('a$&b$1', null).indexOf('a$&b$1') >= 0, L.ctlSetNameProblem('a$&b$1', null));
+	}
+
+
+	open();
+	{
+		// Net1's own controls name link 9 (the pump). Inactive in a scenario, the note is true of the set that scenario runs, and of no other.
+		const S8 = L.createScenario('Pump out');
+		L.switchScenario(S8.id);
+		L.setProp(L.linkById('9'), 'active', false);
+		L.ctlSetAdd('Night', null);
+		L.ctlSetStore('Night', 'controls', shutSet());
+		const noteOf = () => { const h = document.createElement('div'); L.libInactiveNote(h, 'control'); return h.children.length; };
+		L.setViewed(null);
+		ok('the inactive-asset note shows for the set the open scenario runs', noteOf() === 1);
+		L.setViewed('Night');
+		ok('...and is not said about another set, where it would be false', noteOf() === 0);
+		L.switchScenario(L.baseScenario().id);
+	}
 
 	console.log('\n' + (fails ? fails + ' FAILED' : 'all passed'));
 	process.exit(fails ? 1 : 0);

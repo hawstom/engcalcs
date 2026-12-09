@@ -146,8 +146,29 @@ async function main() {
 		s = await bar();
 		ok('back in the scenario it follows to Night (one control)', s && s.value === 'Night' && s.entries === 1, JSON.stringify(s));
 
+		console.log('\n--- 6c. a Settings edit does not move the set shown ---');
+		await openLib('controls');
+		await P.selectOption('#lpn_ctlset_select', 'Set 1');
+		await settle(400);
+		if (!(await P.evaluate(() => getComputedStyle(document.getElementById('lpn_settings_box')).display !== 'none'))) { await a.toolbarClick(await L('lpn_tool_settings')); }
+		await P.waitForSelector('#lpn_settings_box', { state: 'visible' });
+		await settle(500);
+		const edited = await P.evaluate(() => {
+			const r = Array.from(document.querySelectorAll('#lpn_setbox_content [data-lpn-setting]')).filter((e) => /demandMultiplier/.test(e.getAttribute('data-lpn-setting')))[0];
+			const i = r && r.querySelector('input');
+			if (!i) { return false; }
+			i.focus(); i.value = '1.3'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); i.blur();
+			return true;
+		});
+		await settle(900);
+		s = await bar();
+		ok('the demand multiplier was edited', edited === true);
+		ok('the bar still shows Set 1 and says the scenario runs Night', s && s.value === 'Set 1' && /Night/.test(s.note) && s.entries === 2, JSON.stringify(s));
+
 		console.log('\n--- 7. Delete set ---');
 		await openLib('controls');
+		await P.selectOption('#lpn_ctlset_select', 'Night');
+		await settle(300);
 		await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ctlset_bar button')).pop().dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })));
 		const d = await a.waitDialog(3000);
 		ok('it asks, and names the scenario that states it', d && /Night/.test(d.text) && d.text.indexOf(CHILD) > 0, d && d.text);
