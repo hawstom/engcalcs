@@ -909,12 +909,14 @@ EngCalcs.lpnSolve = function (model, options) {
 	// first solve, and they need something physical rather than zero.
 	for (i = 0; i < nn; i++) { H[i] = junctions[i].elev || 0; }
 	// **AN EMITTER IS A FICTITIOUS PIPE, SOLVED IN ITS FLOW** (hydcoeffs.c emittercoeffs() and emitterheadloss(), hydsolver.c
-	// newemitterflows(), hydraul.c inithyd()), in the extended-period loop (`opts.epAcc`), whose trial path is EPANET's.
+	// newemitterflows(), hydraul.c inithyd()), in a static solve as well as the extended-period loop (audit static-emitter 2026-12-08: a PRV with a tie held its downstream node up
+	// and the head-form emitter cycled it, 101 iterations, where EPANET converged).
 	// `eQ` is EmitterFlow: 1 cfs to begin with, then carried from step to step (`opts.eflow0`). The head-form linearization below
 	// reaches the same answer but not by the same trials, and a pressure valve whose downstream side another path holds up
 	// is decided on each trial (audit 6, row 3: it closed, re-opened and cycled where EPANET converged).
-	var eQ = null, emKe = [], emN = emitterExp ? 1 / emitterExp : 2;
-	if (opts.epAcc) {
+	var eQ = null, emKe = [], emN = emitterExp ? 1 / emitterExp : 2, anyEmitter = false;
+	for (i = 0; i < nn; i++) { if (junctions[i].emitter > 0) { anyEmitter = true; break; } }
+	if (anyEmitter) {
 		eQ = new Float64Array(nn);
 		for (i = 0; i < nn; i++) {
 			if (!(junctions[i].emitter > 0)) { continue; }

@@ -306,6 +306,21 @@ async function run() {
 		await compare({ name: n.name, model: chain(n.m, n.v), want: n.want });
 	}
 
+	console.log('-- emitters beside every valve type, a single instant (static-emitter audit 2026-12-08)');
+	// Cases and the comparison live in static-emitter-cases.js: heads, link flows, emitter flows, delivered demand and
+	// each valve's state (read from the answer, the same way for both engines), converged in both. The tie cases failed
+	// before the emitter was solved in its flow in a static solve too: the PRV cycled, 101 iterations.
+	{
+		const SE = require('./static-emitter-cases.js');
+		let bad = 0, n = 0;
+		for (const c of SE.CASES) {
+			const r = await SE.compare(c);
+			n++;
+			if (r.bad || !r.good) { bad++; ok('emitter case: ' + c.name, false, r.bad || `dH=${r.dH.toExponential(1)} dQ=${r.dQ.toExponential(1)} dEm=${r.dE.toExponential(1)} [${r.vs.join(' ')}] it=${r.nit}/${r.eit}`); }
+		}
+		ok(n + ' emitter-beside-valve cases (PRV, PSV, FCV, TCV, PBV; coefficients, exponents, PDA, ties) match EPANET', bad === 0, bad + ' differ');
+	}
+
 	console.log('-- the valve data faults');
 	// EPANET's input error 220 (project.c valvecheck): two PRVs in series. A data fault, refused by
 	// name whichever engine is chosen (Task 733; Tom, 2026-10-18) -- see lpnValveConflicts for why
