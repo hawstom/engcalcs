@@ -5253,3 +5253,11 @@ OBSERVED (re-verify; real Chromium 390x844 DPR 3 isMobile touch, CDP touch taps,
 - Same with L1 diameter changed: tee J1 stays holding both halves (11 and L1 intact), Well plain. Notice reads "Deleted L2 with L3, T1." (names L2 though user pressed Delete on the tee; tee itself survives).
 - Plain spliced Well delete: "Deleted W1 with W1R, W1D, W1DV, W1P, L1." W1 once.
 - Re-passed: branch pipes L2/L3, pressure tank, Morph (open ground and spliced), r17-style reopen, ring.
+# Perry, feat/assembly round 19 (tip 77aab5d72), 2026-12-08
+OBSERVED: builder harness well-tank-drag (52 checks) and three-point harness pass. My own Chromium drive: open ground and on-pipe Well with tank / pressure tank, delete well/tank/tee by Delete key: whole assembly goes, one Undo restores exactly; Properties title "Pressure tank T1" / "Tank T1"; nothing selected after insert. Halves identical: pipe rejoins. Halves differing (L2 diameter doubled): tee J3 and both halves stay, notice omits J3. Existing junction as tee, existing tank with other pipes: they stay, notice omits them. Delete tool: same. Scenario Peak: members only excluded, no "Deleted".
+NOT VERIFIED: override confirm (my injected overrides did not trigger even the plain-junction confirm; probe flaw). Tables delete.
+
+## Perry, 2026-12-08, feat/control-set 938c30ab9 (Task 860)
+OBSERVED (real Chromium, Net1, UI-driven): New set + two timed controls; scenario chose it in Settings. Pump 9 at hour 6: Base 1813.1 gpm, scenario 0, in EPANET and in built-in solver. .inp export: Base writes Set 1's two level controls, scenario writes its own two timed ones. Rename (follows into Settings row), Undo of rename, Delete (names the scenario), Undo of delete (scenario's statement returns), duplicate and empty names refused. Libraries follow a scenario switch. Phone 390 wide: bar wraps to two lines, no overflow.
+OBSERVED defect (minor): delete confirmation says "its 1 lines" for a one-line set.
+Not checked: WaterGEMS export, saved-file reopen in browser, translations, rules UI per set beyond harness.
