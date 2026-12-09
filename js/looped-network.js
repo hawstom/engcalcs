@@ -44013,6 +44013,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				e.classList.remove('lpn-just-dragged');
 			});
 		});
+		// The selection and go-to marks too, on every layer. applySaved() clears the selection
+		// before a project OPENS, but newProject() and the other doors that install a document
+		// without it leave the marks on the elements put away, and the tab comes back wearing them
+		// with nothing selected.
+		drawingLayers(captureDrawing()).forEach(function (L) {
+			if (!L || !L.querySelectorAll) { return; }
+			Array.prototype.forEach.call(L.querySelectorAll('.lpn-selected, .lpn-located'), function (e) {
+				e.classList.remove('lpn-selected', 'lpn-located');
+			});
+		});
 	}
 	function keepLeavingDrawing(id, sig) {
 		unmarkLeavingDrawing();

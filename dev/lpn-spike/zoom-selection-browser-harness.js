@@ -207,6 +207,32 @@ async function section(browser, Session, title, match, minNums) {
 	} finally { await a.close(); }
 }
 
+// A New project made while something is selected must not leave the selection mark on the elements
+// put away with the old project's drawing: it piles up in the DOM, and coming back to that tab
+// shows a mark with nothing selected.
+async function staleMarkSection(browser, Session, title, match) {
+	console.log('\n=== ' + title + ' ===');
+	const a = await openExample(browser, Session, match);
+	try {
+		await a.toolbarClick(await a.lang('lpn_tool_zoom_extent'));
+		await a.settle(900);
+		await clearSelection(a);
+		const spots = await nodeSpots(a, 2);
+		for (let i = 0; i < spots.length; i++) { await clickAt(a, spots[i], i > 0); }
+		const all = () => a.page.evaluate(() => document.querySelectorAll('.lpn-selected, .lpn-located').length);
+		ok('a node is selected before the New project', (await marks(a)).n >= 1);
+		const tabsBefore = (await a.tabs()).length;
+		await a.newProject('us');
+		ok('the New project opened a tab', (await a.tabs()).length === tabsBefore + 1);
+		ok('no selection mark is left in the DOM, hidden drawings included', (await all()) === 0, String(await all()));
+		await a.page.click('#lpn_tabs .lpn-tab:not(.lpn-tab-current) .lpn-tab-name');
+		await a.settle(1500);
+		ok('back on the first project, no mark is shown with nothing selected', (await marks(a)).n === 0, String((await marks(a)).n));
+		ok('...and none anywhere in the DOM', (await all()) === 0);
+		ok('no uncaught page error', a.errors.length === 0, a.errors.join(' | ').slice(0, 200));
+	} finally { await a.close(); }
+}
+
 async function main() {
 	const env = require(path.join(REPO, 'dev', 'browser-pass', 'lib', 'env.js'));
 	const { Session } = require(path.join(REPO, 'dev', 'browser-pass', 'lib', 'session.js'));
@@ -231,6 +257,7 @@ async function main() {
 		// geographic example has a vertex, so there the pipe is a two-point one.
 		await section(browser, Session, 'XY project (Net1, gpm)', xyTitle, 8);
 		await section(browser, Session, 'geographic project (EPANET Net3, Novato)', geoTitle, 4);
+		await staleMarkSection(browser, Session, 'New project leaves no stale selection mark (Net1)', xyTitle);
 	} finally {
 		await browser.close();
 		env.stopServer();
