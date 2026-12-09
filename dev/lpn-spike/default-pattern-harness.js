@@ -231,19 +231,30 @@ console.log('\n--- the same shape, wherever else it lives ---');
 	// reason docCurves() was -- each of those sections RENDERS on every open of the Libraries box,
 	// and a render must not write `pipeTypes: []` or `fittingSets: []` into a document that stated
 	// none.
-	ok('there are exactly seven assigning getters, and no more crept in',
-		assigning.length === 7, assigning.length + ': ' + assigning.join(' | '));
+	// FIVE of that shape since Task 860: the controls and rules getters became ctlSetControlsLive() and ctlSetRulesLive() (a control SET is
+	// named, so the assigning half chooses the set); libControls() and libRules() call them, and libControlsRead() and libRulesRead()
+	// call the pure halves ctlSetControlsOf() and ctlSetRulesOf(), asserted below to assign nothing.
+	ok('there are exactly five assigning getters of this shape, and no more crept in',
+		assigning.length === 5, assigning.length + ': ' + assigning.join(' | '));
 	// Each one has a pure sibling. Named by convention so a reader can find it without asking.
 	// docCurves()/docCurvesRead() joined them 2026-09-05 with the curve library (Task 586), split
 	// from the start for exactly the reason libPatterns() had to be: the Curves section RENDERS on
 	// every open of the Libraries box, and a render must not write `curves: []` into a document
 	// that stated none.
-	['libPatternsRead', 'savedProfilesRead', 'libControlsRead', 'libRulesRead', 'docCurvesRead',
+	['libPatternsRead', 'savedProfilesRead', 'docCurvesRead',
 		'docPipeTypesRead', 'docFittingSetsRead'].forEach(function (fn) {
 		ok(fn + '() exists as the pure half',
 			new RegExp('function\\s+' + fn + '\\s*\\(\\)\\s*\\{\\s*return doc\\.[a-zA-Z]+ \\|\\| \\[\\];').test(src));
 	});
 }
+
+// Controls and rules, by set (Task 860): the reading half assigns nothing, the Library's reader goes through it.
+['ctlSetControlsOf', 'ctlSetRulesOf'].forEach(function (fn) {
+	const m = new RegExp('function ' + fn + '\\(name\\) \\{([^\\n]*)\\}').exec(src);
+	ok(fn + '() exists as the pure half and assigns nothing', !!m && !/[^=!<>]=[^=]/.test(m[1]), m && m[1]);
+});
+ok('libControlsRead() and libRulesRead() read through the pure halves',
+	/function libControlsRead\(\) \{ return ctlSetControlsOf\(/.test(src) && /function libRulesRead\(\) \{ return ctlSetRulesOf\(/.test(src));
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 process.exit(fails ? 1 : 0);

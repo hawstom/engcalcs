@@ -3485,6 +3485,56 @@
                     "noun": 1
                 }
             }
+        ],
+        "lpn_guide_lib_cset_def": [
+            {
+                "key": "lpn_library_controls",
+                "bold": 1
+            },
+            {
+                "key": "lpn_library_rules",
+                "bold": 1
+            },
+            {
+                "key": "lpn_settings_control_set",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ctlset_new",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ctlset_copy",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ctlset_rename",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ctlset_delete",
+                "bold": 1
+            },
+            {
+                "key": "lpn_tool_settings",
+                "bold": 1
+            },
+            {
+                "key": "lpn_settings_hydraulics",
+                "bold": 1
+            },
+            {
+                "key": "lpn_sm_list_overrides",
+                "stripEllipsis": true,
+                "bold": 1
+            },
+            {
+                "key": "lpn_scenario_base",
+                "bold": 0,
+                "plain": {
+                    "noun": 1
+                }
+            }
         ]
     }
 }

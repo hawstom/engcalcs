@@ -789,7 +789,7 @@ const MUTATIONS = [
 		"\t\t\t\tc.link = null;\n\t\t\t\tdelete c.t;\n\t\t\t\tif (nid !== null && nid !== undefined) { c.node = nid; } else { delete c.node; }\n\t\t\t\t// The meter stays",
 		"\t\t\t\t// The meter stays")],
 	['rule kind words are not rewritten', src => src.replace(
-		"ruleKindRewrites(l.id, to).forEach(function (r) { doc.rules[r.index] = r.line; });", "")],
+		"ruleKindRewrites(l.id, to).forEach(function (r) { ctlSetRulesLive(r.set)[r.index] = r.line; });", "")],
 	['a changed link shows its stale results', src => src.replace(
 		"if (h.result !== lastSolveResult || h.type !== l.type) { delete typeChangeHeldLink[l.id]; return false; }\n\t\treturn true;",
 		"return false;")],
