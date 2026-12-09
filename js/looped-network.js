@@ -8745,7 +8745,7 @@ var EngCalcs = EngCalcs || {};
 	// "Its overrides ({n}) are deleted with it.", or '' (Tom, 2026-10-13: one form, no singular).
 	function overridesGoText(n) {
 		var pc = EngCalcs.pageConfig || {};
-		return n ? (pc.lpn_scenario_delete_goes || 'Its overrides ({n}) are deleted with it.').replace('{n}', String(n)) : '';
+		return n ? (pc.lpn_scenario_delete_goes || 'Its overrides ({n}) are deleted with it.').replace(/\{n\}/g, String(n)) : '';
 	}
 	function dropScenarioOrphans(plan) {
 		(plan && plan.orphans || []).forEach(function (o) { deleteStored(o.kind, o.id); });
@@ -27519,7 +27519,7 @@ var EngCalcs = EngCalcs || {};
 		// claim about the map: after "diameter equal to 6, set to 8" that list is correctly empty.
 		findResults = replaceFoundSet();
 		renderFindResults(null);
-		renderReplace(String(pc.lpn_replace_done || 'Assets changed: {n}. This can be undone in one step.').replace('{n}', String(n)));
+		renderReplace(String(pc.lpn_replace_done || 'Assets changed: {n}. This can be undone in one step.').replace(/\{n\}/g, String(n)));
 		return n;
 	}
 	// The preview line and its two buttons. `message` is a state the write cannot start from -- no
@@ -35206,7 +35206,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function paneAskIdChanges(spec, raw, n) {
 		var pc = EngCalcs.pageConfig || {},
-			text = String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace('{n}', String(n));
+			text = String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace(/\{n\}/g, String(n));
 		openDialog(function (body) {
 			var p = document.createElement('p');
 			p.style.margin = '0';
@@ -35222,7 +35222,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {}, fit = n - extra,
 			check = panePasteAt(spec, raw, { overflow: 'check', raw: raw }), errs = (check && check.errors) || [],
 			say = function (t) {
-				return String(t).replace('{n}', String(n)).replace('{fit}', String(fit)).replace('{extra}', String(extra));
+				return String(t).replace(/\{n\}/g, String(n)).replace('{fit}', String(fit)).replace('{extra}', String(extra));
 			}, text, buttons;
 		if (errs.length) {
 			text = say(pc.lpn_pane_paste_overflow_bad ||
@@ -46486,7 +46486,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				geo = isLatLonProject(), code = projectCrsCode(), made = [], used = {}, lines = [], renamed = [];
 			// The singular where the count is one: `key` holds {n}, `key_one` says it for one.
 			function counted(key, n, fallback, fallbackOne) {
-				return n === 1 ? String(pc[key + '_one'] || fallbackOne) : String(pc[key] || fallback).replace('{n}', String(n));
+				return n === 1 ? String(pc[key + '_one'] || fallbackOne) : String(pc[key] || fallback).replace(/\{n\}/g, String(n));
 			}
 			if (!r.ok) {
 				say((pc.lpn_geojson_import_unreadable || '{file} is not a GeoJSON file: {detail}')
@@ -46625,7 +46625,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The text sentence with a count: `key` holds {n}, `key_one` says it for one.
 	function gisCounted(key, n, fallback, fallbackOne) {
 		var pc = EngCalcs.pageConfig || {};
-		return n === 1 ? String(pc[key + '_one'] || fallbackOne) : String(pc[key] || fallback).replace('{n}', String(n));
+		return n === 1 ? String(pc[key + '_one'] || fallbackOne) : String(pc[key] || fallback).replace(/\{n\}/g, String(n));
 	}
 	// The ID, kept name, description, properties, undo and the notice, for Shapes already in the
 	// project frame. `items` are [{ name, srcName, desc, props, closed, pts: [{x, y, tok?, ...}] }].
@@ -62906,7 +62906,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The one sentence of both Decimals warnings; no count, no sentence.
 	function formatZeroWarn(n) {
 		return n > 0 ? String((EngCalcs.pageConfig || {}).lpn_units_zero_warn
-			|| '\u26a0 There are values ({n}) that would be converted to 0.').replace('{n}', String(n)) : '';
+			|| '\u26a0 There are values ({n}) that would be converted to 0.').replace(/\{n\}/g, String(n)) : '';
 	}
 	function unitDecimalsOf(fields, name) {
 		var i, v;
@@ -62951,7 +62951,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				rememberUnitSelections();
 				afterUnitChange(unitFromMap(name, from));
 				setNotice(String(pc.lpn_status_converted || 'Values ({n}) were rewritten into {unit}.')
-					.replace('{n}', String(n)).replace('{unit}', unitLabel(name)));
+					.replace(/\{n\}/g, String(n)).replace('{unit}', unitLabel(name)));
 			} },
 			// **KEEP IS THE SUITE'S STANDING BEHAVIOUR, AND THE QUIET PATH**: changing a unit
 			// reinterprets the typed number and does not convert it (CLAUDE.md, absolute). It is the
@@ -62963,7 +62963,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				rememberUnitSelections();
 				afterUnitChange(unitFromMap(name, from));
 				setNotice(String(pc.lpn_status_reinterpreted || 'Values ({n}) now mean {unit}. Nothing was rewritten.')
-					.replace('{n}', String(n)).replace('{unit}', unitLabel(name)));
+					.replace(/\{n\}/g, String(n)).replace('{unit}', unitLabel(name)));
 			} },
 			// Cancel does nothing on purpose: the select was put back before the dialog opened, no
 			// snapshot was taken, and no number was read.
@@ -63084,7 +63084,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 				finish();
 				setNotice(String(pc.lpn_status_converted || 'Values ({n}) were rewritten into {unit}.')
-					.replace('{n}', String(n)).replace('{unit}', names()));
+					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
 			} },
 			{ label: pc.lpn_units_keep || 'Keep', isDefault: true, fn: function () {
 				var n = 0;
@@ -63092,7 +63092,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				applyAll();
 				finish();
 				setNotice(String(pc.lpn_status_reinterpreted || 'Values ({n}) now mean {unit}. Nothing was rewritten.')
-					.replace('{n}', String(n)).replace('{unit}', names()));
+					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
 			} },
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () { } }
 		]);
@@ -71419,7 +71419,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			step = times.patternStep > 0 ? times.patternStep : 3600,
 			fmt = EngCalcs.lpnFormatTime || function (s) { return String(s); };
 		return (pc.lpn_library_pattern_span || 'Multipliers: {n}, {step} apart, covering {span}')
-			.replace('{n}', String(n))
+			.replace(/\{n\}/g, String(n))
 			.replace('{step}', fmt(step))
 			.replace('{span}', fmt(step * n));
 	}
@@ -73846,7 +73846,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {}, t = String(name === null || name === undefined ? '' : name).trim();
 		if (!t) { return pc.lpn_ctlset_name_empty || 'A control set needs a name.'; }
 		if (ctlSetNames().some(function (n) { return n.toLowerCase() === t.toLowerCase() && n !== except; })) {
-			return (pc.lpn_ctlset_name_taken || 'A control set named {name} already exists.').replace('{name}', t);
+			return (pc.lpn_ctlset_name_taken || 'A control set named {name} already exists.').replace(/\{name\}/g, t);
 		}
 		return '';
 	}
@@ -73861,7 +73861,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function libCtlSetBar(host) {
 		var pc = EngCalcs.pageConfig || {}, bar = libEl('div', 'lpn-lib-ctlset'), sel = document.createElement('select'),
-			label = libEl('label', 'lpn-lib-fieldname', (pc.lpn_ctlset_label || 'Control set') + ' '), cur = ctlViewedName(), runs = ctlActiveName(), del, ren;
+			label = libEl('label', 'lpn-lib-fieldname', (pc.lpn_settings_control_set || 'Control set') + ' '), cur = ctlViewedName(), runs = ctlActiveName(), del, ren;
 		bar.id = 'lpn_ctlset_bar';
 		sel.id = 'lpn_ctlset_select';
 		ctlSetNames().forEach(function (n) {
@@ -73879,12 +73879,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 		}, pc.lpn_ctlset_new_tip));
 		bar.appendChild(libButton(pc.lpn_ctlset_copy || 'Copy set', function () {
-			ctlSetAsk((pc.lpn_ctlset_copy_prompt || 'Name of the copy of control set {name}.').replace('{name}', cur), ctlSetUniqueName(cur), function (name) {
+			ctlSetAsk((pc.lpn_ctlset_copy_prompt || 'Name of the copy of control set {name}.').replace(/\{name\}/g, cur), ctlSetUniqueName(cur), function (name) {
 				saveUndoSnapshot(); ctlSetAdd(name, cur); libCtlViewed = name; libSelForgetIndexed(); libCommit(); rebuildLibraryBox();
 			});
 		}, pc.lpn_ctlset_copy_tip));
 		ren = libButton(pc.lpn_ctlset_rename || 'Rename set', function () {
-			askDialog({ kind: 'prompt', text: (pc.lpn_ctlset_rename_prompt || 'New name for control set {name}.').replace('{name}', cur), value: cur }, function (v) {
+			askDialog({ kind: 'prompt', text: (pc.lpn_ctlset_rename_prompt || 'New name for control set {name}.').replace(/\{name\}/g, cur), value: cur }, function (v) {
 				var bad;
 				if (v === null || v === undefined || String(v).trim() === cur) { return; }
 				bad = ctlSetNameProblem(v, cur);
@@ -73895,17 +73895,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		bar.appendChild(ren);
 		del = libButton(pc.lpn_ctlset_delete || 'Delete set', function () {
 			var users = ctlSetUsers(cur), n = ctlSetControlsOf(cur).length + ctlSetRulesOf(cur).length,
-				text = (pc.lpn_ctlset_delete_confirm || 'Delete control set {name}, with its {n} lines of controls and rules?').replace('{name}', cur).replace('{n}', String(n));
-			if (users.length) { text += ' ' + (pc.lpn_ctlset_delete_users || 'These scenarios name it and will use the set they inherit instead: {list}.').replace('{list}', users.join(', ')); }
+				text = (pc.lpn_ctlset_delete_confirm || 'Delete control set {name}, with its {n} lines of controls and rules?').replace(/\{name\}/g, cur).replace(/\{n\}/g, String(n));
+			if (users.length) { text += ' ' + (pc.lpn_ctlset_delete_users || 'These scenarios state it and will use the set they inherit instead: {list}.').replace(/\{list\}/g, users.join(', ')); }
 			askDialog({ kind: 'confirm', text: text }, function (yes) {
 				if (!yes) { return; }
 				saveUndoSnapshot(); ctlSetDelete(cur); libCommit(); rebuildLibraryBox(); rebuildSettingsFields(); refreshScenarioStatus();
 			});
-		}, ctlSetExtra(cur) ? pc.lpn_ctlset_delete_tip : (pc.lpn_ctlset_delete_first_tip || 'The first set cannot be deleted. Its name can be changed.'));
+		}, ctlSetExtra(cur) ? pc.lpn_ctlset_delete_tip : (pc.lpn_ctlset_delete_first_tip || 'The first control set cannot be deleted. Its name can be changed.'));
 		if (!ctlSetExtra(cur)) { del.disabled = true; }
 		bar.appendChild(del);
 		if (cur !== runs) {
-			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario runs {name}, not this set.').replace('{name}', runs)));
+			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario runs {name}, not the set shown.').replace(/\{name\}/g, runs)));
 		}
 		host.appendChild(bar);
 	}
@@ -75539,7 +75539,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {}, text = dest.old === null
 			? (pc.lpn_ovm_push_ask || 'Move this override up to {target}?').replace('{target}', dest.name)
 			: (pc.lpn_ovm_push_ask_cur || 'Move this override up? Current value in {target}: {old}.').replace('{target}', dest.name).replace('{old}', dest.old);
-		if (n) { text += (pc.lpn_ovm_push_others || ' The {n} scenarios that inherit it will change.').replace('{n}', String(n)); }
+		if (n) { text += (pc.lpn_ovm_push_others || ' The {n} scenarios that inherit it will change.').replace(/\{n\}/g, String(n)); }
 		askDialog({ kind: 'confirm', text: text }, function (yes) {
 			if (!yes) { return; }
 			saveUndoSnapshot();
@@ -75550,7 +75550,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// as one undo step.
 	function askClearChildOverrides(n, clear) {
 		var pc = EngCalcs.pageConfig || {};
-		askDialog({ kind: 'confirm', text: (pc.lpn_ovm_child_ask || 'Clear child overrides ({n} total)?').replace('{n}', String(n)) }, function (yes) {
+		askDialog({ kind: 'confirm', text: (pc.lpn_ovm_child_ask || 'Clear child overrides ({n} total)?').replace(/\{n\}/g, String(n)) }, function (yes) {
 			if (!yes) { return; }
 			saveUndoSnapshot();
 			clear();
@@ -75624,7 +75624,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			}));
 		}
 		if (n) {
-			g.appendChild(ovmCell('lpn-ovm-tri', (pc.lpn_ovm_child_tip || 'Child scenarios override this value ({n} total). Click to clear their overrides.').replace('{n}', String(n)), function () {
+			g.appendChild(ovmCell('lpn-ovm-tri', (pc.lpn_ovm_child_tip || 'Child scenarios override this value ({n} total). Click to clear their overrides.').replace(/\{n\}/g, String(n)), function () {
 				askClearChildOverrides(childOverrideHolders(o.el, o.props).length, function () {
 					clearChildOverrides(o.el, o.props);
 					afterPropertyEdit(o.el);
@@ -79089,7 +79089,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// edit whose reach is invisible is the one gesture on this page that can quietly be
 			// wrong about four hundred elements.
 			setNotice(String(pc.lpn_multi_applied || 'Set {prop} on {n}.')
-				.replace('{prop}', paneHeadingText(c)).replace('{n}', String(n)));
+				.replace('{prop}', paneHeadingText(c)).replace(/\{n\}/g, String(n)));
 			refreshPaneIfOpen();
 			refreshSelection();
 		});
@@ -83785,7 +83785,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (n === 0) { return ''; }
 		return ((EngCalcs.pageConfig || {}).lpn_roughness_method_note ||
 			'⚠ Pipes with a roughness outside the normal range for {method}: {n}. The values are unchanged and may have been entered for another friction method.')
-			.replace('{method}', frictionMethodLabel()).replace('{n}', String(n));
+			.replace('{method}', frictionMethodLabel()).replace(/\{n\}/g, String(n));
 	}
 	// A status line with the standing notes beneath it, unless already there.
 	function withOmittedNote(text) {
@@ -88845,7 +88845,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				all.addEventListener('click', function () {
 					closeDialog();
 					askDialog({ kind: 'confirm', text: (pc.lpn_ovl_clear_all_ask || 'Clear all the overrides ({n}) of {name}? Each value returns to the inherited value. Undo reverses this.')
-						.replace('{n}', String(n)).replace(/\{name\}/g, scenarioDisplayName(scn)) }, function (yes) {
+						.replace(/\{n\}/g, String(n)).replace(/\{name\}/g, scenarioDisplayName(scn)) }, function (yes) {
 						if (yes) { ovlClearItems(scn, ownOverrideItems(scn)); }
 						smActListOverrides(key);
 					});

@@ -2846,7 +2846,6 @@ EngCalcs.pageConfig = {
 	lpn_settings_default_pattern_tip: <?=json_encode($ec_lang['lpn_settings_default_pattern_tip'])?>,
 	lpn_settings_control_set: <?=json_encode($ec_lang['lpn_settings_control_set'])?>,
 	lpn_settings_control_set_tip: <?=json_encode($ec_lang['lpn_settings_control_set_tip'])?>,
-	lpn_ctlset_label: <?=json_encode($ec_lang['lpn_ctlset_label'])?>,
 	lpn_ctlset_new: <?=json_encode($ec_lang['lpn_ctlset_new'])?>,
 	lpn_ctlset_new_tip: <?=json_encode($ec_lang['lpn_ctlset_new_tip'])?>,
 	lpn_ctlset_new_prompt: <?=json_encode($ec_lang['lpn_ctlset_new_prompt'])?>,
