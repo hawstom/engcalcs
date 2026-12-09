@@ -4026,3 +4026,22 @@ Tom: move Well, Well with tank, Well with pressure tank from Pump to Reservoir (
 - SPECULATION: the gain is real but small; a 4-press cycle is still a hunt with no list in view. Strong half of the case is naming: Well is a source (groundwater reservoir), and Pump+ staying with Pump leaves each button one idea.
 - SPECULATION: EPANET's toolbar gives every object its own button and has no Well; I did not fetch WaterGEMS/InfoWater docs, so no source claim about their grouping.
 - Recommendation: yes, with the Insert menu rows kept as the finding path (users hunting Well under Pump). Not verified: that the Insert menu lists all forms.
+
+## 2026-12-08, pressure tank vs open-air tank: how much to show
+
+**Recommendation: the Properties title only. Keep the ordinary tank symbol on the map.**
+
+- Properties title "Pressure tank T1" while the assembly is intact. It reverts to "Tank T1" after Explode. [OBSERVED dev/assemblies.md Round 13: the tank's box already shows locked rows under a sentence naming the Well; the title is the missing first line of that same reading.]
+- No new map symbol. [OBSERVED dev/assemblies.md Round 17: Tom removed the joined drawing so each member draws as itself; a variant tank symbol re-opens that.]
+
+Reasons (hierarchy):
+1. A reader's first question on the map is "what kind of thing is this", answered by shape. The tank shape is correct: EPANET has one tank element, and the house rule is EPANET terms. A different shape says there are two element types, which is false. [SPECULATION, from the house rule in CLAUDE.md]
+2. The open-air versus pressure difference is not a first-glance fact. Nobody scanning the map needs it; they need it once they have chosen to inspect the tank. A title is read second, at exactly that moment. [SPECULATION]
+3. Map marks compete with the drawing and with labels. A second tank glyph is the "heavy mark" Tom already rejected. [OBSERVED: Tom's quote in the brief]
+4. Whether the tank is part of an assembly belongs to the Well (the Well is the circle and arrow). The Well already carries that. [OBSERVED Round 17]
+
+Cost: one new string "Pressure tank", times 27 languages (5 right-to-left). I did not check whether it already exists. A bare "Tank" title is unchanged for the open-air form, so no second string there.
+
+Rejected: a sub-element title in the Tables or tree. It reaches fewer readers than the box a clicked tank already opens.
+
+If he wants more on the map later, the cheapest step is the label (a "T1" suffix variant), not the glyph. I would not do it now.
