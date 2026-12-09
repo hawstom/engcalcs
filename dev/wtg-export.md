@@ -138,6 +138,14 @@ named), and that a tank's `Level` is the depth above its base elevation, as EPAN
 not the grade). The reader on `feat/sqlite-reader` reads a project whose alternative names a control set as
 "controls unread" (its own note), so the harness reads the control tables itself.
 
+**Control sets in the page (Task 860).** The page now holds named control sets and a scenario chooses one (`controlSet`). The
+`.inp` each scenario is written from (`wtgScenarioList()` makes each scenario active and exports it) carries that scenario's set,
+so Base's set is what this writer puts in the one logical control set. A child whose set switches pumps or links at different
+times than Base's is already refused by name (`switching`). **Not written yet, the remaining piece:** one logical control set per
+scenario, each child's operational alternative naming its own (`Operational_IdahoControlSetID` per alternative) instead of
+sharing Base's, with each set's clock controls frozen from that scenario's own reference run. Until then a child with a different
+set that switches differently is left out of the file, and one that switches the same is written under Base's set.
+
 The older clock controls kept `ControlType` 1, which they were first written with; Tom's logical control has
 `ControlType` 0, which is the schema default. If a clock control fails to fire while a level control does,
 try 0.
