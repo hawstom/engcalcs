@@ -100,6 +100,10 @@ async function main() {
 			ok(label + ': and the three are in the order clicked, the screen offsets matching the model offsets', Math.abs((pos[1].x - pos[0].x) - 200) < 3 && Math.abs((pos[2].x - pos[0].x) - 400) < 3 && Math.abs((pos[0].y - pos[2].y) - 220) < 3, JSON.stringify(pos.map((q) => [q.x, q.y])));
 			const dt = await drawnTank();
 			ok(label + ': the tank is drawn as itself, at the third click', dt.length === 1 && Math.hypot(dt[0].x - pts[2].x, dt[0].y - pts[2].y) < 14, JSON.stringify([dt, pts[2]]));
+			await P.mouse.click(pts[2].x, pts[2].y); await a.settle(800);
+			const tankTitle = await P.evaluate(() => (document.getElementById('lpn_popup_boxtitle') || {}).textContent || '');
+			ok(label + ': the Properties title of the tank reads ' + (kind === 'welltankp' ? 'Pressure tank' : 'Tank') + ' ' + g.tank, tankTitle === 'Properties: ' + (kind === 'welltankp' ? 'Pressure tank ' : 'Tank ') + g.tank, tankTitle);
+			await P.keyboard.press('Escape'); await a.settle(300);
 			ok(label + ': the Well is drawn alone (no joined drawing)', !(await joinedBox()) || (await joinedBox()).w < 40);
 			ok(label + ': the group carries no apart state', !JSON.stringify(st0.assemblies).includes('apart'));
 			// Delete the Well: select it by its circle, press Delete.

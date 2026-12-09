@@ -78166,7 +78166,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return pc['lpn_tool_add_' + (el && el.type)] || '';
 	}
 	function propsBoxTitleText() {
-		var pc = EngCalcs.pageConfig || {}, base = pc.lpn_popup_boxtitle || 'Properties', what = '', el, w, gs;
+		var pc = EngCalcs.pageConfig || {}, base = pc.lpn_popup_boxtitle || 'Properties', what = '', el, w, gs, asm;
 		if (!currentPopup) { return base; }
 		if (currentPopup.kind === 'multi') {
 			gs = multiGroups();
@@ -78179,7 +78179,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (currentPopup.kind === 'node' || currentPopup.kind === 'link') {
 			el = currentPopup.kind === 'node' ? nodeById(currentPopup.id) : linkById(currentPopup.id);
 			if (!el) { return base; }
-			what = (propsTypeWord(el, currentPopup.kind) + ' ' + el.id).replace(/^ /, '');
+			// The tank of an intact Well with pressure tank is a "Pressure tank" (the map symbol is the same tank); after Explode, or in the open-air form, it is a Tank.
+			asm = currentPopup.kind === 'node' && el.type === 'tank' ? assemblyOfAnyMember('node', el.id) : null;
+			what = asm && asm.kind === 'well' && asm.pt && asm.tank === el.id ? String(pc.lpn_popup_pressure_tank || 'Pressure tank {id}').replace('{id}', el.id)
+				: (propsTypeWord(el, currentPopup.kind) + ' ' + el.id).replace(/^ /, '');
 		} else if (currentPopup.kind === 'assembly') {
 			el = assemblyById(currentPopup.id);
 			what = el ? (pc['lpn_tool_add_' + (el.kind === 'well' ? 'well' : el.kind === 'valve' ? 'valveplus' : 'pumpplus')] || '') + ' ' + el.id : '';

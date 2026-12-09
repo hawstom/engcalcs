@@ -84,6 +84,8 @@ async function main() {
 		await a.settle(900);
 		let rs = await rows();
 		const find = (name) => rs.filter((r) => r.t.indexOf(name) === 0)[0];
+		const boxTitle = () => P.evaluate(() => (document.getElementById('lpn_popup_boxtitle') || {}).textContent || '');
+		ok('the Properties title of the tank of an intact Well with pressure tank reads Pressure tank T1 (Tom 2026-12-08)', (await boxTitle()) === 'Properties: Pressure tank T1', await boxTitle());
 		ok('the box is the tank\'s own (Base elevation row present)', !!find('Base elevation'), rs.map((r) => r.t).join(' | '));
 		ok('diameter, minimum volume and overflow have no row on a pressure tank', ABSENT.every((o) => !find(o)), rs.map((r) => r.t).join(' | '));
 		ok('the four owned rows are listed and none holds a control', OWNED.every((o) => find(o) && find(o).controls === 0), OWNED.map((o) => o + ':' + (find(o) ? find(o).controls : 'missing')).join(' '));
@@ -157,6 +159,7 @@ async function main() {
 		rs = await rows();
 		const boxValues = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_popup_fields label')).map((l) => ({ t: l.textContent.replace(/\s+/g, ' ').trim(), v: Array.from(l.querySelectorAll('input, select')).map((i) => i.value).join('/') })));
 		ok('after Explode the box shows the tank\'s volume curve as a chooser holding W1TV, and no Minimum volume or Tank diameter row (the tank did not show them before), and nothing carries the Well\'s 1000', boxValues.some((r) => /^Tank volume/.test(r.t) && r.v === 'W1TV') && !boxValues.some((r) => /^Minimum volume|^Tank diameter/.test(r.t)) && !boxValues.some((r) => r.v === '1000' || /\b1000\b/.test(r.t)), JSON.stringify(boxValues.filter((r) => /volume|diameter|1000/i.test(r.t + r.v))));
+		ok('after Explode the Properties title of the tank is Tank T1 again', (await boxTitle()) === 'Properties: Tank T1', await boxTitle());
 		ok('after Explode the inputs are typeable (depths, Can overflow, Elevation, Base elevation, and the volume curve chooser) and the sentence is gone', ['Initial depth', 'Minimum depth', 'Maximum depth', 'Can overflow', 'Elevation', 'Base elevation', 'Tank volume'].every((o) => find(o) && find(o).controls > 0) && !(await P.evaluate(() => !!document.querySelector('#lpn_popup_fields .lpn-owned-note'))), OWNED.map((o) => o + ':' + (find(o) ? find(o).controls : 'missing')).join(' '));
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.slice(0, 2).join(' | '));
 		await a.close();
