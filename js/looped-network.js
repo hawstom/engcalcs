@@ -23788,7 +23788,17 @@ var EngCalcs = EngCalcs || {};
 	function finishGroupDelete(list) {
 		var out = [];
 		list.forEach(function (x) {
-			var g = x.g, names;
+			var g = x.g, names, pc = EngCalcs.pageConfig || {}, here = activeScenario();
+			// In a scenario the members are only excluded: one sentence names the assembly and the members that were excluded, as the Base sentence does (lpn_scenario_deactivated takes the id text).
+			if (!here.isBase) {
+				names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && (nodeById(id) || linkById(id)); });
+				if (nodeById(g.id) || linkById(g.id) || names.length) {
+					out.push(String(pc.lpn_scenario_deactivated || '{id} is excluded from the network in {scenario}. It remains in the drawing and in the other scenarios.')
+						.split('{id}').join(g.id + (names.length ? ' with ' + names.join(', ') : '')).split('{scenario}').join(scenarioDisplayName(here)) + ' ' +
+						String(pc.lpn_scenario_delete_in_base || 'To remove it from the drawing, delete it in the {base} scenario.').split('{base}').join(scenarioDisplayName(baseScenario())));
+				}
+				return;
+			}
 			if (g.kind !== 'well' || nodeById(g.nodes[2])) { return; }
 			names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && !nodeById(id) && !linkById(id); }).concat((x.healed || []).filter(function (id) { return id !== g.id; }));
 			out.push(deletedNotice(g.id, names));

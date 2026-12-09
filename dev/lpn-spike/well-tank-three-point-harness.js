@@ -1250,6 +1250,62 @@ for (const door of ['deleteElement', 'deleteSelection']) {
 	L.switchScenario(baseX);
 }
 {
+	// 2026-12-08, Perry: in a scenario Delete on ANY member excludes EVERY member the Base delete would take, and says so naming the assembly; shared members stay
+	const members = (a) => ['W1', 'W1R', 'W1D'].map((id) => ['node', id]).concat([['link', 'W1DV'], ['link', 'W1P'], ['node', a.tee], ['node', a.tank]], a.branch.map((id) => ['link', id]));
+	const isOut = (k, id) => L.effective(k === 'node' ? L.nodeById(id) : L.linkById(id), 'active') === false;
+	const picks = [['node', 'W1'], ['node', 'W1R'], ['link', 'W1P'], ['node', 'TEE'], ['node', 'TANK'], ['link', 'BR0'], ['link', 'BR1']];
+	let n = 0;
+	for (const [pk, pid] of picks) {
+		const doc = fresh();
+		let a = place3(200, 150, 500, 150, 500, 400);
+		const id = pid === 'TEE' ? a.tee : pid === 'TANK' ? a.tank : pid === 'BR0' ? a.branch[0] : pid === 'BR1' ? a.branch[1] : pid;
+		const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
+		L.switchScenario(baseX);
+		const before = JSON.stringify(L.serializeProject());
+		L.createScenario('Peak' + (++n));
+		const sid = L.getScenarios().filter((x) => !x.isBase).slice(-1)[0].id;
+		const before2 = JSON.stringify(L.serializeProject());
+		L.snap(); L.deleteElement(pk, id);
+		ok('in a scenario, Delete on ' + pk + ' ' + id + ' excludes every member of the Well (' + members(a).length + ')', members(a).every(([k, i]) => isOut(k, i)), members(a).filter(([k, i]) => !isOut(k, i)).join(' '));
+		ok('and the notice names the assembly and its members, not just ' + id, /^W1 with /.test(L.lastNotice()) && /T1/.test(L.lastNotice()) && /is excluded from the network in Peak/.test(L.lastNotice()), L.lastNotice());
+		L.switchScenario(baseX);
+		ok('Base is untouched: every member active, nothing deleted', members(a).every(([k, i]) => !isOut(k, i)) && doc.nodes.length === 5 && doc.links.length === 4);
+		L.switchScenario(sid);
+		L.undo();
+		ok('one Undo restores every member', members(a).every(([k, i]) => !isOut(k, i)) && JSON.stringify(L.serializeProject()) === before2);
+		L.switchScenario(baseX);
+	}
+	{
+		// a shared tank stays active, as in Base
+		const doc = fresh();
+		const tk0 = L.addNode('tank', 800, 300), o1 = L.addNode('junction', 900, 300), op = L.addLink('pipe', tk0.id, o1.id, []);
+		L.setMode('add-welltank'); press(200, 150); press(500, 150); press(800, 300, hitNode(tk0.id));
+		const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
+		L.createScenario('PeakShared');
+		L.deleteElement('node', 'W1');
+		ok('in a scenario an adopted tank other pipes use stays active, and the Well\'s own members are excluded', !isOut('node', tk0.id) && !isOut('link', op.id) && isOut('node', 'W1') && isOut('node', 'W1R'), L.lastNotice());
+		L.switchScenario(baseX);
+	}
+}
+{
+	// the one override confirm, driven the way a person makes the override: in a scenario edit the tank, back to Base, Delete the tank
+	const doc = fresh();
+	let a = place3(200, 150, 500, 150, 500, 400);
+	const baseX = L.getScenarios().filter((x) => x.isBase)[0].id;
+	L.createScenario('Edit');
+	L.setProp(L.nodeById(a.tank), 'elev', 9);
+	L.switchScenario(baseX);
+	const before = JSON.stringify(L.serializeProject());
+	const expect = [['node', 'W1'], ['node', 'W1R'], ['node', 'W1D'], ['link', 'W1DV'], ['link', 'W1P'], ['node', a.tee], ['node', a.tank]].concat(a.branch.map((i) => ['link', i])).reduce((n, [k, i]) => n + L.overrideCountForElement(L.ovKeyFor(k, i)), 0);
+	let asked = [];
+	const prev = global.window.lpnDialogAnswerer;
+	global.window.lpnDialogAnswerer = function (req) { asked.push(String(req && req.text)); return false; };
+	L.deleteElement('node', a.tank);
+	global.window.lpnDialogAnswerer = prev;
+	ok('Delete on the tank with a scenario edit asks one question counting every member\'s overrides, the edit among them (' + expect + ')', expect >= 1 && asked.length === 1 && asked[0].indexOf('(' + expect + ')') >= 0, JSON.stringify(asked));
+	ok('Cancel deletes nothing', JSON.stringify(L.serializeProject()) === before && doc.nodes.length === 5);
+}
+{
 	// in a scenario a lone member behaves as the Well does: the whole group is only excluded, nothing is deleted
 	const doc = fresh();
 	let a = place3(200, 150, 500, 150, 500, 400);
