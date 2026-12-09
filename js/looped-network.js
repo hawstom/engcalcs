@@ -73967,7 +73967,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		bar.appendChild(ren);
 		del = libButton(pc.lpn_ctlset_delete || 'Delete set', function () {
 			var users = ctlSetUsers(cur), n = ctlSetControlsOf(cur).length + ctlSetRulesOf(cur).length,
-				text = (pc.lpn_ctlset_delete_confirm || 'Delete control set {name}, with its {n} lines of controls and rules?').replace(/\{name\}/g, function () { return cur; }).replace(/\{n\}/g, String(n));
+				text = (pc.lpn_ctlset_delete_confirm || 'Delete control set {name} and the lines of controls and rules it holds ({n})?').replace(/\{name\}/g, function () { return cur; }).replace(/\{n\}/g, String(n));
 			if (users.length) { text += ' ' + (pc.lpn_ctlset_delete_users || 'These scenarios state it and will use the set they inherit instead: {list}.').replace(/\{list\}/g, function () { return users.join(', '); }); }
 			askDialog({ kind: 'confirm', text: text }, function (yes) {
 				if (!yes) { return; }
