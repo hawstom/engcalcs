@@ -18,7 +18,7 @@ The question: a single-instant solve (`EngCalcs.lpnSolve`, no `opts.epAcc`) stil
 
 ## Results before the fix
 
-125 of 131 within tolerance. The six that failed are all one fault:
+126 of 131 within tolerance. Five failed, all one fault (a sixth, in the table's last row, was my own case):
 
 | Case | Built-in | EPANET | Difference |
 |---|---|---|---|
@@ -27,7 +27,7 @@ The question: a single-instant solve (`EngCalcs.lpnSolve`, no `opts.epAcc`) stil
 | PRV, tie 400 m, emitter below only, 2e-3, PDA | same | same | head 1.8 m |
 | PRV, tie 900 m, emitter below only, 2e-3, PDA | same | same | head 3.8 m |
 | PRV, emitter node above the grade | same | same | head 1.1 m |
-| (a seventh row, PRV closed by the user, was a fault in my case: nothing reached J2; it now has a tie) | | | |
+| (PRV closed by the user failed in both engines: a fault in my case: nothing reached J2; it now has a tie) | | | |
 
 Every other case matched, including all PSV, FCV, TCV and PBV cases, so the head-form emitter was wrong only where a pressure-reducing valve's downstream side is held up by another path (the same circumstance as audit 6, row 3).
 
