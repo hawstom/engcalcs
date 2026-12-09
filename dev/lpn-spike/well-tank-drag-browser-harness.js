@@ -62,10 +62,27 @@ async function main() {
 		const drawnTank = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-tank')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).display !== 'none' && !e.closest('.lpn-asm-hid'); }).map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }));
 		const joinedBox = () => P.evaluate(() => { const e = Array.from(document.querySelectorAll('#lpn_canvas .lpn-node-symbol-well')).filter((x) => x.getBoundingClientRect().width > 0 && !x.closest('.lpn-asm-hid'))[0]; if (!e) { return null; } const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; });
 		const wellRing = (id) => P.evaluate((id) => { const c = document.querySelector('#lpn_canvas circle.lpn-node[data-node="' + id + '"]'); if (!c) { return { found: false }; } const r = c.getBoundingClientRect(), cs = getComputedStyle(c); return { found: true, selected: c.classList.contains('lpn-selected'), w: Math.round(r.width), stroke: cs.stroke }; }, id);
+		const selectedNow = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_canvas .lpn-selected')).length);
 		const hasExplode = () => P.evaluate(() => !!document.querySelector('[data-assembly-explode]'));
 		const drag = async (x, y, dx, dy) => { await P.mouse.move(x, y); await P.mouse.down(); await P.mouse.move(x + dx / 2, y + dy / 2, { steps: 6 }); await P.mouse.move(x + dx, y + dy, { steps: 6 }); await P.mouse.up(); await a.settle(1000); };
 
 		const names = (p) => p.nodes.map((n) => n.id + '@' + n.x + ',' + n.y).sort().join(' ') + ' | ' + p.links.map((l) => l.id).sort().join(' ');
+		// What a plain Junction, Reservoir, Tank and Pump leave selected right after Insert: nothing (measured here, first, before any Well). Every Well form must match.
+		console.log('\n--- plain inserts, for comparison ---');
+		for (const [label, n] of [['Junction', 1], ['Reservoir', 1], ['Tank', 1], ['Pump', 2]]) {
+			await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(800);
+			if (label === 'Pump') {
+				await a.menuClickSub('Insert', 'Junction', 'project');
+				await P.mouse.click(500, 400); await a.settle(600); await P.mouse.click(700, 400); await a.settle(600);
+				await P.keyboard.press('Escape'); await a.settle(300);
+			}
+			await a.menuClickSub('Insert', label, 'project');
+			const before = (await stored()).links.length;
+			for (let i = 0; i < n; i++) { await P.mouse.click(500 + 200 * i, 400); await a.settle(700); }
+			await a.settle(400);
+			const st = await stored(), nsel = await selectedNow();
+			ok(label + ': inserted (' + st.nodes.length + ' nodes, ' + st.links.length + ' links) and nothing is selected right after', (label === 'Pump' ? st.links.length > before : st.nodes.length > 0) && nsel === 0, JSON.stringify([st.nodes.length, st.links.length, nsel]));
+		}
 		for (const [label, kind] of [['Well with tank', 'welltank'], ['Well with pressure tank', 'welltankp']]) {
 			console.log('\n--- ' + label + ' ---');
 			await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
@@ -74,6 +91,7 @@ async function main() {
 			await P.mouse.click(pts[0].x, pts[0].y); await a.settle(700);
 			await P.mouse.click(pts[1].x, pts[1].y); await a.settle(500);
 			await P.mouse.click(pts[2].x, pts[2].y); await a.settle(900);
+			ok(label + ': nothing is selected right after the insertion (as after a Junction, Tank, Reservoir or Pump; Tom 2026-12-08)', (await selectedNow()) === 0, String(await selectedNow()));
 			await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(900);
 			const st0 = await stored(), g = st0.assemblies.filter((x) => x.kind === 'well')[0];
 			const at = (id) => st0.nodes.filter((n) => n.id === id)[0];
@@ -144,7 +162,7 @@ async function main() {
 			ok(label + ': after Explode a click on the Well\'s point opens the chooser listing its coincident members', rows.length >= 3 && rows.some((r) => /W1\b/.test(r)), JSON.stringify(rows));
 			await P.keyboard.press('Escape'); await a.settle(300);
 		}
-		// Round 18: the tank deleted alone turns the Well into a plain Well (one group, the tee and pipes gone); one Undo restores the tank form.
+		// 2026-12-08: the tank deleted alone deletes the whole assembly; one Undo restores the tank form.
 		console.log('\n--- Well with tank, tank deleted alone ---');
 		await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
 		await a.menuClickSub('Insert', 'Well with tank', 'project');
@@ -154,7 +172,7 @@ async function main() {
 		await P.mouse.click(900, 620); await a.settle(700);
 		await P.keyboard.press('Delete'); await a.settle(1000);
 		const s1 = await stored();
-		ok('Well with tank: Delete on the tank alone leaves a plain Well (one group, three nodes, two links)', (s1.assemblies || []).length === 1 && s1.nodes.length === 3 && s1.links.length === 2 && !s1.assemblies[0].tank, JSON.stringify([s1.nodes.map((n) => n.id), s1.links.map((l) => l.id)]));
+		ok('Well with tank: Delete on the tank alone deletes the whole assembly', (s1.assemblies || []).length === 0 && s1.nodes.length === 0 && s1.links.length === 0, JSON.stringify([s1.nodes.map((n) => n.id), s1.links.map((l) => l.id)]));
 		await P.keyboard.press('Control+z'); await a.settle(1000);
 		const s2 = await stored();
 		ok('Well with tank: one Undo restores the tank form', s2.nodes.length === s0.nodes.length && s2.links.length === s0.links.length && s2.assemblies[0].tank === s0.assemblies[0].tank);
@@ -163,6 +181,7 @@ async function main() {
 		await a.newProject('us'); P = a.page; await a.dismissGallery(); await a.settle(1000);
 		await a.menuClickSub('Insert', 'Well', 'project');
 		await P.mouse.click(500, 400); await a.settle(800);
+		ok('Well: nothing is selected right after the insertion', (await selectedNow()) === 0, String(await selectedNow()));
 		await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(400);
 		await P.mouse.click(500, 400); await a.settle(800);
 		const wring = await wellRing('W1');
