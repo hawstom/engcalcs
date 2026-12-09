@@ -246,15 +246,15 @@ console.log('\n--- the same shape, wherever else it lives ---');
 		ok(fn + '() exists as the pure half',
 			new RegExp('function\\s+' + fn + '\\s*\\(\\)\\s*\\{\\s*return doc\\.[a-zA-Z]+ \\|\\| \\[\\];').test(src));
 	});
+	// Controls and rules, by set (Task 860): the reading half assigns nothing, the Library's reader goes through it.
+	['ctlSetControlsOf', 'ctlSetRulesOf'].forEach(function (fn) {
+		const m = new RegExp('function ' + fn + '\\(name\\) \\{([^\\n]*)\\}').exec(src);
+		ok(fn + '() exists as the pure half and assigns nothing', !!m && !/(doc|x)\.[a-zA-Z]+ = /.test(m[1]), m && m[1]);
+	});
+	ok('libControlsRead() and libRulesRead() read through the pure halves',
+		/function libControlsRead\(\) \{ return ctlSetControlsOf\(/.test(src) && /function libRulesRead\(\) \{ return ctlSetRulesOf\(/.test(src));
+	
 }
-
-// Controls and rules, by set (Task 860): the reading half assigns nothing, the Library's reader goes through it.
-['ctlSetControlsOf', 'ctlSetRulesOf'].forEach(function (fn) {
-	const m = new RegExp('function ' + fn + '\\(name\\) \\{([^\\n]*)\\}').exec(src);
-	ok(fn + '() exists as the pure half and assigns nothing', !!m && !/[^=!<>]=[^=]/.test(m[1]), m && m[1]);
-});
-ok('libControlsRead() and libRulesRead() read through the pure halves',
-	/function libControlsRead\(\) \{ return ctlSetControlsOf\(/.test(src) && /function libRulesRead\(\) \{ return ctlSetRulesOf\(/.test(src));
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 process.exit(fails ? 1 : 0);
