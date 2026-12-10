@@ -90,7 +90,7 @@ rows) are counted only when present. Regenerate with
 | `lpn_set_sub_nodeLink` | 1 | 1 | 0 | 0 |
 | `lpn_set_sub_mapDisplay` | 22 | 19 | 0 | 3 |
 | `lpn_set_sub_page` | 3 | 0 | 3 | 0 |
-| `lpn_set_sub_idPrefixes` | 7 | 7 | 0 | 0 |
+| `lpn_set_sub_idPrefixes` | 8 | 8 | 0 | 0 |
 | `lpn_set_sub_defaults` | 5 | 5 | 0 | 0 |
 | `lpn_set_sub_customProps` | 10 | 10 | 0 | 0 |
 | `lpn_set_sub_solver` | 3 | 2 | 1 | 0 |
@@ -99,7 +99,7 @@ rows) are counted only when present. Regenerate with
 | `lpn_set_sub_hydraulics` | 15 | 15 | 0 | 0 |
 | `lpn_set_sub_energy` | 5 | 5 | 0 | 0 |
 | `lpn_set_sub_quality` | 2 | 2 | 0 | 0 |
-| **Total** | 136 | 129 | 4 | 3 |
+| **Total** | 137 | 130 | 4 | 3 |
 
 Controls whose home is not their heading's default, as observed:
 

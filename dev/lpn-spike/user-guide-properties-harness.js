@@ -3,7 +3,7 @@
 //
 // The chapter is the entry for the Properties box. Real Chromium:
 //   1. Every interface name the chapter quotes is the language file's own, read from it.
-//   2. The entry renders in the Guide with its six terms, and a search finds it.
+//   2. The entry renders in the Guide with its seven terms, and a search finds it.
 //   3. The worked example is performed on Net1 as the chapter says: Pipe 10's inputs and results, then
 //      Pipes 31 and 113 selected together, Various, the notice, both pipes at 10 in., one Undo.
 //   4. The behaviour the chapter states: results follow a link's inputs and sit among a node's, the
@@ -28,7 +28,7 @@ const QUOTES = {
 	lpn_guide_prop_example_def: ['lpn_field_diameter', 'lpn_multi_varies']
 };
 const TERMS = ['lpn_guide_prop_open_term', 'lpn_guide_prop_edit_term', 'lpn_guide_prop_id_term', 'lpn_guide_prop_scn_term',
-	'lpn_guide_prop_multi_term', 'lpn_guide_scn_example_term'];
+	'lpn_guide_prop_multi_term', 'lpn_guide_prop_virtual_term', 'lpn_guide_scn_example_term'];
 
 async function main() {
 	const env = require(path.join(L.REPO, 'dev', 'browser-pass', 'lib', 'env.js'));
@@ -75,7 +75,7 @@ async function main() {
 		console.log('\n2. The entry renders in the Guide, and a search finds it');
 		await openGuide(a);
 		const en = await entry(P, 'lpn_popup');
-		ok('the Properties entry is in the Guide, with its six terms in order', !!en && TERMS.every((k, i) => en.dts[i] === enString(k)), en && JSON.stringify(en.dts));
+		ok('the Properties entry is in the Guide, with its seven terms in order', !!en && TERMS.every((k, i) => en.dts[i] === enString(k)), en && JSON.stringify(en.dts));
 		ok('...after the box\'s opening paragraph', !!en && en.text.indexOf(plain(enString('lpn_guide_text_popup')).slice(0, 30)) >= 0);
 		ok('a search for "Shift-click" shows the Properties entry', await searchFinds(a, 'lpn_popup', 'Shift-click'));
 		await P.keyboard.press('Escape');
@@ -207,7 +207,7 @@ async function main() {
 		await b.settle(1200);
 		await openGuide(b);
 		const es = await entry(b.page, 'lpn_popup');
-		ok('the Spanish page shows the Properties entry with its six terms', !!es && TERMS.every((k, i) => es.dts[i] === esString(k)), es && JSON.stringify(es.dts.slice(0, 2)));
+		ok('the Spanish page shows the Properties entry with its seven terms', !!es && TERMS.every((k, i) => es.dts[i] === esString(k)), es && JSON.stringify(es.dts.slice(0, 2)));
 		ok('no page errors (Spanish)', b.errors.length === 0, b.errors.slice(0, 2).join(' | '));
 		await b.context.close().catch(() => {});
 	} catch (e) {
