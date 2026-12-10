@@ -4973,6 +4973,32 @@ OBSERVED (re-verify; real Chromium, branch worktree vs master 947d5ad31; probes 
 - UX note: the first view is four grey buttons with no visible cue to select; the only hint is the hover tip (it does show on a disabled button). Tap targets 31x23 px.
 - library-order-harness.js 159 checks pass (it extracts the real functions). NOT DONE: mutation test, saved-on-master file opened literally (verified by diff: no load/serialize code touched, and Net1's list order identical on both trees), .inp export byte-exactness re-run, Tom's own window, light/dark.
 
+## 2026-11-11 feat/assembly round 6 (b1c503b3b over a61a2177f), Task 822
+OBSERVED (re-verify; real Chromium, Net1 plus fixture; probes in scratchpad pp/; pictures _panel/www/img/pump-plus/perry-*-v9.png):
+- Valve symbol at a Well: NOT reproduced. Census of every symbol element within 400 px of the Well, both forms (simple on Net1, tank on Net1 and the fixture), at 14 zoom notches, selected, deselected, dragged, undo, redo, in a new scenario, after Explode then undo and redo, after reload, and after a run with curves chosen: only the one Well symbol (and its box and backdrop). Valve and pump symbols appear only after Explode, as they should.
+- Click-vanish: Pump+, Valve+ and Well blocks each stayed drawn through click label, click node, click empty, zoom out 3 and in 3, twice. Label is one block per assembly, headed by ID.
+- Ordinary labels: branch vs a61a2177f, text and pixel positions identical at 7 zoom steps on Net1, Net2, Net3, Novato at 1920, 1500, 1000 and 420 wide (leader counts too).
+- Defect: a Pump+ block crosses a pipe on Net1 (P1 beside L111 at every window size 420-1920); in a nine-Pump+ stress, 6 of 9 blocks cross a pipe.
+- Not reproduced: "block sheds to P1 Q=" on Net1's opening view, at five window sizes.
+- Controls first open shows the two controls; Explode tip text is Tom's exact wording (tank form), simple form has its own.
+NOT DONE: mutation test of the harnesses; DEM; Tom's own window; light/dark; the 30-degree leader rule is gone, only observed as long leaders from ordinary nodes (unchanged from base).
+
+## 2026-11-13 feat/assembly round 7 (3331c5c9a), Task 822
+OBSERVED (re-verify; real Chromium, Net1 plus curves DD1/PC1 added; probes in the session scratchpad pv/; pictures _panel/www/img/pump-plus/perry-*-v10.png):
+- Panel step 1 says "Map, Insert": the Insert fly-out is under WATER. Pressing Pump cycles Pump, Pump+, Well, Well with tank as written.
+- Without curves a solve is refused (banner) and the Well's block has no numbers; Net1 has no drawdown curve, so Tom must make one in Edit curves. The steps say "run a solve" only. Net1's label settings have no Head, so the W1R and W1D rows do not exist until Head is ticked.
+- Block, Head ticked: stacked only when the placer stacks (zoom 8 on L21): "W1 Z=697.64 Q=1268.1 / W1R H=597.64 / W1D H=572.27 / W1P H=999.41 P=130.76" = his example. At fit and in a free spot it is ONE LINE ("W1 Z=0.00 W1R H=-100.00"), as ordinary multi-field labels are.
+- Well spliced into L21: the whole block is hidden at fit and for 6 zoom notches (2.5 s settle), shown from notch 7. Open ground and L112: shown at every notch.
+- Properties: Flow once above headings, Pressure only under Junction W1P. Confirmed.
+- Symbol: toolbar icon and map symbol read as the sketch; map symbol is a constant 45x39 px at every zoom; upper cylinder filled light blue (sketch is not). Well with tank toolbar icon is a blob at toolbar size.
+- Well with tank, 5 cases (tee at well / on pipe / on junction / on open ground; tank open ground / existing tank): each three presses, prompts right, one Ctrl+Z restores baseline. Tee on a tank refused by name. Escape after press 2 leaves well+tee, tool stays armed, one Undo removes both.
+- Tee at the well's own point: clicking the symbol's exact centre opens Junction J1, not the Well; the Well opens 8 px below centre.
+- Controls: library shows "LINK W1 OPEN IF NODE T1 BELOW 5 / CLOSED ... ABOVE 15", "Written by well W1. Change it in the Properties box of the well."
+- Explode: members stay, well symbol gone, no status-bar notice; the old block (heading W1 + rows) is still drawn after 1.5 s; one Undo restores the Well.
+- Morph: selecting the Pump+, Valve+, Well symbol (box title "Pump+ P1" etc.) and morphing to each offered type separates the group, status bar names it, one Undo restores the group. Tank form: tee J1, tank T1, pipe L2 each separate W1 and one Undo restores. NOT exercised in Chrome: a member picked from a table row (my table selection did not change the selection).
+- Ordinary labels vs CURRENT master (main checkout served on a temporary port): text identical on Net1 at 3 zooms and Novato at 2 zooms; Novato fit shows no labels on either. The master preview on 8100 is STALE (its looped-network.js differs from the main checkout) and differs from the branch in 5-9 Net1 labels.
+- Label drag: Net1 and Novato (dpr 2, fit and +4 notches, 3 alternating drags), master, the branch and stale 8100: pointer stays on the box (0 px worst). First drop of a Novato label ends 29 px lower than the pointer's travel on all three trees. Builder's 31-63 px drift NOT reproduced.
+NOT DONE: mutation test of harnesses; old one-point Well file; Tom's window; light/dark; the label-drag-track harness itself (builder's and another session holds the lock).
 ## 2026-11-11 feat/contour-controls (d563be90d), Task 858
 OBSERVED (re-verify; real Chromium, Net3, master 27710ab0f vs branch; probes in scratchpad q/):
 - Old project, Color nodes by none/head/pressure, box opened: plot image (hash), legend, dots coloured identical to master in all three. Box order and tips as built; phone 390: box 4..386, no overflow.
@@ -5035,6 +5061,26 @@ OBSERVED (re-verify; real Chromium via the branch's own env.js server, Net1 well
 - Symbol tint equals reservoir and tank (same class, one colour). Phone 390x844: box fits, no sideways scroll, Well label hidden at the opening view.
 - NOT DONE: scenario in the browser (my New-scenario click made no scenario), Tables and Find renames, rename refusal wording (the harness answers dialogs, a plain junction shows none either), builder's harness mutation test, light/dark.
 
+## 2026-11-16 feat/assembly round 11 (5e87804d4), Task 822: Well with pressure tank
+OBSERVED (re-verify; real Chromium via the branch's env.js server, Net1 well-test-net1.lwn, US units, scratchpad p1..p21.js; node probe copied from well-tank-three-point-harness.js):
+- BLOCKER: the default 40/60 psi (and every pump-off that is a multiple of 10 psi, 50/70/80...) in US units refuses to solve with "These wells need a pump-on level below the pump-off level..." (code well-levels). Cause: syncPressureTank writes a.pumpOff with toFixed(4) (138.4722) and the tank maxLevel with toPrecision(8) (138.47219); lpnDiagnose says off > lvMax. Reproduced in node (US: 40/60 FAIL, 35/55 ok, 45/65 ok; 20/40 FAIL, 25/45 ok) and in the page. SI passes (42 exact), which is the only unit the new harness checks.
+- EPS 2 h, 1 min step, 35/55 psi, 2 gpm, 10 gpm class pump: both engines give the same numbers and the pump cycles every ~3 min; drawdown 5.2 gal for 2.7 ft3 at 33/35/55 (Boyle), plausible. Tank label H stays at the initial head (103.85) while P moves; Net1's own tank does the same (H=970 flat), so not this round's.
+- Insert: Pump button takes 5 presses to reach the form, or Project > Insert (2 clicks); 3 map clicks; then the box: 2 curve selects (curves must already exist) and nothing else if the defaults solved. .inp export (;ASSEMBLY PT=, ;VOLUME, controls in head), re-import, Explode (tank box editable, no "Written by"), Undo regroup all hold. Phone 390: box fits, no sideways scroll.
+- NOT DONE: mutation test of the harnesses, project-file Save as and reopen in the browser, Insert menu icon at real size, scenarios, light/dark, other languages.
+
+## 2026-11-17, feat/assembly round 12 (tank lock), Perry
+
+- OBSERVED: `check_all --fast` fails only payload freshness (expected). Both lock harnesses pass (8/8, three-point all passed). Find and replace on Tank diameter leaves T1 at 15 and says "Written by well W1..." under Replace.
+- OBSERVED: the tank's locked rows show Tank diameter 15, Minimum volume, Can overflow, with the sentence, but the Well's own Properties has no diameter, minimum volume or overflow row: three locked inputs with no door. The sentence is clipped at the panel width ("...Properties box of the") and sits below X, Y, Mixing model, away from the locked rows. The tank's "Tank volume" row is the curve ID while the Well's "Tank volume (m^3)" is the vessel size.
+- SPECULATION: diameter is ignored by the solver when a volume curve is present, so the lock is harmless to results.
+- Not exercised: Tables cell look, scenario typing by hand, Undo of Explode, US units wizard.
+
+## 2026-11-18, feat/assembly round 13 (Task 822), Perry
+
+- OBSERVED (real Chromium, fresh New project, Insert > Well with pressure tank, three clicks, no curves chosen; Total tank volume 1000): the exploded tank's Minimum volume is blank, [TANKS] MinVol is 0 in the .inp before and after, the tank row set and the volume curve are identical before and after. Tom's item 3 not reproduced. Open-air form: Minimum volume 1000 only when typed as the Well's Minimum volume, and then it stays 1000 as such.
+- OBSERVED: the tank's box opens with the Associated-with-Well sentence; the Well's box carries Total tank volume and, in the tank section, Elevation, Base elevation and the open-air inputs, typeable.
+- OBSERVED: N1 arrow head stands clear of the circle on the map and on r13-well-symbol-proofs.png.
+- NOT CHECKED: curves chosen (two-curve path), a hand look at the symbol zoomed in on the map.
 ## 2026-11-16 feat/pick-chooser round 4 (5f4e3d383), Task 861
 OBSERVED (re-verify; real Chromium via env.js server; probes in scratchpad p/: geo.js measures the drawn ink of each glyph and node by sampling isPointInFill/Stroke, sweep.js presses at the overlap, node centre and nearest ink point):
 - Net3 pumps 10 and 335, mouse, opening view and 4/8/12 notches out, and phone 8 out: every pair whose ink visibly overlaps opens a box at the overlap (junctions 10, 60, 61 and the Lake at opening); no pair with a clear gap opened one (601 at 3.8-8 px gap, 123, River at 0.7 px gap with zero ink overlap, none). Phone opening view: pump 10 is off screen (x -151).
@@ -5116,6 +5162,32 @@ OBSERVED (re-verify; real Chromium, Net1 EPS 25 frames to 24 h, desktop 1400x900
 - OBSERVED: transport-ends-browser-harness passes (46 ok). Own drive, real Chromium, Net1 EPS, Junction 10: thin blue time line (1.5px, token colour) visible at 0:00 on the left plot edge in the bottom pane and on the phone Properties graph; hover shows crosshair + time/value readout and changes nothing; click set 15:00, drag scrubbed; phone tap and sideways drag set time, readout shown with finger down; no page errors.
 - OBSERVED: the run-finished Calculate dialog sits over the right of the bottom graph on first run (pre-existing, not this branch).
 - Not checked: how it feels under a real finger; pixel look beyond screenshots.
+## 2026-11-18 feat/assembly round 14 (40f324fae), Task 822, Perry
+OBSERVED (re-verify; real Chromium via the branch's env.js server, well-test-net1.lwn, scratchpad r14a-r14h.js):
+- Tom's (a) path (pressure form, 40/60 psi, Total tank volume 1000, curves chosen): tank T before Explode = lock sentence + "Tank volume W1TV"; after Explode = Tank volume chooser W1TV, no Tank diameter, no Minimum volume; head 815.39 and available volume 185.31 identical before and after. Stored min volume is blank, diameter 50 kept hidden. "Can overflow" row appears after Explode and was not there before (minor).
+- Well's tank inputs, both forms: type+Tab, Enter, Base/Elevation, overflow select, Undo, scenario/save per the builder's harness (96/96 pass, lock 14/14). Scroll position survives a commit; Enter drops focus to body; Ctrl+Z closes the box (generic). Negative diameter -5 is accepted on the Well's box with no warning.
+- Pressure form: the Well's box offers only Elevation and Base elevation for the tank; no diameter, minimum volume, overflow anywhere (by design).
+- FINDABILITY: the tank section is the LAST section of the Well's box, about 1400 px below the top (1.5 screens at 1000 px), under 7 result sections; nothing at the top of the Well's box says a tank is there. Same layout as round 13, when Tom called the entry "disabled".
+- Toolbar: Reservoir button cycles Reservoir, Well, Well with tank, Well with pressure tank (key 3 the same); Pump cycles Pump, Pump+. Insert menu: Reservoir, Well, Well with tank, Well with pressure tank, Tank, Pipe, Virtual pipe, Pump, Pump+. Phone width: toolbar hidden by design (menus only); Insert menu carries every form.
+- NOT CHECKED: EPS and both engines before/after Explode, .inp round trip by hand, dark theme, other languages.
+
+## 2026-11-20 feat/assembly round 15 (c984e0fca, 30761b129, ccad4eace), Perry
+OBSERVED (re-verify; real Chromium, branch's env.js server, scratchpad p2-p9; blank project and the pressure-tank fixture with crs EPSG:2234):
+- Both forms: tank's Elevation typeable on its own box, standard DEM row (Read DEM / Use DEM) present once, same as a plain tank (the row needs a locatable project plus a token; a blank unreferenced project shows none, on a plain tank too). Base elevation, depths, diameter, volume read-only under the lock sentence. Typing 123 stores elev=123 on the tank only; the Well's own elevation edit (50) moved the tee and the Well's nodes, not the tank. Survives reload, Undo (123 back from 200), and a scenario (physical alternative elev=33, Base stays 0). .inp export writes the tank's [TANKS] column as Base (the Elevation when Base is blank); re-import keeps 15/27 and the assembly. Ground 123 with Base 60 exports only 60 and re-imports as 60 (pre-existing 2026-10-11 ruling: ground has no [TANKS] column).
+- Blank Base follows the tank's Elevation: head = Elevation + depth (15+35=50; 123 with Well Base 60 gives head 95, pressure -28).
+- Label: beside the vessel, clear of vessel and circle, both forms. Drag follows the pointer with a constant offset, one relayout from one line to three lines at the press (same as a plain tank). Undo/redo of the drag fine. Explode keeps the label (offset kept, now at the tank's own point). Zoom to fit includes it, before and after Explode.
+- DEFECT candidate: pressing the joined vessel and dragging moves the tank's hidden real point (799,467 to 842,411) while the drawing does not move at all; Explode later shows the tank elsewhere.
+- Review queue holds no R-450 in this worktree (next free R-448); Tom's 11-20 words are not in it.
+- NOT DONE: Use DEM click (no network), look at real zoom, dark theme, phone, other languages, mutation test of the builder's harnesses (their two run green).
+- TRAP: the browser-pass Session auto-answers in-page dialogs until `delete window.lpnDialogAnswerer`; until then New scenario creates nothing and says nothing.
+
+## 2026-11-22 feat/assembly round 16 (10a20ffd3, 51f4bec97, 81da94337), Perry
+OBSERVED (re-verify; real Chromium, branch's env.js server, scratchpad probe.js/probe2.js, pressure-tank form; screenshots perry-asm16-*.png):
+- Drag of the joined vessel now: tank drawn alone at the pointer, Well alone (symbol 26 px to 11 px wide), group kept, `apart` saved, Undo restores point and joined drawing, reload keeps it, Explode keeps the tank where dragged. Plain click on the vessel does not break it; dragging the Well circle keeps it joined.
+- SURPRISE: a 4 px drag breaks the joined drawing (apart=true) and re-centres the tank on the pointer; tank point jumped 699 to 520 (the hidden point was ~180 units off the drawn vessel). No drag threshold seen.
+- Scenario vessel drag: apartIn {s1:true}; Base still joined after switching back.
+- Zero tank diameter flagged "EPANET does not accept zero or a negative number here." but EPANET (and lpn-native-run) treat zero area as a reservoir, not a refusal; claim doubtful for zero.
+- NOT DONE: typed X/Y by hand in a box, .inp round trip by hand (node harness only), dark theme, other languages, mutation test.
 
 ## 2026-11-20 feat/wtg-page-scenario (b3b7f3d43..1c3ac51e3), Perry
 
@@ -5160,6 +5232,27 @@ OBSERVED (re-verify; real Chromium 390x844 DPR 3 isMobile touch, CDP touch taps,
 - OBSERVED: Convert as line sits tight under the Head row with no gap; the warning glyph renders as a box in headless Chromium (font, probably environmental).
 - Not checked: scenario overrides with numbers (Net1's are empty; harness covers only convert); how the glyph looks in Tom's browser.
 
+## 2026-12-06 feat/assembly round 17 (116f3123e), Perry
+- OBSERVED (Chromium, US new project): Well with tank and Well with pressure tank both place W1 at click 1, tee J1 at click 2, tank T1 at click 3, two pipes, each drawn as itself; Insert prompts name tee then tank at clicks 2 and 3; tank box says "Associated with Well W1"; dragging the tank moves only the tank; Delete on the Well removes 8 parts in one step with a notice; Ctrl+Z restores ids, positions, controls and curves exactly.
+- OBSERVED: tee clicked on an existing pipe, Well deleted: pipe stays as L1 and L2 on the kept tee. Well elevation 50 -> tee 50, tank 0 (does not follow). Spanish page: the new notice shows in English (key absent from es).
+- OBSERVED: deleting tank or tee alone ends the group entirely, leaving the Well's reservoir, valve and pump as loose ordinary elements.
+- Not checked: scenario delete, old APART files, mutation test, look in Tom's browser.
+
+## 2026-12-07 Perry, feat/assembly round 18 (0627d6dd5..HEAD)
+- OBSERVED (real Chromium, Net1, own scripts in scratchpad perry18*.js): fresh Well (plain, tank, pressure) shows ring, 53 px, selected on click. Delete Well spliced on pipe 11 gives back pipe 11 (5280, 11>12) and original node/link set; one Undo restores. Tank-only, branch-pipe-only deletes: plain Well, pipe 11 healed to 5280. Pressure tank curve count 2->1 after tank-only.
+- OBSERVED DEFECT: Base delete of tank with scenario overrides on tee J1 (n:J1), L2, T1: confirm counts 2 (T1, L2), should be 3. J1 is spared by tankFormRest() as "used" by the splice halves, but healSplitTee merges it away, so its override is lost uncounted (Undo restores).
+- OBSERVED: delete tee only on a spliced tee: J1, L2, L3, T1 go AND pipes 11 and L1, so pipe 11-12 is missing from the network; notice does not name 11 or L1. Documented as "not done" in assemblies.md.
+- OBSERVED: plain Well spliced into a pipe, Delete: notice "Deleted W1 with W1R, W1D, W1DV, W1P, W1, L1." names W1 twice.
+- OBSERVED: round-17 project (teeSplit/wellSplit stripped) reopens, tank-only and Well delete work, no heal, no errors.
+- OBSERVED: Morph > Vertex on open-ground tee works, group dissolves, no errors; on a spliced tee refused by name (4 pipes).
+- TRAP: Session installs window.lpnDialogAnswerer that auto-answers confirms; delete it to see a confirm. Pipe click targets: polyline.lpn-link, not path[data-link].
+
+### Addendum, re-run on 6237f70b5 (OBSERVED, real Chromium)
+- Confirm now says (3) for tank delete with overrides on J1, L2, T1; Cancel keeps tank; OK drops them; Undo restores them.
+- Tee-only on spliced pipe 11: pipe 11 rejoined (5280, 11>12), J1/L1 gone, notice "Deleted J1 with L2, L3, T1, L1."; Undo exact; Well delete after restores original.
+- Same with L1 diameter changed: tee J1 stays holding both halves (11 and L1 intact), Well plain. Notice reads "Deleted L2 with L3, T1." (names L2 though user pressed Delete on the tee; tee itself survives).
+- Plain spliced Well delete: "Deleted W1 with W1R, W1D, W1DV, W1P, L1." W1 once.
+- Re-passed: branch pipes L2/L3, pressure tank, Morph (open ground and spliced), r17-style reopen, ring.
 # Perry, feat/assembly round 19 (tip 77aab5d72), 2026-12-08
 OBSERVED: builder harness well-tank-drag (52 checks) and three-point harness pass. My own Chromium drive: open ground and on-pipe Well with tank / pressure tank, delete well/tank/tee by Delete key: whole assembly goes, one Undo restores exactly; Properties title "Pressure tank T1" / "Tank T1"; nothing selected after insert. Halves identical: pipe rejoins. Halves differing (L2 diameter doubled): tee J3 and both halves stay, notice omits J3. Existing junction as tee, existing tank with other pipes: they stay, notice omits them. Delete tool: same. Scenario Peak: members only excluded, no "Deleted".
 NOT VERIFIED: override confirm (my injected overrides did not trigger even the plain-junction confirm; probe flaw). Tables delete.

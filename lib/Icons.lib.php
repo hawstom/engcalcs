@@ -45,6 +45,33 @@
 define('EC_ICON_OPEN_TAG', '<svg class="ec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
 	. ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">');
 
+// **THE WELL IS A CIRCLE WITH AN ARROW, AND ITS TANK IS JOINED TO IT** (Tom's sketches of 2026-11-17, adopted in round 12: "OK. Adjust the arrow per previous comments."; and
+// "N1 has the arrow too close to the circle. But N2 and N3 are good. Make N1 like N2 and N3."): the Well is a circle on a vertical arrow whose head stands clear of the
+// circle and whose shaft runs through it and out below; a Well with tank is that mark joined to a rectangle; a Well with pressure tank, to a capsule. All three share the
+// circle's size and the arrow's reach, so one set of numbers moves them together. The FIRST path is the silhouette, the circle and the vessel: the map fills it with its tint
+// and uses it as the grab shape. It carries `data-ax data-ay` (the circle's centre, the point the map puts on the node) and `data-x0 data-y0 data-x1 data-y1` (the drawing's
+// bounds, in the 24-unit frame), which JS reads (wellGeometry()) so no number is written twice.
+define('EC_WELL_R', 4.3);          // the circle's radius
+define('EC_WELL_CY', 14);          // the circle's centre, from the top
+define('EC_WELL_ARROW_TOP', 3);    // the arrow's tip
+define('EC_WELL_ARROW_BOTTOM', 21.5);   // where the shaft ends, below the circle
+define('EC_WELL_JOIN_X', 13.5);    // where a vessel begins
+function ecWellMark($cx, $vessel, $join, $vy = 0) {
+	$r = EC_WELL_R; $cy = EC_WELL_CY; $t = EC_WELL_ARROW_TOP; $e = EC_WELL_ARROW_BOTTOM; $w = 3; $h = 3.2;
+	$circle = 'M' . ($cx - $r) . ' ' . $cy . 'a' . $r . ' ' . $r . ' 0 1 0 ' . (2 * $r) . ' 0a' . $r . ' ' . $r . ' 0 1 0 ' . (-2 * $r) . ' 0Z';
+	$x1 = $vessel === '' ? $cx + $r : 22.5;
+	$vc = $vessel === '' ? '' : ' data-vx="' . ((EC_WELL_JOIN_X + 22.5) / 2) . '" data-vy="' . $vy . '"';
+	return '<path data-ax="' . $cx . '" data-ay="' . $cy . '"' . $vc . ' data-x0="' . ($cx - $r) . '" data-y0="' . $t . '" data-x1="' . $x1 . '" data-y1="' . $e . '" d="' . $circle . $vessel . '"/>'
+		. '<path d="M' . $cx . ' ' . $e . 'V' . $t . 'M' . ($cx - $w) . ' ' . ($t + $h) . 'L' . $cx . ' ' . $t . 'L' . ($cx + $w) . ' ' . ($t + $h) . '"/>'
+		. ($join ? '<path d="M' . ($cx + $r) . ' ' . $cy . 'H' . EC_WELL_JOIN_X . '"/>' : '');
+}
+// A Well on its own stands at the middle of the frame; with a tank the circle moves left to make room for the vessel.
+function ecWellIcon() { return ecWellMark(12, '', false); }
+// An open-air tank, a rectangle (N2 of the proofs).
+function ecWellTankIcon() { return ecWellMark(7, 'M' . EC_WELL_JOIN_X . ' 9h9v10h-9Z', true, 14); }
+// A pressure tank, an upright capsule (N3).
+function ecWellPressureTankIcon() { return ecWellMark(7, 'M' . EC_WELL_JOIN_X . ' 10a4.5 4.5 0 0 1 9 0v7a4.5 4.5 0 0 1-9 0Z', true, 13.5); }
+
 $ec_icons = array(
 
 	// ---- Menu bar ----
@@ -244,6 +271,16 @@ $ec_icons = array(
 	// (r 4.25), as he asked: "as similar as possible in size and weight to the Junction tool icon";
 	// the pipe and the next junction are dashed, square-ended because round caps would close the gaps.
 	'chain'      => '<circle cx="5.75" cy="5.75" r="4.25"/><path d="M8.8 8.8L15.2 15.2" stroke-dasharray="2.2 1.9" stroke-linecap="butt"/><circle cx="18.25" cy="18.25" r="4.25" stroke-dasharray="2.4 2" stroke-linecap="butt"/>',
+	// **VIRTUAL PIPE** (Task 822; Tom's sketch, 2026-10-25): the pipe icon's two end ticks with the run dotted.
+	'virtual'    => '<path d="M5 12H19" stroke-linecap="butt" stroke-dasharray="1.2 2.4"/><path d="M5 7.5V16.5M19 7.5V16.5"/>',
+	// **WELL**: see ecWellMark(). One drawing, which is also the Well's map symbol.
+	'well'       => ecWellIcon(),
+	// **WELL WITH TANK**: see ecWellTankIcon().
+	'welltank'   => ecWellTankIcon(),
+	// **WELL WITH PRESSURE TANK**: see ecWellPressureTankIcon().
+	'welltankp'  => ecWellPressureTankIcon(),
+	'valveplus'  => '<path d="M3 3v18l9-9z"/><path d="M21 3v18l-9-9z"/><path d="M19 0V10M14 5H24"/>',
+	'pumpplus'   => '<path d="M9 7H22.5V13H15A6 6 0 1 1 9 7Z"/><path d="M19 0V10M14 5H24"/>',
 	'text'       => '<path d="M5 6h14"/><path d="M12 6v14"/><path d="M9 20h6"/>',
 	// **A SHAPE (Task 779): Tom's own freehand drawing, an irregular open polyline of four strokes**
 	// (Tom, 2026-10-12: *"I didn't draw an open pentagon ... and I didn't want a broken regular convex

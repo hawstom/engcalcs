@@ -323,13 +323,43 @@
      "parent": "Insert"
     },
     {
+     "id": "project/menu_insert/tool_add_virtual",
+     "label": "Virtual pipe",
+     "parent": "Insert"
+    },
+    {
      "id": "project/menu_insert/tool_add_pump",
      "label": "Pump",
      "parent": "Insert"
     },
     {
+     "id": "project/menu_insert/tool_add_pumpplus",
+     "label": "Pump+",
+     "parent": "Insert"
+    },
+    {
+     "id": "project/menu_insert/tool_add_well",
+     "label": "Well",
+     "parent": "Insert"
+    },
+    {
+     "id": "project/menu_insert/tool_add_welltank",
+     "label": "Well with tank",
+     "parent": "Insert"
+    },
+    {
+     "id": "project/menu_insert/tool_add_welltankp",
+     "label": "Well with pressure tank",
+     "parent": "Insert"
+    },
+    {
      "id": "project/menu_insert/tool_add_valve",
      "label": "Valve",
+     "parent": "Insert"
+    },
+    {
+     "id": "project/menu_insert/tool_add_valveplus",
+     "label": "Valve+",
      "parent": "Insert"
     },
     {

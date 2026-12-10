@@ -1366,11 +1366,13 @@ html[lang="zh"] .ec-welcome {
 	cursor: pointer;
 }
 .lpn-node-reservoir, .lpn-node-tank { fill: none; stroke: none; pointer-events: none; }
+.lpn-node-junction.lpn-asm-host { fill: none; stroke: none; pointer-events: none; }
 .lpn-node-symbol, .lpn-link-symbol { pointer-events: none; }
 :root {
 	--lpn-map-ink: var(--ec-map-asset);
 }
-.lpn-node-symbol-reservoir, .lpn-node-symbol-tank { color: var(--lpn-map-ink); }
+.lpn-node-symbol-reservoir, .lpn-node-symbol-tank, .lpn-node-symbol-well { color: var(--lpn-map-ink); }
+.lpn-asm-hid { display: none; }
 .lpn-link-symbol-pump { color: var(--lpn-map-ink); }
 .lpn-link-symbol-valve { color: var(--lpn-map-ink); }
 .lpn-node-symbol-backdrop, .lpn-link-symbol-backdrop { stroke: none; fill: var(--lpn-map-bg, #fff); }
@@ -1381,6 +1383,9 @@ html[lang="zh"] .ec-welcome {
 .lpn-link-pump { stroke: var(--lpn-map-ink); }
 .lpn-link-closed {
 	stroke-dasharray: calc(2.571 * var(--lpn-lw, 0)) calc(2 * var(--lpn-lw, 0));
+}
+.lpn-link-virtual {
+	stroke-dasharray: calc(0.5 * var(--lpn-lw, 0)) calc(1.6 * var(--lpn-lw, 0));
 }
 .lpn-arrow { fill: none; stroke: var(--lpn-map-ink); stroke-width: 0.25; stroke-linejoin: miter; pointer-events: none; }
 .lpn-vhandle {
@@ -1522,6 +1527,8 @@ html[lang="zh"] .ec-welcome {
 .lpn-multi-section { margin: 0 0 .5em; grid-column: 1 / -1; min-width: 0; }
 .lpn-multi-section > .lpn-gprops { row-gap: 0; }
 .lpn-multi-section > summary { font-weight: bold; cursor: pointer; padding: 2px 0; }
+.lpn-asm-section { grid-column: 1 / -1; min-width: 0; margin: .5em 0 0; border-top: var(--ec-box-border); }
+.lpn-asm-head { margin: .25em 0 .1em; font-size: 1em; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .lpn-multi-note { margin: .2em 0 .4em; font-size: .9em; }
 .lpn-tool-more { position: relative; }
 .lpn-tool-more::after {

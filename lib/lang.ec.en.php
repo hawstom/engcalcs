@@ -656,6 +656,47 @@ $ec_lang['lpn_tool_add_pump']='Pump';
 // by what it does as well as by the abbreviation an engineer already knows, because the letters
 // alone teach nobody and the words alone are longer than a modeller wants to read every time.
 $ec_lang['lpn_tool_add_valve']='Valve';
+$ec_lang['lpn_tool_add_virtual']='Virtual pipe';
+$ec_lang['lpn_tool_add_pumpplus']='Pump+';
+$ec_lang['lpn_tool_add_pumpplus_tip']='Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.';
+$ec_lang['lpn_mode_add_pumpplus']='Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.';
+$ec_lang['lpn_tool_add_valveplus']='Valve+';
+$ec_lang['lpn_tool_add_valveplus_tip']='Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.';
+$ec_lang['lpn_mode_add_valveplus']='Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.';
+$ec_lang['lpn_tool_add_well']='Well';
+$ec_lang['lpn_tool_add_well_tip']='Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well\'s Description and Tag are those of its discharge node, the junction that shares the Well\'s ID.';
+$ec_lang['lpn_mode_add_well']='Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.';
+$ec_lang['lpn_tool_add_welltank']='Well with tank';
+$ec_lang['lpn_tool_add_welltank_tip']='Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well\'s pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well\'s Description and Tag are those of its discharge node, the junction that shares the Well\'s ID.';
+$ec_lang['lpn_mode_add_welltank']='Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.';
+$ec_lang['lpn_tool_add_welltankp']='Well with pressure tank';
+$ec_lang['lpn_tool_add_welltankp_tip']='Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well\'s elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank\'s volume curve from Boyle\'s law, and the pump controls from the pressures.';
+$ec_lang['lpn_mode_add_welltankp']='Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.';
+$ec_lang['lpn_welltankp_tank_prompt']='Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.';
+$ec_lang['lpn_welltankp_tank_refused']='A pressure tank is made new. Specify a point on the map, not an existing tank.';
+$ec_lang['lpn_welltank_tee_prompt']='Now specify the tee: a junction, a point on a pipe, or the well\'s own point. Press Escape to stop with the well alone.';
+$ec_lang['lpn_welltank_tank_prompt']='Now specify the tank: a tank or a point on the map. Press Escape to stop with the well and its tee.';
+$ec_lang['lpn_welltank_tee_refused']='The tee must be a junction that is not part of another assembly. Specify the tee again.';
+$ec_lang['lpn_welltank_tank_refused']='The tank must be a tank that is not part of another assembly. Specify the tank again.';
+$ec_lang['lpn_field_well_static']='Static water level elevation';
+$ec_lang['lpn_field_well_static_tip']='Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.';
+$ec_lang['lpn_well_identity_tip']='A Well\'s Description and Tag are those of its discharge node, the junction that shares the Well\'s ID.';
+$ec_lang['lpn_well_drawdown_valve']='Drawdown valve';
+$ec_lang['lpn_well_drawdown_curve']='Drawdown curve';
+$ec_lang['lpn_well_drawdown_curve_tip']='The curve in the Libraries box that gives the drawdown below the static water level elevation at each pumping rate. It is a head loss curve and includes the point 0, 0.';
+$ec_lang['lpn_well_pump_curve_tip']='The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.';
+$ec_lang['lpn_assembly_explode_well_tip']='Separate this into its reservoir, drawdown valve, valve/pump node, pump, and discharge node, which stay in the network as ordinary elements.';
+$ec_lang['lpn_assembly_explode_welltank_tip']='Separate this into its reservoir, drawdown valve, valve/pump node, pump, tee/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.';
+$ec_lang['lpn_tool_plus_next']='Press it again for the next one: {next}.';
+$ec_lang['lpn_assembly_up_head']='Upstream head';
+$ec_lang['lpn_assembly_down_head']='Downstream head';
+$ec_lang['lpn_assembly_explode']='Explode';
+$ec_lang['lpn_assembly_explode_tip']='Separate this into its two nodes and its pump, which stay in the network as ordinary elements.';
+$ec_lang['lpn_assembly_explode_valve_tip']='Separate this into its two nodes and its valve, which stay in the network as ordinary elements.';
+$ec_lang['lpn_tool_add_virtual_tip']='Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.';
+$ec_lang['lpn_mode_add_virtual']='Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.';
+$ec_lang['lpn_field_virtual_tip']='A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.';
+$ec_lang['lpn_field_virtual_length0']='Virtual pipe (length = 0)';
 $ec_lang['lpn_tool_add_text']='Text';
 // Junction and Pipe (Task 719): Tom's WaterCAD command, a junction, a pipe, a junction, a pipe, until Escape.
 $ec_lang['lpn_tool_add_chain']='Junction Pipe Chain';
@@ -933,6 +974,8 @@ $ec_lang['lpn_popup_boxtitle']='Properties';
 // The same title once an asset is selected: the word Properties first, then the asset as the box's
 // own heading names it (Tom, 2026-11-06). {asset} is, for example, Valve V12, Pipes (2) or 3 selected.
 $ec_lang['lpn_popup_boxtitle_of']='Properties: {asset}';
+// The asset's heading for the tank of an intact Well with pressure tank: the type word comes first, as with every other asset (Tom, 2026-12-08).
+$ec_lang['lpn_popup_pressure_tank']='Pressure tank {id}';
 // What a docked Properties box says while nothing is selected: it stays in its dock (Tom, 2026-10-07).
 $ec_lang['lpn_popup_none']='Nothing is selected. Select an asset on the map to see its properties.';
 $ec_lang['lpn_empty_hint']='Use File, New project to open an example. Or start by adding a reservoir, junction, and pipe from the toolbar.';
@@ -1089,6 +1132,8 @@ $ec_lang['lpn_guide_prop_scn_term']='In a scenario';
 $ec_lang['lpn_guide_prop_scn_def']='<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager</strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description</strong>, and <strong>Tag</strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties</strong> open on the same asset, showing the values of the scenario that is now open.</p>';
 $ec_lang['lpn_guide_prop_multi_term']='Several assets selected';
 $ec_lang['lpn_guide_prop_multi_def']='<p>The title reads, for example, 2 selected. The box has one section for each type of asset in the selection, headed by the name of the type and the number of assets of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables</strong> has as columns and that can be set on every asset in it. Results and values that a pipe type states are not listed. A row shows the value the assets share, or Various where they differ.</p><p>Typing a value into a row sets it on every asset of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo</strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.</p>';
+$ec_lang['lpn_guide_prop_virtual_term']='Virtual pipes and length 0';
+$ec_lang['lpn_guide_prop_virtual_def']='<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>';
 $ec_lang['lpn_guide_prop_example_def']='<p>Open the Net1 example and click Pipe 10. <strong>Properties</strong> lists inputs and then results at the time shown: <strong>Flow</strong> 1866.2 gpm, <strong>Velocity</strong> 2.4 ft/sec, and <strong>Head loss</strong> 19.12 ft H2O.</p><p>Click Pipe 113 and Shift-click Pipe 31. The title reads 2 selected, the one section is Pipes (2), and <strong>Diameter</strong> shows Various, because Pipe 31 is 6 in. and Pipe 113 is 8 in. Enter 10 for <strong>Diameter</strong>. The notice reads Set <strong>Diameter</strong> (in) on 2., both pipes are 10 in., and one <strong>Undo</strong> returns them to 6 and 8 in.</p>';
 // The Settings chapter, in the entry for the Settings box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_settings_box">. Held by dev/lpn-spike/user-guide-settings-harness.js.
@@ -1765,6 +1810,9 @@ $ec_lang['lpn_morph_vertex_done']='Morphed {n} into vertices. At each, the two p
 // {ids} lists the selected assets of the other kind (nodes when a link type was chosen, and links
 // when a node type was chosen), separated by commas.
 $ec_lang['lpn_morph_other_kind']='A node can be morphed only into another type of node, and a link only into another type of link. Not morphed: {ids}';
+$ec_lang['lpn_morph_exploded']='Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.';
+$ec_lang['lpn_assembly_exploded']='Separated {id} into ordinary elements. Undo restores it.';
+$ec_lang['lpn_assembly_deleted']='Deleted {id} with {parts}. Undo restores it.';
 // The Properties row shown where a scenario morphs the asset (Task 781): the type it is in this
 // scenario, beside the override marker.
 $ec_lang['lpn_field_type_tip']='The type of this asset in this scenario, set by Morph. Clear the override to use the parent scenario\'s type.';
@@ -2088,6 +2136,7 @@ $ec_lang['lpn_ts_tip']='Graph one or more assets across an extended period simul
 $ec_lang['lpn_ts_title']='Values versus time';
 $ec_lang['lpn_ts_group_nodes']='Nodes';
 $ec_lang['lpn_ts_group_links']='Links';
+$ec_lang['lpn_pgraph_which']='Graph which sub-asset?';
 $ec_lang['lpn_pgraph_none']='This asset has no results in the current run.';
 // The Properties graph's own selector entry for a source share (Tom, 2026-09-30: "In selector, use
 // 'Source share from {trace node}'"). Distinct from the shared lpn_result_source_share, which still
@@ -2468,6 +2517,11 @@ $ec_lang['lpn_inp_drop_demands']='These junctions had more than one demand. The 
 $ec_lang['lpn_inp_drop_patterns']='This page did not read the demand patterns, because the extended period simulation module did not load. Every demand is the value stated in the file.';
 $ec_lang['lpn_inp_drop_demand_pattern']='These junctions have demands that vary over the run. Their patterns were imported in full, and the demand shown is the value at the time on the clock.';
 $ec_lang['lpn_inp_drop_emitters']='These junctions have a sprinkler or leak coefficient. It was kept, it is being solved, and each of them shows it in the Emitter coefficient box in its properties.';
+$ec_lang['lpn_inp_drop_assembly']='The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.';
+$ec_lang['lpn_inp_drop_assembly_id']='These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.';
+$ec_lang['lpn_inp_drop_assembly_kind']='These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
+$ec_lang['lpn_inp_drop_assembly_malformed']='These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
+$ec_lang['lpn_inp_drop_well_tank']='These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
 $ec_lang['lpn_inp_drop_curve_long']='This pump curve had more than three points. Its lowest, middle and highest points were kept, because this page fits a curve to three points at most.';
 $ec_lang['lpn_inp_drop_curve_missing']='This pump refers to a curve that is not in the file. The pump was imported without a curve, so it adds no head.';
 $ec_lang['lpn_inp_drop_pump_other']='This pump is described by the power it draws, rather than by a curve. It was imported without a curve, so it adds no head.';
@@ -5361,6 +5415,22 @@ $ec_lang['lpn_engine_native_used']='Solved with the built-in solver.';
 $ec_lang['lpn_engine_epanet_used']='Solved with the EPANET solver.';
 $ec_lang['lpn_diag_valve_conflict']='These control valves are joined to each other in a way EPANET does not allow, such as two pressure reducing valves in series. Insert a short pipe between them:';
 $ec_lang['lpn_diag_gpv_curve_order']='The head loss curves of these general purpose valves cannot be read: each flow must be greater than the one before it, and a curve with one point needs a flow above zero:';
+$ec_lang['lpn_diag_well_no_curve']='These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:';
+$ec_lang['lpn_diag_well_levels']='These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:';
+$ec_lang['lpn_field_well_pump_on']='Pump on below';
+$ec_lang['lpn_field_well_pump_on_tip']='Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.';
+$ec_lang['lpn_field_well_pump_off']='Pump off above';
+$ec_lang['lpn_field_well_pump_off_tip']='Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.';
+$ec_lang['lpn_field_well_pt_on_tip']='Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank\'s level, in a pump control shown in the Libraries box under Controls.';
+$ec_lang['lpn_field_well_pt_off_tip']='Gauge pressure above which the pump stops. It must be greater than the pump on pressure.';
+$ec_lang['lpn_field_well_pt_empty']='Empty pressure';
+$ec_lang['lpn_field_well_pt_empty_tip']='Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.';
+$ec_lang['lpn_field_well_pt_volume']='Total tank volume';
+$ec_lang['lpn_field_well_pt_volume_tip']='Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank\'s volume curve from this volume, the pressures, and Boyle\'s law, with atmospheric pressure taken as 14.7 psi.';
+$ec_lang['lpn_field_well_pt_on_head']='Pump on pressure head';
+$ec_lang['lpn_field_well_pt_off_head']='Pump off pressure head';
+$ec_lang['lpn_field_well_pt_head_tip']='The pump on or pump off pressure as a head of water. It is the tank\'s level, which the pump controls compare.';
+$ec_lang['lpn_tank_associated']='Associated with Well {id}. Change volume and control properties there.';
 $ec_lang['lpn_diag_rules_refused']='EPANET does not accept these rules. A clause in each is not valid for the element it refers to, or gives a value that cannot be read. Correct or delete them:';
 $ec_lang['lpn_diag_control_refused']='EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:';
 $ec_lang['lpn_diag_rule_step_refused']='Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.';

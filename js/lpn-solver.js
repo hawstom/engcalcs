@@ -627,6 +627,8 @@ EngCalcs.lpnDiagnose = function (model, options) {
 	// attached. Put a short pipe between them.
 	for (i = 0; i < model.links.length; i++) {
 		link = model.links[i];
+		// Only PRV/PSV/FCV: a GPV may touch a reservoir or a tank (a Well, Task 822, is a reservoir, a GPV
+		// for the drawdown, and the pump's suction node), as a PBV and a TCV may.
 		if (link.type !== 'valve' || ['PRV', 'PSV', 'FCV'].indexOf((link.valveType || 'TCV').toUpperCase()) < 0) { continue; }
 		if ((byId[link.from] && EngCalcs.lpnIsFixedHead(byId[link.from])) ||
 			(byId[link.to] && EngCalcs.lpnIsFixedHead(byId[link.to]))) {
@@ -645,6 +647,29 @@ EngCalcs.lpnDiagnose = function (model, options) {
 		if (conflictMap[model.links[i].id]) { conflictIds.push(model.links[i].id); }
 	}
 	if (conflictIds.length > 0) { issues.push({ code: 'valve-conflict', ids: conflictIds }); }
+	// A WELL THAT NAMES NO CURVE (Task 822). A fresh Well has no drawdown curve and no pump curve on purpose
+	// (no invisible defaults), and the GPV with no curve and the pump with no curve are each a lossless
+	// connection, so a reservoir and a tank at different heads joined by them solve to an absurd flow.
+	// Refused by name in both engines. A plain pump or GPV with no curve stays a lossless connection.
+	var wellsBare = [];
+	(model.wells || []).forEach(function (w) {
+		var g = null, p = null, j;
+		for (j = 0; j < model.links.length; j++) {
+			if (model.links[j].id === w.gpv) { g = model.links[j]; }
+			if (model.links[j].id === w.pump) { p = model.links[j]; }
+		}
+		if (g && p && (!(g.curvePoints && g.curvePoints.length) || !(p.curveSI && p.curveSI.length))) { wellsBare.push(w.id); }
+	});
+	if (wellsBare.length > 0) { issues.push({ code: 'well-no-curve', ids: wellsBare }); }
+	// A WELL'S PUMP CONTROL LEVELS (Task 822): on below off, each between the tank's minimum and maximum depth (metres on the model).
+	var wellsLevels = [];
+	(model.wells || []).forEach(function (w) {
+		var bad = false;
+		['on', 'off'].forEach(function (k) { if (typeof w[k] === 'number' && (w[k] < w.lvMin || w[k] > w.lvMax)) { bad = true; } });
+		if (typeof w.on === 'number' && typeof w.off === 'number' && !(w.on < w.off)) { bad = true; }
+		if (bad) { wellsLevels.push(w.id); }
+	});
+	if (wellsLevels.length > 0) { issues.push({ code: 'well-levels', ids: wellsLevels }); }
 	var badCurves = EngCalcs.lpnGpvsWith(model, 'gpv-order');
 	if (badCurves.length > 0) { issues.push({ code: 'gpv-curve-order', ids: badCurves }); }
 
@@ -2034,7 +2059,8 @@ EngCalcs.lpnReport = function (model, junctions, junctionIndex, byId, H, Q, meth
 		// "highest velocity" comparison by sorting a fast reverse flow to the BOTTOM of the range.
 		// Direction is already carried by the sign of the flow and by the arrow the map draws.
 		// A pump reports no velocity and a shut link no head loss, as EPANET's EN_getlinkvalue does.
-		velocities[link.id] = link.diameter > 0 && link.type !== 'pump'
+		// A virtual pipe, and a pipe of length 0 (what a virtual pipe is), has no length and so no velocity (Task 822; Tom, 2026-11-09: "I say zero").
+		velocities[link.id] = link.diameter > 0 && link.type !== 'pump' && !link.virtual && !(link.type === 'pipe' && link.length === 0)
 			? Math.abs(Q[k]) / (Math.PI * link.diameter * link.diameter / 4)
 			: 0;
 		if (link.status === 'closed') {
@@ -2064,6 +2090,8 @@ EngCalcs.lpnReport = function (model, junctions, junctionIndex, byId, H, Q, meth
 			// EPANET's EN_HEADLOSS on a pipe is the magnitude, whichever way the water runs (Task 733, slice 7);
 			// every display already reads the magnitude (shownHeadloss()), so the sign carried nothing.
 			headlosses[link.id] = Math.abs(res.r * Math.pow(aq, res.n - 1) * Q[k] + m * aq * Q[k]);
+			// A virtual pipe (Task 822) reports no loss at all, whatever the gradient floor did.
+			if (link.virtual) { headlosses[link.id] = 0; }
 		}
 	}
 

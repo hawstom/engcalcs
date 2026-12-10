@@ -117,9 +117,9 @@ var EngCalcs = EngCalcs || {};
 	var LABEL_LEADER_THRESHOLD = 3.4;
 	function leaderThreshold() { return LABEL_LEADER_THRESHOLD * Math.max(textFactor(), symbolFactor()); }
 	function nodeLabelBase(n, full) {
-		var d = defaultLabelOffset(full);
-		return { x: nodeDrawX(n) + (n.lx !== undefined ? n.lx : d.x),
-			y: nodeDrawY(n) + (n.ly !== undefined ? n.ly : d.y) };
+		var d = defaultLabelOffset(full), at = nodeAt(n);
+		return { x: at.x + (n.lx !== undefined ? n.lx : d.x),
+			y: at.y + (n.ly !== undefined ? n.ly : d.y) };
 	}
 	// A link's centerline as a point list: its two end nodes with any user vertices between.
 	// This is the one place link topology becomes plain geometry, and everything in
@@ -349,10 +349,11 @@ var EngCalcs = EngCalcs || {};
 	// data label is left-anchored (box is [pos.x, pos.x+tw], not centered like a Text label), so the
 	// offset compared against trigger is the BOX CENTER's (pos.x + tw/2 - anchor.x) -- the analog of
 	// a Text label's lb.x, which IS its box center's offset since Text is text-anchor:middle.
-	function updateDataLeader(holder, anchor, end) {
+	function updateDataLeader(holder, anchor, end, quiet) {
 		if (!holder.leader) { return; }
 		if (holder.empty) { holder.leader.style.display = 'none'; return; }
 		var d = Math.hypot(end.x - anchor.x, end.y - anchor.y);
+		if (quiet) { holder.leader.style.display = 'none'; return; }
 		if (holder.leaderStruck || (holder.levelBeside ? (holder.levelQuiet || d <= levelLeaderMin()) : (d <= leaderThreshold() && !holder.leaderDue))) { holder.leader.style.display = 'none'; return; }
 		// A -> B, both world points, nothing derived: an endpoint computed from the label box would
 		// move when the box's pixel width did, and the angle with it (Task 328).
@@ -549,7 +550,7 @@ var EngCalcs = EngCalcs || {};
 		return Geom.snapLeaderOffset(dx, dy, leaderSnapDeg());
 	}
 	function linkLabelAligned(l) {
-		return !!scnSetting('alignPipeLabels') && l.lx === undefined && l.ly === undefined;
+		return !!scnSetting('alignPipeLabels') && l.lx === undefined && l.ly === undefined && !assemblyOfLink(l.id);
 	}
 	// Whether the label is DRAWN along its pipe this pass: the setting asks for it, and the pass did
 	// not have to set it level beside the pipe instead (placeLevelPipeLabels()).
@@ -946,17 +947,30 @@ var EngCalcs = EngCalcs || {};
 			reach = Math.max(Math.hypot(d.x, d.y) * 3, fs * LPN_NODE_MIN_REACH_TEXT_HEIGHTS),
 			sides = Collide.cardinalSides(nodeAt(n), d,
 				(ctx && ctx.arcs) || Collide.openArcs([]), { raster: true, outer: reach });
+		// **AN ASSEMBLY'S LABEL BLOCK NEVER LIES ON A PIPE, AND A WELL'S LEADER IS KEPT OFF ITS OWN PUMP BOX** (Task 822; Perry's round 6 review:
+		// the block's rows were drawn across a pipe when the last sweep took "a pipe under it or not"). `offLinks` makes the first-fit refuse a side any
+		// pipe runs under, so the pass sheds rows (nodeShedOrder()) and then drops before it crosses; every other label is unchanged.
+		var asmBlock = !!assemblyOfNode(n.id), asmA = asmBlock ? assemblyOfNode(n.id) : null, up, at0 = nodeAt(n);
+		if (asmA && asmA.kind === 'well') {
+			// The Well's drawing (circle and arrow) stands round the node: candidates whose leader would run over it come after every other.
+			// Its bounds are in the symbol's 24-unit frame, with the circle's centre on the node: wellGeometry().
+			var wsz = nodeSymbolSize(n).w, cb = wellGeometry(), pad = wsz * 0.04,
+				bx0 = at0.x + wsz * (cb.x0 - cb.ax) / 24 - pad, bx1 = at0.x + wsz * (cb.x1 - cb.ax) / 24 + pad, by0 = at0.y + wsz * (cb.y0 - cb.ay) / 24 - pad, by1 = at0.y + wsz * (cb.y1 - cb.ay) / 24 + pad,
+				onPump = function (c) { var t, x, y; for (t = 0; t <= 1; t += 0.02) { x = at0.x + (c.x - at0.x) * t; y = at0.y + (c.y - at0.y) * t; if (x >= bx0 && x <= bx1 && y >= by0 && y <= by1) { return true; } } return false; };
+			up = sides.filter(function (c) { return !onPump(c); });
+			sides = up.concat(sides.filter(function (c) { return onPump(c); }));
+		}
 		// **A ONE-LINE LABEL IS PLACED AS THE STACK IT WAS FIRST, AND THEN SET IN ITS LINE** (Task 734,
 		// tryInlineNodeLabels()): the first-fit sees the stack the shed left (`inlineFrom`, its
 		// measures banked when the line was chosen), so every pass places the drawing's stacks
 		// exactly as the content pass did, and insertInlineNodeLabels() sets the line afterwards.
 		if (f) {
-			return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n),
+			return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
 				dragged: false, sides: sides, priority: 0, dropKey: nodeDropKey(n),
 				w: f.wPx / s0, h: dataLabelBoxHeight(f.lineCount), yOff: -fs * 0.85,
 				lines: f.rowWPx ? f.rowWPx.map(function (v) { return v / s0; }) : null };
 		}
-		return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n),
+		return { id: nodeLabelKey(n.id), anchor: nodeAt(n), home: nodeLabelBase(n), offLinks: asmBlock,
 			dragged: false, sides: sides, priority: 0, dropKey: nodeDropKey(n),
 			w: labelBoxWidth(ne), h: dataLabelBoxHeight(ne.lineCount), yOff: -fs * 0.85,
 			lines: labelRowWidths(ne) };
@@ -1432,10 +1446,11 @@ var EngCalcs = EngCalcs || {};
 	// the order at all, so shedKeepSet() never reaches it.
 	function nodeShedOrder(lines) {
 		var order = [], i;
+		// An assembly's label block rows state their own rank (`shedRank`, assemblyLabelBlock()): they are not a field of the Drop column.
 		for (i = 0; i < lines.length; i++) {
-			if (typeof labelRank('priority', 'node', lines[i].field) === 'number') { order.push(i); }
+			if (typeof lines[i].shedRank === 'number' || typeof labelRank('priority', 'node', lines[i].field) === 'number') { order.push(i); }
 		}
-		order.sort(function (a, b) { return nodeFieldRank(lines[a].field) - nodeFieldRank(lines[b].field); });
+		order.sort(function (a, b) { return (typeof lines[a].shedRank === 'number' ? lines[a].shedRank : nodeFieldRank(lines[a].field)) - (typeof lines[b].shedRank === 'number' ? lines[b].shedRank : nodeFieldRank(lines[b].field)); });
 		return order;
 	}
 	// **A NODE LABEL READS IN ITS SHOW ORDER, NOT ITS DROP ORDER** (Tom, 2026-09-26, R-329: *"I
@@ -1467,6 +1482,9 @@ var EngCalcs = EngCalcs || {};
 	// (`short-line-label-harness.js` catches that by name). Whether a label crowds a symbol is the
 	// collision pass's question.
 	function linkLabelRoom(l, along) {
+		// A Pump+ or Valve+ link is a point, and its label stands beside the symbol, not along a segment: no length
+		// is the room it needs (Task 822; before this it shed every value but the flow).
+		if (assemblyOfLink(l.id)) { return Infinity; }
 		return Geom.segmentAtFraction(linkPointList(l),
 			along === undefined ? LINK_LABEL_ALONG : along).length;
 	}
@@ -1477,6 +1495,8 @@ var EngCalcs = EngCalcs || {};
 	function linkLabelTooShort(l, le) {
 		if (!le || le.empty) { return false; }
 		if (l.lx !== undefined || l.ly !== undefined) { return false; }
+		// A Pump+ or Valve+ link has no length at all, so no run could ever fit; its label stands beside the symbol.
+		if (assemblyOfLink(l.id)) { return false; }
 		// SEGMENT, not polyline -- see linkLabelRoom(). This rule and the shed cascade have to be
 		// asking about the same room, or a label sheds to fit something it is then hidden for
 		// missing.
@@ -1843,11 +1863,14 @@ var EngCalcs = EngCalcs || {};
 	// bent pipe that linkDirectionAt() already establishes as the correct one: a pipe that leaves
 	// eastward and turns north occupies the east of this node, whatever its other end is doing.
 	function incidentBearings(n) {
-		var ids = incidentLinks[n.id] || [], out = [], i, l, pts, next, at = nodeAt(n);
+		var ids = incidentLinks[n.id] || [], out = [], i, l, pts, next, at = nodeAt(n), asm = assemblyOfNode(n.id), mates;
+		// An assembly's members stand on one point and its one label block belongs to the whole point, so every pipe that leaves
+		// any member of it is a bearing here (Task 822): the block keeps off the upstream pipe as well as the downstream one.
+		if (asm) { mates = assemblyNodeIds(asm); ids = []; mates.forEach(function (mid) { (incidentLinks[mid] || []).forEach(function (lid) { if (ids.indexOf(lid) < 0) { ids.push(lid); } }); }); }
 		for (i = 0; i < ids.length; i++) {
 			l = linkById(ids[i]); if (!l) { continue; }
 			pts = linkPointList(l);
-			next = (l.from === n.id) ? pts[1] : pts[pts.length - 2];
+			next = (l.from === n.id || (asm && assemblyNodeIds(asm).indexOf(l.from) >= 0)) ? pts[1] : pts[pts.length - 2];
 			if (!next) { continue; }
 			// A zero-length link has no direction and must not contribute a spurious bearing of 0,
 			// which would read as "east is occupied" at a node where nothing is.
@@ -2022,9 +2045,16 @@ var EngCalcs = EngCalcs || {};
 	function staticObstacles() {
 		var out = { boxes: [], segments: [] };
 		doc.nodes.forEach(function (n) {
-			var r = nodeRadius(n);
+			var r = nodeRadius(n), role = wellRoleOf(n.id);
+			// **A WELL'S HIDDEN MEMBERS ARE NOT OBSTACLES, AND ITS OWN SYMBOL IS NOT AN OBSTACLE TO ITS OWN LABEL** (Round 8, Perry: "two lines at the opening view, the
+			// third after a wheel notch"). The Well stands on three coincident nodes and two links, four of them drawn as nothing; their boxes (a reservoir's, a
+			// pump's, a valve's) lay on the very sides the Well's block is tried on, and the Well's own symbol, 3 units wide, reached 0.3 into the nearest of them,
+			// so no side was clear for three rows at that scale and the shed took the rows. A drawn nothing blocks nothing; the Well's symbol blocks every other label
+			// but its own (an ordinary node's label never starts inside its own symbol either).
+			if (role === 'R' || role === 'S') { return; }
 			var sb = Collide.box(nodeDrawX(n), nodeDrawY(n), r * 2, r * 2, 0);
 			sb.kind = 'symbol'; sb.round = true;   // a node symbol is a circle (hideCoveringMovedLabels())
+			if (role === 'T') { sb.owner = nodeLabelKey(n.id); }
 			out.boxes.push(sb);
 		});
 		// A TEXT LABEL IS AN OBSTACLE, NEVER A PARTICIPANT: the user typed those words and chose
@@ -2064,7 +2094,7 @@ var EngCalcs = EngCalcs || {};
 			// never on it. Left out, labels were written over valves (the label bench, round 6:
 			// 51 at five zooms on one bent-and-valved network). The box is positionPumpSymbol()'s:
 			// linkSymbolPlace()'s point and angle, pumpSymbolSize() square.
-			if (le && le.symbolG) {
+			if (le && le.symbolG && !le.symbolG.classList.contains('lpn-asm-hid')) {
 				sz = pumpSymbolSize(l.type); a = linkSymbolPlace(l);
 				if (a) {
 					vb = Collide.box(a.x, a.y, sz, sz, a.angle);
@@ -3001,6 +3031,9 @@ var EngCalcs = EngCalcs || {};
 		placed.forEach(function (r) {
 			var n = nodeOf[r.id], ne = n && nodeEls[n.id];
 			if (!ne || ne.empty || !ne.allLines || ne.allLines.length < 2 || !byId[r.id]) { return; }
+			// **AN ASSEMBLY'S BLOCK IS ALWAYS ROWS** (Round 7; Tom's example block: a heading, then one row per member). It is never folded into a line,
+			// whether the stack lost a row (it sheds rows instead) or the line only ties with it.
+			if (assemblyBlockLines(ne.allLines)) { return; }
 			if (r.dropped || (ne.lines && ne.lines.length < ne.allLines.length)) { cand.push({ id: r.id, n: n, ne: ne }); }
 			else if (LPN_TIE_LINE && !ne.inline && n.lx === undefined) { cand.push({ id: r.id, n: n, ne: ne, tie: true }); }
 		});
@@ -3056,9 +3089,16 @@ var EngCalcs = EngCalcs || {};
 				if (!rec) { return; }
 				seen[id] = true; recs.push(rec);
 			};
+			// **A WELL'S BLOCK GIVES ROWS UP FOR ITS OWN SAKE ONLY, NEVER AS SOMEBODY ELSE'S BLOCKER** (Round 8; Tom, 2026-11-14: "two labels, where we need
+			// four"). A neighbour that found no side (Net1's N23 at the window's edge) enlists every label overlapping any of its 28 candidate sides, and each of
+			// those gave up its lowest-ranked value per rung: two rungs took both of a Well's member rows, leaving its heading alone, in a view with room all round it.
+			var blocksOnly = function (id) {
+				var n = nodeOf[id], ne = n && nodeEls[n.id], a = n && assemblyOfNode(n.id);
+				if (!(ne && ne.allLines && assemblyBlockLines(ne.allLines) && a && a.kind === 'well')) { enlist(id); }
+			};
 			dropped.forEach(function (lbl) {
 				enlist(lbl.id);
-				nodeShedBlockers(lbl, index, local, pad).forEach(enlist);
+				nodeShedBlockers(lbl, index, local, pad).forEach(blocksOnly);
 			});
 			if (!recs.length) { break; }   // nothing left to give up: the drops stand and go whole
 			// EVERY WRITE, THEN EVERY READ -- one forced layout for the rung instead of one per
@@ -3945,7 +3985,7 @@ var EngCalcs = EngCalcs || {};
 				return;
 			}
 			addDataLabel(linkLabelKey(l.id), le, linkLabelMid(l), linkLabelBase(l),
-				l.lx !== undefined, le.lineCount, l);
+				l.lx !== undefined, le.lineCount, l.lx !== undefined ? l : null);
 		});
 		// **LINKS PLACE FIRST, NODES SURVIVE FIRST** -- two different orders answering two different
 		// questions, exactly the split ESRI Maplex draws between label priority and what is left
@@ -4447,7 +4487,7 @@ var EngCalcs = EngCalcs || {};
 	// M is the meter, and a Customer is what it stands for (Task 247).
 	// S is the Shape (Task 779), map annotation like Text.
 	var LPN_ID_KEY = { junction: 'J', reservoir: 'R', tank: 'T', pipe: 'L', pump: 'P', valve: 'V', text: 'X', meter: 'M', shape: 'S' };
-	function newNextId() { return { J: 1, R: 1, T: 1, L: 1, P: 1, V: 1, X: 1, M: 1, S: 1 }; }
+	function newNextId() { return { J: 1, R: 1, T: 1, L: 1, P: 1, V: 1, X: 1, M: 1, S: 1, W: 1 }; }
 	var nextId = newNextId();
 	// Re-derive the counters from the ids actually present, matching against the CURRENT
 	// settings.idPrefixes, not a hardcoded single-letter regex -- a customized prefix can be any
@@ -4472,6 +4512,19 @@ var EngCalcs = EngCalcs || {};
 		if (nextId[key] === undefined) { nextId[key] = 1; }
 		do { id = prefix + (nextId[key]++); } while (used[id]);
 		return id;
+	}
+
+	// **A GROUP'S IDS ARE ONE BASE AND A LETTER EACH** (Task 822; Tom, 2026-11-09: *"Shouldn't V1 have V1D and V1U?"*). The base
+	// is the device's own ID, minted from its own prefix (the pump's, the valve's, the well's); the other members take the base
+	// and a suffix. A base whose members are not all free is passed over whole, so the group never mixes two numbers.
+	function mintGroupBase(key, suffixes) {
+		var prefix = (scnSetting('idPrefixes') || {})[key] || key, used = {}, base;
+		allIds().forEach(function (x) { used[x] = 1; });
+		// A group's own ID is unique across every group too (a Well's is a node ID, a Pump+'s a link ID, namespaces that allIds() keeps apart).
+		assemblyList().forEach(function (a) { used[a.id] = 1; });
+		if (nextId[key] === undefined) { nextId[key] = 1; }
+		do { base = prefix + (nextId[key]++); } while ([''].concat(suffixes).some(function (sfx) { return used[base + sfx]; }));
+		return base;
 	}
 
 	// ---- Project / scenario container (ROADMAP Task 184) ----
@@ -6008,12 +6061,91 @@ var EngCalcs = EngCalcs || {};
 		if (t && t.kind === 'alt' && !Object.keys(map).length) { delete t.obj.values; }
 		touchTreeKey('clearOverride', (t && t.kind === 'alt' ? 'alt' : 'scn') + '\u0000' + (t ? t.obj.id : scn.id), map, key);
 		if (LPN_MORPH_PROP[prop]) { touchTree('clearOverride'); }
+		if (prop === 'elev' && elGroup(el) === 'node') { wellTankFollowClear(el); }
 	}
 	// THE ONE WRITE SEAM every property editor goes through. In Base it writes the element (which
 	// IS the propagation -- there is no push upward in the delta model); in a scenario it records
 	// an override. A call site that writes `el._diameter` directly is therefore not merely
 	// impolite: inside a scenario it silently edits Base under every other scenario at once.
+	// **THE WELL'S STATIC WATER LEVEL FOLLOWS THE GROUND UNTIL THE USER HAS TYPED IT** (Task 822; Perry: Elevation 0 -> 690 left the static
+	// level at -100). Following keeps its depth below the ground. A value typed on the reservoir or the suction is the user's own and
+	// never moves again, which `staticTyped` on the grouping records in the project; an imported well's is typed. The program's own
+	// writes (the DEM fill) set `wellStaticAuto` and neither mark nor follow.
+	var wellStaticAuto = false;
+	function wellStaticFollow(asm, el, value) {
+		var idx = asm.nodes.indexOf(el.id), r, was, now;
+		if (wellStaticAuto) { return; }
+		if (idx >= 0 && idx < 2) { asm.staticTyped = true; return; }
+		if (asm.staticTyped) { return; }
+		r = nodeById(asm.nodes[0]);
+		was = +effective(el, 'elev'); now = +value;
+		if (!r || value === '' || value === null || !isFinite(was) || !isFinite(now) || effective(el, 'elev') === '' || effective(el, 'elev') === undefined) { return; }
+		wellStaticAuto = true;
+		try { setProp(r, 'elev', +(+effective(r, 'elev') + (now - was)).toFixed(4)); } finally { wellStaticAuto = false; }
+	}
+	// **A WELL WITH TANK'S TEE FOLLOWS THE WELL'S GROUND ELEVATION UNTIL THE USER TYPES ONE OF ITS OWN** (Task 822; Tom, 2026-11-14: "Can the tank
+	// and node elevation follow the well elevation until they are diverged by the user?"). **The tank does not follow** (Tom, round 14: "Their elevation must be independent
+	// like their position."): it opens at the Well's elevation and is its own from then on. The same shape as the static level above: a value typed
+	// on the tee ends its following (`teeFollow` on the grouping, which the project carries, is true only while it follows) and it stays as typed. Only a tee the Well's own placing made follows (on open ground or on a point of a pipe): one opened on an existing junction was already
+	// the user's, and so is any in a file written before the flags, or imported from an `.inp`. The program's own write (`wellTankAuto`: the follow itself,
+	// and the DEM fill of the tee's or tank's own point) neither ends it nor follows.
+	// **FOLLOWING IS PER SCENARIO** (reviewer, 2026-11-14): a value typed in Base ends it in Base and so everywhere (a scenario inherits Base's decision); one typed
+	// in a scenario ends it for that scenario only (`followOff` on the grouping: scenario id -> { tee }), because the same typing there is an override, which
+	// is that scenario's and not Base's. A follower is written through setProp(), so inside a scenario it is an override too, and clearing the outlet's override
+	// there clears the followers' (wellTankFollowClear()).
+	var wellTankAuto = false;
+	function wellTeeFollowing(asm) {
+		var off = (asm.followOff || {})[activeScenario().id];
+		return !!asm.teeFollow && !(off && off.tee);
+	}
+	function wellTeeFollowEnd(asm) {
+		if (inBaseFor(categoryOf('elev', 'node'))) { delete asm.teeFollow; return; }
+		if (!asm.followOff) { asm.followOff = {}; }
+		if (!asm.followOff[activeScenario().id]) { asm.followOff[activeScenario().id] = {}; }
+		asm.followOff[activeScenario().id].tee = true;
+	}
+	function wellTankFollow(asm, el, value) {
+		var n;
+		if (wellTankAuto || !asm || !asm.tank) { return; }
+		if (el.id === asm.tee) { wellTeeFollowEnd(asm); return; }
+		if (el.id !== asm.nodes[2]) { return; }
+		// A blank or unreadable value is not an elevation to follow (as wellStaticFollow() guards).
+		if (value === '' || value === null || value === undefined || !isFinite(+value)) { return; }
+		n = nodeById(asm.tee);
+		if (!n || !wellTeeFollowing(asm)) { return; }
+		wellTankAuto = true;
+		try { setProp(n, 'elev', value); updateNode(n.id, true); } finally { wellTankAuto = false; }
+	}
+	// Clearing the outlet's elevation override in a scenario (the override marker's clear goes to clearOverride(), not setProp()) clears the override its
+	// still-following tee holds there, so it does not keep a stale value.
+	function wellTankFollowClear(el) {
+		var asm = assemblyOfAnyMember('node', el.id), n;
+		if (wellTankAuto || !asm || !asm.tank || el.id !== asm.nodes[2]) { return; }
+		n = nodeById(asm.tee);
+		if (!n || !wellTeeFollowing(asm)) { return; }
+		wellTankAuto = true;
+		try { clearOverride(n, 'elev'); updateNode(n.id, true); } finally { wellTankAuto = false; }
+	}
 	function setProp(el, prop, value) {
+		// A pressure tank's own limits, start level and volume curve are the Well's (syncPressureTank()): an edit through any door (Properties, Tables, Find and replace) is refused and says whose they are.
+		if (ownerOfProp(el, prop)) { setNotice(ownedSentence(ownerOfProp(el, prop))); return; }
+		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
+		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
+		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
+		if ((prop === 'elev' || prop === 'x' || prop === 'y') && elGroup(el) === 'node' && !assemblyWriting) {
+			var asm = assemblyOfNode(el.id), mates = [];
+			if (asm && asm.kind === 'well' && prop === 'elev') { wellStaticFollow(asm, el, value); }
+			if (asm) {
+				// A well's R and S share the static elevation, and its tank T and tee D the ground's: an elevation reaches only its own pair.
+				mates = (asm.kind === 'well' && prop === 'elev' ? (asm.nodes.indexOf(el.id) < 2 ? asm.nodes.slice(0, 2) : asm.nodes.slice(2)) : assemblyNodeIds(asm)).filter(function (id) { return id !== el.id; });
+			}
+			mates.forEach(function (id) {
+				var mate = nodeById(id);
+				if (!mate) { return; }
+				assemblyWriting = true;
+				try { setProp(mate, prop, value); } finally { assemblyWriting = false; }
+			});
+		}
 		// A POSITION IS WRITTEN BY ONE FUNCTION, whichever scenario is showing, and `value` is the
 		// outward coordinate every editor of it already holds (Task 674). Routed here so the
 		// override marker's own tick -- setOverride(el, prop, effective(el, prop)) -- and any future
@@ -8988,7 +9120,7 @@ var EngCalcs = EngCalcs || {};
 		return [
 			{ key: 'nodeElev', group: 'node', field: 'elev', prop: 'elev', label: pc.lpn_field_elev || 'Elevation',
 				// Overridable since 2026-10-12 (Tom: every property), so the scenario push reaches it.
-				applies: function () { return true; }, get: function (n) { return effective(n, 'elev'); }, set: function (n, v) { n.elev = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
+				applies: function (n) { return true; }, get: function (n) { return effective(n, 'elev'); }, set: function (n, v) { n.elev = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			// `altField` exists for this one row and says why it has to: a push is scoped by the
 			// labels on screen, and since 2026-08-25 a map showing a junction's demand is normally
 			// showing the RESOLVED one. Both labels describe the same stored number, so either being
@@ -9109,29 +9241,29 @@ var EngCalcs = EngCalcs || {};
 			// **FOUR TANK SCALARS (gap #4).** All four are overridable (the geometry since
 			// 2026-10-12), so each has its `prop`; each `set` is the push's bare Base write, marked.
 			{ key: 'level', group: 'node', field: 'level', prop: 'level', label: pc.lpn_field_tank_level || 'Water depth',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'level'); }, set: function (n, v) { n._level = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			{ key: 'bottomElev', group: 'node', field: 'bottomElev', prop: 'bottomElev', label: pc.lpn_field_tank_base_elev || 'Base elevation',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'bottomElev'); }, set: function (n, v) { setTankBottom(n, v); } },
 			{ key: 'minLevel', group: 'node', field: 'minLevel', prop: 'minLevel', label: pc.lpn_field_tank_minlevel || 'Lowest water depth',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'minLevel'); }, set: function (n, v) { n.minLevel = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			{ key: 'maxLevel', group: 'node', field: 'maxLevel', prop: 'maxLevel', label: pc.lpn_field_tank_maxlevel || 'Highest water depth',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'maxLevel'); }, set: function (n, v) { n.maxLevel = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			{ key: 'tankDiameter', group: 'node', field: 'tankDiameter', prop: 'tankDiameter', label: pc.lpn_field_tank_diameter || 'Tank diameter',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'tankDiameter'); }, set: function (n, v) { n.tankDiameter = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			// **EPANET'S MINIMUM VOLUME AND CAN OVERFLOW** ([TANKS] columns 7 and 9). The volume is a number
 			// in the Volume unit; Can overflow is a YES/NO choice on the same `choices` door the
 			// mixing model uses, the codes being EPANET's own words.
 			{ key: 'minVolume', group: 'node', field: 'minVolume', prop: 'minVolume', label: pc.lpn_field_tank_minvol || 'Minimum volume',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'minVolume'); }, set: function (n, v) { n.minVolume = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			{ key: 'overflow', group: 'node', field: 'overflow', prop: 'overflow', choices: ['YES', 'NO'],
 				label: pc.lpn_field_tank_overflow || 'Can overflow',
-				applies: function (n) { return n.type === 'tank'; },
+				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return tankOverflowWord(n); }, set: function (n, v) { n.overflow = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			// **THE MIXING MODEL, A FOUR-WAY CHOICE**, on the same `choices` door `status` uses
 			// above. The CODES are the internal EPANET tokens and are never translated, so a saved
@@ -9620,7 +9752,7 @@ var EngCalcs = EngCalcs || {};
 			// M is the structural (internal) letter for Customer (LPN_ID_KEY.meter); its default
 			// DISPLAYED prefix is 'C' (R-229) -- a project stored with the old 'M' default keeps it,
 			// since only the user touches a file's data.
-			idPrefixes: { J: 'J', R: 'R', T: 'T', L: 'L', P: 'P', V: 'V', X: 'X', M: 'C', S: 'S' },
+			idPrefixes: { J: 'J', R: 'R', T: 'T', L: 'L', P: 'P', V: 'V', X: 'X', M: 'C', S: 'S', W: 'W' },
 			// **THE CUSTOM PROPERTY DESIGNS** (Task 636). MODELLING data by CLAUDE.md's
 			// project-versus-browser rule, not window furniture: a document whose assets carry a
 			// value under a key means nothing without the design of that key, so the list rides in
@@ -11148,6 +11280,7 @@ var EngCalcs = EngCalcs || {};
 		'add-reservoir': { node: true, vertex: true, line: true, shape: true },
 		'add-tank': { node: true, vertex: true, line: true, shape: true },
 		'add-pipe': { node: true, vertex: true, shape: true },
+		'add-virtual': { node: true, vertex: true, shape: true },
 		'add-pump': { node: true, vertex: true, shape: true },
 		'add-valve': { node: true, vertex: true, shape: true },
 		'add-shape': { node: true, vertex: true, line: true, shape: true }
@@ -11179,6 +11312,11 @@ var EngCalcs = EngCalcs || {};
 		var ex = { nodes: {}, links: {} }, l;
 		if (dr.type === 'node') {
 			ex.nodes[dr.id] = true;
+			// A Well's tank never snaps onto its own Well's nodes (the outlet is the Well's own point) or its tee.
+			(function () {
+				var tn = nodeById(dr.id), wa = tn && tn.type === 'tank' ? wellTankOwner(tn) : null;
+				if (wa) { assemblyNodeIds(wa).concat([wa.tee]).forEach(function (id) { if (id) { ex.nodes[id] = true; } }); }
+			}());
 			// ...and the nodes at the far ends of its own links, which would make a link of zero
 			// length (Perry's review).
 			(incidentLinks[dr.id] || []).forEach(function (lid) {
@@ -11966,6 +12104,32 @@ var EngCalcs = EngCalcs || {};
 		pump: 'M9 7H22.5V13H15A6 6 0 1 1 9 7Z',
 		valve: 'M3 3v18l9-9zM21 3v18l-9-9z'
 	};
+	// **A WELL'S SYMBOL IS ITS TOOLBAR ICON** (lib/Icons.lib.php, ecWellMark(); Tom's sketches, round 12): a circle on a vertical arrow. The icon's FIRST path is the silhouette and
+	// carries the circle's centre (`data-ax`, `data-ay`, the point that stands on the node) and the drawing's bounds (`data-x0 .. data-y1`), all in the 24-unit frame, so no number
+	// is written twice. The silhouette is the backdrop and the grab shape. The Well's tank is a tank, drawn at its own point (round 17); the two tank toolbar icons keep their joined pictures
+	// because they name the form. The literal is for a page with no icons.
+	var WELL_GEOMETRY_FALLBACK = { d: 'M7.7 14a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0 -8.6 0Z', ax: 12, ay: 14, x0: 7.7, y0: 3, x1: 16.3, y1: 21.5 };
+	var wellGeometryCache = null;
+	function wellGeometry() {
+		var svgEl, p, g;
+		if (wellGeometryCache) { return wellGeometryCache; }
+		svgEl = buildMapIconSvg('well', '');
+		p = svgEl && svgEl.querySelector ? svgEl.querySelector('path') : null;
+		if (!p) { return WELL_GEOMETRY_FALLBACK; }
+		g = { d: p.getAttribute('d') };
+		['ax', 'ay', 'x0', 'y0', 'x1', 'y1'].forEach(function (k) {
+			var v = p.getAttribute('data-' + k);
+			g[k] = v === null || v === undefined || v === '' ? WELL_GEOMETRY_FALLBACK[k] : +v;
+		});
+		wellGeometryCache = g;
+		return g;
+	}
+	function wellSilhouette() { return wellGeometry().d; }
+	// How far the Well's drawing reaches from the node, in the symbol's own 24-unit frame: the farthest corner of its bounds from the circle's centre.
+	function wellReach() {
+		var g = wellGeometry();
+		return Math.max(Math.hypot(g.x0 - g.ax, g.y0 - g.ay), Math.hypot(g.x1 - g.ax, g.y0 - g.ay), Math.hypot(g.x0 - g.ax, g.y1 - g.ay), Math.hypot(g.x1 - g.ax, g.y1 - g.ay));
+	}
 	var RESERVOIR_HALF_W = 1.9878;
 	var RESERVOIR_HALF_H = 1.9878;
 	var TANK_HALF_W = 2.1120;
@@ -11974,6 +12138,8 @@ var EngCalcs = EngCalcs || {};
 	// map reads as a symbol set rather than as a set of scaled circles.
 	function nodeSymbolSize(n) {
 		var k = symbolFactorFull();   // reservoir and tank only: the declared exceptions (Task 705)
+		// A Well is drawn as one symbol, on its tank's node, twice the tank's size so the drawdown cone reads.
+		if (n && wellRoleOf(n.id) === 'T') { return { w: 3 * TANK_HALF_W * k, h: 3 * TANK_HALF_H * k }; }
 		if (n && n.type === 'tank') { return { w: 2 * TANK_HALF_W * k, h: 2 * TANK_HALF_H * k }; }
 		return { w: 2 * RESERVOIR_HALF_W * k, h: 2 * RESERVOIR_HALF_H * k };
 	}
@@ -12004,18 +12170,22 @@ var EngCalcs = EngCalcs || {};
 	// path rides a transform into the symbol's own box, exactly as positionNodeSymbol() places the
 	// drawing, so there is one opinion about where a reservoir is.
 	function nodeHitSilhouette(n) {
+		if (n && wellRoleOf(n.id) === 'T') { return wellSilhouette(); }
 		return (n && (n.type === 'reservoir' || n.type === 'tank')) ? SYMBOL_SILHOUETTE[n.type] : null;
 	}
+	// Where in a symbol's 24-unit frame the node stands: the middle, except a Well's, whose circle stands on it.
+	function symbolAnchor(n) { return wellRoleOf(n.id) === 'T' ? wellGeometry() : null; }
 	function syncNodeHit(n, hitEl) {
 		var ne = nodeEls[n.id],
 			hit = hitEl || (ne && ne.hit),
-			s = state.s || 1, box, kx, ky;
+			s = state.s || 1, box, kx, ky, an;
 		if (!hit) { return; }
 		if (String(hit.tagName || '').toLowerCase() === 'path') {
 			box = nodeSymbolSize(n);
 			kx = box.w / 24; ky = box.h / 24;
+			an = symbolAnchor(n);
 			hit.setAttribute('transform',
-				'translate(' + (nodeDrawX(n) - box.w / 2) + ',' + (nodeDrawY(n) - box.h / 2) + ') scale(' + kx + ',' + ky + ')');
+				'translate(' + (nodeDrawX(n) - (an ? an.ax * kx : box.w / 2)) + ',' + (nodeDrawY(n) - (an ? an.ay * ky : box.h / 2)) + ') scale(' + kx + ',' + ky + ')');
 			// Local units: the path lives inside that scale, so a screen pixel is 1 / (s * kx) of one.
 			hit.style.setProperty('--lpn-nhit', LPN_NODE_HIT_PX / (s * kx));
 			return;
@@ -12036,6 +12206,7 @@ var EngCalcs = EngCalcs || {};
 		// circumscribing radius of what is DRAWN is exactly U for both. One number, and it moves
 		// with the junction unit rather than with the boxes.
 		// The two declared exceptions to the maximum map size (Task 705) -- symbolFactorFull().
+		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach() / 24; }   // a Well's drawing, the one thing at its point that is not a dot
 		if (n.type === 'reservoir' || n.type === 'tank') { return JUNCTION_UNIT_W * symbolFactorFull(); }
 		return JUNCTION_R * symbolFactor();
 	}
@@ -12052,6 +12223,7 @@ var EngCalcs = EngCalcs || {};
 	// symbol were still at its full, unshrunk screen size -- conservative rather than wrong, since
 	// the true capped size past the fitted scale can only be smaller than what was reserved.
 	function nodeRadiusFull(n) {
+		if (wellRoleOf(n.id) === 'T') { return nodeSymbolSize(n).w * wellReach() / 24; }
 		if (n.type === 'reservoir' || n.type === 'tank') { return JUNCTION_UNIT_W * symbolFactorFull(); }
 		return JUNCTION_R * symbolFactorFull();
 	}
@@ -12063,8 +12235,8 @@ var EngCalcs = EngCalcs || {};
 	function positionNodeSymbol(id) {
 		var n = nodeById(id), ne = nodeEls[id];
 		if (!ne || !ne.symbolG) { return; }
-		var s = nodeSymbolSize(n);
-		ne.symbolG.setAttribute('transform', symbolBoxTransform(nodeDrawX(n) - s.w / 2, nodeDrawY(n) - s.h / 2, s.w, s.h));
+		var s = nodeSymbolSize(n), an = symbolAnchor(n);
+		ne.symbolG.setAttribute('transform', symbolBoxTransform(nodeDrawX(n) - (an ? an.ax * s.w / SYMBOL_VIEWBOX : s.w / 2), nodeDrawY(n) - (an ? an.ay * s.h / SYMBOL_VIEWBOX : s.h / 2), s.w, s.h));
 	}
 	// ---- THE 1/60 RULE: A WORLD COORDINATE NEVER GOES ON A NESTED <svg> ------------------------
 	//
@@ -13531,6 +13703,7 @@ var EngCalcs = EngCalcs || {};
 		var le = linkEls[l.id];
 		if (!le || !le.line || !le.line.classList) { return; }
 		le.line.classList.toggle('lpn-link-closed', linkStatusOf(l) === 'closed');
+		le.line.classList.toggle('lpn-link-virtual', l.virtual === true);
 	}
 	// TASK 327: the THEMATIC map is a MODE, not a default. Two honest products -- a DRAWING (dark
 	// linework and labels, what you plot) and a THEMATIC MAP (colour by one field, no generated
@@ -14473,7 +14646,8 @@ var EngCalcs = EngCalcs || {};
 		// on Net3's pump 10). paintLinkStatus() keeps it current as the transport moves.
 		var line = el('polyline', {
 			points: linkPoints(l), fill: 'none',
-			'class': 'lpn-link lpn-link-' + l.type + (linkStatusOf(l) === 'closed' ? ' lpn-link-closed' : ''),
+			'class': 'lpn-link lpn-link-' + l.type + (linkStatusOf(l) === 'closed' ? ' lpn-link-closed' : '') +
+				(l.virtual === true ? ' lpn-link-virtual' : ''),
 			'data-link': l.id
 		}, linksLayer);
 		var handles = [], i;
@@ -14542,6 +14716,10 @@ var EngCalcs = EngCalcs || {};
 			// precedence must drive buildDom() rather than hand-rolling layers -- symbol-backdrop
 			// and valve-arrow both do.
 			symbolG = el('g', { 'class': 'lpn-link-symbol lpn-link-symbol-' + l.type }, linkSymbolLayer || nodesLayer);
+			// **A WELL'S PUMP AND DRAWDOWN VALVE DRAW NOTHING, WHENEVER THEY ARE BUILT** (Round 8; Tom, 2026-11-14: "You misinterpreted the drawn down water level in the
+			// hole as a box"). syncAssemblyGlyphs() hid them after buildDom() only, so a link built later (choosing a curve rebuilds it) drew a solid pump and valve over the
+			// Well's symbol, which read as a box in the hole. Hidden here, where the group is already known, so no later path can forget it.
+			if ((assemblyOfLink(l.id) || {}).kind === 'well') { symbolG.classList.add('lpn-asm-hid'); }
 			// **ONE DRAWING FOR MENU AND MAP AGAIN** (Tom, 2026-09-03, correcting his own earlier
 			// steer: *"I steered you wrong about the volute. Its snout length is only about 0.6-0.7
 			// * the width of the body, not 1.0, more like the menu icon than I knew."*). A second
@@ -16707,6 +16885,7 @@ var EngCalcs = EngCalcs || {};
 			for (i = 0; i < (doc.customers || []).length; i++) { buildCustomerEls(doc.customers[i]); }
 		});
 		} finally { endMapBoxHold(); endLinkGeomHold(); }
+		syncAssemblyGlyphs();
 		perfDebugTime('  labelPass', function () {
 			if (!labelPassDeferred) { refreshLabelText(); }
 		});
@@ -17062,6 +17241,9 @@ var EngCalcs = EngCalcs || {};
 		// that are where the owed pass puts them. It is the pass somebody else asked for, not one
 		// this edit triggers: with nothing owed this is a no-op.
 		flushLabelRefresh();
+		// A member's edit is shown in the assembly's one label block, which is its output node's.
+		var asmOf = assemblyOfRef(elGroup(el), el.id);
+		if (asmOf && nodeById(assemblyOutNode(asmOf))) { el = nodeById(assemblyOutNode(asmOf)); }
 		var group = elGroup(el), ls = scnLabels(), nd = ls.decimals.node, ld = ls.decimals.link,
 			fsNow = effectiveFontSize() + 'px', lines;
 		if (group === 'node') {
@@ -19436,6 +19618,8 @@ var EngCalcs = EngCalcs || {};
 		reader.readAsDataURL(file);
 	}
 	EngCalcs.lpnEffDefaultPattern = function () { return effDefaultPattern(); };
+	// The places a unit select's quantity shows in labels and results, for a harness to read as the page does.
+	EngCalcs.lpnUnitDecimals = function (sel) { return labelDecimalsForUnit(sel, unitKey(sel)); };
 	EngCalcs.lpnBackdropProbe = function () {
 		var inp = EngCalcs.lpnExportInp(serializeProject(), inpExportOptions()).inp, m = /\[BACKDROP\]([^\[]*)/.exec(inp);
 		return {
@@ -21171,6 +21355,10 @@ var EngCalcs = EngCalcs || {};
 	// **A NODE THAT ALREADY HAS AN ELEVATION IS NOT IN THE LIST AND IS NOT IN THE WRITE.** The test
 	// is made twice on purpose -- once to build the request, once at the moment of writing -- because
 	// between the two a person may have typed one, and only the user touches a file's numbers.
+	// A Well's groundwater reservoir and pump node stand at the static elevation, below the land surface: no door that reads the land
+	// surface (a new node, Find and replace, Read DEM) ever writes them. The Well's own ground, on its tank, is filled and the static
+	// level follows it (terrainFillElevations()).
+	function wellUnderground(id) { var r = wellRoleOf(id); return r === 'R' || r === 'S'; }
 	function terrainHasElev(n) { var e = effective(n, 'elev'); return typeof e === 'number' && isFinite(e); }
 	/**
 	 * **THE LON/LAT OF NODES SOMEBODY ELSE CHOSE** (Task 542). The two new doors -- a node born on a
@@ -21261,7 +21449,7 @@ var EngCalcs = EngCalcs || {};
 		var out = [];
 		(ids || []).forEach(function (id) {
 			var n = nodeById(id), ll = nodeLonLat(n);
-			if (!n || !ll) { return; }
+			if (!n || !ll || wellUnderground(id)) { return; }
 			out.push({ id: n.id, lon: ll.lon, lat: ll.lat });
 		});
 		return out;
@@ -21270,7 +21458,7 @@ var EngCalcs = EngCalcs || {};
 		if (!projectLocatable()) { return []; }
 		var out = [];
 		doc.nodes.forEach(function (n) {
-			if (terrainHasElev(n)) { return; }
+			if (terrainHasElev(n) || wellUnderground(n.id)) { return; }
 			var ll = nodeLonLat(n);
 			if (!ll) { return; }
 			out.push({ id: n.id, lon: ll.lon, lat: ll.lat });
@@ -21369,7 +21557,7 @@ var EngCalcs = EngCalcs || {};
 		var pending = [];
 		(list || []).forEach(function (e) {
 			var n = nodeById(e.id);
-			if (!n) { return; }
+			if (!n || wellUnderground(e.id)) { return; }
 			// Recorded BEFORE the write is decided, so a reading is remembered even where the
 			// elevation is left alone -- see terrainLastRead's own note.
 			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; }
@@ -21388,7 +21576,17 @@ var EngCalcs = EngCalcs || {};
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
 		saveUndoSnapshot();
-		pending.forEach(function (p) { setProp(p.n, 'elev', p.v); });
+		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
+		// outlet in the list): each node takes its own reading, the outlet's included, and a tee that follows is not carried to the outlet's reading, so the
+		// batch's order cannot change an answer.
+		pending.forEach(function (p) {
+			var a = assemblyOfNode(p.n.id), r;
+			wellTankAuto = true;
+			try { setProp(p.n, 'elev', p.v); } finally { wellTankAuto = false; }
+			// A Well born where the ground was not yet known has no static level yet: it takes the ground less the round depth.
+			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
+			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
+		});
 		buildDom();
 		refreshPopupIfOpen();
 		scheduleSolve();
@@ -22858,7 +23056,7 @@ var EngCalcs = EngCalcs || {};
 	// point of both.
 	var LINK_CLICK_EXITS_MODE = {
 		'add-junction': true, 'add-reservoir': true, 'add-tank': true,
-		'add-pipe': true, 'add-pump': true, 'add-valve': true, 'add-chain': true
+		'add-pipe': true, 'add-pump': true, 'add-valve': true, 'add-chain': true, 'add-virtual': true
 	};
 	// The link a press landed on, by the browser's own hit test alone -- a link's own data label
 	// included, because that label IS the link's data and a click on it opens the link in Select.
@@ -22988,6 +23186,13 @@ var EngCalcs = EngCalcs || {};
 		setPendingLinkFrom(null);
 		e.stopPropagation();
 	}, true);
+	// **ESCAPE STOPS A WELL WITH TANK HALF MADE**, leaving what is placed: the well, or the well and its tee (wellTankStep()).
+	document.addEventListener('keydown', function (e) {
+		if (e.key !== 'Escape' && e.key !== 'Esc') { return; }
+		if (!wellTankPending) { return; }
+		wellTankCancel();
+		e.stopPropagation();
+	}, true);
 
 	// ---- SELECTION: subject, then verb (ROADMAP Task 415) ----
 	// Every CAD and GIS editor is select-first, act-second. Verb-then-subject cannot grow a
@@ -23104,13 +23309,21 @@ var EngCalcs = EngCalcs || {};
 	}
 	function locatedElementRef() { return locatedRef ? { kind: locatedRef.kind, id: locatedRef.id } : null; }
 	function setSelection(kind, id) {
-		setSelectionList((kind && id) ? [{ kind: kind, id: id }] : []);
+		var asm = (kind && id) ? assemblyOfRef(kind, id) : null;
+		// One click selects the whole assembly (Task 822), the clicked element staying the subject.
+		setSelectionList(asm ? assemblyRefs(asm, { kind: kind, id: id }) : ((kind && id) ? [{ kind: kind, id: id }] : []));
 	}
 	// Shift-click and a shift-drag: already in means OUT again, which is what every editor's
 	// modified click does and is the only way to correct a marquee that caught one thing too many.
 	function toggleInSelection(kind, id) {
 		if (!kind || !id) { return; }
-		if (isSelected(kind, id)) {
+		var asm = assemblyOfRef(kind, id);
+		if (asm) {
+			var refs = assemblyRefs(asm);
+			if (isSelected(kind, id)) {
+				setSelectionList(selections.filter(function (s) { return !refs.some(function (r) { return r.kind === s.kind && r.id === s.id; }); }));
+			} else { setSelectionList(selections.concat(refs)); }
+		} else if (isSelected(kind, id)) {
 			setSelectionList(selections.filter(function (s) { return !(s.kind === kind && s.id === id); }));
 		} else {
 			setSelectionList(selections.concat([{ kind: kind, id: id }]));
@@ -23423,7 +23636,7 @@ var EngCalcs = EngCalcs || {};
 	// join). It paints no highlight (those modes have their own feedback) and takes no pointer
 	// events; a press dismisses it like anywhere else.
 	function hoverCardOtherMode() {
-		return mode === 'delete' || mode === 'add-pipe' || mode === 'add-pump' || mode === 'add-valve' || mode === 'add-chain';
+		return mode === 'delete' || mode === 'add-pipe' || mode === 'add-pump' || mode === 'add-valve' || mode === 'add-chain' || mode === 'add-virtual';
 	}
 	var hoverCardOtherRaf = null, hoverCardOtherAt = null;
 	function hoverCardOtherTarget(x, y) {
@@ -23517,14 +23730,80 @@ var EngCalcs = EngCalcs || {};
 		// routinely catches both ends of a pipe and the pipe itself.
 		// ONE undo step for the whole subject (saveUndoSnapshot()'s group). A delete that stops to
 		// ask first (scenario overrides) takes its own step when it is answered.
-		undoGroup = { taken: false };
-		try {
-			subject.filter(function (s) { return s.kind !== 'node'; })
-				.forEach(function (s) { deleteElement(s.kind, s.id); });
-			subject.filter(function (s) { return s.kind === 'node'; })
-				.forEach(function (s) { deleteElement(s.kind, s.id); });
-		} finally { undoGroup = null; }
+		deleteWithGroups(subject);
 		return true;
+	}
+	// **THE ONE DOOR FOR EVERY DELETE THAT MAY TOUCH AN ASSEMBLY** (the Delete key, the Delete tool, the Tables; Tom, 2026-12-08). Any member of a group in the subject takes the whole group with it,
+	// by groupDeleteRefs() alone: a member the user selected that the group does not take (a tee spliced into a pipe, a tee or tank other pipes use) stays, silently, and is never added back to the
+	// subject. What the group's members hold in scenario overrides is asked about once, before anything is deleted (Base only; a scenario only excludes).
+	function deleteWithGroups(subject) {
+		var groups = [], seen = {}, member = {}, list = [], listed = {}, lost = 0, counted = {}, pc = EngCalcs.pageConfig || {};
+		function add(r) { var k = r.kind + ':' + r.id; if (!listed[k]) { listed[k] = true; list.push(r); } }
+		subject.forEach(function (r) {
+			var g = r.kind === 'node' || r.kind === 'link' ? assemblyOfAnyMember(r.kind, r.id) : null;
+			if (!g || seen[g.id]) { return; }
+			seen[g.id] = true; groups.push({ g: g, refs: groupDeleteRefs(g) });
+			assemblyAllNodeIds(g).forEach(function (id) { member['node:' + id] = true; });
+			assemblyAllLinkIds(g).forEach(function (id) { member['link:' + id] = true; });
+		});
+		subject.forEach(function (r) { if (!member[r.kind + ':' + r.id]) { add(r); } });
+		groups.forEach(function (x) { x.refs.forEach(add); });
+		if (groups.length && inBaseScenario()) {
+			groups.forEach(function (x) { x.refs.forEach(function (r) { var k = ovKeyFor(r.kind, r.id); if (!counted[k]) { counted[k] = true; lost += overrideCountForElement(k); } }); });
+		}
+		if (!lost) { runGroupDelete(groups, list); return; }
+		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this asset also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
+			if (yes) { runGroupDelete(groups, list); }
+		});
+	}
+	// **THE ONE RUN OF A GROUP DELETE** (deleteWithGroups() only): links first, then nodes, in one undo step. A Well's outlet that was spliced into a pipe is joined back between the two
+	// (healSplitTee()) once its own links are gone and before it is, and a spliced tee after the nodes. `groupDeleting` makes the controls the group wrote go with it, and `groupAsked` marks
+	// the members whose scenario overrides the one question already covered. The curve a pressure tank's group wrote goes when no tank and no override still names it.
+	var groupAsked = {};
+	function runGroupDelete(list, subject) {
+		var curves = [];
+		undoGroup = { taken: false };
+		list.forEach(function (x) { groupDeleting[x.g.id] = true; x.healed = []; if (x.g.pt && x.g.pt.curve) { curves.push({ g: x.g, curve: x.g.pt.curve }); } x.refs.forEach(function (r) { groupAsked[r.kind + ':' + r.id] = true; }); });
+		try {
+			subject.filter(function (s) { return s.kind !== 'node'; }).forEach(function (s) { deleteElement(s.kind, s.id); });
+			list.forEach(function (x) { if (x.g.kind === 'well' && x.g.wellSplit) { x.healed = x.healed.concat(healSplitTee(x.g.nodes[2], x.g.wellSplit)); } });
+			subject.filter(function (s) { return s.kind === 'node'; }).forEach(function (s) { deleteElement(s.kind, s.id); });
+			list.forEach(function (x) { if (x.g.kind === 'well' && x.g.tee && !nodeById(x.g.nodes[2])) { x.healed = x.healed.concat(healSplitTee(x.g.tee, x.g.teeSplit)); } });
+			curves.forEach(function (c) {
+				var used;
+				if (nodeById(c.g.nodes[2])) { return; }   // a scenario only excluded the members: nothing was deleted
+				used = doc.nodes.some(function (n) { return n.volCurve === c.curve; });
+				eachOverrideMap(function (map) { Object.keys(map).forEach(function (k) { if (map[k] && map[k].volCurve === c.curve) { used = true; } }); }, null, true);
+				if (!used) { doc.curves = docCurves().filter(function (q) { return q.id !== c.curve; }); }
+			});
+		} finally { undoGroup = null; groupAsked = {}; list.forEach(function (x) { delete groupDeleting[x.g.id]; }); }
+		finishGroupDelete(list);
+	}
+	function deletedNotice(id, parts) {
+		return String((EngCalcs.pageConfig || {}).lpn_assembly_deleted || 'Deleted {id} with {parts}. Undo restores it.')
+			.replace('{parts}', function () { return parts.join(', '); }).replace('{id}', function () { return String(id); });
+	}
+	// The status bar says what the delete took, once it really happened (a Well whose outlet is gone). In a scenario the members are only excluded, and a delete that stops to ask
+	// has not happened yet: deleteElement()'s own notice stands then. One sentence per Well, each naming only its own members.
+	function finishGroupDelete(list) {
+		var out = [];
+		list.forEach(function (x) {
+			var g = x.g, names, pc = EngCalcs.pageConfig || {}, here = activeScenario();
+			// In a scenario the members are only excluded: one sentence names the assembly and the members that were excluded, as the Base sentence does (lpn_scenario_deactivated takes the id text).
+			if (!here.isBase) {
+				names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && (nodeById(id) || linkById(id)); });
+				if (nodeById(g.id) || linkById(g.id) || names.length) {
+					out.push(String(pc.lpn_scenario_deactivated || '{id} is excluded from the network in {scenario}. It remains in the drawing and in the other scenarios.')
+						.split('{id}').join(g.id + (names.length ? ' with ' + names.join(', ') : '')).split('{scenario}').join(scenarioDisplayName(here)) + ' ' +
+						String(pc.lpn_scenario_delete_in_base || 'To remove it from the drawing, delete it in the {base} scenario.').split('{base}').join(scenarioDisplayName(baseScenario())));
+				}
+				return;
+			}
+			if (g.kind !== 'well' || nodeById(g.nodes[2])) { return; }
+			names = x.refs.map(function (r) { return r.id; }).filter(function (id) { return id !== g.id && !nodeById(id) && !linkById(id); }).concat((x.healed || []).filter(function (id) { return id !== g.id; }));
+			out.push(deletedNotice(g.id, names));
+		});
+		if (out.length) { setNotice(out.join(' ')); }
 	}
 	// A typed Delete/Backspace belongs to whatever field has focus, always. Without this, editing an
 	// element's ID in the property popup and hitting Backspace would delete the element.
@@ -23830,6 +24109,44 @@ var EngCalcs = EngCalcs || {};
 	// default and by far the more common press is Zoom to fit, and Zoom Window is reached by
 	// pressing it a second time rather than by a memory of what was last used.
 	var zoomToolShape = 'fit';   // 'fit' | 'window'
+	// **ONE TOOLBAR BUTTON, SEVERAL FORMS, THE SAME CONVENTION AS SELECT AREA** (Task 822; Tom, 2026-11-06:
+	// "Put Valve+ on Valve, Pump+ and Well on Pump, Virtual Pipe on Pipe"; round 13 pass: "Move the wells", under Reservoir, a well being a source). The button shows the form it
+	// will place; pressing it again while one of its forms is the tool moves to the next; a corner
+	// triangle says so. The form last used is kept for this page only. `slot` is the base tool whose
+	// digit and Insert row the button keeps.
+	var TOOL_FORMS = [
+		{ slot: 'add-pipe', idx: 0, repaint: null, forms: [
+			{ mode: 'add-pipe', key: 'lpn_tool_add_pipe', icon: 'pipe', tip: null, label: 'Pipe' },
+			{ mode: 'add-virtual', key: 'lpn_tool_add_virtual', icon: 'virtual', tip: 'lpn_tool_add_virtual_tip', label: 'Virtual pipe' }
+		] },
+		{ slot: 'add-valve', idx: 0, repaint: null, forms: [
+			{ mode: 'add-valve', key: 'lpn_tool_add_valve', icon: 'valve', tip: null, label: 'Valve' },
+			{ mode: 'add-valveplus', key: 'lpn_tool_add_valveplus', icon: 'valveplus', tip: 'lpn_tool_add_valveplus_tip', label: 'Valve+' }
+		] },
+		{ slot: 'add-reservoir', idx: 0, repaint: null, forms: [
+			{ mode: 'add-reservoir', key: 'lpn_tool_add_reservoir', icon: 'reservoir', tip: null, label: 'Reservoir' },
+			{ mode: 'add-well', key: 'lpn_tool_add_well', icon: 'well', tip: 'lpn_tool_add_well_tip', label: 'Well' },
+			{ mode: 'add-welltank', key: 'lpn_tool_add_welltank', icon: 'welltank', tip: 'lpn_tool_add_welltank_tip', label: 'Well with tank' },
+			{ mode: 'add-welltankp', key: 'lpn_tool_add_welltankp', icon: 'welltankp', tip: 'lpn_tool_add_welltankp_tip', label: 'Well with pressure tank' }
+		] },
+		{ slot: 'add-pump', idx: 0, repaint: null, forms: [
+			{ mode: 'add-pump', key: 'lpn_tool_add_pump', icon: 'pump', tip: null, label: 'Pump' },
+			{ mode: 'add-pumpplus', key: 'lpn_tool_add_pumpplus', icon: 'pumpplus', tip: 'lpn_tool_add_pumpplus_tip', label: 'Pump+' }
+		] }
+	];
+	function toolFormsFor(mode) {
+		var i, j;
+		for (i = 0; i < TOOL_FORMS.length; i++) {
+			for (j = 0; j < TOOL_FORMS[i].forms.length; j++) { if (TOOL_FORMS[i].forms[j].mode === mode) { return TOOL_FORMS[i]; } }
+		}
+		return null;
+	}
+	// A digit or a button press: enter the slot's remembered form, or, when one of its forms is already the tool, the next one.
+	function enterFormSlot(g) {
+		if (g.forms.some(function (f) { return f.mode === mode; })) { g.idx = (g.idx + 1) % g.forms.length; }
+		setMode(g.forms[g.idx].mode);
+		if (g.repaint) { g.repaint(); }
+	}
 	var repaintZoomTool = null;  // set by the toolbar when it builds the button, same idiom as above
 	// **R-181 (Tom, 2026-09-23): "the first time you click, it does not change modes... I think
 	// that it should act like Select area. Click twice in a row to get mode change."** This is a
@@ -27270,7 +27587,7 @@ var EngCalcs = EngCalcs || {};
 		return pushSpecList().concat(replaceExtraSpecs()).concat(customerReplaceSpecs())
 			.concat(labelReplaceSpecs()).concat(nodeCoordReplaceSpecs()).filter(function (s) {
 			if (srcKeys && !srcKeys[s.field]) { return false; }
-			return cands.some(function (c) { return replaceSpecGroupOk(s, c.group) && s.applies(c.el); });
+			return cands.some(function (c) { return replaceSpecGroupOk(s, c.group) && (s.applies(c.el) || (s.prop && ownerOfProp(c.el, s.prop))); });
 		});
 	}
 	function replaceSpec(field) {
@@ -27374,6 +27691,22 @@ var EngCalcs = EngCalcs || {};
 		v = parseFloat(raw);
 		return isFinite(v) ? v : undefined;
 	}
+	// The groups that own this property of an element the query found: Find and replace leaves those elements out, and says whose they are.
+	function replaceOwnedGroups(spec) {
+		var seen = {}, out = [];
+		if (!spec || !spec.prop) { return out; }
+		replaceFoundSet().forEach(function (c) {
+			var a = replaceSpecGroupOk(spec, c.group) ? ownerOfProp(c.el, spec.prop) : null;
+			if (a && !seen[a.id]) { seen[a.id] = 1; out.push(a); }
+		});
+		return out;
+	}
+	// Only when nothing the query found can take the value, so "Nothing would change." is never misread as the well's doing.
+	function replaceOwnedNote(spec, onlyIfNoneApply) {
+		var g = replaceOwnedGroups(spec);
+		if (g.length && onlyIfNoneApply && replaceFoundSet().some(function (c) { return replaceSpecGroupOk(spec, c.group) && spec.applies(c.el); })) { return ''; }
+		return g.length ? ownedSentence({ id: g.map(function (a) { return a.id; }).join(', ') }) : '';
+	}
 	function replaceTargets() {
 		if (replaceIsDem()) { return replaceDemTargets(); }
 		var spec = replaceSpec(replaceState.prop), v, out = [];
@@ -27461,7 +27794,7 @@ var EngCalcs = EngCalcs || {};
 		refs = replaceTargets();
 		if (!refs.length) {
 			replacePending = null;
-			renderReplace(pc.lpn_replace_none || 'Nothing would change.');
+			renderReplace(replaceOwnedNote(replaceSpec(replaceState.prop), true) || pc.lpn_replace_none || 'Nothing would change.');
 			return;
 		}
 		replacePending = { prop: replaceState.prop, value: replaceValueOf(replaceSpec(replaceState.prop)),
@@ -27493,6 +27826,7 @@ var EngCalcs = EngCalcs || {};
 		// **ONE SNAPSHOT FOR THE WHOLE SET, so it is ONE undo step.** Snapshotting per element would
 		// make undoing a 37-pipe replace 37 presses of Ctrl+Z -- and with UNDO_LIMIT at 20 the first
 		// seventeen would already be gone, leaving the document permanently half-replaced.
+		var ownedNote = replaceOwnedNote(spec);
 		saveUndoSnapshot();
 		// Every label written first and measured together (withOneLabelBatch()).
 		withOneLabelBatch(function () { replacePending.refs.forEach(function (ref) {
@@ -27515,7 +27849,7 @@ var EngCalcs = EngCalcs || {};
 		// claim about the map: after "diameter equal to 6, set to 8" that list is correctly empty.
 		findResults = replaceFoundSet();
 		renderFindResults(null);
-		renderReplace(String(pc.lpn_replace_done || 'Assets changed: {n}. This can be undone in one step.').replace('{n}', String(n)));
+		renderReplace(String(pc.lpn_replace_done || 'Assets changed: {n}. This can be undone in one step.').replace('{n}', String(n)) + (ownedNote ? ' ' + ownedNote : ''));
 		return n;
 	}
 	// The preview line and its two buttons. `message` is a state the write cannot start from -- no
@@ -30603,17 +30937,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// at the ground -- the popup's rule -- so an empty cell shows the ground as its
 					// placeholder and writes nothing.
 					{ key: 'bottomElev', em: 3.5, label: 'lpn_field_tank_base_elev', unit: paneUnitElevHead,
-						blank: true, prop: 'bottomElev',
+						blank: true, prop: 'bottomElev', plainFor: paneOwnedFor('bottomElev'),
 						hint: function (n) { var e = effective(n, 'elev'); return typeof e === 'number' ? String(+(+e).toFixed(6)) : ''; },
 						get: function (n) { var b = effective(n, 'bottomElev'); return b === null ? undefined : b; },
 						set: function (n, v) { setTankBottom(n, v); updateNode(n.id, true); } },
 					{ key: 'level', em: 3.5, label: 'lpn_field_tank_level_short', unit: paneUnitElevHead,
-						prop: 'level', get: function (n) { return effective(n, 'level'); },
+						plainFor: paneOwnedFor('level'), prop: 'level', get: function (n) { return effective(n, 'level'); },
 						set: function (n, v) { setProp(n, 'level', v); } },
-					{ key: 'minLevel', em: 3.5, label: 'lpn_field_tank_minlevel_short', unit: paneUnitElevHead, prop: 'minLevel',
+					{ key: 'minLevel', em: 3.5, label: 'lpn_field_tank_minlevel_short', unit: paneUnitElevHead, prop: 'minLevel', plainFor: paneOwnedFor('minLevel'),
 						get: function (n) { return effective(n, 'minLevel'); },
 						set: function (n, v) { setProp(n, 'minLevel', v); updateNode(n.id, true); } },
-					{ key: 'maxLevel', em: 3.5, label: 'lpn_field_tank_maxlevel_short', unit: paneUnitElevHead, prop: 'maxLevel',
+					{ key: 'maxLevel', em: 3.5, label: 'lpn_field_tank_maxlevel_short', unit: paneUnitElevHead, prop: 'maxLevel', plainFor: paneOwnedFor('maxLevel'),
 						get: function (n) { return effective(n, 'maxLevel'); },
 						set: function (n, v) { setProp(n, 'maxLevel', v); updateNode(n.id, true); } },
 					// **THE LENGTH UNIT, NOT ELEVATION/HEAD AND NOT THE PIPE-DIAMETER UNIT** (CLAUDE.md;
@@ -30621,19 +30955,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// WS)" in German -- a head suffix on a horizontal distance). Not the pipe unit
 					// either: inches or millimetres would put a 15 m tank on screen as 15000. The
 					// popup says the same thing in its tip.
-					{ key: 'tankDiameter', em: 3.5, label: 'lpn_field_tank_diameter', unit: paneUnitLength, prop: 'tankDiameter',
+					{ key: 'tankDiameter', em: 3.5, label: 'lpn_field_tank_diameter', unit: paneUnitLength, prop: 'tankDiameter', plainFor: paneOwnedFor('tankDiameter'), plainWord: paneNotUsedWord, plainWordIf: paneOnPressureTank,
 						get: function (n) { return effective(n, 'tankDiameter'); },
 						set: function (n, v) { setProp(n, 'tankDiameter', v); updateNode(n.id, true); } },
 					// **EPANET'S MINIMUM VOLUME AND CAN OVERFLOW** (audit 2026-11). The volume is in the
 					// Volume unit, so its heading names that, as the Available volume column beside it does.
 					(function () {
-						var c = { key: 'minVolume', em: 4.5, label: 'lpn_field_tank_minvol', blank: true, prop: 'minVolume',
+						var c = { key: 'minVolume', em: 4.5, label: 'lpn_field_tank_minvol', blank: true, prop: 'minVolume', plainFor: paneOwnedFor('minVolume'), plainWord: paneNotUsedWord, plainWordIf: paneOnPressureTank,
 							get: function (n) { return effective(n, 'minVolume'); },
 							set: function (n, v) { setProp(n, 'minVolume', v); updateNode(n.id, true); } };
 						c.unitText = tankVolumeUnitText;
 						return c;
 					}()),
-					{ key: 'overflow', label: 'lpn_field_tank_overflow', em: 3.5, prop: 'overflow',
+					{ key: 'overflow', label: 'lpn_field_tank_overflow', em: 3.5, prop: 'overflow', plainFor: paneOwnedFor('overflow'), plainWord: paneNotUsedWord, plainWordIf: paneOnPressureTank,
 						choices: function () {
 							var pc = EngCalcs.pageConfig || {};
 							return [['YES', pc.lpn_settings_table_yes || 'Yes'], ['NO', pc.lpn_settings_table_no || 'No']];
@@ -33025,6 +33359,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// into a field of the user's. The breakdown is edited in the property popup, one row at a time.
 	// Asked in BOTH places a cell is written (built once, refilled on every solve), because a cell
 	// built as a value and refilled as a box would throw the user's input away on the next tick.
+	// A column's per-row lock for a property its group owns (ownerOfProp()): the cell is plain text; the sentence that says whose it is stands in the element's Properties box.
+	// A pressure tank has no use for its diameter, minimum volume or overflow (its volume curve sets volume against depth), so those cells say "Not used", as Properties draws no row.
+	function paneOnPressureTank(el) { return !!pressureTankOwner(el); }
+	function paneOwnedFor(prop) { return function (el) { return !!ownerOfProp(el, prop); }; }
+	// Whether this cell shows its plain word ("Not used", "Attached") rather than a value: plain for this row, and the column says the word applies to it.
+	function paneCellPlainWordOn(c, el) { return !!(c.plainWord && c.plainFor && c.plainFor(el) && (!c.plainWordIf || c.plainWordIf(el))); }
 	function paneCellIsPlain(c, el) {
 		return !!(c.result || !c.set || (c.plainFor && c.plainFor(el)) || (c.roFor && c.roFor(el)));
 	}
@@ -33071,7 +33411,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// **THE PER-ROW PLAIN WORD COMES FIRST**, because a column that is plain for THIS row is a
 		// column whose stored value is not the answer: see paneTextAttachedWord(). One function
 		// decides what a cell says, so the screen, the refill and the printed sheet all say it.
-		if (c.plainWord && c.plainFor && c.plainFor(el)) { return c.plainWord(); }
+		if (paneCellPlainWordOn(c, el)) { return c.plainWord(); }
 		var v = c.get(el), d;
 		// **A COLUMN MAY BE A YES/NO, A CHOICE OR A LINE OF TEXT** (Tom, 2026-09-08: the Text table
 		// and the Active column). A yes/no reads as 1 or 0 -- what a pasted sheet can carry and
@@ -33107,7 +33447,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// printing a blank as blank. A per-row plain word still comes first.
 	function paneCellDisplayText(c, el, blankLabel) {
 		var v, choices, i, key;
-		if (!c.choices || c.bool || (c.plainWord && c.plainFor && c.plainFor(el))) { return paneCellText(c, el); }
+		if (!c.choices || c.bool || (paneCellPlainWordOn(c, el))) { return paneCellText(c, el); }
 		v = c.get(el);
 		if (!panePresent(v) && !blankLabel) { return ''; }
 		key = panePresent(v) ? v : '';
@@ -33977,7 +34317,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// the same sentence the property popup gives, so there is one explanation and not
 				// two. `ec-help` is what js/Calculators.lib.js wires the tap tooltip on, and
 				// initTipsIn() at the foot of renderPaneTable() picks it up.
-				if (c.plainWord && c.plainFor && c.plainFor(el)) {
+				if (paneCellPlainWordOn(c, el)) {
 					td.className += ' lpn-pane-stated';
 					if (c.plainTip) { td.title = c.plainTip(); td.className += ' ec-help'; }
 				}
@@ -34812,7 +35152,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A cell that is plain FOR THIS ROW shows its plain word, and a paste that lands on it
 		// carrying that exact word back is the round trip a copy of this very cell produces -- not a
 		// stray write to refuse, a no-op to accept. See paneParseCellText()'s own comment.
-		if (c.plainWord && c.plainFor && c.plainFor(el) &&
+		if (paneCellPlainWordOn(c, el) &&
 			String(text === null || text === undefined ? '' : text).trim() === String(c.plainWord()).trim()) { return true; }
 		if (paneCellIsPlain(c, el) || !c.set) { return false; }
 		p = paneParseCellText(c, text, el);
@@ -39749,7 +40089,48 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			e = linkById(currentPopup.id);
 			return e ? { group: 'link', e: e } : null;
 		}
+		if (currentPopup.kind === 'assembly') { return pgAssemblySubject(assemblyById(currentPopup.id)); }
 		return null;
+	}
+	// **GRAPH WHICH SUB-ASSET?** (Task 822; Tom, 2026-11-09: "we will need a way to ask 'Graph which sub-asset?'"). An assembly's box graphs one of its
+	// members, chosen in a row above the chart and remembered for the session; it opens on the device itself (the pump, the valve). The chart,
+	// its quantity chooser and its frames are the ordinary element's, untouched.
+	var pgAsmPick = {};
+	function pgAssemblySubject(a) {
+		var members = a ? assemblyMembers(a) : [], key, m, i, e;
+		if (!members.length) { return null; }
+		key = pgAsmPick[a.id];
+		for (i = 0; i < members.length; i++) { if (members[i].key === key) { m = members[i]; } }
+		if (!m) { m = members.filter(function (x) { return x.device; })[0] || members[0]; }
+		e = m.group === 'link' ? linkById(m.id) : nodeById(m.id);
+		return e ? { group: m.group, e: e, asm: a, members: members, pick: m.key } : null;
+	}
+	// The sub-elements of an assembly, upstream to downstream, each with the kind and ID that title its section and its graph.
+	function assemblyMembers(a) {
+		var pc = EngCalcs.pageConfig || {}, out = [];
+		function add(group, id, text, device) {
+			if (id && (group === 'link' ? linkById(id) : nodeById(id))) { out.push({ group: group, id: id, key: group + ':' + id, text: text + ' ' + id, device: !!device }); }
+		}
+		var jn = pc.lpn_tool_add_junction || 'Junction';
+		if (a.kind === 'well') {
+			add('node', a.nodes[0], pc.lpn_tool_add_reservoir || 'Reservoir');
+			add('link', a.links[0], pc.lpn_well_drawdown_valve || 'Drawdown valve');
+			add('node', a.nodes[1], jn);
+			add('link', a.links[1], pc.lpn_tool_add_pump || 'Pump', true);
+			add('node', a.nodes[2], jn);
+			// A Well with tank lists its tee, tank and the two pipes too, in the order the water goes (the rule: every member, under its own ID).
+			if (a.tank) {
+				add('link', a.branch[0], pc.lpn_tool_add_pipe || 'Pipe');
+				add('node', a.tee, jn);
+				add('link', a.branch[1], pc.lpn_tool_add_pipe || 'Pipe');
+				add('node', a.tank, pc.lpn_tool_add_tank || 'Tank');
+			}
+		} else {
+			add('node', a.up, jn);
+			add('link', a.links[0], a.kind === 'valve' ? (pc.lpn_tool_add_valve || 'Valve') : (pc.lpn_tool_add_pump || 'Pump'), true);
+			add('node', a.down, jn);
+		}
+		return out;
 	}
 	// Every candidate field with its points over the run, keeping only those with a number in them.
 	function pgAvailable(group, e, frames) {
@@ -39799,6 +40180,26 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		lab.textContent = pc.lpn_ts_menu || 'Time series';
 		row.appendChild(lab);
 		box.appendChild(row);
+		if (subj.members) {
+			(function () {
+				var wrow = document.createElement('div'), wlab = document.createElement('label'), wsel = document.createElement('select');
+				wrow.className = 'lpn-pgraph-row';
+				wlab.htmlFor = 'lpn_pgraph_member';
+				wlab.textContent = pc.lpn_pgraph_which || 'Graph which sub-asset?';
+				wsel.id = 'lpn_pgraph_member';
+				wsel.className = 'lpn-ts-pick';
+				subj.members.forEach(function (m) {
+					var op = document.createElement('option');
+					op.value = m.key; op.textContent = m.text;
+					wsel.appendChild(op);
+				});
+				wsel.value = subj.pick;
+				wsel.addEventListener('change', function () { pgAsmPick[subj.asm.id] = wsel.value; propGraphSync(); });
+				wrow.appendChild(wlab);
+				wrow.appendChild(wsel);
+				box.insertBefore(wrow, row);
+			}());
+		}
 		if (!avail.length) {
 			// A run exists and holds nothing for this element -- one added or renamed since the run,
 			// with Recalculate off. Said, never drawn as empty axes (renderTimeSeries()'s rule).
@@ -40676,7 +41077,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		'select': 'lpn_mode_select', 'delete': 'lpn_mode_delete',
 		'add-junction': 'lpn_mode_add_junction', 'add-reservoir': 'lpn_mode_add_reservoir',
 		'add-tank': 'lpn_mode_add_tank',
-		'add-pipe': 'lpn_mode_add_pipe', 'add-pump': 'lpn_mode_add_pump',
+		'add-pipe': 'lpn_mode_add_pipe', 'add-pump': 'lpn_mode_add_pump', 'add-virtual': 'lpn_mode_add_virtual', 'add-pumpplus': 'lpn_mode_add_pumpplus', 'add-valveplus': 'lpn_mode_add_valveplus', 'add-well': 'lpn_mode_add_well', 'add-welltank': 'lpn_mode_add_welltank', 'add-welltankp': 'lpn_mode_add_welltankp',
 		'add-valve': 'lpn_mode_add_valve', 'add-meter': 'lpn_mode_add_meter',
 		'add-text': 'lpn_mode_add_text', 'add-chain': 'lpn_mode_add_chain', 'add-shape': 'lpn_mode_add_shape',
 		'vertices': 'lpn_mode_vertices',
@@ -40685,6 +41086,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function updateModeHint() {
 		var el = document.getElementById('lpn_mode_hint'); if (!el) { return; }
 		var pc = EngCalcs.pageConfig || {}, key = MODE_HINT_KEYS[mode];
+		// A Well with tank half made says what it waits for, here as well as in the status bar's notice, which expires (wellTankStep()).
+		if (isWellTankMode(mode) && wellTankPending) { key = wellTankPending.stage === 'tee' ? 'lpn_welltank_tee_prompt' : wellTankPending.form === 'pressure' ? 'lpn_welltankp_tank_prompt' : 'lpn_welltank_tank_prompt'; }
 		el.textContent = key ? (pc[key] || '') : '';
 		placeLegends();
 	}
@@ -40723,6 +41126,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// a preview left on the map by a tool that is no longer running is a shape nothing can
 		// finish (Task 247).
 		if (mode === 'add-meter' && newMode !== 'add-meter') { setPendingMeter(null); }
+		if (isWellTankMode(mode) && newMode !== mode) { wellTankCancel(); }
 		// The snap glyph belongs to the tool that showed it (Task 782).
 		hideSnapMark();
 		// A half-drawn Shape dies with its tool, as a half-drawn pipe does (Task 779).
@@ -40904,6 +41308,976 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		buildLinkEls(l);
 		scheduleSolve();
 		return l;
+	}
+	/**
+	 * **A VIRTUAL PIPE** (Task 822; dev/assemblies.md): an ordinary pipe marked `virtual`, which both
+	 * solvers treat as a connection of zero length, volume, velocity and loss. It is a pipe in every
+	 * table and in the drawing (dotted), so nothing that lists pipes has to learn a new kind.
+	 */
+	function addVirtualPipe(fromId, toId, verts, wantId) {
+		var l = addLink('pipe', fromId, toId, verts, wantId);
+		l.virtual = true;   // base-write: construction: a virtual pipe is born virtual in Base
+		paintLinkStatus(l);
+		return l;
+	}
+	// ---- ASSEMBLIES (Task 822; dev/assemblies.md) ----------------------------------------------------
+	// **A GROUPING OVER PLAIN OBJECTS, NEVER A SECOND KIND OF OBJECT.** `doc.assemblies` is a list of
+	// `{ id, kind, up, down, links }`: the id is the first link's, `up` and `down` are the two coincident
+	// nodes (upstream drawn filled, downstream hollow) and `links` are the pumps between them. The nodes
+	// and the links are ordinary members of `doc.nodes` and `doc.links`, so every table, the solvers and
+	// the `.inp` see exactly what they saw before; the list only says they are managed as one.
+	var assemblyWriting = false;
+	function assemblyList() { return doc.assemblies || []; }
+	// **A WELL HAS THREE NODES** (R the groundwater reservoir, D the drawdown node, P the pump outlet; Task 822), a pump or a valve two. `nodes` is
+	// stored for a well only; the other kinds keep `up` and `down`. Everything that walks an assembly's COINCIDENT nodes asks here.
+	function assemblyNodeIds(a) { return a.nodes ? a.nodes.slice() : [a.up, a.down]; }
+	// **A WELL WITH TANK ALSO KNOWS ITS TEE, ITS TANK AND THE TWO PIPES THAT JOIN THEM** (Round 7; Tom, round 6 pass: "a cross between an assembly and a
+	// wizard. It still knows that it's an assembly to simplify controls entry"). They stand at their own points and are ordinary elements, so they are
+	// NOT in assemblyNodeIds() (which is where the group's nodes are coincident, selected together, dragged together and labelled as one); they are
+	// in this list, which is what deleting, renaming, the .inp and the saved file ask. `tee` and `tank` are node IDs, `branch` the pipe IDs
+	// [well outlet to tee, tee to tank].
+	function assemblyTankIds(a) { return a && a.tank ? { nodes: [a.tee, a.tank], links: (a.branch || []).slice() } : { nodes: [], links: [] }; }
+	function assemblyAllNodeIds(a) { return assemblyNodeIds(a).concat(assemblyTankIds(a).nodes); }
+	function assemblyAllLinkIds(a) { return a.links.concat(assemblyTankIds(a).links); }
+	// The link that is the device itself: a pump's or valve's only link, a well's pump (its second).
+	// Where a pipe leaves a device: a pump's or valve's downstream node, a well's tank (the one node its pipes attach to).
+	function assemblyOutNode(a) { return a.kind === 'well' ? wellOutNode(a) : a.down; }
+	// **A WELL'S PIPES JOIN ITS OUTLET** (Task 822): `nodes` is [R, D, P] and `links` [V, W], P the pump's outlet and where the system's pipes attach.
+	// The tank of a Well with tank is not on P: it hangs off a tee by a pipe, so a full tank (EPANET's hydstatus.c tankstatus() shuts the link whose
+	// flow would fill it) shuts that pipe and never the pump.
+	function wellOutNode(a) { return a.nodes[2]; }
+	function assemblyDeviceLink(a) { return linkById(a.kind === 'well' ? a.links[1] : a.links[0]); }
+	// **THE ELEMENT THAT BEARS A GROUP'S ID** (Tom, 2026-11-14: W1 is the Well, and W1 is also the node at its outlet; the pump is W1P). A group's
+	// id is one of its members' ids and follows that member's rename: a pump's or a valve's is its device's, a Well's is its outlet node's, except
+	// a Well saved before Round 8, whose id is its pump's (W1; its outlet W1P). `a.id` says which; a group id and a node id may be the same text
+	// because the group is not in the node or the link namespace (allIds() never lists it).
+	// **STORED, NOT INFERRED** (reviewer, 2026-11-14: comparing texts flipped the bearer when an older Well's outlet was renamed to its pump's ID): `idBy: 'node'`
+	// on the grouping says the ID is the outlet node's; anything else, every file before Round 8 included, is the device link's.
+	function assemblyBearer(a) {
+		return a.kind === 'well' && a.idBy === 'node' ? { group: 'node', id: a.nodes[2] } : { group: 'link', id: a.links[a.kind === 'well' ? 1 : 0] };
+	}
+	// One rename of the element that bears a group's ID; the group follows (renameInAssemblies()). The Well's and the Pump+'s Properties boxes share it.
+	function renameAssemblyBearer(a, newId) {
+		var b = assemblyBearer(a);
+		if (b.group === 'node') { applyNodeRename(b.id, newId); } else { applyLinkRename(b.id, newId); }
+		return assemblyById(newId);
+	}
+	function assemblyBearerEl(a) { var b = assemblyBearer(a); return b.group === 'node' ? nodeById(b.id) : linkById(b.id); }
+	// **ONE MEMBER-TO-GROUP MAP, REBUILT WHEN THE LIST OR A MEMBER CHANGES** (reviewer, 2026-11-14: these three were scans of every group, run on every elevation
+	// write and for every blocker in the label shed). The map is for the array it was built from and its length, which covers the list being replaced (open,
+	// Undo, Explode, delete) or grown (a group made); a change IN PLACE (a rename, the wizard giving a Well its tee and tank) calls assemblyIndexDirty(), as
+	// invalidateIdMaps() is called for an element's id. Group IDs are unique (assemblyIdClash()), so a group is found by its ID alone.
+	var assemblyIdx = null, assemblyIdxList = null, assemblyIdxN = -1;
+	function assemblyIndexDirty() { assemblyIdx = null; }
+	function assemblyIndex() {
+		var list = doc.assemblies || null;
+		if (assemblyIdx && assemblyIdxList === list && assemblyIdxN === (list ? list.length : 0)) { return assemblyIdx; }
+		var ix = { node: {}, link: {}, anyNode: {}, anyLink: {}, byId: {} };
+		(list || []).forEach(function (a) {
+			var tank = assemblyTankIds(a);
+			assemblyNodeIds(a).forEach(function (id) { if (!ix.node[id]) { ix.node[id] = a; } if (!ix.anyNode[id]) { ix.anyNode[id] = a; } });
+			a.links.forEach(function (id) { if (!ix.link[id]) { ix.link[id] = a; } if (!ix.anyLink[id]) { ix.anyLink[id] = a; } });
+			tank.nodes.forEach(function (id) { if (!ix.anyNode[id]) { ix.anyNode[id] = a; } });
+			tank.links.forEach(function (id) { if (!ix.anyLink[id]) { ix.anyLink[id] = a; } });
+			if (!ix.byId[a.id]) { ix.byId[a.id] = a; }
+		});
+		assemblyIdx = ix; assemblyIdxList = list; assemblyIdxN = list ? list.length : 0;
+		return ix;
+	}
+	function assemblyOfNode(id) { return assemblyIndex().node[id] || null; }
+	function assemblyOfLink(id) { return assemblyIndex().link[id] || null; }
+	function assemblyById(id) { return assemblyIndex().byId[id] || null; }
+	// Is this ID another group's? `except` is the group that may hold it (the one being renamed).
+	// The group whose ID the element (group, id) bears, if any.
+	function assemblyBearerOf(group, id) {
+		var a = (group === 'node' ? assemblyIndex().node : group === 'link' ? assemblyIndex().link : {})[id];
+		return a && assemblyBearer(a).group === group && assemblyBearer(a).id === id ? a : null;
+	}
+	function assemblyIdClash(id, except) { var a = assemblyIndex().byId[id]; return !!a && a !== except; }
+	// The saved list, kept only where every element it names is in the file as a node or a link. **A ONE-POINT WELL WITH A TANK** (nodes R, U, T, D;
+	// links G, P, B), the form before Round 7, is not a form any more: its elements are all kept as the ordinary elements they always were, the
+	// grouping is not, and any control it wrote becomes an ordinary control. The ids are collected in `oldWellTanks` so the caller can say so.
+	var oldWellTanks = [];
+	function assembliesFromSaved(list, d) {
+		var nodeIds = {}, linkIds = {}, out = [], nodeType = {}, linkType = {};
+		oldWellTanks = []; assemblyWrongKind = [];
+		if (!Array.isArray(list)) { return out; }
+		(d.nodes || []).forEach(function (n) { nodeIds[n.id] = 1; nodeType[n.id] = n.type; });
+		(d.links || []).forEach(function (l) { linkIds[l.id] = 1; linkType[l.id] = l.type; });
+		list.forEach(function (a) {
+			var wellOk, w;
+			if (!a || !Array.isArray(a.links) || !a.links.length) { return; }
+			if (!a.links.every(function (id) { return linkIds[id]; })) { return; }
+			if (a.kind === 'well') {
+				if (Array.isArray(a.nodes) && a.nodes.length === 4 && a.links.length === 3 && a.nodes.every(function (id) { return nodeIds[id]; })) {
+					oldWellTanks.push(a.id !== undefined ? a.id : a.links[1]);
+					return;
+				}
+				wellOk = Array.isArray(a.nodes) && a.nodes.length === 3 && a.links.length === 2 && a.nodes.every(function (id) { return nodeIds[id]; });
+				// Each element must be the kind the group needs: a reservoir, two junctions, a valve and a pump (or the pipe a curveless pump reads back as); a tee that is a junction, a tank that is a tank, two pipes.
+				if (wellOk && !(nodeType[a.nodes[0]] === 'reservoir' && nodeType[a.nodes[1]] === 'junction' && nodeType[a.nodes[2]] === 'junction' && linkType[a.links[0]] === 'valve' && (linkType[a.links[1]] === 'pump' || linkType[a.links[1]] === 'pipe') &&
+					(!(a.tee || a.tank || a.branch) || (nodeType[a.tee] === 'junction' && nodeType[a.tank] === 'tank' && Array.isArray(a.branch) && a.branch.length === 2 && a.branch.every(function (id) { return linkType[id] === 'pipe'; }))))) {
+					assemblyWrongKind.push(a.id !== undefined ? a.id : a.links[1]); return;
+				}
+				if (wellOk) {
+					w = { id: a.id !== undefined ? a.id : a.links[1], kind: 'well', idBy: a.idBy === 'node' && a.id === a.nodes[2] ? 'node' : undefined, nodes: a.nodes.slice(), links: a.links.slice(), staticTyped: a.staticTyped ? true : undefined,
+						pumpOn: typeof a.pumpOn === 'number' ? a.pumpOn : undefined, pumpOff: typeof a.pumpOff === 'number' ? a.pumpOff : undefined };
+					if (a.wellSplit && typeof a.wellSplit.pipe === 'string' && typeof a.wellSplit.half === 'string') { w.wellSplit = { pipe: a.wellSplit.pipe, half: a.wellSplit.half }; }
+					// A Well with tank: its tee, tank and the two pipes, all present, else it is the simple Well it was before the tank went in.
+					if (a.tee && a.tank && Array.isArray(a.branch) && a.branch.length === 2 && nodeIds[a.tee] && nodeIds[a.tank] && a.branch.every(function (id) { return linkIds[id]; })) {
+						w.tee = a.tee; w.tank = a.tank; w.branch = a.branch.slice();
+						if (a.teeFollow) { w.teeFollow = true; }
+						if (a.teeSplit && typeof a.teeSplit.pipe === 'string' && typeof a.teeSplit.half === 'string') { w.teeSplit = { pipe: a.teeSplit.pipe, half: a.teeSplit.half }; }
+						if (a.followOff && typeof a.followOff === 'object') { w.followOff = JSON.parse(JSON.stringify(a.followOff)); }
+						// A pressure tank's own numbers; the curve, the limits and the controls are in the file already and are not rewritten here.
+						if (a.pt && typeof a.pt === 'object' && ['vol', 'on', 'off'].every(function (k) { return typeof a.pt[k] === 'number'; })) {
+							w.pt = { vol: a.pt.vol, on: a.pt.on, off: a.pt.off };
+							if (typeof a.pt.pre === 'number') { w.pt.pre = a.pt.pre; }
+							if (typeof a.pt.curve === 'string') { w.pt.curve = a.pt.curve; }
+						}
+					} else { w.pumpOn = undefined; w.pumpOff = undefined; }
+					out.push(w);
+				}
+				return;
+			}
+			if (!nodeIds[a.up] || !nodeIds[a.down]) { return; }
+			if (nodeType[a.up] !== 'junction' || nodeType[a.down] !== 'junction' || !a.links.every(function (id) { return linkType[id] === (a.kind || 'pump') || ((a.kind || 'pump') === 'pump' && linkType[id] === 'pipe'); })) { assemblyWrongKind.push(a.id !== undefined ? a.id : a.links[0]); return; }
+			out.push({ id: a.id !== undefined ? a.id : a.links[0], kind: a.kind || 'pump', up: a.up, down: a.down, links: a.links.slice() });
+		});
+		// Group IDs are unique across every group (EngCalcs.lpnGroupIdFix(), shared with the .inp reader); a clash is not grouped and is said out loud by the caller.
+		var fix = EngCalcs.lpnGroupIdFix(out);
+		groupIdClashed = fix.clashed;
+		groupIdRenamed = fix.renamed;
+		return fix.kept;
+	}
+	var groupIdClashed = [], groupIdRenamed = [], assemblyWrongKind = [];
+	// The elements an assembly is made of, as selection refs, with `lastRef` last so it stays the subject.
+	// **A DRAG OF ONE NODE OF AN ASSEMBLY MOVES THE OTHER TOO** (Task 822): equal x and y, in Base and in
+	// a scenario alike, because the position is read back through the same door a typed one uses.
+	function syncAssemblyMate(n) {
+		var a = n && assemblyOfNode(n.id);
+		if (!a) { return; }
+		assemblyNodeIds(a).forEach(function (id) {
+			var mate = id === n.id ? null : nodeById(id);
+			if (!mate) { return; }
+			writeNodeCoord(mate, false, nodeDrawX(n));
+			writeNodeCoord(mate, true, nodeDrawY(n));
+			if (inBaseFor(categoryOf('x', 'node'))) {
+				['_xsrc', '_ysrc'].forEach(function (k) { delete mate[k]; });
+				if (LPN_GEO_XSRC !== undefined) { delete mate[LPN_GEO_XSRC]; delete mate[LPN_GEO_YSRC]; if (n[LPN_GEO_XSRC] !== undefined) { mate[LPN_GEO_XSRC] = n[LPN_GEO_XSRC]; } if (n[LPN_GEO_YSRC] !== undefined) { mate[LPN_GEO_YSRC] = n[LPN_GEO_YSRC]; } }
+			}
+			updateNode(mate.id);
+		});
+	}
+	// **ONE LABEL FOR AN ASSEMBLY, PLACED BY THE ORDINARY PASS** (Task 822; Tom, 2026-11-11: the node labels stood "gratuitously far from the
+	// nodes", "ultimately we need to have a single placement algorithm for all labels", and "I can tell what each label is for" was missing).
+	// An assembly's members stand on one point, so they draw one label block: the label of its output node (a pump's or valve's downstream
+	// node, a Well's discharge node), which the ordinary node placer places like any other. The block is headed by the assembly's own ID, which is
+	// its device's, with the device's values; under it, one row per other member that has values the label settings ask for, each led by that
+	// member's ID so a reader can tell whose value it is. Every other member's label is empty, so nothing else is drawn or placed.
+	// A member that would show only an ID adds no row. The ID is a member's tag, so it is shown whether or not the settings show IDs.
+	var assemblyBlockBuilding = false;
+	// Are these label lines an assembly's block (their rows carry a shed rank, which an ordinary node's lines never do)?
+	function assemblyBlockLines(lines) { return !!(lines && lines.length && lines[0] && lines[0].shedRank !== undefined); }
+	function assemblyLabelBlock(e, group, ls, extrema) {
+		var a, lines = [], any = false, order, sep;
+		if (assemblyBlockBuilding || !doc.assemblies || !doc.assemblies.length) { return null; }
+		a = group === 'node' ? assemblyOfNode(e.id) : assemblyOfLink(e.id);
+		if (!a) { return null; }
+		if (group === 'link' || assemblyOutNode(a) !== e.id) { return []; }
+		if (a.kind === 'well') { return wellLabelBlock(a, ls, extrema); }
+		sep = labelSeparator();
+		order = assemblyMembers(a).sort(function (p, q) { return (q.device ? 1 : 0) - (p.device ? 1 : 0); });
+		assemblyBlockBuilding = true;
+		try {
+			order.forEach(function (m) {
+				var el2 = m.group === 'link' ? linkById(m.id) : nodeById(m.id), fl, vals;
+				if (!el2) { return; }
+				fl = m.group === 'link' ? linkLabelFieldLines(el2, ls, extrema) : nodeLabelFieldLines(el2, ls, extrema);
+				vals = fl.filter(function (x) { return x.field !== 'id'; }).map(function (x) { return x.text; });
+				if (vals.length) { any = true; }
+				// Member rows shed in the order they stand and the heading last, the one row a label keeps: a crowded view takes rows off the block before it drops it.
+				if (vals.length || m.device) { lines.push(m.device ? { text: m.id + (vals.length ? sep + vals.join(sep) : ''), shedRank: 1e6 } : { text: m.id + sep + vals.join(sep), shedRank: lines.length }); }
+			});
+		} finally { assemblyBlockBuilding = false; }
+		return (any || ls.node.id || ls.link.id) ? lines : [];
+	}
+	// **A WELL'S LABEL BLOCK** (Round 8; Tom, 2026-11-14: "We need W1 Z, Q, and P (for outlet node); W1R Res H; and W1D Drawdown H."): `W1 Z=999', Q=99 gpm, P=40 psi`
+	// / `W1R H=899'` / `W1D H=799'`. The heading is the well's ID (it is also the outlet node's) with the three numbers that belong to the well as a
+	// whole: Z, the ground elevation (the outlet node's), Q, the pump's flow, and P, the pressure at the outlet node; there is one flow in a well, so no
+	// other row carries one. Then one row per upstream member node that has a value to show: the groundwater reservoir and the drawdown node show H (a
+	// pressure there makes no sense). The outlet has no row of its own (the heading is it) and the drawdown valve has none: its flow is the pump's.
+	// Each number is the ordinary field's, so the label settings' toggles and affixes govern it. The order of the heading's numbers is this array.
+	var WELL_HEADING_FIELDS = ['elev', 'flow', 'pressure'];
+	var WELL_ROW_FIELDS = [[0, ['head']], [1, ['head']]];
+	function wellLabelBlock(a, ls, extrema) {
+		var sep = labelSeparator(), pump = linkById(a.links[1]), out = nodeById(a.nodes[2]), lines = [], any = false, head = [];
+		if (!pump || !out) { return []; }
+		assemblyBlockBuilding = true;
+		try {
+			var nl = nodeLabelFieldLines(out, ls, extrema), ll = linkLabelFieldLines(pump, ls, extrema);
+			WELL_HEADING_FIELDS.forEach(function (f) {
+				var hit = (f === 'flow' ? ll : nl).filter(function (x) { return x.field === f; })[0];
+				if (hit) { head.push(hit.text); }
+			});
+			if (head.length) { any = true; }
+			lines.push({ text: a.id + (head.length ? sep + head.join(sep) : ''), shedRank: 1e6 });
+			WELL_ROW_FIELDS.forEach(function (rf) {
+				var n2 = nodeById(a.nodes[rf[0]]), vals;
+				if (!n2) { return; }
+				vals = nodeLabelFieldLines(n2, ls, extrema).filter(function (x) { return rf[1].indexOf(x.field) >= 0; }).map(function (x) { return x.text; });
+				if (vals.length) { any = true; lines.push({ text: n2.id + sep + vals.join(sep), shedRank: lines.length }); }
+			});
+		} finally { assemblyBlockBuilding = false; }
+		return (any || ls.node.id || ls.link.id) ? lines : [];
+	}
+	// **A WELL IS DRAWN AS ONE SYMBOL** (Task 822; Tom, 2026-11-09: it "looks like an EPANET reservoir", and its drawdown valve and
+	// pump drew on one spot). Its tank's node carries the Well's own drawing, from the toolbar icon's paths, and the other two
+	// nodes and both links are drawn as nothing: they stay in the document, in the tables and in the solve.
+	function wellRoleOf(id) {
+		var a = assemblyOfNode(id), i;
+		if (!a || a.kind !== 'well') { return null; }
+		i = a.nodes.indexOf(id);
+		return i === 0 ? 'R' : i === 1 ? 'S' : i === 2 ? 'T' : 'D';
+	}
+	// A junction that carries a Well's drawing (the simple Well's discharge node) gets a grab shape and a drawing box of its own for as long
+	// as it does; the plain junction's disc comes back when it does not (Explode, or a member deleted).
+	function wellJunctionHost(n, ne, on) {
+		var shape, isPath;
+		if (n.type !== 'junction' || !ne.hit) { return; }
+		isPath = String(ne.hit.tagName).toLowerCase() === 'path';
+		if (on !== isPath) {
+			shape = on ? el('path', { d: wellSilhouette(), 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer) : el('circle', { 'class': 'lpn-node-hit', 'data-node': n.id }, nodesLayer);
+			nodesLayer.insertBefore(shape, ne.hit);
+			ne.hit.remove(); ne.hit = shape;
+			syncNodeHit(n, ne.hit);
+		}
+		if (on && !ne.symbolG) { ne.symbolG = el('g', { 'class': 'lpn-node-symbol-box' }, nodesLayer); }
+		if (!on && ne.wellSym && !ne.symbol && ne.symbolG) { ne.symbolG.remove(); ne.symbolG = null; ne.wellSym = null; }
+	}
+	function syncAssemblyGlyphs() {
+		var wellLinks = {};
+		assemblyList().forEach(function (a) { if (a.kind === 'well') { a.links.forEach(function (id) { wellLinks[id] = 1; }); } });
+		doc.nodes.forEach(function (n) {
+			var ne = nodeEls[n.id], role = wellRoleOf(n.id), hid = role === 'R' || role === 'S' || role === 'D', isT = role === 'T';
+			if (!ne) { return; }
+			wellJunctionHost(n, ne, isT);
+			// The ring is sized to what the node now draws: a node made as a plain junction is built with the junction's radius, and the Well that takes it over (insertion, a spliced pipe) is bigger, so the selection mark lay hidden under the Well's symbol until a rebuild (Tom, round 17: no 'selected' indication on a fresh Well).
+			if (ne.circle && (isT || ne.ringWell)) { ne.circle.setAttribute('r', nodeRadius(n)); }
+			ne.ringWell = isT;
+			[ne.circle, ne.hit, ne.symbolG].forEach(function (e) { if (e) { e.classList.toggle('lpn-asm-hid', hid); } });
+			// A junction that carries the drawing keeps its circle as the selection ring and draws nothing else of it, as a tank's circle does.
+			if (ne.circle) { ne.circle.classList.toggle('lpn-asm-host', isT && n.type === 'junction'); }
+			if (!ne.symbolG || (n.type !== 'tank' && n.type !== 'junction')) { return; }
+			if (isT && !ne.wellSym) {
+				ne.wellSym = buildMapIconSvg('well', 'lpn-node-symbol lpn-node-symbol-well');
+				sizeSymbolViewport(ne.wellSym);
+				prependSymbolBackdrop(ne.wellSym, 'path', { d: wellSilhouette() }, 'lpn-node-symbol-backdrop');
+				ne.symbolG.appendChild(ne.wellSym);
+			}
+			if (ne.wellSym) { ne.wellSym.classList.toggle('lpn-asm-hid', !isT); }
+			if (ne.symbol) { ne.symbol.classList.toggle('lpn-asm-hid', isT); }
+			if (isT || n.type === 'tank') { ne.hit.setAttribute('d', nodeHitSilhouette(n)); }
+			// **THE WELL WINS A PRESS ON ITS SYMBOL** (Round 7): a Well with tank's tee may stand on the well's own point, and its small grab disc
+			// then lay over the middle of the symbol. The Well's grab shape is the last thing in the layer, so it is the topmost at every point of it.
+			if (isT && ne.hit.parentNode === nodesLayer && nodesLayer.lastChild !== ne.hit) { nodesLayer.appendChild(ne.hit); }
+			syncNodeHit(n, ne.hit);
+			positionNodeSymbol(n.id);
+		});
+		doc.links.forEach(function (l) {
+			var le = linkEls[l.id];
+			if (le && le.symbolG) { le.symbolG.classList.toggle('lpn-asm-hid', !!wellLinks[l.id]); }
+		});
+	}
+	// A node a split has just made takes the group's ID, and the counter its own prefix advanced for it is given back.
+	function renameFresh(node, newId) {
+		var old = node.id, key = LPN_ID_KEY[node.type], prefix = (scnSetting('idPrefixes') || {})[key] || key;
+		applyNodeRename(old, newId);
+		if (nextId[key] > 1 && old === prefix + (nextId[key] - 1)) { nextId[key]--; }
+	}
+	// **EVERYTHING A GROUP'S DELETE TAKES** (round 17, the one list both doors use): its coincident members, the two branch pipes, and the tank and the tee, each of those two unless a pipe
+	// that is not one of the two still ends on it (a tee spliced into a pipe leaves that pipe whole as two pipes; a tee on a junction, or an existing tank, that other pipes use stays as an
+	// ordinary element). The controls the group wrote go in forgetAssembliesOf(), when the Well's own members really are deleted.
+	function tankFormRest(a) {
+		var t = assemblyTankIds(a);
+		function used(id) { return (incidentLinks[id] || []).some(function (lid) { return t.links.indexOf(lid) < 0; }); }
+		return { links: t.links.filter(function (id) { return linkById(id); }), nodes: t.nodes.filter(function (id) { return nodeById(id) && !used(id); }) };
+	}
+	function groupDeleteRefs(a) {
+		var refs = assemblyRefs(a), rest;
+		if (!a.tank) { return refs; }
+		rest = tankFormRest(a);
+		rest.links.forEach(function (id) { refs.push({ kind: 'link', id: id }); });
+		rest.nodes.forEach(function (id) { refs.push({ kind: 'node', id: id }); });
+		return refs;
+	}
+	function assemblyRefs(a, lastRef) {
+		var refs = assemblyNodeIds(a).map(function (id) { return { kind: 'node', id: id }; }).concat(a.links.map(function (id) { return { kind: 'link', id: id }; }));
+		if (lastRef) {
+			refs = refs.filter(function (r) { return !(r.kind === lastRef.kind && r.id === lastRef.id); }).concat([lastRef]);
+		}
+		return refs;
+	}
+	function assemblyOfRef(kind, id) { return kind === 'node' ? assemblyOfNode(id) : kind === 'link' ? assemblyOfLink(id) : null; }
+	/**
+	 * **PUMP+: TWO COINCIDENT NODES AND A PUMP BETWEEN THEM, GROUPED** (Task 822). The pump (or valve) takes its prefix's
+	 * next number, say P1, and the nodes take that ID with U and D: P1U and P1D. The caller has taken the undo snapshot.
+	 * Equal x, y and elevation by construction; setProp() keeps them equal after.
+	 */
+	function addAssembly(kind, x, y) {
+		var base = mintGroupBase(LPN_ID_KEY[kind], ['U', 'D']),
+			up = addNode('junction', x, y, base + 'U'), dn = addNode('junction', x, y, base + 'D'),
+			pump = addLink(kind, up.id, dn.id, [], base), a;
+		a = { id: pump.id, kind: kind, up: up.id, down: dn.id, links: [pump.id] };
+		if (!doc.assemblies) { doc.assemblies = []; }
+		doc.assemblies.push(a);
+		layoutNodeLabel(dn.id);
+		return a;
+	}
+	// Clicking a pipe splices the assembly in: the pipe now ends at the upstream node and its other half
+	// starts at the downstream node. Base only, as breakPipeAtPoint(); elsewhere it is placed on open ground.
+	function spliceAssembly(kind, pipe, wx, wy) {
+		var e1 = nodeById(pipe.from).elev, e2 = nodeById(pipe.to).elev,
+			frac = Geom.nearestFractionOnPolyline(linkPointList(pipe), wx, wy).f,
+			r = breakPipeAtPoint(pipe, 'junction', wx, wy, null), up, dn, pump, a, elevAt,
+			base = mintGroupBase(LPN_ID_KEY[kind], ['U', 'D']);
+		up = r.node;
+		// The elevation along the pipe between its end nodes, by length; blank ends (a DEM fill) leave it to the default.
+		if (typeof e1 === 'number' && typeof e2 === 'number') { elevAt = +(e1 + frac * (e2 - e1)).toFixed(4); up.elev = elevAt; }   // base-write: construction
+		renameFresh(up, base + 'U');
+		dn = addNode('junction', up.x, up.y, base + 'D');
+		if (up.elev !== undefined) { dn.elev = up.elev; }   // base-write: construction
+		pump = addLink(kind, up.id, dn.id, [], base);
+		reconnectLinkEnd(r.added, 'from', dn.id);
+		a = { id: pump.id, kind: kind, up: up.id, down: dn.id, links: [pump.id] };
+		if (!doc.assemblies) { doc.assemblies = []; }
+		doc.assemblies.push(a);
+		layoutNodeLabel(dn.id);
+		return a;
+	}
+	/**
+	 * **A WELL: THREE NODES AT ONE POINT, TWO LINKS** (Task 822; Tom, 2026-11-06: "Pump+ and Well on Pump"; his list of 2026-11-14).
+	 * The Well carries one ID, W1, which is also the ID of the node at its outlet (the node the system's pipes attach to, and the one that carries the ground
+	 * elevation and the drawing); the rest take it with letters: W1R the aquifer Reservoir, W1D the Drawdown node (the pump's upstream node, where the
+	 * water stands once the pump draws), W1DV the virtual valve for drawdown (a GPV), W1P the physical Pump.
+	 * R is a reservoir whose head is the groundwater's static elevation; D is a junction with no demand standing at that elevation; V is a general
+	 * purpose valve from R to D whose head-loss curve is the drawdown against pumping rate; the pump runs from D to P and its curve is the head it
+	 * lifts from the pumping level (the static elevation less the drawdown). Every one is an ordinary node or link in `doc.nodes` and `doc.links`;
+	 * the grouping only says they are managed as one. The caller has taken the undo snapshot. The tank form is the same Well, with a tee, a tank and
+	 * two pipes at points of their own (wellTankPlace()).
+	 */
+	// The groundwater's depth below the ground a new Well opens on, a round number in the displayed unit: 100 ft, or 30 m. The unit's
+	// own key is 'fth2o' (head in feet of water), not 'ft'; with the wrong key the 30 m was converted and a Well opened 98.4252 ft down.
+	function wellStaticDepth() { return niceDefault('lpn_u_elevhead', 'fth2o', 100, 30); }
+	// **A WELL HAS A TANK ONLY IF IT WAS MADE WITH ONE** (Task 822; Tom, round 6 pass): "Cramming a tank into that point makes no sense", so the tank is
+	// not a member at the well's point; `tank` on the grouping names an ordinary tank elsewhere, on a pipe from an ordinary tee.
+	function wellHasTank(a) { return !!(a && a.kind === 'well' && a.tank && nodeById(a.tank)); }
+	// **THE WELL WITH PRESSURE TANK IS THE WELL WITH TANK WHOSE TANK IS A BLADDER TANK** (Task 822; Tom, round 10 pass, 2026-11-16: "It's a lot. But let's go with a third
+	// additional form."). The group is the same Well, tee, tank and two pipes, and `pt` on it is what marks the form: `{ vol, pre, on, off, curve }`, typed in the
+	// project's own units (the volume in the Volume unit, always, as a tank's Minimum volume is; the curve the group writes keeps its own axis in the Elevation/Head unit cubed, the family a VOLUME curve is read in (lpn-time.js); the three pressures GAUGE, in the Pressure unit; `pre`, the empty (precharge)
+	// pressure, absent while it follows its default, pump on less 2 psi; `curve`, the ID of the VOLUME curve the group wrote). Everything else is derived and
+	// written by syncPressureTank(), so it is never typed twice: the tank is a fixed head at its gas pressure (EngCalcs.lpnIsFixedHead), its level IS the gauge
+	// pressure head, so the tank stands on the ground with minimum level 0 and maximum level at the pump-off head, and the pump's two controls are the ordinary
+	// tank-level controls, `BELOW` the pump-on head and `ABOVE` the pump-off head. The VOLUME curve is Boyle's law, P(abs) x V(gas) = P0(abs) x V(total),
+	// so the water the tank holds at gauge head h is V x (1 - P0/P), zero up to the precharge. Atmospheric pressure, 14.7 psi, is used only to turn gauge into absolute.
+	var PT_STEPS = 12;
+	// One psi as metres of water head: the page's own psi (EngCalcs.unitFactors, the one the Pressure unit reads), so a typed 40 psi and the 14.7 psi atmosphere are the same psi;
+	// from lbf, in and g only where the table is absent.
+	function ptPsiM() { var f = (EngCalcs.unitFactors || {}).psi; return f > 0 ? 1 / f : 4.4482216152605 / (0.0254 * 0.0254) / (1000 * EngCalcs.G); }
+	function ptAtmM() { return 14.7 * ptPsiM(); }
+	function ptGapM() { return 2 * ptPsiM(); }
+	// The curve's rows in SI, [[level m, volume m3], ...], from SI gauge heads and a SI vessel volume; null when the inputs are not a tank.
+	function pressureTankPoints(s) {
+		var pts = [[0, 0]], hs = [], i;
+		if (!s || !(s.vol > 0) || !(s.pre >= 0) || !(s.on > 0) || !(s.off > s.on) || !(s.pre < s.off)) { return null; }
+		if (s.pre > 0) { pts.push([s.pre, 0]); }
+		for (i = 1; i <= PT_STEPS; i++) { hs.push(i === PT_STEPS ? s.off : s.pre + (s.off - s.pre) * i / PT_STEPS); }   // the last level IS the pump-off head, not a computed neighbour of it
+		if (s.on > s.pre && s.on < s.off) { hs.push(s.on); }
+		hs.sort(function (x, y) { return x - y; });
+		hs.forEach(function (x) {
+			if (x <= pts[pts.length - 1][0] + 1e-12) { return; }
+			pts.push([x, s.vol * (1 - (s.pre + ptAtmM()) / (x + ptAtmM()))]);
+		});
+		return pts;
+	}
+	// The typed numbers as SI (metres of head, cubic metres; the volume is read in the Volume unit), or null while any is missing or they are not a tank.
+	function pressureTankSI(a) {
+		var p = a && a.pt, on, off, pre, vol;
+		if (!p) { return null; }
+		on = toSI(p.on, 'lpn_u_pressure'); off = toSI(p.off, 'lpn_u_pressure');
+		pre = typeof p.pre === 'number' ? toSI(p.pre, 'lpn_u_pressure') : on - ptGapM();
+		vol = toSI(p.vol, 'lpn_u_volume');
+		if (![on, off, pre, vol].every(function (x) { return typeof x === 'number' && isFinite(x); }) || !pressureTankPoints({ vol: vol, pre: pre, on: on, off: off })) { return null; }
+		return { vol: vol, pre: pre, on: on, off: off };
+	}
+	// What a new pressure tank opens on: a reasonable single-home size, the 20-gallon class (0.0757 m^3) written in the current Volume unit (20 gal, 2.7 ft^3, 0.076 m^3, 76 L), a 40 to 60 psi switch, precharge following.
+	function pressureTankDefaults() {
+		return { vol: +toDisplay(0.0757, 'lpn_u_volume').toPrecision(2),
+			on: niceDefault('lpn_u_pressure', 'psi', 40, 28), off: niceDefault('lpn_u_pressure', 'psi', 60, 42) };
+	}
+	// The group that wrote this curve, if any: it is read-only in the Library and changed in that group's Properties box.
+	// **WHAT A GROUP OWNS OF ITS MEMBER** (Tom, round 11 pass: one fact gets one door; round 12 pass: "Or above. Yes." and, of the open-air tank, "Yes."): a Well's tank, either form,
+	// takes its whole vessel and its two elevations from the Well's Properties box. A pressure tank's volume curve, limits and start level are derived from the Well's pressures
+	// (syncPressureTank()); an open-air tank's are typed on the Well, in the tank's own section. The tank's position, Description, Tag, reaction, mixing and initial quality
+	// stay its own. A scenario overrides an owned value exactly as before, from the Well's box.
+	var TANK_OWNED = { bottomElev: 1, level: 1, minLevel: 1, maxLevel: 1, volCurve: 1, tankDiameter: 1, minVolume: 1, overflow: 1 };
+	// What the group writes itself on a pressure tank, so a scenario override of it (a file from before it was owned) is cleared: never the elevation, which is the tank's own, nor the base elevation, which stays overridable.
+	var PT_WRITTEN = { level: 1, minLevel: 1, maxLevel: 1, volCurve: 1, tankDiameter: 1, minVolume: 1, overflow: 1 };
+	// The Well's own box writes the tank's owned values through this one door; nothing else does.
+	var ownerDoorOpen = false;
+	function viaOwnerDoor(fn) {
+		var was = ownerDoorOpen;
+		ownerDoorOpen = true;
+		try { return fn(); } finally { ownerDoorOpen = was; }
+	}
+	// The group whose tank this node is, either form, else null.
+	function wellTankOwner(n) {
+		var a = n && n.type === 'tank' ? assemblyIndex().anyNode[n.id] : null;
+		return a && a.tank === n.id && wellHasTank(a) ? a : null;
+	}
+	// The group whose pressure tank this node is, else null.
+	function pressureTankOwner(n) {
+		var a = wellTankOwner(n);
+		return a && a.pt ? a : null;
+	}
+	// The group that owns this property of this element, else null: the one question every door (Properties, Tables, Find and replace, a scenario override) asks.
+	// The program's own writes (the follow of the Well's ground elevation, the DEM fill) and the Well's box pass.
+	function ownerOfProp(el, prop) { return TANK_OWNED[prop] && !ownerDoorOpen && !wellTankAuto && elGroup(el) === 'node' ? wellTankOwner(el) : null; }
+	// The sentence every door says beside a locked input.
+	function ownedSentence(a) { return String((EngCalcs.pageConfig || {}).lpn_tank_associated || 'Associated with Well {id}. Change volume and control properties there.').replace('{id}', a.id); }
+	function curveWriterAsm(id) {
+		var list = assemblyList(), i;
+		for (i = 0; i < list.length; i++) { if (list[i].pt && list[i].pt.curve === id && wellHasTank(list[i])) { return list[i]; } }
+		return null;
+	}
+	function ptCurveId(a) {
+		var base = a.id + 'TV', id = base, n = 1;
+		while (curveById(id)) { id = base + (++n); }
+		return id;
+	}
+	// **THE ONE WRITER OF EVERYTHING DERIVED FROM `pt`**: the VOLUME curve, the tank's limits and the two pump controls. Called after any edit of `pt`, a unit change and
+	// the wizard's last press. With inputs that are not a tank (a blank, a pump on above pump off) it leaves the curve and writes no control.
+	function syncPressureTank(a) {
+		var tank = wellHasTank(a) && a.pt ? nodeById(a.tank) : null, s, fh, pts, c, lv;
+		if (!tank) { return; }
+		s = pressureTankSI(a);
+		if (!s) { delete a.pumpOn; delete a.pumpOff; syncWellControls(a); return; }
+		fh = unitFactor('lpn_u_elevhead');
+		// **EVERY LEVEL IS WRITTEN ONCE, THROUGH ONE ROUNDING**, so the pump-off control, the tank's maximum level and the curve's last level are the same number by construction
+		// (Perry, round 11: 138.4722 against 138.47219 made 50, 60, 70... psi refuse to solve), and so are the pump-on control and the curve's point at that level.
+		lv = function (m) { return +(m * fh).toFixed(4); };
+		pts = [];
+		pressureTankPoints(s).forEach(function (q) {
+			var x = lv(q[0]);
+			if (pts.length && x <= pts[pts.length - 1][0]) { pts.pop(); }
+			pts.push([x, +(q[1] * fh * fh * fh).toPrecision(8)]);
+		});
+		c = a.pt.curve ? curveById(a.pt.curve) : null;
+		if (c) { c.points = pts; delete c.src; delete c.tok; }
+		else { a.pt.curve = ptCurveId(a); docCurves().push({ id: a.pt.curve, kind: 'volume', points: pts }); }
+		tank.minLevel = 0; tank.maxLevel = lv(s.off); tank.volCurve = a.pt.curve;   // base-write: the group's own tank, written by the group in Base
+		tank._level = lv((s.on + s.off) / 2);   // base-write: it opens between the two switch points
+		delete tank.minVolume; delete tank.overflow;   // base-write: the group's own vessel has no extra minimum volume and cannot overflow (the curve and the levels say what it holds)
+		eachOverrideMap(function (map) {   // a scenario override of an owned property (a file from before it was owned) would be effective and uneditable
+			var ov = map[ovKeyFor('node', tank.id)];
+			if (ov) { Object.keys(PT_WRITTEN).forEach(function (k) { delete ov[k]; }); }
+		});
+		a.pumpOn = lv(s.on); a.pumpOff = lv(s.off);
+		syncWellControls(a);
+		updateNode(tank.id, true);
+	}
+	function syncAllPressureTanks() { assemblyList().forEach(function (a) { if (a.pt) { syncPressureTank(a); } }); }
+	function completeWell(d, x, y) {
+		var ground = d ? d.elev : undefined,
+			base = mintGroupBase('W', ['R', 'D', 'DV', 'P']),
+			stat, r, s, g, p, a;
+		if (typeof ground !== 'number') { ground = (scnSetting('defaults') || {}).nodeElev; }
+		// Where the ground is still to be read from the DEM, the static level waits for it (terrainFillElevations()).
+		stat = typeof ground === 'number' && !(d && typeof d.elev !== 'number' && elevSourceIsDem()) ? +(ground - wellStaticDepth()).toFixed(4) : undefined;
+		if (d) { renameFresh(d, base); } else { d = addNode('junction', x, y, base); }
+		r = addNode('reservoir', d.x, d.y, base + 'R'); s = addNode('junction', d.x, d.y, base + 'D');
+		// The static level is the groundwater's, so neither node reads the land surface.
+		if (stat !== undefined) { r.elev = stat; s.elev = stat; }   // base-write: construction
+		s._demand = 0;   // base-write: construction: the drawdown node draws nothing
+		g = addLink('valve', r.id, s.id, [], base + 'DV');
+		g.valveType = 'GPV'; g._setting = defaultValveSetting('GPV');   // base-write: construction
+		p = addLink('pump', s.id, d.id, [], base + 'P');
+		a = { id: d.id, kind: 'well', idBy: 'node', nodes: [r.id, s.id, d.id], links: [g.id, p.id] };
+		if (!doc.assemblies) { doc.assemblies = []; }
+		doc.assemblies.push(a);
+		syncAssemblyGlyphs();
+		assemblyNodeIds(a).forEach(function (nid) { layoutNodeLabel(nid); });
+		return a;
+	}
+	function addWell(x, y) { return completeWell(null, x, y); }
+	// Clicking a pipe splices the well in: the pipe now ends at the well's outlet node and its other half starts there. The ground elevation is
+	// interpolated along the pipe, as for any spliced assembly.
+	function spliceWell(pipe, wx, wy) {
+		var e1 = nodeById(pipe.from).elev, e2 = nodeById(pipe.to).elev,
+			frac = Geom.nearestFractionOnPolyline(linkPointList(pipe), wx, wy).f,
+			r = breakPipeAtPoint(pipe, 'junction', wx, wy, null);
+		if (typeof e1 === 'number' && typeof e2 === 'number') { r.node.elev = +(e1 + frac * (e2 - e1)).toFixed(4); }   // base-write: construction
+		var w = completeWell(r.node, undefined, undefined);
+		w.wellSplit = { pipe: r.original.id, half: r.added.id };   // kept so a delete of the Well can join the pipe again (healSplitTee())
+		return w;
+	}
+	// **WELL WITH TANK: A WIZARD OVER AN ASSEMBLY** (Round 7; Tom, round 6 pass: "three points specified by the user (well, tee (unless they are
+	// generally at the well head), and tank) and three associated symbols"). Three presses, each prompted in the status bar: the well (placed as
+	// a Well is, splice and all), the tee, the tank. The tee may be the well's own point (then the pipe joining them is a virtual pipe, as a pipe of
+	// no length is), an existing junction, a point on a pipe (which splits it) or open ground; the tank an existing tank or open ground. The result
+	// is an ordinary Well, an ordinary junction, an ordinary tank and two ordinary pipes with lengths from the drawing, grouped so that the pump's
+	// controls (Pump on below, Pump off above) are asked once, on the well. Explode separates them. An open-air tank only; the pressure tank is next.
+	// The wizard's state is one object; each press checks that the well it names is still there (Undo may have removed it), and the act is one undo step.
+	var wellTankPending = null;   // { id: the Well's assembly id, stage: 'tee' | 'tank', tee: node id }
+	function wellTankPrompt(key, fallback) { setNotice(String((EngCalcs.pageConfig || {})[key] || fallback)); }
+	function isWellTankMode(m) { return m === 'add-welltank' || m === 'add-welltankp'; }
+	function wellTankCancel() { if (wellTankPending) { wellTankPending = null; setNotice(''); updateModeHint(); } }
+	// A pipe of no length is a virtual pipe, and one drawn between coincident points says so.
+	function wellTankPipe(from, to) {
+		var f = nodeById(from), t = nodeById(to);
+		return Math.hypot(nodeAt(f).x - nodeAt(t).x, nodeAt(f).y - nodeAt(t).y) < 1e-9 ? addVirtualPipe(from, to, []) : addLink('pipe', from, to, []);
+	}
+	// The node a press names, if any: the one under the pointer, else the nearest within the gesture's own reach.
+	function wellTankHitNode(e, t) { var id = (t && t.dataset && t.dataset.node) || (nearestNodeNearScreen(e.clientX, e.clientY, reachPx(e)) || {}).id; return id ? nodeById(id) : null; }
+	function wellTankStep(e, w, t) {
+		var a = wellTankPending && assemblyById(wellTankPending.id), hit, wellOut, tee, tank, pid, pipe, r, p1, p2, from, teeFollows = false, split = null;
+		if (wellTankPending && (!a || a.tank)) { wellTankPending = null; a = null; }
+		if (!a) { return false; }
+		wellOut = nodeById(a.nodes[2]);
+		hit = wellTankHitNode(e, t);
+		if (wellTankPending.stage === 'tee') {
+			if (hit && assemblyOfNode(hit.id) === a) { tee = addNode('junction', wellOut.x, wellOut.y); if (typeof wellOut.elev === 'number') { tee.elev = wellOut.elev; } teeFollows = true; }   // base-write: construction: the tee stands where the well does, at its elevation, and follows it (the same ground, so the DEM rule below does not apply)
+			else if (hit && hit.type === 'junction' && !assemblyIndex().anyNode[hit.id] && wellTankNotOurs(a, hit.id)) { tee = hit; }   // anyNode: another Well's tee or tank is in a group too
+			else if (hit) { wellTankPrompt('lpn_welltank_tee_refused', 'The tee must be a junction that is not part of another assembly. Specify the tee again.'); return true; }
+			else {
+				pid = tapLinkId(t); pipe = pid ? linkById(pid) : null;
+				if (pipe && pipe.type === 'pipe' && inBaseScenario() && !assemblyIndex().anyLink[pipe.id] && wellTankNotOurs(a, pipe.id) && nodeById(pipe.from) && nodeById(pipe.to)) {
+					r = breakPipeAtPoint(pipe, 'junction', w.x, w.y, null); tee = r.node; split = { pipe: r.original.id, half: r.added.id };   // kept so a delete of the Well can join the pipe again (healSplitTee())
+				} else {
+					tee = addNode('junction', w.x, w.y);
+				}
+				// **A TEE THE WELL TOOL PLACES FOLLOWS THE WELL, ON A PIPE AS ON OPEN GROUND** (Tom, 2026-11-15: "You mean placed on open ground? OK."; and on a pipe: "no strong
+				// case either way. Do what's most elegant on the back end."): one rule for both, below the split. The new junction takes the Well's BASE elevation, the one a node is
+				// born with in Base, and follows it until its own is typed; not under the DEM, where its ground is its own, the fill reads it, and it does not follow. A scenario's override of the
+				// Well's elevation reaches the followers through setProp(). Only an existing junction pressed as the tee, whose elevation was already the user's, does not.
+				if (!elevSourceIsDem()) { if (typeof wellOut.elev === 'number') { tee.elev = wellOut.elev; } teeFollows = true; }   // base-write: construction
+			}
+			wellTankPending.tee = tee.id; wellTankPending.stage = 'tank'; wellTankPending.teeFollow = teeFollows; wellTankPending.split = split;
+			wellTankPending.pipe1 = wellTankPipe(wellOut.id, tee.id).id;
+			if (wellTankPending.form === 'pressure') { wellTankPrompt('lpn_welltankp_tank_prompt', 'Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.'); }
+			else { wellTankPrompt('lpn_welltank_tank_prompt', 'Now specify the tank: a tank or a point on the map. Press Escape to stop with the well and its tee.'); }
+			updateModeHint();
+			return true;
+		}
+		// A pressure tank is made new: the group writes its limits, its volume curve and its start level, which an existing tank's own numbers must not be overwritten by.
+		if (hit && wellTankPending.form === 'pressure') { wellTankPrompt('lpn_welltankp_tank_refused', 'A pressure tank is made new. Specify a point on the map, not an existing tank.'); return true; }
+		if (hit && hit.type === 'tank' && !assemblyIndex().anyNode[hit.id] && wellTankNotOurs(a, hit.id)) { tank = hit; }
+		else if (hit) { wellTankPrompt('lpn_welltank_tank_refused', 'The tank must be a tank that is not part of another assembly. Specify the tank again.'); return true; }
+		else {
+			tank = addNode('tank', w.x, w.y);
+			if (typeof wellOut.elev === 'number') { tank.elev = wellOut.elev; }   // base-write: construction: a new tank opens at the well's elevation, DEM source or not (a failed fill leaves it a value, a good one replaces it), and is then its own (Tom, round 14: "Their elevation must be independent like their position.")
+		}
+		p2 = wellTankPipe(wellTankPending.tee, tank.id);
+		a.tee = wellTankPending.tee; a.tank = tank.id; a.branch = [wellTankPending.pipe1, p2.id];
+		if (wellTankPending.teeFollow) { a.teeFollow = true; }
+		if (wellTankPending.split) { a.teeSplit = wellTankPending.split; }
+		assemblyIndexDirty();
+		if (wellTankPending.form === 'pressure') { a.pt = pressureTankDefaults(); syncPressureTank(a); }
+		wellTankPending = null;
+		setNotice('');
+		updateModeHint();
+		syncAssemblyGlyphs();
+		// Nothing is selected on insertion, as after a Junction, Tank, Reservoir or Pump (Tom, 2026-12-08: "I see the selection ring on insertion. Is that the intent? I don't think so.").
+		scheduleSolve();
+		return true;
+	}
+	// An element that is not already one of this well's own satellites (a press on the tee as the tank, say).
+	function wellTankNotOurs(a, id) { var ids = assemblyTankIds(a); return ids.nodes.indexOf(id) < 0 && ids.links.indexOf(id) < 0; }
+	function assemblyTap(kind, e, w, t) {
+		var pid = tapLinkId(t), pipe = pid ? linkById(pid) : null, a;
+		var tankKind = kind === 'welltank' || kind === 'welltankp';
+		if (tankKind && wellTankPending) {
+			// The second and third presses of the wizard, inside the first press's undo step.
+			if (wellTankStep(e, w, t)) { return; }
+		}
+		if (!tankKind) { wellTankPending = null; }
+		saveUndoSnapshot();
+		logLpnFirstAction('element');
+		if (pipe && pipe.type === 'pipe' && inBaseScenario() && nodeById(pipe.from) && nodeById(pipe.to) &&
+			(function () { var f = Geom.nearestFractionOnPolyline(linkPointList(pipe), w.x, w.y).f; return f > 1e-9 && f < 1 - 1e-9; }())) {
+			a = kind === 'well' || tankKind ? spliceWell(pipe, w.x, w.y) : spliceAssembly(kind, pipe, w.x, w.y);
+		} else {
+			a = kind === 'well' || tankKind ? addWell(w.x, w.y) : addAssembly(kind, w.x, w.y);
+		}
+		// A Well of any form is not selected on insertion, as a plain Junction, Tank, Reservoir or Pump is not (Tom, 2026-12-08); a Pump+ or Valve+ still is.
+		if (kind !== 'well' && !tankKind) { setSelectionList(assemblyRefs(a, { kind: 'link', id: a.links[0] })); }
+		if (tankKind) {
+			wellTankPending = { id: a.id, stage: 'tee', form: kind === 'welltankp' ? 'pressure' : 'open' };
+			wellTankPrompt('lpn_welltank_tee_prompt', 'Now specify the tee: a junction, a point on a pipe, or the well\'s own point. Press Escape to stop with the well alone.');
+			updateModeHint();
+		}
+	}
+	// No mark is drawn on the map symbol of a Pump+ or Valve+ (Tom, 2026-11-08): the two coincident nodes already
+	// draw a junction-sized dot at its centre. Only the toolbar button icons carry the plus.
+	// **EXPLODE: THE GROUP ENDS, THE ELEMENTS STAY** (Task 822). Plain nodes and the pump are left exactly
+	// as they are. The caller has taken the undo snapshot.
+	function dissolveAssembly(a) {
+		doc.assemblies = doc.assemblies.filter(function (x) { return x !== a; });
+		releaseAssemblyControls(a.id);
+		syncAssemblyGlyphs();
+		assemblyAllNodeIds(a).forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } });
+		// The assembly's one label block is gone with the group: every member's own label is drawn again at once, not at the next pass.
+		labelCacheTaint(); labelRefreshPending = true; flushLabelRefresh();
+		if (currentPopup && currentPopup.kind === 'assembly' && currentPopup.id === a.id) { closePopup(); }
+	}
+	function explodeAssembly(id) {
+		var a = assemblyById(id);
+		if (!a) { return; }
+		dissolveAssembly(a);
+		// The status bar says what Explode did, for every kind (Perry, round 7: nothing said so).
+		setNotice(String((EngCalcs.pageConfig || {}).lpn_assembly_exploded || 'Separated {id} into ordinary elements. Undo restores it.').replace('{id}', function () { return String(a.id); }));
+		setSelectionList(assemblyRefs(a, { kind: 'link', id: a.links[a.kind === 'well' ? 1 : 0] }));
+	}
+	// **A MORPH OF ANY MEMBER OF AN ASSEMBLY SEPARATES IT FIRST** (Round 7; Tom, round 6 pass: "ensure that Morph works with the + assemblies before we
+	// merge this"). Water > Morph changes a node or link into another type; a Pump+ whose pump became a pipe, or a Well whose reservoir became a tank,
+	// is no longer the thing its group says, so the group ends as Explode ends it (the elements stay, as the user left them) and the morph then
+	// goes on as it does for any element. It happens inside the Morph's own undo step, so one Undo restores both. The tee, tank and pipes of a
+	// Well with tank count as members. A scenario's morph separates the group in every scenario, because the grouping belongs to the document.
+	// Morphing an ordinary element never touches a group.
+	var morphExploded = [];
+	function assemblyOfAnyMember(group, id) { return (group === 'node' ? assemblyIndex().anyNode : assemblyIndex().anyLink)[id] || null; }
+	function explodeForMorph(el) {
+		var a = assemblyOfAnyMember(elGroup(el), el.id);
+		if (!a) { return; }
+		morphExploded.push(a.id);
+		dissolveAssembly(a);
+	}
+	function morphExplodedNotice() {
+		var pc = EngCalcs.pageConfig || {}, ids = morphExploded;
+		morphExploded = [];
+		if (ids.length) {
+			setNotice(String(pc.lpn_morph_exploded || 'Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.').replace('{ids}', function () { return ids.join(', '); }));
+		}
+	}
+	// A member deleted dissolves its group: what is left are plain elements.
+	function forgetAssembliesOf(id) {
+		var gone = assemblyList().filter(function (a) { return assemblyAllNodeIds(a).indexOf(id) >= 0 || assemblyAllLinkIds(a).indexOf(id) >= 0; });
+		gone.forEach(function (a) {
+				if (currentPopup && currentPopup.kind === 'assembly' && currentPopup.id === a.id) { closePopup(); }
+		});
+		if (gone.length) {
+			doc.assemblies = doc.assemblies.filter(function (a) { return gone.indexOf(a) < 0; });
+			// The Well's own members deleted: the controls it wrote name a pump and a tank that are going, so they go too. A member removed by anything but a group delete (a Morph merge) frees them as ordinary controls.
+			gone.forEach(function (a) {
+				if (a.kind === 'well' && (groupDeleting[a.id] || a.nodes.indexOf(id) >= 0 || a.links.indexOf(id) >= 0)) { doc.controls = (doc.controls || []).filter(function (c) { return !(c && c.asm === a.id); }); libControlsShown(); }
+				else { releaseAssemblyControls(a.id); }
+			});
+			syncAssemblyGlyphs();
+			gone.forEach(function (a) { assemblyNodeIds(a).forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } }); });
+			labelCacheTaint(); labelRefreshPending = true; flushLabelRefresh();
+		}
+	}
+	var groupDeleting = {};   // groups being deleted whole (runGroupDelete()): their controls go with them
+	// **THE TEE A WELL SPLICED INTO A PIPE GOES, AND THE PIPE IS ONE PIPE AGAIN** (Tom, round 17 pass: "why doesn't the tee disappear and the pipes join?"). `teeSplit` on the group is
+	// {pipe, half}: the original pipe (its ID kept) and the half breakPipeAtPoint() added. When the tee is left with exactly those two, and they are still the same apart from ID, ends,
+	// bends and length, the tee is merged away (mergeAtJunction(), the Morph-to-vertex merge) and the vertex at the tee is dropped if it lies on the straight line. Base only. Returns the IDs that went.
+	function healSplitTee(teeId, rec) {
+		var info = {}, n = teeId && rec ? nodeById(teeId) : null, S = n && linkById(rec.pipe), O = n && linkById(rec.half), ids, sums = [], tx, ty, k, pts, a, b, len, v;
+		var IGN = ['id', 'from', 'to', 'verts', 'lx', 'ly', 'lside', 'tag', '_k', 'fittingsId', '_fittingsId', '_length', 'lenAuto'];
+		function core(l) {
+			var c = JSON.parse(JSON.stringify(l));
+			IGN.forEach(function (x) { delete c[x]; });
+			if (c.tok) { delete c.tok._length; delete c.tok._k; if (!Object.keys(c.tok).length) { delete c.tok; } }
+			return canonJSON(c);
+		}
+		function ovCore(o) { var c = JSON.parse(JSON.stringify(o || {})); delete c.length; delete c.k; delete c.fittingsId; return canonJSON(c); }
+		if (!S || !O || !inBaseFor('topology')) { return []; }
+		ids = (incidentLinks[teeId] || []).slice();
+		if (ids.length !== 2 || ids.indexOf(S.id) < 0 || ids.indexOf(O.id) < 0 || S.type !== 'pipe' || O.type !== 'pipe' || S.to !== teeId || O.from !== teeId || S.from === O.to) { return []; }
+		if (doc.links.indexOf(S) > doc.links.indexOf(O)) { return []; }
+		if (vertexMorphProblem(n, info)) { return []; }
+		if (info.demands || info.quality) { return []; }   // the Morph asks about these; a delete must not drop them silently
+		if (!!S.lenAuto !== !!O.lenAuto) { return []; }   // one typed and one Auto: the merge could keep only one of the two
+		if (core(S) !== core(O) || (O.tag && O.tag !== S.tag) || O._k || O.fittingsId || O._fittingsId) { return []; }
+		v = true;
+		eachOverrideMap(function (map) {
+			var os = map[ovKeyFor('link', S.id)], oo = map[ovKeyFor('link', O.id)], ls = !!os && typeof os.length === 'number', lo = !!oo && typeof oo.length === 'number';
+			if (ovCore(os) !== ovCore(oo) || ls !== lo || (oo && (oo.k !== undefined || oo.fittingsId !== undefined))) { v = false; return; }
+			if (ls) { sums.push({ map: map, key: ovKeyFor('link', S.id), sum: os.length + oo.length }); }
+		}, null, true);
+		if (!v) { return []; }
+		tx = n.x; ty = n.y;
+		mergeAtJunction(n);
+		sums.forEach(function (x) { if (!x.map[x.key]) { x.map[x.key] = {}; } x.map[x.key].length = x.sum; });   // base-write: the sum of the two halves' overrides, the inverse of the split's division
+		if (sums.length) { touchTree('healSplitTee'); }
+		S = linkById(rec.pipe);
+		for (k = 0; S && k < S.verts.length; k++) { if (S.verts[k].x === tx && S.verts[k].y === ty) { break; } }
+		if (S && k < S.verts.length) {
+			pts = linkPointList(S); a = pts[k]; b = pts[k + 2]; len = Math.hypot(b.x - a.x, b.y - a.y);
+			if (len > 0 && Geom.pointToSegmentDistance(tx, ty, a.x, a.y, b.x, b.y) <= 1e-7 * len) {
+				S.verts.splice(k, 1);   // base-write: identity, as mergeAtJunction() writes it
+				rebuildLink(S); updateLinkGeometry(S.id);
+			}
+		}
+		return [teeId, O.id];
+	}
+	function renameInAssemblies(oldId, newId, group) {
+		assemblyIndexDirty();
+		assemblyList().forEach(function (a) {
+			var bearer = assemblyBearer(a);
+			// Nodes and links are separate namespaces (a node and a link may share a text, and a group's ID is one of them): only the kind that was renamed is rewritten.
+			if (group === 'node') {
+				if (a.up === oldId) { a.up = newId; }
+				if (a.down === oldId) { a.down = newId; }
+				if (a.nodes) { a.nodes = a.nodes.map(function (x) { return x === oldId ? newId : x; }); }
+				// A Well with tank also follows its tee and its tank.
+				if (a.tee === oldId) { a.tee = newId; }
+				if (a.tank === oldId) { a.tank = newId; }
+			} else {
+				a.links = a.links.map(function (x) { return x === oldId ? newId : x; });
+				[a.teeSplit, a.wellSplit].forEach(function (r) { if (r) { if (r.pipe === oldId) { r.pipe = newId; } if (r.half === oldId) { r.half = newId; } } });
+				if (a.branch) { a.branch = a.branch.map(function (x) { return x === oldId ? newId : x; }); }
+			}
+			// The group's own id follows its bearer only (a node and a link may share a text), and is read before the lists above changed it.
+			if (a.id === oldId && bearer.group === group && bearer.id === oldId) {
+				a.id = newId;
+				(doc.controls || []).forEach(function (c) { if (c && c.asm === oldId) { c.asm = newId; } });
+				// An open box of this group, and the sub-asset the graph was left on, follow it (a rename from the Tables pane changes the Well's ID too).
+				if (currentPopup && currentPopup.kind === 'assembly' && currentPopup.id === oldId) { currentPopup = { kind: 'assembly', id: newId }; }
+				if (pgAsmPick[oldId] !== undefined) { pgAsmPick[newId] = pgAsmPick[oldId]; delete pgAsmPick[oldId]; }
+			}
+		});
+		assemblyIndexDirty();
+	}
+	// **A WELL'S PUMP CONTROLS** (Task 822; Tom, 2026-11-09: "controls connecting the pump and the tank"). The well holds two depths on its
+	// grouping (`pumpOn`, `pumpOff`, in the displayed Elevation/Head unit as a tank's depths are) and writes two ordinary simple controls
+	// from them into doc.controls, each tagged `asm` = the well's id. They are the well's while tagged: the Controls editor shows them
+	// read-only, and Explode (or losing a member) removes the tag and leaves two plain controls. The levels are not scenario-overridable,
+	// because a control is document data in every scenario (the Library is a view of the document).
+	function releaseAssemblyControls(asmId) {
+		(doc.controls || []).forEach(function (c) { if (c && c.asm === asmId) { delete c.asm; } });
+		libControlsShown();
+	}
+	// **A LIBRARY BOX THAT IS OPEN ON CONTROLS IS REDRAWN WHEN THE WELL WRITES OR RELEASES ONE** (Task 822; Tom, 2026-11-11: "When I first
+	// opened Controls, nothing appeared. When I switched to a different Library then back, two appeared"). The box is built whole on each open
+	// and on each section change; a Well's edit changed the document under an open Controls section and nothing told the section.
+	function libControlsShown() { if (libBoxIsOpen() && libSection === 'controls') { rebuildLibraryBox(); } }
+	function syncWellControls(a) {
+		var pump = a.links[1], tank = a.tank, list = libControls(), at = -1, i, wrote = [];
+		for (i = 0; i < list.length; i++) { if (list[i] && list[i].asm === a.id) { if (at < 0) { at = i; } } }
+		doc.controls = list.filter(function (c) { return !(c && c.asm === a.id); });
+		[['open', 'BELOW', a.pumpOn], ['closed', 'ABOVE', a.pumpOff]].forEach(function (k) {
+			var read;
+			if (typeof k[2] !== 'number' || !isFinite(k[2]) || !tank) { return; }
+			read = libReadControl('LINK ' + pump + ' ' + k[0].toUpperCase() + ' IF NODE ' + tank + ' ' + k[1] + ' ' + k[2]);
+			if (!read.ok) { return; }
+			read.rec.asm = a.id;
+			wrote.push(read.rec);
+		});
+		if (wrote.length) {
+			if (at < 0 || at > doc.controls.length) { at = doc.controls.length; }
+			doc.controls.splice.apply(doc.controls, [at, 0].concat(wrote));
+		}
+		doc.controls = EngCalcs.lpnControlsSeparate(doc.controls);
+		libCommit();
+		libControlsShown();
+	}
+	function openAssemblyPopup(id, sx, sy) {
+		var a = assemblyById(id), out = a && nodeById(assemblyOutNode(a)), oe = out && nodeEls[out.id], at;
+		if (!a) { return; }
+		currentPopup = { kind: 'assembly', id: id };
+		renderAssemblyFields(id);
+		// **BESIDE THE ASSEMBLY'S ONE LABEL, NOT ON TOP OF IT** (Task 822; Tom, 2026-11-11: "If I click on it, it disappears"). The box opened
+		// at the pointer, and a press on a label put the box over that label and its neighbours. It opens where an ordinary node's box does.
+		at = popupAnchorFor(oe && !oe.empty ? oe : null, oe && !oe.empty ? nodeLabelPos(out) : null, nodeRadius(out || { type: 'junction' }) * 2, sx, sy);
+		openPopupAt(at.x, at.y);
+	}
+	function renderAssemblyFields(id) {
+		var a = assemblyById(id), fields = document.getElementById('lpn_popup_fields'), pc = EngCalcs.pageConfig || {},
+			up, dn, pump, res = lastSolveResult;
+		if (!a) { return; }
+		if (a.kind === 'well') { renderWellFields(a); return; }
+		up = nodeById(a.up); dn = nodeById(a.down); pump = linkById(a.links[0]);
+		idField(pump.id, function (newId) {
+			currentPopup = { kind: 'assembly', id: renameAssemblyBearer(a, newId).id };
+			renderAssemblyFields(currentPopup.id);
+			scheduleSolve();
+		}, 'link');
+		clearFields(fields);
+		descField(fields, pump);
+		tagField(fields, pump);
+		// One elevation for both nodes (setProp() writes the partner too).
+		unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+			function () { return effective(up, 'elev'); },
+			function (v) { setProp(up, 'elev', v); updateNode(up.id, true); updateNode(dn.id, true); refreshPopupIfOpen(); },
+			null, { el: up, prop: 'elev' });
+		if (a.kind === 'valve') {
+			renderValveFields(fields, pump, pump.id);
+		} else {
+			renderPumpCurveFields(fields, pump, pump.id);
+			renderPumpSpeedFields(fields, pump);
+			renderPumpEfficiencyFields(fields, pump);
+		}
+		closedField(fields, pump, pump.id);
+		activeField(fields, pump);
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.setAttribute('data-assembly-explode', '1');
+		btn.textContent = pc.lpn_assembly_explode || 'Explode';
+		helpTip(btn, a.kind === 'valve' ? pc.lpn_assembly_explode_valve_tip : pc.lpn_assembly_explode_tip);
+		btn.addEventListener('click', function () { saveUndoSnapshot(); explodeAssembly(id); });
+		fields.appendChild(btn);
+		// Below the entry area, one section per sub-element from upstream to downstream, each with its own results.
+		asmSection(fields, pc.lpn_tool_add_junction || 'Junction', up.id, function (rows) { asmJunctionRows(rows, up.id); });
+		asmSection(fields, pc[a.kind === 'valve' ? 'lpn_tool_add_valve' : 'lpn_tool_add_pump'] || (a.kind === 'valve' ? 'Valve' : 'Pump'), pump.id, function (rows) { asmLinkRows(rows, pump); });
+		asmSection(fields, pc.lpn_tool_add_junction || 'Junction', dn.id, function (rows) { asmJunctionRows(rows, dn.id); });
+		lpnPropsGrid(fields);
+		tipsIn(fields);
+	}
+	// **A SECTION PER SUB-ELEMENT IN AN ASSEMBLY'S BOX** (Task 822; Tom, 2026-11-09: "it may be most predictable and sustainable and least
+	// confusing to add headings for the sub-assets"). A heading titled with the element's kind and ID, then the rows that element owns,
+	// built by the ordinary box's own row functions (junctionResultFields(), linkResultFields(), tankDepthFields()...). Not collapsible,
+	// because every edit rebuilds the box and a collapse would be lost with it.
+	function asmSection(fields, kindText, id, build) {
+		var box = document.createElement('section'), head = document.createElement('h5'), rows = document.createElement('div');
+		box.className = 'lpn-asm-section';
+		box.setAttribute('data-asm-member', id);
+		head.className = 'lpn-asm-head';
+		head.textContent = kindText + ' ' + id;
+		box.appendChild(head);
+		box.appendChild(rows);
+		build(rows);
+		lpnPropsGrid(rows);
+		fields.appendChild(box);
+		return rows;
+	}
+	// **THE ROWS A SECTION OWES, WHETHER OR NOT THERE IS AN ANSWER** (Task 822; Tom, 2026-11-11: with a Well selected "nothing appeared under
+	// headings other than Reservoir and Tank"). The ordinary result rows appear only after a solve, so before a run, or after a refused one that
+	// has nothing to keep, every heading but the two that compute without one stood empty and the box looked broken. A heading now always shows
+	// its rows, blank until there is a value.
+	function asmBlankRow(rows, labelText, unitId) { readonlyField(rows, labelText + (unitId ? ' (' + unitLabel(unitId) + ')' : ''), ''); }
+	// `noPressure`, `noFlow`: a Well's box states its one flow once above its headings and a pressure only at its outlet (Round 7).
+	function asmJunctionRows(rows, id, noPressure) {
+		var pc = EngCalcs.pageConfig || {};
+		if (lastSolveResult && lastSolveResult.pressures[id] !== undefined) { junctionResultFields(rows, id, noPressure); return; }
+		asmBlankRow(rows, pc.lpn_field_head || 'Head', resultUnit('elevhead'));
+		if (!noPressure) { asmBlankRow(rows, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure')); }
+	}
+	function asmLinkRows(rows, l, noFlow) {
+		var pc = EngCalcs.pageConfig || {};
+		if (lastSolveResult && !linkResultHeld(l) && lastSolveResult.flows[l.id] !== undefined) { linkResultFields(rows, l, l.id, noFlow); return; }
+		if (!noFlow) { asmBlankRow(rows, pc.lpn_result_flow || 'Flow', resultUnit('flow')); }
+		if (l.type !== 'pump') { asmBlankRow(rows, pc.lpn_result_velocity || 'Velocity', resultUnit('velocity')); }
+		asmBlankRow(rows, l.type === 'pump' ? (pc.lpn_field_head || 'Head') : (pc.lpn_result_headloss || 'Head loss'), resultUnit('elevhead'));
+		asmBlankRow(rows, pc.lpn_result_status || 'Status');
+	}
+	// **A WELL'S BOX** (Task 822): the top is the entry area and holds EVERY input of the Well: the pump's identity, the ground, the static level,
+	// the two curves (drawdown on the general purpose valve, head lift on the pump) and, for a Well with a tank, the pump's on and off depths. The
+	// tank is an ordinary tank with a box of its own. **THEN THE ONE FLOW, ONCE** (Tom, round 6 pass: "I think it needs flow only once (possibly before
+	// all the subheadings) and pressure only at the outlet (last node)"), and below it each member's heading holds results only, with a pressure
+	// under the outlet alone. The ground elevation is on the outlet node (the third) and the static elevation on the reservoir; setProp() writes
+	// each one's mate.
+	function renderWellFields(a) {
+		var fields = document.getElementById('lpn_popup_fields'), pc = EngCalcs.pageConfig || {}, res = lastSolveResult, tankForm = wellHasTank(a),
+			r = nodeById(a.nodes[0]), s = nodeById(a.nodes[1]), t = nodeById(a.nodes[2]),
+			g = linkById(a.links[0]), pump = linkById(a.links[1]), bearer = assemblyBearer(a), bearerEl = assemblyBearerEl(a);
+		// The Well's ID is its outlet node's (a Well saved before Round 8: its pump's); renaming it renames that one element and the group follows.
+		idField(bearer.id, function (newId) {
+			currentPopup = { kind: 'assembly', id: renameAssemblyBearer(a, newId).id };
+			renderAssemblyFields(currentPopup.id);
+			scheduleSolve();
+		}, bearer.group);
+		clearFields(fields);
+		// A Well's Description and Tag are its outlet's (Tom, 2026-11-15: "good parsimony as long as it's documented clearly"): the box says so, as the manual does.
+		// The tip says "outlet junction", which is true only where the outlet bears the ID; a Well saved before Round 8 is its pump's, and keeps the ordinary tips.
+		descField(fields, bearerEl, undefined, bearer.group === 'node' ? pc.lpn_well_identity_tip : undefined);
+		tagField(fields, bearerEl, undefined, bearer.group === 'node' ? pc.lpn_well_identity_tip : undefined);
+		unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+			function () { return effective(t, 'elev'); },
+			function (v) { setProp(t, 'elev', v); updateNode(t.id, true); refreshPopupIfOpen(); },
+			undefined, { el: t, prop: 'elev' });
+		elevationDemRow(fields, t, t.id, function (v) { setProp(t, 'elev', v); updateNode(t.id, true); });
+		unitNumberField(fields, pc.lpn_field_well_static || 'Static water level elevation', 'lpn_u_elevhead',
+			function () { return effective(r, 'elev'); },
+			function (v) { setProp(r, 'elev', v); updateNode(r.id, true); updateNode(s.id, true); refreshPopupIfOpen(); },
+			pc.lpn_field_well_static_tip, { el: r, prop: 'elev' });
+		curveChooser(fields, g, 'curveId', 'headloss', pc.lpn_well_drawdown_curve || 'Drawdown curve', pc.lpn_well_drawdown_curve_tip);
+		curveChooser(fields, pump, 'curveId', 'head', pc.lpn_pump_curve_source || 'Pump head curve', pc.lpn_well_pump_curve_tip);
+		if (tankForm && a.pt) { wellPressureTankFields(fields, a, pc); }
+		else if (tankForm) {
+			// The pump's automatic control, asked as tank depths; blank means none. Written as two ordinary controls (syncWellControls()).
+			[['pumpOn', pc.lpn_field_well_pump_on || 'Pump on below', pc.lpn_field_well_pump_on_tip],
+				['pumpOff', pc.lpn_field_well_pump_off || 'Pump off above', pc.lpn_field_well_pump_off_tip]].forEach(function (k) {
+				unitNumberFieldBlank(fields, k[1], 'lpn_u_elevhead',
+					function () { return a[k[0]]; },
+					function (v) {
+						if (v === undefined || !isFinite(v)) { delete a[k[0]]; } else { a[k[0]] = v; }
+						syncWellControls(a); scheduleSolve(); refreshPopupIfOpen();
+					}, undefined, k[2]);
+			});
+		}
+		closedField(fields, pump, pump.id);
+		activeField(fields, pump);
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.setAttribute('data-assembly-explode', '1');
+		btn.textContent = pc.lpn_assembly_explode || 'Explode';
+		helpTip(btn, tankForm ? pc.lpn_assembly_explode_welltank_tip : pc.lpn_assembly_explode_well_tip);
+		btn.addEventListener('click', function () { saveUndoSnapshot(); explodeAssembly(a.id); });
+		fields.appendChild(btn);
+		// **THE TANK'S SECTION STANDS HERE, UNDER THE WELL'S OWN INPUTS AND ABOVE EVERY RESULT SECTION** (round 14; Tom called the tank's inputs "disabled" because they were the last block, a screen and a half down):
+		// they are typed on the Well, so they are found with the Well's own rows.
+		if (tankForm) { asmSection(fields, pc.lpn_tool_add_tank || 'Tank', a.tank, function (rows) { wellTankOwnedRows(rows, a); tankResultFields(rows, nodeById(a.tank)); }); }
+		// The well's one flow, once, above every heading (the pump's: the drawdown valve carries the same water).
+		if (res && !linkResultHeld(pump) && res.flows[pump.id] !== undefined) {
+			readonlyUnitField(fields, pc.lpn_result_flow || 'Flow', resultUnit('flow'), shownFlow(res.flows[pump.id]), undefined, resultDec('link', 'flow'));
+		} else { asmBlankRow(fields, pc.lpn_result_flow || 'Flow', resultUnit('flow')); }
+		// One section per member, upstream to downstream, results only: groundwater, drawdown valve, drawdown node, pump, then the outlet.
+		asmSection(fields, pc.lpn_tool_add_reservoir || 'Reservoir', r.id, function (rows) {
+			if (res && res.heads[r.id] !== undefined) { readonlyUnitField(rows, pc.lpn_field_head || 'Head', resultUnit('elevhead'), res.heads[r.id], pc.lpn_result_head_tip, resultDec('node', 'head')); }
+			else { asmBlankRow(rows, pc.lpn_field_head || 'Head', resultUnit('elevhead')); }
+		});
+		asmSection(fields, pc.lpn_well_drawdown_valve || 'Drawdown valve', g.id, function (rows) { asmLinkRows(rows, g, true); });
+		asmSection(fields, pc.lpn_tool_add_junction || 'Junction', s.id, function (rows) { asmJunctionRows(rows, s.id, true); });
+		asmSection(fields, pc.lpn_tool_add_pump || 'Pump', pump.id, function (rows) { asmLinkRows(rows, pump, true); });
+		asmSection(fields, pc.lpn_tool_add_junction || 'Junction', t.id, function (rows) { asmJunctionRows(rows, t.id, false); });
+		// **EVERY MEMBER, UNDER ITS OWN ID, NO EXCEPTIONS** (Tom, 2026-11-14: "I like that we are transparent in that we list every model element in
+		// Properties. Let's ensure that we make that a rule with no exceptions."): a Well with tank adds its pipe, tee, pipe and tank, results only
+		// (the tank's elevations, and an open-air tank's depths and size, are the Well's to type: wellTankOwnedRows()).
+		if (tankForm) {
+			asmSection(fields, pc.lpn_tool_add_pipe || 'Pipe', a.branch[0], function (rows) { asmLinkRows(rows, linkById(a.branch[0])); });
+			asmSection(fields, pc.lpn_tool_add_junction || 'Junction', a.tee, function (rows) { asmJunctionRows(rows, a.tee); });
+			asmSection(fields, pc.lpn_tool_add_pipe || 'Pipe', a.branch[1], function (rows) { asmLinkRows(rows, linkById(a.branch[1])); });
+		}
+		lpnPropsGrid(fields);
+		tipsIn(fields);
+	}
+	// **A WELL'S TANK'S INPUTS ARE TYPED HERE** (Tom, round 12 pass: one door, the Well's): the tank's Base elevation in either form (its Elevation is the tank's own, round 15), and for the open-air form its
+	// initial, minimum and maximum depth, diameter, minimum volume and overflow (a pressure tank's are derived from the Well's pressures). Each is written through the
+	// owner's door, so a scenario overrides it from here exactly as it did from the tank's own box, and the tank's own box shows it read-only.
+	function wellTankOwnedRows(rows, a) {
+		var tank = nodeById(a.tank);
+		if (!tank) { return; }
+		tankElevationRows(rows, tank, tank.id, false, true);
+		if (!a.pt) { tankDepthFields(rows, tank, tank.id, true); }
+	}
+	// **THE PRESSURE TANK'S FIELDS, IN THE SAME PLACE THE OPEN-AIR TANK'S ARE** (Tom, round 10 pass: "Do it like the open-air assembly."): the pump's switch points in the
+	// project's Pressure unit, the empty pressure (gauge; blank follows pump on less 2 psi), the vessel's volume, and the two switch points again as the pressure head the
+	// pump's controls and the tank's level are written in. An edit rewrites the curve, the tank's limits and the controls (syncPressureTank()).
+	function wellPressureTankFields(fields, a, pc) {
+		var p = a.pt, apply = function () { syncPressureTank(a); scheduleSolve(); refreshPopupIfOpen(); },
+			s = pressureTankSI(a);
+		[['on', pc.lpn_field_well_pump_on || 'Pump on below', pc.lpn_field_well_pt_on_tip], ['off', pc.lpn_field_well_pump_off || 'Pump off above', pc.lpn_field_well_pt_off_tip]].forEach(function (k) {
+			unitNumberField(fields, k[1], 'lpn_u_pressure', function () { return p[k[0]]; }, function (v) { p[k[0]] = v; apply(); }, k[2]);
+		});
+		unitNumberFieldBlank(fields, pc.lpn_field_well_pt_empty || 'Empty pressure', 'lpn_u_pressure', function () { return p.pre; },
+			function (v) { if (v === undefined || !isFinite(v)) { delete p.pre; } else { p.pre = v; } apply(); },
+			typeof p.on === 'number' ? toDisplay(toSI(p.on, 'lpn_u_pressure') - ptGapM(), 'lpn_u_pressure') : undefined, pc.lpn_field_well_pt_empty_tip);
+		numberFieldPlain(fields, (pc.lpn_field_well_pt_volume || 'Total tank volume') + ' (' + tankVolumeUnitText() + ')', p.vol, function (v) { p.vol = v; apply(); }, pc.lpn_field_well_pt_volume_tip);
+		if (s) {
+			readonlyUnitField(fields, pc.lpn_field_well_pt_on_head || 'Pump on pressure head', 'lpn_u_elevhead', s.on, pc.lpn_field_well_pt_head_tip);
+			readonlyUnitField(fields, pc.lpn_field_well_pt_off_head || 'Pump off pressure head', 'lpn_u_elevhead', s.off, pc.lpn_field_well_pt_head_tip);
+		}
 	}
 	// A NEW VALVE'S SETTING, PER TYPE, because the setting is a different QUANTITY for each one (see
 	// js/lpn-epanet.js): a pressure for a PRV or PSV, a flow for an FCV, a dimensionless loss
@@ -41186,6 +42560,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			deleteCustomerById(id);
 			return;
 		}
+		// **DELETING ANY MEMBER OF AN ASSEMBLY DELETES THE GROUP**, both nodes and the pump, as one undo step (Task 822; Tom, 2026-12-08): deleteWithGroups(), the door the Delete key shares.
+		if (el && !undoGroup && (kind === 'node' || kind === 'link') && assemblyOfAnyMember(kind, id)) { deleteWithGroups([{ kind: kind, id: id }]); return; }
 		// One guard for both branches. A delete gesture can name an element that is already gone --
 		// a cascade beat it to it, or a second tap landed on the same handle -- and the Base branch
 		// would otherwise walk an incidentLinks entry that no longer exists.
@@ -41227,6 +42603,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		var lost = 0;
 		keys.forEach(function (k) { lost += overrideCountForElement(k); });
+		if (groupAsked[kind + ':' + id]) { lost = 0; }   // the group's one question covered it (deleteWithGroups())
 		// A scenario-only asset's overrides in THIS scenario are what made it exist here (its `active`
 		// among them); deleting it is the request, so only the other scenarios' values are a loss.
 		// The maps that are this scenario's alone: its own values, and a stored alternative no other
@@ -41263,6 +42640,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	function deleteNode(id) {
+		forgetAssembliesOf(id);
 		var links = incidentLinks[id].slice(), i, orphaned = 0;
 		if (isSelected('node', id)) { deselectOne('node', id); }   // see deleteLink()
 		for (i = 0; i < links.length; i++) { deleteLink(links[i]); }
@@ -41552,6 +42930,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The change itself, on one node, in Base and in every scenario's overrides. No snapshot and no
 	// redraw: changeSelectedType() takes one of each for the whole selection.
 	function applyNodeTypeChange(n, to) {
+		explodeForMorph(n);
 		var from = n.type, key = ovKey(n), birth = nodeBirthFields(to), k,
 			carry = waterSurfaceCarry(n, to), depths = [];
 		morphPinBase(n, to);
@@ -41857,6 +43236,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The change itself, on one link, in Base and in every scenario's overrides. No snapshot and no
 	// redraw: changeSelectedType() takes one of each for the whole selection.
 	function applyLinkTypeChange(l, to) {
+		explodeForMorph(l);
 		var from = linkTypeDesc(l), dest = linkTargetDesc(to, l), key = ovKey(l), birth, k, t;
 		// **A LIBRARY PIPE'S DIAMETER IS THE TYPE'S, NOT THE PIPE'S** (Task 465: stating a type clears
 		// the element's own copy). A valve keeps the diameter, so it is written onto the element
@@ -41992,6 +43372,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			refreshPopupIfOpen();
 			scheduleSolve();
 			scheduleSave();
+			morphExplodedNotice();
 		}
 		if (!lost.length && !meaning.length && !surface.length && !moved.length && !rules.length && !setting.length && !born.length) { proceed(); return; }
 		text = [];
@@ -42470,6 +43851,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * old type had stay where they are, unread, and come back if the asset is morphed back.
 	 */
 	function morphOne(el, to, scn) {
+		explodeForMorph(el);
 		var isLink = elGroup(el) === 'link', key = ovKey(el), from = isLink ? linkTypeDesc(el) : { type: el.type },
 			dest = isLink ? morphDesc(el, to, CHANGE_TYPE_NEW_VALVE) : { type: to },
 			carry = morphSurfaceCarry(el, to), birth = isLink ? linkBirthFields(to, el) : nodeBirthFields(to),
@@ -42570,6 +43952,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			refreshPopupIfOpen();
 			scheduleSolve();
 			scheduleSave();
+			morphExplodedNotice();
 		}
 		if (!meaning.length && !lost.length && !born.length) { proceed(); return; }
 		function capped(lines) {
@@ -42926,7 +44309,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		else if (firstViewPending) { applyFirstViewDocks(); }
 	}
 	function deleteLink(id) {
+		forgetAssembliesOf(id);
 		var l = linkById(id);
+		if (!l) { return; }
 		if (isSelected('link', id)) { deselectOne('link', id); }   // Task 415: the subject may be deleted by a cascade, not only by its own verb
 		// The ONE teardown list, shared with rebuildLink() -- see removeLinkEls(). A repeat is a real
 		// element in a shared layer, so a deleted pipe forgetting one leaves its extra labels
@@ -43558,6 +44943,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// **THE SHAPES** (Task 779): map annotation, written only when there is one, so a file
 			// without any is byte for byte what it was before Shapes existed.
 			shapes: (doc.shapes && doc.shapes.length) ? doc.shapes : undefined,
+			// **THE GROUPINGS** (Task 822; dev/assemblies.md): which nodes and links are managed as one.
+			// Written only when there is one, so a file without any is byte for byte what it was.
+			assemblies: (doc.assemblies && doc.assemblies.length) ? doc.assemblies : undefined,
 			// The frame every coordinate above is measured from (Task 354). Written unconditionally,
 			// including the {0, 0} an ordinary drawing has, because a file that omits it is a file
 			// whose reader has to guess -- and the guess is only right until somebody hand-edits one.
@@ -44747,6 +46135,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		doc.customers = saved.customers || [];
 		// The Shapes (Task 779). A file written before they existed has none.
 		doc.shapes = Array.isArray(saved.shapes) ? saved.shapes : [];
+		// The groupings (Task 822). Only those whose every element is in the file are kept.
+		doc.assemblies = assembliesFromSaved(saved.assemblies, doc);
 		// The clock (Task 423). A file written before this existed has none and behaves exactly as
 		// it always did -- an empty pattern list resolves to a multiplier of 1 everywhere.
 		doc.patterns = saved.patterns || [];
@@ -44791,6 +46181,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		doc.defaultPattern = saved.defaultPattern || null;
 		doc.times = saved.times || null;
 		doc.controls = EngCalcs.lpnControlsUpgrade(saved.controls);
+		// A Well that took its pump's ID because its outlet's was another group's takes its controls with it (they are found by the tank and the pump they name).
+		groupIdRenamed.forEach(function (r) {
+			doc.controls.forEach(function (c) { if (c && c.asm === r.from && c.link === r.pump && c.condition && c.condition.node === r.tank) { c.asm = r.to; } });
+		});
+		// A control a Well wrote belongs to it only while that Well is in the project (a one-point Well with tank is not any more); else it is the user's.
+		doc.controls.forEach(function (c) { if (c && c.asm !== undefined && !assemblyById(c.asm)) { delete c.asm; } });
 		doc.rules = saved.rules || [];
 		doc.inpSections = saved.inpSections || {};
 		doc.msx = saved.msx || null;
@@ -45063,6 +46459,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// the question is unanswerable in the abstract and obvious next to the drawing.
 		openDocVersion = (typeof saved.v === 'number') ? saved.v : LPN_STORAGE_VERSION;
 		pendingV2Restore = openDocVersion < LPN_DECLARATIVE_VERSION;
+		if (groupIdClashed.length && !oldWellTanks.length) {
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.') + ' ' + groupIdClashed.join(', '));
+		}
+		if (assemblyWrongKind.length) {
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.') + ' ' + assemblyWrongKind.join(', '));
+		}
+		if (oldWellTanks.length) {
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_well_tank || 'These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.') + ' ' + oldWellTanks.join(', '));
+		}
 		return true;
 	}
 
@@ -48260,6 +49665,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				_k: l.k || 0
 			};
 			if (l.desc) { out.desc = l.desc; }   // base-write: see the reservoir above
+			if (l.virtual === true) { out.virtual = true; }   // base-write: import builds Base; a `;VIRTUAL:` comment (Task 822)
 			if (l.type === 'valve') {
 				// A PRV/PSV setting is a pressure and an FCV's a flow (js/lpn-inp.js's
 				// valveSettingUnit names which); a throttle's is dimensionless. The pressure is psi
@@ -48369,6 +49775,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			origin: geo ? { x: 0, y: 0 } : undefined,
 			scenarios: defaultScenarios(),
 			nodes: nodes, links: links, labels: labels, nextId: next,
+			assemblies: (parsed.assemblies && parsed.assemblies.length) ? parsed.assemblies : undefined,
 			labelSettings: JSON.parse(JSON.stringify(labelSettings)),
 			backdrop: null,   // an .inp names an image file; it never carries one. See the report.
 			// SETTINGS ARE INHERITED WHOLE. Do NOT reintroduce a `textSize` estimate from the model's
@@ -48732,6 +50139,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// OUR VOCABULARY, NOT EPANET'S: what EPANET calls a Label is our Text object, so the
 			// sentence names the Text and never the other word.
 			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any asset.';
+			case 'assembly-well-tank': return pc.lpn_inp_drop_well_tank || 'These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
+			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
+			case 'assembly-malformed': return pc.lpn_inp_drop_assembly_malformed || 'These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
+			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.';
+			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.';
 			case 'unknown-flow-units': return pc.lpn_inp_drop_units || 'The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
 			default: return code;
 		}
@@ -56309,10 +57721,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			{ icon: 'chain', pointerOnly: true, label: pc.lpn_tool_add_chain || 'Junction Pipe Chain', tip: toolTipWithKey('add-chain', pc.lpn_tool_add_chain_tip), hotkey: toolKeyFor('add-chain'), fn: function () { setMode('add-chain'); } },
 			{ icon: 'junction', pointerOnly: true, label: pc.lpn_tool_add_junction || 'Junction', tip: toolTipWithKey('add-junction'), hotkey: toolKeyFor('add-junction'), fn: function () { setMode('add-junction'); } },
 			{ icon: 'reservoir', pointerOnly: true, label: pc.lpn_tool_add_reservoir || 'Reservoir', tip: toolTipWithKey('add-reservoir'), hotkey: toolKeyFor('add-reservoir'), fn: function () { setMode('add-reservoir'); } },
+			{ icon: 'well', pointerOnly: true, label: pc.lpn_tool_add_well || 'Well', tip: pc.lpn_tool_add_well_tip, fn: function () { setMode('add-well'); } },
+			{ icon: 'welltank', pointerOnly: true, label: pc.lpn_tool_add_welltank || 'Well with tank', tip: pc.lpn_tool_add_welltank_tip, fn: function () { setMode('add-welltank'); } },
+			{ icon: 'welltankp', pointerOnly: true, label: pc.lpn_tool_add_welltankp || 'Well with pressure tank', tip: pc.lpn_tool_add_welltankp_tip, fn: function () { setMode('add-welltankp'); } },
 			{ icon: 'tank', pointerOnly: true, label: pc.lpn_tool_add_tank || 'Tank', tip: toolTipWithKey('add-tank'), hotkey: toolKeyFor('add-tank'), fn: function () { setMode('add-tank'); } },
 			{ icon: 'pipe', pointerOnly: true, label: pc.lpn_tool_add_pipe || 'Pipe', tip: toolTipWithKey('add-pipe'), hotkey: toolKeyFor('add-pipe'), fn: function () { setMode('add-pipe'); } },
+			{ icon: 'virtual', pointerOnly: true, label: pc.lpn_tool_add_virtual || 'Virtual pipe', tip: pc.lpn_tool_add_virtual_tip, fn: function () { setMode('add-virtual'); } },
 			{ icon: 'pump', pointerOnly: true, label: pc.lpn_tool_add_pump || 'Pump', tip: toolTipWithKey('add-pump'), hotkey: toolKeyFor('add-pump'), fn: function () { setMode('add-pump'); } },
+			{ icon: 'pumpplus', pointerOnly: true, label: pc.lpn_tool_add_pumpplus || 'Pump+', tip: pc.lpn_tool_add_pumpplus_tip, fn: function () { setMode('add-pumpplus'); } },
 			{ icon: 'valve', pointerOnly: true, label: pc.lpn_tool_add_valve || 'Valve', tip: toolTipWithKey('add-valve'), hotkey: toolKeyFor('add-valve'), fn: function () { setMode('add-valve'); } },
+			{ icon: 'valveplus', pointerOnly: true, label: pc.lpn_tool_add_valveplus || 'Valve+', tip: pc.lpn_tool_add_valveplus_tip, fn: function () { setMode('add-valveplus'); } },
 			// **AFTER THE VALVE AND BEFORE THE TEXT** (Task 247). The order is the sentence a
 			// person draws in -- junctions, the sources that feed them, the pipe that joins them,
 			// the two things you put ON a pipe -- and a meter is the third thing you put on a pipe.
@@ -56320,7 +57738,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			{ icon: 'customer', pointerOnly: true, label: pc.lpn_tool_add_meter || 'Customer', tip: toolTipWithKey('add-meter', pc.lpn_tool_add_meter_tip), hotkey: toolKeyFor('add-meter'), fn: function () { setMode('add-meter'); } },
 			{ icon: 'text', pointerOnly: true, label: pc.lpn_tool_add_text || 'Text', tip: toolTipWithKey('add-text'), hotkey: toolKeyFor('add-text'), fn: function () { setMode('add-text'); } },
 			// Beside Text, the other tool that adds nothing hydraulic (Task 779). No digit is left.
-			{ icon: 'shape', pointerOnly: true, label: pc.lpn_tool_add_shape || 'Shape', tip: toolTipWithKey('add-shape', pc.lpn_tool_add_shape_tip), hotkey: 'F', fn: function () { setMode('add-shape'); } }
+			{ icon: 'shape', pointerOnly: true, label: pc.lpn_tool_add_shape || 'Shape', tip: toolTipWithKey('add-shape', pc.lpn_tool_add_shape_tip), hotkey: 'F', fn: function () { setMode('add-shape'); } },
 		];
 	}
 	// The walkthroughs live on Tom's blog, so this is the one menu action in the bar that leaves the
@@ -59952,6 +61370,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Rebuilt, not appended to: this runs again on a unit switch and a language-driven relabel.
 		toolbarIconIndex = [];
 		setModeUI = function () {
+			TOOL_FORMS.forEach(function (g) {
+				g.forms.forEach(function (f, i) { if (f.mode === mode && g.idx !== i) { g.idx = i; if (g.repaint) { g.repaint(); } } });
+			});
 			toolbar.querySelectorAll('button[data-tool]').forEach(function (b) {
 				b.setAttribute('aria-pressed', b.dataset.tool === mode ? 'true' : 'false');
 			});
@@ -59961,6 +61382,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			g.className = 'lpn-toolbar-group';
 			toolbar.appendChild(g);
 			return g;
+		}
+		// A Pipe, Pump or Valve button with more than one form (TOOL_FORMS). Shows the armed form's icon.
+		function formButton(g, into) {
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			function paint() {
+				var f = g.forms[g.idx], nx = g.forms[(g.idx + 1) % g.forms.length];
+				var tip = (f.tip && pc[f.tip] ? pc[f.tip] + ' ' : '') +
+					(pc.lpn_tool_plus_next || 'Press it again for the next one: {next}.').replace('{next}', pc[nx.key] || nx.label);
+				setIconLabel(btn, f.icon, pc[f.key] || f.label, toolTipWithKey(g.slot, tip));
+				if (btn.className.indexOf('lpn-tool-more') < 0) { btn.className += ' lpn-tool-more'; }
+				btn.dataset.tool = f.mode;
+				btn.setAttribute('aria-pressed', mode === f.mode ? 'true' : 'false');
+			}
+			btn.addEventListener('click', function () { enterFormSlot(g); });
+			g.repaint = paint;
+			paint();
+			into.appendChild(btn);
 		}
 		function modeButton(t, into) {
 			var btn = document.createElement('button');
@@ -60128,15 +61567,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		[
 			{ mode: 'add-chain', key: 'lpn_tool_add_chain', icon: 'chain', tip: pc.lpn_tool_add_chain_tip },
 			{ mode: 'add-junction', key: 'lpn_tool_add_junction', icon: 'junction' },
-			{ mode: 'add-reservoir', key: 'lpn_tool_add_reservoir', icon: 'reservoir' },
+			{ mode: 'add-reservoir', form: true },
 			{ mode: 'add-tank', key: 'lpn_tool_add_tank', icon: 'tank' },
-			{ mode: 'add-pipe', key: 'lpn_tool_add_pipe', icon: 'pipe' },
-			{ mode: 'add-pump', key: 'lpn_tool_add_pump', icon: 'pump' },
-			{ mode: 'add-valve', key: 'lpn_tool_add_valve', icon: 'valve' },
+			{ mode: 'add-pipe', form: true },
+			{ mode: 'add-pump', form: true },
+			{ mode: 'add-valve', form: true },
 			{ mode: 'add-meter', key: 'lpn_tool_add_meter', icon: 'customer', tip: pc.lpn_tool_add_meter_tip },
 			{ mode: 'add-text', key: 'lpn_tool_add_text', icon: 'text' },
 			{ mode: 'add-shape', key: 'lpn_tool_add_shape', icon: 'shape', tip: pc.lpn_tool_add_shape_tip }
-		].forEach(function (t) { modeButton(t, addGroup); });
+		].forEach(function (t) { if (t.form) { formButton(TOOL_FORMS.filter(function (g) { return g.slot === t.mode; })[0], addGroup); } else { modeButton(t, addGroup); } });
 
 		var viewGroup = group();
 		var extentBtn = document.createElement('button');
@@ -61148,22 +62587,32 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			else if (mode === 'add-chain') {
 				chainTap(e, w, t);
 			}
+			else if (mode === 'add-pumpplus' || mode === 'add-valveplus' || mode === 'add-well' || isWellTankMode(mode)) {
+				assemblyTap(mode === 'add-valveplus' ? 'valve' : mode === 'add-well' ? 'well' : mode === 'add-welltank' ? 'welltank' : mode === 'add-welltankp' ? 'welltankp' : 'pump', e, w, t);
+			}
 			else if (mode === 'add-shape') {
 				shapeToolTap(e, w, snapHit);
 			}
-			else if (mode === 'add-pipe' || mode === 'add-pump' || mode === 'add-valve') {
+			else if (mode === 'add-pipe' || mode === 'add-pump' || mode === 'add-valve' || mode === 'add-virtual') {
 				// Same snap: elementFromPoint requires landing exactly on the node's small hit
 				// area, which a real tap on a real screen routinely misses by a few pixels -- that
 				// miss is diagnostic #2's dominant cause ("a pipe drawn near a junction but not
 				// snapped to it"). Falling back to the nearest node within screen-pixel tolerance
 				// makes a close tap connect anyway.
-				var hitId = t.dataset.node || (nearestNodeNearScreen(e.clientX, e.clientY, reachPx(e)) || {}).id;
+				var hitId = t.dataset.node || (nearestNodeNearScreen(e.clientX, e.clientY, reachPx(e)) || {}).id,
+					// **AT A PUMP+ OR VALVE+ THE END OF A PIPE IS THE UPSTREAM NODE AND ITS START THE DOWNSTREAM ONE** (Task 822;
+					// Tom, 2026-11-09): water flows into the device through a pipe that ends there and out through one that
+					// starts there. Silent, because the two nodes lie on one point and the press cannot say which was meant.
+					asmHit = hitId ? assemblyOfNode(hitId) : null;
+				if (asmHit) { hitId = asmHit.kind === 'well' ? wellOutNode(asmHit) : pendingLinkFrom ? asmHit.up : asmHit.down; }
+				if (asmHit && pendingLinkFrom && assemblyOfNode(pendingLinkFrom) === asmHit) { hitId = pendingLinkFrom; }   // a pipe from a device to itself is nothing
 				if (hitId) {
 					if (!pendingLinkFrom) { setPendingLinkFrom(hitId); }
 					else if (hitId !== pendingLinkFrom) {
 						saveUndoSnapshot();
 						logLpnFirstAction('element');
-						addLink(mode.slice('add-'.length), pendingLinkFrom, hitId, pendingLinkVerts);
+						if (mode === 'add-virtual') { addVirtualPipe(pendingLinkFrom, hitId, pendingLinkVerts); }
+						else { addLink(mode.slice('add-'.length), pendingLinkFrom, hitId, pendingLinkVerts); }
 						// **THE TOOL CARRIES ON FROM THE NODE IT JUST REACHED** (Tom, 2026-09-11:
 						// *"It might be good to have the pipe tool continue from the last node."*).
 						// It used to clear, so drawing a run of five pipes cost five presses on
@@ -61181,7 +62630,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 						// A pipe DRAWN is a pipe committed -- addLink() has already run and the
 						// undo snapshot is taken -- so carrying on never puts the previous pipe at
 						// risk, and Escape abandons only the leg not yet drawn.
-						setPendingLinkFrom(hitId);
+						setPendingLinkFrom(asmHit ? assemblyOutNode(asmHit) : hitId);   // the next pipe starts at a device's downstream node
 					}
 					// A second press on the from-node itself is neither a bend nor a link: a
 					// zero-length self-loop is not a thing the solver models, and reading it as a
@@ -61362,7 +62811,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// suppressed while a chain is running (see the contextmenu listener) so this is the gesture.
 		if (e.button === 2) { setPendingLinkFrom(null); return; }
 		var onNode = t.dataset.node || (nearestNodeNearScreen(e.clientX, e.clientY, reachPx(e)) || {}).id;
-		var node;
+		var node, asmHit = onNode ? assemblyOfNode(onNode) : null, cont;
+		// The same rule as the pipe tool: a leg that ends at a Pump+ or Valve+ ends at its upstream node, and a chain
+		// that starts or goes on from one starts at its downstream node.
+		if (asmHit) { onNode = asmHit.kind === 'well' ? wellOutNode(asmHit) : pendingLinkFrom ? (assemblyOfNode(pendingLinkFrom) === asmHit ? pendingLinkFrom : asmHit.up) : asmHit.down; }
 		if (!pendingLinkFrom) {
 			if (!onNode) {
 				saveUndoSnapshot();
@@ -61385,8 +62837,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// (which Redo could still return) are dropped here and only here.
 		var at = pendingLinkFrom, cut = chainTrail.length;
 		chainTrail.forEach(function (st, i) { if (st.n === at) { cut = i + 1; } });
-		var trail = chainTrail.slice(0, cut).concat([{ n: node.id, l: made.id }]);
-		setPendingLinkFrom(node.id);
+		cont = asmHit ? assemblyOutNode(asmHit) : node.id;
+		var trail = chainTrail.slice(0, cut).concat([{ n: cont, l: made.id }]);
+		setPendingLinkFrom(cont);
 		chainTrail = trail;
 	}
 	// **UNDO MOVES THE CHAIN BACK WITH THE DRAWING.** Undo rebuilds every node element, so the ring
@@ -61715,6 +63168,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// click could otherwise reach). The sizes are the draw code's own helpers, so what overlaps here
 	// is what the reader sees overlap. Every kind is bounded by the press, `reach` and the largest
 	// symbol before anything is measured.
+	// A node of an unexploded assembly the chooser does not offer: a coincident member that is not the outlet, and a Well's tee standing on the Well's own point (the Well wins a press on its symbol).
+	function pickMemberHidden(n) {
+		var g = assemblyOfNode(n.id), w, o;
+		if (g) { return assemblyOutNode(g) !== n.id; }
+		w = assemblyOfAnyMember('node', n.id);
+		if (!w || w.kind !== 'well' || w.tee !== n.id) { return false; }
+		o = nodeById(wellOutNode(w));
+		return !!o && Math.hypot(nodeDrawX(n) - nodeDrawX(o), nodeDrawY(n) - nodeDrawY(o)) <= ZERO_LEN_EPS;
+	}
 	function pickItemsNear(cx, cy, reach) {
 		var items = [], at = {}, r = svg.getBoundingClientRect(), s = state.s || 1, i, n, l, le, lb, shp, px, py, b, pl, pts, fa, fb, len, qx, qy,
 			big = Math.max(pumpSymbolSize('pump'), nodeSymbolSize({ type: 'tank' }).w, nodeSymbolSize({ type: 'reservoir' }).w, 2 * JUNCTION_R * symbolFactor()) * s,
@@ -61729,11 +63191,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			n = doc.nodes[i];
 			px = nodeDrawX(n); py = nodeDrawY(n);
 			at[n.id] = { x: px, y: py, r: nodeRadius(n) };
-			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
+			// **AN UNEXPLODED ASSEMBLY IS ONE THING TO PICK** (Tom): of its coincident members only the outlet node is offered (it carries the drawing, and one press selects the whole group);
+			// the rest never open the chooser among themselves. Explode ends the group, and every member is then a row.
+			if (nodeEls[n.id] && inNear(sx(px), sy(py), near) && hitIsVisible(nodeEls[n.id].circle) && !pickMemberHidden(n)) { items.push(pickNodeItem(n, s, sx(px), sy(py))); }
 		}
 		for (i = 0; i < doc.links.length; i++) {
 			l = doc.links[i]; le = linkEls[l.id]; fa = at[l.from]; fb = at[l.to];
-			if (!le || !fa || !fb) { continue; }
+			if (!le || !fa || !fb || assemblyOfLink(l.id) || (assemblyOfAnyMember('link', l.id) && Math.hypot(fa.x - fb.x, fa.y - fb.y) <= ZERO_LEN_EPS)) { continue; }
 			if (le.symbolHit) {
 				// With no bend the symbol is at the chord's middle: a link whose middle is far off is not looked at further.
 				if (!(l.verts && l.verts.length) && !inNear(sx((fa.x + fb.x) / 2), sy((fa.y + fb.y) / 2), near)) { continue; }
@@ -61990,7 +63454,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			} };
 	}
 	function ctxOpenAssetMenu(cx, cy, hit) {
-		var pc = EngCalcs.pageConfig || {}, hasTargets, hitRef, rows;
+		var pc = EngCalcs.pageConfig || {}, hasTargets, hitRef, rows, asm;
 		hitRef = { kind: hit.kind, id: hit.id };
 		// A Text has its own two rows and none of an asset's.
 		if (hit.kind === 'label') {
@@ -62025,6 +63489,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				tip: pc.lpn_tsb_off_tip || 'Needs extended period results. Set a Total run time in Settings, Calculation, Time, and calculate.',
 				run: function () { tsbOpen(hitRef); } }
 		];
+		// **AN ASSEMBLY ASKS WHICH SUB-ASSET** (Task 822): its members share one point, so the press alone cannot say which to graph. One row each,
+		// upstream to downstream, in place of the single row.
+		asm = assemblyOfRef(hit.kind, hit.id);
+		if (asm) {
+			rows.pop();
+			assemblyMembers(asm).forEach(function (m) {
+				rows.push({ label: (pc.lpn_tsb_menu || 'Time series graph') + ': ' + m.text, enabled: tsbHasRun(),
+					tip: pc.lpn_tsb_off_tip || 'Needs extended period results. Set a Total run time in Settings, Calculation, Time, and calculate.',
+					run: function () { tsbOpen({ kind: m.group, id: m.id }); } });
+			});
+		}
 		if (hit.onLabel) { rows.push(ctxResetRow(hitRef)); }
 		openMapContextMenu(cx, cy, rows);
 	}
@@ -62153,6 +63628,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (drag.type === 'node') {
 			snapshotDragOnce();
 			var w = screenToWorld(p.x, p.y), n = nodeById(drag.id);
+
 			// **A DRAGGED POSITION AND A TYPED ONE GO THROUGH THE SAME DOOR** (Task 674), so inside
 			// a scenario a drag records that scenario's own position exactly as the boxes do, and
 			// neither editor can come to a different idea of what placing a node means.
@@ -62165,6 +63641,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				writeNodeCoord(n, false, w.x + drag.offX);
 				writeNodeCoord(n, true, w.y + drag.offY);
 			}
+			syncAssemblyMate(n);
 			showSnapMark(ns);
 			updateNode(drag.id);
 			relayoutLabels();
@@ -62292,10 +63769,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (drag.type === 'nodelbl') {
 			snapshotDragOnce();
 			restackNodeLabelInHand();
-			var w6 = screenToWorld(p.x, p.y), nn2 = nodeById(drag.id),
+			var w6 = screenToWorld(p.x, p.y), nn2 = nodeById(drag.id), an2 = nodeAt(nn2),   // the label's anchor
 				held6 = (drag.gx !== null && drag.gx !== undefined && nodeEls[drag.id])
-					? heldLabelEnd(nodeEls[drag.id], nn2, w6, drag) : { x: w6.x + drag.offX, y: w6.y + drag.offY },
-				t6 = snapLeaderOffset(held6.x - nn2.x, held6.y - nn2.y);
+					? heldLabelEnd(nodeEls[drag.id], an2, w6, drag) : { x: w6.x + drag.offX, y: w6.y + drag.offY },
+				t6 = snapLeaderOffset(held6.x - an2.x, held6.y - an2.y);
 			nn2.lx = t6.x; nn2.ly = t6.y;
 			layoutNodeLabel(drag.id);
 			relayoutLabels();
@@ -62527,15 +64004,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// factor cubed, for every length key, so a project saved before the Volume selector existed never
 	// borrows whatever the last project left showing. undefined when no volume option is offered.
 	function cubedVolumeUnit(lengthKey) {
-		var f = EngCalcs.unitFactors && EngCalcs.unitFactors[lengthKey], sel = unitEl('lpn_u_volume'), best, bd = Infinity, i, k, g, d;
-		if (!(f > 0) || !sel || !sel.options) { return undefined; }
-		for (i = 0; i < sel.options.length; i++) {
-			k = sel.options[i].value; g = EngCalcs.unitFactors[k];
-			if (!/3$/.test(k) || !(g > 0)) { continue; }
-			d = Math.abs(Math.log(g / (f * f * f)));
-			if (d < bd) { bd = d; best = k; }
-		}
-		return best;
+		var sel = unitEl('lpn_u_volume'), keys = [], i;
+		if (!sel || !sel.options || !EngCalcs.lpnCubedVolumeKey) { return undefined; }
+		for (i = 0; i < sel.options.length; i++) { keys.push(sel.options[i].value); }
+		return EngCalcs.lpnCubedVolumeKey(lengthKey, keys);   // js/lpn-inp.js: the writer reads a document with no Volume unit the same way
 	}
 	function applyUnitSelections(units) {
 		// A copy: the caller's object (a saved record, a parsed file) is never written to here.
@@ -62612,7 +64084,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (name === 'lpn_u_length') {
 			return [pc.lpn_field_length || 'Length', pc.lpn_field_tank_diameter || 'Tank diameter'];
 		}
-		if (name === 'lpn_u_volume') { return [pc.lpn_field_tank_minvol || 'Minimum volume']; }
+		if (name === 'lpn_u_volume') { return [pc.lpn_field_tank_minvol || 'Minimum volume', pc.lpn_field_well_pt_volume || 'Total tank volume']; }
 		if (name === 'lpn_u_diameter') { return [pc.lpn_field_diameter || 'Diameter']; }
 		if (name === 'lpn_u_roughness') { return [roughnessLabel()]; }
 		if (name === 'lpn_u_elevhead') {
@@ -62730,6 +64202,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (!probe && k !== 1 && o.tok) { delete o.tok.minVolume; }   // base-write: a unit change rewrites Base and every scenario together
 				return true;
 			}
+			// A Well's pressure tank volume is typed in the Volume unit too; its curve and limits are derived from it (syncPressureTank()).
+			assemblyList().forEach(function (a) { if (a.pt) { conv(a.pt, 'vol'); } });
 			doc.nodes.forEach(function (nd) { if (convVol(nd) && !probe && k !== 1 && nodeEls[nd.id]) { updateNode(nd.id, true); } });
 			eachOverrideMap(function (map) {
 				Object.keys(map).forEach(function (key) { convVol(map[key]); });
@@ -62767,6 +64241,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// text token behind, and lpnNumText() drops it by itself because it no longer parses
 			// to the new value.
 			convSetting('minPressure'); convSetting('reqPressure');
+			assemblyList().forEach(function (a) { if (a.pt) { conv(a.pt, 'on'); conv(a.pt, 'off'); conv(a.pt, 'pre'); } });
 			doc.links.forEach(function (l) {
 				if (l.type !== 'valve') { return; }
 				var t = String(l.valveType || 'TCV').toUpperCase();
@@ -62995,6 +64470,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// decimals count that just followed the unit shows its new number in an open panel.
 		refreshUseUnitsBoxes();
 		refreshLabelNumberBoxes();
+		// A pressure tank's curve, limits and controls are written in these units, so they are written again in the new ones.
+		syncAllPressureTanks();
 		// The velocity warning row names its unit and its default in the label and tip, both fixed when the box was built.
 		rebuildSettingsBox();
 		// The symbol cap is a ratio and a percentile, neither unit-bearing (Task 705), so this is
@@ -63242,6 +64719,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// the same for a valve's).
 		length: { all: { above: 0, key: 'lpn_valwarn_positive' } },
 		k: { all: { min: 0, key: 'lpn_valwarn_negative' } },
+		// A tank's diameter: EPANET refuses a negative one; zero is legal (a zero-area tank is treated as a reservoir). valueWarnText() skips a tank that runs on a volume curve, where the diameter is unused.
+		tankDiameter: { all: { min: 0, key: 'lpn_valwarn_negative' } },
 		// EPANET input3.c emitterdata(): error 209 on a coefficient < 0.
 		emitter: { all: { min: 0, key: 'lpn_valwarn_negative' } },
 		// EPANET validate.c tanklevels(): error 225 when the initial level is above the maximum or
@@ -63288,7 +64767,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The unit each field is displayed in, which is the unit its typed number is stored in.
 	function valueWarnUnit(field) {
 		if (field === 'diameter') { return 'lpn_u_diameter'; }
-		if (field === 'length') { return 'lpn_u_length'; }
+		if (field === 'length' || field === 'tankDiameter') { return 'lpn_u_length'; }
 		if (field === 'roughness') { return frictionMethod() === 'dw' ? 'lpn_u_roughness' : ''; }
 		if (field === 'level' || field === 'minLevel' || field === 'maxLevel') { return 'lpn_u_elevhead'; }
 		return '';
@@ -63301,6 +64780,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function valueWarnText(field, el, shown) {
 		var pc = EngCalcs.pageConfig || {}, unit, f, r, fmt, ctx = null;
 		if (!LPN_VALUE_RULES[field] || shown === '' || shown === null || shown === undefined) { return ''; }
+		if (field === 'tankDiameter' && el && el.type === 'tank' && tankUsesVolumeCurve(el)) { return ''; }   // the box hides the field and both engines read the curve
 		unit = valueWarnUnit(field);
 		f = unit ? unitFactor(unit) : 1;
 		if (LPN_VALUE_RULES[field].order) {
@@ -65696,7 +67176,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			['L', pc.lpn_tool_add_pipe || 'Pipe'],
 			['P', pc.lpn_tool_add_pump || 'Pump'],
 			['V', pc.lpn_tool_add_valve || 'Valve'],
-			['M', pc.lpn_tool_add_meter || 'Customer']
+			['M', pc.lpn_tool_add_meter || 'Customer'],
+			// A well is W1, which is also its outlet node; its reservoir, drawdown node, drawdown valve and pump are W1R, W1D, W1DV and W1P (Task 822).
+			['W', pc.lpn_tool_add_well || 'Well']
 		].forEach(function (f) {
 			var key = f[0], input = document.createElement('input'), wrap = document.createElement('span');
 			// A BOX PLUS A BUTTON IS STILL ONE CONTROL, and .lpn-set-ctlgroup is what keeps it inside
@@ -73046,7 +74528,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			host.appendChild(libEl('p', 'lpn-lib-note', pc.lpn_pane_none || 'This network has none of these yet.'));
 			return;
 		}
-		list.forEach(function (c) { buildCurveEntry(host, c); });
+		list.forEach(function (c) {
+			var writer = curveWriterAsm(c.id), own;
+			// A curve a pressure tank wrote is shown as its name and the group that owns it, read-only, as a well's control is.
+			if (writer) {
+				own = libEl('div', 'lpn-lib-entry lpn-lib-owned');
+				own.appendChild(libEl('div', 'lpn-lib-verdict', c.id + ' (' + (pc.lpn_curve_kind_volume || 'Tank volume') + ')'));
+				own.appendChild(libEl('div', 'lpn-lib-note', ownedSentence(writer)));
+				host.appendChild(own);
+				return;
+			}
+			buildCurveEntry(host, c);
+		});
 	}
 	// EPANET's four, in EPANET's own order, as `[value, langKey, fallback]`. One table, read by the
 	// Library's kind select and by nothing else that could disagree with it.
@@ -73750,6 +75243,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					libItemGapPass(all, i);
 					doc.controls = EngCalcs.lpnControlsSeparate(all.filter(function (c, k) { return k !== i; }));
 				});
+				return;
+			}
+			// A well's own control: shown as the sentence, read-only, with the well named. It is changed in the well's Properties box.
+			if (ctl && ctl.asm) {
+				var own = libEl('div', 'lpn-lib-entry lpn-lib-owned');
+				own.appendChild(libEl('div', 'lpn-lib-verdict', libControlText(ctl)));
+				own.appendChild(libEl('div', 'lpn-lib-note', ownedSentence({ id: ctl.asm })));
+				host.appendChild(own);
 				return;
 			}
 			var entry = libEl('div', 'lpn-lib-entry'),
@@ -74805,8 +76306,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			'lpn_field_head', 'lpn_result_pressure', 'lpn_result_delivered_demand', 'lpn_result_demand_deficit', '#qresult', '#notes'],
 		reservoir: ['lpn_field_active_short', 'lpn_field_desc', 'lpn_field_tag', 'lpn_field_elev', '#coords', 'lpn_field_head', 'lpn_field_head_pattern',
 			'lpn_quality_initial', 'lpn_source_type', 'lpn_source_quality', 'lpn_source_pattern', '#custom', '|', '#qresult', '#notes'],
-		tank: ['lpn_field_active_short', 'lpn_field_desc', 'lpn_field_tag', 'lpn_field_elev', 'lpn_field_tank_base_elev', 'lpn_field_tank_diameter',
-			'lpn_field_tank_minvol', 'lpn_field_tank_minlevel_short', 'lpn_field_tank_maxlevel_short', 'lpn_field_tank_overflow', '#coords', 'lpn_field_tank_level_short', 'lpn_reaction_tank_short',
+		tank: ['#ownednote', 'lpn_field_active_short', 'lpn_field_desc', 'lpn_field_tag', 'lpn_field_elev', 'lpn_field_tank_base_elev', 'lpn_field_tank_diameter',
+			'lpn_field_tank_minvol', '#owned', 'lpn_field_tank_minlevel_short', 'lpn_field_tank_maxlevel_short', 'lpn_field_tank_overflow', '#coords', 'lpn_field_tank_level_short', 'lpn_reaction_tank_short',
 			'lpn_mixing_model', 'lpn_mixing_fraction', 'lpn_quality_initial', 'lpn_source_type', 'lpn_source_quality', 'lpn_source_pattern', '#custom', '|',
 			'lpn_field_head', 'lpn_result_pressure', 'lpn_result_depth', 'lpn_result_tank_volume', '#qresult', '#notes'],
 		pipe: ['lpn_field_from', 'lpn_field_to', 'lpn_field_active_short', 'lpn_field_desc', 'lpn_field_tag', 'lpn_field_pipetype', 'lpn_field_diameter',
@@ -76685,6 +78186,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (newId === oldId) { return true; }
 		if (!newId || /[\s'"]/.test(newId)) { return pc.lpn_id_invalid || 'Enter an ID with no spaces and no quotation marks.'; }
 		if (allIds(group).indexOf(newId) !== -1) { return pc.lpn_id_taken || 'That ID is already in use.'; }
+		// **A GROUP'S ID IS ITS BEARER'S, AND IS UNIQUE ACROSS EVERY GROUP** (reviewer, 2026-11-14): a Well's is a node's and a Pump+'s a link's, and those namespaces are
+		// apart, so the node/link check above cannot see that W1 the Well and W1 the Pump+ would be one group ID. Renaming a bearer onto another group's ID is
+		// refused in the same words; renaming any other element never moves a group's ID.
+		var own = assemblyBearerOf(group, oldId);
+		if (own && assemblyIdClash(newId, own)) { return pc.lpn_id_taken || 'That ID is already in use.'; }
 		return true;
 	}
 	// **THE BOX TITLE NAMES THE ASSET** (Tom, 2026-11-06: "Properties" is the important word, so the
@@ -76699,7 +78205,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return pc['lpn_tool_add_' + (el && el.type)] || '';
 	}
 	function propsBoxTitleText() {
-		var pc = EngCalcs.pageConfig || {}, base = pc.lpn_popup_boxtitle || 'Properties', what = '', el, w, gs;
+		var pc = EngCalcs.pageConfig || {}, base = pc.lpn_popup_boxtitle || 'Properties', what = '', el, w, gs, asm;
 		if (!currentPopup) { return base; }
 		if (currentPopup.kind === 'multi') {
 			gs = multiGroups();
@@ -76712,7 +78218,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (currentPopup.kind === 'node' || currentPopup.kind === 'link') {
 			el = currentPopup.kind === 'node' ? nodeById(currentPopup.id) : linkById(currentPopup.id);
 			if (!el) { return base; }
-			what = (propsTypeWord(el, currentPopup.kind) + ' ' + el.id).replace(/^ /, '');
+			// The tank of an intact Well with pressure tank is a "Pressure tank" (the map symbol is the same tank); after Explode, or in the open-air form, it is a Tank.
+			asm = currentPopup.kind === 'node' && el.type === 'tank' ? assemblyOfAnyMember('node', el.id) : null;
+			what = asm && asm.kind === 'well' && asm.pt && asm.tank === el.id ? String(pc.lpn_popup_pressure_tank || 'Pressure tank {id}').replace('{id}', function () { return el.id; })
+				: (propsTypeWord(el, currentPopup.kind) + ' ' + el.id).replace(/^ /, '');
+		} else if (currentPopup.kind === 'assembly') {
+			el = assemblyById(currentPopup.id);
+			what = el ? (pc['lpn_tool_add_' + (el.kind === 'well' ? 'well' : el.kind === 'valve' ? 'valveplus' : 'pumpplus')] || '') + ' ' + el.id : '';
+			what = what.replace(/^ /, '');
 		} else if (currentPopup.kind === 'customer') {
 			el = customerById(currentPopup.id);
 			what = el ? String(pc.lpn_customer_heading || 'Customer {id}').replace('{id}', el.id) : '';
@@ -76862,6 +78375,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function applyNodeRename(oldId, newId) {
 		var n = nodeById(oldId);
+		renameInAssemblies(oldId, newId, 'node');
 		n.id = newId;
 		invalidateIdMaps();   // an id changed IN PLACE -- the one mutation the array check cannot see
 		if (currentPopup && currentPopup.kind === 'node' && currentPopup.id === oldId) {
@@ -76909,6 +78423,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// this one function, and only one of them used to finish the job.
 	function applyLinkRename(oldId, newId) {
 		var l = linkById(oldId);
+		renameInAssemblies(oldId, newId, 'link');
 		l.id = newId;
 		invalidateIdMaps();   // as applyNodeRename() -- see byId()
 		if (currentPopup && currentPopup.kind === 'link' && currentPopup.id === oldId) {
@@ -76973,14 +78488,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// prefixes at once" button cycles become reachable, and the failure would be a corrupted drawing.
 
 	function elementsForIdKey(key) {
-		return doc.nodes.filter(function (n) { return (LPN_ID_KEY[n.type] || 'J') === key; })
-			.concat(doc.links.filter(function (l) { return (LPN_ID_KEY[l.type] || 'L') === key; }));
+		// A well's ID is its bearer's (the outlet node, or the pump of a Well saved before Round 8): its own prefix's batch, and the other
+		// prefixes' batches leave every member of a well alone (a Well with tank's tee, tank and pipes are ordinary elements and stay in theirs).
+		var wells = assemblyList().filter(function (a) { return a.kind === 'well'; }), bearers = wells.map(assemblyBearerEl).filter(Boolean),
+			mine = {};
+		wells.forEach(function (a) { a.nodes.forEach(function (id) { mine['n' + id] = 1; }); a.links.forEach(function (id) { mine['l' + id] = 1; }); });
+		if (key === 'W') { return bearers; }
+		return doc.nodes.filter(function (n) { return (LPN_ID_KEY[n.type] || 'J') === key && !mine['n' + n.id]; })
+			.concat(doc.links.filter(function (l) { return (LPN_ID_KEY[l.type] || 'L') === key && !mine['l' + l.id]; }));
 	}
 	function applyIdPrefixToAll(key) {
 		var pc = EngCalcs.pageConfig || {}, prefix = settings.idPrefixes[key] || key,
 			batch = elementsForIdKey(key), moving = [], skipped = 0, taken = {}, highest = 0;
 		// One key is one element type, so one namespace (allIds()); taken is that pool.
-		allIds(batch.length ? elGroup(batch[0]) : undefined).forEach(function (id) { taken[id] = true; });
+		// A bearer renamed onto another group's ID would make one ID of two groups (the namespaces of nodes and links are apart), so for a bearer a group's ID is taken too.
+		var groupTaken = {};
+		assemblyList().forEach(function (g) { groupTaken[g.id] = true; });
+		// (A Well's batch can hold an outlet node and, in a project with an older Well, a pump: then the pool is both groups'.)
+		allIds(batch.length && batch.every(function (x) { return elGroup(x) === elGroup(batch[0]); }) ? elGroup(batch[0]) : undefined).forEach(function (id) { taken[id] = true; });
 		batch.forEach(function (x) {
 			var m = /^(.*?)(\d+)$/.exec(String(x.id));
 			if (m && +m[2] > highest) { highest = +m[2]; }
@@ -76988,7 +78513,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var want = prefix + m[2];
 			// **ITS GROUP, NOT A LOOKUP BY ID**: junction 10 and pipe 10 may both exist, so "is there
 			// a node called 10" does not say which one this is.
-			if (want !== x.id) { moving.push({ id: x.id, want: want, isNode: elGroup(x) === 'node' }); }
+			if (want !== x.id) { moving.push({ id: x.id, want: want, isNode: elGroup(x) === 'node', bearer: !!assemblyBearerOf(elGroup(x), x.id) }); }
 		});
 		// WHICH TARGETS ARE ACTUALLY FREE, settled by iterating to a FIXED POINT rather than in one
 		// pass. An id is free if nothing holds it, or if the thing holding it is itself moving away
@@ -77002,7 +78527,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var vacating = {}, claimed = {};
 			plan.forEach(function (st) { vacating[st.id] = true; });
 			plan = plan.filter(function (st) {
-				var blocked = (taken[st.want] && !vacating[st.want]) || claimed[st.want];
+				var blocked = (taken[st.want] && !vacating[st.want]) || (st.bearer && groupTaken[st.want] && !vacating[st.want]) || claimed[st.want];
 				if (blocked) { skipped++; dropped = true; return false; }
 				claimed[st.want] = true;
 				return true;
@@ -77164,10 +78689,161 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					: mode === 'msx' ? pc.lpn_result_msx_tip
 						: pc.lpn_result_source_share_tip);
 	}
+	// The sentence at the top of a Well's tank's Properties box: whose it is and where its volume and control properties are changed.
+	function ownedTankNote(fields, a) {
+		var note = document.createElement('span');
+		note.className = 'lpn-owned-note';
+		note.__prow = '#ownednote';   // propsReorder() keeps it first
+		note.textContent = ownedSentence(a);
+		fields.appendChild(note);
+	}
+	// A tank's two elevations: the ground it stands on (read from the terrain like a junction's) and where its base sits (blank is the ground). The Elevation row and its DEM row are always
+	// the tank's own box's (typeable, even for a Well's tank). `own` is true for a tank nobody owns: Base elevation typeable. For a tank a Well owns it is false: Base elevation is read-only
+	// in the tank's own box, and typeable when `door` is true (the Well's box, which draws only that row), written through the owner's door.
+	// **A TANK'S ELEVATION IS ITS OWN, EVEN A WELL'S** (Tom, round 14: "Unlock it and add DEM. Their elevation must be independent like their position."): the Elevation row and the DEM row
+	// are the tank's own box's, always. A Well's tank's Base elevation stays the Well's to type (`door`: the Well's box draws only that row), and reads here as the Well set it.
+	// Does this tank run on a usable VOLUME curve? Then its diameter and minimum volume are not used (both engines read the curve), and the box shows neither.
+	function tankUsesVolumeCurve(n) {
+		var ref = effective(n, 'volCurve'), c = ref ? curveById(ref) : null;
+		return !!c && !!EngCalcs.lpnTankVolumeCurveUsable && EngCalcs.lpnTankVolumeCurveUsable(curvePointsOf(c));
+	}
+	function tankElevationRows(fields, n, nodeId, own, door) {
+		var pc = EngCalcs.pageConfig || {}, eu = ' (' + unitLabel('lpn_u_elevhead') + ')', W = door ? viaOwnerDoor : function (f) { return f(); }, base;
+		if (!door) {
+			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+				function () { return effective(n, 'elev'); },
+				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
+				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev' });
+			elevationDemRow(fields, n, nodeId, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
+		}
+		if (own === false && !door) {
+			base = effective(n, 'bottomElev');
+			readonlyField(fields, (pc.lpn_field_tank_base_elev || 'Base elevation') + eu, lockedNumber(typeof base === 'number' ? base : effective(n, 'elev')), pc.lpn_field_tank_base_elev_tip);
+			return;
+		}
+		unitNumberFieldBlank(fields, pc.lpn_field_tank_base_elev || 'Base elevation', 'lpn_u_elevhead',
+			function () { return effective(n, 'bottomElev'); },
+			function (v) { W(function () { setTankBottom(n, v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+			effective(n, 'elev'), pc.lpn_field_tank_base_elev_tip, { el: n, prop: 'bottomElev' });
+	}
+	// A locked value as the typed number, whole, or blank.
+	function lockedNumber(v) { return typeof v === 'number' && isFinite(v) ? String(+v) : ''; }
+	// A tank's depth and size inputs, in the order a person builds one: how much water is in it, how far it can go either way, and how wide it is. The one place they are
+	// drawn, for a tank's own box and for the Well's box. A tank a Well owns shows them read-only in its own box; `door` draws them typeable, written through the owner's door.
+	// A pressure tank's diameter, minimum volume and overflow mean nothing to it (its volume curve sets volume against depth in both engines), so it has no row for them.
+	function tankDepthFields(fields, n, nodeId, door) {
+		var pc = EngCalcs.pageConfig || {}, owner = wellTankOwner(n), eu = ' (' + unitLabel('lpn_u_elevhead') + ')',
+			W = door ? viaOwnerDoor : function (f) { return f(); };
+		if (owner && !door) {
+			// Read-only, as the Well set them (syncPressureTank() or the Well's box). The rows keep the places an ordinary tank's have (PROP_ORDER).
+			popRows(fields, owner.pt ? '#owned' : '', function () {
+				readonlyField(fields, (pc.lpn_field_tank_level_short || 'Initial depth') + eu, lockedNumber(effective(n, 'level')), pc.lpn_field_tank_level_short_tip);
+				readonlyField(fields, (pc.lpn_field_tank_minlevel_short || 'Minimum depth') + eu, lockedNumber(effective(n, 'minLevel')), pc.lpn_field_tank_minlevel_short_tip);
+				readonlyField(fields, (pc.lpn_field_tank_maxlevel_short || 'Maximum depth') + eu, lockedNumber(effective(n, 'maxLevel')), pc.lpn_field_tank_maxlevel_short_tip);
+				if (owner.pt) { readonlyField(fields, pc.lpn_curve_kind_volume || 'Tank volume', effective(n, 'volCurve') || ''); }
+			});
+			if (!owner.pt) {
+				readonlyField(fields, (pc.lpn_field_tank_diameter || 'Tank diameter') + ' (' + unitLabel('lpn_u_length') + ')', lockedNumber(effective(n, 'tankDiameter')), pc.lpn_field_tank_diameter_tip);
+				readonlyField(fields, (pc.lpn_field_tank_minvol || 'Minimum volume') + ' (' + tankVolumeUnitText() + ')', lockedNumber(effective(n, 'minVolume')), pc.lpn_field_tank_minvol_tip);
+				readonlyField(fields, pc.lpn_field_tank_overflow || 'Can overflow', tankOverflowWord(n) === 'YES' ? (pc.lpn_settings_table_yes || 'Yes') : (pc.lpn_settings_table_no || 'No'), pc.lpn_field_tank_overflow_tip);
+			}
+			return;
+		}
+		unitNumberField(fields, pc.lpn_field_tank_level_short || 'Initial depth', 'lpn_u_elevhead',
+			function () { return effective(n, 'level'); },
+			function (v) { W(function () { setProp(n, 'level', v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+			pc.lpn_field_tank_level_short_tip, { el: n, prop: 'level' });
+		// These two name their field themselves for the ⚠ (a depth limit is judged against the
+		// other two depths, valueWarnText()).
+		valueWarnPaint(unitNumberField(fields, pc.lpn_field_tank_minlevel_short || 'Minimum depth', 'lpn_u_elevhead',
+			function () { return effective(n, 'minLevel'); },
+			function (v) { W(function () { setProp(n, 'minLevel', v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+			pc.lpn_field_tank_minlevel_short_tip, { el: n, prop: 'minLevel' }), valueWarnText('minLevel', n, effective(n, 'minLevel')));
+		valueWarnPaint(unitNumberField(fields, pc.lpn_field_tank_maxlevel_short || 'Maximum depth', 'lpn_u_elevhead',
+			function () { return effective(n, 'maxLevel'); },
+			function (v) { W(function () { setProp(n, 'maxLevel', v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+			pc.lpn_field_tank_maxlevel_short_tip, { el: n, prop: 'maxLevel' }), valueWarnText('maxLevel', n, effective(n, 'maxLevel')));
+		// **A TANK THAT RUNS ON A USABLE VOLUME CURVE** (a Well's pressure tank after Explode, an imported one) shows no diameter or minimum volume: both engines read
+		// the curve for volume against depth and ignore those two, so a row for them would show a number the tank does not run on (Tom, round 13 pass: Explode showed a diameter and a
+		// minimum volume the tank had not shown). The stored values are untouched; clearing the curve brings the rows back.
+		var curved = !door && tankUsesVolumeCurve(n);
+		// Every tank's box holds the volume curve reference (EPANET's tank has a Volume Curve property), so a curve can be chosen, cleared and chosen again.
+		if (!door) { popRows(fields, '#owned', function () { curveChooser(fields, n, 'volCurve', 'volume', pc.lpn_curve_kind_volume || 'Tank volume'); }); }
+		// **THE LENGTH UNIT** (CLAUDE.md), NOT the Elevation/Head unit this box used to read it
+		// in -- a fix caught in review printing "ft H2O" beside a distance across the vessel --
+		// and NOT the pipe-diameter unit either, or inches/millimetres would put a 15 m tank on
+		// screen as 15000. The tip says so.
+		if (!curved) {
+			unitNumberField(fields, pc.lpn_field_tank_diameter || 'Tank diameter', 'lpn_u_length',
+				function () { return effective(n, 'tankDiameter'); },
+				function (v) { W(function () { setProp(n, 'tankDiameter', v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+				pc.lpn_field_tank_diameter_tip, { el: n, prop: 'tankDiameter' });
+		}
+		// **EPANET'S MINIMUM VOLUME AND CAN OVERFLOW.** The volume is typed in the Volume unit, as the
+		// Available volume below it is read; blank is EPANET's 0, "use the diameter".
+		if (!curved) {
+			numberFieldBlank(fields, (pc.lpn_field_tank_minvol || 'Minimum volume') + ' (' + tankVolumeUnitText() + ')',
+				effective(n, 'minVolume'),
+				function (v) { W(function () { setProp(n, 'minVolume', v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+				pc.lpn_field_tank_minvol_tip, { el: n, prop: 'minVolume' });
+		}
+		selectFieldPlain(fields, pc.lpn_field_tank_overflow || 'Can overflow',
+			[['YES', pc.lpn_settings_table_yes || 'Yes'], ['NO', pc.lpn_settings_table_no || 'No']],
+			tankOverflowWord(n),
+			function (v) { W(function () { tankOverflowWrite(n, v); }); updateNode(nodeId, true); refreshPopupIfOpen(); },
+			pc.lpn_field_tank_overflow_tip);
+	}
+	// A junction's solved rows (head, pressure, and what a pressure-driven run delivered), shared by its box and an assembly's sections.
+	function junctionResultFields(fields, nodeId, noPressure) {
+		var pc = EngCalcs.pageConfig || {};
+		if (lastSolveResult && lastSolveResult.pressures[nodeId] !== undefined) {
+			readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'), lastSolveResult.heads[nodeId],
+				pc.lpn_result_head_tip, resultDec('node', 'head'));
+			if (!noPressure) { readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'), lastSolveResult.pressures[nodeId], undefined, resultDec('node', 'pressure')); }
+			// **WHAT THIS JUNCTION RECEIVES, UNDER PRESSURE-DRIVEN ANALYSIS** (Task 762). The
+			// demand above is what it asks for; these two are what the engine delivered and
+			// what it withheld. Present only for a PDA run, where the engine states them.
+			if (lastSolveResult.demandDeficits && lastSolveResult.demandDeficits[nodeId] !== undefined
+				&& lastSolveResult.demands && lastSolveResult.demands[nodeId] !== undefined) {
+				readonlyUnitField(fields, pc.lpn_result_delivered_demand || 'Delivered demand', 'lpn_u_flow',
+					lastSolveResult.demands[nodeId], pc.lpn_result_delivered_demand_tip);
+				readonlyUnitField(fields, pc.lpn_result_demand_deficit || 'Demand deficit', 'lpn_u_flow',
+					lastSolveResult.demandDeficits[nodeId], pc.lpn_result_demand_deficit_tip);
+			}
+		}
+	}
+	// A tank's solved rows (head, pressure, depth, available volume), shared by its box and the Well's tank section.
+	function tankResultFields(fields, n) {
+		var pc = EngCalcs.pageConfig || {};
+		readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'),
+			toSI(nodeFixedHead(n), 'lpn_u_elevhead'), pc.lpn_tank_head_tip, resultDec('node', 'head'));
+		// The head above the GROUND, as at any node: the reading the Tables pane, the labels and
+		// the colouring take (tankPressureSI()), so it follows the two elevations as they are typed.
+		if (typeof effective(n, 'elev') === 'number') {
+			readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'), tankPressureSI(n), undefined, resultDec('node', 'pressure'));
+		}
+		// Depth and usable volume, read the way the Tables pane reads them (Task 783).
+		readonlyField(fields, (pc.lpn_result_depth || 'Depth') + ' (' + unitLabel(resultUnit('elevhead')) + ')',
+			colorNodeValue(n, 'depth'), pc.lpn_result_depth_tip);
+		readonlyField(fields, (pc.lpn_result_tank_volume || 'Available volume') + ' (' + tankVolumeUnitText() + ')',
+			colorNodeValue(n, 'volume'), pc.lpn_result_tank_volume_tip,
+			labelDecimalsForUnit('lpn_u_volume', unitKey('lpn_u_volume')));
+	}
+	// A reservoir's pressure row: its head less its elevation, omitted when the ground is unknown.
+	function reservoirResultFields(fields, n) {
+		var pc = EngCalcs.pageConfig || {};
+		if (typeof effective(n, 'elev') === 'number') {
+			readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'),
+				toSI(reservoirHead(n) - effective(n, 'elev'), 'lpn_u_elevhead'), undefined, resultDec('node', 'pressure'));
+		}
+	}
 	function renderNodeFields(nodeId) {
 		var n = nodeById(nodeId), fields = document.getElementById('lpn_popup_fields'), pc = EngCalcs.pageConfig || {};
 		idField(n.id, function (newId) { renameNode(nodeId, newId); }, 'node');
 		clearFields(fields);
+		// A tank a Well owns says so first, above every row (Tom, round 12 pass: "at the top of the box").
+		var tankOwner = wellTankOwner(n);
+		if (tankOwner) { ownedTankNote(fields, tankOwner); }
 		// **POSITION SITS IMMEDIATELY AFTER THE ID, ON TOM'S RULING OF 2026-09-15** -- `idField()`
 		// above writes the popup's header, so first in `fields` IS slot 2. His reason for one order
 		// across the popup AND the tables rather than two: *"one rule, no special case to
@@ -77217,49 +78893,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Elevation (depth and volume tank base)."*). Elevation is the ground, read and filled
 			// from the terrain exactly as a junction's is; the base is blank-means-the-ground, so its
 			// placeholder is the ground.
-			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
-				function () { return effective(n, 'elev'); },
-				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev' });
-			elevationDemRow(fields, n, nodeId,
-				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
-			unitNumberFieldBlank(fields, pc.lpn_field_tank_base_elev || 'Base elevation', 'lpn_u_elevhead',
-				function () { return effective(n, 'bottomElev'); },
-				function (v) { setTankBottom(n, v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				effective(n, 'elev'), pc.lpn_field_tank_base_elev_tip, { el: n, prop: 'bottomElev' });
-			unitNumberField(fields, pc.lpn_field_tank_level_short || 'Initial depth', 'lpn_u_elevhead',
-				function () { return effective(n, 'level'); },
-				function (v) { setProp(n, 'level', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_level_short_tip, { el: n, prop: 'level' });
-			// These two name their field themselves for the ⚠ (a depth limit is judged against the
-			// other two depths, valueWarnText()).
-			valueWarnPaint(unitNumberField(fields, pc.lpn_field_tank_minlevel_short || 'Minimum depth', 'lpn_u_elevhead',
-				function () { return effective(n, 'minLevel'); },
-				function (v) { setProp(n, 'minLevel', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_minlevel_short_tip, { el: n, prop: 'minLevel' }), valueWarnText('minLevel', n, effective(n, 'minLevel')));
-			valueWarnPaint(unitNumberField(fields, pc.lpn_field_tank_maxlevel_short || 'Maximum depth', 'lpn_u_elevhead',
-				function () { return effective(n, 'maxLevel'); },
-				function (v) { setProp(n, 'maxLevel', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_maxlevel_short_tip, { el: n, prop: 'maxLevel' }), valueWarnText('maxLevel', n, effective(n, 'maxLevel')));
-			// **THE LENGTH UNIT** (CLAUDE.md), NOT the Elevation/Head unit this box used to read it
-			// in -- a fix caught in review printing "ft H2O" beside a distance across the vessel --
-			// and NOT the pipe-diameter unit either, or inches/millimetres would put a 15 m tank on
-			// screen as 15000. The tip says so.
-			unitNumberField(fields, pc.lpn_field_tank_diameter || 'Tank diameter', 'lpn_u_length',
-				function () { return effective(n, 'tankDiameter'); },
-				function (v) { setProp(n, 'tankDiameter', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_diameter_tip, { el: n, prop: 'tankDiameter' });
-			// **EPANET'S MINIMUM VOLUME AND CAN OVERFLOW.** The volume is typed in the Volume unit, as the
-			// Available volume below it is read; blank is EPANET's 0, "use the diameter".
-			numberFieldBlank(fields, (pc.lpn_field_tank_minvol || 'Minimum volume') + ' (' + tankVolumeUnitText() + ')',
-				effective(n, 'minVolume'),
-				function (v) { setProp(n, 'minVolume', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_minvol_tip, { el: n, prop: 'minVolume' });
-			selectFieldPlain(fields, pc.lpn_field_tank_overflow || 'Can overflow',
-				[['YES', pc.lpn_settings_table_yes || 'Yes'], ['NO', pc.lpn_settings_table_no || 'No']],
-				tankOverflowWord(n),
-				function (v) { tankOverflowWrite(n, v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_field_tank_overflow_tip);
+			// A Well's tank: its Elevation is its own, with the DEM row; its Base elevation is the Well's, typed in the tank's section of the Well's box (wellTankOwnedRows()).
+			tankElevationRows(fields, n, nodeId, !wellTankOwner(n));
+			tankDepthFields(fields, n, nodeId);
 			// **THE TANK'S OWN REACTION COEFFICIENT** (Task 566), shown on the same terms as the
 			// pipe pair: only while a chemical is being tracked, blank-capable because blank means
 			// "use the coefficient set for the whole network", and written through setProp()
@@ -77278,19 +78914,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				pc.lpn_reaction_tank_short_tip, { el: n, prop: 'tankCoeff' });
 			}
 			mixingFields(fields, n);
-			readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'),
-				toSI(nodeFixedHead(n), 'lpn_u_elevhead'), pc.lpn_tank_head_tip, resultDec('node', 'head'));
-			// The head above the GROUND, as at any node: the reading the Tables pane, the labels and
-			// the colouring take (tankPressureSI()), so it follows the two elevations as they are typed.
-			if (typeof effective(n, 'elev') === 'number') {
-				readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'), tankPressureSI(n), undefined, resultDec('node', 'pressure'));
-			}
-			// Depth and usable volume, read the way the Tables pane reads them (Task 783).
-			readonlyField(fields, (pc.lpn_result_depth || 'Depth') + ' (' + unitLabel(resultUnit('elevhead')) + ')',
-				colorNodeValue(n, 'depth'), pc.lpn_result_depth_tip);
-			readonlyField(fields, (pc.lpn_result_tank_volume || 'Available volume') + ' (' + tankVolumeUnitText() + ')',
-				colorNodeValue(n, 'volume'), pc.lpn_result_tank_volume_tip,
-				labelDecimalsForUnit('lpn_u_volume', unitKey('lpn_u_volume')));
+			tankResultFields(fields, n);
 		} else if (n.type === 'reservoir') {
 			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); },
@@ -77324,10 +78948,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// conversion between two units the USER chose, not of an input on a unit change.
 			// **OMITTED ENTIRELY WHEN THE GROUND IS UNKNOWN** (Task 390): an imported reservoir has a
 			// head and no elevation, and a pressure row reading 0 asserts what the file never said.
-			if (typeof effective(n, 'elev') === 'number') {
-				readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'),
-					toSI(reservoirHead(n) - effective(n, 'elev'), 'lpn_u_elevhead'), undefined, resultDec('node', 'pressure'));
-			}
+			reservoirResultFields(fields, n);
 		} else {
 			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev' });
@@ -77404,21 +79025,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				emitterToDisplay(effective(n, 'emitter')),
 				function (v) { setProp(n, 'emitter', emitterToStore(v)); refreshPopupIfOpen(); },
 				pc.lpn_field_emitter_tip, { el: n, prop: 'emitter' });
-			if (lastSolveResult && lastSolveResult.pressures[nodeId] !== undefined) {
-				readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'), lastSolveResult.heads[nodeId],
-					pc.lpn_result_head_tip, resultDec('node', 'head'));
-				readonlyUnitField(fields, pc.lpn_result_pressure || 'Pressure', resultUnit('pressure'), lastSolveResult.pressures[nodeId], undefined, resultDec('node', 'pressure'));
-				// **WHAT THIS JUNCTION RECEIVES, UNDER PRESSURE-DRIVEN ANALYSIS** (Task 762). The
-				// demand above is what it asks for; these two are what the engine delivered and
-				// what it withheld. Present only for a PDA run, where the engine states them.
-				if (lastSolveResult.demandDeficits && lastSolveResult.demandDeficits[nodeId] !== undefined
-					&& lastSolveResult.demands && lastSolveResult.demands[nodeId] !== undefined) {
-					readonlyUnitField(fields, pc.lpn_result_delivered_demand || 'Delivered demand', 'lpn_u_flow',
-						lastSolveResult.demands[nodeId], pc.lpn_result_delivered_demand_tip);
-					readonlyUnitField(fields, pc.lpn_result_demand_deficit || 'Demand deficit', 'lpn_u_flow',
-						lastSolveResult.demandDeficits[nodeId], pc.lpn_result_demand_deficit_tip);
-				}
-			}
+			junctionResultFields(fields, nodeId);
 		}
 		// **THE WATER-QUALITY ANSWER, FOR EVERY KIND OF NODE, IN ONE PLACE.** A junction, a
 		// reservoir and a tank all have a water age and a source share -- the two that SUPPLY the
@@ -77958,6 +79565,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		tbody.appendChild(tr);
 	}
 	function openPopup(nodeId, sx, sy) {
+		var asmN = assemblyOfNode(nodeId);
+		if (asmN) { openAssemblyPopup(asmN.id, sx, sy); return; }
 		var n = nodeById(nodeId), ne = nodeEls[nodeId];
 		currentPopup = { kind: 'node', id: nodeId };
 		renderNodeFields(nodeId);
@@ -78277,7 +79886,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (typeof requestAnimationFrame === 'function') { requestAnimationFrame(function () { descGrow(ta); }); }
 		return ta;
 	}
-	function descField(fields, el, after) {
+	function descField(fields, el, after, tip) {
 		var pc = EngCalcs.pageConfig || {},
 			label = document.createElement('label'),
 			input = descTextarea();
@@ -78300,7 +79909,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// `change` as well, for the reason the tag's does: a field can lose focus without ever firing
 		// `input` -- a value restored by the browser, or an autofill.
 		input.addEventListener('change', function () { commit(true); refreshPopupIfOpen(); });
-		setFieldLabel(label, pc.lpn_field_desc || 'Description');
+		setFieldLabel(label, pc.lpn_field_desc || 'Description', tip);
 		label.appendChild(input);
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
@@ -78320,7 +79929,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * here shows them the rule at the moment they break it. `lpnTagText()` is the one place it is
 	 * stated, shared with the exporter.
 	 */
-	function tagField(fields, el, after) {
+	function tagField(fields, el, after, tip) {
 		var pc = EngCalcs.pageConfig || {},
 			label = document.createElement('label'),
 			input = document.createElement('input');
@@ -78349,7 +79958,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// `change` as well, because a field can lose focus without ever firing `input` -- a value
 		// restored by the browser, or an autofill.
 		input.addEventListener('change', function () { commit(); refreshPopupIfOpen(); });
-		setFieldLabel(label, pc.lpn_field_tag || 'Tag', pc.lpn_field_tag_tip);
+		setFieldLabel(label, pc.lpn_field_tag || 'Tag', tip || pc.lpn_field_tag_tip);
 		label.appendChild(input);
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
@@ -78505,6 +80114,53 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
 	}
+	// **A LINK'S SOLVED ROWS, in the ordinary box and in each sub-element section of an assembly's** (Task 822): flow, velocity, head or head loss,
+	// gradient, status and the quality rows, exactly as a link's own box shows them.
+	function linkResultFields(fields, l, linkId, noFlow) {
+		var pc = EngCalcs.pageConfig || {};
+		if (lastSolveResult && !linkResultHeld(l) && lastSolveResult.flows[linkId] !== undefined) {
+			if (!noFlow) { readonlyUnitField(fields, pc.lpn_result_flow || 'Flow', resultUnit('flow'), shownFlow(lastSolveResult.flows[linkId]), undefined, resultDec('link', 'flow')); }
+			// A pump has no diameter (Tom, 2026-07-30: "how can a pump have a velocity if it has no
+			// diameter?") -- js/lpn-solver.js can only compute velocity = Q/area from a real
+			// diameter, so a pump's stored velocity is always the fallback 0, which reads as "no
+			// flow" and is actively misleading. Velocity is a pipe-only result.
+			if (l.type !== 'pump') {
+				readonlyUnitField(fields, pc.lpn_result_velocity || 'Velocity', resultUnit('velocity'), lastSolveResult.velocities[linkId], undefined, resultDec('link', 'velocity'));
+			}
+			// Head loss, for a pump too, where it is shown as the pump's positive Head (shownHeadloss()).
+			if (l.type === 'pump') {
+				readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'), shownHeadloss(l, lastSolveResult.headlosses[linkId]), undefined, resultDec('link', 'headloss'));
+			} else {
+				readonlyUnitField(fields, pc.lpn_result_headloss || 'Head loss', resultUnit('elevhead'), shownHeadloss(l, lastSolveResult.headlosses[linkId]), undefined, resultDec('link', 'headloss'));
+			}
+			// Gradient is per unit of pipe LENGTH, so it is a pipe-only result -- a pump has no
+			// length to spread its head over. linkLengthSI(), not the declared length: see Task 255.
+			if (l.type !== 'pump' && !l.virtual && linkLengthSI(l)) {
+				readonlyUnitField(fields, pc.lpn_result_gradient || 'Head loss gradient', 'lpn_u_gradient',
+					shownHeadloss(l, lastSolveResult.headlosses[linkId]) / linkLengthSI(l), pc.lpn_result_gradient_tip, resultDec('link', 'gradient'));
+			}
+			// **THE STATUS AT THIS TIME STEP, AS A RESULT** (Tom, 2026-09-25, on Net3: pump 10 opens
+			// at 1:00 by its control, and this box kept calling it closed). The Shut box above is
+			// the INPUT, the status the run starts from, and stays exactly what the user set; this
+			// row is what EPANET reports for the step on screen, the column its own link report
+			// ends on.
+			readonlyField(fields, pc.lpn_result_status || 'Status', linkStatusText(l));
+			// **ANOTHER RESULT, ON THE SAME TERMS** (R-349): a water age, source share or
+			// concentration, exactly as a node's own tail row -- see linkQualityResultRow().
+			popRows(fields, '#qresult', function () { linkQualityResultRow(fields, l); });
+			// **THE FIFTH RESULT, on the same terms as the four above it** (Task 664): a pipe under a
+			// chemical run and nothing else, exactly as linkReactionRate() itself gates -- a pump or
+			// valve, or any other analysis, simply has none and the row does not appear. No unit
+			// FAMILY, like a concentration: reactionRateUnitText() is the document's own label,
+			// converted by nobody, same as qualityResultRow()'s concentration row on a node.
+			var rateVal = linkReactionRate(l);
+			if (rateVal !== undefined) {
+				readonlyField(fields,
+					(pc.lpn_result_reaction_rate || 'Reaction rate') + ' (' + reactionRateUnitText() + ')',
+					rateVal);
+			}
+		}
+	}
 	function renderLinkFields(linkId) {
 		var l = linkById(linkId), fields = document.getElementById('lpn_popup_fields'), pc = EngCalcs.pageConfig || {};
 		idField(l.id, function (newId) { renameLink(linkId, newId); }, 'link');
@@ -78517,6 +80173,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		descField(fields, l);
 		tagField(fields, l);
 		morphTypeRow(fields, l);
+		if (l.type === 'pipe') { virtualField(fields, l); }
 		if (l.type === 'valve') {
 			renderValveFields(fields, l, linkId);
 		} else if (l.type === 'pump') {
@@ -78598,48 +80255,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (l.type === 'pipe') { checkValveField(fields, l); }
 		popRows(fields, '#custom', function () { customPropFields(fields, l); });
 		activeField(fields, l);
-		if (lastSolveResult && !linkResultHeld(l) && lastSolveResult.flows[linkId] !== undefined) {
-			readonlyUnitField(fields, pc.lpn_result_flow || 'Flow', resultUnit('flow'), shownFlow(lastSolveResult.flows[linkId]), undefined, resultDec('link', 'flow'));
-			// A pump has no diameter (Tom, 2026-07-30: "how can a pump have a velocity if it has no
-			// diameter?") -- js/lpn-solver.js can only compute velocity = Q/area from a real
-			// diameter, so a pump's stored velocity is always the fallback 0, which reads as "no
-			// flow" and is actively misleading. Velocity is a pipe-only result.
-			if (l.type !== 'pump') {
-				readonlyUnitField(fields, pc.lpn_result_velocity || 'Velocity', resultUnit('velocity'), lastSolveResult.velocities[linkId], undefined, resultDec('link', 'velocity'));
-			}
-			// Head loss, for a pump too, where it is shown as the pump's positive Head (shownHeadloss()).
-			if (l.type === 'pump') {
-				readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'), shownHeadloss(l, lastSolveResult.headlosses[linkId]), undefined, resultDec('link', 'headloss'));
-			} else {
-				readonlyUnitField(fields, pc.lpn_result_headloss || 'Head loss', resultUnit('elevhead'), shownHeadloss(l, lastSolveResult.headlosses[linkId]), undefined, resultDec('link', 'headloss'));
-			}
-			// Gradient is per unit of pipe LENGTH, so it is a pipe-only result -- a pump has no
-			// length to spread its head over. linkLengthSI(), not the declared length: see Task 255.
-			if (l.type !== 'pump' && linkLengthSI(l)) {
-				readonlyUnitField(fields, pc.lpn_result_gradient || 'Head loss gradient', 'lpn_u_gradient',
-					shownHeadloss(l, lastSolveResult.headlosses[linkId]) / linkLengthSI(l), pc.lpn_result_gradient_tip, resultDec('link', 'gradient'));
-			}
-			// **THE STATUS AT THIS TIME STEP, AS A RESULT** (Tom, 2026-09-25, on Net3: pump 10 opens
-			// at 1:00 by its control, and this box kept calling it closed). The Shut box above is
-			// the INPUT, the status the run starts from, and stays exactly what the user set; this
-			// row is what EPANET reports for the step on screen, the column its own link report
-			// ends on.
-			readonlyField(fields, pc.lpn_result_status || 'Status', linkStatusText(l));
-			// **ANOTHER RESULT, ON THE SAME TERMS** (R-349): a water age, source share or
-			// concentration, exactly as a node's own tail row -- see linkQualityResultRow().
-			popRows(fields, '#qresult', function () { linkQualityResultRow(fields, l); });
-			// **THE FIFTH RESULT, on the same terms as the four above it** (Task 664): a pipe under a
-			// chemical run and nothing else, exactly as linkReactionRate() itself gates -- a pump or
-			// valve, or any other analysis, simply has none and the row does not appear. No unit
-			// FAMILY, like a concentration: reactionRateUnitText() is the document's own label,
-			// converted by nobody, same as qualityResultRow()'s concentration row on a node.
-			var rateVal = linkReactionRate(l);
-			if (rateVal !== undefined) {
-				readonlyField(fields,
-					(pc.lpn_result_reaction_rate || 'Reaction rate') + ' (' + reactionRateUnitText() + ')',
-					rateVal);
-			}
-		}
+		linkResultFields(fields, l, linkId);
 		popRows(fields, '#notes', function () { importNotesField(fields, l); });
 		propsReorder(fields, l.type);
 		lpnPropsGrid(fields);
@@ -78744,6 +80360,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pc.lpn_field_valve_km_short_tip, { el: l, prop: 'k' }, kmTableUrl());
 	}
 	function openLinkPopup(linkId, sx, sy) {
+		var asmL = assemblyOfLink(linkId);
+		if (asmL) { openAssemblyPopup(asmL.id, sx, sy); return; }
 		var l = linkById(linkId), le = linkEls[linkId];
 		currentPopup = { kind: 'link', id: linkId };
 		renderLinkFields(linkId);
@@ -79740,6 +81358,36 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// reader should have to do, and it needs no key of its own.
 		overrideMarker(fields, l, 'status', function (v) { return formatPropValue(v === 'closed'); });
 	}
+	// **VIRTUAL PIPE** (Task 822): a pipe with no length, volume, velocity or loss. Base's own, like
+	// the type: a scenario varies what is open, not what an element is, so the box is greyed out
+	// outside Base. Box first, then words, as closedField().
+	function virtualField(fields, l) {
+		var pc = EngCalcs.pageConfig || {}, label = document.createElement('label'),
+			input = document.createElement('input'), text = document.createElement('span');
+		input.type = 'checkbox';
+		input.checked = l.virtual === true;
+		input.disabled = !inBaseScenario();
+		input.addEventListener('change', function () {
+			saveUndoSnapshot();
+			if (input.checked) { l.virtual = true; } else { delete l.virtual; }   // base-write: the box is disabled outside Base
+			paintLinkStatus(l);
+			scheduleSolve();
+			refreshPopupIfOpen();
+		});
+		setFieldLabel(text, pc.lpn_tool_add_virtual || 'Virtual pipe', pc.lpn_field_virtual_tip);
+		label.appendChild(input);
+		label.appendChild(document.createTextNode(' '));
+		label.appendChild(text);
+		fields.appendChild(label);
+		fields.appendChild(document.createElement('br'));
+		// A pipe of length 0 is virtual whether or not the box is ticked (Tom, 2026-11-09), and says so.
+		if (l.virtual !== true && linkLengthSI(l) === 0) {
+			var note = document.createElement('div');
+			note.className = 'lpn-virtual-note';
+			note.textContent = pc.lpn_field_virtual_length0 || 'Virtual pipe (length = 0)';
+			fields.appendChild(note);
+		}
+	}
 	// **CHECK VALVE (CV)**, a pipe's third status beside open and closed: the same `status`
 	// property the Closed box writes, so the two boxes are one EPANET status column and ticking
 	// either one clears the other. Same shape as closedField(), box first, then words.
@@ -79875,6 +81523,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!currentPopup || !panelIsOpen(popup)) { return; }
 		if (currentPopup.kind === 'node') { renderNodeFields(currentPopup.id); }
 		else if (currentPopup.kind === 'link') { renderLinkFields(currentPopup.id); }
+		else if (currentPopup.kind === 'assembly') { if (assemblyById(currentPopup.id)) { renderAssemblyFields(currentPopup.id); } else { closePopup(); } }
 		// The multi-properties box has no single id to re-render; it is rebuilt from the subject,
 		// and closes if the subject has gone.
 		else if (currentPopup.kind === 'multi') { if (selectionCount()) { openMultiProperties(); } else { closePopup(); } }
@@ -80269,7 +81918,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var m = LPN_TOOL_KEYS[e.key];
 		if (!m) { return; }
 		if (e.preventDefault) { e.preventDefault(); }
-		setMode(m);
+		var fg = TOOL_FORMS.filter(function (g) { return g.slot === m; })[0];
+		if (fg) { enterFormSlot(fg); } else { setMode(m); }
 	});
 
 	// **A IS AREA SELECT** (Tom, 2026-10-13, with W as the pattern, and F for Shape beside it): a named
@@ -81184,6 +82834,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					return [toSI(pt[0], 'lpn_u_flow'), toSI(pt[1], 'lpn_u_elevhead')];
 				});
 			}
+			// **A VIRTUAL PIPE IS A CONNECTION WITH NO PHYSICS** (Task 822; dev/assemblies.md). It
+			// crosses to both solvers with length 0 and no minor loss, and `virtual` rides along so
+			// js/lpn-epanet.js writes the stand-in pipe a curveless pump already uses and both
+			// engines report its velocity and head loss as 0.
+			// A pipe whose effective length is 0 IS a virtual pipe (Tom, 2026-11-09), so the flag and the length 0 are one truth here.
+			if (l.type === 'pipe' && (l.virtual === true || out.length === 0)) { out.virtual = true; out.length = 0; out.k = 0; }
 			if (l.type === 'valve') {
 				// THE SETTING CROSSES THIS BOUNDARY IN THE UNIT ITS TYPE NAMES, which is why a valve
 				// needs a line here at all. A pressure setting is a head in metres, a flow setting is
@@ -81233,6 +82889,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// and EPANET run the same fluid. Multiplying is the whole conversion.
 		var hyd = scnSetting('hydraulics') || {};
 		var model = { nodes: nodes, links: links, method: frictionMethod(),
+			// The wells, so EngCalcs.lpnDiagnose can refuse one that names no curve (Task 822).
+			wells: (doc.assemblies || []).filter(function (a) { return a.kind === 'well'; }).map(function (a) {
+				var t = wellHasTank(a) ? nodeById(a.tank) : null, out = { id: a.id, gpv: a.links[0], pump: a.links[1] };
+				// The pump-on and pump-off depths against the tank's own depth limits, in metres (EngCalcs.lpnDiagnose 'well-levels').
+				if (t && (typeof a.pumpOn === 'number' || typeof a.pumpOff === 'number')) {
+					if (typeof a.pumpOn === 'number') { out.on = toSI(a.pumpOn, 'lpn_u_elevhead'); }
+					if (typeof a.pumpOff === 'number') { out.off = toSI(a.pumpOff, 'lpn_u_elevhead'); }
+					out.lvMin = toSI(effective(t, 'minLevel') || 0, 'lpn_u_elevhead');
+					out.lvMax = toSI(effective(t, 'maxLevel') || 0, 'lpn_u_elevhead');
+				}
+				return out;
+			}),
 			visc: EngCalcs.EPANET_VISCOS * (hyd.viscosity || 1),
 			emitterExponent: scnSetting('emitterExponent'),
 			// Carried whole so js/lpn-epanet.js can write the ones only EPANET acts on -- accuracy,
@@ -81415,6 +83083,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// of surfacing EPANET's numeric error codes. A user staring at a drawing can act on "V3".
 		// The two valve data faults (Task 733; Tom, 2026-10-18): EPANET refuses both, so both engines do.
 		if (issue.code === 'valve-conflict') { return (pc.lpn_diag_valve_conflict || 'These control valves are joined to each other in a way EPANET does not allow, such as two pressure reducing valves in series. Insert a short pipe between them:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'well-levels') { return (pc.lpn_diag_well_levels || 'These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'well-no-curve') { return (pc.lpn_diag_well_no_curve || 'These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'gpv-curve-order') { return (pc.lpn_diag_gpv_curve_order || 'The head loss curves of these general purpose valves cannot be read: each flow must be greater than the one before it, and a curve with one point needs a flow above zero:') + ' ' + issue.ids.join(', '); }
 		// A [RULES] block EPANET would refuse to read, named by rule in both engines (Task 733).
 		if (issue.code === 'rules-refused') { return (pc.lpn_diag_rules_refused || 'EPANET does not accept these rules. A clause in each is not valid for the element it refers to, or gives a value that cannot be read. Correct or delete them:') + ' ' + issue.ids.join(', '); }
@@ -82846,7 +84516,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return t.length > first.length ? first + ' \u2026' : first;
 	}
 	function nodeLabelFieldLines(n, ls, extrema) {
-		var nd = ls.decimals.node, ex = extrema || {}, lines = [];
+		var nd = ls.decimals.node, ex = extrema || {}, lines = [], blk = assemblyLabelBlock(n, 'node', ls, extrema);
+		if (blk) { return blk; }
 			// Order (Tom, 2026-07-30, thinking physically): ID, Demand, Head, Pressure, Elevation --
 			// demand is the thing the user set as a design target, head/pressure are what the solve
 			// produced from it, and elevation (the input least likely to change page to page) trails.
@@ -82907,7 +84578,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return nodeDisplayOrder(lines);
 	}
 	function linkLabelFieldLines(l, ls, extrema) {
-		var ld = ls.decimals.link, ex = extrema || {}, lines = [];
+		var ld = ls.decimals.link, ex = extrema || {}, lines = [], blk = assemblyLabelBlock(l, 'link', ls, extrema);
+		if (blk) { return blk; }
 			if (ls.link.id) { lines.push(affix('link', 'id', { text: l.id })); }
 			if (ls.link.desc && l.desc) { lines.push(affix('link', 'desc', { text: descLabelText(l.desc) })); }
 			if (ls.link.tag && l.tag) { lines.push(affix('link', 'tag', { text: String(l.tag) })); }
@@ -83516,6 +85188,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		roughnessNote = roughnessNoteText(model);
 		var issues = EngCalcs.lpnDiagnose(model);
 		if (issues.length > 0) {
+			// **A SOLVE THAT WAS ASKED FOR AND REFUSED LEAVES NO ANSWER** (master's rule, dev/lpn-rulings.md): the snapshot rule keeps stale results where NO solve ran
+			// (Recalculate off, an edit), but here one did, with Recalculate on or by Calculate, and old results left on screen would read as this network's.
 			lastSolveResult = null;
 			issues.forEach(function (issue) { logLpnDiag(issue.code); });
 			setStatus(issues.map(diagIssueText).join(' '), issues[0].code, true);
