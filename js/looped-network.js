@@ -30950,18 +30950,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					{ key: 'maxLevel', em: 3.5, label: 'lpn_field_tank_maxlevel_short', unit: paneUnitElevHead, prop: 'maxLevel', plainFor: paneOwnedFor('maxLevel'),
 						get: function (n) { return effective(n, 'maxLevel'); },
 						set: function (n, v) { setProp(n, 'maxLevel', v); updateNode(n.id, true); } },
+					// The volume curve reference, where the popup puts it; a Well's pressure tank shows it read-only.
+					(function () {
+						var c = paneColCurveRef('volCurve', 'volume', 'lpn_curve_kind_volume');
+						c.plainFor = paneOwnedFor('volCurve');
+						return c;
+					}()),
 					// **THE LENGTH UNIT, NOT ELEVATION/HEAD AND NOT THE PIPE-DIAMETER UNIT** (CLAUDE.md;
 					// a pre-review pass caught this heading printing "Tank diameter (ft H2O)", "(ft
 					// WS)" in German -- a head suffix on a horizontal distance). Not the pipe unit
 					// either: inches or millimetres would put a 15 m tank on screen as 15000. The
 					// popup says the same thing in its tip.
-					{ key: 'tankDiameter', em: 3.5, label: 'lpn_field_tank_diameter', unit: paneUnitLength, prop: 'tankDiameter', plainFor: paneOwnedFor('tankDiameter'), plainWord: paneNotUsedWord, plainWordIf: paneOnPressureTank,
+					{ key: 'tankDiameter', em: 3.5, label: 'lpn_field_tank_diameter', unit: paneUnitLength, prop: 'tankDiameter', plainFor: paneTankCurveOr('tankDiameter'), plainWord: paneNotUsedWord, plainWordIf: paneTankCurveOrPressure,
 						get: function (n) { return effective(n, 'tankDiameter'); },
 						set: function (n, v) { setProp(n, 'tankDiameter', v); updateNode(n.id, true); } },
 					// **EPANET'S MINIMUM VOLUME AND CAN OVERFLOW** (audit 2026-11). The volume is in the
 					// Volume unit, so its heading names that, as the Available volume column beside it does.
 					(function () {
-						var c = { key: 'minVolume', em: 4.5, label: 'lpn_field_tank_minvol', blank: true, prop: 'minVolume', plainFor: paneOwnedFor('minVolume'), plainWord: paneNotUsedWord, plainWordIf: paneOnPressureTank,
+						var c = { key: 'minVolume', em: 4.5, label: 'lpn_field_tank_minvol', blank: true, prop: 'minVolume', plainFor: paneTankCurveOr('minVolume'), plainWord: paneNotUsedWord, plainWordIf: paneTankCurveOrPressure,
 							get: function (n) { return effective(n, 'minVolume'); },
 							set: function (n, v) { setProp(n, 'minVolume', v); updateNode(n.id, true); } };
 						c.unitText = tankVolumeUnitText;
@@ -33363,6 +33369,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// A pressure tank has no use for its diameter, minimum volume or overflow (its volume curve sets volume against depth), so those cells say "Not used", as Properties draws no row.
 	function paneOnPressureTank(el) { return !!pressureTankOwner(el); }
 	function paneOwnedFor(prop) { return function (el) { return !!ownerOfProp(el, prop); }; }
+	// A tank that runs on a usable volume curve does not use its diameter or minimum volume; the popup hides both, so the table shows Not used.
+	function paneTankCurveOr(prop) { return function (el) { return !!ownerOfProp(el, prop) || tankUsesVolumeCurve(el); }; }
+	function paneTankCurveOrPressure(el) { return paneOnPressureTank(el) || tankUsesVolumeCurve(el); }
 	// Whether this cell shows its plain word ("Not used", "Attached") rather than a value: plain for this row, and the column says the word applies to it.
 	function paneCellPlainWordOn(c, el) { return !!(c.plainWord && c.plainFor && c.plainFor(el) && (!c.plainWordIf || c.plainWordIf(el))); }
 	function paneCellIsPlain(c, el) {
