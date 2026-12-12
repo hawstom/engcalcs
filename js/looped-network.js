@@ -73556,6 +73556,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			ctlSetFillSelect(sel, ctlActiveName());
 		}
 		sel.id = 'lpn_set_control_set';
+		// Its own undo step and its own write (as a held value's Clear does), so the box's scenario seam, which does not see the
+		// set, leaves it alone; the marks are drawn here, once the write is made.
+		sel.setAttribute('data-lpn-noseam', '1');
 		fill();
 		['focus', 'mousedown', 'touchstart', 'keydown'].forEach(function (ev) {
 			sel.addEventListener(ev, function () {
@@ -73576,6 +73579,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			libSelForgetIndexed();
 			libCommit();
 			settingTableAfterEditNow();
+			markHeldSetboxRows();
 			fill();
 			refreshScenarioStatus();
 			if (libBoxIsOpen()) { rebuildLibraryBox(); }

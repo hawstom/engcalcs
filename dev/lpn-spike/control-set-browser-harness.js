@@ -107,6 +107,23 @@ async function main() {
 		ok('Base is unchanged: no controlSet saved', !('controlSet' in sv));
 		ok('the sets are saved with the project', sv.controlSets && sv.controlSets.length === 1 && sv.controlSets[0].id === 'Night' && sv.controlSets[0].controls.length === 1);
 		ok('the row reads Night', (await P.inputValue('#lpn_set_control_set')) === 'Night');
+		const ovState = () => P.evaluate(() => {
+			const row = document.querySelector('#lpn_settings_box [data-lpn-setting*="controlSet"]');
+			const pat = document.querySelector('#lpn_settings_box [data-lpn-setting*="defaultPattern"]');
+			return { row: !!row, dot: !!(row && row.querySelector('.lpn-ovm-dot')), held: !!(row && row.classList.contains('lpn-set-held')), patDot: !!(pat && pat.querySelector('.lpn-ovm-dot')) };
+		});
+		let ov = await ovState();
+		ok('the Control set row shows the override dot, as the other rows do', ov.row && ov.dot && ov.held, JSON.stringify(ov));
+		// The dot clears the scenario's statement, as on every other Settings row; choosing the set again restores the state the later steps expect.
+		await P.click('#lpn_settings_box [data-lpn-setting*="controlSet"] .lpn-ovm-dot');
+		await settle(700);
+		ov = await ovState();
+		ok('clicking the dot clears the override: no dot, the row reads Set 1', !ov.dot && !ov.held && (await P.inputValue('#lpn_set_control_set')) === 'Set 1', JSON.stringify(ov));
+		ok('the scenario no longer states a set', !/"controlSet"/.test(JSON.stringify(await storedScn())));
+		await P.selectOption('#lpn_set_control_set', 'Night');
+		await settle(900);
+		ov = await ovState();
+		ok('choosing Night again restores the dot', ov.dot && ov.held, JSON.stringify(ov));
 
 		console.log('\n--- 5. the Override manager lists it ---');
 		const MO = await L('lpn_sm_list_overrides');
@@ -142,9 +159,13 @@ async function main() {
 		ok('the Libraries box is still open', await P.evaluate(() => getComputedStyle(document.getElementById('lpn_library_box')).display !== 'none'));
 		s = await bar();
 		ok('in Base the bar follows to Set 1 (two controls)', s && s.value === 'Set 1' && s.entries === 2, JSON.stringify(s));
+		ov = await ovState();
+		ok('in Base the Control set row shows no override dot', ov.row && !ov.dot && !ov.held, JSON.stringify(ov));
 		await pickScenario(CHILD);
 		s = await bar();
 		ok('back in the scenario it follows to Night (one control)', s && s.value === 'Night' && s.entries === 1, JSON.stringify(s));
+		ov = await ovState();
+		ok('back in the scenario the Control set row shows its dot again', ov.dot && ov.held, JSON.stringify(ov));
 
 		console.log('\n--- 6c. a Settings edit does not move the set shown ---');
 		await openLib('controls');
