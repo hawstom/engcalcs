@@ -892,7 +892,7 @@
 				'    Number of Pipes ................... ' + np,
 				'    Number of Pumps ................... ' + npu,
 				'    Number of Valves .................. ' + nv,
-				'    Headloss Formula .................. ' + (model.method === 'dw' ? 'Darcy-Weisbach' : model.method === 'cm' ? 'Chezy-Manning' : 'Hazen-Williams'),
+				'    Headloss Formula .................. ' + (model.method === 'dw' ? 'Darcy-Weisbach' : model.method === 'manning' ? 'Chezy-Manning' : 'Hazen-Williams'),
 				'    Nodal Demand Model ................ ' + (String(hy.demandModel || '').toUpperCase() === 'PDA' ? 'PDA' : 'DDA'),
 				'    Hydraulic Timestep ................ ' + fmtF(hydStep / 3600, 2) + ' hrs',
 				'    Hydraulic Accuracy ................ ' + fmtF(epAcc, 6)].forEach(rline);

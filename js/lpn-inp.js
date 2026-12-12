@@ -392,13 +392,47 @@
 	 * `ok` true with a non-empty `dropped` means it WAS imported, and the caller owes the user
 	 * the list.
 	 */
+	// **GROUP IDS ARE UNIQUE ACROSS EVERY GROUP** (Task 822, Round 8). A Well's ID is its outlet NODE's and a Pump+'s or Valve+'s its device's LINK's, and nodes
+	// and links are separate namespaces, so two groups can arrive with one ID (a Well W1 and a Pump+ W1). The group is found by that ID everywhere (the box, the
+	// graph's remembered member, the controls it wrote), so a clash is resolved here, once, for the `.inp` reader and the project file alike: the first group in
+	// the file keeps the ID; a later Well that took its ID from its outlet falls back to its pump's ID (the form a file before Round 8 has) if that is free; any
+	// other is not grouped (its elements stay, as for every unresolved group) and its ID is returned in `clashed` for the caller to say so.
+	EngCalcs.lpnGroupIdFix = function (list) {
+		var seen = {}, kept = [], clashed = [], renamed = [];
+		(list || []).forEach(function (a) {
+			if (seen[a.id] && a.kind === 'well' && a.idBy === 'node' && a.links && !seen[a.links[1]]) { renamed.push({ from: a.id, to: a.links[1], pump: a.links[1], tank: a.tank }); a.id = a.links[1]; delete a.idBy; }
+			if (seen[a.id]) { clashed.push(a.id); return; }
+			seen[a.id] = 1; kept.push(a);
+		});
+		return { kept: kept, clashed: clashed, renamed: renamed };
+	};
+	// The cubic Volume unit nearest a Length unit's cube (ft -> ft3, m -> m3, mm -> m3): the one reading of "the Volume unit of a document that states none", used by
+	// the page (a project saved before the Volume selector) and by the writer below. `keys` are the candidates, the Volume selector's own options on the page.
+	EngCalcs.lpnCubedVolumeKey = function (lengthKey, keys) {
+		var t = EngCalcs.unitFactors || {}, f = t[lengthKey], best, bd = Infinity, i, k, g, d;
+		keys = keys || Object.keys(t).filter(function (x) { return /3$/.test(x); });
+		if (!(f > 0)) { return undefined; }
+		for (i = 0; i < keys.length; i++) {
+			k = keys[i]; g = t[k];
+			if (!/3$/.test(k) || !(g > 0)) { continue; }
+			d = Math.abs(Math.log(g / (f * f * f)));
+			if (d < bd) { bd = d; best = k; }
+		}
+		return best;
+	};
 	EngCalcs.lpnInpParse = function (text) {
-		var lines = String(text == null ? '' : text).split(/\r\n|\r|\n/),
+		var lines = String(text == null ? '' : text).split(/\r\n|\r|\n/).reduce(function (acc, l) {
+				// `;ASSEMBLY: + tokens` continues the `;ASSEMBLY:` line above it (the writer keeps each line under 255 characters, which EPANET reads to).
+				var m = /^;ASSEMBLY: \+ (.*)$/.exec(l);
+				if (m && acc.length && /^;ASSEMBLY: /.test(acc[acc.length - 1])) { acc[acc.length - 1] += ' ' + m[1]; } else { acc.push(l); }
+				return acc;
+			}, []),
 			section = '',
 			rawSections = {},   // name -> array of token arrays, for the sections we read below
 			seen = {},          // name -> row count, for the ones we only count
 			i, line, semi, toks, cmt, titleLines = [];
 
+		var markVirtual = [], markAssemblies = [], assemblyMalformed = [];
 		var carried = {};   // section name -> the file's own lines, for every section not read below
 		// The `;PUMP:`-style line last seen inside [CURVES], waiting for the row it describes.
 		var pendingCurveType = null;
@@ -443,6 +477,39 @@
 			// token, so no section that does NOT mean anything by its comments can mistake one for
 			// data.
 			if (semi >= 0) { cmt = line.slice(semi + 1).trim(); line = line.slice(0, semi); }
+			// **THE GROUPING COMMENTS THIS PAGE WRITES** (Task 822): `;VIRTUAL: id ...` and
+			// `;ASSEMBLY: kind up down link ...`, read wherever they sit and never carried as text.
+			if (semi >= 0 && !line.trim()) {
+				var gm = /^(VIRTUAL|ASSEMBLY): (.*)$/.exec(cmt);   // exactly as this page writes them: a user's `;Virtual: ...` or `;VIRTUAL:text` is an ordinary comment
+				if (gm) {
+					var gt = gm[2].split(/\s+/).filter(Boolean), gOpt = {};
+					// `ON=3 OFF=6` after a well's ids: the pump-on and pump-off tank depths its two controls were written from.
+					// `TEE=` `TANK=` `PIPES=a,b` after a Well with tank's ids: its tee, its tank and the two pipes between them (Round 7).
+					// `ID=` the Well's own id, written where it is not the pump's (Round 8: the outlet node's, W1, the pump being W1P).
+					// `PT=vol,pre,on,off,curve` a Well with pressure tank's own numbers in the FILE's units, as a tank's MinVol is (volume in the file's length cubed, pressures in its pressure unit; the empty pressure blank while it follows its default), and the VOLUME curve it wrote.
+					if (gm[1] === 'VIRTUAL') {
+						// `id` or `id=length|diameter|roughness|minor`: the pipe's own typed numbers, which the stand-in row replaced (written by this page).
+						gt.forEach(function (tk) { var eq = tk.indexOf('='); markVirtual.push(eq < 0 ? { id: tk } : { id: tk.slice(0, eq), tok: tk.slice(eq + 1).split('|') }); });
+						continue;
+					}
+					// `APART` (no value) was written by an earlier build, for a tank dragged out of the joined drawing, which is no longer drawn: read and ignored.
+					gt = gt.filter(function (tk) { return tk !== 'APART'; });
+					gt = gt.filter(function (tk) { var kv = /^(ID|ON|OFF|TEE|TANK|PIPES|PT)=(.+)$/.exec(tk); if (kv) { gOpt[kv[1].toLowerCase()] = kv[2]; return false; } return true; });
+					if (!gt.length) { assemblyMalformed.push(cmt); continue; }
+					if (gt[0] === 'well') {
+						// `;ASSEMBLY: well R D P V W` is the Well: groundwater reservoir, drawdown node, pump outlet, drawdown valve, pump. A Well with tank
+						// adds `TEE=x TANK=y PIPES=a,b`. Two older forms put the tank at the Well's own point and are read as their elements, with a
+						// report: `well R S T D G P B` (reservoir, pump's upstream node, tank, tee, drawdown valve, pump, virtual pipe) and the
+						// earlier `well R S T G P` (no tee). Anything else is not one.
+						if (gt.length === 6) { markAssemblies.push({ kind: 'well', nodes: gt.slice(1, 4), links: gt.slice(4), opt: gOpt }); }
+						else if (gt.length === 8) { markAssemblies.push({ kind: 'well', nodes: gt.slice(1, 5), links: gt.slice(5), opt: gOpt }); }
+						else { assemblyMalformed.push(cmt); }
+					}
+					else if ((gt[0] === 'pump' || gt[0] === 'valve') && gt.length >= 4) { markAssemblies.push({ kind: gt[0], up: gt[1], down: gt[2], links: gt.slice(3) }); }
+					else { assemblyMalformed.push(cmt); }
+					continue;
+				}
+			}
 			// **A `;|` LINE CONTINUES THE DESCRIPTION ABOVE IT**, in a file written by an early build of
 			// Task 806, before line breaks went on the one comment as "\P" (EngCalcs.lpnDescText).
 			// Still read, never written. On the row of one of the six element sections, or on the
@@ -1393,6 +1460,74 @@
 			links.push(vlink); linkIndex[vlink.id] = vlink;
 		}
 		if (tcvIds.length) { drop('valve-tcv', tcvIds, null, 'link'); }
+		// ---- THE GROUPING COMMENTS (Task 822) ----
+		// Read after every link kind is in, the valves last, so a Valve+ finds its valve.
+		// A pipe named by `;VIRTUAL:` comes back virtual; an assembly comes back only if every element it
+		// names is in the file as the right kind. One that is not is reported, never half-restored.
+		markVirtual.forEach(function (mv) {
+			var vp = linkIndex[mv.id], tk = mv.tok;
+			if (!vp || vp.type !== 'pipe') { return; }
+			vp.virtual = true;
+			// The typed numbers the stand-in row replaced, put back as the characters they were written with.
+			if (tk) {
+				[['length', 0], ['diameter', 1], ['roughness', 2], ['k', 3]].forEach(function (f) {
+					var t = tk[f[1]];
+					if (t !== undefined && t !== '' && isFinite(parseFloat(t))) { vp[f[0]] = mergeTok(vp, f[0], t, num(t)); }
+				});
+			}
+		});
+		var assemblies = [], assemblyBad = [], wellTankOld = [], assemblyKind = [];
+		function isType(coll, id, type) { return !!coll[id] && coll[id].type === type; }
+		markAssemblies.forEach(function (a) {
+			var un, dn, wn, good, w, pipes, opt, ptf;
+			if (a.kind === 'well') {
+				wn = a.nodes.map(function (id) { return nodeIndex[id]; });
+				// A Well is R, D, P: a reservoir and two junctions. When the third is a tank the file is a one-point Well with a tank, a form that is no
+				// longer made: every element is kept and none is grouped, and it is reported.
+				if (wn[0] && wn[1] && wn[2] && wn[0].type === 'reservoir' && wn[1].type === 'junction' && (wn[2].type === 'tank' ? (a.nodes.length < 4 || (wn[3] && wn[3].type === 'junction')) : (wn[2].type === 'junction' && a.nodes.length === 3)) &&
+					a.links.every(function (id) { return !!linkIndex[id]; })) {
+					if (wn[2].type === 'tank') { wellTankOld.push(a.links[1]); return; }
+					// The two links must be a general purpose valve and a pump (a pump with no curve is written, and so read back, as a pipe: pump-no-curve-as-pipe), or it is not a Well.
+					if (!isType(linkIndex, a.links[0], 'valve') || !(isType(linkIndex, a.links[1], 'pump') || isType(linkIndex, a.links[1], 'pipe'))) { assemblyKind.push(a.links[1]); return; }
+					opt = a.opt || {};
+					// The group's id is the outlet node's when the file says so (`ID=`), else the pump's, as a file written before Round 8 has it.
+					w = { id: opt.id === a.nodes[2] ? a.nodes[2] : a.links[1], kind: 'well', nodes: a.nodes.slice(), links: a.links.slice(), staticTyped: true, _opt: opt };
+					if (opt.id === a.nodes[2]) { w.idBy = 'node'; }
+					pipes = String(opt.pipes || '').split(',');
+					if (opt.tee || opt.tank || opt.pipes) {
+						// A tee, a tank and two pipes named but of the wrong kinds: the whole grouping is dropped and reported, never half-restored.
+						if (!(isType(nodeIndex, opt.tee, 'junction') && isType(nodeIndex, opt.tank, 'tank') && pipes.length === 2 && pipes.every(function (id) { return isType(linkIndex, id, 'pipe'); }))) { assemblyKind.push(a.links[1]); return; }
+					}
+					if (nodeIndex[opt.tee] && nodeIndex[opt.tee].type === 'junction' && nodeIndex[opt.tank] && nodeIndex[opt.tank].type === 'tank' && pipes.length === 2 &&
+						pipes.every(function (id) { return !!linkIndex[id]; })) {
+						w.tee = opt.tee; w.tank = opt.tank; w.branch = pipes;
+						ptf = String(opt.pt || '').split(',');
+						if (opt.pt !== undefined) {
+							// Five fields, as written; anything else is reported and the group is not restored, never half-restored without its tank's numbers.
+							if (ptf.length === 5 && ptf[4] && [ptf[0], ptf[2], ptf[3]].every(function (x) { return x !== '' && isFinite(+x); }) && (ptf[1] === '' || isFinite(+ptf[1]))) {
+								w.pt = { vol: +ptf[0], on: +ptf[2], off: +ptf[3], curve: ptf[4] };
+								if (ptf[1] !== '') { w.pt.pre = +ptf[1]; }
+							} else { assemblyMalformed.push('PT=' + opt.pt + ' (' + a.links[1] + ')'); return; }
+						}
+					}
+					assemblies.push(w);
+				} else { assemblyBad.push(a.links[0]); }
+				return;
+			}
+			un = nodeIndex[a.up]; dn = nodeIndex[a.down];
+			good = !!un && !!dn && un.type === 'junction' && dn.type === 'junction' && a.links.every(function (id) { return !!linkIndex[id]; });
+			if (good && !a.links.every(function (id) { return linkIndex[id].type === a.kind || (a.kind === 'pump' && linkIndex[id].type === 'pipe'); })) { assemblyKind.push(a.links[0]); return; }
+			if (good) { assemblies.push({ id: a.links[0], kind: a.kind, up: a.up, down: a.down, links: a.links.slice() }); }
+			else { assemblyBad.push(a.links[0]); }
+		});
+		var idFix = EngCalcs.lpnGroupIdFix(assemblies);
+		assemblies = idFix.kept;
+		if (idFix.clashed.length) { drop('assembly-id-clash', idFix.clashed, null, 'link'); }
+		if (assemblyBad.length) { drop('assembly-unresolved', assemblyBad, null, 'link'); }
+		if (wellTankOld.length) { drop('assembly-well-tank', wellTankOld, null, 'link'); }
+		if (assemblyKind.length) { drop('assembly-kind', assemblyKind, null, 'link'); }
+		if (assemblyMalformed.length) { drop('assembly-malformed', assemblyMalformed, null); }
+
 		if (activeValveIds.length) { drop('valve-active', activeValveIds, null, 'link'); }
 
 		// ---- [STATUS] overrides ----
@@ -1495,6 +1630,25 @@
 		}
 		if (ctlItems.length) { delete ctlItems[0].gap; }
 		controls = EngCalcs.lpnControlsOnly(ctlItems);
+		// **A WELL'S PUMP CONTROLS** (Task 822): `ON=` and `OFF=` on the ;ASSEMBLY: line say the well wrote them. The well owns a
+		// control only while the file still has exactly the sentence it would write (OPEN IF NODE tank BELOW on; CLOSED IF NODE tank
+		// ABOVE off) for that pump and tank. A control edited by hand, or gone, leaves the well without that level and the control an
+		// ordinary one, so the file always opens.
+		assemblies.forEach(function (a) {
+			var opt = a._opt, tank = a.tank, pump = a.links[1];
+			if (a.kind === 'well' && !(nodeIndex[tank] && nodeIndex[tank].type === 'tank')) { opt = null; }
+			delete a._opt;
+			if (!opt || a.kind !== 'well') { return; }
+			[['on', 'open', 'below', 'pumpOn'], ['off', 'closed', 'above', 'pumpOff']].forEach(function (k) {
+				var want = parseFloat(opt[k[0]]), c;
+				if (!isFinite(want)) { return; }
+				c = controls.filter(function (x) {
+					return !x.asm && x.link === pump && x.action && x.action.status === k[1] && x.condition && x.condition.kind === 'node' &&
+						x.condition.node === tank && x.condition.cmp === k[2] && x.condition.value === want;
+				})[0];
+				if (c) { c.asm = a.id; a[k[3]] = want; }
+			});
+		});
 		// **WHAT FOLLOWS THE LAST PATTERN** stays with it as `foot`, written back after it.
 		(function () {
 			var foot = sectionFoot.PATTERNS, last = patterns[patterns.length - 1];
@@ -1747,6 +1901,7 @@
 			nodes: nodes,
 			links: links,
 			labels: labels,
+			assemblies: assemblies,
 			backdrop: backdrop,
 			// [BACKDROP] UNITS: 'feet', 'meters', 'degrees' or 'none' when the file names one of
 			// EPANET's four, and null both when the line is absent and when its word is one this
@@ -3068,15 +3223,12 @@
 		var cVolMade = null;
 		function cVolume() {
 			if (cVolMade) { return cVolMade; }
-			if (units.lpn_u_volume) {
-				cVolMade = converter(units.lpn_u_volume, fileU.vol, 'volume');
-			} else {
-				cVolMade = cLen.same ? PLAIN : { same: false, mul: Math.pow(cLen.mul, 3) };
-			}
+			var vk = units.lpn_u_volume || EngCalcs.lpnCubedVolumeKey(units.lpn_u_length);   // the page's own reading (cubedVolumeUnit()) of a document that states no Volume unit
+			cVolMade = vk ? converter(vk, fileU.vol, 'volume') : (cLen.same ? PLAIN : { same: false, mul: Math.pow(cLen.mul, 3) });
 			return cVolMade;
 		}
 		var PLAIN = { same: true, mul: 1 };
-		if ((doc.nodes || []).some(function (x) { return x.type === 'tank' && eff(x, 'minVolume') > 0; })) { cVolume(); }
+		if ((doc.nodes || []).some(function (x) { return x.type === 'tank' && eff(x, 'minVolume') > 0; }) || (doc.assemblies || []).some(function (a) { return a && a.pt && a.pt.curve; })) { cVolume(); }   // before the gate below: an unknown Volume unit fails here, as MinVol's does
 		if (failure) { return failure; }
 
 		// ONE NUMBER, WRITTEN. `rec`/`key` name where the file's own text was kept, and lpnNumText()
@@ -3120,6 +3272,7 @@
 		}
 
 		var junctions = [], reservoirs = [], tanks = [], pipes = [], pumps = [], valves = [],
+			virtualIds = [],
 			curves = [], emitters = [], statuses = [], coords = [], verts = [], labelRows = [],
 			demandRows = [],
 			nodeById = {}, linkById = {}, omitted = {}, offLink = {}, i, j, nd, lk, lb;
@@ -3307,6 +3460,16 @@
 		if (movedByScenario.length) { diff('node-coords-scenario', movedByScenario); }
 
 		// ---- links ----
+		// A VIRTUAL PIPE IS ONE MARKED VIRTUAL OR OF LENGTH 0 (Tom, 2026-11-09): length 0 is what the word
+		// means, and EPANET refuses it. Its stand-in is 0.01 m of the project's widest ordinary pipe (the
+		// scenario's own diameters), written with that pipe's own characters; 1000 mm only when there is none.
+		function isVirtualPipe(l) { return l.type === 'pipe' && (l.virtual === true || eff(l, 'length') === 0); }
+		var widest = null;
+		for (i = 0; i < (doc.links || []).length; i++) {
+			lk = doc.links[i];
+			if (lk.type === 'pipe' && isActive(lk) && !isVirtualPipe(lk) && (eff(lk, 'diameter') || 0) > (widest ? eff(widest, 'diameter') : 0)) { widest = lk; }
+		}
+		var standInDia = widest ? n(cDia, widest, '_diameter', eff(widest, 'diameter')) : (sys === 'us' ? '40' : '1000');
 		for (i = 0; i < (doc.links || []).length; i++) {
 			lk = doc.links[i];
 			linkById[lk.id] = lk;
@@ -3396,12 +3559,22 @@
 					typedPipes.push(lk.id);
 					typesUsed[eff(lk, 'typeId')] = true;
 				}
-				pipes.push(row([lk.id, lk.from, lk.to,
-					n(cLen, lk, '_length', eff(lk, 'length') || 0),
-					dia,
-					n(cRough, lk, '_roughness', eff(lk, 'roughness') || 0),
-					minorLossText(lk),
-					pipeStatus]) + descOf(lk));
+				if (isVirtualPipe(lk)) {
+					// A VIRTUAL PIPE (Task 822) goes out as the stand-in a curveless pump uses: EPANET
+					// refuses length 0, so 0.01 of a very wide, very smooth pipe, whose loss is below
+					// solver tolerance. The `;VIRTUAL:` line below is what lets it come back as virtual.
+					// The typed length, diameter, roughness and minor loss ride on the `;VIRTUAL:` line, as the characters an ordinary row would carry, so they survive a round trip.
+					virtualIds.push(lk.id + '=' + [n(cLen, lk, '_length', eff(lk, 'length') || 0), dia, n(cRough, lk, '_roughness', eff(lk, 'roughness') || 0), minorLossText(lk)].join('|'));
+					pipes.push(row([lk.id, lk.from, lk.to, '0.01', standInDia,
+						roughStandIn(settings.method), '0', pipeStatus]) + descOf(lk));
+				} else {
+					pipes.push(row([lk.id, lk.from, lk.to,
+						n(cLen, lk, '_length', eff(lk, 'length') || 0),
+						dia,
+						n(cRough, lk, '_roughness', eff(lk, 'roughness') || 0),
+						minorLossText(lk),
+						pipeStatus]) + descOf(lk));
+				}
 			}
 			for (j = 0; j < (lk.verts || []).length; j++) {
 				verts.push(row([lk.id,
@@ -3914,6 +4087,51 @@
 				yc = (c.kind === 'head' || c.kind === 'headloss') ? cHead : PLAIN_AXIS;
 			EngCalcs.lpnCurveLines(c, xc, yc).forEach(function (ln) { curves.push(ln); });
 		});
+		/**
+		 * **THE GROUPING IS COMMENT LINES, AND ONLY WHERE THERE IS ONE** (Task 822; dev/assemblies.md).
+		 * `;VIRTUAL: id id ...` names the pipes that are virtual (written as the stand-in row above) and
+		 * `;ASSEMBLY: pump U1 D1 P1` names an assembly's kind, upstream node, downstream node and links.
+		 * Plain EPANET sees comments. A file without either gets no line, so Net1/2/3 stay character-exact.
+		 */
+		// Whether the well still owns a live control of this action in the document being written.
+		function wellOwns(a, action) {
+			return (doc.controls || []).some(function (c) { return c && c.asm === a.id && c.action && c.action.status === action && c.raw && !offLink[c.link]; }) &&
+				typeof (action === 'open' ? a.pumpOn : a.pumpOff) === 'number';
+		}
+		// A converted PT= number: tidied to 12 significant figures, as a Convert does (binary noise is not written); the same unit writes the characters as stored.
+		function ptNum(c, rec, key, v) { return c.same ? n(c, rec, key, v) : String(+(v * c.mul).toPrecision(12)); }
+		function assemblyComments() {
+			var out = '', live = {};
+			doc.links.forEach(function (l2) { if (!offLink[l2.id]) { live[l2.id] = 1; } });
+			// Several lines, none over 254 characters (EPANET reads a line to 255).
+			(function () {
+				var line = '';
+				virtualIds.forEach(function (v) {
+					if (line && (';VIRTUAL: ' + line + ' ' + v).length > 254) { out += ';VIRTUAL: ' + line + '\n'; line = ''; }
+					line += (line ? ' ' : '') + v;
+				});
+				if (line) { out += ';VIRTUAL: ' + line + '\n'; }
+			}());
+			(doc.assemblies || []).forEach(function (a) {
+				var ends = a && a.kind === 'well' ? a.nodes : a && [a.up, a.down], tail = a && a.kind === 'well' && a.tank && a.tee && a.branch ? [a.tee, a.tank].concat(a.branch) : [];
+				if (!a || !ends || !ends.every(Boolean) || !a.links || !a.links.length) { return; }
+				if (ends.concat(tail.slice(0, 2)).some(function (id) { return omitted[id]; }) || !a.links.concat(tail.slice(2)).every(function (id) { return live[id]; })) { return; }
+				var toks = [a.kind || 'pump'].concat(ends, a.links), cur;
+				if (a.kind === 'well' && a.idBy === 'node') { toks.push('ID=' + a.id); }
+				if (a.kind === 'well' && wellOwns(a, 'open')) { toks.push('ON=' + a.pumpOn); }
+				if (a.kind === 'well' && wellOwns(a, 'closed')) { toks.push('OFF=' + a.pumpOff); }
+				if (tail.length) { toks.push('TEE=' + tail[0], 'TANK=' + tail[1], 'PIPES=' + tail[2] + ',' + tail[3]); }
+				if (tail.length && a.pt && a.pt.curve) { toks.push('PT=' + [ptNum(cVolume(), a.pt, 'vol', a.pt.vol), a.pt.pre === undefined ? '' : ptNum(cPress, a.pt, 'pre', a.pt.pre), ptNum(cPress, a.pt, 'on', a.pt.on), ptNum(cPress, a.pt, 'off', a.pt.off), a.pt.curve].join(',')); }
+				// Several lines, none over 254 characters (EPANET reads a line to 255), as the ;VIRTUAL: lines are: a continuation reads `;ASSEMBLY: + tokens`.
+				cur = ';ASSEMBLY:';
+				toks.forEach(function (t) {
+					if (cur.length + 1 + t.length > 254 && !/^;ASSEMBLY:( \+)?$/.test(cur)) { out += cur + '\n'; cur = ';ASSEMBLY: +'; }
+					cur += ' ' + t;
+				});
+				out += cur + '\n';
+			});
+			return out ? out + '\n' : '';
+		}
 		var title = opts.title !== undefined ? opts.title : ((doc.project && doc.project.name) || '');
 		// **THE FILE'S OWN TITLE LINES GO BACK OUT, while the project still has the name it was
 		// opened under** (audit 2026-11, F4): the carried text speaks for that name and no other, so
@@ -4010,6 +4228,7 @@
 			section('VERTICES', verts) +
 			section('LABELS', labelRows) +
 			section('BACKDROP', backdropRows) +
+			assemblyComments() +
 			'[END]\n';
 		// Reported LAST, so the two counts are complete: the walks above are what fill them.
 		if (typedPipes.length) {

@@ -280,8 +280,9 @@ async function main() {
 		});
 		await a.page.emulateMedia({ media: 'screen' });
 		// Not compared: the tick (a flag the sheet writes as 1) and the source dose's two choices, which the
-		// sheet leaves blank where the screen says None (both long-standing, and neither a tank input).
-		const SKIP = { active: 1, sourceType: 1, sourcePattern: 1 };
+		// sheet leaves blank where the screen says None (both long-standing, and neither a tank input), and the
+		// volume curve, a blank choice the sheet prints blank where the screen says No curve chosen (paneCellDisplayText()).
+		const SKIP = { active: 1, sourceType: 1, sourcePattern: 1, volCurve: 1 };
 		const wrongCols = Object.keys(screenCells).filter((k) => !SKIP[k] && screenCells[k] !== printedCells[k] &&
 			!(parseFloat(screenCells[k]) === parseFloat(printedCells[k])));
 		ok('every Tanks column prints what the screen shows (' + Object.keys(screenCells).length + ' columns)',

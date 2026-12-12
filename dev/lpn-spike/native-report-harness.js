@@ -80,6 +80,13 @@ async function run() {
 		/Pump 335 changed by Tank 1 control/.test(t) && /Pipe 330 changed from closed to open/.test(t));
 	ok('a tank and a reservoir are written when they change ("Tank 1 is filling at 3.99 m", "Reservoir Lake is closed")',
 		/Tank 1 is (filling|emptying) at \d+\.\d\d m/.test(t) && /Reservoir Lake is closed/.test(t));
+	// The Headloss Formula line follows the project's method, as EPANET's does (Mauricio, 2026-12: a Manning run reported Hazen-Williams).
+	const formula = (rep) => (/Headloss Formula \.+\s*(\S+)/.exec(rep || '') || [])[1];
+	for (const [method, word, rough] of [['manning', 'Chezy-Manning', 0.012], ['dw', 'Darcy-Weisbach', 0.00026]]) {
+		const m = load('Net1.inp', (x) => { x.method = method; x.links.forEach((l) => { if (l.type === 'pipe') { l.roughness = rough; } }); });
+		const e = await EngCalcs.lpnEpanetRun(copy(m)), n = EngCalcs.lpnNativeRun(copy(m));
+		ok(`a ${method} run's report says "${word}", as EPANET's does`, formula(n.report) === word && formula(e.report) === word, `built-in "${formula(n.report)}" EPANET "${formula(e.report)}"`);
+	}
 	console.log(`\n${pass} passed, ${fail} failed`);
 	process.exit(fail ? 1 : 0);
 }

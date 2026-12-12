@@ -789,6 +789,9 @@ EngCalcs.lpnCollide = (function () {
 			var i, j, i0 = Math.floor(x0 / cell), i1 = Math.floor(x1 / cell),
 				j0 = Math.floor(y0 / cell), j1 = Math.floor(y1 / cell),
 				nx = i1 - i0 + 1, ny = j1 - j0 + 1;
+			// An obstacle a released label has switched off sits at 1e300: it is nowhere, and a cell loop cannot step across it (i + 1 === i there), so a finite extent
+			// whose cells are not safe integers is not indexed. (A NaN extent is not finite and still takes the overflow path below.)
+			if (isFinite(x0 + y0 + x1 + y1) && !(Number.isSafeInteger(i0) && Number.isSafeInteger(i1) && Number.isSafeInteger(j0) && Number.isSafeInteger(j1))) { return; }
 			// `!(a <= b)` rather than `a > b`, so a NaN extent -- an obstacle carrying a NaN
 			// coordinate -- takes the overflow path instead of falling through the comparison and
 			// running the loop with NaN bounds.
