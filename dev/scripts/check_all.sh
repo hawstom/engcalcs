@@ -89,6 +89,14 @@ run_check() {
 
 cd "$ROOT" || exit 2
 echo "Automated checks — $(date '+%Y-%m-%d %H:%M')"
+# The tree this run is judged on, taken once the slot is ours. Empty when the tree is not clean,
+# and then nothing is stamped at the end.
+START_TREE=""
+RUN_LOG=$(readlink "/proc/$$/fd/1" 2>/dev/null || echo -)
+if [ $FAST -eq 0 ]; then
+	START_TREE=$(sh "$DIR/check_all_stamp.sh" begin)
+	[ -n "$START_TREE" ] || echo "The tree is not clean (git status --porcelain), so this run will not stamp."
+fi
 echo ""
 
 # --- Does it parse at all -------------------------------------------------------------------
@@ -532,16 +540,13 @@ if [ -n "$ADVISORY" ]; then
 fi
 echo "All blocking checks pass."
 
-# **THE STAMP THE pre-push HOOK READS.** It records the exact commit this run passed on, so
-# `dev/hooks/pre-push` can refuse a push of master that nobody verified. It is written ONLY on a
-# clean tree: a pass measured against uncommitted edits says nothing about the commit that will
-# actually be pushed, and a stamp that lies is worse than none. In .git/, so it is never committed
-# and never travels to another clone -- a stamp is a fact about THIS machine's last run.
+# **THE STAMP THE pre-push HOOK READS**: this run's tree joins the list of verified trees, from
+# any worktree, and only when the tree was clean and unchanged from start to end. See
+# dev/scripts/check_all_stamp.sh.
 if [ $FAST -eq 1 ]; then
 	echo "--fast: harnesses skipped, so nothing is stamped. Run without --fast before pushing master."
-elif [ -d .git ] && [ -z "$(git status --porcelain 2>/dev/null)" ]; then
-	git rev-parse HEAD > .git/check-all-passed 2>/dev/null && \
-		echo "Stamped $(git rev-parse --short HEAD) as verified (dev/hooks/pre-push reads this)."
+else
+	sh "$DIR/check_all_stamp.sh" record "$START_TREE" "$EC_CHECK_SLOT" "$RUN_LOG"
 fi
 echo ""
 echo "Not covered here, and worth knowing: rc's Robinson coefficients are still unverified (the"

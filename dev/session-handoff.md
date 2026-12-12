@@ -67,7 +67,7 @@ lines rather than appending corrections.
   user.name=$VAR` breaks on a space.
 - **Master hooks:** pre-commit refuses `--amend` and any non-merge commit; a fast-forward fires no
   hook, so always `--no-ff` into master. A forgotten generated file goes on a fix branch, then merge.
-  `check_all.sh` stamps only a clean tree, and pre-push refuses an unstamped master commit: commit, then run.
+  `check_all.sh` stamps only a tree clean from start to end, and pre-push refuses master unless its tree was stamped: commit, then run.
 - **A clean merge can still break the tree** (a rename on one side, an old call on the other), and two
   branches green alone can fail together. The suite runs on the merge commit; after every master merge
   into a branch, run the branch's suite (layout, seam checks and the panel guard in
@@ -133,8 +133,8 @@ lines rather than appending corrections.
   (`generate.sh` does it; hand-made and fix-branch worktrees do not, and 10 browser harnesses then
   read as defects with "playwright-core is not installed"). Symlink only there: a root-level
   `node_modules` link shows untracked and blocks `git worktree remove` (`rm` it first).
-- **A worktree's `check_all` never stamps** (its `.git` is a file); a master push needs its own run in
-  the main checkout, whose branch you never switch while a run is queued. Editing the main checkout
+- **A worktree's green `check_all` stamps its tree** for pre-push, in the common git dir. Never switch
+  a checkout's branch while a run is queued there (it then does not stamp). Editing the main checkout
   mid-run dirties the tree: make even one-line edits in a chore worktree; his edit arriving mid-run
   goes by patch to a worktree, then `git checkout --` in main.
 - **Never `git worktree remove --force`** without reading its `git status` (it destroyed uncommitted work).
