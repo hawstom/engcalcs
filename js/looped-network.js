@@ -2102,6 +2102,10 @@ var EngCalcs = EngCalcs || {};
 					out.boxes.push(vb);
 				}
 			}
+			if (le && le.cvG) {
+				a = linkSymbolPlace(l);
+				if (a) { vb = Collide.box(a.x, a.y, cvSymbolSize(), cvSymbolSize(), a.angle); vb.kind = 'symbol'; out.boxes.push(vb); }
+			}
 			for (i = 1; i < pts.length; i++) {
 				// OWNED BY ITS OWN LINK, exactly as a leader is owned by its own label. A link's
 				// data label sits ON its pipe by design -- that is how a reader tells whose number
@@ -12406,6 +12410,7 @@ var EngCalcs = EngCalcs || {};
 			le.handles.forEach(function (h) { h.setAttribute('r', VERTEX_HANDLE_R * k); });
 			updateArrow(l.id);
 			resizePumpSymbol(l.id);
+			syncCheckValveSymbol(l.id);
 		});
 	}
 
@@ -14771,6 +14776,7 @@ var EngCalcs = EngCalcs || {};
 				resizePumpSymbol(l.id); positionPumpSymbol(l.id);
 			});
 		}
+		syncCheckValveSymbol(l.id);
 		// **NOT WHILE THE WHOLE DRAWING IS BEING REBUILT.** A project switch lays every label out
 		// once at the end -- restored from what this tab had worked out, or computed in the one
 		// deferred pass -- so laying this one out HERE is work that is thrown away a moment later,
@@ -14790,6 +14796,39 @@ var EngCalcs = EngCalcs || {};
 	// **A PUMP AND A VALVE ARE DIFFERENT WIDTHS**, 2.5U and 1.5U of the junction unit, so the one
 	// square box they used to share is now one per type. The divisions are worked in the constants
 	// block above; these are the results.
+	// **A PIPE'S CHECK VALVE IS DRAWN ON IT** (Task 870; Maurizio, 2026-12-08: see on the map, as in
+	// EPANET, whether a pipe has one). EPANET 2.2's own GUI draws pumps and valves with a marker
+	// and a pipe with a plain line (USEPA/SWMM-EPANET_User_Interface, src/ui/map_tools.py; its Pipe
+	// manual page: "any flow in the pipe must be from the Start node to the End node"), so this is
+	// ours: a triangle with a bar at its tip, at the half-way point of the polyline (linkSymbolPlace(),
+	// the pump's and valve's station), turned to the segment it lands on, pointing from the start
+	// node to the end node, the only way a check-valve pipe passes flow. It reads the status through
+	// effective(), so a scenario's override draws and a Reverse redraws. Size is the valve's scaled
+	// down; a solid mark, no grab shape (the pipe's own band takes the press).
+	var CV_BOX = 1.9;
+	function cvSymbolSize() { return CV_BOX * symbolFactor(); }
+	function linkHasCheckValve(l) { return !!l && l.type === 'pipe' && effective(l, 'status') === 'cv'; }
+	function syncCheckValveSymbol(id) {
+		var l = linkById(id), le = linkEls[id], pl, size, k;
+		if (!le) { return; }
+		if (!linkHasCheckValve(l) || !linkSymbolLayer && !nodesLayer) {
+			if (le.cvG) { le.cvG.remove(); le.cvG = null; }
+			return;
+		}
+		pl = linkSymbolPlace(l);
+		if (!pl) { if (le.cvG) { le.cvG.remove(); le.cvG = null; } return; }
+		if (!le.cvG) {
+			le.cvG = el('g', { 'class': 'lpn-link-symbol lpn-link-symbol-cv', 'data-cv-link': id }, linkSymbolLayer || nodesLayer);
+			le.cvBox = el('g', {}, le.cvG);
+			el('path', { 'class': 'lpn-cv-body', d: 'M6 5L18 12L6 19Z' }, le.cvBox);
+			el('path', { 'class': 'lpn-cv-bar', d: 'M19.5 4.5V19.5' }, le.cvBox);
+		}
+		size = cvSymbolSize(); k = size / SYMBOL_VIEWBOX;
+		le.cvG.setAttribute('transform', 'translate(' + pl.x + ',' + pl.y + ') rotate(' + pl.angle + ')');
+		le.cvBox.setAttribute('transform', 'scale(' + k + ') translate(-12,-12)');
+		le.cvBox.lastChild.setAttribute('stroke-width', 2.5);
+		le.cvG.classList.toggle('lpn-inactive', !linkLive(l));
+	}
 	var PUMP_BOX = 4.3323, VALVE_BOX = 2.8160;
 	function pumpSymbolSize(type) {
 		return (type === 'valve' ? VALVE_BOX : PUMP_BOX) * symbolFactor();
@@ -16933,6 +16972,7 @@ var EngCalcs = EngCalcs || {};
 		if (l.lenAuto && inBaseFor(categoryOf('x', 'node'))) { l._length = linkAutoLength(l); noteAutoLength(l); }   // base-write: in Base the drawing IS the document
 		updateArrow(id);
 		positionPumpSymbol(id);
+		syncCheckValveSymbol(id);
 	}
 
 	// The text tracks the drag point continuously and never jumps; only the leader's attachment edge
@@ -17214,6 +17254,7 @@ var EngCalcs = EngCalcs || {};
 		le.leader.remove();
 		(le.repeats || []).forEach(function (r) { r.text.remove(); if (r.lblHit) { r.lblHit.remove(); } });
 		if (le.symbolG) { le.symbolG.remove(); }
+		if (le.cvG) { le.cvG.remove(); }
 	}
 	// **TUNNEL VISION, NOT A FULL LABEL PLACEMENT PASS** (Tom, on the stale-snapshot ruling: "we can
 	// have tunnel vision on only the label we change"). This used to end with refreshLabelText() --
@@ -85071,6 +85112,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		le.line.classList.toggle('lpn-inactive', off);
 		le.text.classList.toggle('lpn-inactive', off);
 		if (le.symbolG) { le.symbolG.classList.toggle('lpn-inactive', off); }
+		syncCheckValveSymbol(el.id);
 	}
 	// The whole-drawing pass, for the events that genuinely move every element's answer: switching
 	// scenario, deleting one, pushing to base, rebuilding the DOM. An ordinary property edit is not

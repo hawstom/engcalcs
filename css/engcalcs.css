@@ -1957,6 +1957,10 @@ html[lang="zh"] .ec-welcome {
    against a circle), which is the test every symbol here is held to and the only one that survives
    greyscale, print, and a colour-blind reader. */
 .lpn-link-symbol-valve { color: var(--lpn-map-ink); }
+/* A pipe's check valve (Task 870): a solid triangle with a bar at its tip, in the map ink like a valve. */
+.lpn-link-symbol-cv { color: var(--lpn-map-ink); }
+.lpn-cv-body { fill: currentColor; stroke: none; }
+.lpn-cv-bar { fill: none; stroke: currentColor; }
 /* Opaque patch behind a symbol's own linework (prependSymbolBackdrop() in looped-network.js) so a
    pipe running under a reservoir's open tank or a pump's unfilled casing doesn't show through --
    the icon's own paths are untouched, this only paints underneath them. */
