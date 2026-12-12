@@ -43,6 +43,9 @@ const L = loadLoopedNetwork(
 	"\t\tctlNamedLines: ctlNamedLines, ctlSetNameProblem: ctlSetNameProblem, libImportRun: libImportRun, libraryExportSheets: libraryExportSheets,\n" +
 	"\t\tsetViewed: function (n) { libCtlViewed = n; }, viewed: function () { return libCtlViewed; }, libSel: function () { return libSel; },\n" +
 	"\t\tapplyScenarioChange: applyScenarioChange, ctlSetExtras: ctlSetExtras, ctlViewedName: ctlViewedName,\n" +
+	"\t\tsyncWellControls: syncWellControls, ctlSetUniqueName: ctlSetUniqueName, scenarioControlSetFor: scenarioControlSetFor,\n" +
+	"\t\tscenarioControlSetStale: scenarioControlSetStale, ctlSetLoadRenamed: function () { return ctlSetLoadRenamed; },\n" +
+	"\t\tctlSetRunControlsOf: ctlSetRunControlsOf, ctlLibKey: ctlLibKey,\n" +
 	"\t\tsettingTableChoices: settingTableChoices, categoryOfSetting: categoryOfSetting,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
@@ -206,9 +209,11 @@ function fixInpUnits(text) {
 	open();
 	{
 		const sv = JSON.parse(fs.readFileSync(NET1, 'utf8'));
-		sv.controlSets = [{ id: 'A', controls: [], rules: [] }, { id: 'A', controls: [], rules: [] }, { id: 'Set 1', controls: [], rules: [] }, { id: 'B', controls: [], rules: [] }];
+		sv.controlSets = [{ id: 'A', controls: [], rules: [] }, { id: 'a', controls: [], rules: [] }, { id: 'Set 1', controls: [ctl('LINK 9 CLOSED AT TIME 5')], rules: [] }, { id: 'B', controls: [], rules: [] }];
 		L.applySaved(L.migrateSaved(sv));
-		ok('on load a repeated set name and one equal to the first set\'s are dropped', L.ctlSetNames().join() === 'Set 1,A,B', L.ctlSetNames().join());
+		ok('on load a set name repeated (case aside) or equal to the first set\'s is renamed, never dropped', L.ctlSetNames().join() === 'Set 1,A,a (2),Set 1 (2),B', L.ctlSetNames().join());
+		ok('...its controls come with it, and the open reports the renames', L.ctlSetExtras()[2].controls.length === 1 && L.ctlSetLoadRenamed().join() === 'a > a (2),Set 1 > Set 1 (2)', L.ctlSetLoadRenamed().join());
+		ok('a unique name is found case-insensitively', L.ctlSetUniqueName('set 1') === 'set 1 (3)' && L.ctlSetUniqueName('b') === 'b (2)');
 	}
 
 	open();
@@ -258,6 +263,68 @@ function fixInpUnits(text) {
 		L.setViewed('Night');
 		ok('...and is not said about another set, where it would be false', noteOf() === 0);
 		L.switchScenario(L.baseScenario().id);
+	}
+
+	head('8. review round: the Well\'s controls, in every set');
+	open();
+	{
+		const wellA = { id: 'W1', links: ['x', '9'], tank: '2', pumpOn: 3, pumpOff: 6 };
+		const d = L.getDoc();
+		L.syncWellControls(wellA);
+		const own = () => L.getDoc().controls.filter((c) => c.asm === 'W1').map((c) => c.raw).join('|');
+		ok('the Well wrote its two controls into the first set', L.getDoc().controls.filter((c) => c.asm === 'W1').length === 2, own());
+		const firstLen = d.controls.length;
+		L.ctlSetAdd('Night', null);
+		L.ctlSetStore('Night', 'controls', shutSet());
+		L.setViewed('Night');
+		wellA.pumpOn = 2; L.syncWellControls(wellA);
+		ok('editing the Well while another set is viewed leaves that set and the first set\'s own controls alone',
+			L.getDoc().controls.length === firstLen && L.ctlSetExtras()[0].controls.length === 2 && /BELOW 2\b/.test(own()) && L.getDoc().controls.length > 2, own());
+		L.setViewed(null);
+		ok('the Well\'s controls apply in the other set too: its run holds them first', (function () {
+			const run = L.ctlSetRunControlsOf('Night');
+			return run.length === 4 && run[0].asm === 'W1' && run[1].asm === 'W1' && run[2].asm === undefined;
+		}()));
+		ok('the first set\'s run controls are the first set, untouched', L.ctlSetRunControlsOf('Set 1') === L.getDoc().controls);
+		const S8 = L.createScenario('Night run');
+		L.switchScenario(S8.id);
+		L.setScenarioSetting(L.activeScenario(), ['controlSet'], 'Night');
+		const mt = (L.assembleModel().time || {}).controls || [];
+		ok('a scenario on Night runs the Well\'s controls and Night\'s own', mt.length === 4 && mt.filter((c) => c.condition && c.condition.kind === 'node').length === 2, JSON.stringify(mt.map((c) => c.raw || c)));
+		const lines = ctlLines(L.exportInp());
+		ok('its .inp export keeps the Well\'s pump controls and Night\'s, and none of Set 1\'s own', lines.some((l) => /BELOW 2\b/.test(l)) && lines.some((l) => /ABOVE 6\b/.test(l)) && lines.some((l) => /CLOSED AT TIME 5/i.test(l)) && lines.length === 4, lines.join(' | '));
+		L.ctlSetAdd('Copy', 'Set 1');
+		ok('Copy set does not copy the Well\'s controls', L.ctlSetExtras().filter((x) => x.id === 'Copy')[0].controls.every((c) => c.asm === undefined) && L.ctlSetExtras().filter((x) => x.id === 'Copy')[0].controls.length === firstLen - 2);
+		// 6. a stated set that is not there inherits what the parent runs
+		L.switchScenario(L.baseScenario().id);
+		L.getDoc().controlSet = 'Night';
+		L.switchScenario(S8.id);
+		L.setScenarioSetting(L.activeScenario(), ['controlSet'], 'Gone');
+		ok('a scenario stating a set that does not exist runs what its parent runs, not the first set', L.scenarioControlSetFor(L.activeScenario()) === 'Night' && L.ctlActiveName() === 'Night');
+		ok('...and the stale name is reported for the Settings row', L.scenarioControlSetStale(L.activeScenario()) === 'Gone');
+		const C8 = L.createScenario('Child of Night run', S8.id);
+		L.switchScenario(C8.id);
+		ok('a child inheriting the stale name runs the same fallback', L.ctlActiveName() === 'Night' && L.scenarioControlSetStale(L.activeScenario()) === 'Gone');
+		L.switchScenario(L.baseScenario().id);
+		delete L.getDoc().controlSet;
+		ok('the Libraries key changes with the scenario or the set, not with a Settings edit', (function () {
+			const k = L.ctlLibKey(); L.setViewed('Night'); const k2 = L.ctlLibKey(); L.setViewed(null); return k !== k2 && L.ctlLibKey() === k;
+		}()));
+	}
+
+	head('9. import: every set of the file is a set');
+	open();
+	L.ctlSetAdd('Night', null);
+	{
+		const r = L.libImportRun({ v: 6, units: {}, controlSetName: 'Normal', controls: [L.libReadControl('LINK 9 CLOSED AT TIME 3').rec], rules: [],
+			controlSets: [{ id: 'Spare', controls: [], rules: [] }] }, 'f.lwn', ['controls', 'rules', 'ctlsets']);
+		ok('the file\'s first set, named Normal, comes in as a new set of that name', L.ctlSetNames().join() === 'Set 1,Night,Normal,Spare', L.ctlSetNames().join());
+		ok('...with its controls, and this project\'s first set untouched', L.ctlSetExtras().filter((x) => x.id === 'Normal')[0].controls.length === 1 && L.getDoc().controls.every((c) => !/AT TIME 3/.test(c.raw || '')));
+		ok('an empty set of the file is imported too', L.ctlSetExtras().filter((x) => x.id === 'Spare').length === 1);
+		L.libImportRun({ v: 6, units: {}, controlSetName: 'normal', controls: [L.libReadControl('LINK 9 CLOSED AT TIME 4').rec], rules: [] }, 'g.lwn', ['controls']);
+		ok('a later file whose first set has that name (case aside) merges into it', L.ctlSetNames().length === 4 && L.ctlSetExtras().filter((x) => x.id === 'Normal')[0].controls.length === 2);
+		L.libImportRun({ v: 6, units: {}, controlSetName: 'Empty one', controls: [], rules: [] }, 'h.lwn', ['controls', 'rules']);
+		ok('a first set with nothing in it still comes in as a set', L.ctlSetNames().indexOf('Empty one') >= 0);
 	}
 
 	console.log('\n' + (fails ? fails + ' FAILED' : 'all passed'));
