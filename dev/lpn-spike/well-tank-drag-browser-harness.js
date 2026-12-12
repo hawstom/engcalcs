@@ -183,6 +183,13 @@ async function main() {
 		// The plain Well, spliced into a pipe or on open ground, shows the same ring at once.
 		console.log('\n--- Well ---');
 		await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(1000);
+		for (const lbl of ['Pump+', 'Valve+']) {
+			await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(800);
+			await a.menuClickSub('Insert', lbl, 'project');
+			await P.mouse.click(500, 400); await a.settle(800);
+			ok(lbl + ': nothing is selected right after the insertion (Tom, 2026-12-12)', (await selectedNow()) === 0, String(await selectedNow()));
+		}
+		await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(1000);
 		await a.menuClickSub('Insert', 'Well', 'project');
 		await P.mouse.click(500, 400); await a.settle(800);
 		ok('Well: nothing is selected right after the insertion', (await selectedNow()) === 0, String(await selectedNow()));
@@ -208,7 +215,7 @@ async function main() {
 		};
 		const plainSel = await afterInsert('Junction', [[900, 400]]);
 		ok('a junction was selected before the insert (' + plainSel.was + ' marked)', plainSel.was > 0);
-		for (const [label, clicks] of [['Well', [[900, 400]]], ['Well with tank', [[900, 400], [1000, 400], [1100, 600]]], ['Well with pressure tank', [[900, 400], [1000, 400], [1100, 600]]]]) {
+		for (const [label, clicks] of [['Well', [[900, 400]]], ['Pump+', [[900, 400]]], ['Valve+', [[900, 400]]], ['Well with tank', [[900, 400], [1000, 400], [1100, 600]]], ['Well with pressure tank', [[900, 400], [1000, 400], [1100, 600]]]]) {
 			const r = await afterInsert(label, clicks);
 			ok(label + ': inserting leaves the earlier selection exactly as a plain Junction insert does (' + JSON.stringify(plainSel.ids) + ')', r.ids === plainSel.ids, JSON.stringify(r));
 		}
