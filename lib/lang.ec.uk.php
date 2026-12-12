@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='Яка приблизна ширина пр�
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Швидка клавіша: натисніть {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Комбінація клавіш: натисніть {key} або {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Ланцюжок вузлів і труб: укажіть точку на карті, щоб додати вузол, потім указуйте кожну наступну точку, щоб додати трубу й вузол. Укажіть наявний вузол, щоб продовжити від нього. Натисніть Escape, щоб завершити ланцюжок.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Фігура';

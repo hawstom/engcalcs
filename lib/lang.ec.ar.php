@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='ما هو عرض المشروع تقريبا
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='اختصار: اضغط {key}.';
-$ec_lang['lpn_tool_key_hint_two']='اختصار: اضغط {key} أو {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='سلسلة من الملتقيات والأنابيب: حدّد نقطة على الخريطة لإضافة ملتقى، ثم حدّد كل نقطة تالية لإضافة أنبوب وملتقى. حدّد عقدة موجودة للمتابعة منها. اضغط Escape لإنهاء السلسلة.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='شكل';

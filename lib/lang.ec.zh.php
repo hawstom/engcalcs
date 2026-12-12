@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='项目大致有多宽（东西向）？';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}：{tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='快捷键：按 {key}。';
-$ec_lang['lpn_tool_key_hint_two']='快捷键：按 {key} 或 {key2}。';
 $ec_lang['lpn_tool_add_chain_tip']='连续添加节点和管道：在地图上指定一个点以添加节点，然后依次指定下一个点以添加一根管道和一个节点。指定已有节点可从该节点继续。按 Escape 键结束连续添加。';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='形状';

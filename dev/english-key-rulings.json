@@ -8002,16 +8002,6 @@
             "ruled": "2026-09-09",
             "answer": "OK."
         },
-        "lpn_tool_key_hint": {
-            "on": "Shortcut: press {key}.",
-            "ruled": "2026-09-07",
-            "answer": "OK."
-        },
-        "lpn_tool_key_hint_two": {
-            "on": "Shortcut: press {key} or {key2}.",
-            "ruled": "2026-09-14",
-            "answer": "OK"
-        },
         "lpn_tool_zoom_extent_tip": {
             "on": "Fit the whole network to the map window. For Zoom Window with no fit first, press W or click the small triangle in the corner of the Zoom to fit toolbar button. See also upper right map zoom controls.",
             "ruled": "2026-10-08",

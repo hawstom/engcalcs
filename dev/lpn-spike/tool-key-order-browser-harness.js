@@ -83,10 +83,9 @@ async function main() {
 		ok('the Insert group is Chain first, then Junction', ins[0] === 'add-chain' && ins[1] === 'add-junction', ins.join(' '));
 		const ci = strip.findIndex((b) => b.t === 'add-chain'), ji = strip.findIndex((b) => b.t === 'add-junction');
 		ok('Chain sits immediately before Junction', ji === ci + 1, ci + ',' + ji);
-		const hint = await a.lang('lpn_tool_key_hint');
 		WANT.forEach((m, d) => {
 			const b = strip.find((x) => x.t === m);
-			ok(m + ' tip carries "' + hint.replace('{key}', String(d)) + '"', b && b.tip.indexOf(hint.replace('{key}', String(d))) >= 0, b && b.tip);
+			ok(m + ' tip head carries "(' + d + ')"', b && new RegExp('\\(' + d + '( / [^)]+)?\\)').test(b.tip.split('\n')[0]), b && b.tip);
 		});
 
 		console.log('\n--- the Insert menu lists Chain first ---');

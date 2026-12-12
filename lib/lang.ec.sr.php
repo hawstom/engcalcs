@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='Отприлике колика је шир�
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Пречица: притисните {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Пречица: притисните {key} или {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Ланац чворова и цеви: одредите тачку на мапи да бисте додали чвор, а затим одредите сваку следећу тачку да бисте додали цев и чвор. Одредите постојећи чвор да бисте наставили од њега. Притисните Escape да завршите ланац.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Фигура';

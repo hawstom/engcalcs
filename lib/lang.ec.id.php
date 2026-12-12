@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='Kira-kira berapa lebar proyek dari timur ke 
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Pintasan: tekan {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Pintasan: tekan {key} atau {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Rantaikan simpul dan pipa: tentukan titik pada peta untuk menambahkan simpul, lalu tentukan setiap titik berikutnya untuk menambahkan pipa dan simpul. Tentukan simpul yang sudah ada untuk melanjutkan dari simpul itu. Tekan Escape untuk mengakhiri rantai.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Bentuk';

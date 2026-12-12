@@ -20258,12 +20258,12 @@ var EngCalcs = EngCalcs || {};
 		// the accessible name alone.
 		function tipOnly(btn, tip) { if (tip) { EngCalcs.setTipText(btn, tip); } }
 		if (inBtn) {
-			EngCalcs.setIconLabel(inBtn, 'zoom-in', pc.lpn_zoom_in || 'Zoom in', pc.lpn_zoom_in_tip);
+			EngCalcs.setIconLabel(inBtn, 'zoom-in', pc.lpn_zoom_in || 'Zoom in', null);
 			tipOnly(inBtn, pc.lpn_zoom_in_tip);
 			inBtn.addEventListener('click', function () { keyZoom(1.1); });
 		}
 		if (outBtn) {
-			EngCalcs.setIconLabel(outBtn, 'zoom-out', pc.lpn_zoom_out || 'Zoom out', pc.lpn_zoom_out_tip);
+			EngCalcs.setIconLabel(outBtn, 'zoom-out', pc.lpn_zoom_out || 'Zoom out', null);
 			tipOnly(outBtn, pc.lpn_zoom_out_tip);
 			outBtn.addEventListener('click', function () { keyZoom(1 / 1.1); });
 		}
@@ -55336,7 +55336,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		toolbarIconIndex.push({ el: el, icon: iconName, name: name, tip: tip });
 	}
-	function setIconLabel(el, iconName, name, tip) {
+	function setIconLabel(el, iconName, name, tip, keys) {
 		// **A REPAINT MUST NOT LEAVE TWO TIPS ON ONE BUTTON** (Tom, 2026-09-08: *"Two tips appear
 		// when I hover on the toolbar icon, one is our styled tip. The other is the browser tip.
 		// Only on this button."*).
@@ -55357,7 +55357,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var prior = window.bootstrap && window.bootstrap.Tooltip &&
 			window.bootstrap.Tooltip.getInstance ? window.bootstrap.Tooltip.getInstance(el) : null;
 		if (prior) { prior.dispose(); }
-		EngCalcs.setIconLabel(el, iconName, name, tip);
+		EngCalcs.setIconLabel(el, iconName, name, tip, keys);
 		if (prior && EngCalcs.initTips) { EngCalcs.initTips(el.parentNode || el); }
 		// Help, What the toolbar icons mean is DERIVED from this list; before this, cycling the
 		// area tool three times listed the area button four times.
@@ -57642,11 +57642,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// the small-screen breakpoint a door, where the whole toolbar is hidden -- the same
 			// reason Select itself has a row above.
 			{ icon: 'select-window', pointerOnly: true, label: pc.lpn_tool_area_window || 'Select a window',
-				tip: toolTipWithKey('select-area', pc.lpn_tool_area_tip), fn: function () { setSelectAreaShape('window'); } },
+				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('window'); } },
 			{ icon: 'select-lasso', pointerOnly: true, label: pc.lpn_tool_area_lasso || 'Select a lasso',
-				tip: toolTipWithKey('select-area', pc.lpn_tool_area_tip), fn: function () { setSelectAreaShape('lasso'); } },
+				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('lasso'); } },
 			{ icon: 'select-polygon', pointerOnly: true, label: pc.lpn_tool_area_polygon || 'Select a polygon',
-				tip: toolTipWithKey('select-area', pc.lpn_tool_area_tip), fn: function () { setSelectAreaShape('polygon'); } },
+				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('polygon'); } },
 			{ icon: 'undo', label: pc.lpn_tool_undo || 'Undo', tip: pc.lpn_tool_undo_tip, hotkey: 'Mod+Z', fn: undo },
 			// Find sits with Undo and Delete because it acts on the ELEMENTS, which is what this
 			// menu is about; View holds the things that change how the map is drawn. Every editor
@@ -57710,51 +57710,41 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// digit, shown in the tip through this same table. The letter is the English "figure"; Shape's
 	// own name has no free initial (S is the Shapes table and the mnemonics).
 	var LPN_TOOL_ALT_KEYS = { 'select': 'Esc', 'delete': 'Delete', 'add-shape': 'F' };
-	function toolTipWithKey(mode, tip) {
-		var pc = EngCalcs.pageConfig || {}, key = toolKeyFor(mode), alt = LPN_TOOL_ALT_KEYS[mode] || null;
-		if (key && alt) {
-			return (tip ? tip + ' ' : '')
-				+ (pc.lpn_tool_key_hint_two || 'Shortcut: {key} or {key2}')
-					.replace('{key}', key).replace('{key2}', alt);
-		}
-		if (key || alt) {
-			return (tip ? tip + ' ' : '')
-				+ (pc.lpn_tool_key_hint || 'Shortcut: {key}').replace('{key}', key || alt);
-		}
-		return tip;
+	// The key text for a tool's tip head, "3" or "1 / Esc": constants from the tables above, never
+	// translated. null when the tool has no key.
+	function toolKeysText(mode) {
+		var key = toolKeyFor(mode), alt = LPN_TOOL_ALT_KEYS[mode] || null;
+		if (key && alt) { return key + ' / ' + alt; }
+		return key || alt || null;
 	}
 	// **A IS AREA SELECT** (Tom, 2026-10-13): a named key like Esc, shown in the tip through this table.
 	LPN_TOOL_ALT_KEYS['select-area'] = 'A';
 	function insertAssetRows() {
 		var pc = EngCalcs.pageConfig || {};
 		return [
-			// **EVERY ROW CARRIES THE TOOLBAR BUTTON'S OWN TIP, SHORTCUT AND ALL** (Tom, 2026-09-19:
-			// *"The Customer menu/toolbar tip should indicate Shortcut: 8. And that should be the
-			// truth. 8 to start Add Customer."*). The strings already existed and were reaching one
-			// of the two doors: a reader who opens the menu rather than hovering the strip was told
-			// nothing at all, about any of the eight tools. No new key, and the digit still comes
-			// from LPN_TOOL_KEYS rather than from a translator.
-			{ icon: 'chain', pointerOnly: true, label: pc.lpn_tool_add_chain || 'Junction Pipe Chain', tip: toolTipWithKey('add-chain', pc.lpn_tool_add_chain_tip), hotkey: toolKeyFor('add-chain'), fn: function () { setMode('add-chain'); } },
-			{ icon: 'junction', pointerOnly: true, label: pc.lpn_tool_add_junction || 'Junction', tip: toolTipWithKey('add-junction'), hotkey: toolKeyFor('add-junction'), fn: function () { setMode('add-junction'); } },
-			{ icon: 'reservoir', pointerOnly: true, label: pc.lpn_tool_add_reservoir || 'Reservoir', tip: toolTipWithKey('add-reservoir'), hotkey: toolKeyFor('add-reservoir'), fn: function () { setMode('add-reservoir'); } },
+			// **A ROW CARRIES THE HELP LINE ONLY** (Tom, 2026-12-12): the row already shows its key
+			// right-aligned (hotkey), so the tip never repeats it. Its head would repeat the label.
+			{ icon: 'chain', pointerOnly: true, label: pc.lpn_tool_add_chain || 'Junction Pipe Chain', tip: pc.lpn_tool_add_chain_tip, hotkey: toolKeyFor('add-chain'), fn: function () { setMode('add-chain'); } },
+			{ icon: 'junction', pointerOnly: true, label: pc.lpn_tool_add_junction || 'Junction', hotkey: toolKeyFor('add-junction'), fn: function () { setMode('add-junction'); } },
+			{ icon: 'reservoir', pointerOnly: true, label: pc.lpn_tool_add_reservoir || 'Reservoir', hotkey: toolKeyFor('add-reservoir'), fn: function () { setMode('add-reservoir'); } },
 			{ icon: 'well', pointerOnly: true, label: pc.lpn_tool_add_well || 'Well', tip: pc.lpn_tool_add_well_tip, fn: function () { setMode('add-well'); } },
 			{ icon: 'welltank', pointerOnly: true, label: pc.lpn_tool_add_welltank || 'Well with tank', tip: pc.lpn_tool_add_welltank_tip, fn: function () { setMode('add-welltank'); } },
 			{ icon: 'welltankp', pointerOnly: true, label: pc.lpn_tool_add_welltankp || 'Well with pressure tank', tip: pc.lpn_tool_add_welltankp_tip, fn: function () { setMode('add-welltankp'); } },
-			{ icon: 'tank', pointerOnly: true, label: pc.lpn_tool_add_tank || 'Tank', tip: toolTipWithKey('add-tank'), hotkey: toolKeyFor('add-tank'), fn: function () { setMode('add-tank'); } },
-			{ icon: 'pipe', pointerOnly: true, label: pc.lpn_tool_add_pipe || 'Pipe', tip: toolTipWithKey('add-pipe'), hotkey: toolKeyFor('add-pipe'), fn: function () { setMode('add-pipe'); } },
+			{ icon: 'tank', pointerOnly: true, label: pc.lpn_tool_add_tank || 'Tank', hotkey: toolKeyFor('add-tank'), fn: function () { setMode('add-tank'); } },
+			{ icon: 'pipe', pointerOnly: true, label: pc.lpn_tool_add_pipe || 'Pipe', hotkey: toolKeyFor('add-pipe'), fn: function () { setMode('add-pipe'); } },
 			{ icon: 'virtual', pointerOnly: true, label: pc.lpn_tool_add_virtual || 'Virtual pipe', tip: pc.lpn_tool_add_virtual_tip, fn: function () { setMode('add-virtual'); } },
-			{ icon: 'pump', pointerOnly: true, label: pc.lpn_tool_add_pump || 'Pump', tip: toolTipWithKey('add-pump'), hotkey: toolKeyFor('add-pump'), fn: function () { setMode('add-pump'); } },
+			{ icon: 'pump', pointerOnly: true, label: pc.lpn_tool_add_pump || 'Pump', hotkey: toolKeyFor('add-pump'), fn: function () { setMode('add-pump'); } },
 			{ icon: 'pumpplus', pointerOnly: true, label: pc.lpn_tool_add_pumpplus || 'Pump+', tip: pc.lpn_tool_add_pumpplus_tip, fn: function () { setMode('add-pumpplus'); } },
-			{ icon: 'valve', pointerOnly: true, label: pc.lpn_tool_add_valve || 'Valve', tip: toolTipWithKey('add-valve'), hotkey: toolKeyFor('add-valve'), fn: function () { setMode('add-valve'); } },
+			{ icon: 'valve', pointerOnly: true, label: pc.lpn_tool_add_valve || 'Valve', hotkey: toolKeyFor('add-valve'), fn: function () { setMode('add-valve'); } },
 			{ icon: 'valveplus', pointerOnly: true, label: pc.lpn_tool_add_valveplus || 'Valve+', tip: pc.lpn_tool_add_valveplus_tip, fn: function () { setMode('add-valveplus'); } },
 			// **AFTER THE VALVE AND BEFORE THE TEXT** (Task 247). The order is the sentence a
 			// person draws in -- junctions, the sources that feed them, the pipe that joins them,
 			// the two things you put ON a pipe -- and a meter is the third thing you put on a pipe.
 			// Text stays last, being the only tool that adds nothing hydraulic.
-			{ icon: 'customer', pointerOnly: true, label: pc.lpn_tool_add_meter || 'Customer', tip: toolTipWithKey('add-meter', pc.lpn_tool_add_meter_tip), hotkey: toolKeyFor('add-meter'), fn: function () { setMode('add-meter'); } },
-			{ icon: 'text', pointerOnly: true, label: pc.lpn_tool_add_text || 'Text', tip: toolTipWithKey('add-text'), hotkey: toolKeyFor('add-text'), fn: function () { setMode('add-text'); } },
+			{ icon: 'customer', pointerOnly: true, label: pc.lpn_tool_add_meter || 'Customer', tip: pc.lpn_tool_add_meter_tip, hotkey: toolKeyFor('add-meter'), fn: function () { setMode('add-meter'); } },
+			{ icon: 'text', pointerOnly: true, label: pc.lpn_tool_add_text || 'Text', hotkey: toolKeyFor('add-text'), fn: function () { setMode('add-text'); } },
 			// Beside Text, the other tool that adds nothing hydraulic (Task 779). No digit is left.
-			{ icon: 'shape', pointerOnly: true, label: pc.lpn_tool_add_shape || 'Shape', tip: toolTipWithKey('add-shape', pc.lpn_tool_add_shape_tip), hotkey: 'F', fn: function () { setMode('add-shape'); } },
+			{ icon: 'shape', pointerOnly: true, label: pc.lpn_tool_add_shape || 'Shape', tip: pc.lpn_tool_add_shape_tip, hotkey: 'F', fn: function () { setMode('add-shape'); } },
 		];
 	}
 	// The walkthroughs live on Tom's blog, so this is the one menu action in the bar that leaves the
@@ -58056,15 +58046,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		return null;
 	}
-	// The tip without the "Shortcut: N" toolTipWithKey() appended: the key has a <kbd> of its own.
-	function guideTipText(b) {
-		var tip = String(b.tip || ''), t = b.el && b.el.dataset ? b.el.dataset.tool : null, suffix;
-		if (t) {
-			suffix = toolTipWithKey(t, '');
-			if (suffix && tip.slice(-suffix.length) === suffix) { tip = tip.slice(0, -suffix.length).trim(); }
-		}
-		return tip;
-	}
+	// The help text alone: the key is not in it any more, and has a <kbd> of its own here.
+	function guideTipText(b) { return String(b.tip || ''); }
 	function guideKeysFor(b, twin) {
 		var t = b.el && b.el.dataset ? b.el.dataset.tool : null, keys = [], k, alt;
 		if (t) {
@@ -61413,7 +61396,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				var tip = (f.tip && pc[f.tip] ? pc[f.tip] + ' ' : '') +
 					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest));
-				setIconLabel(btn, f.icon, pc[f.key] || f.label, toolTipWithKey(g.slot, tip));
+				setIconLabel(btn, f.icon, pc[f.key] || f.label, tip, toolKeysText(g.slot));
 				if (btn.className.indexOf('lpn-tool-more') < 0) { btn.className += ' lpn-tool-more'; }
 				btn.dataset.tool = f.mode;
 				btn.setAttribute('aria-pressed', mode === f.mode ? 'true' : 'false');
@@ -61448,8 +61431,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// is selected and Esc returns to Select; the tip says what to press to do the thing
 			// the button is named for, which is what a reader is asking. The sentence Esc's SECOND
 			// press earns is in lpn_tip_select, because a shortcut line cannot hold it.
-			var tipText = toolTipWithKey(t.mode, t.tip);
-			setIconLabel(btn, t.icon, pc[t.key] || t.mode, tipText);
+			setIconLabel(btn, t.icon, pc[t.key] || t.mode, t.tip, toolKeysText(t.mode));
 			btn.setAttribute('aria-pressed', t.mode === mode ? 'true' : 'false');
 			btn.addEventListener('click', function () {
 				// Clicking the already-active tool toggles back to Select (Tom) rather than
@@ -61556,7 +61538,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// The button SHOWS the shape it will draw, so the strip always states which of the three is
 		// current -- otherwise the only way to find out is to drag and see what happens.
 		function paintAreaButton() {
-			setIconLabel(areaBtn, 'select-' + selectAreaShape, areaShapeLabel(), toolTipWithKey('select-area', pc.lpn_tool_area_tip));
+			setIconLabel(areaBtn, 'select-' + selectAreaShape, areaShapeLabel(), pc.lpn_tool_area_tip, toolKeysText('select-area'));
 			// ASSIGNED, not appended: setIconLabel() adds `ec-help` to whatever is already there, so
 			// `+=` on a button repainted on every shape change grew the class list without bound.
 			if (areaBtn.className.indexOf('lpn-tool-more') < 0) { areaBtn.className += ' lpn-tool-more'; }

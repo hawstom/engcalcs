@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='পূর্ব থেকে পশ্চি
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='শর্টকাট: {key} চাপুন।';
-$ec_lang['lpn_tool_key_hint_two']='শর্টকাট: {key} অথবা {key2} চাপুন।';
 $ec_lang['lpn_tool_add_chain_tip']='সংযোগস্থল ও পাইপ পরপর যোগ করুন: একটি সংযোগস্থল যোগ করতে মানচিত্রে একটি বিন্দু নির্দিষ্ট করুন, তারপর প্রতিটি পরের বিন্দু নির্দিষ্ট করে একটি পাইপ ও একটি সংযোগস্থল যোগ করুন। কোনো বিদ্যমান নোড থেকে চালিয়ে যেতে সেটি নির্দিষ্ট করুন। চেইন শেষ করতে Esc চাপুন।';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='চিত্র';

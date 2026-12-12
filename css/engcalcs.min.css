@@ -3720,6 +3720,7 @@ textarea.lpn-desc-ta {
 	font-family: inherit; font-size: inherit; line-height: 1.3; padding: 2px 4px;
 }
 .tooltip.ec-tip-lines .tooltip-inner { white-space: pre-line; text-align: start; max-width: 28em; }
+.tooltip.ec-tip-head .tooltip-inner::first-line { font-weight: 700; }
 .lpn-gjnet-beta { margin: 0 0 6px; font-size: 0.85em; color: var(--ec-ink-muted); cursor: help; }
 .lpn-dxfnet-p { margin: 0 0 8px; }
 .lpn-dxfnet-p.lpn-dxfnet-bold { font-weight: bold; }

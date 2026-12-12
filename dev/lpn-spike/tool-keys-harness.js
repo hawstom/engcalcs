@@ -34,7 +34,7 @@ const { ROOT, loadLoopedNetwork, setUnitSet } = require('./lpn-dom-stub.js');
 const L = loadLoopedNetwork(
 	"\t\tgetMode: function () { return mode; }, setMode: setMode,\n" +
 	"\t\ttoolKeys: function () { return LPN_TOOL_KEYS; },\n" +
-	"\t\tareaShape: function () { return selectAreaShape; }, areaTip: function () { return toolTipWithKey('select-area', 'T'); },\n" +
+	"\t\tareaShape: function () { return selectAreaShape; }, areaTip: function () { return toolKeysText('select-area'); },\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tlinksLayer = el('g', {}, world); nodesLayer = el('g', {}, world);\n" +
@@ -186,7 +186,7 @@ console.log('\n6. A IS AREA SELECT, WITH THE GUARDS THE DIGITS HAVE (Tom, 2026-1
 		press('a', o);
 		ok(mod[0] + '+A is left to the table and the browser', L.getMode() === 'select', L.getMode());
 	});
-	ok('the tip names the key: ' + JSON.stringify(L.areaTip()), L.areaTip() === 'T Shortcut: A', L.areaTip());
+	ok('the tip names the key: ' + JSON.stringify(L.areaTip()), L.areaTip() === 'A', L.areaTip());
 	// A is not a digit, so the digit map is unchanged and no digit is bound to the area tool.
 	ok('no digit is bound to select-area', Object.keys(L.toolKeys()).every(function (k) { return L.toolKeys()[k] !== 'select-area'; }));
 	const fs = require('fs');

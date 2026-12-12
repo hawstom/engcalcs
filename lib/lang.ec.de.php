@@ -1443,12 +1443,9 @@ $ec_lang['lpn_georef_size_prompt']='Wie breit ist das Projekt ungefähr, von Ost
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
 // One separator string, one composition site: a language that wants a colon, another dash, or the
 // explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
 // **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
 // LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
 // with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Tastenkürzel: {key} drücken.';
-$ec_lang['lpn_tool_key_hint_two']='Tastenkürzel: {key} oder {key2} drücken.';
 $ec_lang['lpn_tool_add_chain_tip']='Entnahmeknoten und Rohre verketten: Geben Sie einen Punkt auf der Karte an, um einen Entnahmeknoten hinzuzufügen, und geben Sie dann jeden weiteren Punkt an, um ein Rohr und einen Entnahmeknoten hinzuzufügen. Geben Sie einen vorhandenen Knoten an, um von ihm aus fortzufahren. Drücken Sie Esc, um die Kette zu beenden.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figur';

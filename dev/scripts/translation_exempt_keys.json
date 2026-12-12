@@ -601,11 +601,6 @@
             ],
             "reason": "'Tank' is the established German term for this element, per the glossary."
         },
-        "lpn_tip_join": {
-            "category": "placeholder",
-            "languages": "*",
-            "reason": "'{name} - {tip}' is two placeholders and a separator. There is nothing to translate; the separator is a per-language choice and matching English is one valid answer."
-        },
         "lpn_tool_add_reservoir": {
             "category": "cognate",
             "languages": [
