@@ -97,8 +97,9 @@ async function main() {
 		}, id);
 		// What the page drew: the symbol's centre (client px) and the screen direction of its tip (the body's apex minus its base).
 		const drawn = (id) => P.evaluate((id) => {
-			const g = document.querySelector('#lpn_canvas .lpn-link-symbol-cv[data-cv-link="' + id + '"]');
-			if (!g || getComputedStyle(g).display === 'none') { return null; }
+			// A project held aside by a switch keeps its own layers in the page, hidden: only the drawn one counts.
+			const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-cv[data-cv-link="' + id + '"]')).filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none')[0];
+			if (!g) { return null; }
 			const body = g.querySelector('.lpn-cv-body'), m = body.getScreenCTM(), svg = body.ownerSVGElement;
 			const at = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return { x: q.x, y: q.y }; };
 			const tip = at(18, 12), base = at(6, 12), r = g.getBoundingClientRect();
@@ -183,6 +184,51 @@ async function main() {
 		// The mark is no obstacle to a click on the pipe elsewhere, and a press on the mark itself still reaches the pipe.
 		const hit = await P.evaluate((id) => { const g = document.querySelector('#lpn_canvas .lpn-link-symbol-cv'); return getComputedStyle(g).pointerEvents; }, pick.id);
 		ok('the mark takes no press of its own (the pipe under it does)', hit === 'none', hit);
+
+		// ---- A BENT PIPE, A REVERSED ONE, AND A SCENARIO'S OWN CHECK VALVE (fixtures written from the shipped one) ----
+		const fs = require('fs'), os = require('os');
+		const base = JSON.parse(fs.readFileSync(path.join(REPO, 'dev', 'lpn-spike', 'well-test-net1.lwn'), 'utf8'));
+		const fixture = (name, edit) => {
+			const d = JSON.parse(JSON.stringify(base)); edit(d); d.project = Object.assign({}, d.project, { docId: 'cvfix' + name + process.pid, name: 'CV ' + name });
+			const f = path.join(os.tmpdir(), 'cv-fixture-' + process.pid + '-' + name + '.lwn');
+			fs.writeFileSync(f, JSON.stringify(d)); return f;
+		};
+		const pipeOf = (d) => d.links.find((l) => String(l.id) === '111');
+		const load = async (f) => { await P.setInputFiles('#lpn_project_file', f); await a.settle(2500); await P.keyboard.press('Escape'); await a.settle(300); };
+		const made = [];
+		try {
+			// 1. Bent: legs of 5, 40 and about 47 units, so the length-midpoint is in the third segment, not the first.
+			const bent = fixture('bent', (d) => { const l = pipeOf(d); l._status = 'cv'; l.verts = [{ x: 30, y: 65 }, { x: 70, y: 65 }]; });
+			made.push(bent); await load(bent);
+			const eb = await expect('111'), db = await drawn('111');
+			ok('a bent pipe: the mark is at the length-midpoint, which is not on the first segment', !!db && eb.bent && Math.hypot(db.x - eb.x, db.y - eb.y) < 3 && Math.abs(eb.ang - 90) > 10, db && JSON.stringify([db, eb]));
+			ok('a bent pipe: the mark points along the segment it lands on, start to end', !!db && near(db.ang, eb.ang, 3), db && db.ang.toFixed(1) + ' vs ' + eb.ang.toFixed(1));
+
+			// 2. Reversed: the same straight pipe with its two end nodes swapped in the document, as Reverse will leave it.
+			const fwd = fixture('fwd', (d) => { pipeOf(d)._status = 'cv'; });
+			const rev = fixture('rev', (d) => { const l = pipeOf(d); l._status = 'cv'; const t = l.from; l.from = l.to; l.to = t; });
+			made.push(fwd, rev); await load(fwd);
+			const df = await drawn('111'); await load(rev);
+			const dr = await drawn('111'), er = await expect('111');
+			ok('a pipe with its ends swapped redraws its mark pointing the other way', !!df && !!dr && near(Math.abs(dr.ang - df.ang), 180, 3) && near(dr.ang, er.ang, 3), df && dr && df.ang.toFixed(1) + ' -> ' + dr.ang.toFixed(1));
+			ok('and at the same place on the pipe', !!df && !!dr && Math.hypot(df.x - dr.x, df.y - dr.y) < 3);
+
+			// 3. A scenario's own check valve: Base is open, "Peak" overrides the status to CV; the mark follows the switch.
+			const scn = fixture('scn', (d) => { d.scenarios.push({ id: 's1', name: 'Peak', overrides: { 'l:111': { status: 'cv' } } }); });
+			made.push(scn); await load(scn);
+			const openScn = async (name) => {
+				await P.click('#lpn_scenario_btn'); await P.waitForSelector('#lpn_menu_popup', { state: 'visible' });
+				await P.evaluate((n) => { const r = Array.from(document.querySelectorAll('#lpn_menu_list button.lpn-menu-row, #lpn_menu_list2 button.lpn-menu-row')).find((b) => b.textContent.indexOf(n) >= 0); if (r) { r.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); } }, name);
+				await a.settle(1200);
+			};
+			ok('Base has no check valve drawn', (await drawn('111')) === null);
+			await openScn('Peak');
+			ok('switching to the scenario that sets CV draws the mark', !!(await drawn('111')));
+			await openScn('Base');
+			ok('switching back to Base removes it', (await drawn('111')) === null);
+			await openScn('Peak');
+			ok('and forward again it returns', !!(await drawn('111')));
+		} finally { made.forEach((f) => { try { fs.unlinkSync(f); } catch (e) { /* gone */ } }); }
 	} finally {
 		await browser.close();
 		env.stopServer();
