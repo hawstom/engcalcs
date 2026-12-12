@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-11-01",
-    "count": 3380,
+    "count": 3378,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -9791,9 +9791,7 @@
         "lpn_wtg_export_working": "17a582e5da305a7e5cff3eb3d171f05ab5861d4b",
         "lpn_xymap": "939bb46a04c3640c8c427e92b1b557e882e2d2a0",
         "lpn_zoom_in": "4fc05f2763ba31e2d3be5f08e7d0bab5d5dcbf78",
-        "lpn_zoom_in_tip": "803328fedb238a6f7291d6767759158e85372d8b",
         "lpn_zoom_out": "a4ae4b24a1f5369c2bff61abdbc221170e4b27d8",
-        "lpn_zoom_out_tip": "ca9cf96aafc023109a115ddd7b9a7f684e7e5751",
         "menu_brand": "bf8b00231568173bfc88835a77624be526d4dd96",
         "menu_help": "c47ae15370cfe1ed2781eedc1dc2547d12d9e972",
         "menu_libre": "38f2a5b458b1b859bea3099c904d3eab6c585532",
@@ -22266,16 +22264,8 @@
             "words": 2,
             "ends_sentence": false
         },
-        "lpn_zoom_in_tip": {
-            "words": 4,
-            "ends_sentence": false
-        },
         "lpn_zoom_out": {
             "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_zoom_out_tip": {
-            "words": 4,
             "ends_sentence": false
         },
         "menu_brand": {

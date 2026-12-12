@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='پراجیکٹ اسکرین پر ساکت ر�
 $ec_lang['lpn_georef_detach']='دوبارہ اٹھائیں';
 $ec_lang['lpn_georef_size_prompt']='پراجیکٹ کی مشرق سے مغرب تک تقریباً چوڑائی کتنی ہے؟';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='جنکشن اور پائپ کی زنجیر بنائیں: جنکشن شامل کرنے کے لیے نقشے پر ایک پوائنٹ متعین کریں، پھر ہر اگلا پوائنٹ متعین کر کے پائپ اور جنکشن شامل کریں۔ کسی موجودہ نوڈ سے آگے بڑھنے کے لیے اسے متعین کریں۔ زنجیر ختم کرنے کے لیے Esc دبائیں۔';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='شکل';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='پورے نیٹ ورک کو نقشے کی 
 $ec_lang['lpn_tool_zoom_selection_tip']='منتخب عناصر کو نقشے کی ونڈو میں فٹ کریں۔ پہلے ایک یا زیادہ عناصر منتخب کریں۔';
 $ec_lang['lpn_tool_zoom_window_tip']='کونے متعین کریں یا مستطیل گھسیٹیں۔ مکمل نقشہ دکھائیں کے لیے دوبارہ دبائیں۔';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='زوم ان کریں۔ شارٹ کٹ: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='زوم آؤٹ کریں۔ شارٹ کٹ: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='سادہ یا پیچیدہ تلاش اور تبدیلی';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

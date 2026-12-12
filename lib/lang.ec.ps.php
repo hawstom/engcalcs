@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='پروژه په سکرین کې ثابته پ
 $ec_lang['lpn_georef_detach']='بیا یې راپورته کول';
 $ec_lang['lpn_georef_size_prompt']='د پروژې تقریبي پلنوالی، له ختیځ نه لویدیځ ته؟';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='د جنکشنونو او پایپونو ځنځیر: د جنکشن اضافه کولو لپاره په نقشه کې یو ټکی وټاکئ، بیا د پایپ او جنکشن اضافه کولو لپاره هر راتلونکی ټکی وټاکئ. د دوام لپاره یوه موجوده نقطه وټاکئ. ځنځیر پای ته رسولو لپاره Escape ووهئ.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='شکل';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='ټوله شبکه د نقشې کړکۍ ت�
 $ec_lang['lpn_tool_zoom_selection_tip']='ټاکل شوې شتمنۍ د نقشې کړکۍ ته برابرې کړئ. لومړی یوه یا څو شتمنۍ وټاکئ.';
 $ec_lang['lpn_tool_zoom_window_tip']='کونجونه وټاکئ یا یو مستطیل راکاږئ. د برابرولو زوم لپاره بیا ووهئ.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='زوم زیات کړئ. لنډلار: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='زوم کم کړئ. لنډلار: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='ساده یا پیچلی لټون او بدلول';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

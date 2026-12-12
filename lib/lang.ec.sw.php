@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Mradi unabaki bila kusogea kwenye skrini. Sog
 $ec_lang['lpn_georef_detach']='Ichukue tena';
 $ec_lang['lpn_georef_size_prompt']='Upana wa mradi kutoka mashariki hadi magharibi, takriban?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='Unganisha miunganiko na mabomba kwa mnyororo: bainisha nukta kwenye ramani ili kuongeza muunganiko, kisha bainisha kila nukta inayofuata ili kuongeza bomba na muunganiko. Bainisha kifundo kilichopo ili kuendelea kutoka kwacho. Bonyeza Escape ili kumaliza mnyororo.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Kielelezo';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Weka mtandao wote ndani ya dirisha la rama
 $ec_lang['lpn_tool_zoom_selection_tip']='Weka vipengele vilivyochaguliwa ndani ya dirisha la ramani. Chagua kipengele kimoja au zaidi kwanza.';
 $ec_lang['lpn_tool_zoom_window_tip']='Bainisha pembe au buruta mstatili. Bonyeza tena kwa Onyesha Yote.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Kuza. Njia ya mkato: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Punguza. Njia ya mkato: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Tafuta na ubadilishe, rahisi au changamano';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

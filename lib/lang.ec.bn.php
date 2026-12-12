@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='প্রকল্পটি স্ক্র�
 $ec_lang['lpn_georef_detach']='আবার তুলে নিন';
 $ec_lang['lpn_georef_size_prompt']='পূর্ব থেকে পশ্চিমে প্রকল্পের আনুমানিক প্রস্থ কত?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='সংযোগস্থল ও পাইপ পরপর যোগ করুন: একটি সংযোগস্থল যোগ করতে মানচিত্রে একটি বিন্দু নির্দিষ্ট করুন, তারপর প্রতিটি পরের বিন্দু নির্দিষ্ট করে একটি পাইপ ও একটি সংযোগস্থল যোগ করুন। কোনো বিদ্যমান নোড থেকে চালিয়ে যেতে সেটি নির্দিষ্ট করুন। চেইন শেষ করতে Esc চাপুন।';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='চিত্র';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='পুরো নেটওয়ার্�
 $ec_lang['lpn_tool_zoom_selection_tip']='নির্বাচিত উপাদানগুলো মানচিত্র উইন্ডোতে ধরান। আগে এক বা একাধিক উপাদান নির্বাচন করুন।';
 $ec_lang['lpn_tool_zoom_window_tip']='কোণ নির্দিষ্ট করুন অথবা একটি আয়তক্ষেত্র টানুন। সম্পূর্ণ অঙ্কন দেখান-এর জন্য আবার চাপুন।';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='জুম ইন। শর্টকাট: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='জুম আউট। শর্টকাট: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='সহজ বা জটিল খুঁজুন ও প্রতিস্থাপন করুন';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

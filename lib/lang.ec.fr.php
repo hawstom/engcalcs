@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Le projet reste fixe à l\'écran. Déplacez 
 $ec_lang['lpn_georef_detach']='Le reprendre en main';
 $ec_lang['lpn_georef_size_prompt']='Largeur approximative du projet, d\'est en ouest ?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='Enchaîner jonctions et conduites : indiquez un point sur la carte pour ajouter une jonction, puis indiquez chaque point suivant pour ajouter une conduite et une jonction. Indiquez un nœud existant pour continuer à partir de lui. Appuyez sur Échap pour terminer la chaîne.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figure';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Ajuster tout le réseau à la fenêtre de 
 $ec_lang['lpn_tool_zoom_selection_tip']='Ajuster les éléments sélectionnés à la fenêtre de la carte. Sélectionnez d\'abord un ou plusieurs éléments.';
 $ec_lang['lpn_tool_zoom_window_tip']='Indiquez deux coins ou faites glisser un rectangle. Appuyez de nouveau pour Zoom sur l\'étendue.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Zoom avant. Raccourci : +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Zoom arrière. Raccourci : -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Rechercher et remplacer, simple ou avancé';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

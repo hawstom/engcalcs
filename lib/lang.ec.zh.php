@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='您的项目会保持在屏幕上原来的位
 $ec_lang['lpn_georef_detach']='重新拿起';
 $ec_lang['lpn_georef_size_prompt']='项目大致有多宽（东西向）？';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='连续添加节点和管道：在地图上指定一个点以添加节点，然后依次指定下一个点以添加一根管道和一个节点。指定已有节点可从该节点继续。按 Escape 键结束连续添加。';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='形状';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='将整个管网缩放至适合地图窗口
 $ec_lang['lpn_tool_zoom_selection_tip']='将所选元件缩放至适合地图窗口。请先选中一个或多个元件。';
 $ec_lang['lpn_tool_zoom_window_tip']='指定两个对角，或拖出一个矩形。再按一次可“缩放至全图”。';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='放大。快捷键：+';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='缩小。快捷键：-';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='简单或复杂的查找与替换';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

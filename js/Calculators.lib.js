@@ -322,8 +322,13 @@ function ecWireTipEl(el) {
 			// divider in the Looped-Network tables, which the pointer crosses on its way elsewhere.
 			delay: { show: parseInt((el.dataset || {}).ecTipDelay, 10) || EngCalcs.tipShowDelay, hide: 100 },
 			// A tip whose text holds line breaks that matter (a multi-line Description) asks to keep
-			// them with data-ec-tip-lines; every other tip is unchanged.
-			customClass: (el.dataset && el.dataset.ecTipLines) ? 'ec-tip-lines' + (el.dataset.ecTipHead ? ' ec-tip-head' : '') : ''
+			// them with data-ec-tip-lines; every other tip is unchanged. A function, read each time the
+			// tip opens, so an element armed before it had a two-line tip (EngCalcs.setIconLabel() set
+			// later) still renders the lines and the bold head.
+			customClass: function () {
+				var d = el.dataset || {};
+				return (d.ecTipLines ? 'ec-tip-lines' : '') + (d.ecTipHead ? (d.ecTipLines ? ' ' : '') + 'ec-tip-head' : '');
+			}
 		});
 		// A control also hides its tip on click: hide() clears every active trigger at once, so
 		// the tip cannot hang over the panel the button just opened. Kept for the long-press case
@@ -1169,7 +1174,7 @@ EngCalcs.setLabel = function (el, iconName, text) {
 // three of them:
 //   * the icon replaces the text;
 //   * `aria-label` carries the NAME ALONE, which is what a screen reader reads at every tab stop;
-//   * `title` carries "Name -- explanation", which is what a hovering user reads;
+//   * `title` carries the head "Name (key)" and, on the next line, the explanation: what a hovering user reads;
 //   * `.ec-help` is added, which is the ONLY selector initTips() wires -- a title without it is a
 //     tip no touch user can ever reach.
 // **THE TIP IS TWO LINES, as every desktop tool states one** (Tom, 2026-12-12): the head "Name (key)",
@@ -1185,13 +1190,12 @@ EngCalcs.setIconLabel = function (el, iconName, name, tip, keys) {
 	if (name) { el.setAttribute('aria-label', name); }
 	var head = name || '';
 	if (keys) {
-		var rtl = document.documentElement && (document.documentElement.dir === 'rtl' ||
-			(window.getComputedStyle && window.getComputedStyle(document.documentElement).direction === 'rtl'));
+		var rtl = document.documentElement && document.documentElement.dir === 'rtl';
 		head += ' (' + (rtl ? '\u2066' + keys + '\u2069' : keys) + ')';
 	}
 	el.title = tip ? head + '\n' + tip : head;
-	if (tip) { el.dataset.ecTipLines = '1'; el.dataset.ecTipHead = '1'; }
-	else { delete el.dataset.ecTipLines; delete el.dataset.ecTipHead; }
+	el.dataset.ecTipHead = '1';
+	if (tip) { el.dataset.ecTipLines = '1'; } else { delete el.dataset.ecTipLines; }
 	if (el.className.indexOf('ec-help') < 0) {
 		el.className = (el.className ? el.className + ' ' : '') + 'ec-help';
 	}

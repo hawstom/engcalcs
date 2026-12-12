@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Ваш пројекат остаје тамо
 $ec_lang['lpn_georef_detach']='Поново га подигни';
 $ec_lang['lpn_georef_size_prompt']='Отприлике колика је ширина пројекта од истока ка западу?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='Ланац чворова и цеви: одредите тачку на мапи да бисте додали чвор, а затим одредите сваку следећу тачку да бисте додали цев и чвор. Одредите постојећи чвор да бисте наставили од њега. Притисните Escape да завршите ланац.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Фигура';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Уклопите целу мрежу у п
 $ec_lang['lpn_tool_zoom_selection_tip']='Уклопите изабране елементе у прозор мапе. Прво изаберите један или више елемената.';
 $ec_lang['lpn_tool_zoom_window_tip']='Одредите углове или превуците правоугаоник. Притисните поново за Уклопи у приказ.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Увећај. Пречица: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Умањи. Пречица: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Једноставно или сложено проналажење и замена';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

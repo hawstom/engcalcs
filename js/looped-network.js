@@ -20252,19 +20252,14 @@ var EngCalcs = EngCalcs || {};
 		var pc = EngCalcs.pageConfig || {},
 			inBtn = document.getElementById('lpn_zoom_in'),
 			outBtn = document.getElementById('lpn_zoom_out');
-		// **THE TIP IS THE WHOLE TIP, NOT "Name -- tip".** Tom, 2026-09-25: *"The + and - button tips
-		// both have their action repeated. Use this form: 'Zoom in. Shortcut: +'."* The tip already
-		// says the action, so setIconLabel()'s joined title would say it twice; the name stays as
-		// the accessible name alone.
-		function tipOnly(btn, tip) { if (tip) { EngCalcs.setTipText(btn, tip); } }
+		// **THE CHIP'S TIP IS A HEAD ALONE, "Zoom in (+)"** (Tom, 2026-12-12: the standard tip style;
+		// his 2026-09-25 wording "Zoom in. Shortcut: +" is retired with the "Shortcut:" sentence).
 		if (inBtn) {
-			EngCalcs.setIconLabel(inBtn, 'zoom-in', pc.lpn_zoom_in || 'Zoom in', null);
-			tipOnly(inBtn, pc.lpn_zoom_in_tip);
+			EngCalcs.setIconLabel(inBtn, 'zoom-in', pc.lpn_zoom_in || 'Zoom in', null, '+');
 			inBtn.addEventListener('click', function () { keyZoom(1.1); });
 		}
 		if (outBtn) {
-			EngCalcs.setIconLabel(outBtn, 'zoom-out', pc.lpn_zoom_out || 'Zoom out', null);
-			tipOnly(outBtn, pc.lpn_zoom_out_tip);
+			EngCalcs.setIconLabel(outBtn, 'zoom-out', pc.lpn_zoom_out || 'Zoom out', null, '\u2212');
 			outBtn.addEventListener('click', function () { keyZoom(1 / 1.1); });
 		}
 	}
@@ -24109,18 +24104,22 @@ var EngCalcs = EngCalcs || {};
 	// default and by far the more common press is Zoom to fit, and Zoom Window is reached by
 	// pressing it a second time rather than by a memory of what was last used.
 	var zoomToolShape = 'fit';   // 'fit' | 'window'
+	// "A, B, and C" in the page's language (Intl.ListFormat knows each language's conjunction and
+	// serial comma); a browser without it gets a plain comma list.
+	function lpnJoinList(items) {
+		var lang = document.documentElement.lang || 'en';
+		try {
+			// A language the browser cannot list-format gets a plain comma list, never a conjunction
+			// of some other language.
+			if (!Intl.ListFormat.supportedLocalesOf(lang).length) { return items.join(', '); }
+			return new Intl.ListFormat(lang, { type: 'conjunction' }).format(items);
+		} catch (e) { return items.join(', '); }
+	}
 	// **ONE TOOLBAR BUTTON, SEVERAL FORMS, THE SAME CONVENTION AS SELECT AREA** (Task 822; Tom, 2026-11-06:
 	// "Put Valve+ on Valve, Pump+ and Well on Pump, Virtual Pipe on Pipe"; round 13 pass: "Move the wells", under Reservoir, a well being a source). The button shows the form it
 	// will place; pressing it again while one of its forms is the tool moves to the next; a corner
 	// triangle says so. The form last used is kept for this page only. `slot` is the base tool whose
 	// digit and Insert row the button keeps.
-	// "A, B, and C" in the page's language (Intl.ListFormat knows each language's conjunction and
-	// serial comma); a browser without it gets a plain comma list.
-	function lpnJoinList(items) {
-		try {
-			return new Intl.ListFormat(document.documentElement.lang || 'en', { type: 'conjunction' }).format(items);
-		} catch (e) { return items.join(', '); }
-	}
 	var TOOL_FORMS = [
 		{ slot: 'add-pipe', idx: 0, repaint: null, forms: [
 			{ mode: 'add-pipe', key: 'lpn_tool_add_pipe', icon: 'pipe', tip: null, label: 'Pipe' },
@@ -57642,11 +57641,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// the small-screen breakpoint a door, where the whole toolbar is hidden -- the same
 			// reason Select itself has a row above.
 			{ icon: 'select-window', pointerOnly: true, label: pc.lpn_tool_area_window || 'Select a window',
-				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('window'); } },
+				tip: pc.lpn_tool_area_tip, hotkey: 'A', fn: function () { setSelectAreaShape('window'); } },
 			{ icon: 'select-lasso', pointerOnly: true, label: pc.lpn_tool_area_lasso || 'Select a lasso',
-				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('lasso'); } },
+				tip: pc.lpn_tool_area_tip, hotkey: 'A', fn: function () { setSelectAreaShape('lasso'); } },
 			{ icon: 'select-polygon', pointerOnly: true, label: pc.lpn_tool_area_polygon || 'Select a polygon',
-				tip: pc.lpn_tool_area_tip, fn: function () { setSelectAreaShape('polygon'); } },
+				tip: pc.lpn_tool_area_tip, hotkey: 'A', fn: function () { setSelectAreaShape('polygon'); } },
 			{ icon: 'undo', label: pc.lpn_tool_undo || 'Undo', tip: pc.lpn_tool_undo_tip, hotkey: 'Mod+Z', fn: undo },
 			// Find sits with Undo and Delete because it acts on the ELEMENTS, which is what this
 			// menu is about; View holds the things that change how the map is drawn. Every editor
@@ -61560,7 +61559,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		modeButton({ mode: 'delete', key: 'lpn_tool_delete', icon: 'del' }, editGroup);
 		var undoBtn = document.createElement('button');
 		undoBtn.type = 'button';
-		setIconLabel(undoBtn, 'undo', pc.lpn_tool_undo || 'Undo', pc.lpn_tool_undo_tip);
+		setIconLabel(undoBtn, 'undo', pc.lpn_tool_undo || 'Undo', pc.lpn_tool_undo_tip, menuHotkeyText('Mod+Z'));
 		undoBtn.addEventListener('click', undo);
 		editGroup.appendChild(undoBtn);
 
@@ -61596,7 +61595,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (zoomToolShape === 'window') {
 				setIconLabel(extentBtn, 'zoom-window', pc.lpn_tool_zoom_window || 'Zoom Window', pc.lpn_tool_zoom_window_tip);
 			} else {
-				setIconLabel(extentBtn, 'zoom', pc.lpn_tool_zoom_extent || 'Zoom to fit', pc.lpn_tool_zoom_extent_tip);
+				setIconLabel(extentBtn, 'zoom', pc.lpn_tool_zoom_extent || 'Zoom to fit', pc.lpn_tool_zoom_extent_tip, 'W');
 			}
 			// ASSIGNED, not appended -- setIconLabel() adds .ec-help to whatever is already there,
 			// so a `+=` on a button repainted on every shape change would grow the class list

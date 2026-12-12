@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='प्रोजेक्ट स्क्र�
 $ec_lang['lpn_georef_detach']='इसे फिर से उठाएँ';
 $ec_lang['lpn_georef_size_prompt']='परियोजना की पूर्व से पश्चिम लगभग चौड़ाई?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='जंक्शन और पाइप शृंखला में जोड़ें: जंक्शन जोड़ने के लिए मानचित्र पर कोई बिंदु निर्दिष्ट करें, फिर पाइप और जंक्शन जोड़ने के लिए हर अगला बिंदु निर्दिष्ट करें। किसी मौजूदा नोड से आगे बढ़ने के लिए उसे निर्दिष्ट करें। शृंखला समाप्त करने के लिए Escape दबाएँ।';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='आकृति';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='पूरे नेटवर्क को 
 $ec_lang['lpn_tool_zoom_selection_tip']='चुने गए तत्वों को मानचित्र विंडो में फिट करें। पहले एक या अधिक तत्व चुनें।';
 $ec_lang['lpn_tool_zoom_window_tip']='कोने निर्दिष्ट करें या आयत खींचें। पूरा चित्र दिखाएँ के लिए फिर दबाएँ।';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='ज़ूम इन। शॉर्टकट: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='ज़ूम आउट। शॉर्टकट: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='सरल या जटिल खोजें और बदलें';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

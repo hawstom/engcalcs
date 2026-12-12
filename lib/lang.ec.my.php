@@ -1441,11 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='ပရောဂျက်သည် မျက�
 $ec_lang['lpn_georef_detach']='ပြန်ကောက်ရန်';
 $ec_lang['lpn_georef_size_prompt']='စီမံကိန်း၏ အရှေ့မှ အနောက်သို့ အကျယ်မှာ ခန့်မှန်းခြေ မည်မျှလဲ။';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
 $ec_lang['lpn_tool_add_chain_tip']='ဆက်စပ်နေရာများနှင့် ပိုက်လိုင်းများကို ဆက်တိုက် ချိတ်ရန် - ဆက်စပ်နေရာတစ်ခု ထည့်ရန် မြေပုံပေါ်တွင် အမှတ်တစ်ခု သတ်မှတ်ပါ၊ ထို့နောက် ပိုက်လိုင်းတစ်ခုနှင့် ဆက်စပ်နေရာတစ်ခု ထည့်ရန် နောက်အမှတ်တစ်ခုစီကို သတ်မှတ်ပါ။ ရှိပြီးသား အမှတ်တစ်ခု (node) ကို သတ်မှတ်၍ ၎င်းမှ ဆက်လက်နိုင်သည်။ ဆက်တိုက်ကို အဆုံးသတ်ရန် Escape နှိပ်ပါ။';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='ရေးဆွဲပုံ';
@@ -1464,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='ကွန်ရက်တစ်ခုလု
 $ec_lang['lpn_tool_zoom_selection_tip']='ရွေးထားသော အစိတ်အပိုင်းများကို မြေပုံဝင်းဒိုးတွင် ဆန့်ညီစေပါ။ အစိတ်အပိုင်း တစ်ခု သို့မဟုတ် ပိုများကို အရင်ရွေးချယ်ပါ။';
 $ec_lang['lpn_tool_zoom_window_tip']='ထောင့်များကို သတ်မှတ်ပါ သို့မဟုတ် လေးထောင့်တစ်ခု ဆွဲပါ။ ပုံလုံးပြရန်အတွက် ထပ်နှိပ်ပါ။';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='ဇူးမ် ချဲ့ရန်။ ဖြတ်လမ်း - +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='ဇူးမ် လျှော့ရန်။ ဖြတ်လမ်း - -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='ရိုးရှင်းသော သို့မဟုတ် ရှုပ်ထွေးသော ရှာဖွေခြင်းနှင့် အစားထိုးခြင်း';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).
