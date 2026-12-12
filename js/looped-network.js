@@ -2095,16 +2095,12 @@ var EngCalcs = EngCalcs || {};
 			// 51 at five zooms on one bent-and-valved network). The box is positionPumpSymbol()'s:
 			// linkSymbolPlace()'s point and angle, pumpSymbolSize() square.
 			if (le && le.symbolG && !le.symbolG.classList.contains('lpn-asm-hid')) {
-				sz = pumpSymbolSize(l.type); a = linkSymbolPlace(l);
+				sz = pumpSymbolSize(linkSymbolKind(l)); a = linkSymbolPlace(l);
 				if (a) {
 					vb = Collide.box(a.x, a.y, sz, sz, a.angle);
 					vb.kind = 'symbol';
 					out.boxes.push(vb);
 				}
-			}
-			if (le && le.cvG) {
-				a = linkSymbolPlace(l);
-				if (a) { vb = Collide.box(a.x, a.y, cvSymbolSize(), cvSymbolSize(), a.angle); vb.kind = 'symbol'; out.boxes.push(vb); }
 			}
 			for (i = 1; i < pts.length; i++) {
 				// OWNED BY ITS OWN LINK, exactly as a leader is owned by its own label. A link's
@@ -12106,7 +12102,8 @@ var EngCalcs = EngCalcs || {};
 		// The pump's whole volute, tail included, and the valve's two triangles -- see the notes in
 		// buildLinkEls() for why the tail is inside the outline and the waist is not filled across.
 		pump: 'M9 7H22.5V13H15A6 6 0 1 1 9 7Z',
-		valve: 'M3 3v18l9-9zM21 3v18l-9-9z'
+		valve: 'M3 3v18l9-9zM21 3v18l-9-9z',
+		checkvalve: 'M6 5l12 7-12 7z'
 	};
 	// **A WELL'S SYMBOL IS ITS TOOLBAR ICON** (lib/Icons.lib.php, ecWellMark(); Tom's sketches, round 12): a circle on a vertical arrow. The icon's FIRST path is the silhouette and
 	// carries the circle's centre (`data-ax`, `data-ay`, the point that stands on the node) and the drawing's bounds (`data-x0 .. data-y1`), all in the 24-unit frame, so no number
@@ -12410,7 +12407,6 @@ var EngCalcs = EngCalcs || {};
 			le.handles.forEach(function (h) { h.setAttribute('r', VERTEX_HANDLE_R * k); });
 			updateArrow(l.id);
 			resizePumpSymbol(l.id);
-			syncCheckValveSymbol(l.id);
 		});
 	}
 
@@ -14714,13 +14710,14 @@ var EngCalcs = EngCalcs || {};
 		// drawn nearest, a node or a pipe's line -- that is touchNodeOver(), which lets one symbol
 		// under the point win.
 		var symbolG = null, symbolSvg = null, symbolHit = null, symbolBox = null;
-		if (l.type === 'pump' || l.type === 'valve') {
+		var symKind = linkSymbolKind(l);
+		if (symKind) {
 			// `|| nodesLayer` is for the spike harnesses that build their own layer stack by hand and
 			// know nothing of this one; on the real page linkSymbolLayer always exists. A harness
 			// that falls back gets the OLD parent, so any harness asserting node-over-symbol
 			// precedence must drive buildDom() rather than hand-rolling layers -- symbol-backdrop
 			// and valve-arrow both do.
-			symbolG = el('g', { 'class': 'lpn-link-symbol lpn-link-symbol-' + l.type }, linkSymbolLayer || nodesLayer);
+			symbolG = el('g', { 'class': 'lpn-link-symbol lpn-link-symbol-' + symKind, 'data-symbol-link': l.id }, linkSymbolLayer || nodesLayer);
 			// **A WELL'S PUMP AND DRAWDOWN VALVE DRAW NOTHING, WHENEVER THEY ARE BUILT** (Round 8; Tom, 2026-11-14: "You misinterpreted the drawn down water level in the
 			// hole as a box"). syncAssemblyGlyphs() hid them after buildDom() only, so a link built later (choosing a curve rebuilds it) drew a solid pump and valve over the
 			// Well's symbol, which read as a box in the hole. Hidden here, where the group is already known, so no later path can forget it.
@@ -14730,7 +14727,7 @@ var EngCalcs = EngCalcs || {};
 			// * the width of the body, not 1.0, more like the menu icon than I knew."*). A second
 			// map-only pump path existed for one day on the 1.0 figure and is gone; every symbol on
 			// this map is now the toolbar icon's own geometry, and only the SIZE differs by type.
-			symbolSvg = buildMapIconSvg(l.type, '');
+			symbolSvg = buildMapIconSvg(symKind, '');
 			if (symbolSvg) {
 				// **THE SIZE RIDES A <g>, THE VIEWPORT STAYS 24 x 24** -- see symbolBoxTransform().
 				sizeSymbolViewport(symbolSvg);
@@ -14740,8 +14737,8 @@ var EngCalcs = EngCalcs || {};
 				// the pipe on both sides of a pump's casing or a valve's waist, where the pipe should
 				// still be visible running through. The pump's thin discharge tail gets no backdrop --
 				// a line crossing a pipe reads as two lines crossing.
-				if (l.type === 'valve') {
-					prependSymbolBackdrop(symbolSvg, 'path', { d: SYMBOL_SILHOUETTE.valve }, 'lpn-link-symbol-backdrop');
+				if (symKind === 'valve' || symKind === 'checkvalve') {
+					prependSymbolBackdrop(symbolSvg, 'path', { d: SYMBOL_SILHOUETTE[symKind] }, 'lpn-link-symbol-backdrop');
 				} else {
 					// **THE WHOLE VOLUTE NOW, TAIL INCLUDED.** The old backdrop traced the casing only,
 					// on the argument that a thin discharge line crossing a pipe reads as two lines
@@ -14754,9 +14751,12 @@ var EngCalcs = EngCalcs || {};
 				// outline so it claims only what a reader can see. resizePumpSymbol() puts it into
 				// the icon's 24-unit frame and sets its slop; symbolG's own transform rotates it
 				// with the drawing, so the rotate/flip rule is still written once.
-				symbolHit = el('path', {
-					d: SYMBOL_SILHOUETTE[l.type], 'class': 'lpn-link-symbol-hit', 'data-link': l.id
-				}, symbolG);
+				// A check valve has none: it is a mark on a pipe whose own band takes the press.
+				if (symKind !== 'checkvalve') {
+					symbolHit = el('path', {
+						d: SYMBOL_SILHOUETTE[l.type], 'class': 'lpn-link-symbol-hit', 'data-link': l.id
+					}, symbolG);
+				}
 			} else {
 				// No drawing, so nothing to grab: the grab shape goes with the symbol it traces.
 				symbolG.remove(); symbolG = null;
@@ -14776,7 +14776,6 @@ var EngCalcs = EngCalcs || {};
 				resizePumpSymbol(l.id); positionPumpSymbol(l.id);
 			});
 		}
-		syncCheckValveSymbol(l.id);
 		// **NOT WHILE THE WHOLE DRAWING IS BEING REBUILT.** A project switch lays every label out
 		// once at the end -- restored from what this tab had worked out, or computed in the one
 		// deferred pass -- so laying this one out HERE is work that is thrown away a moment later,
@@ -14796,47 +14795,26 @@ var EngCalcs = EngCalcs || {};
 	// **A PUMP AND A VALVE ARE DIFFERENT WIDTHS**, 2.5U and 1.5U of the junction unit, so the one
 	// square box they used to share is now one per type. The divisions are worked in the constants
 	// block above; these are the results.
-	// **A PIPE'S CHECK VALVE IS DRAWN ON IT** (Task 870; Maurizio, 2026-12-08: see on the map, as in
-	// EPANET, whether a pipe has one). EPANET 2.2's own GUI draws pumps and valves with a marker
-	// and a pipe with a plain line (USEPA/SWMM-EPANET_User_Interface, src/ui/map_tools.py; its Pipe
-	// manual page: "any flow in the pipe must be from the Start node to the End node"), so this is
-	// ours: a triangle with a bar at its tip, at the half-way point of the polyline (linkSymbolPlace(),
-	// the pump's and valve's station), turned to the segment it lands on, pointing from the start
-	// node to the end node, the only way a check-valve pipe passes flow. It reads the status through
-	// effective(), so a scenario's override draws and a Reverse redraws. Size is the valve's scaled
-	// down; a solid mark, no grab shape (the pipe's own band takes the press).
-	var CV_BOX = 1.9;
-	function cvSymbolSize() { return CV_BOX * symbolFactor(); }
-	function linkHasCheckValve(l) { return !!l && l.type === 'pipe' && effective(l, 'status') === 'cv'; }
-	function syncCheckValveSymbol(id) {
-		var l = linkById(id), le = linkEls[id], pl, size, k;
-		if (!le) { return; }
-		if (!linkHasCheckValve(l) || !linkSymbolLayer && !nodesLayer) {
-			if (le.cvG) { le.cvG.remove(); le.cvG = null; }
-			return;
-		}
-		pl = linkSymbolPlace(l);
-		if (!pl) { if (le.cvG) { le.cvG.remove(); le.cvG = null; } return; }
-		if (!le.cvG) {
-			le.cvG = el('g', { 'class': 'lpn-link-symbol lpn-link-symbol-cv', 'data-cv-link': id }, linkSymbolLayer || nodesLayer);
-			le.cvBox = el('g', {}, le.cvG);
-			el('path', { 'class': 'lpn-cv-body', d: 'M6 5L18 12L6 19Z' }, le.cvBox);
-			el('path', { 'class': 'lpn-cv-bar', d: 'M19.5 4.5V19.5' }, le.cvBox);
-		}
-		size = cvSymbolSize(); k = size / SYMBOL_VIEWBOX;
-		le.cvG.setAttribute('transform', 'translate(' + pl.x + ',' + pl.y + ') rotate(' + pl.angle + ')');
-		le.cvBox.setAttribute('transform', 'scale(' + k + ') translate(-12,-12)');
-		le.cvBox.lastChild.setAttribute('stroke-width', 2.5);
-		le.cvG.classList.toggle('lpn-inactive', !linkLive(l));
+	// **A PIPE'S CHECK VALVE IS A THIRD KIND OF LINK SYMBOL, drawn by the same path as a pump's and a
+	// valve's** (Task 870; Maurizio, 2026-12-08: see on the map, as in EPANET, whether a pipe has one).
+	// EPANET 2.2's own GUI draws a pump and a valve with a marker and a pipe as a plain line
+	// (USEPA/SWMM-EPANET_User_Interface, src/ui/map_tools.py; its Pipe page: "any flow in the pipe must
+	// be from the Start node to the End node"), so this mark is ours: a solid triangle with a bar at its
+	// tip, at linkSymbolPlace()'s half-way point, pointing start node to end node. It is the `checkvalve`
+	// icon in symbolG, so colour-by-value, ramp casing, rename, scenario greying and the label obstacle
+	// all reach it with the pump's; it has no grab shape (the pipe under it takes the press) and no flip.
+	function linkSymbolKind(l) {
+		if (l.type === 'pump' || l.type === 'valve') { return l.type; }
+		return l.type === 'pipe' && linkStoredStatus(l) === 'cv' ? 'checkvalve' : null;
 	}
-	var PUMP_BOX = 4.3323, VALVE_BOX = 2.8160;
+	var PUMP_BOX = 4.3323, VALVE_BOX = 2.8160, CV_BOX = 1.9;
 	function pumpSymbolSize(type) {
-		return (type === 'valve' ? VALVE_BOX : PUMP_BOX) * symbolFactor();
+		return (type === 'valve' ? VALVE_BOX : type === 'checkvalve' ? CV_BOX : PUMP_BOX) * symbolFactor();
 	}
 	function resizePumpSymbol(id) {
 		var le = linkEls[id], l = linkById(id);
 		if (!le || !le.symbolSvg || !l) { return; }
-		var size = pumpSymbolSize(l.type), half = size / 2;
+		var size = pumpSymbolSize(linkSymbolKind(l)), half = size / 2;
 		// **THE BOX IS A <g> TRANSFORM, NOT THE NESTED <svg>'s x/y/width/height** -- see
 		// symbolBoxTransform(). symbolG already carries the place and the rotation, so the size
 		// gets its own inner <g> and the split this comment describes is untouched.
@@ -14927,7 +14905,7 @@ var EngCalcs = EngCalcs || {};
 		var pl = linkSymbolPlace(l);
 		if (!pl) { return; }
 		le.symbolG.setAttribute('transform',
-			'translate(' + pl.x + ',' + pl.y + ') rotate(' + pl.angle + ')' + (pl.flip ? ' scale(1,-1)' : ''));
+			'translate(' + pl.x + ',' + pl.y + ') rotate(' + pl.angle + ')' + (pl.flip && linkSymbolKind(l) !== 'checkvalve' ? ' scale(1,-1)' : ''));
 		// The grab shape is a CHILD of symbolG, so it takes that rotate and flip for nothing: the
 		// pointer meets the volute at the angle it is drawn at, and the rotate/flip rule is still
 		// written exactly once. Its own box is set by resizePumpSymbol().
@@ -16972,7 +16950,6 @@ var EngCalcs = EngCalcs || {};
 		if (l.lenAuto && inBaseFor(categoryOf('x', 'node'))) { l._length = linkAutoLength(l); noteAutoLength(l); }   // base-write: in Base the drawing IS the document
 		updateArrow(id);
 		positionPumpSymbol(id);
-		syncCheckValveSymbol(id);
 	}
 
 	// The text tracks the drag point continuously and never jumps; only the leader's attachment edge
@@ -17254,7 +17231,6 @@ var EngCalcs = EngCalcs || {};
 		le.leader.remove();
 		(le.repeats || []).forEach(function (r) { r.text.remove(); if (r.lblHit) { r.lblHit.remove(); } });
 		if (le.symbolG) { le.symbolG.remove(); }
-		if (le.cvG) { le.cvG.remove(); }
 	}
 	// **TUNNEL VISION, NOT A FULL LABEL PLACEMENT PASS** (Tom, on the stale-snapshot ruling: "we can
 	// have tunnel vision on only the label we change"). This used to end with refreshLabelText() --
@@ -17268,6 +17244,33 @@ var EngCalcs = EngCalcs || {};
 		// resolves to a new point. This path does not run updateLinkGeometry(), so it says so here.
 		updateTextOnLink(l.id);
 		refreshOneLabelInPlace(l);
+		slideLabelOffOwnSymbol(l);
+	}
+	// **A SYMBOL JUST DRAWN ON A PIPE MOVES THAT PIPE'S OWN LABEL, AND NOTHING ELSE'S** (a check valve
+	// ticked with Recalculate off). The network-wide pass that keeps a label off a symbol does not run
+	// then, and the rebuilt link starts with no settled station, so its label would sit on the mark.
+	// The same slide placeStationedLabels() does, over the same LPN_ALIGNED_STATIONS, against this
+	// link's own symbol box only: one link, no network pass.
+	function slideLabelOffOwnSymbol(l) {
+		var le = linkEls[l.id], a, sz, obs, fs, w, h, pads, i, k, ap, b;
+		if (!le || !le.symbolG || le.empty || !linkLabelDrawnAligned(l) || linkLabelStations(l).length !== 1) { return; }
+		a = linkSymbolPlace(l);
+		if (!a) { return; }
+		sz = pumpSymbolSize(linkSymbolKind(l));
+		obs = { boxes: [Collide.box(a.x, a.y, sz, sz, a.angle)], segments: [] };
+		fs = effectiveFontSize(); w = labelBoxWidth(le); h = dataLabelBoxHeight(le.lineCount);
+		pads = [fs * LPN_ALIGNED_PAD_FRAC, 0];
+		for (k = 0; k < pads.length; k++) {
+			for (i = 0; i < LPN_ALIGNED_STATIONS.length; i++) {
+				ap = alignedLabelPlacement(l, le, LPN_ALIGNED_STATIONS[i]);
+				b = Geom.orientedLabelBox(ap.ax, ap.ay, w, h, 'middle', 'top', ap.angle, fs);
+				if (boxIsClear(b, obs, pads[k])) {
+					le.alignedAlong = LPN_ALIGNED_STATIONS[i];
+					layoutLinkLabel(l.id);
+					return;
+				}
+			}
+		}
 	}
 	// **THE ONE LABEL A SINGLE EDIT OWES, AND NOTHING ELSE'S.** Builds this element's own content
 	// lines with the same per-field formatting refreshLabelTextPass() uses, writes its glyphs and
@@ -78419,6 +78422,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		[le.line, le.hit, le.symbolHit].concat(le.handles || [], le.arrows || []).forEach(function (e) {
 			if (e) { e.setAttribute('data-link', id); }
 		});
+		if (le.symbolG) { le.symbolG.setAttribute('data-symbol-link', id); }
 		var lbl = [le.text, le.lblHit];
 		(le.repeats || []).forEach(function (r) { lbl.push(r.text, r.lblHit); });
 		lbl.forEach(function (e) { if (e) { e.setAttribute('data-linklbl', id); } });
@@ -85112,7 +85116,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		le.line.classList.toggle('lpn-inactive', off);
 		le.text.classList.toggle('lpn-inactive', off);
 		if (le.symbolG) { le.symbolG.classList.toggle('lpn-inactive', off); }
-		syncCheckValveSymbol(el.id);
 	}
 	// The whole-drawing pass, for the events that genuinely move every element's answer: switching
 	// scenario, deleting one, pushing to base, rebuilding the DOM. An ordinary property edit is not

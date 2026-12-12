@@ -1375,9 +1375,7 @@ html[lang="zh"] .ec-welcome {
 .lpn-asm-hid { display: none; }
 .lpn-link-symbol-pump { color: var(--lpn-map-ink); }
 .lpn-link-symbol-valve { color: var(--lpn-map-ink); }
-.lpn-link-symbol-cv { color: var(--lpn-map-ink); }
-.lpn-cv-body { fill: currentColor; stroke: none; }
-.lpn-cv-bar { fill: none; stroke: currentColor; }
+.lpn-link-symbol-checkvalve { color: var(--lpn-map-ink); }
 .lpn-node-symbol-backdrop, .lpn-link-symbol-backdrop { stroke: none; fill: var(--lpn-map-bg, #fff); }
 .lpn-node-symbol-backdrop { fill: color-mix(in srgb, currentColor var(--lpn-shade, 18%), var(--lpn-map-bg, #fff)); }
 .lpn-link-symbol-backdrop { fill: currentColor; }

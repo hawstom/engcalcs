@@ -98,9 +98,9 @@ async function main() {
 		// What the page drew: the symbol's centre (client px) and the screen direction of its tip (the body's apex minus its base).
 		const drawn = (id) => P.evaluate((id) => {
 			// A project held aside by a switch keeps its own layers in the page, hidden: only the drawn one counts.
-			const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-cv[data-cv-link="' + id + '"]')).filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none')[0];
+			const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="' + id + '"]')).filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none')[0];
 			if (!g) { return null; }
-			const body = g.querySelector('.lpn-cv-body'), m = body.getScreenCTM(), svg = body.ownerSVGElement;
+			const body = g.querySelector('.lpn-link-symbol-backdrop'), m = body.getScreenCTM(), svg = body.ownerSVGElement;
 			const at = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return { x: q.x, y: q.y }; };
 			const tip = at(18, 12), base = at(6, 12), r = g.getBoundingClientRect();
 			return { x: (tip.x + base.x) / 2, y: (tip.y + base.y) / 2, ang: Math.atan2(tip.y - base.y, tip.x - base.x) * 180 / Math.PI, w: r.width, h: r.height, fill: getComputedStyle(body).fill };
@@ -172,17 +172,17 @@ async function main() {
 		await P.mouse.move(700, 500); await P.keyboard.down('Control'); await P.mouse.wheel(0, -400); await P.keyboard.up('Control'); await a.settle(900);
 		const e2 = await expect(pick.id), d2 = await drawn(pick.id);
 		ok('after a zoom it is still at the pipe\'s middle and pointing the same way', d2 && Math.hypot(d2.x - e2.x, d2.y - e2.y) < 3 && near(d2.ang, e2.ang, 3), d2 && JSON.stringify([d2, e2]));
-		ok('and it keeps the on-screen size every pump and valve symbol keeps (symbolFactor())', d2 && d1 && Math.abs(d2.w - d1.w) < 1.5, d2 && d1 && d1.w.toFixed(1) + ' -> ' + d2.w.toFixed(1));
+		ok('a zoom changes the size only as it does a pump or valve (symbolFactor()); place and direction held above', d2 && d1 && Math.abs(d2.w - d1.w) < 1.5, d2 && d1 && d1.w.toFixed(1) + ' -> ' + d2.w.toFixed(1));
 
 		// The picture paths clone the page's SVG with styles inlined; the symbol must be in that clone, filled.
 		const snip = await P.evaluate(() => {
-			const g = document.querySelector('#lpn_canvas .lpn-link-symbol-cv');
-			return g ? { n: document.querySelectorAll('#lpn_canvas .lpn-link-symbol-cv').length, color: getComputedStyle(g).color, linkSymbolLayer: !!g.closest('.lpn-symbols') } : null;
+			const g = document.querySelector('#lpn_canvas .lpn-link-symbol-checkvalve');
+			return g ? { n: document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve').length, color: getComputedStyle(g).color, linkSymbolLayer: !!g.closest('.lpn-symbols') } : null;
 		});
 		ok('the symbol lives in the symbol layer with the pumps and valves, so every picture path that clones the map carries it', !!snip && snip.linkSymbolLayer && snip.color !== '', JSON.stringify(snip));
 
 		// The mark is no obstacle to a click on the pipe elsewhere, and a press on the mark itself still reaches the pipe.
-		const hit = await P.evaluate((id) => { const g = document.querySelector('#lpn_canvas .lpn-link-symbol-cv'); return getComputedStyle(g).pointerEvents; }, pick.id);
+		const hit = await P.evaluate((id) => { const g = document.querySelector('#lpn_canvas .lpn-link-symbol-checkvalve'); return getComputedStyle(g).pointerEvents; }, pick.id);
 		ok('the mark takes no press of its own (the pipe under it does)', hit === 'none', hit);
 
 		// ---- A BENT PIPE, A REVERSED ONE, AND A SCENARIO'S OWN CHECK VALVE (fixtures written from the shipped one) ----
@@ -228,6 +228,57 @@ async function main() {
 			ok('switching back to Base removes it', (await drawn('111')) === null);
 			await openScn('Peak');
 			ok('and forward again it returns', !!(await drawn('111')));
+
+			// 4. Colour by value: the mark takes its pipe's colour (the pump's and valve's rule), and follows a rename.
+			const col = fixture('col', (d) => { pipeOf(d)._status = 'cv'; d.settings.colorLinkField = 'diameter'; });
+			made.push(col); await load(col);
+			const cols = await P.evaluate(() => {
+				const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="111"]')).filter((e) => e.getClientRects().length > 0)[0];
+				const ln = Array.from(document.querySelectorAll('#lpn_canvas polyline.lpn-link[data-link="111"]')).filter((e) => e.getClientRects().length > 0)[0];
+				if (!g || !ln) { return null; }
+				return { mark: getComputedStyle(g.querySelector('svg')).color, pipe: getComputedStyle(ln).stroke, ink: getComputedStyle(g).color };
+			});
+			ok('coloured by value, the mark takes the pipe\'s colour, not the plain ink', !!cols && cols.mark === cols.pipe && cols.mark !== cols.ink, JSON.stringify(cols));
+			// Rename the pipe through its Properties box: the mark is tagged with the new id and still drawn.
+			await load(fwd);
+			const pos = await P.evaluate(() => {
+				const ln = Array.from(document.querySelectorAll('#lpn_canvas polyline.lpn-link[data-link="111"]')).filter((e) => e.getClientRects().length > 0)[0];
+				const pts = ln.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number));
+				const x = pts[0][0] + (pts[1][0] - pts[0][0]) * 0.2, y = pts[0][1] + (pts[1][1] - pts[0][1]) * 0.2;
+				const pt = ln.ownerSVGElement.createSVGPoint(); pt.x = x; pt.y = y; const c = pt.matrixTransform(ln.getScreenCTM());
+				return { x: c.x, y: c.y };
+			});
+			await P.mouse.click(pos.x, pos.y); await a.settle(700);
+			const renamed = await P.evaluate(() => {
+				const inp = document.querySelector('#lpn_popup_title input[type="text"]');
+				if (!inp) { return 'noinput'; }
+				inp.value = 'CV9'; inp.dispatchEvent(new Event('change', { bubbles: true })); inp.blur();
+				return 'ok';
+			});
+			await a.settle(900); await P.keyboard.press('Escape'); await a.settle(400);
+			const after = await P.evaluate(() => ({
+				oldTag: Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="111"]')).filter((e) => e.getClientRects().length > 0).length,
+				newTag: Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="CV9"]')).filter((e) => e.getClientRects().length > 0).length,
+				pipe: document.querySelectorAll('#lpn_canvas polyline.lpn-link[data-link="CV9"]').length
+			}));
+			ok('renaming the pipe: the mark is tagged with the new name and the old tag is gone', renamed === 'ok' && after.pipe > 0 && after.newTag === 1 && after.oldTag === 0, JSON.stringify([renamed, after]));
+			const dren = await drawn('CV9'), eren = await expect('CV9');
+			ok('and it still stands at the middle, pointing along the pipe', !!dren && Math.hypot(dren.x - eren.x, dren.y - eren.y) < 3 && near(dren.ang, eren.ang, 3));
+
+			// 5. Recalculate off: ticking Check valve runs no network label pass, yet the pipe's own label must not lie on the new mark.
+			const norun = fixture('norun', (d) => { d.settings.autoRun = false; });
+			made.push(norun); await load(norun);
+			ok('this fixture starts with no mark', (await drawn('111')) === null);
+			await selectAndTick(true); await P.keyboard.press('Escape'); await a.settle(700);
+			const lap = await P.evaluate(() => {
+				const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+				const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="111"]')).filter(vis)[0];
+				const txt = Array.from(document.querySelectorAll('#lpn_canvas text[data-linklbl="111"]')).filter(vis);
+				if (!g) { return { mark: false }; }
+				const m = g.getBoundingClientRect();
+				return { mark: true, labels: txt.length, overlaps: txt.filter((t) => { const r = t.getBoundingClientRect(); return r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top; }).length };
+			});
+			ok('Recalculate off: the pipe\'s own label does not sit on the new mark', lap.mark && lap.labels > 0 && lap.overlaps === 0, JSON.stringify(lap));
 		} finally { made.forEach((f) => { try { fs.unlinkSync(f); } catch (e) { /* gone */ } }); }
 	} finally {
 		await browser.close();
