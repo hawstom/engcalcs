@@ -255,6 +255,54 @@ async function main() {
 		ok('scenario: the status bar says it', /Links reversed: 1\./.test(await a.notice()), await a.notice());
 		await a.settle(1500);
 		ok('scenario: it still runs (heads are shown)', (await heads()).split(' ').length >= 8 && !/NaN|undefined/.test(await heads()), (await heads()).slice(0, 60));
+
+		// 6. Recalculate off: the results on screen are a snapshot, and a reverse (and its Undo and Redo) keeps every arrow where the water went, with no new run.
+		const dR = JSON.parse(JSON.stringify(d));
+		dR.settings.autoRun = false;
+		await load(dR);
+		await page.evaluate(() => { EngCalcs.lpnTimeRunNow(); });
+		await a.waitFor(() => page.evaluate(() => EngCalcs.lpnTimeRunState().frames > 1), 'EPS frames (Recalculate off)', 120000);
+		const r1 = await anglesAt(T1), r2 = await anglesAt(T2);
+		await goTo(T1);
+		await clickAt('link', '11'); await clickAt('link', '12', true);
+		await reverseFromMenu();
+		const still = await page.evaluate(() => EngCalcs.lpnTimeRunState().frames);
+		const g1 = await anglesAt(T1), g2 = await anglesAt(T2);
+		ok('Recalculate off: the frames are kept, not re-run', still > 1, String(still));
+		ok('Recalculate off: after the reverse the arrows at the time on screen and another still point with the water', g1.l11 === r1.l11 && g1.l12 === r1.l12 && g2.l11 === r2.l11 && g2.l12 === r2.l12, JSON.stringify([r1, g1, r2, g2]));
+		ok('Recalculate off: pipe 11 is reversed', byId(links2(JSON.parse(await saved2())), '11').from === '12');
+		await goTo(T1);
+		await clearSel();
+		await page.keyboard.press('Control+z'); await a.settle(1200);
+		const u1 = await anglesAt(T1), u2 = await anglesAt(T2);
+		ok('Recalculate off: Undo puts pipe 11 back', byId(links2(JSON.parse(await saved2())), '11').from === '11');
+		ok('Recalculate off: after Undo the arrows match the state before the reverse', u1.l11 === r1.l11 && u1.l12 === r1.l12 && u2.l11 === r2.l11 && u2.l12 === r2.l12, JSON.stringify([r1, u1, r2, u2]));
+		await page.keyboard.press('Control+y'); await a.settle(1200);
+		const y1 = await anglesAt(T1), y2 = await anglesAt(T2);
+		ok('Recalculate off: Redo reverses pipe 11 again', byId(links2(JSON.parse(await saved2())), '11').from === '12');
+		ok('Recalculate off: after Redo the arrows still match', y1.l11 === r1.l11 && y1.l12 === r1.l12 && y2.l11 === r2.l11 && y2.l12 === r2.l12, JSON.stringify([r1, y1, r2, y2]));
+
+		// 7. A meter exactly in the middle of a pipe, and one with no station, keep lumping at the same junction.
+		const dM = JSON.parse(JSON.stringify(d));
+		dM.customers = [{ id: 'M1', count: 1, link: '11', t: 0.5, x: 40, y: 75, demand: 120 }, { id: 'M2', count: 1, link: '12', x: 55, y: 60, demand: 90 }];
+		await load(dM);
+		const hM = await heads();
+		await clickAt('link', '11'); await clickAt('link', '12', true);
+		await reverseFromMenu();
+		await a.settle(1500);
+		ok('meters: the heads are the same after the reverse (demand lumps at the same junctions)', (await heads()) === hM, hM.slice(0, 60) + ' / ' + (await heads()).slice(0, 60));
+		await clearSel();
+		await page.keyboard.press('Control+z'); await a.settle(1200);
+		ok('meters: and the same after Undo', (await heads()) === hM);
+
+		// 8. A check valve reversed passes flow the other way, and the status bar says so.
+		const dC = JSON.parse(JSON.stringify(d));
+		byId(dC.links, '21')._status = 'cv';
+		await load(dC);
+		await clickAt('link', '21');
+		await reverseFromMenu();
+		const nC = await a.notice();
+		ok('check valve: the status bar adds the note', /Links reversed: 1\. Check valves now pass flow the other way: 1\./.test(nC), nC);
 		ok('no page error (EPS and scenario)', a.errors.length === 0, JSON.stringify(a.errors).slice(0, 300));
 	} finally {
 		await browser.close();

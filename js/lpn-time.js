@@ -118,17 +118,18 @@
 
 	/**
 	 * **A LINK REVERSED UNDER A RUN THE PAGE KEEPS** (Task 871): the run's flow and head loss are signed against the
-	 * link's From to To, so reversing the link changes the sign of both in every stored frame, and the time slider
-	 * never draws an arrow against the drawing. Velocity is a magnitude and stays. Returns the number of frames touched.
+	 * link's From to To, so reversing the link changes the sign of the flow in every stored frame, and the time slider
+	 * never draws an arrow against the drawing. Head loss and velocity stay (a pump's head loss is its gain). `seen` holds the flows maps
+	 * already turned, because a frame's map can be the very one the page shows. Returns the number of frames touched.
 	 */
-	EC.lpnTimeNegateLinks = function (ids) {
+	EC.lpnTimeNegateLinks = function (ids, seen) {
 		var n = 0;
+		seen = seen || [];
 		if (!state.run || !state.run.frames) { return 0; }
 		state.run.frames.forEach(function (f) {
-			ids.forEach(function (id) {
-				if (f.flows && typeof f.flows[id] === 'number') { f.flows[id] = -f.flows[id]; }
-				if (f.headlosses && typeof f.headlosses[id] === 'number') { f.headlosses[id] = -f.headlosses[id]; }
-			});
+			if (!f.flows || seen.indexOf(f.flows) >= 0) { return; }
+			seen.push(f.flows);
+			ids.forEach(function (id) { if (typeof f.flows[id] === 'number') { f.flows[id] = -f.flows[id]; } });
 			n++;
 		});
 		return n;

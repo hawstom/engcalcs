@@ -42472,6 +42472,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		refreshPaneIfOpen();
 		scheduleSolve();
 	}
+	// The stored flows are signed From to To, so a link reversed under a result on screen changes their sign, in the
+	// result and in every frame of a kept run. The solve's flows map IS the shown frame's (lpnTimeFrameResult hands the
+	// frame's map on uncopied), so each distinct map is turned once. Head loss is left: a pump's is the head it adds,
+	// and a pipe's or valve's is a magnitude.
+	function negateStoredFlows(ids) {
+		var seen = [];
+		if (lastSolveResult && lastSolveResult.flows) {
+			seen.push(lastSolveResult.flows);
+			ids.forEach(function (id) { if (typeof lastSolveResult.flows[id] === 'number') { lastSolveResult.flows[id] = -lastSolveResult.flows[id]; } });
+		}
+		if (EngCalcs.lpnTimeNegateLinks) { EngCalcs.lpnTimeNegateLinks(ids, seen); }
+		ids.forEach(function (id) { if (linkEls[id]) { updateArrow(id); } });
+	}
 	/**
 	 * **REVERSE DIRECTION** (Task 871; Maurizio, 2026-12-08: swap a pipe's start and end without
 	 * redrawing it). Each link's From and To trade places and its vertices are read the other way, so
@@ -42487,13 +42500,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * which way the water went in that run. Returns {n, skipped}.
 	 */
 	function reverseDirectionRefs(refs) {
-		var seen = {}, links = [], skipped = 0;
+		var seen = {}, links = [], skipped = 0, ids, cv = 0;
 		(refs || []).forEach(function (r) {
 			var l = r && r.kind === 'link' ? linkById(r.id) : null;
 			if (!l || seen[l.id]) { return; }
 			seen[l.id] = true;
 			if (assemblyOfAnyMember('link', l.id)) { skipped++; return; }
 			links.push(l);
+			if (l.type === 'pipe' && effective(l, 'status') === 'cv') { cv++; }
 		});
 		if (!links.length) { return { n: 0, skipped: skipped }; }
 		saveUndoSnapshot();
@@ -42504,34 +42518,37 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var a = l.from, b = l.to;
 				l.from = b; l.to = a;   // base-write: identity, like reconnectLinkEnd()
 				l.verts = (l.verts || []).slice().reverse();
+				// A meter is held by its fraction from the From end, and its demand lumps at the nearer end with a tie
+				// (and a missing fraction) going to From. Written so the SAME junction is still the one it lumps at:
+				// 1 minus the fraction, with the tie and the missing fraction pushed just past the middle.
 				(customersByLink[l.id] || []).forEach(function (cid) {
-					var c = (doc.customers || []).filter(function (x) { return x.id === cid; })[0];
-					if (c && typeof c.t === 'number') { c.t = 1 - c.t; }
+					var c = customerById(cid), tv;
+					if (!c) { return; }
+					tv = typeof c.t === 'number' ? c.t : 0;
+					c.t = tv === 0.5 ? 0.5 + 1e-9 : 1 - tv;
 				});
 				(labelsByLinkAnchor[l.id] || []).forEach(function (lid) {
 					var lb = labelById(lid);
 					if (lb && typeof lb.anchorT === 'number') { lb.anchorT = 1 - lb.anchorT; }
 				});
-				if (lastSolveResult && !linkResultHeld(l)) {
-					if (typeof lastSolveResult.flows[l.id] === 'number') { lastSolveResult.flows[l.id] = -lastSolveResult.flows[l.id]; }
-					if (lastSolveResult.headlosses && typeof lastSolveResult.headlosses[l.id] === 'number') { lastSolveResult.headlosses[l.id] = -lastSolveResult.headlosses[l.id]; }
-				}
-				rebuildLink(l);
+				rebuildLink(l);   // draws the link and refreshes its own label
 				updateLinkGeometry(l.id);
 				[a, b].forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } });
-				refreshOneLabelInPlace(l);
 			});
 		} finally { endMapBoxHold(); endLinkGeomHold(); }
-		if (EngCalcs.lpnTimeNegateLinks) { EngCalcs.lpnTimeNegateLinks(links.map(function (l) { return l.id; })); }
+		ids = links.map(function (l) { return l.id; });
+		negateStoredFlows(ids);
+		undoStack[undoStack.length - 1].reversedLinks = ids;   // Undo and Redo of this step turn the stored flows again
 		refreshPaneIfOpen();
 		scheduleSolve();
-		return { n: links.length, skipped: skipped };
+		return { n: links.length, skipped: skipped, cv: cv };
 	}
 	function reverseSelectedLinks(refs) {
 		var pc = EngCalcs.pageConfig || {}, got = reverseDirectionRefs(refs), say;
 		if (!got.n && !got.skipped) { setNotice(pc.lpn_reverse_none || 'Select at least one pipe, pump or valve first.'); return; }
 		say = got.n ? String(pc.lpn_reverse_done || 'Links reversed: {n}.').replace('{n}', String(got.n)) : '';
 		if (got.skipped) { say += (say ? ' ' : '') + String(pc.lpn_reverse_skipped || 'Not reversed: {n} (part of a Pump+, Valve+ or Well).').replace('{n}', String(got.skipped)); }
+		if (got.cv) { say += ' ' + String(pc.lpn_reverse_cv || 'Check valves now pass flow the other way: {n}.').replace('{n}', String(got.cv)); }
 		setNotice(say);
 		refreshSelection();
 	}
@@ -57676,7 +57693,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// whole. Rows are data, not markup, so moving a command between menus is a one-line change.
 	function openEditMenu(anchor) { openMenu(anchor, editMenuRows(anchor)); }
 	function editMenuRows(anchor) {
-		var pc = EngCalcs.pageConfig || {};
+		var pc = EngCalcs.pageConfig || {}, hasLink = selectionHasLink(selectedRefs());
 		return [
 			// **SELECT IS A MENU ROW BECAUSE THE TOOLBAR IS NOT ALWAYS THERE** (Task 486). Below the
 			// small-screen breakpoint every toolbar control except the transport is hidden, and
@@ -57723,8 +57740,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			{ separator: true },
 			// **REVERSE DIRECTION** (Task 871): the selected links, From and To traded. Greyed, never hidden,
 			// until a link is selected; the tip says why.
-			{ icon: 'reverse', label: pc.lpn_edit_reverse || 'Reverse direction', disabled: !selectionHasLink(selectedRefs()),
-				tip: selectionHasLink(selectedRefs()) ? null : (pc.lpn_reverse_off_tip || 'Select a pipe, pump or valve first.'),
+			{ icon: 'reverse', label: pc.lpn_edit_reverse || 'Reverse direction', disabled: !hasLink,
+				tip: hasLink ? null : (pc.lpn_reverse_off_tip || 'Select a pipe, pump or valve first.'),
 				fn: function () { reverseSelectedLinks(selectedRefs()); } }
 		];
 	}
@@ -81701,18 +81718,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var snap = undoStack.pop();
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
+		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
 	}
 	function redo() {
 		if (redoStack.length === 0) { return; }
 		var snap = redoStack.pop();
 		pushBounded(undoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
+		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
 	}
 	// The state being left, recorded the same way `snap` was: a snapshot carrying the whole
 	// `project` (Delete network's) is answered by one that carries it too, so Redo drops again
 	// exactly what Undo gave back.
 	function counterSnapshot(snap) {
 		var back = makeUndoSnapshot();
+		if (snap.reversedLinks) { back.reversedLinks = snap.reversedLinks; }
 		if (snap.project) { back.project = JSON.parse(JSON.stringify(project)); }
 		if (snap.settingPaths) {
 			back.settingPaths = snap.settingPaths.map(function (e) { return { path: e.path, value: settingProjectGet(e.path) }; });

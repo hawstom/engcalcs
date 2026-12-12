@@ -3933,6 +3933,7 @@ EngCalcs.pageConfig = {
 	lpn_reverse_off_tip: <?=json_encode($ec_lang['lpn_reverse_off_tip'])?>,
 	lpn_reverse_none: <?=json_encode($ec_lang['lpn_reverse_none'])?>,
 	lpn_reverse_done: <?=json_encode($ec_lang['lpn_reverse_done'])?>,
+	lpn_reverse_cv: <?=json_encode($ec_lang['lpn_reverse_cv'])?>,
 	lpn_reverse_skipped: <?=json_encode($ec_lang['lpn_reverse_skipped'])?>,
 	lpn_confirm_delete_network: <?=json_encode($ec_lang['lpn_confirm_delete_network'])?>,
 	lpn_view_units: <?=json_encode($ec_lang['lpn_view_units'])?>,
