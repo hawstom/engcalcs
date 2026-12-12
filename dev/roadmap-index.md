@@ -7,33 +7,30 @@ One line per open task: priority band, ID, marker, actor tag, and the executive-
 title — the first bolded run of the description, 4–12 words. The rule and its rationale
 live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
-**89 open tasks.** Next (100): 4 · Soon (75): 16 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 19
+**87 open tasks.** Next (100): 10 · Soon (75): 7 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
 
-## 100 — Next (4)
+## 100 — Next (10)
 
 - Task 749 — Bentley interop: read and write the WaterCAD/WaterGEMS `.wtg.sqlite` file.
+- Task 809 — Finish the translation-clarification follow-ups at the next sprint.
 - Task 812 — Port the label bench's proven findings to master, one branch each.
 - Task 822 — Pump and valve assemblies: one point on the map, two nodes underneath.
-- Task 872 — A smarter push gate than the full suite every merge.
-
-## 75 — Soon (16)
-
-- Task 539 — Gang the neighbour labels so their leaders stop crossing.
-- Task 578 — Fire flow: the Run concept, extracted from 530.
-- Task 623 — File loss judged only by people whose files are throwaway.
-- Task 676 — Watch the sites, and send a derived weekly report.
-- ! Task 752 — Spreadsheet data in and out, one scenario at a time, as a file.
-- Task 756 — Cross-platform: the suite as a desktop application, beyond the web folder.
-- Task 772 — AutoCAD: import, export, and perhaps sync, on a long-lived branch.
-- Task 809 — Finish the translation-clarification follow-ups at the next sprint.
-- Task 813 — Pre-processing the network for label placement: methods, benefits, results.
-- Task 823 — Starter examples a new user can build from.
-- Task 860 — Controls that differ by scenario.
 - Task 865 — Element for what is on the map, asset for the owned thing.
 - Task 867 — Ground elevation follows the DEM: a third Elevation source value.
 - Task 869 — The pale end of a colour scale vanishes on a white map.
 - Task 870 — Draw a check valve on its pipe.
 - Task 871 — Reverse a pipe's direction.
+- Task 872 — A smarter push gate than the full suite every merge.
+
+## 75 — Soon (7)
+
+- Task 578 — Fire flow: the Run concept, extracted from 530.
+- ! Task 752 — Spreadsheet data in and out, one scenario at a time, as a file.
+- Task 756 — Cross-platform: the suite as a desktop application, beyond the web folder.
+- Task 772 — AutoCAD: import, export, and perhaps sync, on a long-lived branch.
+- Task 813 — Pre-processing the network for label placement: methods, benefits, results.
+- Task 823 — Starter examples a new user can build from.
+- Task 860 — Controls that differ by scenario.
 
 ## 50 — Someday (33)
 
@@ -91,7 +88,7 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 778 — Read pipe size and material from survey field codes.
 - Task 824 — Randomly vary a new browser's theme and expert level, and log engagement.
 
-## 5 — Parked (19)
+## 5 — Parked (20)
 
 *Ruled against, or set aside, and kept here for documentation. A row is alive only so that it is not re-proposed from scratch.*
 
@@ -112,10 +109,11 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 482 — EPANET's vocabulary collides with ours, and we are keeping ours.
 - Task 492 — [H] · Rewriting the 986 existing commit messages is NOT recommended.
 - ! Task 537 — [H] · PARKED. Both seats say a phone reaching a PC's model is a want that mostly is not there.
+- Task 539 — Gang the neighbour labels so their leaders stop crossing.
 - Task 616 — Visual feedback: a prompt history in the banner area.
 - Task 730 — Ctrl+Space selects the current column in the Tables pane.
 
 ---
 
-82 of 89 titles are within 4–12 words. `!` marks the rest;
+80 of 87 titles are within 4–12 words. `!` marks the rest;
 `php dev/scripts/roadmap_id_check.php` lists them with their word counts.
