@@ -42472,6 +42472,69 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		refreshPaneIfOpen();
 		scheduleSolve();
 	}
+	/**
+	 * **REVERSE DIRECTION** (Task 871; Maurizio, 2026-12-08: swap a pipe's start and end without
+	 * redrawing it). Each link's From and To trade places and its vertices are read the other way, so
+	 * the drawing is unchanged and the link now runs the other way. From, To and the vertices are
+	 * identity, Base's in every scenario (reconnectLinkEnd() says why), so a reverse made in a scenario
+	 * is the Base reverse and adds no override. A meter or an attached Text is held by its fraction
+	 * along the link from the From end, so that fraction becomes 1 minus itself and the thing stays
+	 * where it was drawn. A pump's or a valve's direction is its hydraulic direction, so reversing one
+	 * changes the model, and a run is what says by how much. **A member of an assembly (Pump+, Valve+,
+	 * Well) is left alone**: the group's own order, upstream to downstream, would no longer hold.
+	 * One undo step for the whole subject. A result already on screen is a snapshot (Recalculate off):
+	 * its flow and head loss for a reversed link change sign, so the arrow and the numbers still say
+	 * which way the water went in that run. Returns {n, skipped}.
+	 */
+	function reverseDirectionRefs(refs) {
+		var seen = {}, links = [], skipped = 0;
+		(refs || []).forEach(function (r) {
+			var l = r && r.kind === 'link' ? linkById(r.id) : null;
+			if (!l || seen[l.id]) { return; }
+			seen[l.id] = true;
+			if (assemblyOfAnyMember('link', l.id)) { skipped++; return; }
+			links.push(l);
+		});
+		if (!links.length) { return { n: 0, skipped: skipped }; }
+		saveUndoSnapshot();
+		beginMapBoxHold();
+		beginLinkGeomHold();
+		try {
+			links.forEach(function (l) {
+				var a = l.from, b = l.to;
+				l.from = b; l.to = a;   // base-write: identity, like reconnectLinkEnd()
+				l.verts = (l.verts || []).slice().reverse();
+				(customersByLink[l.id] || []).forEach(function (cid) {
+					var c = (doc.customers || []).filter(function (x) { return x.id === cid; })[0];
+					if (c && typeof c.t === 'number') { c.t = 1 - c.t; }
+				});
+				(labelsByLinkAnchor[l.id] || []).forEach(function (lid) {
+					var lb = labelById(lid);
+					if (lb && typeof lb.anchorT === 'number') { lb.anchorT = 1 - lb.anchorT; }
+				});
+				if (lastSolveResult && !linkResultHeld(l)) {
+					if (typeof lastSolveResult.flows[l.id] === 'number') { lastSolveResult.flows[l.id] = -lastSolveResult.flows[l.id]; }
+					if (lastSolveResult.headlosses && typeof lastSolveResult.headlosses[l.id] === 'number') { lastSolveResult.headlosses[l.id] = -lastSolveResult.headlosses[l.id]; }
+				}
+				rebuildLink(l);
+				updateLinkGeometry(l.id);
+				[a, b].forEach(function (nid) { if (nodeEls[nid]) { layoutNodeLabel(nid); } });
+				refreshOneLabelInPlace(l);
+			});
+		} finally { endMapBoxHold(); endLinkGeomHold(); }
+		refreshPaneIfOpen();
+		scheduleSolve();
+		return { n: links.length, skipped: skipped };
+	}
+	function reverseSelectedLinks(refs) {
+		var pc = EngCalcs.pageConfig || {}, got = reverseDirectionRefs(refs), say;
+		if (!got.n && !got.skipped) { setNotice(pc.lpn_reverse_none || 'Select at least one pipe, pump or valve first.'); return; }
+		say = got.n ? String(got.n === 1 ? (pc.lpn_reverse_done_one || 'Reversed 1 link.') : (pc.lpn_reverse_done || 'Reversed {n} links.')).replace('{n}', String(got.n)) : '';
+		if (got.skipped) { say += (say ? ' ' : '') + String(pc.lpn_reverse_skipped || 'Not reversed: {n} (part of a Pump+, Valve+ or Well).').replace('{n}', String(got.skipped)); }
+		setNotice(say);
+		refreshSelection();
+	}
+	function selectionHasLink(refs) { return (refs || []).some(function (r) { return r.kind === 'link'; }); }
 	// anchorNode, if given, anchors the new Text to that node with a leader -- lb.x/lb.y become an
 	// OFFSET from the node (matching buildLabelEls'/updateLabelGeometry's model), computed here so
 	// the label still appears exactly where the user tapped, not snapped onto the node itself.
@@ -57655,7 +57718,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (deleteSelection()) { return; }
 				setMode(mode === 'delete' ? 'select' : 'delete');
 			} },
-			{ icon: 'delnetwork', label: pc.lpn_edit_delete_network || 'Delete network', fn: deleteNetwork }
+			{ icon: 'delnetwork', label: pc.lpn_edit_delete_network || 'Delete network', fn: deleteNetwork },
+			{ separator: true },
+			// **REVERSE DIRECTION** (Task 871): the selected links, From and To traded. Greyed, never hidden,
+			// until a link is selected; the tip says why.
+			{ icon: 'reverse', label: pc.lpn_edit_reverse || 'Reverse direction', disabled: !selectionHasLink(selectedRefs()),
+				tip: selectionHasLink(selectedRefs()) ? null : (pc.lpn_reverse_off_tip || 'Select a pipe, pump or valve first.'),
+				fn: function () { reverseSelectedLinks(selectedRefs()); } }
 		];
 	}
 	// **THERE IS NO INSERT MENU ANY MORE** (Tom, 2026-08-27, deciding Task 543's larger half):
@@ -63463,7 +63532,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			} };
 	}
 	function ctxOpenAssetMenu(cx, cy, hit) {
-		var pc = EngCalcs.pageConfig || {}, hasTargets, hitRef, rows, asm;
+		var pc = EngCalcs.pageConfig || {}, hasTargets, hitRef, rows, asm, revRefs;
 		hitRef = { kind: hit.kind, id: hit.id };
 		// A Text has its own two rows and none of an asset's.
 		if (hit.kind === 'label') {
@@ -63509,6 +63578,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					run: function () { tsbOpen({ kind: m.group, id: m.id }); } });
 			});
 		}
+		// Reverse direction acts on the selection when the press was on a selected asset, else on the asset pressed.
+		revRefs = ctxSel.some(function (r) { return r.kind === hit.kind && r.id === hit.id; }) ? ctxSel : [hitRef];
+		rows.push({ label: pc.lpn_edit_reverse || 'Reverse direction', enabled: selectionHasLink(revRefs),
+			tip: pc.lpn_reverse_off_tip || 'Select a pipe, pump or valve first.',
+			run: function () { reverseSelectedLinks(revRefs); } });
 		if (hit.onLabel) { rows.push(ctxResetRow(hitRef)); }
 		openMapContextMenu(cx, cy, rows);
 	}

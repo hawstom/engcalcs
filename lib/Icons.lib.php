@@ -185,6 +185,8 @@ $ec_icons = array(
 	// Not a broom: a network with an X through it says WHICH thing is being deleted, which is the
 	// entire difference between this row and the Delete tool directly above it.
 	'delnetwork' => '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><path d="M5 8v8"/><path d="M13 8l8 8M21 8l-8 8"/>',
+	// Two opposed arrows: the link runs the other way.
+	'reverse'    => '<path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/>',
 	// Tom, 2026-08-08, on the warning triangle: "I love it! And this is a very useful button."
 	// It is the one icon here that signals danger rather than naming an action; that is deliberate.
 	'wipe'       => '<path d="M12 3L2 21h20z"/><path d="M12 10v5"/><path d="M12 18v.4"/>',
