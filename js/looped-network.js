@@ -24114,6 +24114,13 @@ var EngCalcs = EngCalcs || {};
 	// will place; pressing it again while one of its forms is the tool moves to the next; a corner
 	// triangle says so. The form last used is kept for this page only. `slot` is the base tool whose
 	// digit and Insert row the button keeps.
+	// "A, B, and C" in the page's language (Intl.ListFormat knows each language's conjunction and
+	// serial comma); a browser without it gets a plain comma list.
+	function lpnJoinList(items) {
+		try {
+			return new Intl.ListFormat(document.documentElement.lang || 'en', { type: 'conjunction' }).format(items);
+		} catch (e) { return items.join(', '); }
+	}
 	var TOOL_FORMS = [
 		{ slot: 'add-pipe', idx: 0, repaint: null, forms: [
 			{ mode: 'add-pipe', key: 'lpn_tool_add_pipe', icon: 'pipe', tip: null, label: 'Pipe' },
@@ -61397,9 +61404,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var btn = document.createElement('button');
 			btn.type = 'button';
 			function paint() {
-				var f = g.forms[g.idx], nx = g.forms[(g.idx + 1) % g.forms.length];
+				// Every other form, in the order the presses reach them (Tom, 2026-12-12: "Press again to
+				// cycle to Well, Well with tank, and Well with pressure tank."), joined the page language's way.
+				var f = g.forms[g.idx], rest = [], k;
+				for (k = 1; k < g.forms.length; k++) {
+					var nx = g.forms[(g.idx + k) % g.forms.length];
+					rest.push(pc[nx.key] || nx.label);
+				}
 				var tip = (f.tip && pc[f.tip] ? pc[f.tip] + ' ' : '') +
-					(pc.lpn_tool_plus_next || 'Press it again for the next one: {next}.').replace('{next}', pc[nx.key] || nx.label);
+					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest));
 				setIconLabel(btn, f.icon, pc[f.key] || f.label, toolTipWithKey(g.slot, tip));
 				if (btn.className.indexOf('lpn-tool-more') < 0) { btn.className += ' lpn-tool-more'; }
 				btn.dataset.tool = f.mode;

@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**7 still to read on master**, of 9 untranslated keys, of 3385 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**93 still to read on master**, of 96 untranslated keys, of 3472 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,56 +45,11 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (5, 3 to read @@ NEEDS RULING)
+## lpn_  (92, 89 to read @@ NEEDS RULING)
 
-- **`lpn_field_tank_initvol`**
-  > Initial volume
+- **`lpn_assembly_deleted`**
+  > Deleted {id} with {parts}. Undo restores it.
   @@ NEEDS RULING
-- **`lpn_units_convert_note`**
-  > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
-  _Ruled OK 2026-11-20._
-- **`lpn_units_convert_q`**
-  > Convert inputs from {old} to {new}?
-  @@ NEEDS RULING
-- **`lpn_units_keep`**
-  > Keep
-  @@ NEEDS RULING
-- **`lpn_units_zero_warn`**
-  > ⚠ There are values ({n}) that would be converted to 0.
-  _Ruled 2026-11-22: I love it._
-
-## u_  (4, 4 to read @@ NEEDS RULING)
-
-- **`u_gal`**
-  > gal
-  @@ NEEDS RULING
-- **`u_l`**
-  > L
-  @@ NEEDS RULING
-- **`u_megaliter`**
-  > ML
-  @@ NEEDS RULING
-- **`u_mgal`**
-  > MG
-  @@ NEEDS RULING
-
----
-
-# Strings waiting on a branch
-
-**86 still to read**, of 86 new keys across 5 unmerged branch(es).
-
-A feature waits on its branch until you have used it and said so, so this is where new
-wording lives before it reaches master. **These strings are real and are not on master**,
-which is why the list above can honestly say none while there is reading to do here.
-
-Each branch carries the commit it was read at. This part is a SNAPSHOT and is not held
-fresh by the build — a branch moves whenever anybody commits on it, and failing master's
-build for that would be a gate nobody keeps. Refresh it with
-`php dev/scripts/new_english_keys.php --write`.
-
-### feat/assembly (`ee6c7a5eb`) — 67 new, 67 to read @@ NEEDS RULING
-
 - **`lpn_assembly_down_head`**
   > Downstream head
   @@ NEEDS RULING
@@ -124,6 +79,9 @@ build for that would be a gate nobody keeps. Refresh it with
   @@ NEEDS RULING
 - **`lpn_diag_well_no_curve`**
   > These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:
+  @@ NEEDS RULING
+- **`lpn_field_tank_initvol`**
+  > Initial volume
   @@ NEEDS RULING
 - **`lpn_field_virtual_length0`**
   > Virtual pipe (length = 0)
@@ -156,7 +114,7 @@ build for that would be a gate nobody keeps. Refresh it with
   > Total tank volume
   @@ NEEDS RULING
 - **`lpn_field_well_pt_volume_tip`**
-  > Total volume of the tank, water and air together. A new tank is 2.7 cubic feet (20 gallons) or 0.08 cubic meters (80 liters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.
+  > Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.
   @@ NEEDS RULING
 - **`lpn_field_well_pump_off`**
   > Pump off above
@@ -221,6 +179,12 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_pgraph_which`**
   > Graph which sub-asset?
   @@ NEEDS RULING
+- **`lpn_pick_chooser_label`**
+  > Select one of the elements here
+  @@ NEEDS RULING
+- **`lpn_popup_pressure_tank`**
+  > Pressure tank {id}
+  @@ NEEDS RULING
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
   @@ NEEDS RULING
@@ -260,9 +224,21 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_tool_add_welltankp_tip`**
   > Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.
   @@ NEEDS RULING
-- **`lpn_tool_plus_next`**
-  > Press it again for the next one: {next}.
+- **`lpn_tool_cycle_to`**
+  > Press again to cycle to {forms}.
+  _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
+- **`lpn_units_convert_note`**
+  > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
+  _Ruled OK 2026-11-20._
+- **`lpn_units_convert_q`**
+  > Convert inputs from {old} to {new}?
   @@ NEEDS RULING
+- **`lpn_units_keep`**
+  > Keep
+  @@ NEEDS RULING
+- **`lpn_units_zero_warn`**
+  > ⚠ There are values ({n}) that would be converted to 0.
+  _Ruled 2026-11-22: I love it._
 - **`lpn_well_drawdown_curve`**
   > Drawdown curve
   @@ NEEDS RULING
@@ -296,23 +272,6 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_welltankp_tank_refused`**
   > A pressure tank is made new. Specify a point on the map, not an existing tank.
   @@ NEEDS RULING
-
-### feat/pick-chooser (`1b87aac56`) — 1 new, 1 to read @@ NEEDS RULING
-
-- **`lpn_pick_chooser_label`**
-  > Select one of the elements here
-  @@ NEEDS RULING
-
-### feat/transport-slim (`c5b33e463`) — 1 new, 1 to read @@ NEEDS RULING
-
-- **`lpn_time_more`**
-  > More time controls
-  @@ NEEDS RULING
-
-### feat/volume-unit (`76580b9e7`) — adds no English strings
-
-### feat/wtg-page-scenario (`de732f27e`) — 17 new, 17 to read @@ NEEDS RULING
-
 - **`lpn_wtg_export_holds_children`**
   > It holds the Base scenario and, as children of Base, scenarios ({n}): {scenarios}.
   @@ NEEDS RULING
@@ -363,4 +322,108 @@ build for that would be a gate nobody keeps. Refresh it with
   @@ NEEDS RULING
 - **`lpn_wtg_export_scn_what_pv_elev`**
   > Elevation at a pump or valve
+  @@ NEEDS RULING
+
+## u_  (4, 4 to read @@ NEEDS RULING)
+
+- **`u_gal`**
+  > gal
+  @@ NEEDS RULING
+- **`u_l`**
+  > L
+  @@ NEEDS RULING
+- **`u_megaliter`**
+  > ML
+  @@ NEEDS RULING
+- **`u_mgal`**
+  > MG
+  @@ NEEDS RULING
+
+---
+
+# Strings waiting on a branch
+
+**23 still to read**, of 23 new keys across 2 unmerged branch(es).
+
+A feature waits on its branch until you have used it and said so, so this is where new
+wording lives before it reaches master. **These strings are real and are not on master**,
+which is why the list above can honestly say none while there is reading to do here.
+
+Each branch carries the commit it was read at. This part is a SNAPSHOT and is not held
+fresh by the build — a branch moves whenever anybody commits on it, and failing master's
+build for that would be a gate nobody keeps. Refresh it with
+`php dev/scripts/new_english_keys.php --write`.
+
+### chore/push-gate (`4d644e167`) — adds no English strings
+
+### feat/control-set (`272163698`) — 23 new, 23 to read @@ NEEDS RULING
+
+- **`lpn_ctlset_copy`**
+  > Copy set
+  @@ NEEDS RULING
+- **`lpn_ctlset_copy_prompt`**
+  > Name of the copy of control set {name}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_copy_tip`**
+  > Make a copy of the control set shown, to vary it.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete`**
+  > Delete set
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_confirm`**
+  > Delete control set {name} and the lines of controls and rules it holds ({n})?
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_first_tip`**
+  > The first control set cannot be deleted. Its name can be changed.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_tip`**
+  > Delete the control set shown, with its controls and rules.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_users`**
+  > These scenarios state it and will use the set they inherit instead: {list}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_import`**
+  > Other control sets
+  @@ NEEDS RULING
+- **`lpn_ctlset_import_renamed`**
+  > Renamed, because this project already has a set of the same name: {names}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_name_empty`**
+  > A control set needs a name.
+  @@ NEEDS RULING
+- **`lpn_ctlset_name_taken`**
+  > A control set named {name} already exists.
+  @@ NEEDS RULING
+- **`lpn_ctlset_new`**
+  > New set
+  @@ NEEDS RULING
+- **`lpn_ctlset_new_prompt`**
+  > Name of the new control set.
+  @@ NEEDS RULING
+- **`lpn_ctlset_new_tip`**
+  > Make an empty control set.
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename`**
+  > Rename set
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename_prompt`**
+  > New name for control set {name}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename_tip`**
+  > Change the name of the control set shown. Scenarios that state it follow the new name.
+  @@ NEEDS RULING
+- **`lpn_ctlset_runs_note`**
+  > The open scenario runs {name}, not the set shown.
+  @@ NEEDS RULING
+- **`lpn_guide_lib_cset_def`**
+  > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, named Set 1. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
+  @@ NEEDS RULING
+- **`lpn_guide_lib_cset_term`**
+  > Control sets
+  @@ NEEDS RULING
+- **`lpn_settings_control_set`**
+  > Control set
+  @@ NEEDS RULING
+- **`lpn_settings_control_set_tip`**
+  > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
   @@ NEEDS RULING

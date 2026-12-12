@@ -3730,6 +3730,11 @@
             "ruled": "2026-11-20",
             "answer": "OK."
         },
+        "lpn_tool_cycle_to": {
+            "on": "Press again to cycle to {forms}.",
+            "ruled": "2026-12-12",
+            "answer": "Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank."
+        },
         "lpn_units_convert_note": {
             "on": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
             "ruled": "2026-11-20",
