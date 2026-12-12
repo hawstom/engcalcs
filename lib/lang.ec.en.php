@@ -1886,8 +1886,7 @@ $ec_lang['lpn_edit_delete_network']='Delete network';
 $ec_lang['lpn_edit_reverse']='Reverse direction';
 $ec_lang['lpn_reverse_off_tip']='Select a pipe, pump or valve first.';
 $ec_lang['lpn_reverse_none']='Select at least one pipe, pump or valve first.';
-$ec_lang['lpn_reverse_done_one']='Reversed 1 link.';
-$ec_lang['lpn_reverse_done']='Reversed {n} links.';
+$ec_lang['lpn_reverse_done']='Links reversed: {n}.';
 $ec_lang['lpn_reverse_skipped']='Not reversed: {n} (part of a Pump+, Valve+ or Well).';
 $ec_lang['lpn_confirm_delete_network']='Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept.';
 // Find and replace (Tasks 420, 353 and 389). One panel does all three jobs: an exact ID lookup,

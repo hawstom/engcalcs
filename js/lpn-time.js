@@ -117,6 +117,24 @@
 	};
 
 	/**
+	 * **A LINK REVERSED UNDER A RUN THE PAGE KEEPS** (Task 871): the run's flow and head loss are signed against the
+	 * link's From to To, so reversing the link changes the sign of both in every stored frame, and the time slider
+	 * never draws an arrow against the drawing. Velocity is a magnitude and stays. Returns the number of frames touched.
+	 */
+	EC.lpnTimeNegateLinks = function (ids) {
+		var n = 0;
+		if (!state.run || !state.run.frames) { return 0; }
+		state.run.frames.forEach(function (f) {
+			ids.forEach(function (id) {
+				if (f.flows && typeof f.flows[id] === 'number') { f.flows[id] = -f.flows[id]; }
+				if (f.headlosses && typeof f.headlosses[id] === 'number') { f.headlosses[id] = -f.headlosses[id]; }
+			});
+			n++;
+		});
+		return n;
+	};
+
+	/**
 	 * One frame, in the shape EngCalcs.lpnSolve returns, so every reader downstream -- labels,
 	 * colours, the profile, the junction table -- swallows it without knowing a run happened.
 	 * That shape-compatibility is the whole reason the page needs no second results pipeline.

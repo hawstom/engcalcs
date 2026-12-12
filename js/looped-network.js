@@ -42522,6 +42522,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				refreshOneLabelInPlace(l);
 			});
 		} finally { endMapBoxHold(); endLinkGeomHold(); }
+		if (EngCalcs.lpnTimeNegateLinks) { EngCalcs.lpnTimeNegateLinks(links.map(function (l) { return l.id; })); }
 		refreshPaneIfOpen();
 		scheduleSolve();
 		return { n: links.length, skipped: skipped };
@@ -42529,7 +42530,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function reverseSelectedLinks(refs) {
 		var pc = EngCalcs.pageConfig || {}, got = reverseDirectionRefs(refs), say;
 		if (!got.n && !got.skipped) { setNotice(pc.lpn_reverse_none || 'Select at least one pipe, pump or valve first.'); return; }
-		say = got.n ? String(got.n === 1 ? (pc.lpn_reverse_done_one || 'Reversed 1 link.') : (pc.lpn_reverse_done || 'Reversed {n} links.')).replace('{n}', String(got.n)) : '';
+		say = got.n ? String(pc.lpn_reverse_done || 'Links reversed: {n}.').replace('{n}', String(got.n)) : '';
 		if (got.skipped) { say += (say ? ' ' : '') + String(pc.lpn_reverse_skipped || 'Not reversed: {n} (part of a Pump+, Valve+ or Well).').replace('{n}', String(got.skipped)); }
 		setNotice(say);
 		refreshSelection();

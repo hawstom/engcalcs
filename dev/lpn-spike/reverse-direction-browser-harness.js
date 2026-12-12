@@ -54,22 +54,29 @@ async function main() {
 		const byId = (arr, id) => arr.filter((x) => x.id === id)[0];
 		byId(d.links, '11').verts = [{ x: 35, y: 75 }, { x: 40, y: 80 }];
 		byId(d.links, '12').verts = [{ x: 55, y: 60 }];
-		const a = await Session.open(browser, 'C', { serviceWorkers: 'block' });
-		const page = a.page;
-		await page.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
-		await a.goto('Looped-Network.php?ec_nolog=1');
-		await page.evaluate((txt) => { localStorage.clear(); localStorage.setItem('lpn_project_hover', txt); }, JSON.stringify(d));
-		await a.reload();
-		await a.answerTrainingPanel().catch(() => {});
-		await page.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } delete window.lpnDialogAnswerer; });
-		await a.settle(2500);
-		await a.toolbarClick(await a.lang('lpn_pane_toggle'));
-		await a.settle(500);
+		let a, page;
+		const load = async (doc) => {
+			if (a) { await a.page.close().catch(() => {}); }
+			a = await Session.open(browser, 'C', { serviceWorkers: 'block' });
+			page = a.page;
+			await page.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
+			await a.goto('Looped-Network.php?ec_nolog=1');
+			await page.evaluate((txt) => { localStorage.clear(); localStorage.setItem('lpn_project_hover', txt); }, JSON.stringify(doc));
+			await a.reload();
+			await a.answerTrainingPanel().catch(() => {});
+			await page.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } delete window.lpnDialogAnswerer; });
+			await a.settle(2500);
+			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
+			await a.settle(500);
+		};
+		await load(d);
 
 		const REV = (await a.lang('lpn_edit_reverse')).trim();
 		// The ID counters gain unused keys the first time the page saves after loading (nextId M, S, W): not a thing this command touches.
 		const saved = async () => { await a.settle(1300); return page.evaluate(() => { const o = JSON.parse(localStorage.getItem('lpn_project_hover')); delete o.nextId; if (o.doc) { delete o.doc.nextId; } return JSON.stringify(o); }); };
 		const firstDiff = (x, y) => { let i = 0; while (i < x.length && x[i] === y[i]) { i++; } return i + ': ' + x.slice(Math.max(0, i - 60), i + 80) + ' || ' + y.slice(Math.max(0, i - 60), i + 80); };
+		const saved2 = async () => { await a.settle(1300); return page.evaluate(() => localStorage.getItem('lpn_project_hover')); };
+		const links2 = (o) => o.links || (o.doc || {}).links;
 		const links = (txt) => JSON.parse(txt).links || (JSON.parse(txt).doc || {}).links;
 		const pointOf = (group, id) => page.evaluate(([g, i]) => {
 			const els = Array.from(document.querySelectorAll('#lpn_canvas [data-' + g + '="' + i + '"]'));
@@ -161,7 +168,7 @@ async function main() {
 		await page.keyboard.press('Escape');
 		await reverseFromMenu();
 		const notice1 = await a.notice();
-		ok('the status bar says how many were reversed', /Reversed 2 links\./.test(notice1), notice1);
+		ok('the status bar says how many were reversed', /Links reversed: 2./.test(notice1), notice1);
 		const after = await saved();
 		const lAfter = links(after);
 		const p11 = byId(lAfter, '11'), p12 = byId(lAfter, '12');
@@ -197,7 +204,7 @@ async function main() {
 		await page.$$eval('.lpn-pane-ctxmenu button', (bs, l) => bs.filter((b) => b.textContent.trim() === l)[0].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })), REV);
 		await a.settle(1500);
 		const notice3 = await a.notice();
-		ok('the status bar says 2 reversed', /Reversed 2 links\./.test(notice3), notice3);
+		ok('the status bar says 2 reversed', /Links reversed: 2./.test(notice3), notice3);
 		const l3 = links(await saved());
 		ok('pump 9 now runs 10 to 9; pipe 11 runs 12 to 11', byId(l3, '9').from === '10' && byId(l3, '9').to === '9' && byId(l3, '11').from === '12', byId(l3, '9').from + '>' + byId(l3, '9').to);
 		const inp3 = await exportInp();
@@ -207,6 +214,48 @@ async function main() {
 		await page.keyboard.press('Control+z'); await a.settle(1500);
 		const s4 = await saved();
 		ok('one Undo restores the project after the right-click reverse too', s4 === before, s4 === before ? '' : firstDiff(before, s4));
+
+		// 4. An extended period run: every stored time step follows the reversal, so the time slider never draws an arrow against the drawing.
+		await load(d);
+		await a.settle(500);
+		await page.evaluate(() => { EngCalcs.lpnTimeRunNow(); });
+		await a.waitFor(() => page.evaluate(() => EngCalcs.lpnTimeRunState().frames > 1), 'EPS frames', 120000);
+		const goTo = async (t) => { await page.evaluate((s) => EngCalcs.lpnTimeGoTo(s), t); await a.settle(700); };
+		const anglesAt = async (t) => { await goTo(t); return { l10: await arrowAngle('10'), l11: await arrowAngle('11'), l12: await arrowAngle('12') }; };
+		const T1 = 7200, T2 = 43200;
+		const e1 = await anglesAt(T1), e2 = await anglesAt(T2);
+		ok('EPS: arrows are drawn at two other times', e1.l11 !== null && e2.l11 !== null, JSON.stringify([e1, e2]));
+		// The mechanism itself: negating one link's stored frames turns its arrow at every time and leaves the others alone.
+		await page.evaluate(() => EngCalcs.lpnTimeNegateLinks(['10']));
+		const n1 = await anglesAt(T1), n2 = await anglesAt(T2);
+		ok('EPS: negating pipe 10 turns its arrow at both times and leaves pipe 11 alone', n1.l10 !== e1.l10 && n2.l10 !== e2.l10 && n1.l11 === e1.l11 && n2.l11 === e2.l11, JSON.stringify([n1, n2]));
+		await page.evaluate(() => EngCalcs.lpnTimeNegateLinks(['10']));
+		ok('EPS: negating again puts it back', JSON.stringify(await anglesAt(T1)) === JSON.stringify(e1));
+		// A reverse after the run: a fresh run (or the kept frames) agree with the water as it was.
+		await clickAt('link', '11'); await clickAt('link', '12', true);
+		await reverseFromMenu();
+		await a.waitFor(() => page.evaluate(() => EngCalcs.lpnTimeRunState().frames > 1), 'EPS frames again', 120000);
+		await a.settle(1500);
+		const f1 = await anglesAt(T1), f2 = await anglesAt(T2);
+		ok('EPS: after the reverse the arrows at both times still point where the water goes', f1.l11 === e1.l11 && f1.l12 === e1.l12 && f2.l11 === e2.l11 && f2.l12 === e2.l12, JSON.stringify([e1, f1, e2, f2]));
+
+		// 5. A reverse made while a scenario is open changes Base, exactly as typing From in the Tables does, and adds no override.
+		const dS = JSON.parse(JSON.stringify(d));
+		dS.scenarios.push({ id: 'sA', name: 'Scn A', overrides: {} });
+		dS.project = Object.assign({}, dS.project, { activeScenario: 'sA' });
+		await load(dS);
+		const sBefore = JSON.parse(await page.evaluate(() => localStorage.getItem('lpn_project_hover')));
+		await clickAt('link', '11');
+		await reverseFromMenu();
+		const sAfter = JSON.parse(await saved2());
+		const sc = (o) => (o.scenarios || (o.doc && o.doc.scenarios) || []).filter((x) => x.id === 'sA')[0];
+		ok('scenario: the open scenario is still Scn A', (sAfter.project || {}).activeScenario === 'sA', JSON.stringify(sAfter.project));
+		ok('scenario: pipe 11 is reversed in the stored (Base) pipe', byId(links2(sAfter), '11').from === '12' && byId(links2(sAfter), '11').to === '11');
+		ok('scenario: no override was created', JSON.stringify(sc(sAfter).overrides) === JSON.stringify(sc(sBefore).overrides) && !Object.keys(sc(sAfter).overrides || {}).length, JSON.stringify(sc(sAfter).overrides));
+		ok('scenario: the status bar says it', /Links reversed: 1\./.test(await a.notice()), await a.notice());
+		await a.settle(1500);
+		ok('scenario: it still runs (heads are shown)', (await heads()).split(' ').length >= 8 && !/NaN|undefined/.test(await heads()), (await heads()).slice(0, 60));
+		ok('no page error (EPS and scenario)', a.errors.length === 0, JSON.stringify(a.errors).slice(0, 300));
 	} finally {
 		await browser.close();
 		env.stopServer();
