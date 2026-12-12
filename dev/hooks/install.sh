@@ -33,7 +33,7 @@ for h in pre-commit pre-push; do
 done
 echo ""
 echo "  pre-commit  refuses a commit on master (a merge commit is allowed)"
-echo "  pre-push    refuses a push of master that check_all.sh has not passed on"
+echo "  pre-push    refuses a push of master whose tree check_all.sh has not passed on"
 echo ""
 echo "Both are bypassable with --no-verify, deliberately. They stop drift, not you."
 echo "Re-run this after editing dev/hooks/* -- check_all.sh fails until you do."

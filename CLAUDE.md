@@ -36,11 +36,13 @@ to leave something uncommitted.
   the conversation.** Green is not done. Claude Code's permission check enforces it; no file or
   hook does. There are no freezes; to hold a release still, cut a release branch. A defect or
   tooling track merges on green alone.
-- **A batch of merges costs one `check_all` run, over an hour (80 min, 2026-12-10, 308 browser harnesses); tell Tom the
-  measured wait before starting it.** Merge the whole batch, then fold in the payload regeneration, roadmap closures and
-  handoff edits, all before the run: every later master commit is another full run. On the merge
-  result run `sh dev/scripts/check_all.sh --fast` and `sh dev/scripts/run_harnesses.sh --node-only`
-  first (a few minutes each), so a failure surfaces before the full run. Merge master into a branch while it is built, not at the end.
+- **Pre-push lets master go only when its TREE passed a full `check_all`**, run clean in any worktree
+  (`dev/scripts/check_all_stamp.sh`). A `--no-ff` merge of one branch that already holds all of
+  master has the branch tip's tree, so the branch's own green run lets it push at once: merge
+  master into the branch, commit, run its suite while Tom tests it. A merge that combines anything
+  is a new tree and costs a full run, over an hour (80 min, 2026-12-10); tell Tom the wait first.
+  For a batch, merge all of it and fold in payload regeneration, roadmap closures and handoff edits
+  before that one run; run `--fast` and `run_harnesses.sh --node-only` on it first.
 - **A branch names its capability, in the singular** (`customer`, `projection`, `graph`,
   `custom-property`). A public menu label naming a real collection may be plural.
 - **Merged or killed, never left to rot.** `branch_hygiene_check.php` reports stale branches.
