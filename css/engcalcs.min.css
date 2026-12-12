@@ -95,7 +95,7 @@
 	--ec-field-text-scale: 1;
 	--ec-focus-w: 2px;
 	--ec-map-paper: #fff;
-	--ec-map-casing: none;
+	--ec-map-casing: var(--ec-map-ink);
 	--ec-map-ink: #000;
 	--ec-map-asset: #1a6faf;
 	--ec-map-label: #333;
@@ -2001,8 +2001,6 @@ nav.navbar:has(.dropdown-menu.show) { position: relative; z-index: 1852; }
 	padding: 4px 8px;
 	pointer-events: none;
 }
-:root[data-theme="dark"], :root[data-theme="hc-dark"], :root[data-theme="amber"], :root[data-theme="green"],
-:root[data-theme="arcade"], :root[data-theme="space"] { --ec-map-casing: var(--ec-map-ink); }
 .lpn-ramp-cased-sym { filter: drop-shadow(0 0 1px var(--ec-map-casing)) drop-shadow(0 0 1.5px var(--ec-map-casing)); }
 .lpn-color-swatch.lpn-ramp-cased { border-color: var(--ec-map-casing); }
 .lpn-color-swatch {
