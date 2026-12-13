@@ -2155,7 +2155,7 @@ EngCalcs.pageConfig = {
 	lpn_assembly_explode_well_tip: <?=json_encode($ec_lang['lpn_assembly_explode_well_tip'])?>,
 	lpn_assembly_explode_welltank_tip: <?=json_encode($ec_lang['lpn_assembly_explode_welltank_tip'])?>,
 	lpn_tool_cycle_to: <?=json_encode($ec_lang['lpn_tool_cycle_to'])?>,
-	lpn_tool_cycle_to_english: <?=json_encode(ecEnglishStrings(array('lpn_tool_cycle_to'))['lpn_tool_cycle_to'] === $ec_lang['lpn_tool_cycle_to'])?>,
+	cycleToIsEnglish: <?=json_encode(ecEnglishStrings(array('lpn_tool_cycle_to'))['lpn_tool_cycle_to'] === $ec_lang['lpn_tool_cycle_to'])?>,
 	lpn_assembly_up_head: <?=json_encode($ec_lang['lpn_assembly_up_head'])?>,
 	lpn_assembly_down_head: <?=json_encode($ec_lang['lpn_assembly_down_head'])?>,
 	hw_pressure_up: <?=json_encode($ec_lang['hw_pressure_up'])?>,

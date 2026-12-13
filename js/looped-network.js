@@ -61396,7 +61396,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					rest.push(pc[nx.key] || nx.label);
 				}
 				var tip = (f.tip && pc[f.tip] ? pc[f.tip] + ' ' : '') +
-					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest, !!pc.lpn_tool_cycle_to_english));
+					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest, !!pc.cycleToIsEnglish));
 				setIconLabel(btn, f.icon, pc[f.key] || f.label, tip, toolKeysText(g.slot));
 				if (btn.className.indexOf('lpn-tool-more') < 0) { btn.className += ' lpn-tool-more'; }
 				btn.dataset.tool = f.mode;
