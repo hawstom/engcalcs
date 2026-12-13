@@ -180,23 +180,39 @@ async function main() {
 		await P.keyboard.press('Control+z'); await a.settle(1000);
 		const s2 = await stored();
 		ok('Well with tank: one Undo restores the tank form', s2.nodes.length === s0.nodes.length && s2.links.length === s0.links.length && s2.assemblies[0].tank === s0.assemblies[0].tank);
-		// The plain Well, spliced into a pipe or on open ground, shows the same ring at once.
-		console.log('\n--- Well ---');
-		await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(1000);
-		for (const lbl of ['Pump+', 'Valve+']) {
+		// A Well, Pump+ and Valve+ select nothing when inserted, on open ground or spliced into a pipe, and a prior selection stays (Tom, 2026-12-12).
+		console.log('\n--- Insert selects nothing: Well, Pump+, Valve+ ---');
+		const selIds = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_canvas .lpn-selected')).map((e) => (e.getAttribute('data-node') ? 'n' + e.getAttribute('data-node') : e.getAttribute('data-link') ? 'l' + e.getAttribute('data-link') : e.tagName)).sort().join());
+		for (const lbl of ['Well', 'Pump+', 'Valve+']) {
 			await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(800);
 			await a.menuClickSub('Insert', lbl, 'project');
 			await P.mouse.click(500, 400); await a.settle(800);
-			ok(lbl + ': nothing is selected right after the insertion (Tom, 2026-12-12)', (await selectedNow()) === 0, String(await selectedNow()));
+			ok(lbl + ': nothing is selected right after the insertion on open ground (Tom, 2026-12-12)', (await selectedNow()) === 0, String(await selectedNow()));
+			if (lbl === 'Well') {
+				// The plain Well, once selected, shows a ring as big as its symbol.
+				await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(400);
+				await P.mouse.click(500, 400); await a.settle(800);
+				const wring = await wellRing('W1');
+				ok('Well: a freshly inserted plain Well shows its selection ring, as big as its symbol', wring.selected && wring.w > 20 && wring.stroke !== 'none', JSON.stringify(wring));
+			}
 		}
-		await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(1000);
-		await a.menuClickSub('Insert', 'Well', 'project');
-		await P.mouse.click(500, 400); await a.settle(800);
-		ok('Well: nothing is selected right after the insertion', (await selectedNow()) === 0, String(await selectedNow()));
-		await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(400);
-		await P.mouse.click(500, 400); await a.settle(800);
-		const wring = await wellRing('W1');
-		ok('Well: a freshly inserted plain Well shows its selection ring, as big as its symbol', wring.selected && wring.w > 20 && wring.stroke !== 'none', JSON.stringify(wring));
+		// Spliced into an existing pipe (clicked right of the selected junction's Properties box), with a junction selected first: the selection stays exactly as it was.
+		for (const lbl of ['Pump+', 'Valve+']) {
+			await a.newProject('us'); P = a.page; await a.dismissGallery(); await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(800);
+			await a.menuClickSub('Insert', 'Junction', 'project');
+			await P.mouse.click(300, 250); await a.settle(600); await P.mouse.click(1250, 250); await a.settle(600);
+			await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(300);
+			await a.menuClickSub('Insert', 'Pipe', 'project');
+			await P.mouse.click(300, 250); await a.settle(600); await P.mouse.click(1250, 250); await a.settle(900);
+			await P.keyboard.press('Escape'); await P.keyboard.press('Escape'); await a.settle(300);
+			await P.mouse.click(300, 250); await a.settle(600);
+			const before = await selIds(), n0 = (await stored()).nodes.length;
+			await a.menuClickSub('Insert', lbl, 'project');
+			await P.mouse.click(1000, 250); await a.settle(900);
+			const after = await selIds(); await a.settle(1200); const st = await stored();
+			ok(lbl + ': it was spliced into the pipe (an assembly joins the pipe)', st.nodes.length > n0 && (st.assemblies || []).length === 1, JSON.stringify([n0, st.nodes.map((n) => n.id), st.links.map((l) => l.id + ':' + l.type), st.assemblies]));
+			ok(lbl + ' spliced into a pipe: nothing new is selected, the prior selection stays (' + before + ')', before !== '' && after === before, JSON.stringify([before, after]));
+		}
 		const pageReset = async () => { await P.evaluate(() => { localStorage.clear(); localStorage.setItem('lpn_hovercard', 'off'); }); await a.reload(); await a.answerTrainingPanel().catch(() => {}); await P.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } }); await a.dismissGallery(); await a.settle(900); P = a.page; };
 		// Insert leaves a prior selection exactly as a plain Junction insert leaves it (Tom 2026-12-08, review 6): measured with a junction selected first.
 		console.log('\n--- selection before an insert ---');
@@ -210,7 +226,7 @@ async function main() {
 			await a.menuClickSub('Insert', label, 'project');
 			for (const q of clicks) { await P.mouse.click(q[0], q[1]); await a.settle(700); }
 			await a.settle(300);
-			const ids = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_canvas [data-node].lpn-selected')).map((e) => e.getAttribute('data-node')).sort().join());
+			const ids = await selIds();
 			return { was, ids };
 		};
 		const plainSel = await afterInsert('Junction', [[900, 400]]);
