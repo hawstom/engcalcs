@@ -46,8 +46,14 @@ function ok(name, cond, extra) { checks++; if (!cond) { fails++; } console.log((
 		const mac = await P.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform));
 		const undoTip = await P.evaluate((n) => { const b = document.querySelector('#lpn_toolbar button[aria-label="' + n + '"]'); return b ? (b.getAttribute('data-bs-original-title') || b.title) : null; }, await L('lpn_tool_undo'));
 		ok('Undo shows its key in the head: "Undo (Ctrl+Z)"', /^[^\n(]+ \((Ctrl|Cmd)\+Z\)\n/.test(undoTip || ''), JSON.stringify(undoTip));
-		const zf = await P.evaluate(() => { const b = Array.from(document.querySelectorAll('#lpn_toolbar button[data-tool="zoom-window"]'))[0]; return b ? (b.getAttribute('data-bs-original-title') || b.title) : null; });
-		ok('Zoom to fit shows its key (W)', /^[^\n]+ \(W\)\n/.test(zf || ''), JSON.stringify(zf));
+		const zfTip = () => P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="zoom-window"]'); return b ? (b.getAttribute('data-bs-original-title') || b.title) : null; });
+		const zf = await zfTip();
+		ok('Zoom to fit shows no key (W starts Zoom Window)', !!zf && !/\([^)]*\)\n/.test(zf.split('\n')[0]), JSON.stringify(zf));
+		await P.click('#lpn_toolbar button[data-tool="zoom-window"]'); await a.settle(300);
+		await P.click('#lpn_toolbar button[data-tool="zoom-window"]'); await a.settle(300);
+		const zw = await zfTip();
+		ok('the Zoom Window form shows (W)', !!zw && zw.split('\n')[0] === (await L('lpn_tool_zoom_window')) + ' (W)', JSON.stringify(zw));
+		await P.keyboard.press('Escape'); await a.settle(200);
 		const chip = await P.evaluate(() => ['lpn_zoom_in', 'lpn_zoom_out'].map((i) => { const b = document.getElementById(i); return b.getAttribute('data-bs-original-title') || b.title; }));
 		ok('the zoom chip tips are "Zoom in (+)" and "Zoom out (\u2212)", heads alone', chip[0] === (await L('lpn_zoom_in')) + ' (+)' && chip[1] === (await L('lpn_zoom_out')) + ' (\u2212)', JSON.stringify(chip));
 		// A Library move button went through setIconLabel too: head, then help line.
@@ -100,6 +106,14 @@ function ok(name, cond, extra) { checks++; if (!cond) { fails++; } console.log((
 		await a.settle(1500);
 		const ar = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-junction"]'); return { dir: document.documentElement.dir, t: b ? (b.getAttribute('data-bs-original-title') || b.title) : null }; });
 		ok('an Arabic page is rtl and its Junction head isolates the key: "(" LRI 2 PDI ")"', ar.dir === 'rtl' && !!ar.t && /\(\u20662\u2069\)$/.test(ar.t), JSON.stringify(ar));
+		const arCyc = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-reservoir"]'); return (b.getAttribute('data-bs-original-title') || b.title).split('\n')[1]; });
+		ok('ar: the untranslated sentence joins its list in English ("..., and ...", no Arabic conjunction)', /, and [^,]+\.$/.test(arCyc) && arCyc.indexOf('\u0648') < 0, JSON.stringify(arCyc));
+		await a.goto('Looped-Network.php?lang=es');
+		await a.settle(1500);
+		const esCyc = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-reservoir"]'); return (b.getAttribute('data-bs-original-title') || b.title).split('\n')[1]; });
+		ok('es: the untranslated sentence joins its list in English ("..., and ...", no Spanish "y")', /, and [^,]+\.$/.test(esCyc) && !/ y /.test(esCyc), JSON.stringify(esCyc));
+		await a.goto('Looped-Network.php?lang=ar');
+		await a.settle(1500);
 		await P.hover('#lpn_toolbar button[data-tool="add-junction"]');
 		await P.waitForSelector('.tooltip.show .tooltip-inner', { timeout: 4000 });
 		await P.screenshot({ path: process.env.EC_TCT_SHOT || '/tmp/tct-rtl.png', clip: { x: 0, y: 0, width: 1400, height: 200 } }).catch(() => {});

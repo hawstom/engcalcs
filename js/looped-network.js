@@ -24106,8 +24106,10 @@ var EngCalcs = EngCalcs || {};
 	var zoomToolShape = 'fit';   // 'fit' | 'window'
 	// "A, B, and C" in the page's language (Intl.ListFormat knows each language's conjunction and
 	// serial comma); a browser without it gets a plain comma list.
-	function lpnJoinList(items) {
-		var lang = document.documentElement.lang || 'en';
+	function lpnJoinList(items, english) {
+		// `english`: the sentence around the list is still the English fallback, so the list is joined
+		// in English too, never with another language's conjunction glued to English words.
+		var lang = english ? 'en' : (document.documentElement.lang || 'en');
 		try {
 			// A language the browser cannot list-format gets a plain comma list, never a conjunction
 			// of some other language.
@@ -61394,7 +61396,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					rest.push(pc[nx.key] || nx.label);
 				}
 				var tip = (f.tip && pc[f.tip] ? pc[f.tip] + ' ' : '') +
-					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest));
+					(pc.lpn_tool_cycle_to || 'Press again to cycle to {forms}.').replace('{forms}', lpnJoinList(rest, !!pc.lpn_tool_cycle_to_english));
 				setIconLabel(btn, f.icon, pc[f.key] || f.label, tip, toolKeysText(g.slot));
 				if (btn.className.indexOf('lpn-tool-more') < 0) { btn.className += ' lpn-tool-more'; }
 				btn.dataset.tool = f.mode;
@@ -61593,9 +61595,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		extentBtn.dataset.tool = 'zoom-window';   // so setModeUI()'s generic aria-pressed sweep finds it
 		function paintZoomToolButton() {
 			if (zoomToolShape === 'window') {
-				setIconLabel(extentBtn, 'zoom-window', pc.lpn_tool_zoom_window || 'Zoom Window', pc.lpn_tool_zoom_window_tip);
+				setIconLabel(extentBtn, 'zoom-window', pc.lpn_tool_zoom_window || 'Zoom Window', pc.lpn_tool_zoom_window_tip, 'W');
 			} else {
-				setIconLabel(extentBtn, 'zoom', pc.lpn_tool_zoom_extent || 'Zoom to fit', pc.lpn_tool_zoom_extent_tip, 'W');
+				setIconLabel(extentBtn, 'zoom', pc.lpn_tool_zoom_extent || 'Zoom to fit', pc.lpn_tool_zoom_extent_tip);
 			}
 			// ASSIGNED, not appended -- setIconLabel() adds .ec-help to whatever is already there,
 			// so a `+=` on a button repainted on every shape change would grow the class list
