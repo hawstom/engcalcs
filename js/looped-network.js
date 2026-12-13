@@ -69035,7 +69035,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		try { changes = setboxDiff(ed.state, JSON.parse(setboxState())); } finally {
 			if (ed.real && !setboxViewDepth && setboxSavePending) { setboxSavePending = false; setTimeout(saveToStorage, 0); }
 		}
-		if (!changes.length) { return; }
+		// A row whose handler wrote the scenario's setting itself (the default demand pattern) changed nothing this diff can see, and its
+		// own redraw ran inside the bracket, where the marks are held off. Draw them now the bracket is closed.
+		if (!changes.length) { if (!ed.keepBox) { markHeldSetboxRows(); } return; }
 		tookStep = undoStack.length !== ed.undoLen || undoStack[undoStack.length - 1] !== ed.undoTop;
 		changes.forEach(function (c) {
 			var cat = c.path[0] === 'times' ? 'calculation' : categoryOfSetting(c.path);
