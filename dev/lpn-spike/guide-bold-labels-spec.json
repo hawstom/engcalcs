@@ -3492,6 +3492,10 @@
                 "bold": 1
             },
             {
+                "key": "lpn_tool_add_well",
+                "bold": 1
+            },
+            {
                 "key": "lpn_library_rules",
                 "bold": 1
             },
