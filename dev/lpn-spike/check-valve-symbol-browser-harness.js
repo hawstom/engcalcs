@@ -102,8 +102,9 @@ async function main() {
 			if (!g) { return null; }
 			const body = g.querySelector('.lpn-link-symbol-backdrop'), m = body.getScreenCTM(), svg = body.ownerSVGElement;
 			const at = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; const q = p.matrixTransform(m); return { x: q.x, y: q.y }; };
-			const tip = at(18, 12), base = at(6, 12), r = g.getBoundingClientRect();
-			return { x: (tip.x + base.x) / 2, y: (tip.y + base.y) / 2, ang: Math.atan2(tip.y - base.y, tip.x - base.x) * 180 / Math.PI, w: r.width, h: r.height, fill: getComputedStyle(body).fill };
+			// The icon's own 24-unit frame: its centre is the place, its x axis is the direction, its width the box.
+			const c = at(12, 12), tip = at(16, 12), base = at(3, 12), r = g.getBoundingClientRect(), l0 = at(0, 12), l1 = at(24, 12);
+			return { x: c.x, y: c.y, ang: Math.atan2(tip.y - base.y, tip.x - base.x) * 180 / Math.PI, box: Math.hypot(l1.x - l0.x, l1.y - l0.y), w: r.width, h: r.height, fill: getComputedStyle(body).fill };
 		}, id);
 		const near = (u, v, tol) => Math.abs(((u - v + 540) % 360) - 180) < tol;
 		const tick = async (on) => {
@@ -197,11 +198,11 @@ async function main() {
 		const load = async (f) => { await P.setInputFiles('#lpn_project_file', f); await a.settle(2500); await P.keyboard.press('Escape'); await a.settle(300); };
 		const made = [];
 		try {
-			// 1. Bent: legs of 5, 40 and about 47 units, so the length-midpoint is in the third segment, not the first.
-			const bent = fixture('bent', (d) => { const l = pipeOf(d); l._status = 'cv'; l.verts = [{ x: 30, y: 65 }, { x: 70, y: 65 }]; });
+			// 1. Bent: legs of 15, 30 and about 33 units, so the length-midpoint is mid-run on the second segment, not the first.
+			const bent = fixture('bent', (d) => { const l = pipeOf(d); l._status = 'cv'; l.verts = [{ x: 30, y: 55 }, { x: 60, y: 55 }]; });
 			made.push(bent); await load(bent);
 			const eb = await expect('111'), db = await drawn('111');
-			ok('a bent pipe: the mark is at the length-midpoint, which is not on the first segment', !!db && eb.bent && Math.hypot(db.x - eb.x, db.y - eb.y) < 3 && Math.abs(eb.ang - 90) > 10, db && JSON.stringify([db, eb]));
+			ok('a bent pipe: the mark is at the length-midpoint, which is on the second segment, not the first', !!db && eb.bent && Math.hypot(db.x - eb.x, db.y - eb.y) < 3 && Math.abs(eb.ang - 90) > 10, db && JSON.stringify([db, eb]));
 			ok('a bent pipe: the mark points along the segment it lands on, start to end', !!db && near(db.ang, eb.ang, 3), db && db.ang.toFixed(1) + ' vs ' + eb.ang.toFixed(1));
 
 			// 2. Reversed: the same straight pipe with its two end nodes swapped in the document, as Reverse will leave it.
@@ -279,6 +280,46 @@ async function main() {
 				return { mark: true, labels: txt.length, overlaps: txt.filter((t) => { const r = t.getBoundingClientRect(); return r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top; }).length };
 			});
 			ok('Recalculate off: the pipe\'s own label does not sit on the new mark', lap.mark && lap.labels > 0 && lap.overlaps === 0, JSON.stringify(lap));
+
+			// 6. THE SIZE OF A VALVE (Perry: nine to eleven pixels was too small): same box as the valve symbol at the same zoom.
+			const valves = path.join(REPO, 'examples', 'Valves.lwn');
+			const vfx = (() => { const d = JSON.parse(fs.readFileSync(valves, 'utf8')); const pp = d.links.find((l) => l.type === 'pipe'); pp._status = 'cv'; d.project = Object.assign({}, d.project, { docId: 'cvfixvalves' + process.pid, name: 'CV valves' }); const f = path.join(os.tmpdir(), 'cv-fixture-' + process.pid + '-valves.lwn'); fs.writeFileSync(f, JSON.stringify(d)); made.push(f); return { f, id: String(pp.id) }; })();
+			await load(vfx.f);
+			const sizes = await P.evaluate((id) => {
+				const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+				const boxOf = (g) => { const b = g.querySelector('.lpn-link-symbol-backdrop'), m = b.getScreenCTM(), sv = b.ownerSVGElement; const q = (x) => { const p = sv.createSVGPoint(); p.x = x; p.y = 12; return p.matrixTransform(m); }; const a = q(0), z = q(24); return Math.hypot(z.x - a.x, z.y - a.y); };
+				const v = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-valve')).filter(vis)[0];
+				const c = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="' + id + '"]')).filter(vis)[0];
+				return v && c ? { valve: boxOf(v), cv: boxOf(c) } : null;
+			}, vfx.id);
+			ok('the check valve is drawn in the valve symbol\'s own box (within 10%), at the same zoom', !!sizes && Math.abs(sizes.cv - sizes.valve) <= 0.1 * sizes.valve && sizes.cv > 12, JSON.stringify(sizes));
+
+			// 7. A FLOW ARROW NEVER STANDS IN THE MARK: the shipped Community well tank's CV-1, once solved.
+			await load(path.join(REPO, 'examples', 'Community-well-tank.lwn'));
+			await a.settle(2500);
+			const clash = await P.evaluate(() => {
+				const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+				const g = Array.from(document.querySelectorAll('#lpn_canvas .lpn-link-symbol-checkvalve[data-symbol-link="CV-1"]')).filter(vis)[0];
+				if (!g) { return null; }
+				const m = g.getBoundingClientRect(), arrows = Array.from(document.querySelectorAll('#lpn_canvas .lpn-arrow[data-link="CV-1"]')).filter(vis);
+				const hit = arrows.filter((e) => { const r = e.getBoundingClientRect(); return r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top; });
+				const others = Array.from(document.querySelectorAll('#lpn_canvas .lpn-arrow')).filter(vis).length;
+				return { arrows: arrows.length, hit: hit.length, otherArrowsOnMap: others };
+			});
+			ok('on CV-1 of the Community well tank no flow arrow stands in the check valve mark (and the map still draws arrows)', !!clash && clash.hit === 0 && clash.otherArrowsOnMap > 0, JSON.stringify(clash));
+
+			// 8. A VERTEX NEVER UNDER THE MARK: two equal runs, so the length-midpoint is exactly the vertex.
+			const vtx = fixture('vtx', (d) => { const l = pipeOf(d); l._status = 'cv'; l.verts = [{ x: 40, y: 55 }]; });
+			made.push(vtx); await load(vtx);
+			const vd = await drawn('111');
+			const vpos = await P.evaluate(() => {
+				const ln = Array.from(document.querySelectorAll('#lpn_canvas polyline.lpn-link[data-link="111"]')).filter((e) => e.getClientRects().length > 0)[0];
+				const pts = ln.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number));
+				const pt = ln.ownerSVGElement.createSVGPoint(); pt.x = pts[1][0]; pt.y = pts[1][1]; const c = pt.matrixTransform(ln.getScreenCTM());
+				return { x: c.x, y: c.y, n: pts.length };
+			});
+			const half = vd ? vd.box / 2 : 0;
+			ok('a bend at the length-midpoint: the mark slides to one run, clear of the vertex by its half-length', !!vd && vpos.n === 3 && Math.hypot(vd.x - vpos.x, vd.y - vpos.y) >= half * 0.95, vd && JSON.stringify({ gap: Math.hypot(vd.x - vpos.x, vd.y - vpos.y), half: half }));
 		} finally { made.forEach((f) => { try { fs.unlinkSync(f); } catch (e) { /* gone */ } }); }
 	} finally {
 		await browser.close();

@@ -12103,7 +12103,7 @@ var EngCalcs = EngCalcs || {};
 		// buildLinkEls() for why the tail is inside the outline and the waist is not filled across.
 		pump: 'M9 7H22.5V13H15A6 6 0 1 1 9 7Z',
 		valve: 'M3 3v18l9-9zM21 3v18l-9-9z',
-		checkvalve: 'M6 5l12 7-12 7z'
+		checkvalve: 'M3 4v16l13-8zM17.5 4h3.5v16h-3.5z'
 	};
 	// **A WELL'S SYMBOL IS ITS TOOLBAR ICON** (lib/Icons.lib.php, ecWellMark(); Tom's sketches, round 12): a circle on a vertical arrow. The icon's FIRST path is the silhouette and
 	// carries the circle's centre (`data-ax`, `data-ay`, the point that stands on the node) and the drawing's bounds (`data-x0 .. data-y1`), all in the 24-unit frame, so no number
@@ -14807,7 +14807,7 @@ var EngCalcs = EngCalcs || {};
 		if (l.type === 'pump' || l.type === 'valve') { return l.type; }
 		return l.type === 'pipe' && linkStoredStatus(l) === 'cv' ? 'checkvalve' : null;
 	}
-	var PUMP_BOX = 4.3323, VALVE_BOX = 2.8160, CV_BOX = 1.9;
+	var PUMP_BOX = 4.3323, VALVE_BOX = 2.8160, CV_BOX = VALVE_BOX;
 	function pumpSymbolSize(type) {
 		return (type === 'valve' ? VALVE_BOX : type === 'checkvalve' ? CV_BOX : PUMP_BOX) * symbolFactor();
 	}
@@ -14883,9 +14883,27 @@ var EngCalcs = EngCalcs || {};
 		}
 		return null;
 	}
+	// **A CHECK VALVE'S MARK STANDS WHOLLY ON ONE STRAIGHT RUN** (Task 870, Perry: a mark on a bend's vertex dot).
+	// Half-way along the polyline unless a vertex is within the mark's half-length (and the vertex dot's
+	// reach) of it; then the nearest point of a run long enough to hold it. A pump and a valve keep 0.5.
+	function checkValveStation(pts) {
+		var lens = [], total = 0, i, d, half, vr, best = 0.5, bestGap = Infinity, run = 0, lo, hi, c, gap, mid;
+		for (i = 1; i < pts.length; i++) { d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); lens.push(d); total += d; }
+		if (!(total > 0)) { return 0.5; }
+		half = pumpSymbolSize('checkvalve') / 2 + VERTEX_HANDLE_R * symbolFactor(); mid = total / 2;
+		for (i = 0; i < lens.length; i++) {
+			lo = run + (i === 0 ? 0 : half); hi = run + lens[i] - (i === lens.length - 1 ? 0 : half);
+			if (hi >= lo) {
+				c = Math.min(Math.max(mid, lo), hi); gap = Math.abs(c - mid);
+				if (gap < bestGap - 1e-9) { bestGap = gap; best = c / total; }
+			}
+			run += lens[i];
+		}
+		return best;
+	}
 	function linkSymbolPlace(l) {
-		var pts = linkPointList(l), p = Geom.pointAlongPolyline(pts, 0.5),
-			si = Geom.segmentAtFraction(pts, 0.5).index, a = pts[si], b = pts[si + 1], dx, dy, zl, k, m;
+		var pts = linkPointList(l), f = linkSymbolKind(l) === 'checkvalve' ? checkValveStation(pts) : 0.5, p = Geom.pointAlongPolyline(pts, f),
+			si = Geom.segmentAtFraction(pts, f).index, a = pts[si], b = pts[si + 1], dx, dy, zl, k, m;
 		if (!b) { return null; }
 		dx = b.x - a.x; dy = b.y - a.y;
 		zl = true;
@@ -14964,6 +14982,20 @@ var EngCalcs = EngCalcs || {};
 	// the drawing itself -- or a 75% arrow would still reserve 100% of the space.
 	var ARROW_SIZE_MULT = 0.75;
 	function arrowFactor() { return symbolFactor() * ARROW_SIZE_MULT; }
+	// Where an arrow sits on its run (see updateArrow()), and whether a check valve's mark is on it: an arrow
+	// standing in the mark's box is not drawn, and arrowAlongDistances() says the same.
+	function arrowRunPoint(m, flow) {
+		var t = flow < 0 ? 1 - ARROW_ALONG : ARROW_ALONG;
+		return { x: m.sx + (m.ex - m.sx) * t, y: m.sy + (m.ey - m.sy) * t };
+	}
+	function arrowUnderCheckValve(l, pt) {
+		var a, reach;
+		// Cheap first: only a pipe that has a mark drawn has a symbol element at all.
+		if (l.type !== 'pipe' || !linkEls[l.id] || !linkEls[l.id].symbolG) { return false; }
+		a = linkSymbolPlace(l);
+		reach = pumpSymbolSize('checkvalve') / 2 + ARROW_NOMINAL_LEN * arrowFactor() / 2;
+		return !!a && Math.hypot(pt.x - a.x, pt.y - a.y) < reach;
+	}
 	// Along-the-whole-pipe distance of every arrow that is actually DRAWN on this link -- the same
 	// two rules updateArrow() applies (skip a segment too short to hold an arrow; measure
 	// ARROW_ALONG from the upstream end), expressed as one distance per arrow so linkLabelMid() can
@@ -14980,7 +15012,7 @@ var EngCalcs = EngCalcs || {};
 			// insetA -- `run` accumulates full segment lengths because that is the space
 			// pointAlongLink()/linkLabelMid() compare against. MUST STAY IN STEP WITH updateArrow():
 			// a divergence lets the label dodge a phantom.
-			if (mids[i].clearLen >= minLen) {
+			if (mids[i].clearLen >= minLen && !arrowUnderCheckValve(l, arrowRunPoint(mids[i], flow))) {
 				t = flow < 0 ? 1 - ARROW_ALONG : ARROW_ALONG;
 				out.push(run + mids[i].insetA + mids[i].clearLen * t);
 			}
@@ -15011,7 +15043,7 @@ var EngCalcs = EngCalcs || {};
 			// Twice the chevron's own length is the shortest run that still leaves visible pipe on
 			// each side. Measured against the CLEAR run, not the centerline, so a short pipe between
 			// two big symbols shows nothing instead of an arrow buried under a reservoir.
-			if (mids[i].clearLen < minLen) { le.arrows[i].style.display = 'none'; continue; }
+			if (mids[i].clearLen < minLen || arrowUnderCheckValve(linkById(id), arrowRunPoint(mids[i], flow))) { le.arrows[i].style.display = 'none'; continue; }
 			var angle = mids[i].angle + (flow < 0 ? 180 : 0);
 			// ARROW_ALONG measured from the UPSTREAM end, WITHIN THE CLEAR RUN (sx,sy -> ex,ey).
 			// Interpolating the raw centerline instead puts the mark inside the upstream symbol on
