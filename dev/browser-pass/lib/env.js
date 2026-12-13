@@ -175,7 +175,12 @@ async function startServer() {
 	state.proc = proc;
 	proc.stderr.on('data', (d) => state.errors.push(String(d)));
 	proc.on('exit', (code, signal) => { exited = `php -S exited early (code ${code}, signal ${signal})`; });
-	process.once('exit', removeDocroot);
+	// Stop the server however this process ends, not only when a harness remembers stop(): on
+	// 2026-12-12, 22 php -S servers were found orphaned after a day of runs, their docroots gone.
+	process.once('exit', stopServer);
+	for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+		process.once(sig, () => { stopServer(); process.kill(process.pid, sig); });
+	}
 
 	// Wait for OUR server to answer rather than sleeping a fixed amount: a cold PHP on a loaded
 	// machine takes longer than any number worth hard-coding. The readiness probe is the sentinel,
