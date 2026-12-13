@@ -54,11 +54,15 @@ the block.
 # Tasks
 
 ## 100 — Next.
+- 100|809| **Finish the translation-clarification follow-ups at the next sprint.** The halo words were fixed with sprint 1017 (cs obrys, sw ukingo). Cadence, Tom 2026-10-17: no more than about once a week; sprint 1017 took 3 h 20 min and 10% of his weekly budget. Open: `prefix_terms.inc.php` lists now only wire sense-qualified terms; glossary `context` and `translation_notes_xx` are not folded into `definition`/`translation_notes`; no check fails a term reaching no key.
+  Tom, 2026-10-20: *"For our next translation sprint, I want to ensure that all the dockable box titles are translated with their key words first like \"Incendios: caudal contra\", \"Escenarios: administrator\". I leave the ultimate judgment to the translator, but they need to be aware that these may be docked on auto-hide with only a part of their title visible. So each one needs a unique beginning.\"* The `box title` note in `dev/language-strings.md` already says this to every payload; **Box titles done in sprint 1101 (2026-11-01):** every translator read its 18 box titles for a subject-first, distinct beginning; QA read them all. Left: am and my still share the Scenario and Status word outside the box titles (Task 737).
+- 100|865| **Element for what is on the map, asset for the owned thing.** Tom, 2026-11-15: *"OK. We should be rigorous, using element and asset appropriately."* Sue and Mary, separately: "element" for the things on the map (WaterGEMS, Qatium), "asset" only for the physical register (Esri Utility Network, ISO 55000). About 200 visitor strings say "asset": an English rewrite he approves, then a sprint. A GIS-ID link is a custom property, not a built-in asset list (Sue: a collection nobody syncs rots). Priority set by CC.
+
+
+- 100|867| **Ground elevation follows the DEM: a third Elevation source value.** Agreed 2026-12-06 as Piece A of Auto elevation, its own branch from master once `feat/assembly` merges. Tom, 2026-12-06: *"I think that the tank's Ground elevation can follow the DEM independently. What I am not prepared to mastermind is letting the tank's bottom and levels follow the ground."* So a tank's ground Elevation follows like a junction's; its Base elevation and levels never do (that is Piece B, held: *"let's move slowly on this."*). Priority set by CC.
+- 100|870| **Draw a check valve on its pipe.** Maurizio, 2026-12-08: see on the map, as in EPANET, whether a pipe has a check valve. Today only the Check valve tick and a CV label show it. A symbol at the pipe's middle pointing the allowed way. Priority set by CC; Tom chose to open it.
+- 100|871| **Reverse a pipe's direction.** Maurizio, 2026-12-08: swap a pipe's start and end nodes without redrawing it. A Reverse command for a selection of links, in Edit and the right-click menu, one Undo, vertices reversed with it, a scenario override where scenarios apply. Tom set 75.
 - 50|866| **A docking interface for the whole page, toolbar and menus.** Tom, 2026-11-16, on `feat/transport-slim`: *"if you want to build an entire self-consistent UI that gives the user control over the time controls, the other toolbar sections, and even the menus, I will test it."* and *"OK. It's a good large roadmap project."* Against: a WTG-style docking program is *"complicated, daunting to a new user, and not needed right now."* The slim transport is archived as tag `archive/feat/transport-slim`.
-- 75|865| **Element for what is on the map, asset for the owned thing.** Tom, 2026-11-15: *"OK. We should be rigorous, using element and asset appropriately."* Sue and Mary, separately: "element" for the things on the map (WaterGEMS, Qatium), "asset" only for the physical register (Esri Utility Network, ISO 55000). About 200 visitor strings say "asset": an English rewrite he approves, then a sprint. A GIS-ID link is a custom property, not a built-in asset list (Sue: a collection nobody syncs rots). Priority set by CC.
-
-
-- 75|867| **Ground elevation follows the DEM: a third Elevation source value.** Agreed 2026-12-06 as Piece A of Auto elevation, its own branch from master once `feat/assembly` merges. Tom, 2026-12-06: *"I think that the tank's Ground elevation can follow the DEM independently. What I am not prepared to mastermind is letting the tank's bottom and levels follow the ground."* So a tank's ground Elevation follows like a junction's; its Base elevation and levels never do (that is Piece B, held: *"let's move slowly on this."*). Priority set by CC.
 - 75|860| **Controls that differ by scenario.** Tom, 2026-11-13, on opening it: *"OK."* and *"What do you mean by 'do better'? Better than now or better than WTG? If 'better than WTG', I would like to hear a justification for why it's better since WTG has been at this for decades."* WaterCAD/WaterGEMS choose a whole control set per scenario (Operational alternative). Sue (journal 2026-11-13): sets are the sounder design (a regime is tested and named as a unit); recommends named control sets a scenario points at, like a curve reference, and per-control overrides only on a real case. Sets or one control at a time is his call. Priority set by CC.
   **His call, 2026-11-14: *"Sets as recommended."*** Named control sets that a scenario points at.
 - 75|813| **Pre-processing the network for label placement: methods, benefits, results.**
@@ -67,7 +71,6 @@ the block.
   Tom, 2026-10-17: *"continue our project toward inquiry about the hows/methods and whys/benefits/results of pre-processing the network for label placement efficiency."* Design and first experiment: `dev/label-trials/preprocessing-inquiry.md`.
   **`feat/label-margin` (labels out to open ground on a leader) came back into this study 2026-10-21**, archived as tag `archive/feat/label-margin`. Tom: *"I am discouraged about this. Maybe we better back off on trying to merge it to master. Can we put it back into a long term study to resolve these issues more systematically?"* Open on it: overprints of hand-dragged labels, five label tests already failing on the branch (crossing, gang, stability, side index, pipe-label level). His three lessons: `dev/label-trials/tom-1020/lessons.md`.
   Tom's 13 open comments on `feat/label-gang-search` (R-076 to R-313 in `dev/tom-review-queue.md`) were folded into this task and Task 539 on 2026-11-14 (*"I agree."*).
-- 100|872| **A smarter push gate than the full suite every merge.** Tom, 2026-12-10, after an urgent progress merge waited 80 min on `check_all`: *"I have a hard time believe that this is necessary for an urgent deployment when we just ran all these tests very recently. I would like a smarter system than this brute force testing regime if such a thing is possible."* Proposed: stamp by tree hash so a byte-identical tree reuses a green run; let a worktree's full run count when the branch already holds all of master; run only the harnesses a change's files touch, with the full suite nightly instead of per merge. That run also showed the cost of the shortcut: 4 harnesses red on the pushed merge (stale generated files and harness tables, no visitor defect). Priority set by CC.
 - 100|749| **Bentley interop: read and write the WaterCAD/WaterGEMS `.wtg.sqlite` file.**
   **2026-11-13:** his `-w-scenario` save overrode nothing (the edits landed in Base); a child-scenario writer (pipe diameter, junction demand) built from his 10-21 TGH-1 save on `feat/wtg-scenario`, candidate only; waits his test, `~/tom-files/2026-11-13/wtg-scenario-test/README.md`.
   **Stay on the right side of the licence** (Tom, 2026-10-20, having read it: *"Reverse enginering is prohibited ... Let's stay right."*). The reader is built only from openly licensed sample files and public documentation; nobody decompiles or probes Bentley's software, and his WaterGEMS is used only as an ordinary user would (does a file we wrote open, with the same results?).
@@ -133,57 +136,6 @@ the block.
 - 25|824| **Randomly vary a new browser's theme and expert level, and log engagement.** Tom, 2026-10-23, disclosed in the messenger (*"This new browser has been randomly served the Prairie theme and the Tutorial expert level"*). Measured 2026-10-29 (published report, window 10-01..10-26): 310 said-yes browsers in 18 days, 186 on Manning Pipe Flow (154 calculated, 83%), 15 on the looped network. Two costs to weigh before building: hundreds of monthly views split across ten themes and several levels leave a few dozen per cell, too few to separate anything short of a large effect; and logging the assignment per browser is storage and analytics, so it is gated on consent (`dev/storage-rulings.md`). Priority set by CC. The logging half is built on branch feat/theme-log: the page-view row carries the theme (chosen name or day), and spock.php splits it by consent bucket.
   **Theme of the day** (CC proposal, Tom 2026-10-29: *"I like this 'theme of the day' idea, and it could become actionable"*; *"I see no reason not to store 'System' if it's a choice."*): a browser that never picked a theme sees one of a short list of the best themes, the same for everyone on a given day, steady across a session; any pick, System included (then stored as the word "system"), ends it. No consent change. Owed by him: the list (he named Prairie and Desktop).
   **His list, 2026-10-30:** *"Days of the week starting at noon UTC, Newspaper on Sunday, Desktop on Monday, Prairie on Tuesday, System on Wednesday, Platinum on Thursday, Rounded on Friday, Space on Saturday."* Merged 2026-10-30 on his word (`feat/theme-of-day`). The random variation and logging above stay open.
-- 75|809| **Finish the translation-clarification follow-ups at the next sprint.** The halo words were fixed with sprint 1017 (cs obrys, sw ukingo). Cadence, Tom 2026-10-17: no more than about once a week; sprint 1017 took 3 h 20 min and 10% of his weekly budget. Open: `prefix_terms.inc.php` lists now only wire sense-qualified terms; glossary `context` and `translation_notes_xx` are not folded into `definition`/`translation_notes`; no check fails a term reaching no key.
-  Tom, 2026-10-20: *"For our next translation sprint, I want to ensure that all the dockable box titles are translated with their key words first like \"Incendios: caudal contra\", \"Escenarios: administrator\". I leave the ultimate judgment to the translator, but they need to be aware that these may be docked on auto-hide with only a part of their title visible. So each one needs a unique beginning.\"* The `box title` note in `dev/language-strings.md` already says this to every payload; **Box titles done in sprint 1101 (2026-11-01):** every translator read its 18 box titles for a subject-first, distinct beginning; QA read them all. Left: am and my still share the Scenario and Status word outside the box titles (Task 737).
-- 75|539| **Gang the neighbour labels so their leaders stop crossing.**
-  **DEMOTED TO 75 by Tom, 2026-10-11.**
-  **PORTING THE BENCH TO MASTER, 2026-10-07** (Tom agreed D09: rules 1-3 as three defect branches;
-  stability is a criterion of low weight). Rule 1, clean ground first, MERGED (`fix/label-clean-ground`):
-  node labels over pipes -26%, leaders through node symbols -42%, labels shown flat, pass ~8% slower.
-  Rule 2, rescue search: TAKEN OUT 2026-10-07 (Tom: *"Too expensive. Don't keep it."*; +1.0 label per
-  100 for ~7% time). Rule 3, eviction, measured and NOT ported: +0.24 per 100 for ~11% (one neighbour).
-  His price: a rule must buy a large gain per percent of pass time. The pass is now ~98 ms on Novato
-  all-fields (Task 681(b), 2026-10-08, was ~254), so later percentages are of the smaller number.
-  **REBUILD FROM RULES, 2026-09-28:** rules reviewed (`dev/label-placement-rules.md`), bench and
-  seam built, two clean-room placers done and both fail R-075; state in the handoff.
-  **DROPPED TO 75 BY TOM, 2026-09-17** (*"Task 539: Demote to 75"*). Built on
-  `feat/label-gang-search`, port 8090, and **he has notes on it he has not yet been able to
-  write up** -- so the branch waits on his reading, not on more building.
-  Tom, 2026-08-26, on a screenshot of two crossing leaders: *"when it looks so easy (to a human) to
-  resolve, it's embarrassing."* All three phases are built and measured; every measured view of
-  every shipped example is at **0 crossings**, at a cost of 38 hidden labels across 28 views.
-  Numbers, both of his routes, the flicker repair and the measurement defect found with it:
-  `dev/label-placement-algorithms.md` §8-§11d.
-  - **START THE BRANCH. Tom, 2026-09-15: *"I would want to get this branch started on the grounds
-    that having a better network model could improve our performance placing labels."*** That is a
-    better reason than the one `spot_prime` was parked on, and it supersedes it. The case against
-    was that none of the five residual pairs is a gang with free labels and open ground, so a search
-    could fix none of them -- true, and it measures the wrong thing. **His argument is that the
-    MODEL is the asset**, not this week's crossing count: a count already at zero cannot show
-    whether the placement is GOOD, only that it is not embarrassing.
-  - **The five pairs left anywhere have BOTH halves hand-placed by the user, and an automatic pass
-    may not hide a hand-placed label.** That bounds what the branch may touch; they are named by id
-    in the harness.
-  - **HIS SPOT_PRIME MODEL WAS NEVER GIVEN A COLLEGE TRY, AND HE ASKED WHY ON 2026-09-21**: *"I
-    don't understand why we are spending effort on the rings model instead of giving the spot-prime
-    box model a good college try."* **The honest answer is that of his four steps only step 4 was
-    built** -- ordering a stack by the angle of the node each label belongs to, which shipped as the
-    gang route. Steps 1 to 3, finding the prime open ground and sizing `box_est` in it, were not,
-    because `dev/label-placement-algorithms.md` §9d says *"Not settled, and his own flag: how
-    `spot_prime` is found. Report back before building it"* -- **and nobody ever reported back**,
-    though he had written *"I waved my wand over finding spot-prime; if it's hard, let me know."*
-    The rings work got the effort because it was reachable. That is a reason about us, not about
-    the two models.
-  - **THE FIRST STEP IS CHEAP AND IS ALREADY HALF PRESENT (his R-079):** the node's table of every
-    gap between its pipes is already computed and already survives a zoom, and the code then throws
-    all but the biggest away. **Publishing it as a RANKED LIST instead of a single winner is a
-    change where it is consumed, not a new model.** Not built yet, and it is step 1 of the
-    spot_prime hunt rather than a separate errand. Do that, then report back on how spot_prime is
-    found, which is the thing he asked to be told.
-  - `dev/lpn-spike/label-stability-harness.js` asserts the LAYOUT and the shed's victims rather than
-    the count, so a model change that oscillates is caught instead of averaged away -- which is how
-    the A B A B A flicker got through the first time. §9b is `spot_prime`; §10c and §11e are his.
-  Tom's 13 open comments on `feat/label-gang-search` (R-076 to R-313 in `dev/tom-review-queue.md`) were folded into this task and Task 813 on 2026-11-14 (*"I agree."*).
 - 75|578| **Fire flow: the Run concept, extracted from 530.**
   The EPS frame is built (Tom, 2026-10-19: *"why our fire flow analysis can't do an entire EPS"*): fire flow,
   criticality and demand scaling each choose the step on screen or the whole run; see
@@ -191,83 +143,6 @@ the block.
   (2026-08-27): *"a Run names a scenario among its parameters."* A named Run would carry the scenario,
   the required flow, the residual and the frame together, so a report says what it was a report OF.
   The duration fire is built (branch `feat/duration-fire`): a fire at one junction for a stated start and duration, run through the EPS, under Reporting step tested.
-- 75|623| **File loss judged only by people whose files are throwaway.**
-  **TOM, 2026-09-18: *"I don't see anything actionable. Describe better or remove the task."* He is
-  right and the [H] tag is struck: this was never a decision waiting on him, it was a STANDING
-  BIAS with no next step written down.** The one actionable thing in it, stated plainly: **nobody
-  who has tested this page has had anything to lose.** So the ask is a test by somebody with a real
-  file -- his own EWB work is the nearest candidate -- and until that happens there is nothing to
-  build. If that reads as not worth keeping, remove it; it is a reminder, not a task.
-  Tom, 2026-09-10, after a reload appeared to break the project he had open: *"I am merely testing
-  examples. But I also am trying to take file loss seriously in a way that I had not sufficiently
-  done previously ... I have been oblivious to file loss because everything is throwaway."*
-  - **THE MECHANISMS EXIST AND SOME ARE TESTED, which is why this is a blind spot and not a hole.**
-    `beforeunload` prompts on a dirty file project; closing a browser-only one says *"it is gone for
-    good"*; `writeOpenProjectToFile()` refuses with no handle and when read-only, so it can never
-    write our older copy over a colleague's newer file; `dev/lpn-spike/handle-restore-harness.js`
-    asserts the reconnect/pending/drop table. **What has never happened is somebody running these
-    paths with something to lose** -- the scale blind spot's shape, in another subject.
-  - **WHAT HE HIT WAS BY DESIGN AND THE STRING IS WHAT MISLEADS.** A reload cannot carry the
-    browser's write PERMISSION, so the handle returns `'prompt'`, the project warns
-    `lpn_file_needs_reopen`, ONE CLICK restores it, and a reload never writes the file. That string
-    says *"the connection to that file has been lost"* -- loss, rather than a permission the browser
-    drops on purpose. Cheapest item here, and it made a working page look broken.
-  - **THE ONE REAL GAP: the post-reload window.** While a handle is pending, edits autosave to
-    `localStorage` and the disk file silently falls behind, with nothing stating the divergence.
-  - **THE EXPOSURE IS BOUNDED, which is the answer to "has this been happening all along?"**
-    `dev/usage-data-log.md`'s REPEAT USE instrument fires when a browser left WORK behind -- on this
-    page, a saved project DOCUMENT. Looped-Network: **20 people shopped, 4 returned to their work**.
-    So the population that ever had a project to lose is order 20 in the measured window, and the 4
-    who came back FOUND it -- the row exists because the document was still there. Consenting
-    visitors only, so it is a sample and bounds the exposure rather than proving nothing was lost.
-  - **NEXT IS A SCENARIO LIST, NOT A FIX.** Enumerate how work is lost -- reload without
-    reconnecting, close without saving, storage evicted, quota exceeded mid-autosave, two tabs,
-    denied permission, a file moved under us -- rule each ACCEPTABLE or DEFECT, then build.
-  - **OCCURRENCES ARE RECORDED IN `dev/lpn-blank-map-incidents.md`, one dated entry each.** A second
-    one was reported 2026-09-10 and is UNCLASSIFIED: the console showed no `looped-network.js`
-    error at all, so an uncaught exception during `init()` is excluded for that occurrence, and no
-    storage state was captured before the tab was closed. `dev/scripts/lpn-forensics.js` is the
-    read-only console paste that answers the scenario list in one go -- run it on the next
-    specimen BEFORE closing the tab.
-- 75|676| **Watch the sites, and send a derived weekly report.**
-  **DEMOTED TO 75 by Tom, 2026-10-11.**
-  Tom, 2026-09-15: *"mistakes like the site outages and merging difficult development branches to
-  master before proper vetting can no longer be the matter of course."* Plan, the corrected
-  diagnosis, and the things deliberately NOT to do: `dev/reputation-and-practice.md`.
-  - **PHASES 1, 1a AND 2 ARE CLOSED, and phase 1 closed by DISCOVERY rather than by building.** The
-    uptime watch already existed on the host and the plan could not see it, because the watch was
-    not in this repository. It is now, in `dev/host/`. **That is the finding worth keeping: a
-    diagnosis written from inside one tree could not see a working machine one directory outside
-    it.**
-  - **PHASE 2 IS A HEARTBEAT, NOT A SUMMARY** -- `dev/scripts/daily_report.sh`, 20:00 daily on
-    Tom's own offer of the faster cadence. The alarm is silent on success, so a healthy site and a
-    dead cron are the same silence; the report arriving is what separates them.
-  - **`sendmail` EXITED 0 DURING ALL 22,907 BOUNCES**, so an exit code was never evidence of
-    delivery. Phase 1a is proven at the far end, with Tom confirming receipt unprompted.
-  - **TWO OF THAT LIST ARE CLOSED AND ONE WAS A MISREADING (2026-09-17).**
-    - **GitHub branch protection is DECLINED and is not an ask any more.** Tom, 2026-09-16: *"I'm
-      sorry. I can't bring myself to do that."* His call, and the gap it would have closed is narrow
-      -- a clone or another machine with no hooks -- which `hook_install_check.php` already reports
-      on every suite run. **A gate he works around would be worse than none**, which is this
-      project's own rule. Do not re-propose it.
-    - **THE SIBLING PRE-PUSH IS BUILT AND INSTALLED IN BOTH REPOSITORIES.** Verified 2026-09-17:
-      `~/webdev/librewaternet.org/.git/hooks/pre-push` and the same in `~/webdev/not-epanet.org`
-      refuse a push unless `sh check.sh` passes, and both pass today with nothing unpushed. It runs
-      the suite rather than reading a stamp, deliberately: `check.sh` is under two seconds there, so
-      running it is cheaper than the machinery for not running it.
-    - **"THE ACCOUNT IS AT 96% DISK" WAS A MISREADING OF WHOSE DISK.** Measured on the host
-      2026-09-17: `/dev/md125` is 7.0 TB at 95% with 372 GB free, and that is the SHARED filesystem
-      every tenant sits on. **This account uses 6.3 GB of it and has no quota**, of which 2.3 GB is
-      cPanel's own `~/tmp/analog` stats cache and 1.9 GB is archived access logs. So clearing the
-      22,907 bounces (13 MB of mail in total) frees nothing that matters and is not urgent. **The
-      risk is real and is not ours to fix**: if the shared volume fills, the site goes down whoever
-      filled it. Worth knowing; not worth a task.
-  - **STILL OPEN:** whether the nightly 622 pages also want six URLs every fifteen minutes (a cost
-    question about a shared host, and nobody has been asked); then the portable kit.
-  - **AND THE RELEASE QUESTION IS ANSWERED IN PRACTICE, NOT ONLY ON PAPER.** `release/ewb` is cut
-    from `81792180`, the SHA Tom had deployed, and pushed. CLAUDE.md's Git Workflow carries the
-    procedure and the correction of the 2026-09-13 advice that a clean release could not be
-    extracted.
 - 75|756| **Cross-platform: the suite as a desktop application, beyond the web folder.**
   Tom, 2026-09-30: *"Put a cross platform project on our roadmap priority 75. Plan where/how to move
   the project to transcend the web-centric hawsedc.com/engcalcs folder. Windows or Linux? Plan what
@@ -277,9 +152,6 @@ the block.
   could get too heavy for the browser or find limitations. Until then, let's just play and plan and see
   what happens."*
 - 75|772| **AutoCAD: import, export, and perhaps sync, on a long-lived branch.**
-- 75|869| **The pale end of a colour scale vanishes on a white map.** Maurizio (Italy, 2026-12-08: *"the pipes are hidden"*): coloured by velocity, his one pipe fell in viridis's top class, rgb(253,231,37), and he could not see it. Keep every class readable on the paper and the basemaps, e.g. a dark casing under a coloured link. Priority set by CC; Tom chose to open it.
-- 75|870| **Draw a check valve on its pipe.** Maurizio, 2026-12-08: see on the map, as in EPANET, whether a pipe has a check valve. Today only the Check valve tick and a CV label show it. A symbol at the pipe's middle pointing the allowed way. Priority set by CC; Tom chose to open it.
-- 75|871| **Reverse a pipe's direction.** Maurizio, 2026-12-08: swap a pipe's start and end nodes without redrawing it. A Reverse command for a selection of links, in Edit and the right-click menu, one Undo, vertices reversed with it, a scenario override where scenarios apply. Tom set 75.
   **DXF import slice 1 MERGED 2026-10-30** (reads what our export writes; round trip on Net1-3 and a lat/lon project). Slice 2 (a stranger's drawing, the Interface Manager table) not started.
   Tom, 2026-10-05: *"I am an AutoCAD power user and developer... I would like to know what's already
   been done first."* Mary's survey of prior art: `dev/agents/market-researcher/autocad-interop.md`.
@@ -1095,6 +967,56 @@ the block.
   - **If it is ever revived, the shape both ranked first** is a read-only, one-way link or export
     with storage the UTILITY controls — *"the moment 'the link' is something we host, it has become
     the cloud-login proposal in a smaller costume."* Full record in both agents' journals.
+- 5|539| **Gang the neighbour labels so their leaders stop crossing.**
+  **PARKED 2026-12-12** on Tom's word ("Either do this (Priority 100) or park it."): CC chose to park, because Task 812 carries the label work at 100 and every measured view of every shipped example is at 0 crossings.
+  **DEMOTED TO 75 by Tom, 2026-10-11.**
+  **PORTING THE BENCH TO MASTER, 2026-10-07** (Tom agreed D09: rules 1-3 as three defect branches;
+  stability is a criterion of low weight). Rule 1, clean ground first, MERGED (`fix/label-clean-ground`):
+  node labels over pipes -26%, leaders through node symbols -42%, labels shown flat, pass ~8% slower.
+  Rule 2, rescue search: TAKEN OUT 2026-10-07 (Tom: *"Too expensive. Don't keep it."*; +1.0 label per
+  100 for ~7% time). Rule 3, eviction, measured and NOT ported: +0.24 per 100 for ~11% (one neighbour).
+  His price: a rule must buy a large gain per percent of pass time. The pass is now ~98 ms on Novato
+  all-fields (Task 681(b), 2026-10-08, was ~254), so later percentages are of the smaller number.
+  **REBUILD FROM RULES, 2026-09-28:** rules reviewed (`dev/label-placement-rules.md`), bench and
+  seam built, two clean-room placers done and both fail R-075; state in the handoff.
+  **DROPPED TO 75 BY TOM, 2026-09-17** (*"Task 539: Demote to 75"*). Built on
+  `feat/label-gang-search`, port 8090, and **he has notes on it he has not yet been able to
+  write up** -- so the branch waits on his reading, not on more building.
+  Tom, 2026-08-26, on a screenshot of two crossing leaders: *"when it looks so easy (to a human) to
+  resolve, it's embarrassing."* All three phases are built and measured; every measured view of
+  every shipped example is at **0 crossings**, at a cost of 38 hidden labels across 28 views.
+  Numbers, both of his routes, the flicker repair and the measurement defect found with it:
+  `dev/label-placement-algorithms.md` §8-§11d.
+  - **START THE BRANCH. Tom, 2026-09-15: *"I would want to get this branch started on the grounds
+    that having a better network model could improve our performance placing labels."*** That is a
+    better reason than the one `spot_prime` was parked on, and it supersedes it. The case against
+    was that none of the five residual pairs is a gang with free labels and open ground, so a search
+    could fix none of them -- true, and it measures the wrong thing. **His argument is that the
+    MODEL is the asset**, not this week's crossing count: a count already at zero cannot show
+    whether the placement is GOOD, only that it is not embarrassing.
+  - **The five pairs left anywhere have BOTH halves hand-placed by the user, and an automatic pass
+    may not hide a hand-placed label.** That bounds what the branch may touch; they are named by id
+    in the harness.
+  - **HIS SPOT_PRIME MODEL WAS NEVER GIVEN A COLLEGE TRY, AND HE ASKED WHY ON 2026-09-21**: *"I
+    don't understand why we are spending effort on the rings model instead of giving the spot-prime
+    box model a good college try."* **The honest answer is that of his four steps only step 4 was
+    built** -- ordering a stack by the angle of the node each label belongs to, which shipped as the
+    gang route. Steps 1 to 3, finding the prime open ground and sizing `box_est` in it, were not,
+    because `dev/label-placement-algorithms.md` §9d says *"Not settled, and his own flag: how
+    `spot_prime` is found. Report back before building it"* -- **and nobody ever reported back**,
+    though he had written *"I waved my wand over finding spot-prime; if it's hard, let me know."*
+    The rings work got the effort because it was reachable. That is a reason about us, not about
+    the two models.
+  - **THE FIRST STEP IS CHEAP AND IS ALREADY HALF PRESENT (his R-079):** the node's table of every
+    gap between its pipes is already computed and already survives a zoom, and the code then throws
+    all but the biggest away. **Publishing it as a RANKED LIST instead of a single winner is a
+    change where it is consumed, not a new model.** Not built yet, and it is step 1 of the
+    spot_prime hunt rather than a separate errand. Do that, then report back on how spot_prime is
+    found, which is the thing he asked to be told.
+  - `dev/lpn-spike/label-stability-harness.js` asserts the LAYOUT and the shed's victims rather than
+    the count, so a model change that oscillates is caught instead of averaged away -- which is how
+    the A B A B A flicker got through the first time. §9b is `spot_prime`; §10c and §11e are his.
+  Tom's 13 open comments on `feat/label-gang-search` (R-076 to R-313 in `dev/tom-review-queue.md`) were folded into this task and Task 813 on 2026-11-14 (*"I agree."*).
 - 5|616| **Visual feedback: a prompt history in the banner area.**
   **PARKED 2026-09-13 at Tom's word** (*"Whew. Put it at priority 5."*), and the parking is not
   indifference -- it is what two independent readings concluded. **The interface designer seat

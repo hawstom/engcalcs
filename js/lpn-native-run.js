@@ -865,7 +865,7 @@
 		}
 		// the emitter's outflow at a junction, m3/s (hydcoeffs.c emitter coefficient: Ke (h - El)^(1/n))
 		function emitterOut(n) {
-			return EC.lpnEmitterFlow(n.emitter, res.heads[n.id] - (n.elev || 0), model.emitterExponent || 0.5);
+			return emitterOf(res, model, n);
 		}
 		function demandOut(n, id) {   // the delivered consumer demand, m3/s (EPANET's DemandFlow)
 			return res.demands && typeof res.demands[id] === 'number' ? res.demands[id] - emitterOut(n) : (n.demand || 0);
@@ -2573,6 +2573,13 @@
 		return Math.min(n.maxLevel - EDGE, Math.max(n.minLevel + EDGE, lvl));
 	}
 
+	// A junction's emitter discharge as the solve left it. EPANET's EN_EMITTERFLOW and its node demand read the emitter's own flow (the fictitious pipe's,
+	// hydraul.c emitterflows), which is the head law's value only to the solve's tolerance; where the law is steep (exponent 2 at a pressure under a metre) the two
+	// part by 2e-5 m3/s while every head and pipe flow agrees to 1e-11, and the head law's number then breaks continuity at the node (audit 8, finding 2).
+	function emitterOf(res, model, n) {
+		return res.emitterQ && typeof res.emitterQ[n.id] === 'number' ? res.emitterQ[n.id]
+			: EC.lpnEmitterFlow(n.emitter, (res.heads[n.id] || 0) - (n.elev || 0), model.emitterExponent || 0.5);
+	}
 	function frameOf(model, cur, res, t, tanks, ls) {
 		var f = {
 			t: t, heads: Object.assign({}, res.heads), pressures: Object.assign({}, res.pressures),
@@ -2581,6 +2588,10 @@
 			statuses: {}, converged: res.converged, relativeError: res.relativeError,
 			accuracy: res.accuracy, iterations: res.iterations
 		}, byTank = {}, tk;
+		// A link at or below CLOSED reads no flow, velocity or head loss (epanet.c EN_getlinkvalue). The solve holds a closed pump or pipe at 1/CBIG and its flow,
+		// the leak (res.leakFlows), is what the next step starts from and what the pump energy reads; reported it grew to 3e-6 m3/s over three steps where
+		// EPANET prints 0 (audit 8, finding 1). A reservoir's demand below reads these reported flows, as EPANET's does.
+		model.links.forEach(function (l, k) { if (ls[k].s <= CLOSED) { f.flows[l.id] = 0; f.velocities[l.id] = 0; f.headlosses[l.id] = 0; } });
 		tanks.forEach(function (tk) { byTank[tk.id] = tk; });
 		cur.forEach(function (n) {
 			if (byTank[n.id]) {
@@ -2594,7 +2605,7 @@
 			if (n.type === 'tank') { f.levels[n.id] = ((res.heads[n.id] || 0) - (n.elev || 0)); }
 			// EN_DEMAND is the demand plus what the junction's emitter discharges (hydraul.c NodeDemand), as lpnSolve's pressure-driven res.demands already is.
 			f.demands[n.id] = n.type === 'junction' ? (res.demands && res.demands[n.id] !== undefined ? res.demands[n.id]
-				: (n.demand || 0) + EC.lpnEmitterFlow(n.emitter, (res.heads[n.id] || 0) - (n.elev || 0), model.emitterExponent || 0.5)) : 0;
+				: (n.demand || 0) + emitterOf(res, model, n)) : 0;
 		});
 		// A reservoir's pressure is its head less its elevation (epanet.c EN_PRESSURE), and EPANET's elevation for a reservoir is its
 		// BASE head: 0 on a steady head, head less base head when a head pattern moves it. lpnSolve answers 0 always.
@@ -2611,7 +2622,7 @@
 			if (n.type !== 'reservoir' && !(n.type === 'tank' && !byTank[n.id])) { return; }
 			s = 0;
 			model.links.forEach(function (l) {
-				var q = res.flows[l.id] || 0;
+				var q = f.flows[l.id] || 0;
 				if (l.to === n.id) { s += q; }
 				if (l.from === n.id) { s -= q; }
 			});
@@ -2634,7 +2645,7 @@
 		});
 		cur.forEach(function (n) {
 			if (n.type !== 'junction') { return; }
-			f.emitterFlows[n.id] = EC.lpnEmitterFlow(n.emitter, (res.heads[n.id] || 0) - (n.elev || 0), model.emitterExponent || 0.5);
+			f.emitterFlows[n.id] = emitterOf(res, model, n);
 		});
 		return f;
 	}
