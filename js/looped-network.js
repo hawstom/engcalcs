@@ -42023,8 +42023,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else {
 			a = kind === 'well' || tankKind ? addWell(w.x, w.y) : addAssembly(kind, w.x, w.y);
 		}
-		// A Well of any form is not selected on insertion, as a plain Junction, Tank, Reservoir or Pump is not (Tom, 2026-12-08); a Pump+ or Valve+ still is.
-		if (kind !== 'well' && !tankKind) { setSelectionList(assemblyRefs(a, { kind: 'link', id: a.links[0] })); }
+		// No assembly (Well, Pump+, Valve+) is selected on insertion, as a plain Junction, Tank, Reservoir or Pump is not (Tom, 2026-12-12: "They should match everything else, no select when inserted."); a prior selection stays.
 		if (tankKind) {
 			wellTankPending = { id: a.id, stage: 'tee', form: kind === 'welltankp' ? 'pressure' : 'open' };
 			wellTankPrompt('lpn_welltank_tee_prompt', 'Now specify the tee: a junction, a point on a pipe, or the well\'s own point. Press Escape to stop with the well alone.');
