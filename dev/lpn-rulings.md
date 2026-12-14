@@ -189,7 +189,11 @@ Never call it "preview". Scope: `dev/looped-network-calculator-scope.md`; ROADMA
   is changed. **(c)** A reservoir never follows (its blank head would move too); a junction's and a tank's ground
   Elevation follow, a tank's Base elevation and levels never. The refill joins the move's undo step (no snapshot of its
   own) and rewrites only the moved nodes' own labels, never a network-wide pass. A Well's nodes are left to the Well.
-  Harness: `dev/lpn-spike/terrain-harness.js` section 6b2.
+  The mark is put on by the placing doors only (`markDemFollow()`), never by `addNode()`, so imports, pastes and a Well's or
+  assembly's nodes never carry it; a follower made a reservoir loses it. The refill waits for a drag to end and for a fill in
+  flight, is cancelled by Undo/Redo or a scenario change, is its own undo step when an edit came between the move and the
+  refill, fixes a tank's blank Base elevation at the old ground first, and says so when a node keeps its elevation (off the
+  terrain map, or dropped). Harness: `dev/lpn-spike/terrain-harness.js` section 6b2.
 - **THE SUITE MAKES FOUR THIRD-PARTY REQUESTS, ALL ON THIS PAGE, ALL OPT-IN:** OSM tiles, Mapbox
   satellite tiles, Nominatim place-name search (`js/lpn-search.js`), and Mapbox Terrain-RGB elevation
   lookup (`js/lpn-terrain.js`, Task 497). **The last two are the sensitive ones and each has its own

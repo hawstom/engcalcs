@@ -306,6 +306,14 @@ const L = loadLoopedNetwork(
 	"\t\tnode: nodeById,\n" +
 	"\t\tserialize: function () { return JSON.parse(JSON.stringify(serializeProject())); },\n" +
 	"\t\treopen: function (saved) { applySaved(JSON.parse(JSON.stringify(saved))); },\n" +
+	"\t\tmark: markDemFollow,\n" +
+	"\t\tsetDrag: function (v) { drag = v; },\n" +
+	"\t\tredo: redo,\n" +
+	"\t\tinScenario: function (id) { if (!scenarioById(id)) { scenarios.push({ id: id, name: id, parent: baseScenario().id, overrides: {} }); } project.activeScenario = id; },\n" +
+	"\t\tdeleteScn: function (id) { var s = scenarioById(id); scenarios.splice(scenarios.indexOf(s), 1); doc.nodes.forEach(function (nd) { if (nd.demFollowOff) { delete nd.demFollowOff[id]; } }); },\n" +
+	"\t\tclearElevOverride: function (id) { clearOverride(nodeById(id), 'elev'); },\n" +
+	"\t\tretype: applyNodeTypeChange,\n" +
+	"\t\ttankBase: function (id) { return tankBottom(nodeById(id)); },\n" +
 	"\t\tbuildTank: function (id, tankDiam) { var n = nodeById(id); n.bottomElev = 5; n._level = 2; n.minLevel = 1; n.maxLevel = 4; },\n" +
 	"\t\tmapMenuRows: mapMenuRows,\n" +
 	"\t\treplace: function (prop, source) { findState.scope = 'junction'; findState.prop = 'id';\n" +
@@ -752,10 +760,10 @@ function runFill(answers) {
 		jar.value = 'ec_terrain=1.1755000000.1';
 		L.reset(L.GEO);
 		L.setElevSource('follow');
-		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
-		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
-		L.addNode('tank', 0, 0); L.place('T1', -122.4, 37.802);
-		L.addNode('reservoir', 0, 0); L.place('R1', -122.4, 37.803);
+		L.mark(L.addNode('junction', 0, 0)); L.place('J1', -122.4, 37.8);
+		L.mark(L.addNode('junction', 0, 0)); L.place('J2', -122.4, 37.801);
+		L.mark(L.addNode('tank', 0, 0)); L.place('T1', -122.4, 37.802);
+		L.mark(L.addNode('reservoir', 0, 0)); L.place('R1', -122.4, 37.803);
 		ok('867: nodes placed under Mapbox DEM, following moves, carry the mark; a reservoir does not',
 			L.node('J1').demFollow === true && L.node('J2').demFollow === true && L.node('T1').demFollow === true && !L.node('R1').demFollow,
 			JSON.stringify(['J1', 'J2', 'T1', 'R1'].map(id => !!L.node(id).demFollow)));
@@ -810,10 +818,124 @@ function runFill(answers) {
 		L.flushMoved(); await settle();
 		ok('867: ...and keeps its elevation', L.elev('R1') === 321, String(L.elev('R1')));
 
+		// A node built by addNode() alone (an import, a paste, a Well's or an assembly's own) is not placed by the user and is not marked.
+		const j9 = L.addNode('junction', 0, 0).id; L.place(j9, -122.4, 37.81);
+		ok('867: addNode() alone does not mark (imports, pastes and assembly nodes are not placed)', !L.node(j9).demFollow);
+
+		// A pending refill waits for a fill that is on the wire, quietly, and is then made (it is not lost to the busy refusal).
+		{
+			const j10 = L.addNode('junction', 0, 0).id; L.place(j10, -122.45, 37.8);
+			const before10 = L.elev('J1');
+			L.move('J1', -122.25, 37.85);
+			L.flushNewNodes();   // the new-node fill of J10 is on the wire now
+			byId.lpn_map_notice.textContent = '';
+			L.flushMoved();
+			ok('867: a refill meeting a fill in flight keeps its ids and says nothing', L.movedQueued() === 1 && noticeText() === '' && L.elev('J1') === before10,
+				JSON.stringify({ q: L.movedQueued(), n: noticeText() }));
+			await settle();
+			await new Promise(r => setTimeout(r, 900));   // the retry timer
+			await settle();
+			ok('867: ...and it is made once the other fill has finished', near(L.elev('J1'), want(-122.25, 37.85)) && L.movedQueued() === 0, String(L.elev('J1')));
+			ok('867: ...with no "already being filled" notice', noticeText().indexOf(PC.lpn_terrain_busy) < 0, noticeText());
+		}
+
+		// A drag still holding the button is not the end of the move.
+		{
+			const e = L.elev('J1');
+			L.setDrag({ type: 'node' });
+			L.move('J1', -122.15, 37.9);
+			tileRequests = 0;
+			L.flushMoved(); await settle();
+			ok('867: no refill while a drag is active', tileRequests === 0 && L.elev('J1') === e && L.movedQueued() === 1);
+			L.setDrag(null);
+			L.flushMoved(); await settle();
+			ok('867: the refill is made once the drag has ended', near(L.elev('J1'), want(-122.15, 37.9)) && L.elev('J1') !== e, String(L.elev('J1')));
+		}
+
+		// An Undo while the refill is on the wire cancels it; a Redo that changes a follower's place queues it.
+		{
+			const e = L.elev('J1'), xy = [L.node('J1').x, L.node('J1').y];
+			L.snapshot();
+			L.move('J1', -122.05, 37.95);
+			L.flushMoved();
+			L.undo();   // before the tile answers
+			await settle();
+			ok('867: an Undo before the refill lands cancels it (place and elevation both as before)', L.elev('J1') === e && L.node('J1').x === xy[0] && L.node('J1').y === xy[1], String(L.elev('J1')));
+			L.redo();
+			ok('867: a Redo that moves a follower queues its refill', L.movedQueued() === 1);
+			L.flushMoved(); await settle();
+			ok('867: ...and it is refilled for the place it now stands', near(L.elev('J1'), want(-122.05, 37.95)), String(L.elev('J1')));
+		}
+
+		// An edit between the move and the refill: the refill is a step of its own, so Undo of the edit cannot swallow it.
+		{
+			L.snapshot();
+			L.move('J1', -121.95, 38.0);
+			const eMid = L.elev('J1');
+			L.snapshot();   // some other edit, between
+			L.flushMoved(); await settle();
+			const eNew = L.elev('J1');
+			ok('867: the refill landed after the intervening edit', near(eNew, want(-121.95, 38.0)) && eNew !== eMid);
+			const xMoved = L.node('J1').x;
+			L.undo();   // takes back the refill alone
+			ok('867: Undo takes the refill back as a step of its own, the place staying moved', L.elev('J1') === eMid && L.node('J1').x === xMoved);
+			L.undo();
+			L.undo();
+		}
+
+		// A move in another scenario than the refill goes out for: dropped, and the node says it kept its elevation.
+		{
+			L.snapshot();
+			const e = L.elev('J1');
+			L.move('J1', -121.9, 38.05);
+			L.inScenario('s2');
+			byId.lpn_map_notice.textContent = '';
+			L.flushMoved(); await settle();
+			ok('867: a scenario change before the refill drops it and says so', L.elev('J1') === e && noticeText().indexOf('J1') >= 0, noticeText());
+			L.inScenario('base');
+		}
+
+		// A move off the terrain map: the old elevation stays, and the visitor is told.
+		{
+			const e = L.elev('J1');
+			byId.lpn_map_notice.textContent = '';
+			L.move('J1', 0, 86.9);
+			L.flushMoved(); await settle();
+			ok('867: a follower moved off the terrain map keeps its elevation and says so', L.elev('J1') === e && noticeText().indexOf('J1') >= 0, noticeText());
+		}
+
+		// A tank with a BLANK Base elevation (its base is "at the ground"): the base is fixed at the old ground first, so the water surface does not move.
+		{
+			const t2id = L.mark(L.addNode('tank', 0, 0)).id; L.place(t2id, -122.4, 37.83);
+			L.flushNewNodes(); await settle();
+			const t2 = L.node(t2id), ground0 = t2.elev, level0 = t2._level;
+			ok('867: the new tank has a blank base', t2.bottomElev === undefined && typeof ground0 === 'number');
+			L.move(t2id, -122.3, 37.99);
+			L.flushMoved(); await settle();
+			ok('867: its ground follows, and its base stays where the ground was', near(t2.elev, want(-122.3, 37.99)) && t2.bottomElev === ground0 && L.tankBase(t2id) === ground0 && t2._level === level0,
+				JSON.stringify({ elev: t2.elev, base: t2.bottomElev, ground0 }));
+		}
+
+		// The mark ends where its scenario's elevation override is cleared, goes with a deleted scenario, and a reservoir made of a follower loses it.
+		{
+			const n = L.node('J2');
+			n.demFollow = true; n.demFollowOff = { s2: true, s3: true };
+			L.inScenario('s2');
+			L.clearElevOverride('J2');
+			ok('867: clearing a scenario\'s elevation override clears its end of following', !('s2' in (n.demFollowOff || {})) && n.demFollowOff.s3 === true);
+			L.deleteScn('s3');
+			ok('867: deleting a scenario drops its entries', !('s3' in (n.demFollowOff || {})));
+			L.inScenario('base');
+			L.retype(n, 'reservoir');
+			ok('867: a follower turned into a reservoir loses the mark', !n.demFollow && !n.demFollowOff);
+			L.retype(n, 'junction');
+			ok('867: ...and turning it back does not resume following', !n.demFollow);
+		}
+
 		// Save and reload keep the mark.
 		const saved = L.serialize();
 		ok('867: the saved project carries the mark on the followers and not on the typed node or reservoir',
-			saved.nodes.filter(n => n.demFollow).map(n => n.id).sort().join() === 'J1,T1', saved.nodes.filter(n => n.demFollow).map(n => n.id).join());
+			saved.nodes.filter(n => n.demFollow).map(n => n.id).sort().join() === 'J1,T1,T2', saved.nodes.filter(n => n.demFollow).map(n => n.id).join());
 		L.reopen(saved);
 		const e1b = L.elev('J1');
 		L.move('J1', -122.2, 37.97);

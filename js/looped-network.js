@@ -6054,6 +6054,7 @@ var EngCalcs = EngCalcs || {};
 	function clearOverride(el, prop) {
 		var scn = activeScenario(), key = ovKey(el), t = writeTargetFor(scn, categoryOf(prop, elGroup(el))),
 			map = !t ? scn.overrides : (t.kind === 'alt' ? t.obj.values : scn.overrides), ov = map ? map[key] : null;
+		if (prop === 'elev' && elGroup(el) === 'node' && el.demFollowOff) { delete el.demFollowOff[scn.id]; }   // base-write: clearing the scenario's elevation override clears its end of following (Task 867)
 		if (!ov) { return; }
 		delete ov[prop];
 		// An empty map is dropped rather than left behind: an element with an empty object still in
@@ -8812,6 +8813,7 @@ var EngCalcs = EngCalcs || {};
 		// In place, so the list keeps its identity and the epoch bump below is what the resolver's
 		// cache answers to (not the identity guard, which is for a whole document swapped in).
 		scenarios.splice(scenarios.indexOf(s), 1);
+		doc.nodes.forEach(function (nd) { if (nd.demFollowOff) { delete nd.demFollowOff[id]; } });   // base-write: a deleted scenario's end of following goes with it
 		dropScenarioOrphans(plan);
 		if (Array.isArray(project.compareSet)) { project.compareSet = project.compareSet.filter(function (x) { return x !== id; }); }
 		touchTree('deleteScenario');
@@ -21556,7 +21558,13 @@ var EngCalcs = EngCalcs || {};
 		// the user agreed to replace ONE named value and not anything else.
 		var replaceAny = (replaceValue === true);
 		// 'follow' (Task 867): the refill of moved followers. It replaces what is there, but only on a node that still follows.
-		var following = (replaceValue === 'follow');
+		var following = (replaceValue === 'follow'), ticket = terrainFollowTicket, ownStep = false;
+		if (following) {
+			terrainFollowTicket = null;
+			// Undone, redone, or another scenario open since the request went out: this reading is for a state that is gone.
+			if (!ticket || ticket.gen !== undoRestoreGen || ticket.scn !== activeScenario().id) { return []; }
+			ownStep = ticket.serial !== undoPushSerial;
+		}
 		var mayReplace = (typeof replaceValue === 'number' && isFinite(replaceValue));
 		var pending = [];
 		(list || []).forEach(function (e) {
@@ -21581,14 +21589,19 @@ var EngCalcs = EngCalcs || {};
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
-		if (following) { markEdited(); } else { saveUndoSnapshot(); }
+		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
 		// outlet in the list): each node takes its own reading, the outlet's included, and a tee that follows is not carried to the outlet's reading, so the
 		// batch's order cannot change an answer.
 		pending.forEach(function (p) {
 			var a = assemblyOfNode(p.n.id), r;
 			wellTankAuto = true;
-			try { setProp(p.n, 'elev', p.v); } finally { wellTankAuto = false; }
+			try {
+				// A tank's blank Base elevation means "at the ground", so moving the ground would move the base and the water surface with it.
+				// The base is fixed at the old ground first, so only the ground Elevation follows.
+				if (following && p.n.type === 'tank' && terrainHasElev(p.n) && typeof effective(p.n, 'bottomElev') !== 'number') { setTankBottom(p.n, effective(p.n, 'elev')); }
+				setProp(p.n, 'elev', p.v);
+			} finally { wellTankAuto = false; }
 			// A Well born where the ground was not yet known has no static level yet: it takes the ground less the round depth.
 			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
 			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
@@ -41206,7 +41219,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var n = { id: id, type: type, x: x, y: y, elev: dfl.nodeElev }, birth = nodeBirthFields(type), k;
 		for (k in birth) { if (Object.prototype.hasOwnProperty.call(birth, k)) { n[k] = birth[k]; } }
 		if (fromDem) { delete n.elev; }   // base-write: a new asset is born in Base
-		if (fromDem && type !== 'reservoir' && elevSourceFollows()) { n.demFollow = true; }   // base-write: the node follows the DEM until an elevation is typed (Task 867)
 		bornInScenario(n);
 		doc.nodes.push(n);
 		buildNodeEls(n);
@@ -41256,6 +41268,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// it stays when the setting is changed afterwards. The program's own writes (the fill, wellTankAuto) neither end it nor follow.
 	function elevSourceFollows() {
 		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'follow' && elevSourceIsDem();
+	}
+	// The mark is put on by the ordinary placing doors only (a click or a pipe's end on open ground), never by addNode(): an import, a paste, a
+	// Find and replace, and a Well's or an assembly's own nodes are built through addNode() too, and none of them is a node the user placed.
+	function markDemFollow(n) {
+		if (n && n.type !== 'reservoir' && n.elev === undefined && elevSourceFollows()) { n.demFollow = true; }   // base-write: the node follows the DEM until an elevation is typed (Task 867)
+		return n;
 	}
 	function nodeDemFollowing(n) {
 		if (!n || !n.demFollow || n.type === 'reservoir') { return false; }
@@ -41307,21 +41325,56 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// **A MOVED FOLLOWER IS REFILLED ONCE THE MOVE SETTLES** (Task 867): the same 600 ms burst batching as a new node, so a drag
 	// is one request after it ends and a multi-select move is one request for all of them. The ids are read at the place they ended.
-	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null;
+	// **WHAT THE REFILL WAITS FOR**: no drag in progress (a pause with the button held is not the end of the move), and no other fill
+	// in flight (the new-node fill, or Find and replace from the DEM: lpnTerrainFillFor() would refuse with a notice and the refill would be lost),
+	// so it keeps the ids and tries again quietly. **WHAT CANCELS IT**: an Undo or Redo (`undoRestoreGen`: the state it was for is gone) and a
+	// change of scenario (the move was that scenario's own). **UNDO**: the refill joins the move's undo step while nothing was pushed
+	// between the move and the refill (`undoPushSerial`); if an edit came between, the refill is a step of its own, so an Undo of that edit can
+	// never swallow the refill and leave the place and the ground of one node from two different steps.
+	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null, terrainMovedScn = null, terrainMovedSerial = 0;
+	var terrainFollowTicket = null;
 	function queueTerrainForMovedNode(id) {
 		if (terrainMovedProject !== project) { terrainMovedQueue = {}; terrainMovedProject = project; }
+		if (!Object.keys(terrainMovedQueue).length) { terrainMovedScn = activeScenario().id; terrainMovedSerial = undoPushSerial; }
 		terrainMovedQueue[id] = true;
 		if (terrainMovedTimer) { clearTimeout(terrainMovedTimer); }
 		terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, 600);
 	}
 	function flushTerrainForMovedNodes() {
-		var ids = Object.keys(terrainMovedQueue), wasProject = terrainMovedProject, keep;
-		terrainMovedTimer = null; terrainMovedQueue = {}; terrainMovedProject = null;
-		if (!ids.length || !EngCalcs.lpnTerrainFillFor || wasProject !== project || !projectLocatable()) { return; }
+		var ids = Object.keys(terrainMovedQueue), wasProject = terrainMovedProject, wasScn = terrainMovedScn, keep, pts, plan, off, pc = EngCalcs.pageConfig || {};
+		terrainMovedTimer = null;
+		if (!ids.length) { return; }
+		if (wasProject !== project) { terrainMovedQueue = {}; terrainMovedProject = null; return; }
+		// Wait: a drag still holds the button, or another fill is running. The ids stay queued.
+		if (drag || (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy())) { terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, 400); return; }
+		terrainMovedQueue = {}; terrainMovedProject = null;
+		if (!EngCalcs.lpnTerrainFillFor || !projectLocatable()) { return; }
 		// Still a follower (a typed elevation or a delete may have come first), and not part of a grouping, whose members place together.
 		keep = ids.filter(function (id) { var n = nodeById(id); return n && nodeDemFollowing(n) && !assemblyOfNode(id); });
 		if (!keep.length) { return; }
-		EngCalcs.lpnTerrainFillFor(terrainPointsForIds(keep), { quiet: true, replacing: 'follow' });
+		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their elevation, not read from Mapbox DEM: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
+		pts = terrainPointsForIds(keep);
+		// A spot off the terrain map has no reading: the node keeps its old elevation, and says so.
+		plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
+		off = plan && plan.unplaced ? plan.unplaced : [];
+		if (off.length) {
+			setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their elevation, not read from Mapbox DEM: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
+			pts = pts.filter(function (p) { return off.indexOf(p.id) < 0; });
+		}
+		if (!pts.length) { return; }
+		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial };
+		EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
+	}
+	// Where each follower stands, to see which an Undo or Redo moved: those are refilled for the place they now stand.
+	function followerPlaces() {
+		var o = {};
+		doc.nodes.forEach(function (n) { if (n.demFollow) { o[n.id] = effective(n, 'x') + ',' + effective(n, 'y'); } });
+		return o;
+	}
+	function requeueMovedFollowers(was) {
+		doc.nodes.forEach(function (n) {
+			if (n.demFollow && was[n.id] !== undefined && was[n.id] !== effective(n, 'x') + ',' + effective(n, 'y') && nodeDemFollowing(n)) { queueTerrainForMovedNode(n.id); }
+		});
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
@@ -43008,6 +43061,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		if (n.tok && !Object.keys(n.tok).length) { delete n.tok; }
 		n.type = to;
+		if (to === 'reservoir') { delete n.demFollow; delete n.demFollowOff; }   // base-write: a reservoir never follows, and turning it back does not resume (Task 867)
 		for (k in birth) {
 			if (Object.prototype.hasOwnProperty.call(birth, k) && n[k] === undefined) {
 				n[k] = birth[k];   // base-write: the new type's own values are born in Base, as addNode() writes them
@@ -62492,7 +62546,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (yes) { breakPipeAtPoint(breakLink, breakType, px0, py0, breakAt); }
 					// No places the node where the press was, unsnapped: a node left on the line and
 					// joined to nothing would look connected (Perry's review).
-					else { addNode(breakType, w.x, w.y); }
+					else { markDemFollow(addNode(breakType, w.x, w.y)); }
 				});
 				return;
 			}
@@ -62522,7 +62576,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (onNode && placeAt && placeAt.kind === 'node' && placeAt.node.type !== newType) {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					var stacked = addNode(newType, px0, py0), stackPc = EngCalcs.pageConfig || {};
+					var stacked = markDemFollow(addNode(newType, px0, py0)), stackPc = EngCalcs.pageConfig || {};
 					copySnapProvenance(placeAt, stacked);
 					setNotice(String(stackPc.lpn_snap_node_on_node ||
 						'{new} placed at the location of {target}. The two nodes are not connected.')
@@ -62540,7 +62594,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				} else {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					copySnapProvenance(placeAt, addNode(newType, px0, py0));
+					copySnapProvenance(placeAt, markDemFollow(addNode(newType, px0, py0)));
 				}
 			}
 			else if (mode === 'add-meter') {
@@ -62878,7 +62932,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!onNode) {
 				saveUndoSnapshot();
 				logLpnFirstAction('element');
-				onNode = addNode('junction', w.x, w.y).id;
+				onNode = markDemFollow(addNode('junction', w.x, w.y)).id;
 			}
 			setPendingLinkFrom(onNode);
 			chainTrail = [{ n: onNode, l: null }];
@@ -62890,7 +62944,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		saveUndoSnapshot();
 		logLpnFirstAction('element');
 		if (onNode) { node = nodeById(onNode); }
-		else { node = addNode('junction', w.x, w.y); }
+		else { node = markDemFollow(addNode('junction', w.x, w.y)); }
 		var made = addLink('pipe', pendingLinkFrom, node.id, []);
 		// A step after an Undo branches from where the chain stands, so the steps Undo took back
 		// (which Redo could still return) are dropped here and only here.
@@ -81646,7 +81700,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// georeferencing wizard's deferred push included) -- a redo after a fresh edit would paste an
 	// abandoned branch of history over it.
 	var redoStack = [];
+	var undoPushSerial = 0, undoRestoreGen = 0;   // Task 867: what a pending follower refill checks to know an edit or an undo came between
 	function pushUndoSnapshot(snap) {
+		undoPushSerial++;
 		redoStack.length = 0;
 		pushBounded(undoStack, snap);
 	}
@@ -81674,15 +81730,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function clearUndo() { undoStack.length = 0; redoStack.length = 0; paneFilterForgetEdits(); }
 	function undo() {
 		if (undoStack.length === 0) { return; }
-		var snap = undoStack.pop();
+		var snap = undoStack.pop(), was = followerPlaces();
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
+		requeueMovedFollowers(was);
 	}
 	function redo() {
 		if (redoStack.length === 0) { return; }
-		var snap = redoStack.pop();
+		var snap = redoStack.pop(), was = followerPlaces();
 		pushBounded(undoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
+		requeueMovedFollowers(was);
 	}
 	// The state being left, recorded the same way `snap` was: a snapshot carrying the whole
 	// `project` (Delete network's) is answered by one that carries it too, so Redo drops again
@@ -81729,6 +81787,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// Puts the page back to one snapshot, for undo() and redo() alike.
 	function restoreUndoSnapshot(snap) {
+		undoRestoreGen++;   // a refill still on its way was for a state that is gone
 		// **UNDOING A MOVE IS ALSO A MOVE THE USER CANNOT SEE**, and it is the one other place a
 		// junction changes position without the pointer being on it -- so it gets the same mark the
 		// drag gets. Read BEFORE the document is replaced, compared AFTER buildDom() has rebuilt the

@@ -789,6 +789,9 @@
 		});
 	};
 
+	// Whether a fill is on the wire. A caller with something that must not be refused (a moved follower's refill) waits for this to be false.
+	EC.lpnTerrainBusy = function () { return !!running; };
+
 	EC.lpnTerrainFillFor = function (want, opts) {
 		opts = opts || {};
 		if (!seam || (seam.locatable && !seam.locatable())) { return; }
@@ -872,7 +875,8 @@
 			// request was in flight -- is named exactly once and named correctly.
 			var blank = want.map(function (p) { return p.id; })
 				.filter(function (id) { return !wrote[id]; });
-			if (!quiet || blank.length || failed) {
+			// A follower's refill (replacing === 'follow') keeps its old elevation where there is no reading: "still blank" would be false.
+			if (!quiet || (blank.length && replacing !== 'follow') || failed) {
 				// With a second scenario the receipt waits for OK (the page's own dialog, which also logs it),
 				// so the line saying where the elevations went cannot vanish with the 8-second notice (Task 814).
 				if (!quiet && filled.length && scenarioLine() && seam.receipt) { seam.receipt(EC.lpnTerrainDoneText(filled, blank, failed)); }

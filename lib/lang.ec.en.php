@@ -3782,6 +3782,7 @@ $ec_lang['lpn_settings_elev_source_tip']='Mapbox DEM accuracy in 2026, horizonta
 $ec_lang['lpn_settings_elev_source_typed']='Typed value';
 $ec_lang['lpn_settings_elev_source_dem']='Mapbox DEM';
 $ec_lang['lpn_settings_elev_source_follow']='Mapbox DEM, following moves';
+$ec_lang['lpn_follow_kept']='Moved nodes keep their elevation, not read from Mapbox DEM: {ids}.';
 $ec_lang['lpn_settings_accuracy']='Accuracy';
 // **APPENDED TO EVERY HYDRAULICS TIP, because the box no longer shows the default** (Tom,
 // 2026-09-01: *"There's no value, and the tip states the default."*). A whole sentence with a
