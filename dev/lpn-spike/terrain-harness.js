@@ -296,6 +296,17 @@ const L = loadLoopedNetwork(
 	"\t\t\tif (c.tagName === 'BUTTON') { out.push(c); } walk(c); }); })(document.getElementById('lpn_popup_fields')); return out; },\n" +
 	"\t\tqueueLength: function () { return terrainNewQueue.length; },\n" +
 	"\t\tswitchProject: function () { project = { name: 'other', activeScenario: 'base' }; },\n" +
+	// Task 867: a node that follows the DEM. A move goes through writeNodeCoord(), the one door every route (drag, typed
+	// coordinates, multi-select) writes a position by; a typed elevation goes through setProp(), the one door every edit does.
+	"\t\tmove: function (id, lon, lat) { var n = nodeById(id); writeNodeCoord(n, false, inwardX(lon), lon); writeNodeCoord(n, true, inwardY(lat), lat); },\n" +
+	"\t\ttype: function (id, v) { setProp(nodeById(id), 'elev', v); },\n" +
+	"\t\tsnapshot: saveUndoSnapshot,\n" +
+	"\t\tflushMoved: flushTerrainForMovedNodes,\n" +
+	"\t\tmovedQueued: function () { return Object.keys(terrainMovedQueue).length; },\n" +
+	"\t\tnode: nodeById,\n" +
+	"\t\tserialize: function () { return JSON.parse(JSON.stringify(serializeProject())); },\n" +
+	"\t\treopen: function (saved) { applySaved(JSON.parse(JSON.stringify(saved))); },\n" +
+	"\t\tbuildTank: function (id, tankDiam) { var n = nodeById(id); n.bottomElev = 5; n._level = 2; n.minLevel = 1; n.maxLevel = 4; },\n" +
 	"\t\tmapMenuRows: mapMenuRows,\n" +
 	"\t\treplace: function (prop, source) { findState.scope = 'junction'; findState.prop = 'id';\n" +
 	"\t\t\tfindState.op = 'contains'; findState.value = '';\n" +
@@ -731,6 +742,104 @@ function runFill(answers) {
 			tileRequests === 0, tileRequests + ' requests');
 		ok('...and leaves the node it was about untouched', L.elev('J1') === undefined,
 			String(L.elev('J1')));
+	}
+
+	// ---- 6b2. GROUND ELEVATION THAT FOLLOWS THE DEM (Task 867) ---------------------------------
+	// The stub's terrain is a plane (surface()), so the elevation a node should hold is known in advance from where it stands.
+	{
+		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
+		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;   // one pixel of the plane is about 10 m of ground; the plane slopes
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('follow');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
+		L.addNode('tank', 0, 0); L.place('T1', -122.4, 37.802);
+		L.addNode('reservoir', 0, 0); L.place('R1', -122.4, 37.803);
+		ok('867: nodes placed under Mapbox DEM, following moves, carry the mark; a reservoir does not',
+			L.node('J1').demFollow === true && L.node('J2').demFollow === true && L.node('T1').demFollow === true && !L.node('R1').demFollow,
+			JSON.stringify(['J1', 'J2', 'T1', 'R1'].map(id => !!L.node(id).demFollow)));
+		confirmAnswers = [true];
+		L.flushNewNodes();
+		await settle();
+		ok('867: the placement fill read the DEM for the junctions and the tank', ['J1', 'J2', 'T1'].every(id => typeof L.elev(id) === 'number'),
+			JSON.stringify(['J1', 'J2', 'T1'].map(id => L.elev(id))));
+		L.buildTank('T1');
+		const tank0 = { b: L.node('T1').bottomElev, l: L.node('T1')._level, lo: L.node('T1').minLevel, hi: L.node('T1').maxLevel };
+
+		// A move refills the elevation at the new spot, once the move settles.
+		const e1 = L.elev('J1');
+		const xy1 = [L.node('J1').x, L.node('J1').y];
+		L.snapshot();
+		L.move('J1', -122.3, 37.9);
+		ok('867: a move queues the follower and does not fetch on the spot', L.movedQueued() === 1 && L.elev('J1') === e1);
+		tileRequests = 0;
+		L.flushMoved();
+		await settle();
+		ok('867: the moved junction now holds the DEM elevation of its new spot', near(L.elev('J1'), want(-122.3, 37.9)) && L.elev('J1') !== e1,
+			JSON.stringify({ was: e1, now: L.elev('J1'), want: want(-122.3, 37.9) }));
+		ok('867: ...with one tile request and no network', tileRequests === 1 && realFetches === 0, tileRequests + ' requests');
+		ok('867: ...and it still follows', L.node('J1').demFollow === true);
+
+		// Undo takes the move and the refill back together.
+		L.undo();
+		ok('867: Undo restores the old place and the old elevation together',
+			L.elev('J1') === e1 && L.node('J1').x === xy1[0] && L.node('J1').y === xy1[1] && L.node('J1').demFollow === true, String(L.elev('J1')));
+		L.move('J1', -122.4, 37.8);   // back where it stood, for the next checks
+		L.flushMoved(); await settle();
+
+		// A typed elevation sticks.
+		L.type('J2', 77);
+		ok('867: typing an elevation ends the following', !L.node('J2').demFollow);
+		L.move('J2', -122.3, 37.9);
+		L.flushMoved(); await settle();
+		ok('867: a typed elevation stays when the node is moved', L.elev('J2') === 77, String(L.elev('J2')));
+
+		// A tank's ground follows; its base and levels do not.
+		L.move('T1', -122.3, 37.92);
+		L.flushMoved(); await settle();
+		const t = L.node('T1');
+		ok('867: a moved tank takes the DEM elevation of its new ground', near(t.elev, want(-122.3, 37.92)), String(t.elev));
+		ok('867: ...and its base elevation and levels stay put', t.bottomElev === tank0.b && t._level === tank0.l && t.minLevel === tank0.lo && t.maxLevel === tank0.hi,
+			JSON.stringify({ b: t.bottomElev, l: t._level, lo: t.minLevel, hi: t.maxLevel }));
+
+		// A reservoir is excluded: it is not queued and its elevation is not rewritten.
+		L.setElev('R1', 321);
+		L.move('R1', -122.3, 37.95);
+		ok('867: a moved reservoir is not queued', L.movedQueued() === 0);
+		L.flushMoved(); await settle();
+		ok('867: ...and keeps its elevation', L.elev('R1') === 321, String(L.elev('R1')));
+
+		// Save and reload keep the mark.
+		const saved = L.serialize();
+		ok('867: the saved project carries the mark on the followers and not on the typed node or reservoir',
+			saved.nodes.filter(n => n.demFollow).map(n => n.id).sort().join() === 'J1,T1', saved.nodes.filter(n => n.demFollow).map(n => n.id).join());
+		L.reopen(saved);
+		const e1b = L.elev('J1');
+		L.move('J1', -122.2, 37.97);
+		ok('867: after reload a move still queues the follower', L.movedQueued() === 1);
+		L.flushMoved(); await settle();
+		ok('867: ...and refills it', near(L.elev('J1'), want(-122.2, 37.97)) && L.elev('J1') !== e1b, String(L.elev('J1')));
+	}
+	{
+		// Only nodes placed under the setting follow: not ones that already existed, not ones placed under the plain DEM source.
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('value');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.setElevSource('dem');
+		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
+		L.setElevSource('follow');
+		const before = L.elev('J1');
+		L.move('J1', -122.3, 37.9); L.move('J2', -122.3, 37.9);
+		ok('867: a node that existed before, and one placed under plain Mapbox DEM, do not follow',
+			!L.node('J1').demFollow && !L.node('J2').demFollow && L.movedQueued() === 0 && L.elev('J1') === before);
+		// An imported node (a file with no mark) is the same: a reopened project without the mark queues nothing.
+		const file = L.serialize();
+		file.nodes.forEach(n => { delete n.demFollow; });
+		L.reopen(file);
+		L.move('J1', -122.2, 37.9);
+		ok('867: an imported node does not follow', L.movedQueued() === 0);
 	}
 
 	// ---- 6c. FIND AND REPLACE, WITH ELEVATION SET TO FROM DEM -----------------------------------

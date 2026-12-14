@@ -179,6 +179,17 @@ Never call it "preview". Scope: `dev/looped-network-calculator-scope.md`; ROADMA
   elevation the user has without their having asked for exactly that, it is one undo snapshot, and
   it states its ~30 m accuracy in the interface, not in a comment. A burst of drawing is one batch
   of requests, never one per node.
+- **GROUND ELEVATION THAT FOLLOWS THE DEM** (Task 867; Tom, 2026-12-13, yes to all three): Elevation source's third
+  value, `Mapbox DEM, following moves` (`'follow'`), reads the DEM at placement as `Mapbox DEM` does and marks the new
+  node `demFollow`, so a move by any route (all go through `writeNodeCoord()`) refills its elevation at the new spot,
+  once the move settles (600 ms batch, `flushTerrainForMovedNodes()`). **(a)** The mark ends when the user types an
+  elevation on the node, the pattern of a Well's tee (`wellTeeFollowEnd()`): in Base everywhere, in a scenario for that
+  scenario only (`demFollowOff`); the program's own writes (`wellTankAuto`) never end it. **(b)** Only a node placed under
+  the setting follows: imported, earlier, Well, plain-DEM nodes do not, and the mark stays with the node when the setting
+  is changed. **(c)** A reservoir never follows (its blank head would move too); a junction's and a tank's ground
+  Elevation follow, a tank's Base elevation and levels never. The refill joins the move's undo step (no snapshot of its
+  own) and rewrites only the moved nodes' own labels, never a network-wide pass. A Well's nodes are left to the Well.
+  Harness: `dev/lpn-spike/terrain-harness.js` section 6b2.
 - **THE SUITE MAKES FOUR THIRD-PARTY REQUESTS, ALL ON THIS PAGE, ALL OPT-IN:** OSM tiles, Mapbox
   satellite tiles, Nominatim place-name search (`js/lpn-search.js`), and Mapbox Terrain-RGB elevation
   lookup (`js/lpn-terrain.js`, Task 497). **The last two are the sensitive ones and each has its own

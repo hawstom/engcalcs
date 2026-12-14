@@ -4599,6 +4599,7 @@ EngCalcs.pageConfig = {
 	lpn_settings_elev_source_tip: <?=json_encode($ec_lang['lpn_settings_elev_source_tip'])?>,
 	lpn_settings_elev_source_typed: <?=json_encode($ec_lang['lpn_settings_elev_source_typed'])?>,
 	lpn_settings_elev_source_dem: <?=json_encode($ec_lang['lpn_settings_elev_source_dem'])?>,
+	lpn_settings_elev_source_follow: <?=json_encode($ec_lang['lpn_settings_elev_source_follow'])?>,
 
 	lpn_saved_project: <?=json_encode($ec_lang['lpn_saved_project'])?>,
 	lpn_saved_browser: <?=json_encode($ec_lang['lpn_saved_browser'])?>,

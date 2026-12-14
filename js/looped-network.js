@@ -5201,6 +5201,7 @@ var EngCalcs = EngCalcs || {};
 	 */
 	function writeNodeCoord(n, isY, inward, outward) {
 		if (!n) { return; }
+		if (n.demFollow) { queueTerrainForMovedNode(n.id); }   // a follower is refilled from the DEM once the move settles (Task 867)
 		if (!inBaseFor(categoryOf(isY ? 'y' : 'x', 'node'))) {
 			if (outward === undefined) { outward = isY ? outwardY(inward) : outwardX(inward); }
 			setOverride(n, isY ? 'y' : 'x', outward);
@@ -6130,6 +6131,7 @@ var EngCalcs = EngCalcs || {};
 		// A pressure tank's own limits, start level and volume curve are the Well's (syncPressureTank()): an edit through any door (Properties, Tables, Find and replace) is refused and says whose they are.
 		if (ownerOfProp(el, prop)) { setNotice(ownedSentence(ownerOfProp(el, prop))); return; }
 		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
+		if (prop === 'elev' && el.demFollow && elGroup(el) === 'node' && !wellTankAuto) { nodeDemFollowEnd(el); }
 		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
 		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
 		if ((prop === 'elev' || prop === 'x' || prop === 'y') && elGroup(el) === 'node' && !assemblyWriting) {
@@ -21553,6 +21555,8 @@ var EngCalcs = EngCalcs || {};
 		// The narrow "only this exact number" form stays for the menu row's second question, where
 		// the user agreed to replace ONE named value and not anything else.
 		var replaceAny = (replaceValue === true);
+		// 'follow' (Task 867): the refill of moved followers. It replaces what is there, but only on a node that still follows.
+		var following = (replaceValue === 'follow');
 		var mayReplace = (typeof replaceValue === 'number' && isFinite(replaceValue));
 		var pending = [];
 		(list || []).forEach(function (e) {
@@ -21561,7 +21565,8 @@ var EngCalcs = EngCalcs || {};
 			// Recorded BEFORE the write is decided, so a reading is remembered even where the
 			// elevation is left alone -- see terrainLastRead's own note.
 			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; }
-			if (terrainHasElev(n) && !replaceAny && !(mayReplace && effective(n, 'elev') === replaceValue)) { return; }
+			if (following && !nodeDemFollowing(n)) { return; }
+			if (terrainHasElev(n) && !replaceAny && !following && !(mayReplace && effective(n, 'elev') === replaceValue)) { return; }
 			if (typeof e.meters !== 'number' || !isFinite(e.meters)) { return; }
 			// Two decimals in the displayed unit. The raster's own quantum is 0.1 m, so more digits
 			// would be a precision the data does not have, and a person reading 143.7 ft can see at
@@ -21575,7 +21580,8 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
-		saveUndoSnapshot();
+		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
+		if (following) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
 		// outlet in the list): each node takes its own reading, the outlet's included, and a tee that follows is not carried to the outlet's reading, so the
 		// batch's order cannot change an answer.
@@ -21587,7 +21593,10 @@ var EngCalcs = EngCalcs || {};
 			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
 			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
 		});
-		buildDom();
+		if (following) {
+			// Only these nodes' own labels, never a network-wide pass: Recalculate off leaves every other label where it is.
+			pending.forEach(function (p) { if (nodeEls[p.n.id]) { updateNode(p.n.id, true); } });
+		} else { buildDom(); }
 		refreshPopupIfOpen();
 		scheduleSolve();
 		// **THE IDS ACTUALLY WRITTEN, not the count** (2026-08-25). The list the caller planned and
@@ -32844,7 +32853,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				['bands', pc.lpn_contour_fill_bands || 'Bands']];
 		}
 		if (s === 'settings.nodeElevSource' || s === 'settings.defaults.nodeElevSource') {
-			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']];
+			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, following moves']];
 		}
 		if (s === 'project.basemap' || s === 'project.basemapLast') {
 			return [['osm', pc.lpn_settings_row_basemap_osm || 'Street map'],
@@ -41196,6 +41206,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var n = { id: id, type: type, x: x, y: y, elev: dfl.nodeElev }, birth = nodeBirthFields(type), k;
 		for (k in birth) { if (Object.prototype.hasOwnProperty.call(birth, k)) { n[k] = birth[k]; } }
 		if (fromDem) { delete n.elev; }   // base-write: a new asset is born in Base
+		if (fromDem && type !== 'reservoir' && elevSourceFollows()) { n.demFollow = true; }   // base-write: the node follows the DEM until an elevation is typed (Task 867)
 		bornInScenario(n);
 		doc.nodes.push(n);
 		buildNodeEls(n);
@@ -41232,8 +41243,29 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// or projected with a basemap), the typed number otherwise. Used by newProject() and Restore defaults.
 	function newProjectElevSource() { return projectLocatable() ? 'dem' : 'value'; }
 	function elevSourceIsDem() {
-		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'dem' &&
-			projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+		var m = (scnSetting('defaults') || {}).nodeElevSource || 'value';
+		return (m === 'dem' || m === 'follow') && projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+	}
+	// **GROUND ELEVATION THAT FOLLOWS THE DEM** (Task 867; Tom, 2026-12-13: all three recommendations, yes). The third value of
+	// Elevation source, 'follow', reads the DEM at placement as 'dem' does and also marks the new node (`demFollow`, kept in the
+	// project) so that a move refills its elevation from the DEM at the new spot. The mark ends when the user types an
+	// elevation on the node (as a Well's tee ends following the Well's elevation, wellTeeFollowEnd()), per scenario: typed in
+	// Base it ends everywhere, typed in a scenario it ends there only (`demFollowOff`). Only a node PLACED under the setting
+	// follows: an imported node, one that existed before, a Well's or a pasted one does not. A reservoir never follows (its head
+	// would move with it); a tank's ground Elevation follows, its Base elevation and levels never do. The mark is the node's, so
+	// it stays when the setting is changed afterwards. The program's own writes (the fill, wellTankAuto) neither end it nor follow.
+	function elevSourceFollows() {
+		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'follow' && elevSourceIsDem();
+	}
+	function nodeDemFollowing(n) {
+		if (!n || !n.demFollow || n.type === 'reservoir') { return false; }
+		return !(n.demFollowOff || {})[activeScenario().id];
+	}
+	function nodeDemFollowEnd(n) {
+		if (!n || !n.demFollow) { return; }
+		if (inBaseFor(categoryOf('elev', 'node'))) { delete n.demFollow; delete n.demFollowOff; return; }   // base-write: typing in Base ends following everywhere
+		if (!n.demFollowOff) { n.demFollowOff = {}; }   // base-write: the end is this scenario's own, recorded on the node beside the mark
+		n.demFollowOff[activeScenario().id] = true;
 	}
 	// **ONE BATCH PER BURST OF DRAWING, NOT ONE REQUEST PER NODE** (Task 542). Drawing a run of ten
 	// junctions is ten calls to addNode() inside a few seconds; ten tile requests for ten points
@@ -41272,6 +41304,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pts = terrainPointsForIds(ids);
 		if (!pts.length) { return; }
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true });
+	}
+	// **A MOVED FOLLOWER IS REFILLED ONCE THE MOVE SETTLES** (Task 867): the same 600 ms burst batching as a new node, so a drag
+	// is one request after it ends and a multi-select move is one request for all of them. The ids are read at the place they ended.
+	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null;
+	function queueTerrainForMovedNode(id) {
+		if (terrainMovedProject !== project) { terrainMovedQueue = {}; terrainMovedProject = project; }
+		terrainMovedQueue[id] = true;
+		if (terrainMovedTimer) { clearTimeout(terrainMovedTimer); }
+		terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, 600);
+	}
+	function flushTerrainForMovedNodes() {
+		var ids = Object.keys(terrainMovedQueue), wasProject = terrainMovedProject, keep;
+		terrainMovedTimer = null; terrainMovedQueue = {}; terrainMovedProject = null;
+		if (!ids.length || !EngCalcs.lpnTerrainFillFor || wasProject !== project || !projectLocatable()) { return; }
+		// Still a follower (a typed elevation or a delete may have come first), and not part of a grouping, whose members place together.
+		keep = ids.filter(function (id) { var n = nodeById(id); return n && nodeDemFollowing(n) && !assemblyOfNode(id); });
+		if (!keep.length) { return; }
+		EngCalcs.lpnTerrainFillFor(terrainPointsForIds(keep), { quiet: true, replacing: 'follow' });
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
@@ -67504,7 +67554,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (projectLocatable() && mapboxToken() && EngCalcs.lpnTerrainFillFor) {
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
-				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']].forEach(function (o) {
+				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, following moves']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
@@ -67520,14 +67571,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Disabled as well as blank, because an editable box that is ignored is worse than an
 			// empty one: it invites a number and then drops it.
 			function syncElevSource() {
-				var dem = elevSrc.value === 'dem';
+				var dem = elevSrc.value !== 'value';
 				if (elevInput) {
 					elevInput.disabled = dem;
 					elevInput.value = dem ? '' : trimNum(settings.defaults.nodeElev);
 				}
 			}
 			elevSrc.addEventListener('change', function () {
-				settings.defaults.nodeElevSource = elevSrc.value === 'dem' ? 'dem' : 'value';
+				settings.defaults.nodeElevSource = elevSrc.value === 'dem' || elevSrc.value === 'follow' ? elevSrc.value : 'value';
 				saveToStorage();
 				syncElevSource();
 			});
