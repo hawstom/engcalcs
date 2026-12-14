@@ -1,17 +1,19 @@
 #!/bin/sh
-# Refuse to push master unless check_all.sh passed on exactly this commit.
+# Refuse to push master unless check_all.sh passed on exactly this commit's TREE.
 #
-# **THIS IS THE HOOK TODAY'S EVIDENCE ASKED FOR.** The pre-commit hook beside it would not have
-# caught what actually happened on 2026-09-12: two merges were pushed to master having run two
-# individual checks instead of the suite. Both happened to be green, which is the least useful
-# outcome -- luck confirming a shortcut teaches the wrong lesson. The rule is "check_all passes on
-# the MERGE RESULT before the merge is pushed", and this is that rule with teeth.
+# **THE RULE WITH TEETH:** the full suite passes on what master will hold before master is pushed.
+# Two merges once went out on two individual checks; both happened to be green, which is the least
+# useful outcome -- luck confirming a shortcut teaches the wrong lesson.
 #
-# **IT COMPARES THE COMMIT, NOT A TIMESTAMP.** check_all.sh stamps .git/check-all-passed with the
-# HEAD it verified, and only on a clean tree. A time window would pass a commit made after the run;
-# a commit id cannot. That is also why the workflow is merge-then-verify-then-push rather than
-# verify-then-merge: the merge result is a different tree from the branch, and it is the one that
-# ships.
+# **IT COMPARES THE TREE, NOT A TIMESTAMP OR A COMMIT.** check_all.sh, on a green full run of a
+# clean tree in ANY worktree, appends that tree's hash to check-all-passed-trees in the common git
+# dir (dev/scripts/check_all_stamp.sh). A time window would pass a commit made after the run; a tree
+# hash cannot. A commit id was stricter than needed: a `--no-ff` merge of a branch that already
+# holds all of master has the branch tip's tree, so the branch's own green run covers it. A merge
+# that combines anything is a new tree, and needs its own run.
+#
+# Self-contained on purpose: this file is a copy in .git/hooks, and reading a script from the
+# working tree would fail open on a checkout that lacks it.
 #
 # Only master is guarded. A feature branch is pushed freely -- it ships to nobody.
 # Escape hatch: git push --no-verify.
@@ -27,26 +29,26 @@ done
 # A deletion (all-zero local sha) is not a content change and has nothing to verify.
 case "$pushed_sha" in *[!0]*) ;; *) exit 0 ;; esac
 
-stamp_file="$(git rev-parse --git-dir)/check-all-passed"
-stamp=""
-[ -f "$stamp_file" ] && stamp=$(cat "$stamp_file" 2>/dev/null)
+list="$(git rev-parse --path-format=absolute --git-common-dir)/check-all-passed-trees"
+tree=$(git rev-parse "$pushed_sha^{tree}" 2>/dev/null)
 
-[ "$stamp" = "$pushed_sha" ] && exit 0
+[ -n "$tree" ] && [ -f "$list" ] && cut -f1 "$list" | grep -qx "$tree" && exit 0
 
 cat >&2 <<MSG
 
-  REFUSED: pushing master, but check_all.sh has not passed on this commit.
+  REFUSED: pushing master, but check_all.sh has not passed on this commit's tree.
 
-      pushing:  $(git rev-parse --short "$pushed_sha" 2>/dev/null)
-      verified: ${stamp:-(nothing stamped)}
+      pushing:  $(git rev-parse --short "$pushed_sha" 2>/dev/null)  tree $(echo "$tree" | cut -c1-12)
+      verified: $( [ -f "$list" ] && wc -l < "$list" || echo 0) recent trees in $list
 
   Master is the production line: whatever is here is what Tom gets when he next pulls,
-  and he pulls without reading it. Run the suite on THIS commit -- the merge result, not
-  the branch it came from, which is a different tree:
+  and he pulls without reading it. Run the suite on a clean checkout of THIS tree:
 
       sh dev/scripts/check_all.sh
 
-  It stamps this commit on success and the push will then go through.
+  A green run in any worktree stamps its tree, and the push will then go through. A
+  --no-ff merge of a branch already holding all of master has the branch's tree, so a
+  green run on that branch counts.
   Genuinely need to bypass?  git push --no-verify
 
 MSG

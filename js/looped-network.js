@@ -13549,11 +13549,12 @@ var EngCalcs = EngCalcs || {};
 		return cols[i];
 	}
 	// **THE CASING: A RAMP CLASS THE PAPER SWALLOWS GETS A THIN OUTLINE** (Task 811; dev/themes-plan.md). A ramp's
-	// darkest class (viridis purple) nearly vanishes on a dark paper. The class keeps its colour, so a visitor's
-	// colouring is unchanged on every light paper, and a dark-paper theme states `--ec-map-casing` (the paper's
-	// opposite tone); a class under 3:1 against the paper then takes `.lpn-ramp-cased` (css/engcalcs.css), on the
-	// map's links, nodes and symbols and on the legend swatch. A theme with no casing (every light paper) marks
-	// nothing, so Light draws exactly what it always drew.
+	// darkest class (viridis purple) nearly vanishes on a dark paper, and its palest (viridis yellow) on a white one
+	// (Task 869, Maurizio: "the pipes are hidden"). The class keeps its colour. Every theme states `--ec-map-casing`
+	// (the paper's opposite tone); a class under 3:1 against the paper takes `.lpn-ramp-cased` (css/engcalcs.css), on
+	// the map's links, nodes and symbols and on the legend swatch. Only a coloured element is ever marked, so an
+	// uncoloured drawing is unchanged. Over a basemap the casing still reads against the paper's tone: a dark class
+	// has the link's own white halo, a pale one this dark casing.
 	var casingMemo = null;
 	function casingRead() {
 		if (casingMemo) { return casingMemo; }
@@ -69034,7 +69035,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		try { changes = setboxDiff(ed.state, JSON.parse(setboxState())); } finally {
 			if (ed.real && !setboxViewDepth && setboxSavePending) { setboxSavePending = false; setTimeout(saveToStorage, 0); }
 		}
-		if (!changes.length) { return; }
+		// A row whose handler wrote the scenario's setting itself (the default demand pattern) changed nothing this diff can see, and its
+		// own redraw ran inside the bracket, where the marks are held off. Draw them now the bracket is closed.
+		if (!changes.length) { if (!ed.keepBox) { markHeldSetboxRows(); } return; }
 		tookStep = undoStack.length !== ed.undoLen || undoStack[undoStack.length - 1] !== ed.undoTop;
 		changes.forEach(function (c) {
 			var cat = c.path[0] === 'times' ? 'calculation' : categoryOfSetting(c.path);

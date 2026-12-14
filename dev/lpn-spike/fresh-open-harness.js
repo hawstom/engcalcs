@@ -16,7 +16,7 @@
 //      label was measured with getBBox() between two appends, 97 forced layouts, each also laying out the
 //      two thousand elements of the tucked Settings and guide boxes. Fixed: the measuring is one read after
 //      the loop, and a tucked box has `content-visibility: hidden`. Measured 1200 ms with docks, 1100
-//      without, map drawn in about 2400 ms; the budget below is 2000 and 5000.
+//      without, map drawn in about 2400 ms; the budget below is 2000 and 6000 (Tom, 2026-12-12: draw grew to 4100 alone, 5089 under load).
 //
 //   4. NO LEGEND ON A PHONE AT OPEN, AND A LEGEND IS ABOVE EVERYTHING (Task 851; Tom, 2026-11-14: "On a phone, we
 //      should never have the legends shown by default on any example or for any reason. The legends should
@@ -65,7 +65,7 @@ const { strips, openBox } = require('./dock-boxes.js');
 const WANT = JSON.stringify([['lpn_sm_box', 'lpn_hotkeys_popup'], ['lpn_popup', 'lpn_settings_box', 'lpn_library_box']]);
 const LONG_TASK_MAX_MS = 1500, DRAW_MAX_MS = 3000;
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
-const PHONE_SLOWDOWN = 4, PHONE_LONG_TASK_MAX_MS = 2000, PHONE_DRAW_MAX_MS = 5000;
+const PHONE_SLOWDOWN = 4, PHONE_LONG_TASK_MAX_MS = 2000, PHONE_DRAW_MAX_MS = 6000;
 const openBoxes = (a) => a.page.evaluate(() => Array.from(document.querySelectorAll('.lpn-popover, .lpn-setbox, [id$="_box"]'))
 	.filter((b) => b.style.display && b.style.display !== 'none' && !b.classList.contains('lpn-dock-collapsed') && b.getBoundingClientRect().width > 0)
 	.map((b) => b.id));

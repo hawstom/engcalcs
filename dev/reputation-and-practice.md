@@ -88,8 +88,9 @@ Written after the incidents, all of it live today:
 - The pre-merge hook, all-clear file, freezes and deploy-blocker list were retired on Tom's word,
   2026-10-15/16: his typed word, which Claude Code's permission check requires, is the all-clear.
 - **`dev/hooks/pre-push`** refuses a push of master unless `check_all.sh` has passed **on that exact
-  commit**, stamped in `.git/check-all-passed`. It is why a merge result gets re-verified rather
-  than the branch it came from.
+  tree**, stamped in the common git dir's `check-all-passed-trees`. A merge that combines branches is a
+  new tree and is re-verified; a `--no-ff` merge of a branch already holding all of master is the
+  branch's tree, and the branch's run counts.
 - **`hook_install_check.php`** — the hooks are a COPY in `.git/`, not `core.hooksPath`, because
   hooksPath resolves into the working tree and a checkout without `dev/hooks/` silently deletes
   every guard. It failed open and silently once; this check is the price of the fix.

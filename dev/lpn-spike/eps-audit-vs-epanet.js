@@ -211,7 +211,8 @@ function line(c) {
 	const msxArg = (argv.find((a) => /^--msx=/.test(a)) || '').slice(6);
 	const scnArg = (argv.find((a) => /^--scenario=/.test(a)) || '').slice(11);
 	let list = sources();
-	if (oneArg) { list = list.filter((s) => s.name === oneArg); }
+	if (oneArg && path.isAbsolute(oneArg) && fs.existsSync(oneArg)) { list = [{ name: oneArg, file: oneArg, inp: true }]; }   // a generated file outside dev/ (emitter-cvpump-gpv-cases.js)
+	else if (oneArg) { list = list.filter((s) => s.name === oneArg); }
 	else if (!argv.some((a) => /^--examples/.test(a))) {
 		// each .inp in a process of its own, results gathered through a json file
 		const cp = require('child_process'), tmp = require('os').tmpdir();
