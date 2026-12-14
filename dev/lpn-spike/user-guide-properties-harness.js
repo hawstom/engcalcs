@@ -181,8 +181,8 @@ async function main() {
 		await P.mouse.click(pl.x, pl.y, { button: 'right' });
 		await settle(600);
 		const menu = await P.$$eval('.lpn-pane-ctxmenu button', (es) => es.map((e) => e.textContent.trim()));
-		ok('the menu of a link has Copy properties, Paste properties to selection, and Time series graph, in that order',
-			JSON.stringify(menu) === JSON.stringify([await T('lpn_copy_props_menu'), await T('lpn_paste_props_menu'), await T('lpn_tsb_menu')]), JSON.stringify(menu));
+		ok('the menu of a link has Copy properties, Paste properties to selection, Time series graph, and Reverse direction, in that order',
+			JSON.stringify(menu) === JSON.stringify([await T('lpn_copy_props_menu'), await T('lpn_paste_props_menu'), await T('lpn_tsb_menu'), await T('lpn_edit_reverse')]), JSON.stringify(menu));
 		await P.keyboard.press('Escape');
 		await settle(300);
 		await U.openProperties(ctx, 'link', '10');

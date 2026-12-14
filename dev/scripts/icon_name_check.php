@@ -82,7 +82,7 @@ function ecIconWrapperLines(): array
     return [
         'function iconEl(name) { return EngCalcs.iconEl(name); }',
         'function setLabel(el, iconName, text) { EngCalcs.setLabel(el, iconName, text); }',
-        'EngCalcs.setIconLabel(el, iconName, name, tip);',
+        'EngCalcs.setIconLabel(el, iconName, name, tip, keys);',
         'ic = EC.iconEl && EC.iconEl(icon);',
         'name = iconLabel || function (el2, icon, n, tip) { EC.setIconLabel(el2, icon, n, tip); };',
     ];

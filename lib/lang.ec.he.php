@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='הפרויקט נשאר קבוע על המס�
 $ec_lang['lpn_georef_detach']='הרימו אותו שוב';
 $ec_lang['lpn_georef_size_prompt']='בערך מה רוחב הפרויקט ממזרח למערב?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='קיצור דרך: לחצו על {key}.';
-$ec_lang['lpn_tool_key_hint_two']='קיצור דרך: הקישו {key} או {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='שרשרת צמתים וצינורות: ציינו נקודה על המפה כדי להוסיף צומת, ואז ציינו כל נקודה הבאה כדי להוסיף צינור וצומת. ציינו צומת קיים כדי להמשיך ממנו. הקישו Escape כדי לסיים את השרשרת.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='צורה';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='התאמת הרשת כולה לחלון ה
 $ec_lang['lpn_tool_zoom_selection_tip']='התאמת הנכסים הנבחרים לחלון המפה. בחרו קודם נכס אחד או יותר.';
 $ec_lang['lpn_tool_zoom_window_tip']='ציינו פינות או גררו מלבן. לחצו שוב להתאמה לתצוגה.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='הגדלה. קיצור: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='הקטנה. קיצור: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='חיפוש והחלפה פשוטים או מורכבים';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

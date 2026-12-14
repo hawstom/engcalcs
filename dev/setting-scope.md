@@ -96,10 +96,10 @@ rows) are counted only when present. Regenerate with
 | `lpn_set_sub_solver` | 3 | 2 | 1 | 0 |
 | `lpn_set_sub_units` | 9 | 9 | 0 | 0 |
 | `lpn_set_sub_time` | 8 | 8 | 0 | 0 |
-| `lpn_set_sub_hydraulics` | 15 | 15 | 0 | 0 |
+| `lpn_set_sub_hydraulics` | 16 | 15 | 0 | 0 |
 | `lpn_set_sub_energy` | 5 | 5 | 0 | 0 |
 | `lpn_set_sub_quality` | 2 | 2 | 0 | 0 |
-| **Total** | 137 | 130 | 4 | 3 |
+| **Total** | 138 | 130 | 4 | 3 |
 
 Controls whose home is not their heading's default, as observed:
 
@@ -110,4 +110,5 @@ Controls whose home is not their heading's default, as observed:
 - `lpn_set_sub_page`: Show all properties on hover -- browser
 - `lpn_set_sub_page`: Show override markers on the map -- browser
 - `lpn_set_sub_solver`: Show the run progress box -- browser
+- `lpn_set_sub_hydraulics`: Control set -- not driven
 <!-- INVENTORY:END -->

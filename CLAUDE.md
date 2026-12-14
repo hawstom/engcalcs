@@ -217,7 +217,7 @@ it. **A core calculator, in scope in all 26 languages. Never call it "preview".*
   project never stores its Mercator drawing numbers; **EPSG:3857 chosen on purpose is a projected
   project in metres**, its lengths measured on the ground (`isWebMercProject()`). EPSG:4326 is the
   suggested row. Mission scope is a 300 km system span; `geodesicMeters()` is flat per leg
-  (206 ppm at scope). `dev/geographic-projects.md`.
+  (206 ppm for a 2.7° leg to 60° N; a 300 km leg on the ground costs 330 ppm at 60° N, 825 at 70° N; 1 km costs 0.01 ppm to 70° N). `dev/geographic-projects.md`.
 - **A Description is lines and paragraphs**, stored with `\n` (Tom, 2026-10-15). Wherever it must sit on
   one line (the `.inp`'s one comment, a Tables cell, a copy) each line break is `\P`, no spaces
   (Tom, 2026-10-16; `lpnDescInline()`/`lpnDescFromInline()`); an unedited imported one goes back out
