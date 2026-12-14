@@ -30390,6 +30390,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			get: function (l) { return pumpSpeedOf(l); },
 			set: function (l, v) { setProp(l, 'speed', (isFinite(v) && v > 0) ? v : 1); } };
 	}
+	// A pump's constant power, in the unit EPANET states it in (pumpPowerUnit()). Blank is no power, so the pump runs on its curve.
+	function paneColPumpPower() {
+		return { key: 'power', label: pumpPowerLabel, em: 4, blank: true, prop: 'power',
+			get: function (l) { return pumpPowerOf(l) || undefined; },
+			set: function (l, v) {
+				var pw = (isFinite(v) && v > 0) ? v : null;
+				setProp(l, 'power', pw);
+				if (pw && effective(l, 'curveId')) { setProp(l, 'curveId', null); }
+			} };
+	}
 	function paneColSpeedPattern() {
 		return paneColPattern('speedPattern', 'lpn_field_speed_pattern',
 			function (l) { return effective(l, 'speedPattern'); },
@@ -30400,6 +30410,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// under any other, decided by the flow unit exactly as the .inp writer decides its file's system (EngCalcs.lpnPowerUnit).
 	// There is no selector of its own; changing the flow unit reinterprets the typed number and never converts it.
 	function pumpPowerUnit() { return EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')); }
+	function pumpPowerLabel() { var pc = EngCalcs.pageConfig || {}; return pumpPowerUnit() === 'hp' ? (pc.lpn_field_pump_power_hp || 'Power (hp)') : (pc.lpn_field_pump_power_kw || 'Power (kW)'); }
 	function pumpPowerOf(l) { var v = effective(l, 'power'); return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0; }
 	// The same power in kilowatts, for the solvers. EPANET's own factor (types.h KWperHP).
 	function pumpPowerKw(l) { var v = pumpPowerOf(l); return pumpPowerUnit() === 'hp' ? v * EngCalcs.lpnKwPerHp : v; }
@@ -31080,7 +31091,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// label does, so the cell and the label beside the symbol cannot disagree.
 				cols: [paneColId(), paneColDesc(), paneColTag(), paneColActive(), paneColClosed()].concat(paneColEnds(), [
 					paneColCurveRef('curveId', 'head', 'lpn_pump_curve_source'),
-					paneColPumpSpeed(), paneColSpeedPattern(),
+					paneColPumpPower(), paneColPumpSpeed(), paneColSpeedPattern(),
 					paneColCurveRef('efficCurveId', 'effic', 'lpn_pump_effic_curve', true),
 					paneColEnergyPrice(), paneColEnergyPattern(),
 					paneColVerts(),
@@ -43081,6 +43092,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			{ has: function (d) { return d.type === 'valve' && d.valveType === 'GPV'; }, keys: ['_curveId'], props: ['curveId'],
 				label: pc.lpn_gpv_curve_source || 'Valve head loss curve' },
 			{ has: pump, keys: ['_efficCurveId'], props: ['efficCurveId'], label: pc.lpn_pump_effic_curve || 'Pump efficiency curve' },
+			{ has: pump, keys: ['power'], props: ['power'], label: pumpPowerLabel() },
 			{ has: pump, keys: ['speed'], props: ['speed'], none: [1], label: pc.lpn_field_pump_speed || 'Relative speed' },
 			{ has: pump, keys: ['speedPattern'], props: ['speedPattern'], label: pc.lpn_field_speed_pattern || 'Speed pattern' },
 			{ has: pump, keys: ['_energyPrice'], props: ['energyPrice'], label: pc.lpn_energy_price || 'Price of power' },
@@ -79619,8 +79631,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pc.lpn_pump_curve_source_tip);
 		// **OR A POWER, NOT BOTH** (EPANET's `POWER` pump): stating one clears the other, so what the box shows is what the
 		// solvers run. A blank or zero power is no power.
-		numberFieldPlain(fields,
-			pumpPowerUnit() === 'hp' ? (pc.lpn_field_pump_power_hp || 'Power (hp)') : (pc.lpn_field_pump_power_kw || 'Power (kW)'),
+		numberFieldPlain(fields, pumpPowerLabel(),
 			pumpPowerOf(l) || '',
 			function (v) {
 				saveUndoSnapshot();
@@ -82874,7 +82885,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// power wins and the Properties box clears the other). Its power crosses in kW and both solvers apply EPANET's
 				// own law, speed included (js/lpn-solver.js lpnPowerPumpCoeffs), so nothing of the fitted curve may remain.
 				if (pumpPowerOf(l) > 0) {
-					out.power = pumpPowerKw(l);
+					out.power = pumpPowerKw(l);   // base-write: the solver's model, not an asset
 					out.h0 = 0; out.a = 0; out.curveSI = []; delete out.h0Base; delete out.aBase;
 				}
 			}
