@@ -322,8 +322,13 @@ function ecWireTipEl(el) {
 			// divider in the Looped-Network tables, which the pointer crosses on its way elsewhere.
 			delay: { show: parseInt((el.dataset || {}).ecTipDelay, 10) || EngCalcs.tipShowDelay, hide: 100 },
 			// A tip whose text holds line breaks that matter (a multi-line Description) asks to keep
-			// them with data-ec-tip-lines; every other tip is unchanged.
-			customClass: (el.dataset && el.dataset.ecTipLines) ? 'ec-tip-lines' : ''
+			// them with data-ec-tip-lines; every other tip is unchanged. A function, read each time the
+			// tip opens, so an element armed before it had a two-line tip (EngCalcs.setIconLabel() set
+			// later) still renders the lines and the bold head.
+			customClass: function () {
+				var d = el.dataset || {};
+				return (d.ecTipLines ? 'ec-tip-lines' : '') + (d.ecTipHead ? (d.ecTipLines ? ' ' : '') + 'ec-tip-head' : '');
+			}
 		});
 		// A control also hides its tip on click: hide() clears every active trigger at once, so
 		// the tip cannot hang over the panel the button just opened. Kept for the long-press case
@@ -1169,19 +1174,28 @@ EngCalcs.setLabel = function (el, iconName, text) {
 // three of them:
 //   * the icon replaces the text;
 //   * `aria-label` carries the NAME ALONE, which is what a screen reader reads at every tab stop;
-//   * `title` carries "Name -- explanation", which is what a hovering user reads;
+//   * `title` carries the head "Name (key)" and, on the next line, the explanation: what a hovering user reads;
 //   * `.ec-help` is added, which is the ONLY selector initTips() wires -- a title without it is a
 //     tip no touch user can ever reach.
-// The separator is a translated string (pageConfig.lpn_tip_join), not a punctuation constant: a
-// language wanting a colon, another dash, or the explanation first changes one key.
-EngCalcs.setIconLabel = function (el, iconName, name, tip) {
+// **THE TIP IS TWO LINES, as every desktop tool states one** (Tom, 2026-12-12): the head "Name (key)",
+// then the help text on its own line. `keys` is a constant from the caller's key table ("3", or
+// "1 / Esc"), never translated; on a right-to-left page it is isolated left-to-right so the
+// parentheses still close on the right side. No help text means the head alone. The head is bold
+// through the tip's own ::first-line rule (data-ec-tip-head), so no tip string is ever HTML.
+EngCalcs.setIconLabel = function (el, iconName, name, tip, keys) {
 	'use strict';
 	el.textContent = '';
 	var ic = iconName ? this.iconEl(iconName) : null;
 	if (ic) { el.appendChild(ic); }
 	if (name) { el.setAttribute('aria-label', name); }
-	var pattern = (this.pageConfig || {}).lpn_tip_join || '{name} \u2014 {tip}';
-	el.title = tip ? pattern.replace(/\{name\}/g, name || '').replace('{tip}', tip) : (name || '');
+	var head = name || '';
+	if (keys) {
+		var rtl = document.documentElement && document.documentElement.dir === 'rtl';
+		head += ' (' + (rtl ? '\u2066' + keys + '\u2069' : keys) + ')';
+	}
+	el.title = tip ? head + '\n' + tip : head;
+	el.dataset.ecTipHead = '1';
+	if (tip) { el.dataset.ecTipLines = '1'; } else { delete el.dataset.ecTipLines; }
 	if (el.className.indexOf('ec-help') < 0) {
 		el.className = (el.className ? el.className + ' ' : '') + 'ec-help';
 	}

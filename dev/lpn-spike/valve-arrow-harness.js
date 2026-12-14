@@ -115,7 +115,8 @@ console.log('\n--- the map symbol and its backdrop are one shape ---');
 	// invisible GRAB shape as well as the backdrop, so it is `SYMBOL_SILHOUETTE.valve` and the two
 	// call sites read it rather than each carrying a literal. What has to stay true is unchanged --
 	// the valve's patch traces the icon's own two triangles and not a box round them.
-	const bd = editorSrc.match(/prependSymbolBackdrop\(symbolSvg, 'path', \{ d: SYMBOL_SILHOUETTE\.valve \}/);
+	// The valve and the check valve (Task 870) share the one call, reading the table by the symbol's kind.
+	const bd = editorSrc.match(/symKind === 'valve' \|\| symKind === 'checkvalve'\) \{\s*prependSymbolBackdrop\(symbolSvg, 'path', \{ d: SYMBOL_SILHOUETTE\[symKind\] \}/);
 	const tblBlk = editorSrc.match(/var SYMBOL_SILHOUETTE = \{[\s\S]*?\n\t\};/);
 	const tbl = tblBlk && tblBlk[0].match(/valve:\s*'([^']*)'/);
 	ok('the valve map symbol still gets a backdrop path, from the shared table', !!bd);

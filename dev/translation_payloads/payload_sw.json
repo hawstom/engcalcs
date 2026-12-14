@@ -1,10 +1,10 @@
 {
     "meta": {
         "language": "sw",
-        "expected_key_count": 3472,
-        "delta_key_count": 101,
-        "english_changed_key_count": 4,
-        "exempt_key_count": 52,
+        "expected_key_count": 3499,
+        "delta_key_count": 135,
+        "english_changed_key_count": 6,
+        "exempt_key_count": 51,
         "exempt_keys": [
             "u_imgd",
             "calc_units_us",
@@ -27,7 +27,6 @@
             "lpn_ex_net3_title",
             "lpn_ex_elm_street_title",
             "lpn_result_status_cv",
-            "lpn_tip_join",
             "lpn_change_type_line",
             "lpn_field_x",
             "lpn_field_y",
@@ -84,7 +83,7 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: mtiririko\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: kasi\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: kimo cha maji\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: upotevu wa kimo\n- toward where the water comes from\n    English: upstream\n    Your language: juu ya mkondo\n- toward where the water goes\n    English: downstream\n    Your language: chini ya mkondo\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: upotevu wa ndani\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Mahitaji\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Shinikizo\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Mwinuko\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: Muunganiko\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: Hifadhi ya Maji\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: kifundo\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: kiungo\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: Senario\n    Definition: Project state as a collection of contributing overrides.\n- solver or the part that works out the answer\n    English: solver\n    Your language: kitatuzi\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Tanki\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Vali\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Thamani zake mwenyewe\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: kina\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Tagi\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Urekebishaji\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: mtiririko\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: kasi\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: kimo cha maji\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: upotevu wa kimo\n- toward where the water comes from\n    English: upstream\n    Your language: juu ya mkondo\n- toward where the water goes\n    English: downstream\n    Your language: chini ya mkondo\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: upotevu wa ndani\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Mahitaji\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Shinikizo\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Mwinuko\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: Muunganiko\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: Hifadhi ya Maji\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: kifundo\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: kiungo\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: Senario\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: chaguo-msingi\n- solver or the part that works out the answer\n    English: solver\n    Your language: kitatuzi\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Tanki\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Vali\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Thamani zake mwenyewe\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: kina\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Tagi\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Mteja\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Urekebishaji\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: Kielelezo\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
         "u_gal": "gal",
         "u_mgal": "MG",
@@ -121,7 +120,7 @@
         "lpn_well_pump_curve_tip": "The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.",
         "lpn_assembly_explode_well_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, and discharge node, which stay in the network as ordinary elements.",
         "lpn_assembly_explode_welltank_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, tee\/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.",
-        "lpn_tool_plus_next": "Press it again for the next one: {next}.",
+        "lpn_tool_cycle_to": "Press again to cycle to {forms}.",
         "lpn_assembly_up_head": "Upstream head",
         "lpn_assembly_down_head": "Downstream head",
         "lpn_assembly_explode": "Explode",
@@ -134,6 +133,10 @@
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
+        "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new assets, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an asset; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, which is an override of that asset, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an asset which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an asset the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_cset_term": "Control sets",
+        "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
         "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -146,6 +149,12 @@
         "lpn_morph_exploded": "Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.",
         "lpn_assembly_exploded": "Separated {id} into ordinary elements. Undo restores it.",
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
+        "lpn_edit_reverse": "Reverse direction",
+        "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
+        "lpn_reverse_none": "Select at least one pipe, pump or valve first.",
+        "lpn_reverse_done": "Links reversed: {n}.",
+        "lpn_reverse_cv": "Check valves now pass flow the other way: {n}.",
+        "lpn_reverse_skipped": "Not reversed: {n} (part of a Pump+, Valve+ or Well).",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_pgraph_which": "Graph which sub-asset?",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -171,6 +180,30 @@
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_settings_control_set": "Control set",
+        "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
+        "lpn_ctlset_new": "New set",
+        "lpn_ctlset_new_tip": "Make an empty control set.",
+        "lpn_ctlset_new_prompt": "Name of the new control set.",
+        "lpn_ctlset_copy": "Copy set",
+        "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
+        "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
+        "lpn_ctlset_rename": "Rename set",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_prompt": "New name for control set {name}.",
+        "lpn_ctlset_delete": "Delete set",
+        "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
+        "lpn_ctlset_delete_first_tip": "The first control set cannot be deleted. Its name can be changed.",
+        "lpn_ctlset_delete_confirm": "Delete control set {name} and the lines of controls and rules it holds ({n})?",
+        "lpn_ctlset_delete_users": "These scenarios state it and will use the set they inherit instead: {list}.",
+        "lpn_ctlset_name_empty": "A control set needs a name.",
+        "lpn_ctlset_name_taken": "A control set named {name} already exists.",
+        "lpn_ctlset_import": "Other control sets",
+        "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
+        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
+        "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -224,7 +257,7 @@
         "lpn_well_pump_curve_tip": "The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.",
         "lpn_assembly_explode_well_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, and discharge node, which stay in the network as ordinary elements.",
         "lpn_assembly_explode_welltank_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, tee\/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.",
-        "lpn_tool_plus_next": "Press it again for the next one: {next}.",
+        "lpn_tool_cycle_to": "Press again to cycle to {forms}.",
         "lpn_assembly_up_head": "Upstream head",
         "lpn_assembly_down_head": "Downstream head",
         "lpn_assembly_explode": "Explode",
@@ -237,6 +270,10 @@
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
+        "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new assets, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an asset; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, which is an override of that asset, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an asset which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an asset the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_cset_term": "Control sets",
+        "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
         "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -249,6 +286,12 @@
         "lpn_morph_exploded": "Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.",
         "lpn_assembly_exploded": "Separated {id} into ordinary elements. Undo restores it.",
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
+        "lpn_edit_reverse": "Reverse direction",
+        "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
+        "lpn_reverse_none": "Select at least one pipe, pump or valve first.",
+        "lpn_reverse_done": "Links reversed: {n}.",
+        "lpn_reverse_cv": "Check valves now pass flow the other way: {n}.",
+        "lpn_reverse_skipped": "Not reversed: {n} (part of a Pump+, Valve+ or Well).",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_pgraph_which": "Graph which sub-asset?",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -274,6 +317,30 @@
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_settings_control_set": "Control set",
+        "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
+        "lpn_ctlset_new": "New set",
+        "lpn_ctlset_new_tip": "Make an empty control set.",
+        "lpn_ctlset_new_prompt": "Name of the new control set.",
+        "lpn_ctlset_copy": "Copy set",
+        "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
+        "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
+        "lpn_ctlset_rename": "Rename set",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_prompt": "New name for control set {name}.",
+        "lpn_ctlset_delete": "Delete set",
+        "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
+        "lpn_ctlset_delete_first_tip": "The first control set cannot be deleted. Its name can be changed.",
+        "lpn_ctlset_delete_confirm": "Delete control set {name} and the lines of controls and rules it holds ({n})?",
+        "lpn_ctlset_delete_users": "These scenarios state it and will use the set they inherit instead: {list}.",
+        "lpn_ctlset_name_empty": "A control set needs a name.",
+        "lpn_ctlset_name_taken": "A control set named {name} already exists.",
+        "lpn_ctlset_import": "Other control sets",
+        "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
+        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
+        "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -912,7 +979,7 @@
                 }
             }
         },
-        "lpn_tool_plus_next": {
+        "lpn_tool_cycle_to": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
@@ -1137,6 +1204,70 @@
                 }
             }
         },
+        "lpn_guide_scn_scope_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Sifa<\/strong><\/td><td>Kila sifa ya kifundo au kiungo isipokuwa zilizoorodheshwa hapa chini, ikiwemo nafasi yake, kama inafanya kazi, na aina yake (<strong>Badilisha aina<\/strong>). Maandishi yanaweza kubadilisha maneno yake, nafasi, ukubwa, mpangilio, herufi nzito, pembe, na kama yanaonyeshwa. Kielelezo kinaweza kubadilisha kama kinaonyeshwa. Sifa maalum inaweza kubadilishwa kila wakati. Sifa hushikiliwa katika kategoria <strong>Kimwili<\/strong>, <strong>Mahitaji<\/strong>, <strong>Uwashaji wa vipengele<\/strong>, <strong>Mipangilio ya awali<\/strong>, <strong>Kiambato<\/strong>, <strong>Mtiririko wa moto<\/strong>, <strong>Gharama ya nishati<\/strong>, <strong>Sifa maalum<\/strong>, Maandishi, <strong>Uwasilishaji<\/strong>, na <strong>Ukokotoaji<\/strong>.<\/td><\/tr><tr><td><strong>Mipangilio<\/strong><\/td><td>Mipangilio iliyohifadhiwa pamoja na mradi, isipokuwa iliyoorodheshwa hapa chini: chaguo za ukokotoaji (kwa mfano kizidishi cha mahitaji, muda wote wa kuendesha, hatua ya muda ya kihaidroliki, na njia ya msuguano), muundo wa mahitaji wa chaguo-msingi, thamani zinazopewa vipengele vipya, na mipangilio ya uwasilishaji (ukubwa, rangi, lebo, kontua, mwonekano wa ramani, na grafu za mfululizo wa muda kwenye ramani).<\/td><\/tr><tr><td><strong>Sawa katika kila senario<\/strong><\/td><td>Kitambulisho, <strong>Maelezo<\/strong>, na <strong>Tagi<\/strong> ya kipengele; vifundo vya mwisho na kona za kiungo; Wateja na Vielelezo; vipimo na mfumo wa viwianishi; na yaliyomo kwenye <strong>Maktaba<\/strong> (miundo, mikondo, aina za bomba, orodha za viungio, vidhibiti, na kanuni). Uhariri wa yoyote kati ya haya hubadilisha kila senario. Senario inaweza kukielekeza kipengele kwenye mkondo, aina ya bomba, orodha ya viungio, au muundo tofauti, lakini haiwezi kubadilisha kilichomo ndani yake.<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_scn_scope_term",
+                    "value": "Senario inachoweza na isichoweza kubadilisha",
+                    "english": "What a scenario can and cannot override"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_scn_example_term",
+                    "value": "Mfano kwenye Net1",
+                    "english": "Example on Net1"
+                }
+            }
+        },
+        "lpn_guide_lib_scn_def": {
+            "reason": "english_changed",
+            "current_value": "<p><strong>Maktaba<\/strong> ni zilezile katika kila senario. Senario inaweza kukielekeza kipengele kwenye mkondo, aina ya bomba, orodha ya viungio, au muundo tofauti, ambayo ni thamani maalum ya kipengele hicho, lakini yaliyomo kwenye kipengee hayabadilishwi na senario. Uhariri wa muundo, mkondo, aina ya bomba, orodha ya viungio, kidhibiti, au kanuni hukibadilisha kwa kila senario, bila kujali senario ipi iko wazi. Muundo wa mahitaji wa chaguo-msingi ni mpangilio badala ya kipengee, na senario inaweza kuwa na wake yenyewe.<\/p><p>Kidhibiti au kanuni inayotaja kipengele ambacho hakifanyi kazi katika senario iliyo wazi hupuuzwa katika uendeshaji wa senario hiyo, na kisanduku cha <strong>Maktaba<\/strong> kinaiorodhesha. Ile inayotaja kipengele ambacho mradi hauna pia hupuuzwa, pamoja na onyo.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_scn_term",
+                    "value": "Maktaba na senario",
+                    "english": "Libraries and scenarios"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_ctl_term",
+                    "value": "Vidhibiti na kanuni katika uendeshaji",
+                    "english": "Controls and rules in a run"
+                }
+            }
+        },
+        "lpn_guide_lib_cset_term": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_ctl_def",
+                    "value": "<p>Kidhibiti ni kauli moja, kwa mfano LINK 10 OPEN AT TIME 1. Kanuni ni kundi la mistari linaloanza na RULE. Maneno muhimu huandikwa kwa Kiingereza bila kujali lugha ya ukurasa, na namba huandikwa katika vipimo vya mradi. <strong>Ongeza kidhibiti<\/strong> huingiza kauli iliyojengwa kutoka kwenye mtandao huu, tayari kuhaririwa.<\/p><p>Vidhibiti na kanuni hubadilisha matokeo tu katika uigaji wa kipindi kirefu cha muda, yaani wakati <strong>Muda wote wa kuendesha<\/strong> ni mkubwa kuliko 0. Suluhisho la hali thabiti halibadilishwi na kimojawapo. Vyote huhifadhiwa pamoja na mradi na huandikwa kwenye faili la EPANET.<\/p>",
+                    "english": "<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project's units. <strong>Add a control<\/strong> inserts a statement built from this network, ready to edit.<\/p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time<\/strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_import_term",
+                    "value": "Kuleta maktaba kutoka mradi mwingine",
+                    "english": "Importing libraries from another project"
+                }
+            }
+        },
+        "lpn_guide_lib_cset_def": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_ctl_def",
+                    "value": "<p>Kidhibiti ni kauli moja, kwa mfano LINK 10 OPEN AT TIME 1. Kanuni ni kundi la mistari linaloanza na RULE. Maneno muhimu huandikwa kwa Kiingereza bila kujali lugha ya ukurasa, na namba huandikwa katika vipimo vya mradi. <strong>Ongeza kidhibiti<\/strong> huingiza kauli iliyojengwa kutoka kwenye mtandao huu, tayari kuhaririwa.<\/p><p>Vidhibiti na kanuni hubadilisha matokeo tu katika uigaji wa kipindi kirefu cha muda, yaani wakati <strong>Muda wote wa kuendesha<\/strong> ni mkubwa kuliko 0. Suluhisho la hali thabiti halibadilishwi na kimojawapo. Vyote huhifadhiwa pamoja na mradi na huandikwa kwenye faili la EPANET.<\/p>",
+                    "english": "<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project's units. <strong>Add a control<\/strong> inserts a statement built from this network, ready to edit.<\/p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time<\/strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_import_term",
+                    "value": "Kuleta maktaba kutoka mradi mwingine",
+                    "english": "Importing libraries from another project"
+                }
+            }
+        },
         "lpn_guide_prop_virtual_term": {
             "reason": "missing",
             "current_value": null,
@@ -1326,6 +1457,102 @@
                     "key": "lpn_field_type_tip",
                     "value": "Aina ya kipengele hiki katika senario hii, iliyowekwa na Badilisha aina. Ondoa thamani maalum ili kutumia aina ya senario mzazi.",
                     "english": "The type of this asset in this scenario, set by Morph. Clear the override to use the parent scenario's type."
+                }
+            }
+        },
+        "lpn_edit_reverse": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_off_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_none": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_done": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_cv": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_skipped": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Futa mtandao",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "Futa kila kifundo, bomba, na lebo ya maandishi katika mradi huu? Picha ya nyuma, jina la mradi, na mipangilio vinabaki.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
                 }
             }
         },
@@ -1726,6 +1953,430 @@
                     "key": "lpn_inp_drop_control_comments",
                     "value": "Maoni haya mwishoni mwa mistari ya vidhibiti hayakuingizwa, kwa sababu vidhibiti hivyo havikuingizwa. Kila kidhibiti kilichoweza kuingizwa kiliingizwa.",
                     "english": "These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was."
+                }
+            }
+        },
+        "lpn_settings_control_set": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_settings_control_set_tip",
+                "english": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls."
+            }
+        },
+        "lpn_settings_control_set_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_settings_control_set",
+                "english": "Control set"
+            }
+        },
+        "lpn_ctlset_new": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_new_tip",
+                "english": "Make an empty control set."
+            }
+        },
+        "lpn_ctlset_new_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_new",
+                "english": "New set"
+            }
+        },
+        "lpn_ctlset_new_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_copy": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_copy_tip",
+                "english": "Make a copy of the control set shown, to vary it."
+            }
+        },
+        "lpn_ctlset_copy_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_copy",
+                "english": "Copy set"
+            }
+        },
+        "lpn_ctlset_copy_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_rename": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_rename_tip",
+                "english": "Change the name of the control set shown. Scenarios that state it follow the new name."
+            }
+        },
+        "lpn_ctlset_rename_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_rename",
+                "english": "Rename set"
+            }
+        },
+        "lpn_ctlset_rename_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_delete_tip",
+                "english": "Delete the control set shown, with its controls and rules."
+            }
+        },
+        "lpn_ctlset_delete_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_delete",
+                "english": "Delete set"
+            }
+        },
+        "lpn_ctlset_delete_first_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete_confirm": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete_users": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_name_empty": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_name_taken": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import_renamed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_runs_note": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_load_renamed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_missing": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import_made": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Hakuna muundo katika mradi huu wenye kitambulisho {id}, kwa hiyo muunganiko uliachwa ulivyokuwa.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Hakuna (thabiti)",
+                    "english": "None (constant)"
                 }
             }
         },

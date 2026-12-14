@@ -194,6 +194,11 @@
      "id": "edit/edit_delete_network",
      "label": "Delete network",
      "parent": ""
+    },
+    {
+     "id": "edit/edit_reverse",
+     "label": "Reverse direction",
+     "parent": ""
     }
    ]
   },

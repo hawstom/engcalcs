@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "es",
-        "expected_key_count": 3472,
-        "delta_key_count": 101,
-        "english_changed_key_count": 4,
+        "expected_key_count": 3499,
+        "delta_key_count": 135,
+        "english_changed_key_count": 6,
         "exempt_key_count": 64,
         "exempt_keys": [
             "calc_units_us",
@@ -96,7 +96,7 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: caudal\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: velocidad\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: carga\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: pérdida de carga\n- toward where the water comes from\n    English: upstream\n    Your language: aguas arriba\n- toward where the water goes\n    English: downstream\n    Your language: aguas abajo\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: pérdida localizada\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Demanda\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Presión\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Elevación\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: dibujar\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: nudo\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: embalse\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: nodo\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: línea\n- water network project, file, or model\n    English: project (saved network)\n    Your language: proyecto\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: escenario\n    Definition: Project state as a collection of contributing overrides.\n- solver or the part that works out the answer\n    English: solver\n    Your language: solucionador\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Depósito\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Válvula\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Valores exclusivos\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: marcador\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Calibración\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: caudal\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: velocidad\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: carga\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: pérdida de carga\n- toward where the water comes from\n    English: upstream\n    Your language: aguas arriba\n- toward where the water goes\n    English: downstream\n    Your language: aguas abajo\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: pérdida localizada\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Demanda\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Presión\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Elevación\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: dibujar\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: nudo\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: embalse\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: nodo\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: línea\n- water network project, file, or model\n    English: project (saved network)\n    Your language: proyecto\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: escenario\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: predeterminado\n- solver or the part that works out the answer\n    English: solver\n    Your language: solucionador\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Depósito\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Válvula\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Valores exclusivos\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: caudal contra incendios\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: marcador\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Cliente\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Calibración\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: Figura\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
         "u_gal": "gal",
         "u_mgal": "MG",
@@ -133,7 +133,7 @@
         "lpn_well_pump_curve_tip": "The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.",
         "lpn_assembly_explode_well_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, and discharge node, which stay in the network as ordinary elements.",
         "lpn_assembly_explode_welltank_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, tee\/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.",
-        "lpn_tool_plus_next": "Press it again for the next one: {next}.",
+        "lpn_tool_cycle_to": "Press again to cycle to {forms}.",
         "lpn_assembly_up_head": "Upstream head",
         "lpn_assembly_down_head": "Downstream head",
         "lpn_assembly_explode": "Explode",
@@ -146,6 +146,10 @@
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
+        "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new assets, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an asset; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, which is an override of that asset, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an asset which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an asset the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_cset_term": "Control sets",
+        "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
         "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -158,6 +162,12 @@
         "lpn_morph_exploded": "Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.",
         "lpn_assembly_exploded": "Separated {id} into ordinary elements. Undo restores it.",
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
+        "lpn_edit_reverse": "Reverse direction",
+        "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
+        "lpn_reverse_none": "Select at least one pipe, pump or valve first.",
+        "lpn_reverse_done": "Links reversed: {n}.",
+        "lpn_reverse_cv": "Check valves now pass flow the other way: {n}.",
+        "lpn_reverse_skipped": "Not reversed: {n} (part of a Pump+, Valve+ or Well).",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_pgraph_which": "Graph which sub-asset?",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -183,6 +193,30 @@
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_settings_control_set": "Control set",
+        "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
+        "lpn_ctlset_new": "New set",
+        "lpn_ctlset_new_tip": "Make an empty control set.",
+        "lpn_ctlset_new_prompt": "Name of the new control set.",
+        "lpn_ctlset_copy": "Copy set",
+        "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
+        "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
+        "lpn_ctlset_rename": "Rename set",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_prompt": "New name for control set {name}.",
+        "lpn_ctlset_delete": "Delete set",
+        "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
+        "lpn_ctlset_delete_first_tip": "The first control set cannot be deleted. Its name can be changed.",
+        "lpn_ctlset_delete_confirm": "Delete control set {name} and the lines of controls and rules it holds ({n})?",
+        "lpn_ctlset_delete_users": "These scenarios state it and will use the set they inherit instead: {list}.",
+        "lpn_ctlset_name_empty": "A control set needs a name.",
+        "lpn_ctlset_name_taken": "A control set named {name} already exists.",
+        "lpn_ctlset_import": "Other control sets",
+        "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
+        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
+        "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -236,7 +270,7 @@
         "lpn_well_pump_curve_tip": "The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.",
         "lpn_assembly_explode_well_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, and discharge node, which stay in the network as ordinary elements.",
         "lpn_assembly_explode_welltank_tip": "Separate this into its reservoir, drawdown valve, valve\/pump node, pump, tee\/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.",
-        "lpn_tool_plus_next": "Press it again for the next one: {next}.",
+        "lpn_tool_cycle_to": "Press again to cycle to {forms}.",
         "lpn_assembly_up_head": "Upstream head",
         "lpn_assembly_down_head": "Downstream head",
         "lpn_assembly_explode": "Explode",
@@ -249,6 +283,10 @@
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
+        "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new assets, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an asset; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, which is an override of that asset, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an asset which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an asset the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_cset_term": "Control sets",
+        "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
         "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -261,6 +299,12 @@
         "lpn_morph_exploded": "Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.",
         "lpn_assembly_exploded": "Separated {id} into ordinary elements. Undo restores it.",
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
+        "lpn_edit_reverse": "Reverse direction",
+        "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
+        "lpn_reverse_none": "Select at least one pipe, pump or valve first.",
+        "lpn_reverse_done": "Links reversed: {n}.",
+        "lpn_reverse_cv": "Check valves now pass flow the other way: {n}.",
+        "lpn_reverse_skipped": "Not reversed: {n} (part of a Pump+, Valve+ or Well).",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_pgraph_which": "Graph which sub-asset?",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -286,6 +330,30 @@
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_settings_control_set": "Control set",
+        "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
+        "lpn_ctlset_new": "New set",
+        "lpn_ctlset_new_tip": "Make an empty control set.",
+        "lpn_ctlset_new_prompt": "Name of the new control set.",
+        "lpn_ctlset_copy": "Copy set",
+        "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
+        "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
+        "lpn_ctlset_rename": "Rename set",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_prompt": "New name for control set {name}.",
+        "lpn_ctlset_delete": "Delete set",
+        "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
+        "lpn_ctlset_delete_first_tip": "The first control set cannot be deleted. Its name can be changed.",
+        "lpn_ctlset_delete_confirm": "Delete control set {name} and the lines of controls and rules it holds ({n})?",
+        "lpn_ctlset_delete_users": "These scenarios state it and will use the set they inherit instead: {list}.",
+        "lpn_ctlset_name_empty": "A control set needs a name.",
+        "lpn_ctlset_name_taken": "A control set named {name} already exists.",
+        "lpn_ctlset_import": "Other control sets",
+        "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
+        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
+        "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -924,7 +992,7 @@
                 }
             }
         },
-        "lpn_tool_plus_next": {
+        "lpn_tool_cycle_to": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
@@ -1149,6 +1217,70 @@
                 }
             }
         },
+        "lpn_guide_scn_scope_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Propiedades<\/strong><\/td><td>Toda propiedad de un nodo o una línea, salvo las que se indican más abajo, incluidas su posición, si está activo y su tipo (<strong>Cambiar tipo<\/strong>). Un texto puede reemplazar sus palabras, posición, tamaño, alineación, negrita, ángulo y si se muestra. Una figura puede reemplazar si se muestra. Una propiedad personalizada siempre se puede reemplazar. Las propiedades se agrupan en las categorías <strong>Físico<\/strong>, <strong>Demanda<\/strong>, <strong>Topología activa<\/strong>, <strong>Configuración inicial<\/strong>, <strong>Constituyente<\/strong>, <strong>Caudal contra incendios<\/strong>, <strong>Costo de energía<\/strong>, <strong>Propiedades personalizadas<\/strong>, Texto, <strong>Presentación<\/strong> y <strong>Cálculo<\/strong>.<\/td><\/tr><tr><td><strong>Configuración<\/strong><\/td><td>Los ajustes guardados con el proyecto, salvo los que se indican más abajo: las opciones de cálculo (por ejemplo el multiplicador de demanda, el tiempo total de simulación, el paso de tiempo hidráulico y el método de fricción), el patrón de demanda predeterminado, los valores asignados a los elementos nuevos y los ajustes de presentación (tamaños, colores, etiquetas, isolíneas, la vista del mapa y los gráficos de series de tiempo en el mapa).<\/td><\/tr><tr><td><strong>Igual en todos los escenarios<\/strong><\/td><td>El ID, la <strong>Descripción<\/strong> y el <strong>Marcador<\/strong> de un elemento; los nodos extremos y los quiebres de una línea; los clientes y los puntos de una figura; las unidades y el sistema de coordenadas; y el contenido de las <strong>Bibliotecas<\/strong> (patrones, curvas, tipos de tubería, listas de accesorios, controles y reglas). Una edición de cualquiera de ellos cambia todos los escenarios. Un escenario puede hacer que un elemento apunte a otra curva, tipo de tubería, lista de accesorios o patrón, pero no puede cambiar lo que contienen.<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_scn_scope_term",
+                    "value": "Qué puede y qué no puede reemplazar un escenario",
+                    "english": "What a scenario can and cannot override"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_scn_example_term",
+                    "value": "Ejemplo en Net1",
+                    "english": "Example on Net1"
+                }
+            }
+        },
+        "lpn_guide_lib_scn_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Las <strong>Bibliotecas<\/strong> son las mismas en todos los escenarios. Un escenario puede hacer que un elemento apunte a otra curva, tipo de tubería, lista de accesorios o patrón, lo cual es un valor específico de ese elemento, pero el contenido de un ítem no se reemplaza. Una edición de un patrón, una curva, un tipo de tubería, una lista de accesorios, un control o una regla lo cambia para todos los escenarios, sea cual sea el escenario abierto. El patrón de demanda predeterminado es un ajuste y no un ítem, y un escenario puede tener el suyo.<\/p><p>Un control o una regla que nombra un elemento inactivo en el escenario abierto se ignora en la ejecución de ese escenario, y el cuadro <strong>Bibliotecas<\/strong> lo enumera. Uno que nombra un elemento que el proyecto no tiene también se ignora, con una advertencia.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_scn_term",
+                    "value": "Bibliotecas y escenarios",
+                    "english": "Libraries and scenarios"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_ctl_term",
+                    "value": "Controles y reglas en una ejecución",
+                    "english": "Controls and rules in a run"
+                }
+            }
+        },
+        "lpn_guide_lib_cset_term": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_ctl_def",
+                    "value": "<p>Un control es una sola instrucción, por ejemplo LINK 10 OPEN AT TIME 1. Una regla es un bloque de líneas que comienza con RULE. Sea cual sea el idioma de la página, escriba las palabras clave en inglés y los números en las unidades del proyecto. <strong>Agregar un control<\/strong> inserta una instrucción construida a partir de esta red, lista para editar.<\/p><p>Los controles y las reglas cambian un resultado solo en una simulación de período extendido, es decir, cuando el <strong>Tiempo total de simulación<\/strong> es mayor que 0. Una solución en estado estacionario no cambia con ninguno de los dos. Ambos se guardan con el proyecto y se escriben en un archivo de EPANET.<\/p>",
+                    "english": "<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project's units. <strong>Add a control<\/strong> inserts a statement built from this network, ready to edit.<\/p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time<\/strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_import_term",
+                    "value": "Importar bibliotecas de otro proyecto",
+                    "english": "Importing libraries from another project"
+                }
+            }
+        },
+        "lpn_guide_lib_cset_def": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_ctl_def",
+                    "value": "<p>Un control es una sola instrucción, por ejemplo LINK 10 OPEN AT TIME 1. Una regla es un bloque de líneas que comienza con RULE. Sea cual sea el idioma de la página, escriba las palabras clave en inglés y los números en las unidades del proyecto. <strong>Agregar un control<\/strong> inserta una instrucción construida a partir de esta red, lista para editar.<\/p><p>Los controles y las reglas cambian un resultado solo en una simulación de período extendido, es decir, cuando el <strong>Tiempo total de simulación<\/strong> es mayor que 0. Una solución en estado estacionario no cambia con ninguno de los dos. Ambos se guardan con el proyecto y se escriben en un archivo de EPANET.<\/p>",
+                    "english": "<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project's units. <strong>Add a control<\/strong> inserts a statement built from this network, ready to edit.<\/p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time<\/strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_import_term",
+                    "value": "Importar bibliotecas de otro proyecto",
+                    "english": "Importing libraries from another project"
+                }
+            }
+        },
         "lpn_guide_prop_virtual_term": {
             "reason": "missing",
             "current_value": null,
@@ -1338,6 +1470,102 @@
                     "key": "lpn_field_type_tip",
                     "value": "El tipo de este elemento en este escenario, definido con Cambiar tipo. Borre el valor específico para usar el tipo del escenario superior.",
                     "english": "The type of this asset in this scenario, set by Morph. Clear the override to use the parent scenario's type."
+                }
+            }
+        },
+        "lpn_edit_reverse": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_off_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_none": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_done": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_cv": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
+                }
+            }
+        },
+        "lpn_reverse_skipped": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_edit_delete_network",
+                    "value": "Eliminar red",
+                    "english": "Delete network"
+                },
+                "next_translated": {
+                    "key": "lpn_confirm_delete_network",
+                    "value": "¿Eliminar todos los nodos, tuberías y etiquetas de texto de este proyecto? La imagen de fondo, el nombre del proyecto y su configuración se conservan.",
+                    "english": "Delete every node, pipe, and text label in this project? The background image, the project name, and your settings are kept."
                 }
             }
         },
@@ -1738,6 +1966,430 @@
                     "key": "lpn_inp_drop_control_comments",
                     "value": "Estos comentarios al final de líneas de control no se importaron, porque esos controles no se importaron. Se importó todo control que se pudo importar.",
                     "english": "These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was."
+                }
+            }
+        },
+        "lpn_settings_control_set": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_settings_control_set_tip",
+                "english": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls."
+            }
+        },
+        "lpn_settings_control_set_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_settings_control_set",
+                "english": "Control set"
+            }
+        },
+        "lpn_ctlset_new": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_new_tip",
+                "english": "Make an empty control set."
+            }
+        },
+        "lpn_ctlset_new_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_new",
+                "english": "New set"
+            }
+        },
+        "lpn_ctlset_new_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_copy": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_copy_tip",
+                "english": "Make a copy of the control set shown, to vary it."
+            }
+        },
+        "lpn_ctlset_copy_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_copy",
+                "english": "Copy set"
+            }
+        },
+        "lpn_ctlset_copy_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_rename": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_rename_tip",
+                "english": "Change the name of the control set shown. Scenarios that state it follow the new name."
+            }
+        },
+        "lpn_ctlset_rename_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_rename",
+                "english": "Rename set"
+            }
+        },
+        "lpn_ctlset_rename_prompt": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "tip": {
+                "key": "lpn_ctlset_delete_tip",
+                "english": "Delete the control set shown, with its controls and rules."
+            }
+        },
+        "lpn_ctlset_delete_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            },
+            "label": {
+                "key": "lpn_ctlset_delete",
+                "english": "Delete set"
+            }
+        },
+        "lpn_ctlset_delete_first_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete_confirm": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_delete_users": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_name_empty": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_name_taken": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import_renamed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_runs_note": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_load_renamed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_missing": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_ctlset_import_made": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
                 }
             }
         },

@@ -117,6 +117,25 @@
 	};
 
 	/**
+	 * **A LINK REVERSED UNDER A RUN THE PAGE KEEPS** (Task 871): the run's flow and head loss are signed against the
+	 * link's From to To, so reversing the link changes the sign of the flow in every stored frame, and the time slider
+	 * never draws an arrow against the drawing. Head loss and velocity stay (a pump's head loss is its gain). `seen` holds the flows maps
+	 * already turned, because a frame's map can be the very one the page shows. Returns the number of frames touched.
+	 */
+	EC.lpnTimeNegateLinks = function (ids, seen) {
+		var n = 0;
+		seen = seen || [];
+		if (!state.run || !state.run.frames) { return 0; }
+		state.run.frames.forEach(function (f) {
+			if (!f.flows || seen.indexOf(f.flows) >= 0) { return; }
+			seen.push(f.flows);
+			ids.forEach(function (id) { if (typeof f.flows[id] === 'number') { f.flows[id] = -f.flows[id]; } });
+			n++;
+		});
+		return n;
+	};
+
+	/**
 	 * One frame, in the shape EngCalcs.lpnSolve returns, so every reader downstream -- labels,
 	 * colours, the profile, the junction table -- swallows it without knowing a run happened.
 	 * That shape-compatibility is the whole reason the page needs no second results pipeline.
@@ -662,7 +681,10 @@
 	 */
 	EC.lpnTimeAttach = function (model) {
 		if (!host || !EC.lpnTimesDefaults) { return model; }
-		model.time = EC.lpnTimeModelBlock(host.doc(), host.toSI, docTimes());
+		var d = host.doc();
+		// The control set the open scenario runs (Task 860); the document's own list where the host names none.
+		if (typeof host.controls === 'function') { d = Object.assign({}, d, { controls: host.controls() }); }
+		model.time = EC.lpnTimeModelBlock(d, host.toSI, docTimes());
 		EC.lpnTankVolumeAttach(model, host.doc(), host.toSI);
 		return model;
 	};

@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-11-01",
-    "count": 3383,
+    "count": 3378,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -9655,7 +9655,6 @@
         "lpn_time_statistic": "cd4e9febd5df78059c09dd96054f499aeeb33035",
         "lpn_time_stopped_no_quality": "0d4bf60bcbb1e41a42825bbea7c449a4130b6118",
         "lpn_time_tank": "0ba4d1aee6f233efc1f3b78141b4af7d08b86c3c",
-        "lpn_tip_join": "7906e3c67fd5b00788167978623fddc0d9ca4920",
         "lpn_tip_select": "07a994c8182900a399c444bf01fff6e462333db9",
         "lpn_title_units": "75f0b482bd12a3548ccf34447815426657c142dd",
         "lpn_tool_add_chain": "df5332929686d772bf640a369113e4004c2df5c9",
@@ -9677,8 +9676,6 @@
         "lpn_tool_area_window": "af85da15ae7b5b594cee869e908871ca9b424e54",
         "lpn_tool_delete": "f6fdbe48dc54dd86f63097a03bd24094dedd713a",
         "lpn_tool_file": "2c3cafa4db3f3e1e51b3dff4303502dbe42b7a89",
-        "lpn_tool_key_hint": "1f1ab966ee5aece35e2c45ba35304c147a6d244f",
-        "lpn_tool_key_hint_two": "46ef68a3955a4890e4651a253f72984d4360eefc",
         "lpn_tool_labels": "2228985493d9e43e461c7be5525529248735ad9c",
         "lpn_tool_select": "8598222918d3c6e513d63060cf55e2971ded729a",
         "lpn_tool_settings": "c7f73bb54d928922c3838bb789ee9fb8a5b1eb37",
@@ -9794,9 +9791,7 @@
         "lpn_wtg_export_working": "17a582e5da305a7e5cff3eb3d171f05ab5861d4b",
         "lpn_xymap": "939bb46a04c3640c8c427e92b1b557e882e2d2a0",
         "lpn_zoom_in": "4fc05f2763ba31e2d3be5f08e7d0bab5d5dcbf78",
-        "lpn_zoom_in_tip": "803328fedb238a6f7291d6767759158e85372d8b",
         "lpn_zoom_out": "a4ae4b24a1f5369c2bff61abdbc221170e4b27d8",
-        "lpn_zoom_out_tip": "ca9cf96aafc023109a115ddd7b9a7f684e7e5751",
         "menu_brand": "bf8b00231568173bfc88835a77624be526d4dd96",
         "menu_help": "c47ae15370cfe1ed2781eedc1dc2547d12d9e972",
         "menu_libre": "38f2a5b458b1b859bea3099c904d3eab6c585532",
@@ -21725,10 +21720,6 @@
             "words": 1,
             "ends_sentence": false
         },
-        "lpn_tip_join": {
-            "words": 3,
-            "ends_sentence": false
-        },
         "lpn_tip_select": {
             "words": 35,
             "ends_sentence": true
@@ -21811,14 +21802,6 @@
         },
         "lpn_tool_file": {
             "words": 1,
-            "ends_sentence": false
-        },
-        "lpn_tool_key_hint": {
-            "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_tool_key_hint_two": {
-            "words": 4,
             "ends_sentence": false
         },
         "lpn_tool_labels": {
@@ -22281,16 +22264,8 @@
             "words": 2,
             "ends_sentence": false
         },
-        "lpn_zoom_in_tip": {
-            "words": 4,
-            "ends_sentence": false
-        },
         "lpn_zoom_out": {
             "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_zoom_out_tip": {
-            "words": 4,
             "ends_sentence": false
         },
         "menu_brand": {
