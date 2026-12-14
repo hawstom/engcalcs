@@ -36,11 +36,13 @@ to leave something uncommitted.
   the conversation.** Green is not done. Claude Code's permission check enforces it; no file or
   hook does. There are no freezes; to hold a release still, cut a release branch. A defect or
   tooling track merges on green alone.
-- **A batch of merges costs one `check_all` run, over an hour (80 min, 2026-12-10, 308 browser harnesses); tell Tom the
-  measured wait before starting it.** Merge the whole batch, then fold in the payload regeneration, roadmap closures and
-  handoff edits, all before the run: every later master commit is another full run. On the merge
-  result run `sh dev/scripts/check_all.sh --fast` and `sh dev/scripts/run_harnesses.sh --node-only`
-  first (a few minutes each), so a failure surfaces before the full run. Merge master into a branch while it is built, not at the end.
+- **Pre-push lets master go only when its TREE passed a full `check_all`**, run clean in any worktree
+  (`dev/scripts/check_all_stamp.sh`). A `--no-ff` merge of one branch that already holds all of
+  master has the branch tip's tree, so the branch's own green run lets it push at once: merge
+  master into the branch, commit, run its suite while Tom tests it. A merge that combines anything
+  is a new tree and costs a full run, over an hour (80 min, 2026-12-10); tell Tom the wait first.
+  For a batch, merge all of it and fold in payload regeneration, roadmap closures and handoff edits
+  before that one run; run `--fast` and `run_harnesses.sh --node-only` on it first.
 - **A branch names its capability, in the singular** (`customer`, `projection`, `graph`,
   `custom-property`). A public menu label naming a real collection may be plural.
 - **Merged or killed, never left to rot.** `branch_hygiene_check.php` reports stale branches.
@@ -215,7 +217,7 @@ it. **A core calculator, in scope in all 26 languages. Never call it "preview".*
   project never stores its Mercator drawing numbers; **EPSG:3857 chosen on purpose is a projected
   project in metres**, its lengths measured on the ground (`isWebMercProject()`). EPSG:4326 is the
   suggested row. Mission scope is a 300 km system span; `geodesicMeters()` is flat per leg
-  (206 ppm at scope). `dev/geographic-projects.md`.
+  (206 ppm for a 2.7° leg to 60° N; a 300 km leg on the ground costs 330 ppm at 60° N, 825 at 70° N; 1 km costs 0.01 ppm to 70° N). `dev/geographic-projects.md`.
 - **A Description is lines and paragraphs**, stored with `\n` (Tom, 2026-10-15). Wherever it must sit on
   one line (the `.inp`'s one comment, a Tables cell, a copy) each line break is `\P`, no spaces
   (Tom, 2026-10-16; `lpnDescInline()`/`lpnDescFromInline()`); an unedited imported one goes back out

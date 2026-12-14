@@ -1964,7 +1964,7 @@ EngCalcs.lpnSolve = function (model, options) {
 		for (i = 0; i < nn; i++) {
 			// EN_DEMAND is the delivered demand plus what the junction's emitter discharges (hydraul.c NodeDemand).
 			report.demands[junctions[i].id] = pdaD[i] + (junctions[i].emitter > 0
-				? EngCalcs.lpnEmitterFlow(junctions[i].emitter, H[i] - (junctions[i].elev || 0), emitterExp) : 0);
+				? (eQ !== null ? eQ[i] : EngCalcs.lpnEmitterFlow(junctions[i].emitter, H[i] - (junctions[i].elev || 0), emitterExp)) : 0);
 			report.demandDeficits[junctions[i].id] = Math.max(0, pdaFull[i] - pdaD[i]);
 		}
 	}

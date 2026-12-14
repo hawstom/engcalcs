@@ -95,7 +95,7 @@
 	--ec-field-text-scale: 1;
 	--ec-focus-w: 2px;
 	--ec-map-paper: #fff;
-	--ec-map-casing: none;
+	--ec-map-casing: var(--ec-map-ink);
 	--ec-map-ink: #000;
 	--ec-map-asset: #1a6faf;
 	--ec-map-label: #333;
@@ -965,8 +965,8 @@
 	--ec-box-border: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
 	--ec-box-shadow: 0 14px 40px rgba(0, 0, 0, .85), 0 0 22px rgba(79, 195, 255, .18);
 	--ec-tabs-rule: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
-	--ec-chrome-image: radial-gradient(1px 1px at 23px 9px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 71px 27px, #cfd8ff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 131px 15px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 187px 33px, #ffe9b0 50%, transparent 100%), radial-gradient(1px 1px at 229px 5px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 283px 21px, #cfd8ff 50%, transparent 100%);
-	--ec-chrome-image-size: 300px 40px;
+	--ec-chrome-image: radial-gradient(1px 1px at 67px 8px, #fff 50%, transparent 100%), radial-gradient(0.8px 0.8px at 74px 23px, #cfd8ff 50%, transparent 100%), radial-gradient(1.6px 1.6px at 122px 24px, #ffe9b0 50%, transparent 100%), radial-gradient(0.9px 0.9px at 183px 20px, #fff 50%, transparent 100%), radial-gradient(1.2px 1.2px at 104px 37px, #cfd8ff 50%, transparent 100%), radial-gradient(1px 1px at 252px 9px, #fff 50%, transparent 100%), radial-gradient(0.7px 0.7px at 124px 51px, #ffe9b0 50%, transparent 100%), radial-gradient(1.4px 1.4px at 260px 18px, #fff 50%, transparent 100%), radial-gradient(0.9px 0.9px at 145px 6px, #cfd8ff 50%, transparent 100%), radial-gradient(1.1px 1.1px at 306px 42px, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 22px 7px, #ffe9b0 50%, transparent 100%), radial-gradient(0.8px 0.8px at 325px 38px, #cfd8ff 50%, transparent 100%), radial-gradient(1.3px 1.3px at 188px 22px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 81px 62px, #fff 50%, transparent 100%);
+	--ec-chrome-image-size: 241px 37px, 257px 41px, 269px 43px, 281px 47px, 293px 53px, 307px 59px, 331px 61px, 347px 67px, 367px 43px, 383px 47px, 401px 53px, 419px 59px, 431px 61px, 449px 67px;
 	--ec-icon-stroke: 1.5;
 	--ec-map-paper: #05060b;
 	--ec-map-ink: #d9dce6;
@@ -1375,6 +1375,7 @@ html[lang="zh"] .ec-welcome {
 .lpn-asm-hid { display: none; }
 .lpn-link-symbol-pump { color: var(--lpn-map-ink); }
 .lpn-link-symbol-valve { color: var(--lpn-map-ink); }
+.lpn-link-symbol-checkvalve { color: var(--lpn-map-ink); }
 .lpn-node-symbol-backdrop, .lpn-link-symbol-backdrop { stroke: none; fill: var(--lpn-map-bg, #fff); }
 .lpn-node-symbol-backdrop { fill: color-mix(in srgb, currentColor var(--lpn-shade, 18%), var(--lpn-map-bg, #fff)); }
 .lpn-link-symbol-backdrop { fill: currentColor; }
@@ -2001,8 +2002,6 @@ nav.navbar:has(.dropdown-menu.show) { position: relative; z-index: 1852; }
 	padding: 4px 8px;
 	pointer-events: none;
 }
-:root[data-theme="dark"], :root[data-theme="hc-dark"], :root[data-theme="amber"], :root[data-theme="green"],
-:root[data-theme="arcade"], :root[data-theme="space"] { --ec-map-casing: var(--ec-map-ink); }
 .lpn-ramp-cased-sym { filter: drop-shadow(0 0 1px var(--ec-map-casing)) drop-shadow(0 0 1.5px var(--ec-map-casing)); }
 .lpn-color-swatch.lpn-ramp-cased { border-color: var(--ec-map-casing); }
 .lpn-color-swatch {
@@ -3720,6 +3719,7 @@ textarea.lpn-desc-ta {
 	font-family: inherit; font-size: inherit; line-height: 1.3; padding: 2px 4px;
 }
 .tooltip.ec-tip-lines .tooltip-inner { white-space: pre-line; text-align: start; max-width: 28em; }
+.tooltip.ec-tip-head .tooltip-inner::first-line { font-weight: 700; }
 .lpn-gjnet-beta { margin: 0 0 6px; font-size: 0.85em; color: var(--ec-ink-muted); cursor: help; }
 .lpn-dxfnet-p { margin: 0 0 8px; }
 .lpn-dxfnet-p.lpn-dxfnet-bold { font-weight: bold; }

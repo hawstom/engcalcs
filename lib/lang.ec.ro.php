@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Proiectul rămâne fix pe ecran. Deplasați �
 $ec_lang['lpn_georef_detach']='Ridică-l din nou';
 $ec_lang['lpn_georef_size_prompt']='Care este lățimea aproximativă a proiectului, de la est la vest?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} – {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Comandă rapidă: apăsați {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Comandă rapidă: apăsați {key} sau {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Înlănțuiți joncțiuni și conducte: specificați un punct pe hartă pentru a adăuga o joncțiune, apoi specificați fiecare punct următor pentru a adăuga o conductă și o joncțiune. Specificați un nod existent pentru a continua de la el. Apăsați Escape pentru a încheia lanțul.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figură';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Încadrează întreaga rețea în fereastr
 $ec_lang['lpn_tool_zoom_selection_tip']='Încadrează elementele selectate în fereastra hărții. Selectați mai întâi unul sau mai multe elemente.';
 $ec_lang['lpn_tool_zoom_window_tip']='Specificați colțurile sau trageți un dreptunghi. Apăsați din nou pentru Încadrează tot.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Mărire. Comandă rapidă: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Micșorare. Comandă rapidă: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Găsire și înlocuire simplă sau complexă';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

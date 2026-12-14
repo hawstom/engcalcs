@@ -185,6 +185,8 @@ $ec_icons = array(
 	// Not a broom: a network with an X through it says WHICH thing is being deleted, which is the
 	// entire difference between this row and the Delete tool directly above it.
 	'delnetwork' => '<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><path d="M5 8v8"/><path d="M13 8l8 8M21 8l-8 8"/>',
+	// Two opposed arrows: the link runs the other way.
+	'reverse'    => '<path d="M4 8h15"/><path d="M15 4l4 4-4 4"/><path d="M20 16H5"/><path d="M9 12l-4 4 4 4"/>',
 	// Tom, 2026-08-08, on the warning triangle: "I love it! And this is a very useful button."
 	// It is the one icon here that signals danger rather than naming an action; that is deliberate.
 	'wipe'       => '<path d="M12 3L2 21h20z"/><path d="M12 10v5"/><path d="M12 18v.4"/>',
@@ -243,6 +245,8 @@ $ec_icons = array(
 	// Same shared-path rule as the reservoir and the tank: this ONE string draws the toolbar
 	// button and the map symbol both, so the map backdrop `d` in buildLinkEls() changes with it.
 	'valve'      => '<path d="M3 3v18l9-9z"/><path d="M21 3v18l-9-9z"/>',
+	// A pipe's check valve (Task 870): a triangle pointing the way flow is allowed, a bar at its tip. Map only; it is drawn on the pipe like the valve above.
+	'checkvalve' => '<path d="M3 4v16l13-8z"/><path d="M19.25 4v16"/>',
 	// Casing plus a discharge tail leaving it on the top tangent — the tangency is what makes this
 	// read as a pump rather than as a magnifier.
 	//

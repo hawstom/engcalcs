@@ -147,16 +147,16 @@ async function sectionDrag(Session, browser) {
 			if (d > worst) { worst = d; worstAt = k; }
 		});
 		await a.settle(300);
-		// R-265 rides along, on the same page: the chip's tips are the tip string and nothing else,
-		// so the action is not said twice ("Zoom in -- Zoom in one step...").
-		for (const [id, nameKey, tipKey] of [['lpn_zoom_in', 'lpn_zoom_in', 'lpn_zoom_in_tip'], ['lpn_zoom_out', 'lpn_zoom_out', 'lpn_zoom_out_tip']]) {
-			const name = await a.lang(nameKey), tip = await a.lang(tipKey);
+		// R-265 rides along, on the same page: the chip's tip is the head alone, "Zoom in (+)", so the
+		// action is said once.
+		for (const [id, nameKey, key] of [['lpn_zoom_in', 'lpn_zoom_in', '+'], ['lpn_zoom_out', 'lpn_zoom_out', '\u2212']]) {
+			const name = await a.lang(nameKey), tip = name + ' (' + key + ')';
 			const shown = await page.evaluate((i) => {
 				const e = document.getElementById(i);
 				return e.getAttribute('data-bs-original-title') || e.getAttribute('title') || '';
 			}, id);
 			const times = shown.toLowerCase().split(name.toLowerCase()).length - 1;
-			ok('#' + id + ' tip is its own string, with the action said once', shown === tip && times <= 1, JSON.stringify(shown));
+			ok('#' + id + ' tip is the head alone, with the action said once', shown === tip && times <= 1, JSON.stringify(shown));
 		}
 		ok('the label never leaves the cursor during a 380 px drag, in 60 steps', worst <= 16,
 			'furthest ' + worst.toFixed(1) + ' px from the cursor, at step ' + worstAt + ' (label ' + L.id + ')');
