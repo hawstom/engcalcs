@@ -295,8 +295,9 @@ async function group(title, mutate) {
 	// Mutation A: put rebuildLink() back on the full document-wide pass.
 	console.log('\n-- live mutation: rebuildLink() back on the full pass (Item 1b) --');
 	{
-		const FROM = "\t\tupdateTextOnLink(l.id);\n\t\trefreshOneLabelInPlace(l);\n\t}";
-		const TO = "\t\tupdateTextOnLink(l.id);\n\t\trefreshLabelText();\n\t}";
+		// The one-link label slide off a new symbol (Task 870) follows it and is itself one link; the mutation swaps the one-label refresh only.
+		const FROM = "\t\tupdateTextOnLink(l.id);\n\t\trefreshOneLabelInPlace(l);\n\t\tslideLabelOffOwnSymbol(l);\n\t}";
+		const TO = "\t\tupdateTextOnLink(l.id);\n\t\trefreshLabelText();\n\t\tslideLabelOffOwnSymbol(l);\n\t}";
 		const page = openPage(function (src) {
 			if (src.indexOf(FROM) < 0) { throw new Error('rebuildLink() has moved; update mutation A'); }
 			return src.replace(FROM, TO);

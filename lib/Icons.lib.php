@@ -245,6 +245,8 @@ $ec_icons = array(
 	// Same shared-path rule as the reservoir and the tank: this ONE string draws the toolbar
 	// button and the map symbol both, so the map backdrop `d` in buildLinkEls() changes with it.
 	'valve'      => '<path d="M3 3v18l9-9z"/><path d="M21 3v18l-9-9z"/>',
+	// A pipe's check valve (Task 870): a triangle pointing the way flow is allowed, a bar at its tip. Map only; it is drawn on the pipe like the valve above.
+	'checkvalve' => '<path d="M3 4v16l13-8z"/><path d="M19.25 4v16"/>',
 	// Casing plus a discharge tail leaving it on the top tangent — the tangency is what makes this
 	// read as a pump rather than as a magnifier.
 	//
