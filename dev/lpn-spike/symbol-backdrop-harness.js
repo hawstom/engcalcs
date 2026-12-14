@@ -113,8 +113,9 @@ console.log('=== 1. every drawn symbol has a backdrop, and it comes from the one
 	const nodeTypes = editor.match(/\(n\.type === 'reservoir' \|\| n\.type === 'tank'\)/);
 	ok('a node symbol is drawn for exactly reservoir and tank', !!nodeTypes);
 
-	ok('the table names those four and nothing else',
-		Object.keys(SIL).sort().join(',') === 'pump,reservoir,tank,valve',
+	ok('the table names those five (four symbols and the check valve) and nothing else',
+		// checkvalve (Task 870): a pipe's check valve is a link symbol on the valve's path, with its own outline in the table.
+		Object.keys(SIL).sort().join(',') === 'checkvalve,pump,reservoir,tank,valve',
 		Object.keys(SIL).join(','));
 }
 
@@ -189,7 +190,7 @@ console.log('\n=== 3. the mutant: this file would notice a redraw ===');
 			!!d && d.length > 0 && d.every((x) => x.length > 8), JSON.stringify(d));
 	});
 	ok('and every outline in the table is a real shape, not an empty string',
-		Object.keys(SIL).length === 4 && Object.keys(SIL).every((k) => SIL[k].length > 8),
+		Object.keys(SIL).length === 5 && Object.keys(SIL).every((k) => SIL[k].length > 8),
 		JSON.stringify(SIL));
 }
 

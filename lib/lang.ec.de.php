@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Das Projekt bleibt auf dem Bildschirm fest. V
 $ec_lang['lpn_georef_detach']='Wieder aufnehmen';
 $ec_lang['lpn_georef_size_prompt']='Wie breit ist das Projekt ungefähr, von Ost nach West?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Tastenkürzel: {key} drücken.';
-$ec_lang['lpn_tool_key_hint_two']='Tastenkürzel: {key} oder {key2} drücken.';
 $ec_lang['lpn_tool_add_chain_tip']='Entnahmeknoten und Rohre verketten: Geben Sie einen Punkt auf der Karte an, um einen Entnahmeknoten hinzuzufügen, und geben Sie dann jeden weiteren Punkt an, um ein Rohr und einen Entnahmeknoten hinzuzufügen. Geben Sie einen vorhandenen Knoten an, um von ihm aus fortzufahren. Drücken Sie Esc, um die Kette zu beenden.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figur';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Das gesamte Netz in das Kartenfenster einp
 $ec_lang['lpn_tool_zoom_selection_tip']='Die ausgewählten Anlagen in das Kartenfenster einpassen. Wählen Sie zuerst eine oder mehrere Anlagen aus.';
 $ec_lang['lpn_tool_zoom_window_tip']='Geben Sie Ecken an, oder ziehen Sie ein Rechteck auf. Erneut drücken für Alles anzeigen.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Vergrößern. Tastenkürzel: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Verkleinern. Tastenkürzel: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Einfaches oder komplexes Suchen und Ersetzen';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

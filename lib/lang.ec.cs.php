@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Projekt zůstává na obrazovce pevně. Posou
 $ec_lang['lpn_georef_detach']='Zvednout jej znovu';
 $ec_lang['lpn_georef_size_prompt']='Přibližná šířka projektu od východu na západ?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Zkratka: stiskněte {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Zkratka: stiskněte {key} nebo {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Řetěz uzlů a potrubí: zadejte bod na mapě, kde se přidá uzel, a poté zadejte každý další bod, kde se přidá potrubí a uzel. Zadáním existujícího uzlu z něj pokračujte. Řetěz ukončíte klávesou Esc.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Útvar';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Přizpůsobí celou síť oknu mapy. Chcet
 $ec_lang['lpn_tool_zoom_selection_tip']='Přizpůsobí vybrané prvky oknu mapy. Nejprve vyberte jeden nebo více prvků.';
 $ec_lang['lpn_tool_zoom_window_tip']='Zadejte rohy nebo přetáhněte obdélník. Opětovným stisknutím přejdete na Přiblížit vše.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Přiblížit. Klávesová zkratka: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Oddálit. Klávesová zkratka: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Jednoduché nebo složité hledání a nahrazení';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

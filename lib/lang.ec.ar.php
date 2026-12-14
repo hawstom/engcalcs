@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='يبقى المشروع ثابتاً على �
 $ec_lang['lpn_georef_detach']='التقطه مرة أخرى';
 $ec_lang['lpn_georef_size_prompt']='ما هو عرض المشروع تقريباً من الشرق إلى الغرب؟';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='اختصار: اضغط {key}.';
-$ec_lang['lpn_tool_key_hint_two']='اختصار: اضغط {key} أو {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='سلسلة من الملتقيات والأنابيب: حدّد نقطة على الخريطة لإضافة ملتقى، ثم حدّد كل نقطة تالية لإضافة أنبوب وملتقى. حدّد عقدة موجودة للمتابعة منها. اضغط Escape لإنهاء السلسلة.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='شكل';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='ملاءمة الشبكة كلها مع ن
 $ec_lang['lpn_tool_zoom_selection_tip']='ملاءمة العناصر المحددة مع نافذة الخريطة. حدّد عنصراً واحداً أو أكثر أولاً.';
 $ec_lang['lpn_tool_zoom_window_tip']='حدّد زاويتين أو اسحب مستطيلاً. اضغط مرة أخرى لملاءمة العرض.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='تكبير. الاختصار: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='تصغير. الاختصار: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='بحث واستبدال بسيط أو معقد';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

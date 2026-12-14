@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Проект остаётся неподви�
 $ec_lang['lpn_georef_detach']='Открепить снова';
 $ec_lang['lpn_georef_size_prompt']='Какова примерная ширина проекта с востока на запад?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Быстрая клавиша: нажмите {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Быстрая клавиша: нажмите {key} или {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Цепочка узлов и труб: укажите точку на карте, чтобы добавить узел, затем указывайте каждую следующую точку, чтобы добавить трубу и узел. Укажите существующий узел, чтобы продолжить от него. Нажмите Esc, чтобы завершить цепочку.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Фигура';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Вписать всю сеть в окно
 $ec_lang['lpn_tool_zoom_selection_tip']='Вписать выбранные объекты в окно карты. Сначала выберите один или несколько объектов.';
 $ec_lang['lpn_tool_zoom_window_tip']='Укажите углы или перетащите прямоугольник. Нажмите ещё раз для команды «Показать всё».';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Увеличить. Сочетание клавиш: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Уменьшить. Сочетание клавиш: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Простой или сложный поиск и замена';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

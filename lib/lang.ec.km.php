@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='គម្រោងនៅថេរលើអេ
 $ec_lang['lpn_georef_detach']='លើកយកមកវិញ';
 $ec_lang['lpn_georef_size_prompt']='ទទឹងគម្រោងប្រហែលប៉ុន្មាន ពីខាងកើតទៅខាងលិច?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='ផ្លូវកាត់៖ ចុច {key}។';
-$ec_lang['lpn_tool_key_hint_two']='ផ្លូវកាត់៖ ចុច {key} ឬ {key2}។';
 $ec_lang['lpn_tool_add_chain_tip']='ភ្ជាប់ថ្នាំង និងបំពង់ជាខ្សែសង្វាក់៖ ចុចចំណុចមួយនៅលើផែនទីដើម្បីបន្ថែមថ្នាំង បន្ទាប់មកចុចចំណុចបន្ទាប់នីមួយៗដើម្បីបន្ថែមបំពង់ និងថ្នាំង។ ចុចថ្នាំងដែលមានស្រាប់ ដើម្បីបន្តពីវា។ ចុច Esc ដើម្បីបញ្ចប់ខ្សែសង្វាក់។';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='រូបគូរ';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='ដាក់បណ្ដាញទាំង
 $ec_lang['lpn_tool_zoom_selection_tip']='ដាក់ធាតុដែលបានជ្រើសឲ្យសមនឹងបង្អួចផែនទី។ សូមជ្រើសរើសធាតុមួយ ឬច្រើនជាមុនសិន។';
 $ec_lang['lpn_tool_zoom_window_tip']='ចុចជ្រុង ឬអូសចតុកោណកែង។ ចុចម្ដងទៀតសម្រាប់ ពង្រីកឲ្យសមនឹងអេក្រង់។';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='ពង្រីក។ ផ្លូវកាត់៖ +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='បង្រួម។ ផ្លូវកាត់៖ -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='រក និងជំនួសបែបសាមញ្ញ ឬស្មុគស្មាញ';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).
