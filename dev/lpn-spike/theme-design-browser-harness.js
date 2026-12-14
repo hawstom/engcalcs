@@ -320,6 +320,12 @@ async function main() {
 				}
 				ok(t + ': the map\'s paper, network ink, lettering and halo are the theme\'s map tokens',
 					mp.paper === mp.wantPaper && mp.asset === mp.wantAsset && mp.label === mp.wantLabel && mp.halo === mp.wantHalo, JSON.stringify(mp).slice(0, 300));
+				if (t === 'space') {
+					// The stars are many one-star layers, each its own tile size, so no lattice shows.
+					const sz = await s.page.evaluate(() => getComputedStyle(document.querySelector('#lpn_menubar')).backgroundSize);
+					const tiles = sz.split(/,\s*/).filter((x, i, a) => a.indexOf(x) === i);
+					ok('space: the stars are layered in at least 3 distinct tile sizes (' + tiles.length + ')', tiles.length >= 3, sz.slice(0, 120));
+				}
 				const darkMap = ['dark', 'amber', 'green', 'arcade', 'space'].indexOf(t) >= 0;
 				ok(t + ': the map\'s paper is ' + (darkMap ? 'dark' : 'light') + ' (luminance ' + mp.paperLum.toFixed(3) + ')', darkMap ? mp.paperLum < 0.1 : mp.paperLum > 0.8);
 				const wantFace = (['light', 'dark', 'hc'].indexOf(t) >= 0) ? 'sans-serif' : got.face;

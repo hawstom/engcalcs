@@ -1146,8 +1146,9 @@
 	--ec-box-border: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
 	--ec-box-shadow: 0 14px 40px rgba(0, 0, 0, .85), 0 0 22px rgba(79, 195, 255, .18);
 	--ec-tabs-rule: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
-	--ec-chrome-image: radial-gradient(1px 1px at 23px 9px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 71px 27px, #cfd8ff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 131px 15px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 187px 33px, #ffe9b0 50%, transparent 100%), radial-gradient(1px 1px at 229px 5px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 283px 21px, #cfd8ff 50%, transparent 100%);
-	--ec-chrome-image-size: 300px 40px;
+	/* Fourteen one-star layers, each its own tile (coprime-ish periods), so no lattice shows. */
+	--ec-chrome-image: radial-gradient(1px 1px at 67px 8px, #fff 50%, transparent 100%), radial-gradient(0.8px 0.8px at 74px 23px, #cfd8ff 50%, transparent 100%), radial-gradient(1.6px 1.6px at 122px 24px, #ffe9b0 50%, transparent 100%), radial-gradient(0.9px 0.9px at 183px 20px, #fff 50%, transparent 100%), radial-gradient(1.2px 1.2px at 104px 37px, #cfd8ff 50%, transparent 100%), radial-gradient(1px 1px at 252px 9px, #fff 50%, transparent 100%), radial-gradient(0.7px 0.7px at 124px 51px, #ffe9b0 50%, transparent 100%), radial-gradient(1.4px 1.4px at 260px 18px, #fff 50%, transparent 100%), radial-gradient(0.9px 0.9px at 145px 6px, #cfd8ff 50%, transparent 100%), radial-gradient(1.1px 1.1px at 306px 42px, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 22px 7px, #ffe9b0 50%, transparent 100%), radial-gradient(0.8px 0.8px at 325px 38px, #cfd8ff 50%, transparent 100%), radial-gradient(1.3px 1.3px at 188px 22px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 81px 62px, #fff 50%, transparent 100%);
+	--ec-chrome-image-size: 241px 37px, 257px 41px, 269px 43px, 281px 47px, 293px 53px, 307px 59px, 331px 61px, 347px 67px, 367px 43px, 383px 47px, 401px 53px, 419px 59px, 431px 61px, 449px 67px;
 	--ec-icon-stroke: 1.5;
 	/* The map (round 3). */
 	--ec-map-paper: #05060b;
