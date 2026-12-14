@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='El proyecto permanece fijo en la pantalla. De
 $ec_lang['lpn_georef_detach']='Volver a levantarlo';
 $ec_lang['lpn_georef_size_prompt']='¿Cuál es el ancho aproximado del proyecto, de este a oeste?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Atajo: presione {key}.';
-$ec_lang['lpn_tool_key_hint_two']='Atajo: presione {key} o {key2}.';
 $ec_lang['lpn_tool_add_chain_tip']='Encadene nudos y tuberías: especifique un punto del mapa para agregar un nudo, luego especifique cada punto siguiente para agregar una tubería y un nudo. Especifique un nodo existente para continuar desde él. Presione Esc para terminar la cadena.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figura';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Ajustar toda la red a la ventana del mapa.
 $ec_lang['lpn_tool_zoom_selection_tip']='Ajustar los elementos seleccionados a la ventana del mapa. Primero seleccione uno o más elementos.';
 $ec_lang['lpn_tool_zoom_window_tip']='Especifique esquinas o arrastre un rectángulo. Presione de nuevo para Ver todo.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Acercar. Atajo: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Alejar. Atajo: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Buscar y reemplazar, simple o complejo';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

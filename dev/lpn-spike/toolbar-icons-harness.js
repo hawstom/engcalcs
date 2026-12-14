@@ -47,7 +47,7 @@ console.log('\n-- the seam --');
 	report(/el\.title =/.test(seam), '...and a title');
 	report(/ec-help/.test(seam), '...and .ec-help, which is the only selector initTips() wires');
 	report(/textContent = ''/.test(seam) && /iconEl\(/.test(seam), '...and replaces the text with the icon');
-	report(/lpn_tip_join/.test(seam), 'the name/tip separator is a translated string, not punctuation in the code');
+	report(!/lpn_tip_join/.test(seam) && /'\\n'/.test(seam), 'the name/tip separator is a line break in code (head, then help), not a translated string');
 	// setLabel() must NOT have learned to drop the word: it also builds the menu bar, the menu rows
 	// and the map symbols, all of which keep their text.
 	const plain = fnBody(lib, 'EngCalcs.setLabel');
@@ -166,7 +166,7 @@ console.log('\n-- the Help list is DERIVED from the strip --');
 
 console.log('\n-- the strings exist, in English only --');
 {
-	['lpn_tip_join', 'lpn_tool_undo_tip', 'lpn_tool_zoom_extent_tip',
+	['lpn_tool_undo_tip', 'lpn_tool_zoom_extent_tip',
 		'lpn_find_menu_tip', 'lpn_help_icons', 'lpn_pane_right_toggle'
 	].forEach((k) => {
 		report(en.indexOf("$ec_lang['" + k + "']") >= 0, k);

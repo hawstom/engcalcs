@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**94 still to read on master**, of 96 untranslated keys, of 3472 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**125 still to read on master**, of 128 untranslated keys, of 3499 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (92, 90 to read @@ NEEDS RULING)
+## lpn_  (124, 121 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -74,11 +74,80 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_assembly_up_head`**
   > Upstream head
   @@ NEEDS RULING
+- **`lpn_ctlset_copy`**
+  > Copy set
+  @@ NEEDS RULING
+- **`lpn_ctlset_copy_prompt`**
+  > Name of the copy of control set {name}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_copy_tip`**
+  > Make a copy of the control set shown, to vary it.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete`**
+  > Delete set
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_confirm`**
+  > Delete control set {name} and the lines of controls and rules it holds ({n})?
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_first_tip`**
+  > The first control set cannot be deleted. Its name can be changed.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_tip`**
+  > Delete the control set shown, with its controls and rules.
+  @@ NEEDS RULING
+- **`lpn_ctlset_delete_users`**
+  > These scenarios state it and will use the set they inherit instead: {list}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_import`**
+  > Other control sets
+  @@ NEEDS RULING
+- **`lpn_ctlset_import_made`**
+  > The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.
+  @@ NEEDS RULING
+- **`lpn_ctlset_import_renamed`**
+  > Renamed, because this project already has a set of the same name: {names}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_load_renamed`**
+  > These control sets shared a name with another set, so they were renamed: {names}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_missing`**
+  > ⚠ No control set is named {name}. The set run is {used}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_name_empty`**
+  > A control set needs a name.
+  @@ NEEDS RULING
+- **`lpn_ctlset_name_taken`**
+  > A control set named {name} already exists.
+  @@ NEEDS RULING
+- **`lpn_ctlset_new`**
+  > New set
+  @@ NEEDS RULING
+- **`lpn_ctlset_new_prompt`**
+  > Name of the new control set.
+  @@ NEEDS RULING
+- **`lpn_ctlset_new_tip`**
+  > Make an empty control set.
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename`**
+  > Rename set
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename_prompt`**
+  > New name for control set {name}.
+  @@ NEEDS RULING
+- **`lpn_ctlset_rename_tip`**
+  > Change the name of the control set shown. Scenarios that state it follow the new name.
+  @@ NEEDS RULING
+- **`lpn_ctlset_runs_note`**
+  > The open scenario runs {name}, not the set shown.
+  @@ NEEDS RULING
 - **`lpn_diag_well_levels`**
   > These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:
   @@ NEEDS RULING
 - **`lpn_diag_well_no_curve`**
   > These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:
+  @@ NEEDS RULING
+- **`lpn_edit_reverse`**
+  > Reverse direction
   @@ NEEDS RULING
 - **`lpn_field_tank_initvol`**
   > Initial volume
@@ -134,6 +203,12 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_field_well_static_tip`**
   > Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.
   @@ NEEDS RULING
+- **`lpn_guide_lib_cset_def`**
+  > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a <strong>Well</strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
+  @@ NEEDS RULING
+- **`lpn_guide_lib_cset_term`**
+  > Control sets
+  @@ NEEDS RULING
 - **`lpn_guide_prop_virtual_def`**
   > <p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>
   @@ NEEDS RULING
@@ -185,6 +260,27 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_popup_pressure_tank`**
   > Pressure tank {id}
   @@ NEEDS RULING
+- **`lpn_reverse_cv`**
+  > Check valves now pass flow the other way: {n}.
+  @@ NEEDS RULING
+- **`lpn_reverse_done`**
+  > Links reversed: {n}.
+  @@ NEEDS RULING
+- **`lpn_reverse_none`**
+  > Select at least one pipe, pump or valve first.
+  @@ NEEDS RULING
+- **`lpn_reverse_off_tip`**
+  > Select a pipe, pump or valve first.
+  @@ NEEDS RULING
+- **`lpn_reverse_skipped`**
+  > Not reversed: {n} (part of a Pump+, Valve+ or Well).
+  @@ NEEDS RULING
+- **`lpn_settings_control_set`**
+  > Control set
+  @@ NEEDS RULING
+- **`lpn_settings_control_set_tip`**
+  > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
+  @@ NEEDS RULING
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
   @@ NEEDS RULING
@@ -224,9 +320,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_tool_add_welltankp_tip`**
   > Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.
   @@ NEEDS RULING
-- **`lpn_tool_plus_next`**
-  > Press it again for the next one: {next}.
-  @@ NEEDS RULING
+- **`lpn_tool_cycle_to`**
+  > Press again to cycle to {forms}.
+  _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
 - **`lpn_units_convert_note`**
   > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
   _Ruled OK 2026-11-20._
@@ -343,7 +439,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**33 still to read**, of 33 new keys across 12 unmerged branch(es).
+**0 still to read**, of 0 new keys across 8 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -354,128 +450,18 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1212 (`c57b10021`) — adds no English strings
+### chore/batch-1213 (`0c6610a27`) — adds no English strings
 
 ### chore/element-asset (`92b980847`) — adds no English strings
 
-### chore/push-gate (`4d644e167`) — already merged into chore/batch-1212; its strings are listed there
+### feat/assembly (`0b7d057c6`) — already merged into chore/batch-1213; its strings are listed there
 
-### chore/roadmap-1212 (`40412226a`) — already merged into chore/batch-1212; its strings are listed there
+### feat/check-valve-symbol (`10ae0a7a1`) — already merged into chore/batch-1213; its strings are listed there
 
-### feat/assembly (`81f82a2c5`) — adds no English strings
+### feat/control-set (`5aed79feb`) — already merged into chore/batch-1213; its strings are listed there
 
-### feat/check-valve-symbol (`4f8f5e65a`) — adds no English strings
+### feat/reverse-pipe (`5015d7b0d`) — already merged into chore/batch-1213; its strings are listed there
 
-### feat/control-set (`28fc966c8`) — 26 new, 26 to read @@ NEEDS RULING
+### fix/browser-pass-orphan (`ddca2c301`) — adds no English strings
 
-- **`lpn_ctlset_copy`**
-  > Copy set
-  @@ NEEDS RULING
-- **`lpn_ctlset_copy_prompt`**
-  > Name of the copy of control set {name}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_copy_tip`**
-  > Make a copy of the control set shown, to vary it.
-  @@ NEEDS RULING
-- **`lpn_ctlset_delete`**
-  > Delete set
-  @@ NEEDS RULING
-- **`lpn_ctlset_delete_confirm`**
-  > Delete control set {name} and the lines of controls and rules it holds ({n})?
-  @@ NEEDS RULING
-- **`lpn_ctlset_delete_first_tip`**
-  > The first control set cannot be deleted. Its name can be changed.
-  @@ NEEDS RULING
-- **`lpn_ctlset_delete_tip`**
-  > Delete the control set shown, with its controls and rules.
-  @@ NEEDS RULING
-- **`lpn_ctlset_delete_users`**
-  > These scenarios state it and will use the set they inherit instead: {list}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_import`**
-  > Other control sets
-  @@ NEEDS RULING
-- **`lpn_ctlset_import_made`**
-  > The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.
-  @@ NEEDS RULING
-- **`lpn_ctlset_import_renamed`**
-  > Renamed, because this project already has a set of the same name: {names}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_load_renamed`**
-  > These control sets shared a name with another set, so they were renamed: {names}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_missing`**
-  > ⚠ No control set is named {name}. The set run is {used}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_name_empty`**
-  > A control set needs a name.
-  @@ NEEDS RULING
-- **`lpn_ctlset_name_taken`**
-  > A control set named {name} already exists.
-  @@ NEEDS RULING
-- **`lpn_ctlset_new`**
-  > New set
-  @@ NEEDS RULING
-- **`lpn_ctlset_new_prompt`**
-  > Name of the new control set.
-  @@ NEEDS RULING
-- **`lpn_ctlset_new_tip`**
-  > Make an empty control set.
-  @@ NEEDS RULING
-- **`lpn_ctlset_rename`**
-  > Rename set
-  @@ NEEDS RULING
-- **`lpn_ctlset_rename_prompt`**
-  > New name for control set {name}.
-  @@ NEEDS RULING
-- **`lpn_ctlset_rename_tip`**
-  > Change the name of the control set shown. Scenarios that state it follow the new name.
-  @@ NEEDS RULING
-- **`lpn_ctlset_runs_note`**
-  > The open scenario runs {name}, not the set shown.
-  @@ NEEDS RULING
-- **`lpn_guide_lib_cset_def`**
-  > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a Well writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
-  @@ NEEDS RULING
-- **`lpn_guide_lib_cset_term`**
-  > Control sets
-  @@ NEEDS RULING
-- **`lpn_settings_control_set`**
-  > Control set
-  @@ NEEDS RULING
-- **`lpn_settings_control_set_tip`**
-  > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
-  @@ NEEDS RULING
-
-### feat/reverse-pipe (`5015d7b0d`) — 6 new, 6 to read @@ NEEDS RULING
-
-- **`lpn_edit_reverse`**
-  > Reverse direction
-  @@ NEEDS RULING
-- **`lpn_reverse_cv`**
-  > Check valves now pass flow the other way: {n}.
-  @@ NEEDS RULING
-- **`lpn_reverse_done`**
-  > Links reversed: {n}.
-  @@ NEEDS RULING
-- **`lpn_reverse_none`**
-  > Select at least one pipe, pump or valve first.
-  @@ NEEDS RULING
-- **`lpn_reverse_off_tip`**
-  > Select a pipe, pump or valve first.
-  @@ NEEDS RULING
-- **`lpn_reverse_skipped`**
-  > Not reversed: {n} (part of a Pump+, Valve+ or Well).
-  @@ NEEDS RULING
-
-### fix/audit-1212 (`f6879854a`) — already merged into chore/batch-1212; its strings are listed there
-
-### fix/pale-colour-class (`0bfd07ac8`) — already merged into chore/batch-1212; its strings are listed there
-
-### fix/pattern-override-dot (`3e138dee8`) — already merged into chore/batch-1212; its strings are listed there
-
-### fix/toolbar-cycle-tip (`984f8ddae`) — 1 new, 1 to read @@ NEEDS RULING
-
-- **`lpn_tool_cycle_to`**
-  > Press again to cycle to {forms}.
-  @@ NEEDS RULING
+### fix/toolbar-cycle-tip (`22c5d143a`) — already merged into chore/batch-1213; its strings are listed there

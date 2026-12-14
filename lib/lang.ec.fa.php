@@ -1443,14 +1443,6 @@ $ec_lang['lpn_georef_step1_hint']='پروژه روی صفحه ثابت می‌م
 $ec_lang['lpn_georef_detach']='دوباره آن را بردارید';
 $ec_lang['lpn_georef_size_prompt']='پهنای تقریبی پروژه از شرق به غرب چقدر است؟';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name}: {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='میان‌بر: {key} را فشار دهید.';
-$ec_lang['lpn_tool_key_hint_two']='میان‌بر: {key} یا {key2} را فشار دهید.';
 $ec_lang['lpn_tool_add_chain_tip']='زنجیرهٔ گره و لوله: برای افزودن یک گره، نقطه‌ای را روی نقشه مشخص کنید، سپس برای افزودن یک لوله و یک گره، هر نقطهٔ بعدی را مشخص کنید. برای ادامه از یک گرهٔ موجود، آن گره را مشخص کنید. برای پایان دادن به زنجیره، Escape را بزنید.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='شکل';
@@ -1469,9 +1461,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='کل شبکه را در پنجرهٔ نق�
 $ec_lang['lpn_tool_zoom_selection_tip']='المان‌های انتخاب‌شده را در پنجرهٔ نقشه جا می‌دهد. نخست یک یا چند المان را انتخاب کنید.';
 $ec_lang['lpn_tool_zoom_window_tip']='گوشه‌ها را مشخص کنید یا یک مستطیل بکشید. برای بزرگ‌نمایی تا جاشدن دوباره بزنید.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='بزرگ‌نمایی. میان‌بر: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='کوچک‌نمایی. میان‌بر: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='یافتن و جایگزینی ساده یا پیچیده';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).
