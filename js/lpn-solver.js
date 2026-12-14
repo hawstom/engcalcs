@@ -679,7 +679,7 @@ EngCalcs.lpnDiagnose = function (model, options) {
 			if (model.links[j].id === w.gpv) { g = model.links[j]; }
 			if (model.links[j].id === w.pump) { p = model.links[j]; }
 		}
-		if (g && p && (!(g.curvePoints && g.curvePoints.length) || !(p.curveSI && p.curveSI.length))) { wellsBare.push(w.id); }
+		if (g && p && (!(g.curvePoints && g.curvePoints.length) || !(p.curveSI && p.curveSI.length || p.power > 0))) { wellsBare.push(w.id); }   // a pump with a power is a pump with data
 	});
 	if (wellsBare.length > 0) { issues.push({ code: 'well-no-curve', ids: wellsBare }); }
 	// A WELL'S PUMP CONTROL LEVELS (Task 822): on below off, each between the tank's minimum and maximum depth (metres on the model).

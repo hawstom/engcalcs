@@ -2309,7 +2309,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Miunganiko hii ina mahitaji yanayobadil
 $ec_lang['lpn_inp_drop_emitters']='Miunganiko hii ina mgawo wa mvujisho au sprinkler. Ulihifadhiwa na unatatuliwa, lakini bado hakuna sehemu kwenye ukurasa huu ya kuuona au kuubadilisha.';
 $ec_lang['lpn_inp_drop_curve_long']='Mkondo huu wa pampu ulikuwa na zaidi ya vituo vitatu. Vituo vyake vya chini kabisa, vya kati, na vya juu kabisa vilihifadhiwa, kwa sababu ukurasa huu hulinganisha mkondo kwa vituo vitatu zaidi zaidi.';
 $ec_lang['lpn_inp_drop_curve_missing']='Pampu hii inarejelea mkondo ambao haumo kwenye faili. Pampu iliingizwa bila mkondo, hivyo haiongezi kimo chochote.';
-$ec_lang['lpn_inp_drop_pump_other']='Pampu hii inaelezwa kwa nguvu inayotumia, badala ya mkondo. Iliingizwa bila mkondo, hivyo haiongezi kimo chochote.';
 $ec_lang['lpn_inp_drop_head_pattern']='Hifadhi hizi za maji zina kimo kinachobadilika wakati wa uendeshaji. Miundo yake iliingizwa kamili, na kiwango cha maji kinachoonyeshwa ni thamani ya wakati ulio kwenye saa.';
 $ec_lang['lpn_inp_drop_pump_speed']='Pampu hizi huendeshwa kwa kasi tofauti na ile iliyotumika kupima mkondo wake, au hubadilisha kasi wakati wa uendeshaji. Kasi na muundo wake viliingizwa kamili, na kimo kinachoonyeshwa ni thamani ya wakati ulio kwenye saa.';
 $ec_lang['lpn_inp_drop_setting']='Mabomba, pampu, na vali hizi zina mpangilio ambao ukurasa huu hauwezi kuuhifadhi. Ziliingizwa zikiwa wazi.';

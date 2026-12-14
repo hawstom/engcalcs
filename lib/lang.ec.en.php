@@ -2524,7 +2524,6 @@ $ec_lang['lpn_inp_drop_assembly_malformed']='These ;ASSEMBLY lines are not in a 
 $ec_lang['lpn_inp_drop_well_tank']='These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
 $ec_lang['lpn_inp_drop_curve_long']='This pump curve had more than three points. Its lowest, middle and highest points were kept, because this page fits a curve to three points at most.';
 $ec_lang['lpn_inp_drop_curve_missing']='This pump refers to a curve that is not in the file. The pump was imported without a curve, so it adds no head.';
-$ec_lang['lpn_inp_drop_pump_other']='This pump is described by the power it draws, rather than by a curve. It was imported without a curve, so it adds no head.';
 $ec_lang['lpn_inp_drop_head_pattern']='These reservoirs have a head that varies over the run. Their patterns were imported in full, and the water level shown is the value at the time on the clock.';
 $ec_lang['lpn_inp_drop_pump_speed']='These pumps run at a speed other than the speed at which their curve was measured, or change speed over the run. The speed and its pattern were imported in full, and the head shown is the value at the time on the clock.';
 $ec_lang['lpn_inp_drop_setting']='These pipes, pumps, and valves have a setting this page cannot hold. They were imported as open.';

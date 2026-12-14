@@ -174,7 +174,7 @@ async function checkFile(file) {
 		d.code === 'dangling-link' ||
 		d.code === 'valve-dropped' || d.code === 'controls' ||
 		d.code === 'rules' || d.code === 'patterns' || d.code === 'extended-period' ||
-		d.code === 'headloss-formula' || d.code === 'pump-curve-reduced' || d.code === 'link-setting');
+		d.code === 'headloss-formula' || d.code === 'pump-curve-reduced' || d.code === 'pump-power-and-curve' || d.code === 'link-setting');
 	if (structural.length) {
 		console.log(`  skip  ${name} numbers   not the same network after import: ${structural.map((d) => d.code).join(', ')}`);
 		skipped.push(`${name}: ${structural.map((d) => d.code).join(', ')}`);

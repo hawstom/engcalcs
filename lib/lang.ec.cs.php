@@ -2309,7 +2309,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Tyto uzly mají odběry, které se v pr
 $ec_lang['lpn_inp_drop_emitters']='Tyto uzly mají součinitel postřikovače nebo úniku. Byl zachován a je zahrnut do výpočtu, ale na této stránce zatím není možné jej zobrazit ani změnit.';
 $ec_lang['lpn_inp_drop_curve_long']='Tato křivka čerpadla měla více než tři body. Byly zachovány její nejnižší, střední a nejvyšší bod, protože tato stránka proloží křivku nejvýše třemi body.';
 $ec_lang['lpn_inp_drop_curve_missing']='Toto čerpadlo odkazuje na křivku, která v souboru není. Čerpadlo bylo importováno bez křivky, takže nepřidává žádnou tlakovou výšku.';
-$ec_lang['lpn_inp_drop_pump_other']='Toto čerpadlo je popsáno odebíraným příkonem, nikoli křivkou. Bylo importováno bez křivky, takže nepřidává žádnou tlakovou výšku.';
 $ec_lang['lpn_inp_drop_head_pattern']='Tyto zdroje mají tlakovou výšku, která se v průběhu výpočtu mění. Jejich vzorce byly importovány celé a zobrazená hladina vody je hodnota v čase uvedeném na hodinách.';
 $ec_lang['lpn_inp_drop_pump_speed']='Tato čerpadla běží jinou rychlostí, než při jaké byla změřena jejich křivka, nebo v průběhu výpočtu mění rychlost. Rychlost a její vzorec byly importovány celé a zobrazená tlaková výška je hodnota v čase uvedeném na hodinách.';
 $ec_lang['lpn_inp_drop_setting']='Tato potrubí, čerpadla a ventily mají nastavení, které tato stránka neumí uchovat. Byly importovány jako otevřené.';

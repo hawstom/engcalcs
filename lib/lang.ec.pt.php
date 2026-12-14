@@ -2309,7 +2309,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Estas junções têm demandas que varia
 $ec_lang['lpn_inp_drop_emitters']='Estas junções têm um coeficiente de emissor (aspersor ou vazamento). Ele foi mantido e está sendo resolvido, mas ainda não há como vê-lo ou alterá-lo nesta página.';
 $ec_lang['lpn_inp_drop_curve_long']='Esta curva de bomba tinha mais de três pontos. Seus pontos mais baixo, médio e mais alto foram mantidos, porque esta página ajusta uma curva a no máximo três pontos.';
 $ec_lang['lpn_inp_drop_curve_missing']='Esta bomba indica uma curva que não está no arquivo. A bomba entrou sem curva, então não adiciona carga.';
-$ec_lang['lpn_inp_drop_pump_other']='Esta bomba é descrita pela potência que consome, em vez de por uma curva. Ela foi importada sem curva, então não acrescenta carga.';
 $ec_lang['lpn_inp_drop_head_pattern']='Estes reservatórios têm uma carga que varia ao longo da execução. Seus padrões foram importados por inteiro, e o nível de água mostrado é o valor no horário do relógio.';
 $ec_lang['lpn_inp_drop_pump_speed']='Estas bombas funcionam em uma velocidade diferente daquela em que sua curva foi medida, ou mudam de velocidade ao longo da execução. A velocidade e seu padrão foram importados por inteiro, e a carga mostrada é o valor no horário do relógio.';
 $ec_lang['lpn_inp_drop_setting']='Estes tubos, bombas e válvulas têm uma configuração que esta página não consegue manter. Eles foram importados como abertos.';

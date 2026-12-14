@@ -20,7 +20,7 @@ const { EXAMPLE_EXPORTS } = require('./example-fixture.js');
 global.alert = global.window.alert = function () { };
 require(ROOT + 'js/lpn-net.js');
 global.FileReader = function () { this.readAsArrayBuffer = function (file) { const b = new TextEncoder().encode(file._text); this.result = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); if (this.onload) { this.onload({ target: { result: this.result } }); } }; };
-const L = loadLoopedNetwork(EXAMPLE_EXPORTS + "\t\tcurrentModel: function () { return assembleModel(); },\n\t\timportInp: importInpFromFile, getDoc: function () { return doc; },\n" +
+const L = loadLoopedNetwork(EXAMPLE_EXPORTS + "\t\tcurrentModel: function () { return assembleModel(); },\n\t\timportInp: importInpFromFile, getDoc: function () { return doc; }, setProp: setProp, effective: effective,\n" +
 	"\t\tdocFromInp: docFromInp, inpUnitSelections: inpUnitSelections, applyUnitSelections: applyUnitSelections,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas'); world = el('g', {}, svg);\n\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world); linksLayer = el('g', {}, world);\n\t\t\tnodesLayer = el('g', {}, world); labelsLayer = el('g', {}, world); rubberBandEl = el('line', {}, world); },\n");
 L.buildLayers();
@@ -53,6 +53,14 @@ CASES.push(Object.assign({ name: 'POWER pump, small (near its own flow floor)' }
 	const f = base(9); f.name = 'POWER pump, second supply on a head pattern'; f.reservoirs.push({ id: 'R2', head: 60, pat: 'HP' }); f.pipes.push({ id: 'P5', a: 'R2', b: 'J1', len: 200, d: 250 }); CASES.push(f);
 })();
 const runs = [];
+// a POWER pump filling a small tank to its maximum (the pump is then shut by the full tank), the demand draining it below the maximum, the pump resuming
+(function () {
+	const c = base(9); c.name = 'POWER pump filling a tank to its maximum is shut by the full tank (and, in EPANET itself, stays shut)';
+	c.tanks = [{ id: 'T1', elev: 40, init: 7.9, min: 0, max: 8, dia: 3 }];
+	c.junctions = [J('J1', 10, 0, 0), J('J2', 12, 8, 0)];
+	c.pipes = [{ id: 'P4', a: 'J1', b: 'T1', len: 200, d: 150 }, { id: 'P5', a: 'T1', b: 'J2', len: 300, d: 150 }];   // the pump feeds the tank only; the tank feeds the demand 
+	CASES.push(c);
+})();
 // a stated SPEED (EPANET cubes it for a POWER pump: hydcoeffs.c R * setting^(2 - N), N = -1)
 const speedCase = Object.assign({ name: 'POWER pump at a stated SPEED 0.85' }, base(9));
 [false, true].forEach((us) => { runs.push({ name: speedCase.name + ' | ' + (us ? 'US' : 'SI'), inp: G.build(speedCase, us, 0.5, false).replace(/(POWER [0-9.]+)/, '$1  SPEED 0.85'), c: speedCase, us }); });
@@ -147,6 +155,29 @@ console.log('-- 1. import then export, byte for byte');
 	const pu2 = L.currentModel().links.filter((l) => l.type === 'pump')[0];
 	ok('10 kW under LPS is 10 kW in the model', pu2 && pu2.power === 10, pu2 && pu2.power);
 	ok('EngCalcs.lpnPowerUnit: hp for a US flow unit, kW for the rest', EC.lpnPowerUnit('gpm', 'ft', 'in') === 'hp' && EC.lpnPowerUnit('lps', 'm', 'mm') === 'kw' && EC.lpnPowerUnit('mgd', 'm', 'mm') === 'hp' && EC.lpnPowerUnit('m3ps', 'ft', 'in') === 'hp' && EC.lpnPowerUnit('lph', 'm', 'mm') === 'kw');
+}
+
+// ---- 2c. a pump states a power or a curve, never both, through the one write seam (Properties, the Tables pane and every other door call setProp) ----
+{
+	console.log('-- 2c. one or the other');
+	setUnitSet('si');
+	const t = MINI('LPS', ' PU1\tR1\tJ1\tPOWER 10').replace('[END]', '[CURVES]\n C1\t0\t50\n C1\t10\t40\n C1\t20\t20\n\n[END]');
+	L.importInp({ name: 'c.inp', _text: t }); EC.lpnTimeArrived();
+	const pump = L.getDoc().links.filter((l) => l.type === 'pump')[0];
+	L.setProp(pump, 'curveId', 'C1');   // the table's head-curve column writes exactly this
+	let m = L.currentModel().links.filter((l) => l.type === 'pump')[0];
+	ok('stating a curve on a POWER pump clears the power, and the curve runs', !(L.effective(pump, 'power') > 0) && !(m.power > 0) && m.curveSI.length === 3 && m.h0 > 0, JSON.stringify([L.effective(pump, 'power'), m.power, m.curveSI.length]));
+	L.setProp(pump, 'power', 12);
+	m = L.currentModel().links.filter((l) => l.type === 'pump')[0];
+	ok('stating a power on a curve pump clears the curve, and the power runs', !L.effective(pump, 'curveId') && m.power === 12 && m.curveSI.length === 0, JSON.stringify([L.effective(pump, 'curveId'), m.power]));
+	L.setProp(pump, 'power', null);
+	ok('clearing the power leaves a pump with neither, and does not bring a curve back', !L.effective(pump, 'curveId') && !(L.effective(pump, 'power') > 0));
+	// a Well whose pump states a power is a pump with data (lpnDiagnose refused it as needing a head curve)
+	const well = (pw) => ({ nodes: [{ id: 'R', type: 'reservoir', head: 5, elev: 0 }, { id: 'J', type: 'junction', elev: 10, demand: 0 }], links: [
+		{ id: 'G', type: 'valve', valveType: 'GPV', from: 'R', to: 'J', diameter: 0.1, length: 0, k: 0, status: 'open', curvePoints: [[0, 0], [0.01, 1]] },
+		{ id: 'P', type: 'pump', from: 'J', to: 'R', diameter: 0.1, h0: 0, a: 0, b: 2, curveSI: [], status: 'open', power: pw }], wells: [{ id: 'W', gpv: 'G', pump: 'P' }] });
+	ok('a Well whose pump has a power is not refused as needing a curve; one with neither still is',
+		!EC.lpnDiagnose(well(5)).some((d) => d.code === 'well-no-curve') && EC.lpnDiagnose(well(undefined)).some((d) => d.code === 'well-no-curve'));
 }
 
 // ---- 3. a single instant, lpnSolve against lpnSolveEpanet ----

@@ -3988,7 +3988,6 @@ EngCalcs.pageConfig = {
 	lpn_inp_drop_well_tank: <?=json_encode($ec_lang['lpn_inp_drop_well_tank'])?>,
 	lpn_inp_drop_curve_long: <?=json_encode($ec_lang['lpn_inp_drop_curve_long'])?>,
 	lpn_inp_drop_curve_missing: <?=json_encode($ec_lang['lpn_inp_drop_curve_missing'])?>,
-	lpn_inp_drop_pump_other: <?=json_encode($ec_lang['lpn_inp_drop_pump_other'])?>,
 	lpn_inp_drop_pump_power_curve: <?=json_encode($ec_lang['lpn_inp_drop_pump_power_curve'])?>,
 	lpn_inp_drop_head_pattern: <?=json_encode($ec_lang['lpn_inp_drop_head_pattern'])?>,
 	lpn_inp_drop_pump_speed: <?=json_encode($ec_lang['lpn_inp_drop_pump_speed'])?>,

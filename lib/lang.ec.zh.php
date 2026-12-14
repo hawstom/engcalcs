@@ -2309,7 +2309,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='这些节点的需水量会在运行过
 $ec_lang['lpn_inp_drop_emitters']='这些节点带有喷洒或漏损系数。该系数已被保留并参与求解，但本页面目前尚无法查看或修改它。';
 $ec_lang['lpn_inp_drop_curve_long']='该水泵曲线超过三个点。已保留其最低点、中间点和最高点，因为本页面最多按三个点拟合曲线。';
 $ec_lang['lpn_inp_drop_curve_missing']='该水泵引用了一条不在文件中的曲线。该水泵已导入为无曲线，因此不产生水头。';
-$ec_lang['lpn_inp_drop_pump_other']='此水泵是按其消耗的功率来描述的，而不是按曲线描述。导入时没有曲线，因此它不会产生水头。';
 $ec_lang['lpn_inp_drop_head_pattern']='这些水库的水位会在运行过程中升降变化。它们的时间模式已完整导入，您看到的水位是时钟当前所示时刻的水位。';
 $ec_lang['lpn_inp_drop_pump_speed']='这些水泵的运行转速与其曲线测定时的转速不同，或在运行过程中转速会发生变化。转速及其时间模式已完整导入，您看到的水头是时钟当前所示时刻的水头。';
 $ec_lang['lpn_inp_drop_setting']='这些管道、水泵和阀门带有本页面无法保存的设定值。它们已被导入为开放状态。';

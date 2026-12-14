@@ -1236,11 +1236,14 @@
 	}
 
 	function isCurvedPump(link) {
-		// Must stay identical to the test in lpnToInp's [PUMPS] writer: a pump with no curve is
+		// Must stay identical to the test of lpnToInp's [PUMPS] writer for a HEAD row: a pump with neither a curve nor a power is
 		// written there as a short fat pipe, so it is a PIPE to every setter below. The two are
 		// held together by dev/lpn-spike/session-harness.js, which parses lpnToInp's own output.
-		return link.type === 'pump' && (link.h0 > 0 || link.a > 0);
+		// A pump with a power (isPowerPump) is the writer's other [PUMPS] row, a POWER row: a pump to the engine, with no curve for
+		// a setter to push (its power is set through setPumpPowers() and is in the signature).
+		return link.type === 'pump' && !(link.power > 0) && (link.h0 > 0 || link.a > 0);
 	}
+	function isPowerPump(link) { return link.type === 'pump' && link.power > 0; }
 
 	/**
 	 * The warm path's curve, and it is the SAME answer lpnToInp's [CURVES] writer states -- one
@@ -1368,7 +1371,7 @@
 			// type through a setter is not possible anyway: EPANET fixes a link's type when the
 			// file is read.
 			parts.push('l' + l.id + '\u0001' + l.type + '\u0001' + l.from + '\u0001' + l.to + '\u0001' + (l.valveFixed || '') +
-				'\u0001' + (isCurvedPump(l) ? 'c' : (l.type === 'pump' && l.power > 0 ? 'w' + l.power + ':' + l.pumpSpeed : 'p')) +
+				'\u0001' + (isCurvedPump(l) ? 'c' : (isPowerPump(l) ? 'w' + l.power + ':' + l.pumpSpeed : 'p')) +
 				// **HOW MANY POINTS A PUMP'S CURVE HAS IS A TOPOLOGY FACT** (Task 586). EPANET
 				// decides what KIND of pump curve it is holding -- a fitted power law or a
 				// piecewise-linear custom curve -- when the file is read, and setCurve() on a
@@ -1568,8 +1571,8 @@
 				pts = pumpCurvePoints(l);
 				p.setCurve(s.curveIdx[l.id], pts.x, pts.y);
 			} else if (l.type === 'pump') {
-				// Curveless pump: a stand-in pipe whose geometry lpnToInp fixes from the method,
-				// and the method is in the signature. Only its status can change.
+				// A constant-power pump (a POWER row: its power is in the signature and was set when the session opened), or a curveless one,
+				// a stand-in pipe whose geometry lpnToInp fixes from the method, and the method is in the signature. Only its status can change.
 			} else if (l.virtual) {
 				// A virtual pipe (Task 822) is the same stand-in: its geometry is fixed, only its status moves.
 			} else if (l.type === 'valve') {

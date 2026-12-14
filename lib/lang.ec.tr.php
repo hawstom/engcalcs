@@ -2309,7 +2309,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Bu düğümlerin talebi çalışma boyu
 $ec_lang['lpn_inp_drop_emitters']='Bu düğümlerin bir yağmurlama veya sızıntı katsayısı var. Korundu ve çözülüyor, ancak bu sayfada henüz onu görecek veya değiştirecek bir yer yok.';
 $ec_lang['lpn_inp_drop_curve_long']='Bu pompa eğrisinin üçten fazla noktası vardı. En düşük, orta ve en yüksek noktaları korundu, çünkü bu sayfa en fazla üç noktaya bir eğri uydurur.';
 $ec_lang['lpn_inp_drop_curve_missing']='Bu pompa, dosyada bulunmayan bir eğriye başvuruyor. Pompa eğrisiz geldi, bu yüzden hiç yük eklemiyor.';
-$ec_lang['lpn_inp_drop_pump_other']='Bu pompa bir eğriyle değil, çektiği güçle tanımlanıyor. Eğrisiz olarak geldi, bu yüzden hiç yük eklemiyor.';
 $ec_lang['lpn_inp_drop_head_pattern']='Bu rezervuarların su seviyesi çalışma boyunca yükselip alçalıyor. Desenleri tam olarak geldi ve gördüğünüz su seviyesi, saatin gösterdiği andaki seviyedir.';
 $ec_lang['lpn_inp_drop_pump_speed']='Bu pompalar, eğrilerinin ölçüldüğü hızdan farklı bir hızda çalışıyor veya çalışma boyunca hız değiştiriyor. Hız ve deseni tam olarak geldi ve gördüğünüz yük, saatin gösterdiği andaki yüktür.';
 $ec_lang['lpn_inp_drop_setting']='Bu borular, pompalar ve vanalar bu sayfanın tutamadığı bir ayar taşıyor. Açık olarak aktarıldılar.';

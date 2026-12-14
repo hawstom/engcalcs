@@ -6128,9 +6128,16 @@ var EngCalcs = EngCalcs || {};
 		wellTankAuto = true;
 		try { clearOverride(n, 'elev'); updateNode(n.id, true); } finally { wellTankAuto = false; }
 	}
+	var pumpEitherOr = false;
 	function setProp(el, prop, value) {
 		// A pressure tank's own limits, start level and volume curve are the Well's (syncPressureTank()): an edit through any door (Properties, Tables, Find and replace) is refused and says whose they are.
 		if (ownerOfProp(el, prop)) { setNotice(ownedSentence(ownerOfProp(el, prop))); return; }
+		// **A PUMP STATES A HEAD CURVE OR A POWER, NEVER BOTH** (EPANET's HEAD and POWER), and the rule is on the write seam so every door
+		// (Properties, Tables, Find and replace, paste) keeps it: stating one clears the other.
+		if (el && el.type === 'pump' && !pumpEitherOr) {
+			if (prop === 'curveId' && value && pumpPowerOf(el) > 0) { pumpEitherOr = true; try { setProp(el, 'power', null); } finally { pumpEitherOr = false; } }
+			else if (prop === 'power' && value > 0 && effective(el, 'curveId')) { pumpEitherOr = true; try { setProp(el, 'curveId', null); } finally { pumpEitherOr = false; } }
+		}
 		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
 		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
 		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
@@ -30397,7 +30404,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			set: function (l, v) {
 				var pw = (isFinite(v) && v > 0) ? v : null;
 				setProp(l, 'power', pw);
-				if (pw && effective(l, 'curveId')) { setProp(l, 'curveId', null); }
 			} };
 	}
 	function paneColSpeedPattern() {
@@ -79637,7 +79643,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				saveUndoSnapshot();
 				var pw = (isFinite(v) && v > 0) ? v : null;
 				setProp(l, 'power', pw);
-				if (pw && effective(l, 'curveId')) { setProp(l, 'curveId', null); }
 				afterPropertyEdit(l);
 				refreshPopupIfOpen();
 			}, pc.lpn_field_pump_power_tip, { el: l, prop: 'power' });
@@ -79687,8 +79692,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		sel.addEventListener('change', function () {
 			saveUndoSnapshot();
 			setProp(l, prop, sel.value || null);
-			// A pump states a head curve or a power, never both (renderPumpCurveFields()).
-			if (sel.value && prop === 'curveId' && kind === 'head' && l.type === 'pump' && pumpPowerOf(l) > 0) { setProp(l, 'power', null); }
 			afterPropertyEdit(l);
 			refreshPopupIfOpen();
 		});
