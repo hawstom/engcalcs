@@ -15,7 +15,7 @@ for what cannot be honoured.**
 - One tick in the existing survey import box: **Read the description as field codes**. It starts
   unticked every time. Unticked, the import is exactly the junctions-only Task 592 import.
 - The code table is in the box, per import, and stored nowhere (no new device storage).
-- The box's Asset type stays the answer for a point with no description or with a code the table
+- The box's Node type stays the answer for a point with no description or with a code the table
   does not hold.
 
 ## What is read
@@ -51,7 +51,7 @@ in the node's description.
   makes it a junction. Only points strictly between two nodes become vertices.
 - **A ring is never lost.** A stretch that would leave and return to the same node (a `CLO` line
   with no other node on it) makes its last vertex a junction, so the ring is two pipes, reported.
-- Pipes take the New assets defaults and an automatic length from their drawn geometry. A vertex on
+- Pipes take the New elements defaults and an automatic length from their drawn geometry. A vertex on
   a georeferenced project keeps the file's own double.
 - One undo snapshot for the whole file.
 

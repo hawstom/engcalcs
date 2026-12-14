@@ -4225,7 +4225,7 @@ EngCalcs.pageConfig = {
 	lpn_settings_id_prefixes: <?=json_encode($ec_lang['lpn_settings_id_prefixes'])?>,
 	lpn_settings_defaults: <?=json_encode($ec_lang['lpn_settings_defaults'])?>,
 	lpn_settings_defaults_note: <?=json_encode($ec_lang['lpn_settings_defaults_note'])?>,
-	<?php // Custom properties (ROADMAP Task 636): the design table under Settings > Assets, the
+	<?php // Custom properties (ROADMAP Task 636): the design table under Settings > Elements, the
 	      // rows it draws on every asset it applies to, and the sentence a value that breaks its
 	      // own design carries in its tip. ?>
 	lpn_cp_add: <?=json_encode($ec_lang['lpn_cp_add'])?>,

@@ -4,7 +4,7 @@
 
 **Sources:** Tom, 2026-11-15, "We should be rigorous, using element and asset appropriately" (ROADMAP Task 865). Mary, `dev/agents/market-researcher/asset-element-2026-11-14.md` (WaterGEMS and Qatium say element; Esri Utility Network and ISO 55000 say asset for the owned physical item; EPANET says component or object and never asset). Sue, `dev/agents/utility-planning-engineer/journal.md`, 2026-11-14 (the page's "asset" is register vocabulary, which is why it is wrong for a model element; keep it only for GIS IDs, registers and asset management; her own correction of an earlier "Asset properties" suggestion). Ground truth: `lib/lang.ec.en.php` as of this branch.
 
-This file is a proposal. No language file, JS fallback or harness has been changed. Tom approves the English first; a translation sprint follows.
+**Applied 2026-12-13 on `chore/element-asset`, to `lib/lang.ec.en.php` and the matching JS fallbacks only (no key renamed, no other language touched).** Tom's calls: survey strings (`lpn_survey_type_label`, `lpn_survey_codes_col_type`, `lpn_survey_note_code_unknown`) read "Node type"; `lpn_pgraph_which` reads "Graph which sub-element?"; the five Criticality strings (`lpn_crit_*`) keep "asset" ("it's about breaks"); `lpn_guide_text_popup` reads "the selected element, or of several selected elements"; `lpn_geojson_import_why_network` reads "network element"; the 119 plain swaps proceed. Held back because Tom typed or edited the wording himself: `lpn_ff_design_no_selection`, `lpn_sm_help`. `{asset}` placeholders are unchanged. A translation sprint follows.
 
 ## Counts
 
