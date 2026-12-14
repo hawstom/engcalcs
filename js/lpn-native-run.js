@@ -375,7 +375,7 @@
 		ids = [];
 		(model.links || []).forEach(function (l) {
 			var p;
-			if (l.type !== 'pump' || !l.speedPattern || !(l.h0 > 0 || l.a > 0) || l.h0Base === undefined) { return; }
+			if (l.type !== 'pump' || !l.speedPattern || !(l.h0 > 0 || l.a > 0 || l.power > 0) || (l.h0Base === undefined && !(l.power > 0))) { return; }
 			p = ((model.time && model.time.patterns) || []).filter(function (x) { return String(x.id) === String(l.speedPattern); })[0];
 			if (!p || (p.multipliers || []).some(function (v) { return !(v >= 0); })) { ids.push(l.id); }
 		});
@@ -480,7 +480,7 @@
 		ls = links.map(linkState);
 		ctl = compileControls(model, links, nodeById, tankById, warnings);
 		var speedPat = [];   // [k, pattern id] of each pump on a speed pattern (slice 3)
-		links.forEach(function (l, k) { if (ls[k].kind === 'pump' && l.speedPattern && l.h0Base !== undefined) { speedPat.push([k, l.speedPattern]); } });
+		links.forEach(function (l, k) { if (ls[k].kind === 'pump' && l.speedPattern && (l.h0Base !== undefined || l.power > 0)) { speedPat.push([k, l.speedPattern]); } });
 
 		// ---- PUMP ENERGY (slice 6): the pumps EPANET would list, in file order, with their sums ----
 		var ecfg = energyConfig(model), epumps = [], emax = 0, anyPumpLink = false;
@@ -1112,17 +1112,19 @@
 			if (st.s <= CLOSED) { initFlows[l.id] = 1e-6 * FT3 / FLOW_G; return; }
 			if (st.kind === 'pump') {
 				pc = l.curveSI && l.curveSI.length ? EC.lpnPumpFromCurve(l.curveSI) : null;
-				if (pc && pc.custom) { q0 = (pc.x[0] + pc.x[pc.x.length - 1]) / 2; }
+				if (l.power > 0) { q0 = FT3 / FLOW_G; }   // validate.c constpowerpump(): Q0 = 1 cfs
+				else if (pc && pc.custom) { q0 = (pc.x[0] + pc.x[pc.x.length - 1]) / 2; }
 				else if (st.a > 0 && st.b > 0 && st.h0 > 0) { qmax = Math.pow(st.h0 / st.a, 1 / st.b); q0 = qmax / 2; }
 				else { q0 = FT * area / FLOW_G; }
 				// a pump on a speed pattern starts from speed 1: its stated SPEED is discarded by the pattern (measured on EPANET's first trial)
-				initFlows[l.id] = (l.speedPattern && l.h0Base !== undefined ? 1 : (st.k > 0 ? st.k : 1)) * q0;
+				initFlows[l.id] = (l.speedPattern && (l.h0Base !== undefined || l.power > 0) ? 1 : (st.k > 0 ? st.k : 1)) * q0;
 				return;
 			}
 			initFlows[l.id] = FT * area / FLOW_G;
 		});
 
-		var vTrial, trialsSoFar;
+		var vTrial, trialsSoFar, pumpShut = {};
+		links.forEach(function (l, k) { if (ls[k].kind === 'pump' && l.power > 0) { pumpShut[k] = ls[k].s <= CLOSED; } });
 		for (;;) {
 			// ---- hydraul.c runhyd(): demands(), then controls(), then the solve ----
 			// demands()' last loop, setlinksetting() on a pump: the multiplier IS the speed.
@@ -1150,9 +1152,18 @@
 			ls.forEach(function (st, k) {
 				if (st.s === TEMPCLOSED) { sOpts.tempClosed[links[k].id] = true; }
 				if (st.s === XHEAD && st.kind === 'pump') { sOpts.xhead[links[k].id] = true; }
+				if (st.s === TEMPCLOSED && st.kind === 'pump' && links[k].power > 0) { sOpts.xhead[links[k].id] = true; }   // hydstatus.c pumpstatus(): a constant-power pump under TINY flow is TEMPCLOSED, and starts the next solve shut
 				if (st.kind === 'cv' && st.s === CLOSED) { sOpts.cvClosed[links[k].id] = true; }
 			});
-			if (opts.warm !== false && res) { sOpts.flows0 = Object.assign({}, res.flows, res.leakFlows || {}); sOpts.eflow0 = res.emitterQ; }
+			// hydraul.c resetpumpflow(): a constant-power pump that a control, a rule or a speed pattern re-opens from shut starts from its Q0,
+			// 1 cfs (validate.c constpowerpump()), and not from the flow it was holding shut. `pumpShut` is how each stood at the last solve.
+			var reopened = {};
+			links.forEach(function (l, k) {
+				if (ls[k].kind !== 'pump' || !(l.power > 0)) { return; }
+				if (pumpShut[k] && ls[k].s > CLOSED) { reopened[String(l.id)] = FT3 / FLOW_G; }
+				pumpShut[k] = ls[k].s <= CLOSED;
+			});
+			if (opts.warm !== false && res) { sOpts.flows0 = Object.assign({}, res.flows, res.leakFlows || {}, reopened); sOpts.eflow0 = res.emitterQ; }
 			else if (!res) { sOpts.flows0 = initFlows; }
 			res = solveInFeet(stepModel, sOpts);
 			if (!res.ok) { return { ok: false, issues: res.issues || [], t: htime }; }
@@ -1289,7 +1300,7 @@
 	// with no curve is written to EPANET as a pipe (js/lpn-epanet.js), so it is one here too.
 	function linkState(l) {
 		var closed, st = { s: OPEN, k: MISSING, kind: 'pipe' };
-		if (l.type === 'pump' && (l.h0 > 0 || l.a > 0)) {
+		if (l.type === 'pump' && (l.h0 > 0 || l.a > 0 || l.power > 0)) {
 			closed = (l.statusBase !== undefined ? l.statusBase : l.status) === 'closed';
 			st.kind = 'pump';
 			// The curve at speed 1. A page model carries it as h0Base/aBase beside its speed; a model
@@ -1301,7 +1312,7 @@
 			// A page model states its speed (0 included: OPEN at speed 0, pumpdata()); a speed pattern
 			// replaces it at the first step, before anything is solved.
 			st.s = closed ? CLOSED : OPEN;
-			st.k = closed ? 0 : (l.h0Base !== undefined && l.speed >= 0 ? l.speed : 1);
+			st.k = closed ? 0 : ((l.h0Base !== undefined || l.power > 0) && l.speed >= 0 ? l.speed : 1);
 			return st;
 		}
 		if (l.type === 'valve') {
@@ -1332,6 +1343,8 @@
 		if (st.kind === 'pump') {
 			if (st.s === CLOSED || st.k === 0) { c.status = 'closed'; return c; }
 			c.status = 'open';
+			// A constant-power pump has no curve to turn: the solver takes the speed and cubes it (EC.lpnPowerPumpCoeffs).
+			if (c.power > 0) { c.pumpSpeed = st.k; return c; }
 			c.h0 = st.h0 * st.k * st.k;
 			c.a = st.a * Math.pow(st.k, 2 - st.b);
 			// A custom (multi-point) curve is turned by js/lpn-solver.js itself, from its points
@@ -1390,7 +1403,7 @@
 				if (st.k === 0) { st.s = OPEN; return; }
 				// hydstatus.c pumpstatus() (XHEAD, a pump that cannot lift) then tankstatus(), both
 				// decided inside the solve, which reports each (res.pumpXhead, res.tankClosed).
-				st.s = xhead[String(l.id)] ? XHEAD : tankShut[String(l.id)] ? TEMPCLOSED : OPEN;
+				st.s = xhead[String(l.id)] ? (l.power > 0 ? TEMPCLOSED : XHEAD) : tankShut[String(l.id)] ? TEMPCLOSED : OPEN;
 				return;
 			}
 			if (st.k === MISSING || !(st.vt === 'PRV' || st.vt === 'PSV' || st.vt === 'FCV')) { return; }
@@ -1692,7 +1705,7 @@
 		function has(v) { return !(v === undefined || v === null || v === ''); }
 		c = { epump: EPUMP, ecost: 0, epat: null, dcost: 0, per: {}, bad: bad, spGrav: 1 };
 		((model.time && model.time.patterns) || []).forEach(function (p) { pats[String(p.id)] = true; });
-		(model.links || []).forEach(function (l) { if (l.type === 'pump' && (l.h0 > 0 || l.a > 0)) { pumps[String(l.id)] = true; } });
+		(model.links || []).forEach(function (l) { if (l.type === 'pump' && (l.h0 > 0 || l.a > 0 || l.power > 0)) { pumps[String(l.id)] = true; } });
 		if (model.hydraulics && typeof model.hydraulics.specificGravity === 'number' && isFinite(model.hydraulics.specificGravity)) {
 			c.spGrav = model.hydraulics.specificGravity;
 		}
@@ -1880,7 +1893,7 @@
 		});
 		['pipe', 'pump', 'valve'].forEach(function (ty) {
 			model.links.forEach(function (l, k) {
-				var asPipe = l.type === 'pump' && !(l.h0 > 0 || l.a > 0), t = asPipe ? 'pipe' : l.type === 'pump' || l.type === 'valve' ? l.type : 'pipe';
+				var asPipe = l.type === 'pump' && !(l.h0 > 0 || l.a > 0 || l.power > 0), t = asPipe ? 'pipe' : l.type === 'pump' || l.type === 'valve' ? l.type : 'pipe';
 				if (t !== ty) { return; }
 				links.push({
 					k: k, l: l, id: l.id, n1: ix[String(l.from)], n2: ix[String(l.to)],

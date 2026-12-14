@@ -50,6 +50,27 @@ EngCalcs.lpnGradMin = 1e-6 * 0.3048 / (0.3048 * 0.3048 * 0.3048);
 // that is lpnGradMin above -- and it must not be used as one.
 EngCalcs.lpnQMin = 1e-8;
 
+// **A CONSTANT-POWER PUMP, AS EPANET SOLVES IT** (EPANET `POWER` pump keyword; the vendored engine is OWA-EPANET 2.3.5).
+// src/validate.c constpowerpump():  R = -8.814 * P / Ucf[POWER], N = -1, H0 = 0
+//   (8.814 = 550 ft.lbf/s per hp / 62.4 lb/ft3, so h[ft] = 8.814 * P[hp] / Q[cfs]; P in hp; types.h KWperHP = 0.7457, and the one
+//   conversion of a stated kW to hp is the page's: see js/lpn-epanet.js setPumpPowers() for the engine's second one).
+// src/hydcoeffs.c pumpcoeff(), Ptype == CONST_HP, 2.3.5:  r = R * setting^(2 - N) = R * setting^3 (the power scales with the cube of
+//   the speed), hgrad = -r / q^2 on |Q|; a gradient above CBIG (1e8) makes the pump a closed link (P = 1/CBIG, Y = LinkFlow), one below
+//   CSMALL (1e-6) an open valve (P = 1/CSMALL, Y = LinkFlow); otherwise hloss = r / Q on the SIGNED flow, P = 1/hgrad, Y = hloss/hgrad.
+//   (EPANET 2.2 made the two extremes straight lines through zero, hloss = -hgrad Q, at CBIG and RQtol; 2.3 replaced that.) A closed
+//   pump or a setting of 0 is P = 1/CBIG as for every pump, and the caller handles that.
+// src/hydstatus.c pumpstatus(), 2.3: an open constant-power pump with flow under TINY (1e-6 cfs) is TEMPCLOSED, never XHEAD.
+// Everything here is EPANET's in SI: flow m3/s (1 cfs = 0.3048^3 m3/s), head m. Returns [P, Y]: the conductance (m3/s per m) and Y (m3/s).
+EngCalcs.lpnKwPerHp = 0.7457;
+EngCalcs.lpnPowerPumpCoeffs = function (kw, speed, q) {
+	var FT = 0.3048, CFS = FT * FT * FT, perFt = CFS / FT,   // conductance: cfs per ft, in m3/s per m
+		r = -8.814 * (kw / EngCalcs.lpnKwPerHp) * Math.pow(speed > 0 ? speed : 1, 3) * FT * CFS,   // m x m3/s
+		aq = Math.abs(q), hg = aq > 0 ? -r / aq / aq : Infinity;
+	if (hg > 1e8 / perFt) { return [1e-8 * perFt, q]; }
+	if (hg < 1e-6 / perFt) { return [1e6 * perFt, q]; }
+	return [1 / hg, (r / q) / hg];
+};
+
 // An emitter's discharge, m3/s: coefficient x |pressure head|^exponent, signed with the head. Below the junction's elevation it
 // is water entering the network (EPANET 2.2's default, Emitter Backflow allowed). The one place the law is written.
 EngCalcs.lpnEmitterFlow = function (coef, dh, exponent) {
@@ -893,6 +914,8 @@ EngCalcs.lpnSolve = function (model, options) {
 	// validate.c: a custom curve's Q0 is half way along its flows, any other pump's the middle sample of the
 	// three the bridge writes (0.5 of the flow at zero head); times the pump's speed.
 	function epPumpSeed(link) {
+		// validate.c constpowerpump(): Q0 = 1 cfs
+		if (link.power > 0) { return (typeof link.pumpSpeed === 'number' && link.pumpSpeed > 0 ? link.pumpSpeed : 1) * 0.3048 * 0.3048 * 0.3048; }
 		var sp = typeof link.pumpSpeed === 'number' && link.pumpSpeed > 0 ? link.pumpSpeed : 1, pc, q0;
 		pc = link.curveSI && link.curveSI.length ? EngCalcs.lpnPumpFromCurve(link.curveSI) : null;
 		if (pc && pc.custom) { q0 = (pc.x[0] + pc.x[pc.x.length - 1]) / 2; }
@@ -923,6 +946,9 @@ EngCalcs.lpnSolve = function (model, options) {
 		if (opts.epAcc && links[k].status !== 'closed' && links[k].type === 'pump') {
 			Q[k] = epPumpSeed(links[k]);
 		}
+		// hydraul.c initlinkflow(): a constant-power pump starts at its setting times Q0, 1 cfs (validate.c constpowerpump()), in
+		// either mode. A start at no flow would leave it closed to the iteration (its gradient is then CBIG).
+		if (links[k].type === 'pump' && links[k].power > 0 && links[k].status !== 'closed') { Q[k] = epPumpSeed(links[k]); }
 		// **A START FROM THE LAST SOLUTION** (Task 733, slice 7), as EPANET's period loop starts every step
 		// from the flows of the one before. Only a closed link's 0 is kept; an open one with no usable
 		// previous flow keeps the seed above.
@@ -1348,7 +1374,7 @@ EngCalcs.lpnSolve = function (model, options) {
 	var pumps = [], pX = new Uint8Array(links.length);
 	for (k = 0; k < links.length; k++) {
 		// A closed one too: a junction-pressure control can open it inside the solve (opts.pswitch).
-		if (links[k].type !== 'pump' || !(links[k].h0 > 0 || links[k].a > 0)) { continue; }
+		if (links[k].type !== 'pump' || !(links[k].h0 > 0 || links[k].a > 0 || links[k].power > 0)) { continue; }
 		pumps.push(k);
 		if (opts.xhead && opts.xhead[links[k].id]) { pX[k] = 1; }
 	}
@@ -1357,7 +1383,10 @@ EngCalcs.lpnSolve = function (model, options) {
 		for (t = 0; t < pumps.length; t++) {
 			k2 = pumps[t];
 			was = pX[k2];
-			pX[k2] = links[k2].status !== 'closed' &&
+			// hydstatus.c pumpstatus(): a constant-power pump has no head limit, only TEMPCLOSED when its flow is under TINY (1e-6 cfs)
+			pX[k2] = links[k2].power > 0
+				? (links[k2].status !== 'closed' && Q[k2] < 1e-6 * VCFS ? 1 : 0)
+				: links[k2].status !== 'closed' &&
 				headAt(links[k2].to, Hv) - headAt(links[k2].from, Hv) > links[k2].h0 + V_HTOL ? 1 : 0;
 			if (pX[k2] !== was) { change = true; }
 		}
@@ -1516,7 +1545,12 @@ EngCalcs.lpnSolve = function (model, options) {
 				// hydcoeffs.c pumpcoeff() reads |LinkFlow| as it stands (no floor), and a gradient under RQtol is a straight
 				// line through the shutoff head, h0 + hgrad q. Only the extended-period loop asks (`opts.epAcc`).
 				var qp = opts.epAcc ? aq : Math.max(aq, qMin);
-				if (!(link.h0 > 0) && !(link.a > 0)) {
+				if (link.power > 0) {
+					// A CONSTANT-POWER PUMP: EPANET's own law and linearization (EngCalcs.lpnPowerPumpCoeffs).
+					res = EngCalcs.lpnPowerPumpCoeffs(link.power, link.pumpSpeed, q);
+					G[k] = res[0];
+					y[k] = res[1];
+				} else if (!(link.h0 > 0) && !(link.a > 0)) {
 					// NO CURVE ENTERED -- the state every newly drawn pump is in, since nothing
 					// assigns a pump a curve it was not given. It neither adds nor loses head, in
 					// EITHER direction, so it is a plain lossless connection: the same gradient
@@ -1731,6 +1765,9 @@ EngCalcs.lpnSolve = function (model, options) {
 			// DampLimit and the solve is already within it. Applied only then, so every network
 			// without one does exactly the arithmetic it always did.
 			if (relax !== 1) { dq *= relax; qNew = Q[k] + dq; }
+			// hydsolver.c newlinkflows(): "Prevent flow in constant HP pumps from going negative": a correction (EPANET's dq is the
+			// negative of this one) larger than the flow itself is halved to Q/2, so the flow is never more than halved in a trial.
+			if (link.power > 0 && -dq > Q[k]) { dq = -Q[k] / 2; qNew = Q[k] + dq; }
 			sumAbsDq += Math.abs(dq);
 			sumAbsQ += Math.abs(qNew);
 			Q[k] = qNew;
@@ -2072,7 +2109,9 @@ EngCalcs.lpnReport = function (model, junctions, junctionIndex, byId, H, Q, meth
 			// the curve the user entered for it and does exactly what that curve says, including
 			// past its own zero-head flow.
 			var pcR = link.curveSI && link.curveSI.length ? EngCalcs.lpnPumpFromCurve(link.curveSI) : null;
-			headlosses[link.id] = pcR && pcR.custom
+			headlosses[link.id] = link.power > 0
+				? heads[link.from] - heads[link.to]   // a constant-power pump's loss is what the solve left across it (EN_HEADLOSS)
+				: pcR && pcR.custom
 				? EngCalcs.lpnCustomPumpCoeffs(pcR, link.pumpSpeed > 0 ? link.pumpSpeed : 1, Q[k])[0]
 				: -(link.h0 - link.a * Math.pow(Math.max(Math.abs(Q[k]), EngCalcs.lpnQMin), link.b));
 		} else {

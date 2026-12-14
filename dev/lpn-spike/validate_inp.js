@@ -172,7 +172,7 @@ async function checkFile(file) {
 		// EPA's Net1/Net2/Net3 usable here -- all three have tanks, which is exactly why the
 		// fixture beside this file had to be hand-written without any.
 		d.code === 'dangling-link' ||
-		d.code === 'valve-dropped' || d.code === 'pump-constant-power' || d.code === 'controls' ||
+		d.code === 'valve-dropped' || d.code === 'controls' ||
 		d.code === 'rules' || d.code === 'patterns' || d.code === 'extended-period' ||
 		d.code === 'headloss-formula' || d.code === 'pump-curve-reduced' || d.code === 'link-setting');
 	if (structural.length) {

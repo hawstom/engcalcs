@@ -5475,7 +5475,9 @@ var EngCalcs = EngCalcs || {};
 		// LIST CONTAINS**, for the reason stated for a curve above.
 			curveId: true, efficCurveId: true, typeId: true, fittingsId: true,
 		// A pump's relative speed and its speed pattern (Tom, 2026-10-12, as above).
-			speed: true, speedPattern: true },
+			speed: true, speedPattern: true,
+		// A constant-power pump's power (`POWER`), in the kW or hp the flow unit's system implies (pumpPowerUnit()).
+			power: true },
 		// A TEXT LABEL IS A THIRD GROUP (Task 407). `text` is what the note SAYS and `active` whether
 		// it is there at all, which together answer "this scenario has its own note" with no second
 		// mechanism. **ITS POSITION AND ITS LOOK ARE OVERRIDABLE TOO** (Tom, 2026-10-12: *"I moved a
@@ -5503,7 +5505,7 @@ var EngCalcs = EngCalcs || {};
 	// A Text's own look is stored bare too, as it always was (`sizeMult`, `align`...).
 	var LPN_BARE_PROP = { x: true, y: true, elev: true, bottomElev: true, minLevel: true, maxLevel: true, tankDiameter: true, volCurve: true,
 		minVolume: true, overflow: true,
-		mixingModel: true, mixingFraction: true, headPattern: true, speed: true, speedPattern: true,
+		mixingModel: true, mixingFraction: true, headPattern: true, speed: true, speedPattern: true, power: true,
 		sizeMult: true, align: true, valign: true, bold: true, rot: true, allZoom: true };
 	// **WHERE BASE KEEPS A JUNCTION'S `demands`** (R-369): row 0 is `_demand` plus two of these
 	// fields, and the rest of the list is `extraDemands`. A plain write to any of them edits Base
@@ -6400,7 +6402,7 @@ var EngCalcs = EngCalcs || {};
 			energyPrice: 'energy', energyPattern: 'energy',
 			// SPECULATION: Bentley's pump "Relative Speed Factor (Initial)" reads as an initial
 			// setting by its name; its pattern goes with it. Not confirmed from a cited page.
-			speed: 'initial', speedPattern: 'initial' },
+			speed: 'initial', speedPattern: 'initial', power: 'physical' },
 		// A Text's `active` is not topology: it takes nothing out of the solve, and Bentley keeps
 		// annotation outside the model altogether. **EVERY PROPERTY OF A TEXT IS IN THE TEXT
 		// CATEGORY**, its position and look included (2026-10-12): one note is one alternative's
@@ -30394,6 +30396,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			function (l, v) { setProp(l, 'speedPattern', v || null); }, true);
 	}
 	// A pump's relative speed as it is read everywhere: a blank is 1.
+	// **A PUMP'S POWER, IN THE UNIT EPANET STATES IT IN** (`POWER` in [PUMPS]): horsepower under a US flow unit, kilowatts
+	// under any other, decided by the flow unit exactly as the .inp writer decides its file's system (EngCalcs.lpnPowerUnit).
+	// There is no selector of its own; changing the flow unit reinterprets the typed number and never converts it.
+	function pumpPowerUnit() { return EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')); }
+	function pumpPowerOf(l) { var v = effective(l, 'power'); return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0; }
+	// The same power in kilowatts, for the solvers. EPANET's own factor (types.h KWperHP).
+	function pumpPowerKw(l) { var v = pumpPowerOf(l); return pumpPowerUnit() === 'hp' ? v * EngCalcs.lpnKwPerHp : v; }
 	function pumpSpeedOf(l) { var v = effective(l, 'speed'); return (typeof v === 'number' && isFinite(v)) ? v : 1; }
 	function paneColEnergyPrice() {
 		return { key: 'energyPrice', label: 'lpn_energy_price', em: 3.5, blank: true, prop: 'energyPrice',
@@ -49510,7 +49519,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		},
 		LPN_INP_TOK_LINK = {
 			length: '_length', diameter: '_diameter', roughness: '_roughness', k: '_k',
-			setting: '_setting', speed: 'speed'
+			setting: '_setting', speed: 'speed', power: 'power'
 		},
 		LPN_INP_TOK_POINT = { x: 'x', y: 'y' },
 		// A demand category's own base (Task 468). The parser and the document spell this one the
@@ -49705,6 +49714,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// column is not: the field must say what the file said.
 				if (typeof l.speed === 'number' && isFinite(l.speed) && l.speed !== 1) { out.speed = l.speed; }   // base-write: an imported document is born in Base
 				if (l.speedPattern) { out.speedPattern = l.speedPattern; }   // base-write: an imported document is born in Base
+				// A constant-power pump's power, in the file's own unit (kW or hp: pumpPowerUnit() shows it in the same one).
+				if (l.power > 0) { out.power = l.power; }   // base-write: an imported document is born in Base
 				// NO FITTED CURVE IS WRITTEN HERE (Task 390 step 5). pumpFit() derives h0/a/b at the
 				// solver handoff, so an imported pump carries exactly what the file stated and
 				// nothing of ours.
@@ -50081,9 +50092,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'emitters-not-editable': return pc.lpn_inp_drop_emitters || 'These junctions have a sprinkler or leak coefficient. It was kept, it is being solved, and each of them shows it in the Emitter coefficient box in its properties.';
 			case 'pump-curve-reduced': return pc.lpn_inp_drop_curve_long || 'This pump curve had more than three points. Its lowest, middle and highest points were kept, because this page fits a curve to three points at most.';
 			case 'pump-curve-missing': return pc.lpn_inp_drop_curve_missing || 'This pump refers to a curve that is not in the file. The pump was imported without a curve, so it adds no head.';
-			// A SPEED AND A SCHEDULE ARE KEPT AND SOLVED (Task 248.02). Only constant POWER is still
-			// a pump this page cannot describe, so it keeps the old sentence by itself.
-			case 'pump-constant-power': return pc.lpn_inp_drop_pump_other || 'This pump is described by the power it draws, rather than by a curve. It was imported without a curve, so it adds no head.';
+			// A SPEED AND A SCHEDULE ARE KEPT AND SOLVED (Task 248.02), and so is a constant POWER.
+			case 'pump-power-and-curve': return pc.lpn_inp_drop_pump_power_curve || 'These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.';
 			case 'pump-speed':
 			case 'pump-pattern': return pc.lpn_inp_drop_pump_speed || 'These pumps run at a speed other than the speed at which their curve was measured, or change speed over the run. The speed and its pattern were imported in full, and the head shown is the value at the time on the clock.';
 			case 'link-setting': return pc.lpn_inp_drop_setting || 'These pipes, pumps, and valves have a setting this page cannot hold. They were imported as open.';
@@ -79607,6 +79617,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {};
 		curveChooser(fields, l, 'curveId', 'head', pc.lpn_pump_curve_source || 'Pump head curve',
 			pc.lpn_pump_curve_source_tip);
+		// **OR A POWER, NOT BOTH** (EPANET's `POWER` pump): stating one clears the other, so what the box shows is what the
+		// solvers run. A blank or zero power is no power.
+		numberFieldPlain(fields,
+			pumpPowerUnit() === 'hp' ? (pc.lpn_field_pump_power_hp || 'Power (hp)') : (pc.lpn_field_pump_power_kw || 'Power (kW)'),
+			pumpPowerOf(l) || '',
+			function (v) {
+				saveUndoSnapshot();
+				var pw = (isFinite(v) && v > 0) ? v : null;
+				setProp(l, 'power', pw);
+				if (pw && effective(l, 'curveId')) { setProp(l, 'curveId', null); }
+				afterPropertyEdit(l);
+				refreshPopupIfOpen();
+			}, pc.lpn_field_pump_power_tip, { el: l, prop: 'power' });
 	}
 	/**
 	 * The chooser itself, shared by the pump's head curve, the pump's efficiency curve and the GPV's
@@ -79653,6 +79676,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		sel.addEventListener('change', function () {
 			saveUndoSnapshot();
 			setProp(l, prop, sel.value || null);
+			// A pump states a head curve or a power, never both (renderPumpCurveFields()).
+			if (sel.value && prop === 'curveId' && kind === 'head' && l.type === 'pump' && pumpPowerOf(l) > 0) { setProp(l, 'power', null); }
 			afterPropertyEdit(l);
 			refreshPopupIfOpen();
 		});
@@ -82845,6 +82870,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				out.curveSI = resolveCurvePoints(l).map(function (pt) {
 					return [toSI(pt[0], 'lpn_u_flow'), toSI(pt[1], 'lpn_u_elevhead')];
 				});
+				// **A CONSTANT-POWER PUMP HAS NO CURVE IN THE MODEL** (EPANET keeps one or the other, the last stated; here the
+				// power wins and the Properties box clears the other). Its power crosses in kW and both solvers apply EPANET's
+				// own law, speed included (js/lpn-solver.js lpnPowerPumpCoeffs), so nothing of the fitted curve may remain.
+				if (pumpPowerOf(l) > 0) {
+					out.power = pumpPowerKw(l);
+					out.h0 = 0; out.a = 0; out.curveSI = []; delete out.h0Base; delete out.aBase;
+				}
 			}
 			// **A VIRTUAL PIPE IS A CONNECTION WITH NO PHYSICS** (Task 822; dev/assemblies.md). It
 			// crosses to both solvers with length 0 and no minor loss, and `virtual` rides along so
