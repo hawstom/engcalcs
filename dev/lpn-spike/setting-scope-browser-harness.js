@@ -228,6 +228,13 @@ async function main() {
 				if (/^\d+(:\d\d)?\s*[ap]m$/i.test(v)) { attempts.push({ kind: 'fill', v: v.replace(/^\d+/, (n) => String(+n % 12 + 1)) }); }
 				attempts.push({ kind: 'fill', v: 'Z' + Date.now() % 997 });
 			}
+			// A menu with one choice (Control set in a project with one set) has nothing to change to,
+			// so the row cannot be driven; it is listed, not charged to "session".
+			if (!attempts.length && (await loc.evaluate((e) => e.tagName)) === 'SELECT') {
+				ok(`${c.sub} / ${c.label}: one choice, nothing to drive`, true);
+				inventory.push({ sub: c.sub, label: c.label, declared: c.declared, observed: 'not driven', oneChoice: true });
+				continue;
+			}
 			for (const t of attempts) {
 				await P(TAG);
 				try {
@@ -281,7 +288,8 @@ async function main() {
 				ok(`${c.sub} / ${c.label}: marker says ${c.declared}, the page stores it as ${observed}`, false, tried.join('; '));
 			}
 		}
-		ok(`${controls.length} rows driven, each stored where its marker says`, inventory.every((r) => r.observed === r.declared));
+		const driven = inventory.filter((r) => r.observed !== 'not driven' || !r.oneChoice);
+		ok(`${driven.length} rows driven, each stored where its marker says`, driven.every((r) => r.observed === r.declared));
 
 		console.log('\n--- the Tables pane: Width, and the tip on the divider ---');
 		await P(() => { document.getElementById('lpn_pane_btn').click(); });

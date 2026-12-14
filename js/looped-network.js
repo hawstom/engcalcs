@@ -63722,9 +63722,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		// Reverse direction acts on the selection when the press was on a selected asset, else on the asset pressed.
 		revRefs = ctxSel.some(function (r) { return r.kind === hit.kind && r.id === hit.id; }) ? ctxSel : [hitRef];
-		rows.push({ label: pc.lpn_edit_reverse || 'Reverse direction', enabled: selectionHasLink(revRefs),
-			tip: pc.lpn_reverse_off_tip || 'Select a pipe, pump or valve first.',
-			run: function () { reverseSelectedLinks(revRefs); } });
+		// Offered only where it can act: a node, a Text or a label alone has no direction to reverse.
+		if (selectionHasLink(revRefs)) {
+			rows.push({ label: pc.lpn_edit_reverse || 'Reverse direction', enabled: true,
+				run: function () { reverseSelectedLinks(revRefs); } });
+		}
 		if (hit.onLabel) { rows.push(ctxResetRow(hitRef)); }
 		openMapContextMenu(cx, cy, rows);
 	}
