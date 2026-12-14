@@ -687,7 +687,7 @@ $ec_lang['lpn_well_drawdown_curve_tip']='The curve in the Libraries box that giv
 $ec_lang['lpn_well_pump_curve_tip']='The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.';
 $ec_lang['lpn_assembly_explode_well_tip']='Separate this into its reservoir, drawdown valve, valve/pump node, pump, and discharge node, which stay in the network as ordinary elements.';
 $ec_lang['lpn_assembly_explode_welltank_tip']='Separate this into its reservoir, drawdown valve, valve/pump node, pump, tee/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.';
-$ec_lang['lpn_tool_plus_next']='Press it again for the next one: {next}.';
+$ec_lang['lpn_tool_cycle_to']='Press again to cycle to {forms}.';
 $ec_lang['lpn_assembly_up_head']='Upstream head';
 $ec_lang['lpn_assembly_down_head']='Downstream head';
 $ec_lang['lpn_assembly_explode']='Explode';
@@ -1536,14 +1536,6 @@ $ec_lang['lpn_georef_step1_hint']='The project stays fixed on the screen. Pan an
 $ec_lang['lpn_georef_detach']='Pick it up again';
 $ec_lang['lpn_georef_size_prompt']='Approximate project width east to west?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Shortcut: {key}';
-$ec_lang['lpn_tool_key_hint_two']='Shortcut: {key} or {key2}';
 $ec_lang['lpn_tool_add_chain_tip']='Chain junctions and pipes: specify a point on the map to add a junction, then specify each next point to add a pipe and a junction. Specify an existing node to continue from it. Press Escape to end the chain.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Shape';
@@ -1562,9 +1554,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Fit the whole network to the map window. T
 $ec_lang['lpn_tool_zoom_selection_tip']='Fit the selected assets to the map window. Select one or more assets first.';
 $ec_lang['lpn_tool_zoom_window_tip']='Specify corners or drag a rectangle. Press again for Zoom to fit.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Zoom in. Shortcut: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Zoom out. Shortcut: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Simple or complex find and replace';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

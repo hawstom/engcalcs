@@ -1441,14 +1441,6 @@ $ec_lang['lpn_georef_step1_hint']='Projeniz ekranda olduğu yerde kalır. Arkas�
 $ec_lang['lpn_georef_detach']='Tekrar al';
 $ec_lang['lpn_georef_size_prompt']='Projenin doğu-batı genişliği yaklaşık ne kadar?';
 // ---- The icon-only toolbar (dev/toolbar-icons.md) ----
-// One separator string, one composition site: a language that wants a colon, another dash, or the
-// explanation first changes this and nothing else.
-$ec_lang['lpn_tip_join']='{name} — {tip}';
-// **ONE STRING FOR EIGHT BUTTONS** (Task 595). The digit is substituted at render time from
-// LPN_TOOL_KEYS, so the mapping has a single home and no translator has to keep a number in step
-// with a keyboard handler. It is appended to each tool's own tip rather than written into it.
-$ec_lang['lpn_tool_key_hint']='Kısayol: {key} tuşuna basın.';
-$ec_lang['lpn_tool_key_hint_two']='Kısayol: {key} veya {key2} tuşuna basın.';
 $ec_lang['lpn_tool_add_chain_tip']='Düğümleri ve boruları zincirleyin: bir düğüm eklemek için haritada bir nokta belirtin, sonra her bir sonraki noktayı belirterek bir boru ve bir düğüm ekleyin. Oradan devam etmek için mevcut bir düğümü belirtin. Zinciri bitirmek için Esc tuşuna basın.';
 // The Shape tool (Task 779). The word is Tom's: "we call it a 'Shape'".
 $ec_lang['lpn_tool_add_shape']='Figür';
@@ -1467,9 +1459,7 @@ $ec_lang['lpn_tool_zoom_extent_tip']='Tüm şebekeyi harita penceresine sığdı
 $ec_lang['lpn_tool_zoom_selection_tip']='Seçili öğeleri harita penceresine sığdırın. Önce bir veya daha fazla öğe seçin.';
 $ec_lang['lpn_tool_zoom_window_tip']='Köşeleri belirtin veya bir dikdörtgen sürükleyin. Tümünü göster için tekrar basın.';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_in_tip']='Yakınlaştır. Kısayol: +';
 // Tom's wording, 2026-09-25.
-$ec_lang['lpn_zoom_out_tip']='Uzaklaştır. Kısayol: -';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_find_menu_tip']='Basit veya karmaşık bul ve değiştir';
 // **"Toolbar"** (Tom renamed it from "Toolbar key" to "Toolbar" on 2026-09-30).

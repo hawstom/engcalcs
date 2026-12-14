@@ -409,7 +409,7 @@ async function main() {
 		ok('plain F starts the Shape tool', hint === await L('lpn_mode_add_shape'), hint);
 		await P.keyboard.press('Escape'); await h.settle(150);
 		const tipBtn = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar [data-tool="add-shape"]'); if (!b) { return null; } const i = window.bootstrap && window.bootstrap.Tooltip.getInstance(b); return (i && i._config && i._config.title) || b.getAttribute('data-bs-original-title') || b.title || ''; });
-		ok('the toolbar button\'s tip names the key', typeof tipBtn === 'string' && tipBtn.indexOf((await L('lpn_tool_key_hint')).replace('{key}', 'F')) >= 0, tipBtn);
+		ok('the toolbar button\'s tip names the key', typeof tipBtn === 'string' && /\(F\)/.test(tipBtn.split('\n')[0]), tipBtn);
 		await P.keyboard.press('Control+f'); await h.settle(150);
 		ok('Ctrl+F does not start it', (await P.evaluate(() => (document.getElementById('lpn_mode_hint') || {}).textContent || '')) !== await L('lpn_mode_add_shape'));
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.slice(0, 2).join(' | '));
