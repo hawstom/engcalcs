@@ -157,6 +157,33 @@ console.log('-- 1. import then export, byte for byte');
 	ok('EngCalcs.lpnPowerUnit: hp for a US flow unit, kW for the rest', EC.lpnPowerUnit('gpm', 'ft', 'in') === 'hp' && EC.lpnPowerUnit('lps', 'm', 'mm') === 'kw' && EC.lpnPowerUnit('mgd', 'm', 'mm') === 'hp' && EC.lpnPowerUnit('m3ps', 'ft', 'in') === 'hp' && EC.lpnPowerUnit('lph', 'm', 'mm') === 'kw');
 }
 
+// ---- 1b. a POWER EPANET refuses (input3.c pumpdata(): error 202) is reported by name, kept verbatim, and refused by name in both engines ----
+async function badPowers() {
+	console.log('-- 1b. a POWER that is not a number above zero');
+	setUnitSet('si');
+	const MOD = EC;
+	for (const tok of ['0', '-5', 'abc', '0.0']) {
+		const text = MINI('LPS', ' PU1\tR1\tJ1\tPOWER ' + tok);
+		const { parsed, doc } = importDoc(text);
+		const d = parsed.dropped.filter((x) => x.code === 'pump-power-invalid')[0];
+		ok('POWER ' + tok + ' is reported as pump-power-invalid, carrying the token', !!d && d.detail === tok && d.ids[0] === 'PU1', JSON.stringify(parsed.dropped.map((x) => [x.code, x.detail])));
+		const out = EC.lpnExportInp(doc);
+		ok('  and exports as the file wrote it', out.ok && JSON.stringify(tokens(out.inp, 'PUMPS')[0]) === JSON.stringify(['PU1', 'R1', 'J1', 'POWER', tok]), out.ok && JSON.stringify(tokens(out.inp, 'PUMPS')));
+		L.importInp({ name: 'p.inp', _text: text }); EC.lpnTimeArrived();
+		const m = L.currentModel();
+		const dg = EC.lpnDiagnose(JSON.parse(JSON.stringify(m)));
+		ok('  and lpnDiagnose refuses it by name', dg.some((x) => x.code === 'pump-power-invalid' && x.ids[0] === 'PU1'), JSON.stringify(dg));
+		const nat = EC.lpnSolve(JSON.parse(JSON.stringify(m)), {}), epa = await EC.lpnSolveEpanet(JSON.parse(JSON.stringify(m)), { moduleUrl: MODULE_URL });
+		ok('  in the built-in solver and in the EPANET bridge', !nat.ok && !epa.ok && (nat.issues || []).some((x) => x.code === 'pump-power-invalid') && (epa.issues || []).some((x) => x.code === 'pump-power-invalid'), JSON.stringify([nat.ok, epa.ok]));
+	}
+	// stating a power or a curve afterwards clears the refusal
+	const text = MINI('LPS', ' PU1\tR1\tJ1\tPOWER 0');
+	L.importInp({ name: 'p.inp', _text: text }); EC.lpnTimeArrived();
+	const pump = L.getDoc().links.filter((l) => l.type === 'pump')[0];
+	L.setProp(pump, 'power', 5);
+	ok('typing a power on such a pump removes the refusal', !EC.lpnDiagnose(L.currentModel()).some((x) => x.code === 'pump-power-invalid'));
+}
+
 // ---- 2c. a pump states a power or a curve, never both, through the one write seam (Properties, the Tables pane and every other door call setProp) ----
 {
 	console.log('-- 2c. one or the other');
@@ -203,6 +230,7 @@ async function staticCompare(run) {
 	setUnitSet('us');
 	await warmEpanet();
 	await engineProbe();
+	await badPowers();
 	console.log('-- 2 and 3. a single instant: the law, then lpnSolve against lpnSolveEpanet');
 	let worst = { dH: 0, dQ: 0 }, n = 0, bad = 0;
 	for (const run of runs) {

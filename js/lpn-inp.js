@@ -1345,12 +1345,16 @@
 					// **A CONSTANT-POWER PUMP KEEPS ITS POWER AS THE FILE STATED IT** (kW in an SI file, hp in a US one,
 					// which is the unit the page shows it in -- EngCalcs.lpnPowerUnit), token and all, so an unedited
 					// export writes back what came in. Both solvers run EPANET's own law for it (EngCalcs.lpnPowerPumpCoeffs).
-					// A value EPANET refuses (not above 0, input3.c pumpdata() error 202) leaves a pump with no data,
-					// which is a curveless pump here too.
+					// A value EPANET refuses (not a number above 0, input3.c pumpdata() error 202) is reported by name and kept
+					// verbatim (`powerRaw`), so the export writes the file's own text back and both engines refuse the pump by
+					// name (EngCalcs.lpnDiagnose, 'pump-power-invalid'), as EPANET refuses the file.
 					var pw = num(r[j + 1], 0);
 					if (pw > 0) {
 						if (pump.curveId) { drop('pump-power-and-curve', [r[0]], pump.curveId, 'link'); delete pump.curveId; }
 						pump.power = mergeTok(pump, 'power', r[j + 1], pw);
+					} else {
+						drop('pump-power-invalid', [r[0]], r[j + 1], 'link');
+						pump.powerRaw = String(r[j + 1] === undefined ? '' : r[j + 1]);
 					}
 					j++;
 				} else if (kw === 'SPEED') {
@@ -3545,11 +3549,12 @@
 				var cname = eff(lk, 'curveId'),
 					pcurve = cname ? curveById[cname] : null,
 					pts = pcurve ? EngCalcs.lpnCurvePoints(pcurve) : [];
-				var ppow = eff(lk, 'power');
-				if (typeof ppow === 'number' && isFinite(ppow) && ppow > 0) {
+				var ppow = eff(lk, 'power'),
+					powBad = !(typeof ppow === 'number' && isFinite(ppow) && ppow > 0) && !pts.length && lk.powerRaw !== undefined;
+				if ((typeof ppow === 'number' && isFinite(ppow) && ppow > 0) || powBad) {
 					// **A CONSTANT-POWER PUMP** states `POWER p` in place of `HEAD c`, in the file's own power unit (kW or hp,
 					// the unit the page shows it in), with the same SPEED / PATTERN pairs and the same token rule as a curve pump.
-					var powRow = [lk.id, lk.from, lk.to, 'POWER ' + n(PLAIN, lk, 'power', ppow)],
+					var powRow = [lk.id, lk.from, lk.to, 'POWER ' + (powBad ? lk.powerRaw : n(PLAIN, lk, 'power', ppow))],
 						psp2 = eff(lk, 'speed');
 					if (typeof psp2 === 'number' && isFinite(psp2) && psp2 !== 1) { powRow.push('SPEED ' + n(PLAIN, lk, 'speed', psp2)); }
 					if (eff(lk, 'speedPattern')) { powRow.push('PATTERN ' + String(eff(lk, 'speedPattern'))); }

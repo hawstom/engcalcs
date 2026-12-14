@@ -6135,6 +6135,8 @@ var EngCalcs = EngCalcs || {};
 		// **A PUMP STATES A HEAD CURVE OR A POWER, NEVER BOTH** (EPANET's HEAD and POWER), and the rule is on the write seam so every door
 		// (Properties, Tables, Find and replace, paste) keeps it: stating one clears the other.
 		if (el && el.type === 'pump' && !pumpEitherOr) {
+			if (prop === 'curveId' && value) { delete el.powerRaw; }   // the file's refused POWER is gone once a curve is stated
+			if (prop === 'power') { delete el.powerRaw; }              // and once a power is typed (or cleared)
 			if (prop === 'curveId' && value && pumpPowerOf(el) > 0) { pumpEitherOr = true; try { setProp(el, 'power', null); } finally { pumpEitherOr = false; } }
 			else if (prop === 'power' && value > 0 && effective(el, 'curveId')) { pumpEitherOr = true; try { setProp(el, 'curveId', null); } finally { pumpEitherOr = false; } }
 		}
@@ -43097,8 +43099,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			{ has: pump, keys: ['_curveId'], props: ['curveId'], label: pc.lpn_pump_curve_source || 'Pump head curve' },
 			{ has: function (d) { return d.type === 'valve' && d.valveType === 'GPV'; }, keys: ['_curveId'], props: ['curveId'],
 				label: pc.lpn_gpv_curve_source || 'Valve head loss curve' },
-			{ has: pump, keys: ['_efficCurveId'], props: ['efficCurveId'], label: pc.lpn_pump_effic_curve || 'Pump efficiency curve' },
 			{ has: pump, keys: ['power'], props: ['power'], label: pumpPowerLabel() },
+			{ has: pump, keys: ['_efficCurveId'], props: ['efficCurveId'], label: pc.lpn_pump_effic_curve || 'Pump efficiency curve' },
 			{ has: pump, keys: ['speed'], props: ['speed'], none: [1], label: pc.lpn_field_pump_speed || 'Relative speed' },
 			{ has: pump, keys: ['speedPattern'], props: ['speedPattern'], label: pc.lpn_field_speed_pattern || 'Speed pattern' },
 			{ has: pump, keys: ['_energyPrice'], props: ['energyPrice'], label: pc.lpn_energy_price || 'Price of power' },
@@ -49734,6 +49736,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (l.speedPattern) { out.speedPattern = l.speedPattern; }   // base-write: an imported document is born in Base
 				// A constant-power pump's power, in the file's own unit (kW or hp: pumpPowerUnit() shows it in the same one).
 				if (l.power > 0) { out.power = l.power; }   // base-write: an imported document is born in Base
+				if (l.powerRaw !== undefined) { out.powerRaw = l.powerRaw; }   // a POWER EPANET refuses, kept as the file wrote it
 				// NO FITTED CURVE IS WRITTEN HERE (Task 390 step 5). pumpFit() derives h0/a/b at the
 				// solver handoff, so an imported pump carries exactly what the file stated and
 				// nothing of ours.
@@ -50111,6 +50114,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'pump-curve-reduced': return pc.lpn_inp_drop_curve_long || 'This pump curve had more than three points. Its lowest, middle and highest points were kept, because this page fits a curve to three points at most.';
 			case 'pump-curve-missing': return pc.lpn_inp_drop_curve_missing || 'This pump refers to a curve that is not in the file. The pump was imported without a curve, so it adds no head.';
 			// A SPEED AND A SCHEDULE ARE KEPT AND SOLVED (Task 248.02), and so is a constant POWER.
+			case 'pump-power-invalid': return pc.lpn_inp_drop_pump_power_invalid || 'These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.';
 			case 'pump-power-and-curve': return pc.lpn_inp_drop_pump_power_curve || 'These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.';
 			case 'pump-speed':
 			case 'pump-pattern': return pc.lpn_inp_drop_pump_speed || 'These pumps run at a speed other than the speed at which their curve was measured, or change speed over the run. The speed and its pattern were imported in full, and the head shown is the value at the time on the clock.';
@@ -79645,7 +79649,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				setProp(l, 'power', pw);
 				afterPropertyEdit(l);
 				refreshPopupIfOpen();
-			}, pc.lpn_field_pump_power_tip, { el: l, prop: 'power' });
+			}, pc.lpn_field_pump_power_tip || 'The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.', { el: l, prop: 'power' });
 	}
 	/**
 	 * The chooser itself, shared by the pump's head curve, the pump's efficiency curve and the GPV's
@@ -82890,7 +82894,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (pumpPowerOf(l) > 0) {
 					out.power = pumpPowerKw(l);   // base-write: the solver's model, not an asset
 					out.h0 = 0; out.a = 0; out.curveSI = []; delete out.h0Base; delete out.aBase;
-				}
+				} else if (l.powerRaw !== undefined && !out.curveSI.length) { out.powerInvalid = String(l.powerRaw); }
 			}
 			// **A VIRTUAL PIPE IS A CONNECTION WITH NO PHYSICS** (Task 822; dev/assemblies.md). It
 			// crosses to both solvers with length 0 and no minor loss, and `virtual` rides along so
@@ -83142,6 +83146,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// The two valve data faults (Task 733; Tom, 2026-10-18): EPANET refuses both, so both engines do.
 		if (issue.code === 'valve-conflict') { return (pc.lpn_diag_valve_conflict || 'These control valves are joined to each other in a way EPANET does not allow, such as two pressure reducing valves in series. Insert a short pipe between them:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'well-levels') { return (pc.lpn_diag_well_levels || 'These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'pump-power-invalid') { return (pc.lpn_diag_pump_power_invalid || 'The power of these pumps is not a number above zero. State a power above zero or choose a head curve:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'well-no-curve') { return (pc.lpn_diag_well_no_curve || 'These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'gpv-curve-order') { return (pc.lpn_diag_gpv_curve_order || 'The head loss curves of these general purpose valves cannot be read: each flow must be greater than the one before it, and a curve with one point needs a flow above zero:') + ' ' + issue.ids.join(', '); }
 		// A [RULES] block EPANET would refuse to read, named by rule in both engines (Task 733).

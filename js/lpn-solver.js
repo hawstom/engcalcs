@@ -682,6 +682,9 @@ EngCalcs.lpnDiagnose = function (model, options) {
 		if (g && p && (!(g.curvePoints && g.curvePoints.length) || !(p.curveSI && p.curveSI.length || p.power > 0))) { wellsBare.push(w.id); }   // a pump with a power is a pump with data
 	});
 	if (wellsBare.length > 0) { issues.push({ code: 'well-no-curve', ids: wellsBare }); }
+	// A POWER that EPANET refuses (input3.c pumpdata(): not a number above 0 is error 202), refused by name in both engines.
+	var badPower = model.links.filter(function (l) { return l.type === 'pump' && l.powerInvalid !== undefined; }).map(function (l) { return l.id; });
+	if (badPower.length > 0) { issues.push({ code: 'pump-power-invalid', ids: badPower }); }
 	// A WELL'S PUMP CONTROL LEVELS (Task 822): on below off, each between the tank's minimum and maximum depth (metres on the model).
 	var wellsLevels = [];
 	(model.wells || []).forEach(function (w) {
