@@ -180,7 +180,7 @@ Never call it "preview". Scope: `dev/looped-network-calculator-scope.md`; ROADMA
   it states its ~30 m accuracy in the interface, not in a comment. A burst of drawing is one batch
   of requests, never one per node.
 - **GROUND ELEVATION THAT FOLLOWS THE DEM** (Task 867; Tom, 2026-12-13, yes to all three): Elevation source's third
-  value, `Mapbox DEM, following moves` (`'follow'`), reads the DEM at placement as `Mapbox DEM` does and marks the new
+  value, `Mapbox DEM, updated when moved` (`'follow'`), reads the DEM at placement as `Mapbox DEM` does and marks the new
   node `demFollow`, so a move by any route (all go through `writeNodeCoord()`) refills its elevation at the new spot,
   once the move settles (600 ms batch, `flushTerrainForMovedNodes()`). **(a)** The mark ends when the user types an
   elevation on the node, the pattern of a Well's tee (`wellTeeFollowEnd()`): in Base everywhere, in a scenario for that

@@ -32867,7 +32867,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (s === 'settings.nodeElevSource' || s === 'settings.defaults.nodeElevSource') {
 			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
-				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, following moves']];
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, updated when moved']];
 		}
 		if (s === 'project.basemap' || s === 'project.basemapLast') {
 			return [['osm', pc.lpn_settings_row_basemap_osm || 'Street map'],
@@ -41327,7 +41327,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// is one request after it ends and a multi-select move is one request for all of them. The ids are read at the place they ended.
 	// **WHAT THE REFILL WAITS FOR**: no drag in progress (a pause with the button held is not the end of the move), and no other fill
 	// in flight (the new-node fill, or Find and replace from the DEM: lpnTerrainFillFor() would refuse with a notice and the refill would be lost),
-	// so it keeps the ids and tries again quietly. **WHAT CANCELS IT**: an Undo or Redo (`undoRestoreGen`: the state it was for is gone) and a
+	// so it keeps the ids and tries again quietly. **WHAT CANCELS IT**: an Undo or Redo (`undoRestoreGen`: the state it was for is gone; Undo and Redo queue nothing, the snapshot holds place and elevation together) and a
 	// change of scenario (the move was that scenario's own). **UNDO**: the refill joins the move's undo step while nothing was pushed
 	// between the move and the refill (`undoPushSerial`); if an edit came between, the refill is a step of its own, so an Undo of that edit can
 	// never swallow the refill and leave the place and the ground of one node from two different steps.
@@ -41352,29 +41352,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Still a follower (a typed elevation or a delete may have come first), and not part of a grouping, whose members place together.
 		keep = ids.filter(function (id) { var n = nodeById(id); return n && nodeDemFollowing(n) && !assemblyOfNode(id); });
 		if (!keep.length) { return; }
-		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their elevation, not read from Mapbox DEM: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
+		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
 		pts = terrainPointsForIds(keep);
 		// A spot off the terrain map has no reading: the node keeps its old elevation, and says so.
 		plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
 		off = plan && plan.unplaced ? plan.unplaced : [];
 		if (off.length) {
-			setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their elevation, not read from Mapbox DEM: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
+			setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
 			pts = pts.filter(function (p) { return off.indexOf(p.id) < 0; });
 		}
 		if (!pts.length) { return; }
 		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial };
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
-	}
-	// Where each follower stands, to see which an Undo or Redo moved: those are refilled for the place they now stand.
-	function followerPlaces() {
-		var o = {};
-		doc.nodes.forEach(function (n) { if (n.demFollow) { o[n.id] = effective(n, 'x') + ',' + effective(n, 'y'); } });
-		return o;
-	}
-	function requeueMovedFollowers(was) {
-		doc.nodes.forEach(function (n) {
-			if (n.demFollow && was[n.id] !== undefined && was[n.id] !== effective(n, 'x') + ',' + effective(n, 'y') && nodeDemFollowing(n)) { queueTerrainForMovedNode(n.id); }
-		});
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
@@ -62543,7 +62532,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					ok: breakPc.lpn_settings_table_yes || 'Yes', cancel: breakPc.lpn_settings_table_no || 'No' }, function (yes) {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					if (yes) { breakPipeAtPoint(breakLink, breakType, px0, py0, breakAt); }
+					if (yes) { markDemFollow(breakPipeAtPoint(breakLink, breakType, px0, py0, breakAt).node); }
 					// No places the node where the press was, unsnapped: a node left on the line and
 					// joined to nothing would look connected (Perry's review).
 					else { markDemFollow(addNode(breakType, w.x, w.y)); }
@@ -67609,7 +67598,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
 				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
-				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, following moves']].forEach(function (o) {
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, updated when moved']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
@@ -81730,17 +81719,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function clearUndo() { undoStack.length = 0; redoStack.length = 0; paneFilterForgetEdits(); }
 	function undo() {
 		if (undoStack.length === 0) { return; }
-		var snap = undoStack.pop(), was = followerPlaces();
+		var snap = undoStack.pop();
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
-		requeueMovedFollowers(was);
 	}
 	function redo() {
 		if (redoStack.length === 0) { return; }
-		var snap = redoStack.pop(), was = followerPlaces();
+		var snap = redoStack.pop();
 		pushBounded(undoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
-		requeueMovedFollowers(was);
 	}
 	// The state being left, recorded the same way `snap` was: a snapshot carrying the whole
 	// `project` (Delete network's) is answered by one that carries it too, so Redo drops again

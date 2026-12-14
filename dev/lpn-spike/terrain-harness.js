@@ -307,6 +307,11 @@ const L = loadLoopedNetwork(
 	"\t\tserialize: function () { return JSON.parse(JSON.stringify(serializeProject())); },\n" +
 	"\t\treopen: function (saved) { applySaved(JSON.parse(JSON.stringify(saved))); },\n" +
 	"\t\tmark: markDemFollow,\n" +
+	"\t\taddPipe: function (a, b) { return addLink('pipe', a, b, []); },\n" +
+	"\t\tbreakMark: function (pipeId, x, y) { return markDemFollow(breakPipeAtPoint(linkById(pipeId), 'junction', x, y, null).node); },\n" +
+	// What the open scenario holds for a node: its own overrides and the values in the alternatives it names (a scenario may keep a category in one).
+	"\t\tovOf: function (id) { var k = ovKey(nodeById(id)), o = {}, s = activeScenario(); Object.assign(o, (s.overrides || {})[k] || {});\n" +
+	"\t\t\t(storedList('alt') || []).forEach(function (a) { if (a.values && a.values[k] && (s.alternatives || {})[a.category] === a.id) { Object.assign(o, a.values[k]); } }); return o; },\n" +
 	"\t\tsetDrag: function (v) { drag = v; },\n" +
 	"\t\tredo: redo,\n" +
 	"\t\tinScenario: function (id) { if (!scenarioById(id)) { scenarios.push({ id: id, name: id, parent: baseScenario().id, overrides: {} }); } project.activeScenario = id; },\n" +
@@ -754,6 +759,7 @@ function runFill(answers) {
 
 	// ---- 6b2. GROUND ELEVATION THAT FOLLOWS THE DEM (Task 867) ---------------------------------
 	// The stub's terrain is a plane (surface()), so the elevation a node should hold is known in advance from where it stands.
+	let breakId = null;
 	{
 		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
 		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;   // one pixel of the plane is about 10 m of ground; the plane slopes
@@ -764,7 +770,7 @@ function runFill(answers) {
 		L.mark(L.addNode('junction', 0, 0)); L.place('J2', -122.4, 37.801);
 		L.mark(L.addNode('tank', 0, 0)); L.place('T1', -122.4, 37.802);
 		L.mark(L.addNode('reservoir', 0, 0)); L.place('R1', -122.4, 37.803);
-		ok('867: nodes placed under Mapbox DEM, following moves, carry the mark; a reservoir does not',
+		ok('867: nodes placed under Mapbox DEM, updated when moved, carry the mark; a reservoir does not',
 			L.node('J1').demFollow === true && L.node('J2').demFollow === true && L.node('T1').demFollow === true && !L.node('R1').demFollow,
 			JSON.stringify(['J1', 'J2', 'T1', 'R1'].map(id => !!L.node(id).demFollow)));
 		confirmAnswers = [true];
@@ -852,7 +858,7 @@ function runFill(answers) {
 			ok('867: the refill is made once the drag has ended', near(L.elev('J1'), want(-122.15, 37.9)) && L.elev('J1') !== e, String(L.elev('J1')));
 		}
 
-		// An Undo while the refill is on the wire cancels it; a Redo that changes a follower's place queues it.
+		// An Undo while the refill is on the wire cancels it. Undo and Redo queue nothing: the snapshot holds the place and the elevation together.
 		{
 			const e = L.elev('J1'), xy = [L.node('J1').x, L.node('J1').y];
 			L.snapshot();
@@ -861,10 +867,45 @@ function runFill(answers) {
 			L.undo();   // before the tile answers
 			await settle();
 			ok('867: an Undo before the refill lands cancels it (place and elevation both as before)', L.elev('J1') === e && L.node('J1').x === xy[0] && L.node('J1').y === xy[1], String(L.elev('J1')));
-			L.redo();
-			ok('867: a Redo that moves a follower queues its refill', L.movedQueued() === 1);
+			ok('867: ...and the Undo queued no refill', L.movedQueued() === 0);
+			// Landed refill, then Undo and Redo: the moved place comes back with the refilled elevation, and nothing is fetched.
+			L.snapshot();
+			L.move('J1', -122.0, 37.96);
 			L.flushMoved(); await settle();
-			ok('867: ...and it is refilled for the place it now stands', near(L.elev('J1'), want(-122.05, 37.95)), String(L.elev('J1')));
+			const eNew = L.elev('J1'), xNew = L.node('J1').x;
+			ok('867: the refill landed', near(eNew, want(-122.0, 37.96)));
+			tileRequests = 0;
+			L.undo();
+			ok('867: Undo takes back the place and the refilled elevation together, queueing nothing', L.node('J1').x !== xNew && L.elev('J1') === e && L.movedQueued() === 0, String(L.elev('J1')));
+			L.redo();
+			ok('867: Redo restores the moved place with the refilled elevation, queueing nothing', L.node('J1').x === xNew && L.elev('J1') === eNew && L.movedQueued() === 0, String(L.elev('J1')));
+			L.flushMoved(); await settle();
+			ok('867: ...and nothing was fetched for either', tileRequests === 0, tileRequests + ' requests');
+		}
+
+		// In a scenario: a move and an Undo leave no elevation override, and Base is untouched.
+		{
+			const baseElev = L.elev('J1'), baseX = L.node('J1').x;
+			L.inScenario('s4');
+			L.snapshot();
+			L.move('J1', -121.0, 38.4);
+			L.flushMoved(); await settle();
+			const ov = L.ovOf('J1') || {};
+			ok('867: in a scenario the move and the refill are the scenario\'s own overrides, Base untouched', typeof ov.elev === 'number' && typeof ov.x === 'number' && L.node('J1').elev === baseElev && L.node('J1').x === baseX, JSON.stringify(ov));
+			L.undo();
+			const ov2 = L.ovOf('J1') || {};
+			ok('867: Undo in the scenario leaves no elevation override and no moved place', !('elev' in ov2) && !('x' in ov2) && L.node('J1').elev === baseElev && L.movedQueued() === 0, JSON.stringify(ov2));
+			L.inScenario('base');
+		}
+
+		// A node inserted on a pipe is a placed node, and follows.
+		{
+			const a = L.addNode('junction', 0, 0).id, b = L.addNode('junction', 0, 0).id;
+			L.place(a, -122.4, 37.7); L.place(b, -122.4, 37.72);
+			const pipe = L.addPipe(a, b);
+			const mid = L.breakMark(pipe.id, L.node(a).x, (L.node(a).y + L.node(b).y) / 2);
+			ok('867: a node inserted on a pipe is marked', mid.demFollow === true);
+			breakId = mid.id;
 		}
 
 		// An edit between the move and the refill: the refill is a step of its own, so Undo of the edit cannot swallow it.
@@ -910,10 +951,15 @@ function runFill(answers) {
 			L.flushNewNodes(); await settle();
 			const t2 = L.node(t2id), ground0 = t2.elev, level0 = t2._level;
 			ok('867: the new tank has a blank base', t2.bottomElev === undefined && typeof ground0 === 'number');
+			L.snapshot();
 			L.move(t2id, -122.3, 37.99);
 			L.flushMoved(); await settle();
 			ok('867: its ground follows, and its base stays where the ground was', near(t2.elev, want(-122.3, 37.99)) && t2.bottomElev === ground0 && L.tankBase(t2id) === ground0 && t2._level === level0,
 				JSON.stringify({ elev: t2.elev, base: t2.bottomElev, ground0 }));
+			L.undo();
+			ok('867: Undo leaves the base blank, as it was, and the ground as it was', L.node(t2id).bottomElev === undefined && L.node(t2id).elev === ground0 && L.movedQueued() === 0,
+				JSON.stringify({ base: L.node(t2id).bottomElev, elev: L.node(t2id).elev }));
+			L.redo();
 		}
 
 		// The mark ends where its scenario's elevation override is cleared, goes with a deleted scenario, and a reservoir made of a follower loses it.
@@ -935,7 +981,7 @@ function runFill(answers) {
 		// Save and reload keep the mark.
 		const saved = L.serialize();
 		ok('867: the saved project carries the mark on the followers and not on the typed node or reservoir',
-			saved.nodes.filter(n => n.demFollow).map(n => n.id).sort().join() === 'J1,T1,T2', saved.nodes.filter(n => n.demFollow).map(n => n.id).join());
+			saved.nodes.filter(n => n.demFollow).map(n => n.id).sort().join() === ['J1', 'T1', 'T2', breakId].sort().join(), saved.nodes.filter(n => n.demFollow).map(n => n.id).join());
 		L.reopen(saved);
 		const e1b = L.elev('J1');
 		L.move('J1', -122.2, 37.97);
