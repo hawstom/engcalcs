@@ -8009,7 +8009,7 @@ var EngCalcs = EngCalcs || {};
 		if (lost.length > 0) { text.push(String(pc.lpn_change_type_key || 'Each line: ID: the property and value that would be lost')); }
 		para('lpn_change_type_surface', 'These keep the water surface where it was. A reservoir\'s head is the tank\'s elevation plus its water depth, and a tank\'s water depth is the reservoir\'s head minus its elevation:', surface);
 		para('lpn_change_type_lost', 'These values will be lost:', lost);
-		para('lpn_change_type_born', 'These values are new, set as on a newly drawn asset:', born);
+		para('lpn_change_type_born', 'These values are new, set as on a newly drawn element:', born);
 		para('lpn_change_type_customers', 'Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:', moved);
 		para('lpn_change_type_meaning', 'These controls and rules test a node being changed, and will read it differently: a junction is tested by its pressure, and a tank or reservoir by its water level.', meaning);
 		para('lpn_change_type_setting', 'These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:', setting);
@@ -22074,7 +22074,7 @@ var EngCalcs = EngCalcs || {};
 		// gone at the next project switch, and never in a file -- and because this is still the
 		// moment a project changes kind. If the wording is ever revisited it is `lpn_georef_confirm`,
 		// and that is Tom's.
-		askDialog({ kind: 'confirm', text: pc.lpn_georef_confirm || 'Place the model here permanently? Assets can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.' }, function (yes) {
+		askDialog({ kind: 'confirm', text: pc.lpn_georef_confirm || 'Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.' }, function (yes) {
 			if (!yes) { return; }
 			if (georefSettleTimer) { clearTimeout(georefSettleTimer); georefSettleTimer = null; }
 			// On File, Convert as's answered steps the attached map's own turn was laid into the copy
@@ -22113,7 +22113,7 @@ var EngCalcs = EngCalcs || {};
 			// an image to turn, and saying nothing would leave a site plan silently off its own network.
 			// Wording and key name are Tom's, 2026-08-25. He chose ROTATED over "turned", so the key and
 			// the local both follow the word a user will read.
-			setNotice((pc.lpn_georef_done || 'This project is now on the new coordinate system. You may continue to drag any assets that need further adjustment.')
+			setNotice((pc.lpn_georef_done || 'This project is now on the new coordinate system. You may continue to drag any elements that need further adjustment.')
 				+ (unrotated ? ' ' + (pc.lpn_georef_backdrop_unrotated
 					|| 'The background image was moved and resized with the model, but it could not be rotated. Use Map, Background image, Move to align it.') : ''));
 			// File, Convert as: lay the lat/lon result onto the coordinate system the box chose.
@@ -23753,7 +23753,7 @@ var EngCalcs = EngCalcs || {};
 			groups.forEach(function (x) { x.refs.forEach(function (r) { var k = ovKeyFor(r.kind, r.id); if (!counted[k]) { counted[k] = true; lost += overrideCountForElement(k); } }); });
 		}
 		if (!lost) { runGroupDelete(groups, list); return; }
-		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this asset also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
+		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this element also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
 			if (yes) { runGroupDelete(groups, list); }
 		});
 	}
@@ -24560,7 +24560,7 @@ var EngCalcs = EngCalcs || {};
 		if (d.group === 'customer') {
 			out.push(['desc', pc.lpn_field_desc || 'Description', 'Description']);
 			out.push(['tag', pc.lpn_field_tag || 'Tag', 'Tag']);
-			out.push(['link', pc.lpn_field_meter_pipe || 'Connected asset', 'Connected asset']);
+			out.push(['link', pc.lpn_field_meter_pipe || 'Connected element', 'Connected element']);
 			out.push(['demand', pc.lpn_field_meter_demand || 'Demand per service', 'Demand per service']);
 			out.push(['count', pc.lpn_field_meter_count || 'Number of services', 'Number of services']);
 			out.push(['total', pc.lpn_field_meter_total || 'Total demand', 'Total demand']);
@@ -27776,7 +27776,7 @@ var EngCalcs = EngCalcs || {};
 		replaceNormalize();
 		if (!replaceState.prop) {
 			replacePending = null;
-			renderReplace(pc.lpn_replace_scope || 'Choose one kind of asset above to change values on.');
+			renderReplace(pc.lpn_replace_scope || 'Choose one kind of element above to change values on.');
 			return;
 		}
 		// **THE DEM PATH HAS NO TYPED VALUE TO CHECK**, which is the whole of what it is (Task 542).
@@ -27850,7 +27850,7 @@ var EngCalcs = EngCalcs || {};
 		// claim about the map: after "diameter equal to 6, set to 8" that list is correctly empty.
 		findResults = replaceFoundSet();
 		renderFindResults(null);
-		renderReplace(String(pc.lpn_replace_done || 'Assets changed: {n}. This can be undone in one step.').replace('{n}', String(n)) + (ownedNote ? ' ' + ownedNote : ''));
+		renderReplace(String(pc.lpn_replace_done || 'Elements changed: {n}. This can be undone in one step.').replace('{n}', String(n)) + (ownedNote ? ' ' + ownedNote : ''));
 		return n;
 	}
 	// The preview line and its two buttons. `message` is a state the write cannot start from -- no
@@ -27869,7 +27869,7 @@ var EngCalcs = EngCalcs || {};
 		if (!replacePending) { return; }
 		head = document.createElement('div');
 		head.style.margin = '6px 0 2px';
-		head.textContent = String(pc.lpn_replace_preview || 'Change assets ({n})?')
+		head.textContent = String(pc.lpn_replace_preview || 'Change elements ({n})?')
 			.replace('{n}', String(replacePending.refs.length));
 		box.appendChild(head);
 		apply = document.createElement('button');
@@ -27906,7 +27906,7 @@ var EngCalcs = EngCalcs || {};
 		// hidden -- a Replace section that vanished under "Everything" would read as a feature that
 		// comes and goes, and the heading with its "?" is the section still being there.
 		setFieldLabel(head, pc.lpn_replace_title || 'Change what was found',
-			specs.length ? '' : (pc.lpn_replace_scope || 'Choose one kind of asset above to change values on.'));
+			specs.length ? '' : (pc.lpn_replace_scope || 'Choose one kind of element above to change values on.'));
 		box.appendChild(head);
 		tipsIn(head);
 		msg = document.createElement('div');
@@ -27926,7 +27926,7 @@ var EngCalcs = EngCalcs || {};
 			replaceState.selOnly = selBox.checked; replacePending = null; rebuildReplaceForm();
 		});
 		selLbl.appendChild(selBox);
-		selLbl.appendChild(document.createTextNode(' ' + (pc.lpn_replace_selected_only || 'Only the selected assets')));
+		selLbl.appendChild(document.createTextNode(' ' + (pc.lpn_replace_selected_only || 'Only the selected elements')));
 		box.appendChild(selLbl);
 		findSelect(box, pc.lpn_replace_prop || 'Property to change', specs.map(function (s) { return [s.field, s.label]; }),
 			replaceState.prop, function (v) {
@@ -30444,7 +30444,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneTextAttachedTip() {
 		var pc = EngCalcs.pageConfig || {};
 		return pc.lpn_field_text_attached_tip ||
-			'This text was placed close enough to an asset to follow it, so it moves with that asset and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.';
+			'This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.';
 	}
 	/**
 	 * **THE CUSTOMER TABLE'S COLUMNS** (Task 247). The popup's own rows, re-keyed: the description
@@ -30610,7 +30610,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				hintTip: function (c) {
 					var id = customerLink(c) ? '' : suggestCustomerLink(c);
 					return id ? String(pc.lpn_field_meter_pipe_suggest ||
-						'The nearest asset is {id}. Enter it here to serve this customer from it.')
+						'The nearest element is {id}. Enter it here to serve this customer from it.')
 						.split('{id}').join(id) : '';
 				},
 				// **EXACTLY A NODE READS THAT NODE'S ID** (Tom, 2026-10-24, reversing the 2026-09-25 blank: a
@@ -32723,7 +32723,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		bare = settingTableLabelBare(p);
 		if (p[0] === 'settings' && p[1] === 'defaults') {
-			return settingTableFill((EngCalcs.pageConfig || {}).lpn_settings_row_new_asset || 'New assets: {setting}', { setting: bare });
+			return settingTableFill((EngCalcs.pageConfig || {}).lpn_settings_row_new_asset || 'New elements: {setting}', { setting: bare });
 		}
 		return bare;
 	}
@@ -39805,7 +39805,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!series.length) {
 			if (note) {
 				note.textContent = pc.lpn_ts_none ||
-					'Nothing to graph yet. Select assets on the map and press Add selected.';
+					'Nothing to graph yet. Select elements on the map and press Add selected.';
 			}
 			return;
 		}
@@ -39826,7 +39826,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// it afterwards would take height off the host the chart had just been laid out for, and the
 		// ResizeObserver would then redraw, blank it, grow the host and start again.
 		if (note) {
-			note.textContent = String(pc.lpn_ts_summary || 'Assets: {n}, reporting times: {steps}')
+			note.textContent = String(pc.lpn_ts_summary || 'Elements: {n}, reporting times: {steps}')
 				.replace('{n}', String(series.length))
 				.replace('{steps}', String(frames.length))
 				+ (nMeasured ? ' ' + (pc.lpn_calib_ts_note || 'Rings are measured values from the calibration file.') : '');
@@ -40102,7 +40102,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (currentPopup.kind === 'assembly') { return pgAssemblySubject(assemblyById(currentPopup.id)); }
 		return null;
 	}
-	// **GRAPH WHICH SUB-ASSET?** (Task 822; Tom, 2026-11-09: "we will need a way to ask 'Graph which sub-asset?'"). An assembly's box graphs one of its
+	// **GRAPH WHICH SUB-ASSET?** (Task 822; Tom, 2026-11-09: "we will need a way to ask 'Graph which sub-element?'"). An assembly's box graphs one of its
 	// members, chosen in a row above the chart and remembered for the session; it opens on the device itself (the pump, the valve). The chart,
 	// its quantity chooser and its frames are the ordinary element's, untouched.
 	var pgAsmPick = {};
@@ -40195,7 +40195,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var wrow = document.createElement('div'), wlab = document.createElement('label'), wsel = document.createElement('select');
 				wrow.className = 'lpn-pgraph-row';
 				wlab.htmlFor = 'lpn_pgraph_member';
-				wlab.textContent = pc.lpn_pgraph_which || 'Graph which sub-asset?';
+				wlab.textContent = pc.lpn_pgraph_which || 'Graph which sub-element?';
 				wsel.id = 'lpn_pgraph_member';
 				wsel.className = 'lpn-ts-pick';
 				subj.members.forEach(function (m) {
@@ -40216,7 +40216,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			note = document.createElement('div');
 			note.className = 'lpn-profile-say';
 			note.id = 'lpn_pgraph_note';
-			note.textContent = pc.lpn_pgraph_none || 'This asset has no results in the current run.';
+			note.textContent = pc.lpn_pgraph_none || 'This element has no results in the current run.';
 			box.appendChild(note);
 			pgLastWidth = box.getBoundingClientRect().width;
 			return;
@@ -40578,7 +40578,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		};
 		if (!frames.length) { say(tsWaitingText(pc)); return; }
 		avail = pgAvailable(s.group, s.e, frames);
-		if (!avail.length) { say(pc.lpn_pgraph_none || 'This asset has no results in the current run.'); return; }
+		if (!avail.length) { say(pc.lpn_pgraph_none || 'This element has no results in the current run.'); return; }
 		pick = tsbPick(b, s, avail);
 		tsbFillQuant(rec, s, avail, pick);
 		lay = tsLayout(host);
@@ -42645,7 +42645,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			}
 		}
 		if (!lost) { proceed(); return; }
-		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this asset also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
+		askDialog({ kind: 'confirm', text: (pc.lpn_delete_drops_overrides || 'Deleting this element also deletes its scenario overrides ({n}). Continue?').replace('{n}', lost) }, function (yes) {
 			if (yes) { proceed(); }
 		});
 	}
@@ -43394,7 +43394,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (lost.length) { text.push([pc.lpn_change_type_lost || 'These values will be lost:'].concat(capped(lost)).join('\n')); }
 		if (born.length) {
-			text.push([pc.lpn_change_type_born || 'These values are new, set as on a newly drawn asset:'].concat(capped(born)).join('\n'));
+			text.push([pc.lpn_change_type_born || 'These values are new, set as on a newly drawn element:'].concat(capped(born)).join('\n'));
 		}
 		if (moved.length) {
 			text.push([pc.lpn_change_type_customers || 'Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:']
@@ -43974,7 +43974,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			text.push([pc.lpn_change_type_lost || 'These values will be lost:'].concat(capped(lost)).join('\n'));
 		}
 		if (born.length) {
-			text.push([pc.lpn_change_type_born || 'These values are new, set as on a newly drawn asset:'].concat(capped(born)).join('\n'));
+			text.push([pc.lpn_change_type_born || 'These values are new, set as on a newly drawn element:'].concat(capped(born)).join('\n'));
 		}
 		if (meaning.length) {
 			text.push([isNode
@@ -44043,7 +44043,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		names = { junction: pc.lpn_tool_add_junction || 'Junction', reservoir: pc.lpn_tool_add_reservoir || 'Reservoir', tank: pc.lpn_tool_add_tank || 'Tank',
 			pipe: pc.lpn_tool_add_pipe || 'Pipe', pump: pc.lpn_tool_add_pump || 'Pump', valve: pc.lpn_tool_add_valve || 'Valve' };
 		here = names[el.type] || el.type;
-		readonlyField(fields, pc.lpn_survey_codes_col_type || 'Asset type', here, pc.lpn_field_type_tip);
+		readonlyField(fields, pc.lpn_survey_codes_col_type || 'Node type', here, pc.lpn_field_type_tip);
 		ovmGutter(fields, {
 			el: el, props: ['type'], on: !inBaseFor('topology') && hasOverride(el, 'type'), cats: ['topology'],
 			set: function () { setOverride(el, 'type', el.type); if (el.type === 'valve') { setOverride(el, 'valveType', el.valveType); } },
@@ -47558,7 +47558,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			roughness: ['lpn_field_roughness', 'Roughness'], setting: ['lpn_field_valve_setting', 'Setting'],
 			valveType: ['lpn_field_valve_type', 'Valve type'], diameter: [u.type === 'tank' ? 'lpn_field_tank_diameter' : 'lpn_field_diameter', u.type === 'tank' ? 'Tank diameter' : 'Diameter']
 		}, hit = byField[f];
-		if (u.scope === 'assets') { return wtgFill('lpn_wtg_export_scn_what_assets', 'Assets added or removed', {}); }
+		if (u.scope === 'assets') { return wtgFill('lpn_wtg_export_scn_what_assets', 'Elements added or removed', {}); }
 		if (u.scope === 'demand_rows') { return wtgFill('lpn_wtg_export_scn_what_demand_rows', 'The number of demands, or a demand pattern', {}); }
 		if (u.scope === 'pump_valve_elevation') { return wtgFill('lpn_wtg_export_scn_what_pv_elev', 'Elevation at a pump or valve', {}); }
 		if (u.scope === 'auto_length') { return wtgFill('lpn_wtg_export_scn_what_auto_length', 'Length of pipes that follow the drawing', {}); }
@@ -47627,7 +47627,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			texts: 'Text on the map.',
 			backdrop: 'The background picture.',
 			scenario: 'Scenario {ids} is not written: {value}',
-			positions: 'True map positions. Assets are placed in feet at one scale, so the drawing keeps its shape but not its location.'
+			positions: 'True map positions. Elements are placed in feet at one scale, so the drawing keeps its shape but not its location.'
 		};
 		return (items || []).map(function (it) {
 			return wtgFill('lpn_wtg_export_lost_' + it.code, texts[it.code] || it.code, { ids: wtgIdList(it.ids), value: it.value === undefined ? '' : it.value });
@@ -47650,7 +47650,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			vol_range: 'The volume curve of tank {id} does not cover the tank\'s range of water depth.',
 			head_pattern: 'Reservoir {id} names a head pattern that this project does not define.',
 			vol_missing: 'Tank {id} names a volume curve that this project does not define.',
-			asset_kind: 'Asset {id} is of a kind this export does not write.',
+			asset_kind: 'Element {id} is of a kind this export does not write.',
 			offline: 'The export needs a connection to this site the first time, to load its template and the database and EPANET engines. Check the connection and try again.',
 			integrity: 'The files written failed their own check, so they were not offered.'
 		}, r = e && e.reason, v = (e && e.vals) || {};
@@ -47951,7 +47951,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					'One feature name cannot be used as a Shape ID. The Shape was given another ID and keeps its feature name: {list}.').replace('{list}', renamed.join(', ')));
 			}
 			if (r.skipped.length) {
-				var why = { network: pc.lpn_geojson_import_why_network || 'network asset',
+				var why = { network: pc.lpn_geojson_import_why_network || 'network element',
 					geometry: pc.lpn_geojson_import_why_geometry || 'not a point, line, or polygon',
 					position: pc.lpn_geojson_import_why_position || 'position not a valid latitude and longitude' };
 				lines.push(counted('lpn_geojson_import_skipped', r.skipped.length, '{n} features not imported: {list}.',
@@ -48458,7 +48458,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function dxfNetNoteText(note) {
 		var pc = EngCalcs.pageConfig || {}, prefix = EngCalcs.lpnDxfModelPrefix, T = {
 			'layer-foreign': ['lpn_dxfnet_note_layer_foreign', 'These layers do not begin with {prefix}, so nothing on them was read.'],
-			'layer-unknown': ['lpn_dxfnet_note_layer_unknown', 'These layers begin with {prefix} but do not continue with an asset code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.'],
+			'layer-unknown': ['lpn_dxfnet_note_layer_unknown', 'These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.'],
 			'alternative': ['lpn_dxfnet_note_alternative', 'These layers belong to an alternative other than {alt}, the one that was read, so nothing on them was read.'],
 			'alt-read': ['lpn_dxfnet_note_alt_read', 'The drawing has no BASE alternative. The alternative {alt} was read.'],
 			'curve-differs': ['lpn_dxfnet_note_curve_differs', 'These pumps state a curve ID already used by another pump with different points. The first curve was kept.'],
@@ -49040,7 +49040,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var alternative = dxfAlternative(activeScenario()),
 			codes = EngCalcs.lpnDxfAssetCodes,
 			readme = [projectDisplayName(project), frame.note,
-				(pc.lpn_dxf_note_blocks || 'Layers are named {prefix}, the asset code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.')
+				(pc.lpn_dxf_note_blocks || 'Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.')
 					.replace('{prefix}', EngCalcs.lpnDxfModelPrefix)
 					.replace('{example}', EngCalcs.lpnDxfModelPrefix + codes.junction + '-' + alternative)];
 		// **A VALUE TOO LONG FOR ONE DXF STRING IS SHORTENED, AND THE READ-ME SAYS SO** -- the writer
@@ -49220,7 +49220,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					.replace('{n}', String(offCust.ids.length)) : ''));
 		}
 		if (offNames.length) {
-			said.push((pc.lpn_inp_export_flat_inactive_controls || 'These controls and rules refer to an asset that is inactive in this scenario, so they are not in the file: {ids}')
+			said.push((pc.lpn_inp_export_flat_inactive_controls || 'These controls and rules refer to an element that is inactive in this scenario, so they are not in the file: {ids}')
 				.replace('{ids}', offNames.join('; ')));
 		}
 		if (coords) {
@@ -50059,7 +50059,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// 'valve-dropped' IS NO LONGER EMITTED (Task 248): PBV and GPV are real elements and
 			// arrive as themselves. The case is kept so an older saved report still renders a
 			// sentence rather than a blank; delete the key once nothing can produce it.
-			case 'valve-dropped': return pc.lpn_inp_drop_valve || 'These valves are described by a curve or by a fixed pressure drop, and this page has no such asset. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.';
+			case 'valve-dropped': return pc.lpn_inp_drop_valve || 'These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.';
 			case 'gpv-curve-missing': return pc.lpn_inp_drop_gpv_curve || 'This valve refers to a head loss curve that is not in the file. The valve was imported without a curve, so it remains fully open until a curve is chosen.';
 			// 'check-valve' IS NO LONGER EMITTED: a CV pipe is kept as one (status 'cv'). Kept, like
 			// 'valve-dropped', because a pipe imported before that still wears the note, and for that
@@ -50122,7 +50122,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'sources':
 			case 'mixing': return pc.lpn_inp_drop_sources_mixing || 'This file states where a chemical is injected into the network and how water mixes in each tank. Each source is shown on the node where it is applied, and each tank shows its mixing model. Both are used when the network is run over a total run time.';
 			case 'energy': return pc.lpn_inp_drop_energy || 'This EPANET file includes pumping cost modelling data. This page reads it and uses it. Run the model, then open Water, Reports, Pump energy to see how long each pump ran, the power it drew, the energy it used and what that cost. The lines are kept, and they are written back if you save an EPANET file.';
-			case 'tags': return pc.lpn_inp_drop_tags || 'This file assigns tags to some junctions, pipes, or other assets. Every tag was imported and appears in the properties of its asset, where it can be viewed or edited.';
+			case 'tags': return pc.lpn_inp_drop_tags || 'This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.';
 			case 'report': return pc.lpn_inp_drop_report || 'This file contains EPANET report-format settings. The Solver (run) report is available under Reports, Solver (run), but it uses the standard EPANET format rather than the format these settings specify. The lines are kept and are written back if you save an EPANET file.';
 			// The ids on this one are the SECTION NAMES, which is the only true thing we can say
 			// about a part of the format nobody here has read.
@@ -50148,7 +50148,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'dangling-link': return pc.lpn_inp_drop_dangling || 'These pipes name a junction that is not in the file, so they were left out.';
 			// OUR VOCABULARY, NOT EPANET'S: what EPANET calls a Label is our Text object, so the
 			// sentence names the Text and never the other word.
-			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any asset.';
+			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.';
 			case 'assembly-well-tank': return pc.lpn_inp_drop_well_tank || 'These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
 			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
 			case 'assembly-malformed': return pc.lpn_inp_drop_assembly_malformed || 'These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
@@ -50684,7 +50684,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Nothing written: say so, never "Imported".
 			p((nVals || nAdded ? (pc.lpn_inpup_heading || 'Imported {file} into {scenario} of {project}') : (pc.lpn_inpup_refused_heading || 'Nothing was changed in {project}.'))
 				.replace('{project}', projName).replace('{file}', fileName).replace('{scenario}', scnName), true);
-			p((pc.lpn_inpup_counts || 'Values changed ({n}), on assets ({m}). Assets added ({a}). Assets kept that the file does not hold ({k}).')
+			p((pc.lpn_inpup_counts || 'Values changed ({n}), on elements ({m}). Elements added ({a}). Elements kept that the file does not hold ({k}).')
 				.replace('{n}', String(nVals)).replace('{m}', String(Object.keys(nAssets).length))
 				.replace('{a}', String(nAdded)).replace('{k}', String(kept.length)) +
 				(nVals || nAdded ? ' ' + (pc.lpn_inpup_undo || 'Undo reverses all of it in one step.') : ''));
@@ -50694,7 +50694,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (plan.altLines && plan.altLines.length && (nVals || nAdded)) {
 				p((pc.lpn_inpalt_receipt || 'Alternatives that received the values: {list}').replace('{list}', plan.altLines.join('; ') + '.'));
 			}
-			if (!nVals && !nAdded) { p((pc.lpn_inpup_nothing || 'Every value in the file that matches an asset here is already the same in {scenario}.').replace('{scenario}', scnName) +
+			if (!nVals && !nAdded) { p((pc.lpn_inpup_nothing || 'Every value in the file that matches an element here is already the same in {scenario}.').replace('{scenario}', scnName) +
 				(plan.newScn && plan.newScn.none ? ' ' + (pc.lpn_inpup_new_none || 'No scenario was created.') : '')); }
 			if (nVals) {
 				p(pc.lpn_inpup_h_changed || 'Values changed', true);
@@ -50704,7 +50704,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}).concat(nVals > 200 ? [(pc.lpn_inpup_more || '{n} more').replace('{n}', String(nVals - 200))] : []));
 			}
 			if (nAdded) {
-				p(pc.lpn_inpup_h_added || 'Assets added', true);
+				p(pc.lpn_inpup_h_added || 'Elements added', true);
 				p(inpListIds(plan.addedL));
 			}
 			if (kept.length) {
@@ -50716,15 +50716,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (naItems.length) {
 				na.push((pc.lpn_inpup_na_general || 'The file also holds {items}. They were not applied.').replace('{items}', naItems.join(', ')));
 			}
-			if (plan.typeDiffers.length) { na.push((pc.lpn_inpup_na_type || 'The file states a different type for these assets, so none of their values were changed: {ids}').replace('{ids}', inpListIds(plan.typeDiffers))); }
+			if (plan.typeDiffers.length) { na.push((pc.lpn_inpup_na_type || 'The file states a different type for these elements, so none of their values were changed: {ids}').replace('{ids}', inpListIds(plan.typeDiffers))); }
 			if (plan.typeOwned.length) { na.push((pc.lpn_inpup_na_owned || 'The pipe type states some values of these pipes, so those values were not changed: {ids}').replace('{ids}', inpListIds(plan.typeOwned))); }
 			if (plan.dwRoughness) { na.push(pc.lpn_inpup_na_roughness || 'Roughness was not applied, because this project uses the Darcy-Weisbach formula and roughness is not compared in that case.'); }
 			if (plan.notAdded && (plan.addedNodes.length || plan.addedLinks.length)) {
-				na.push((pc.lpn_inpup_na_geo || 'Assets only in the file ({n}) were not added, because the file and this project use different coordinate systems.')
+				na.push((pc.lpn_inpup_na_geo || 'Elements only in the file ({n}) were not added, because the file and this project use different coordinate systems.')
 					.replace('{n}', String(plan.addedNodes.length + plan.addedLinks.length)));
 			}
 			if (plan.stripped && plan.stripped.length) {
-				na.push((pc.lpn_inpup_na_refs || 'These added assets refer to a pattern or curve that this project does not have, so the reference was left out: {ids}').replace('{ids}', inpListIds(plan.stripped)));
+				na.push((pc.lpn_inpup_na_refs || 'These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}').replace('{ids}', inpListIds(plan.stripped)));
 			}
 			if (msxFile) { na.push((pc.lpn_inpup_na_msx || 'The .msx file chosen with this file was not read. To attach it to this project, choose it alone.')); }
 			if (na.length) {
@@ -50796,7 +50796,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					}, [{ label: pc.lpn_dialog_ok || 'OK', fn: function () { }, isDefault: true }], { title: inpUpdateTitle(kind) });
 					return false;
 				}
-				setNotice((pc.lpn_inpup_status || 'Imported {file} into {scenario} of {project}. Values changed ({n}). Assets added ({a}).')
+				setNotice((pc.lpn_inpup_status || 'Imported {file} into {scenario} of {project}. Values changed ({n}). Elements added ({a}).')
 					.replace('{project}', projectDisplayName(project)).replace('{file}', fileName).replace('{scenario}', scnName)
 					.replace('{n}', String(plan.changes.length)).replace('{a}', String(plan.notAdded ? 0 : plan.addedNodes.length + plan.addedLinks.length)));
 			}
@@ -50821,7 +50821,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function inpAskDestination(text, fileName, msxFile) {
 		var pc = EngCalcs.pageConfig || {};
 		function landNew() { if (landInpText(text, fileName, false) && msxFile) { readMsxFile(msxFile, document.getElementById('lpn_dialog_body')); } }
-		askImportDestination(fileName, noScenarioNotice('inp') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_inpup_lead || 'Choose where to import this EPANET file.\\n\\nOn import, assets are matched by ID. Values are changed on matching assets, assets unique to the import are added, and assets unique to this project are left unaltered.'),
+		askImportDestination(fileName, noScenarioNotice('inp') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_inpup_lead || 'Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.'),
 			landNew, function (target, newName) { updateProjectFromInp(text, fileName, target, msxFile, newName); });
 	}
 	// **THE ONE QUESTION, FOR EVERY FILE THAT MAY LAND IN THE OPEN PROJECT** (Task 814). `landNew()`
@@ -50869,7 +50869,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var leadParas = lead.split(/\\n\\n|\n\n/);
 			leadParas.forEach(function (para) { p(para); });
 			// A lead of one paragraph (a translation not yet updated) still gets the matching rule beneath it.
-			if (leadParas.length < 2) { p((pc.lpn_inpup_how || 'In this project, assets are matched by ID. Values are changed on matching assets, assets unique to the file are added, and assets unique to this project are left unaltered.')); }
+			if (leadParas.length < 2) { p((pc.lpn_inpup_how || 'In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.')); }
 			if (!inBase) { p(pc.lpn_inpup_base_note || 'Choosing Base doesn\'t clear any scenario overrides.'); }
 			nameInput = importNewScenarioField(body, priorName);
 		}, buttons, { title: (pc.lpn_inpup_ask_title || 'Import {file}').replace('{file}', fileName) });
@@ -51304,7 +51304,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A project with something in it is asked where the file goes, as for an `.inp` (Task 814); a
 		// caller that hands in the mapping `choice` itself is a harness, and wants the new project.
 		if (!choice && projectHasAssets()) {
-			askImportDestination(fileName, noScenarioNotice('geojson') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_gjup_lead || 'Choose where to import this GeoJSON file.\\n\\nOn import, assets are matched by ID. Values are changed on matching assets, assets unique to the import are added, and assets unique to this project are left unaltered.'),
+			askImportDestination(fileName, noScenarioNotice('geojson') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_gjup_lead || 'Choose where to import this GeoJSON file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.'),
 				function () { landGeoJsonNetNew(scan, fileName, done, choice); },
 				function (target, newName) { updateProjectFromGeoJson(scan, fileName, target, done, newName); });
 			return;
@@ -51914,7 +51914,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// and the reader meets it before they meet anything they could undo.
 			typeNote = document.createElement('p');
 			typeNote.style.margin = '0 0 6px';
-			typeNote.textContent = pc.lpn_survey_type_label || 'Asset type:';
+			typeNote.textContent = pc.lpn_survey_type_label || 'Node type:';
 			wrap.appendChild(typeNote);
 			typeSel = document.createElement('select');
 			typeSel.id = 'lpn_survey_type';
@@ -51948,7 +51948,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			function fillCodeTable() {
 				var tbl = document.createElement('table'), head = document.createElement('tr'), add;
 				codesTable.innerHTML = '';
-				[pc.lpn_survey_codes_col_code || 'Code', pc.lpn_survey_codes_col_type || 'Asset type'].forEach(function (t) {
+				[pc.lpn_survey_codes_col_code || 'Code', pc.lpn_survey_codes_col_type || 'Node type'].forEach(function (t) {
 					var th = document.createElement('th');
 					th.textContent = t;
 					th.style.textAlign = 'left';
@@ -53195,7 +53195,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		refreshAllFromDocument();
 		renderTabs();
 		// The same two sentences georefFinish() said a moment ago, which this would otherwise erase.
-		setNotice((pc.lpn_georef_done || 'This project is now on the new coordinate system. You may continue to drag any assets that need further adjustment.')
+		setNotice((pc.lpn_georef_done || 'This project is now on the new coordinate system. You may continue to drag any elements that need further adjustment.')
 			+ (unrotated ? ' ' + (pc.lpn_georef_backdrop_unrotated
 				|| 'The background image was moved and resized with the model, but it could not be rotated. Use Map, Background image, Move to align it.') : ''));
 	}
@@ -63022,7 +63022,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (snapped) { els.forEach(function (el) { afterPropertyEdit(el); }); }
 		said = els.length === 1
 			? String(pc.lpn_paste_done_one || 'Pasted properties of {id} to {to}. Values changed: {n}.').replace('{to}', els[0].id)
-			: String(pc.lpn_paste_done_many || 'Pasted properties of {id} to {m} assets. Values changed: {n}.').replace('{m}', String(els.length));
+			: String(pc.lpn_paste_done_many || 'Pasted properties of {id} to {m} elements. Values changed: {n}.').replace('{m}', String(els.length));
 		parts.push(said.replace('{id}', propClip.id).replace('{n}', String(ctx.changed)));
 		[['breakdown', 'lpn_paste_skip_breakdown', 'Not pasted: {n} (demand is a list of categories).'],
 			['valve', 'lpn_paste_skip_valve', 'Not pasted: {n} (the valve types differ).']].forEach(function (r) {
@@ -63490,10 +63490,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 						: (pc.lpn_copy_props_done_ov || 'Copied the overrides of {id} in this scenario.')).replace('{id}', hitRef.id));
 				} },
 			{ label: pc.lpn_paste_props_menu || 'Paste properties to selection', enabled: hasTargets,
-				tip: !propClip ? (pc.lpn_paste_props_off_none || 'Nothing is copied. Right-click or long press an asset and choose Copy properties.')
+				tip: !propClip ? (pc.lpn_paste_props_off_none || 'Nothing is copied. Right-click or long press an element and choose Copy properties.')
 					: (!ctxSel.some(function (r) { return r.kind === 'node' || r.kind === 'link'; })
-						? (pc.lpn_paste_props_off_select || 'Select the assets to paste to, then choose Paste properties to selection.')
-						: (pc.lpn_paste_props_off_kind || 'No selected asset can take the copied properties.')),
+						? (pc.lpn_paste_props_off_select || 'Select the elements to paste to, then choose Paste properties to selection.')
+						: (pc.lpn_paste_props_off_kind || 'No selected element can take the copied properties.')),
 				run: function () { pasteProperties(ctxSel); } },
 			{ label: pc.lpn_tsb_menu || 'Time series graph', enabled: tsbHasRun(),
 				tip: pc.lpn_tsb_off_tip || 'Needs extended period results. Set a Total run time in Settings, Calculation, Time, and calculate.',
@@ -67489,7 +67489,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// used to be the one section that opened expanded. Nothing opens or closes now.
 		// Stated ONCE for the whole section rather than implied per row -- the "future, not
 		// retroactive" rule used to govern two controls and now governs five.
-		note(defBody, pc.lpn_settings_defaults_note || 'Used for assets you create from now on. Existing assets are not changed.');
+		note(defBody, pc.lpn_settings_defaults_note || 'Used for elements you create from now on. Existing elements are not changed.');
 		// One elevation for BOTH junctions and reservoirs (Tom, 2026-07-30). A reservoir's head is
 		// absent by design and follows this elevation -- see reservoirHead() and addNode().
 		var elevInput = defaultRow(defBody, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead', 'nodeElev', any);
@@ -67566,7 +67566,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		note(defBody, pc.lpn_settings_push_note || 'Only the properties whose labels are showing right now are applied.');
 		var pushBtn = document.createElement('button');
 		pushBtn.type = 'button';
-		pushBtn.textContent = pc.lpn_settings_push_btn || 'Apply these new-asset values to every existing asset';
+		pushBtn.textContent = pc.lpn_settings_push_btn || 'Apply these new-element values to every existing element';
 		pushBtn.addEventListener('click', function () {
 			// Base-level, and it SAYS SO rather than doing something defensible-looking. Inside a
 			// scenario this would write an override onto every element in one click -- the single
@@ -67620,17 +67620,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var nodeCounts = counts(doc.nodes, 'node'), linkCounts = counts(doc.links, 'link');
 			var carriers = nodeCounts.carriers + linkCounts.carriers;
 			var targets = nodeCounts.changing + linkCounts.changing;
-			if (!carriers) { tellNotice(pc.lpn_push_nothing || 'No existing asset has any of the properties being applied.'); return; }
+			if (!carriers) { tellNotice(pc.lpn_push_nothing || 'No existing element has any of the properties being applied.'); return; }
 			// Distinct from the message above on purpose: "nothing carries these properties" and
 			// "everything already has these values" are opposite situations, and telling a user the
 			// first when the second is true would send them hunting for a problem that isn't there.
-			if (!targets) { tellNotice(pc.lpn_push_no_change || 'Every asset already has these values, so nothing would change.'); return; }
+			if (!targets) { tellNotice(pc.lpn_push_no_change || 'Every element already has these values, so nothing would change.'); return; }
 			// The confirm NAMES the properties, it does not merely count them -- a count alone
 			// ("push 2 properties?") leaves the user guessing which two, and this action is not
 			// something to guess at. Assembled from already-translated label text plus two short
 			// heading keys, with no plural agreement anywhere: "Elements: 17" needs no plural rule,
 			// while "17 pipes and 5 junctions" would need one in every target language.
-			var msg = (pc.lpn_push_confirm || 'Replace these properties on every existing asset with the values now set for new assets? Values you have entered will be overwritten. This can be undone.')
+			var msg = (pc.lpn_push_confirm || 'Replace these properties on every existing element with the values now set for new elements? Values you have entered will be overwritten. This can be undone.')
 				+ '\n\n' + (pc.lpn_push_properties || 'Properties:') + ' ' + active.map(function (s) { return s.label; }).join(', ')
 				+ '\n' + (pc.lpn_push_assets || 'Nodes and pipes:') + ' ' + targets;
 			askDialog({ kind: 'confirm', text: msg }, function (yes) {
@@ -75175,8 +75175,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {}, ids = libInactiveIds(kind), key = kind === 'control' ? 'lpn_control_inactive_note' : 'lpn_rule_inactive_note';
 		if (!ids.length) { return; }
 		host.appendChild(libEl('p', 'lpn-lib-note', (pc[key] || (kind === 'control'
-			? 'These controls refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}'
-			: 'These rules refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}')).replace('{ids}', ids.join(', '))));
+			? 'These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}'
+			: 'These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}')).replace('{ids}', ids.join(', '))));
 	}
 	// **A COMMENT IS A ROW OF ITS OWN IN CONTROLS AND RULES** (Task 859; Tom, 2026-11-16: *"Yes."*, to making a comment its own row, moved
 	// independently, as in EPANET's editor). Its lines are the file's, each kept with its `;`; the field shows the text without them.
@@ -75675,7 +75675,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		clearFields(fields);
 		p = document.createElement('p');
 		p.className = 'lpn-popup-none';
-		p.textContent = pc.lpn_popup_none || 'Nothing is selected. Select an asset on the map to see its properties.';
+		p.textContent = pc.lpn_popup_none || 'Nothing is selected. Select an element on the map to see its properties.';
 		fields.appendChild(p);
 		propGraphSync();
 	}
@@ -77366,7 +77366,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
 	}
-	// An attached Text's "Attached asset" row. A box rather than a read-only line: CLEARING it detaches
+	// An attached Text's "Attached element" row. A box rather than a read-only line: CLEARING it detaches
 	// the Text (Tom, 2026-10-05), which then draws exactly where it was and gets its alignment rows
 	// back. Typing any other id is refused and the box restored, because attaching is a map gesture.
 	function attachedTextField(fields, lb) {
@@ -77380,9 +77380,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			detachText(lb);
 			refreshPopupIfOpen();
 		});
-		setFieldLabel(label, pc.lpn_field_text_attached || 'Attached asset',
+		setFieldLabel(label, pc.lpn_field_text_attached || 'Attached element',
 			pc.lpn_field_text_attached_tip ||
-				'This text was placed close enough to an asset to follow it, so it moves with that asset and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.');
+				'This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.');
 		label.appendChild(input);
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
@@ -78546,11 +78546,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 		} while (dropped && plan.length);
 		if (!plan.length) {
-			setNotice((pc.lpn_prefix_applied || 'Assets renamed: {n}. Assets not changed: {skipped}.')
+			setNotice((pc.lpn_prefix_applied || 'Elements renamed: {n}. Elements not changed: {skipped}.')
 				.replace('{n}', '0').replace('{skipped}', String(skipped)));
 			return;
 		}
-		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename assets ({n}) so their IDs start with {prefix}? Each one keeps its number.')
+		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename elements ({n}) so their IDs start with {prefix}? Each one keeps its number.')
 			.replace('{n}', String(plan.length)).replace('{prefix}', prefix) }, function (yes) {
 			if (!yes) { return; }
 			saveUndoSnapshot();
@@ -78569,7 +78569,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			requestLabelRefresh();
 			scheduleSolve();
 			saveToStorage();
-			setNotice((pc.lpn_prefix_applied || 'Assets renamed: {n}. Assets not changed: {skipped}.')
+			setNotice((pc.lpn_prefix_applied || 'Elements renamed: {n}. Elements not changed: {skipped}.')
 				.replace('{n}', String(plan.length)).replace('{skipped}', String(skipped)));
 		});
 	}
@@ -81216,7 +81216,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				fields.appendChild(warn);
 			}
 		} else if (l) {
-			readonlyField(fields, pc.lpn_field_meter_pipe || 'Connected asset', l.id,
+			readonlyField(fields, pc.lpn_field_meter_pipe || 'Connected element', l.id,
 				pc.lpn_field_meter_pipe_tip);
 			// **THE STATION, AS A PERCENTAGE OF THE WAY ALONG THE PIPE.** A percentage rather than a
 			// length because `t` is a fraction of ARC LENGTH and a pipe's stated length is the
@@ -85018,9 +85018,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function overrideMarkText(inherited) {
 		var pc = EngCalcs.pageConfig || {};
 		return (inherited ? (pc.lpn_scenario_mark_inh_tip
-			|| 'The dashed gray ring means the scenario {name} inherits an override for this asset from its parent scenario or alternative.')
+			|| 'The dashed gray ring means the scenario {name} inherits an override for this element from its parent scenario or alternative.')
 			: (pc.lpn_scenario_mark_tip
-			|| 'The amber ring means this asset has an override in the scenario {name}.'))
+			|| 'The amber ring means this element has an override in the scenario {name}.'))
 			.replace(/\{name\}/g, scenarioDisplayName(activeScenario()));
 	}
 	/**
@@ -88927,10 +88927,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!scenarioCompareRun || !scenarioCompareRun.some(function (r) { return r.ok; })) { return; }
 		sec = ffEl('div', 'lpn-scnres lpn-gsub', null, host);   // a stretch of the box's one grid
 		sec.id = 'lpn_scnres';
-		ffEl('p', 'lpn-ff-summary', pc.lpn_scnres_title || 'Results by asset', sec);
+		ffEl('p', 'lpn-ff-summary', pc.lpn_scnres_title || 'Results by element', sec);
 		sel = ffEl('select', null, null, null);
 		sel.id = 'lpn_scnres_kind';
-		ffRow(sec, pc.lpn_survey_codes_col_type || 'Asset type', null, sel, '');
+		ffRow(sec, pc.lpn_survey_codes_col_type || 'Node type', null, sel, '');
 		ctl = ffEl('div', 'lpn-scnres-controls lpn-gfull', null, sec);
 		SCNRES_KINDS.forEach(function (k) {
 			var o = ffEl('option', null, pc[k.label] || k.fb, sel);
@@ -88966,7 +88966,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			return;
 		}
 		if (!t.rows.length) {
-			ffEl('p', 'lpn-ff-note', pc.lpn_scnres_empty || 'This project has none of these assets.', sec);
+			ffEl('p', 'lpn-ff-note', pc.lpn_scnres_empty || 'This project has none of these elements.', sec);
 			return;
 		}
 		// Sorted on the numbers, never on their text, with a blank last both ways (ffSortResults()).
@@ -90299,7 +90299,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var bar, all, same, sameItems;
 			ffEl('p', 'lpn-dialog-msg', (pc.lpn_scenario_overrides || 'No. of overrides') + ': ' + n, body);
 			if (!n) { ffEl('p', 'lpn-ff-note', pc.lpn_sm_list_overrides_none || 'This scenario has no overrides.', body); }
-			else { ffEl('p', 'lpn-ff-note', pc.lpn_ovl_note || 'These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the asset on the map.', body); }
+			else { ffEl('p', 'lpn-ff-note', pc.lpn_ovl_note || 'These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the element on the map.', body); }
 			if (n) {
 				bar = ffEl('div', 'lpn-ovl-bar', null, body);
 				clearSel = ffEl('button', 'lpn-ovl-clearsel', pc.lpn_ovl_clear_selected || 'Clear selected overrides', bar);

@@ -694,7 +694,7 @@ $ec_lang['lpn_assembly_explode']='Explode';
 $ec_lang['lpn_assembly_explode_tip']='Separate this into its two nodes and its pump, which stay in the network as ordinary elements.';
 $ec_lang['lpn_assembly_explode_valve_tip']='Separate this into its two nodes and its valve, which stay in the network as ordinary elements.';
 $ec_lang['lpn_tool_add_virtual_tip']='Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.';
-$ec_lang['lpn_mode_add_virtual']='Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.';
+$ec_lang['lpn_mode_add_virtual']='Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.';
 $ec_lang['lpn_field_virtual_tip']='A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.';
 $ec_lang['lpn_field_virtual_length0']='Virtual pipe (length = 0)';
 $ec_lang['lpn_tool_add_text']='Text';
@@ -732,8 +732,8 @@ $ec_lang['lpn_field_meter_demand']='Demand per service';
 $ec_lang['lpn_field_meter_count']='Number of services';
 $ec_lang['lpn_field_meter_total']='Total demand';
 $ec_lang['lpn_field_meter_total_tip']='Total added to the junction named below.';
-$ec_lang['lpn_field_meter_pipe']='Connected asset';
-$ec_lang['lpn_field_meter_pipe_suggest']='The nearest asset is {id}. Enter it here to serve this customer from it.';
+$ec_lang['lpn_field_meter_pipe']='Connected element';
+$ec_lang['lpn_field_meter_pipe_suggest']='The nearest element is {id}. Enter it here to serve this customer from it.';
 // Task 247, Tom, 2026-09-25: a service connected exactly to a node reads as a node, never as a
 // pipe at station 0 or 100. Shown in place of lpn_field_meter_pipe/station/offset, never beside
 // them (renderCustomerFields()).
@@ -745,7 +745,7 @@ $ec_lang['lpn_meter_pipe_unknown']='Nothing in this project is named {id}, so th
 // junction's does not is that the number the pattern multiplies is the TOTAL, count included.
 $ec_lang['lpn_meter_pattern_unknown']='No pattern in this project is named {id}, so the customer was left as it was.';
 $ec_lang['lpn_meter_placed']='Customer {id} added. Enter its description and demand in the Customers table, or select it in Select mode to open its properties box.';
-$ec_lang['lpn_field_meter_pipe_tip']='The asset that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different asset.';
+$ec_lang['lpn_field_meter_pipe_tip']='The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.';
 $ec_lang['lpn_field_meter_station']='Station along the pipe (%)';
 $ec_lang['lpn_field_meter_station_tip']='Distance along the pipe to the service connection, as a percentage of the pipe from its first node to its second. 0 is at one end and 100 is at the other. The circle on the pipe does the same thing with the pointer.';
 $ec_lang['lpn_field_meter_offset']='Offset from the pipe';
@@ -894,13 +894,13 @@ $ec_lang['lpn_field_text_match_pipe']='Turn to the angle of the nearest link';
 $ec_lang['lpn_field_text_flip']='Turn 180°';
 // A Text object may follow a junction, reservoir or tank, or a station along a pipe, pump or
 // valve (Task 502). This row names what it is following. OUR VOCABULARY: the element is a Text.
-$ec_lang['lpn_field_text_attached']='Attached asset';
+$ec_lang['lpn_field_text_attached']='Attached element';
 // **THE TIP CARRIES THE MISSING ROWS** (Tom, 2026-09-08: *"in its properties, there are no
 // alignment selectors. An old text does have alignment selectors."*). A Text placed near a node or
 // a pipe follows it, and an attached Text is not offered the two alignment rows (his own 2026-08-18
 // ruling: the leader decides). Nothing said so, so two Texts that look alike offered different
 // controls; this row already states the attachment, so it is where the consequence belongs.
-$ec_lang['lpn_field_text_attached_tip']='This text was placed close enough to an asset to follow it, so it moves with that asset and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.';
+$ec_lang['lpn_field_text_attached_tip']='This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.';
 // **A JUNCTION'S OWN EMITTER, THE ROW THAT WAS MISSING** (Task 191; Tom, 2026-09-08: *"emitter
 // coeff. ... should be under Node properties."*). EPANET states the coefficient per junction and
 // the exponent once for the whole model, which is why only the second had a control.
@@ -977,7 +977,7 @@ $ec_lang['lpn_popup_boxtitle_of']='Properties: {asset}';
 // The asset's heading for the tank of an intact Well with pressure tank: the type word comes first, as with every other asset (Tom, 2026-12-08).
 $ec_lang['lpn_popup_pressure_tank']='Pressure tank {id}';
 // What a docked Properties box says while nothing is selected: it stays in its dock (Tom, 2026-10-07).
-$ec_lang['lpn_popup_none']='Nothing is selected. Select an asset on the map to see its properties.';
+$ec_lang['lpn_popup_none']='Nothing is selected. Select an element on the map to see its properties.';
 $ec_lang['lpn_empty_hint']='Use File, New project to open an example. Or start by adding a reservoir, junction, and pipe from the toolbar.';
 // ROADMAP Task 647, Tom 2026-09-13: a project with elements, none of which the current view can
 // see, reads exactly like a lost project unless something says otherwise. Shown in a centred
@@ -1050,10 +1050,10 @@ $ec_lang['lpn_guide_box_named']='{box} box';
 $ec_lang['lpn_guide_dimmed']='A dimmed name is a button that is currently hidden on the toolbar.';
 // One entry in the Guide's Boxes section for each box, shown by the "?" in its title bar. Fire flow,
 // Critical assets, and Demand scaling carry theirs in lpn_ff_intro and the keys that follow it.
-$ec_lang['lpn_guide_text_popup']='Shows the properties of the selected asset, Text, or Customer, or of several selected assets. The box opens beside the selection or where it was last moved. An edited value changes the network at once, and the asset\'s map label and the Tables pane are updated. Calculated results are shown as read-only rows and cannot be edited.';
-$ec_lang['lpn_guide_text_find_popup']='Finds the assets that meet a condition, such as every pipe smaller than 8 in. or every junction below 40 psi, and can change one property on all of them in one operation. Use it to check a model before it is solved (a missing elevation, a diameter entered in the wrong unit), to list problem locations after it is solved (low pressure, high velocity), and to make one correction on many assets.\n\nThe What to search, Property, Condition, and Value lists build one condition and write it as a line of text in the Query box. The line can also be edited directly, and the lists follow it. A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is pressed. To search, press Enter in the Query box or press the Find button.';
+$ec_lang['lpn_guide_text_popup']='Shows the properties of the selected element, or of several selected elements. The box opens beside the selection or where it was last moved. An edited value changes the network at once, and the element\'s map label and the Tables pane are updated. Calculated results are shown as read-only rows and cannot be edited.';
+$ec_lang['lpn_guide_text_find_popup']='Finds the elements that meet a condition, such as every pipe smaller than 8 in. or every junction below 40 psi, and can change one property on all of them in one operation. Use it to check a model before it is solved (a missing elevation, a diameter entered in the wrong unit), to list problem locations after it is solved (low pressure, high velocity), and to make one correction on many elements.\n\nThe What to search, Property, Condition, and Value lists build one condition and write it as a line of text in the Query box. The line can also be edited directly, and the lists follow it. A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is pressed. To search, press Enter in the Query box or press the Find button.';
 $ec_lang['lpn_guide_text_settings_box']='Holds the settings of the open project and of this browser, arranged in sections. Choose Water, Settings to open it. Two buttons, Restore defaults and Start fresh, reset them. The box is searchable: type one or more words in Search settings to list only the settings that mention all of them. The position and size of this box are kept in this browser only.';
-$ec_lang['lpn_guide_text_library_box']='Holds the project\'s patterns, curves, pipe types, fittings lists, controls, and rules, one section each. Choose Water, Libraries to open it. An asset refers to a pattern, curve, pipe type, or fittings list by the ID of that item, and the item is created, edited, and deleted here. All are saved with the project, and Undo reverses an edit made here. The position and size of the box are kept in this browser only.';
+$ec_lang['lpn_guide_text_library_box']='Holds the project\'s patterns, curves, pipe types, fittings lists, controls, and rules, one section each. Choose Water, Libraries to open it. An element refers to a pattern, curve, pipe type, or fittings list by the ID of that item, and the item is created, edited, and deleted here. All are saved with the project, and Undo reverses an edit made here. The position and size of the box are kept in this browser only.';
 $ec_lang['lpn_guide_text_energy_box']='Reports the energy use, peak power, and cost of each pump over the last extended period simulation, using each pump\'s efficiency and the energy price set under Settings, Energy. It needs a Total run time in Settings and a solved network. It does not change the network.';
 $ec_lang['lpn_guide_text_contour_box']='Controls the contour plot drawn on the map from the node property chosen in Color nodes by, in the color scheme chosen in Settings, Symbology, Node colors: the fill and its opacity, how far from each pipe the color extends, and the contour line interval and labels. With No color chosen there is no property to plot and nothing is drawn. Show plot draws or hides the plot and changes no other setting; the node colors stay as they are. It changes only the display, not the network.';
 $ec_lang['lpn_guide_text_scncmp_box']='Solves each scenario that is checked in the Scenario manager, all of them unless checks have been cleared, from a copy of the drawing, and tabulates for each the number of overrides, the demand multiplier, the total run time, the hydraulic time step, the lowest pressure, and the highest velocity. Choose Water, Reports, Scenario comparison to open it. The comparison starts when it opens and starts again after each edit while it remains open.\n\nIt does not change the project, and the scenario that is open is left as it was.';
@@ -1069,14 +1069,14 @@ $ec_lang['lpn_guide_text_hotkeys_popup']='The user manual. Its sections are Usin
 // language, or leave it in English. Asset IDs (60, 247, 330) and the numbers are measured on Net1
 // and Net3 by dev/lpn-spike/user-guide-find-harness.js: never change them in translation.
 $ec_lang['lpn_guide_find_query_term']='The query language';
-$ec_lang['lpn_guide_find_query_def']='<table class="lpn-notes-table"><tbody><tr><td><code>Scope.Property condition value</code></td><td>One condition. The scope is Everything, Junction, Reservoir, Tank, Pipe, Pump, Valve, Text, Customer, or Source. The property is any entry in the <strong>Property</strong> list for that scope.</td></tr><tr><td>Conditions</td><td>equal to, above, below, contains, n highest, n lowest, and empty. Contains applies to text only. In n highest and n lowest, n is a count, as in 5 highest. If the <strong>Value</strong> box is empty or n is the letter n itself, as in <code>Pipe.Velocity n highest</code>, 10 assets are listed. Empty finds the assets that have no value for the property. Connectivity has four conditions and takes no value.</td></tr><tr><td>Values</td><td>A number is entered without its unit, in the unit shown in <strong>Properties</strong> and on the <strong>Tables</strong> pane: 40, not 40 psi. Text, including an ID, is enclosed in single or double quotes: <code>\'60\'</code>.</td></tr><tr><td>AND, OR, and parentheses</td><td>AND is evaluated before OR, and parentheses group conditions. NOT is not available.</td></tr><tr><td>Spelling</td><td>Words are not case sensitive. The English words are accepted in every language, so a query copied from this user manual runs on a page in any language.</td></tr></tbody></table>';
+$ec_lang['lpn_guide_find_query_def']='<table class="lpn-notes-table"><tbody><tr><td><code>Scope.Property condition value</code></td><td>One condition. The scope is Everything, Junction, Reservoir, Tank, Pipe, Pump, Valve, Text, Customer, or Source. The property is any entry in the <strong>Property</strong> list for that scope.</td></tr><tr><td>Conditions</td><td>equal to, above, below, contains, n highest, n lowest, and empty. Contains applies to text only. In n highest and n lowest, n is a count, as in 5 highest. If the <strong>Value</strong> box is empty or n is the letter n itself, as in <code>Pipe.Velocity n highest</code>, 10 elements are listed. Empty finds the elements that have no value for the property. Connectivity has four conditions and takes no value.</td></tr><tr><td>Values</td><td>A number is entered without its unit, in the unit shown in <strong>Properties</strong> and on the <strong>Tables</strong> pane: 40, not 40 psi. Text, including an ID, is enclosed in single or double quotes: <code>\'60\'</code>.</td></tr><tr><td>AND, OR, and parentheses</td><td>AND is evaluated before OR, and parentheses group conditions. NOT is not available.</td></tr><tr><td>Spelling</td><td>Words are not case sensitive. The English words are accepted in every language, so a query copied from this user manual runs on a page in any language.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_examples_term']='Examples on Net3';
-$ec_lang['lpn_guide_find_examples_def']='<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft/s.</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one asset.</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft/s.</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must name the same kind of asset: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> matches nothing, because no asset is both a junction and a pipe.</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>Pipe 330, the one pipe that is closed in the Net3 file.</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.</td></tr></tbody></table>';
+$ec_lang['lpn_guide_find_examples_def']='<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft/s.</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft/s.</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must name the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> matches nothing, because no element is both a junction and a pipe.</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>Pipe 330, the one pipe that is closed in the Net3 file.</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_results_term']='Results, the selection, and Tables';
-$ec_lang['lpn_guide_find_results_def']='<p>The matching assets are listed below the <strong>Find</strong> button. Above and n highest list the highest value first, below and n lowest the lowest value first, and other conditions list by the value found, then by ID. A query with AND or OR lists nodes, then links, each by ID. A single match is shown on the map immediately. Select a row to center the map on that asset. If nothing is selected, the asset is also selected; if something is, the asset is highlighted and the selection is not changed. Shift+click or Ctrl+click a row to add it to the selection or remove it. <strong>Find</strong> does not select all matches by itself.</p><p>The <strong>Filter in table</strong> button applies the same query to the <strong>Tables</strong> pane. Each table that the query applies to shows only the matching rows, with the query and the row count above them. To select all matches on the map, select those rows and choose <strong>Select on map</strong> from the right-click menu. A table filter is not saved with the project and ends when the page is reloaded. A row edited so that it no longer matches stays in the table, dimmed and marked with a warning sign, until the <strong>Filter in table</strong> button is pressed again.</p>';
+$ec_lang['lpn_guide_find_results_def']='<p>The matching elements are listed below the <strong>Find</strong> button. Above and n highest list the highest value first, below and n lowest the lowest value first, and other conditions list by the value found, then by ID. A query with AND or OR lists nodes, then links, each by ID. A single match is shown on the map immediately. Select a row to center the map on that element. If nothing is selected, the element is also selected; if something is, the element is highlighted and the selection is not changed. Shift+click or Ctrl+click a row to add it to the selection or remove it. <strong>Find</strong> does not select all matches by itself.</p><p>The <strong>Filter in table</strong> button applies the same query to the <strong>Tables</strong> pane. Each table that the query applies to shows only the matching rows, with the query and the row count above them. To select all matches on the map, select those rows and choose <strong>Select on map</strong> from the right-click menu. A table filter is not saved with the project and ends when the page is reloaded. A row edited so that it no longer matches stays in the table, dimmed and marked with a warning sign, until the <strong>Filter in table</strong> button is pressed again.</p>';
 $ec_lang['lpn_guide_find_replace_term']='Replace and Undo';
-$ec_lang['lpn_guide_find_replace_def']='<p>The <strong>Change what was found</strong> part of the box writes one property on every asset the query found. Choose the property in the <strong>Property to change</strong> list, enter the new value in the <strong>New value</strong> box in the displayed unit, and press the <strong>Replace</strong> button. The box then states how many assets would change, not counting those that already have the new value. Press the <strong>Change them</strong> button to apply the change, or <strong>Cancel</strong>. One <strong>Undo</strong> reverses the whole replacement.</p><p>Example on Net1: <code>Pipe.Diameter below 10</code> finds Pipes 31, 122, 113, and 121. Choose <strong>Diameter</strong>, enter 10, and press <strong>Replace</strong>; the box shows "Change 4 assets?". Press <strong>Change them</strong> to set all four pipes to 10 in. One <strong>Undo</strong> returns them to 6 and 8 in.</p><p>Example on Net3: <code>Pipe.ID equal to \'247\'</code> finds Pipe 247. Choose <strong>Closed</strong>, choose <strong>Closed</strong> again in the <strong>New value</strong> list, and press <strong>Replace</strong>, then <strong>Change them</strong>, to close the pipe for the connectivity example above. <strong>Undo</strong> opens it again.</p><p><strong>Replace</strong> requires one kind of asset, so under Everything, first choose a kind of asset in the <strong>What to search</strong> list. In a scenario other than Base, a replacement is stored in that scenario, as the same edit in <strong>Properties</strong> would be. Where Mapbox elevations are available, <strong>Elevation</strong> can be replaced from the Mapbox DEM instead of a typed value.</p>';
-$ec_lang['lpn_guide_find_notes_def']='<ul><li>Values are compared at full precision and listed to four decimal places. Equal to rarely matches a calculated result; use above and below.</li><li>Pressure, head, flow, velocity, and the other results are those of the last calculation. With the <strong>Recalculate automatically</strong> setting cleared, they describe the network as it was at the last <strong>Calculate</strong>.</li><li>Above and below on text use dictionary order, with numbers in numeric order: on Net1, <code>Junction.ID above \'20\'</code> finds Junctions 21, 22, 23, 31, and 32.</li><li>Under <strong>Everything</strong>, only ID, <strong>Description</strong>, <strong>Tag</strong>, and <strong>Connectivity</strong> are offered. Choose a kind of asset in the <strong>What to search</strong> list to see its full list of properties.</li><li>A Text item has no ID. <strong>Search</strong> it by its words, as in <code>Text.Text contains \'pump\'</code>.</li><li>The four <strong>Connectivity</strong> conditions for a node are no links at node, no open links at node, no link path to a source, and no open path to a source. A source is a reservoir or a tank.</li></ul>';
+$ec_lang['lpn_guide_find_replace_def']='<p>The <strong>Change what was found</strong> part of the box writes one property on every element the query found. Choose the property in the <strong>Property to change</strong> list, enter the new value in the <strong>New value</strong> box in the displayed unit, and press the <strong>Replace</strong> button. The box then states how many elements would change, not counting those that already have the new value. Press the <strong>Change them</strong> button to apply the change, or <strong>Cancel</strong>. One <strong>Undo</strong> reverses the whole replacement.</p><p>Example on Net1: <code>Pipe.Diameter below 10</code> finds Pipes 31, 122, 113, and 121. Choose <strong>Diameter</strong>, enter 10, and press <strong>Replace</strong>; the box shows "Change 4 elements?". Press <strong>Change them</strong> to set all four pipes to 10 in. One <strong>Undo</strong> returns them to 6 and 8 in.</p><p>Example on Net3: <code>Pipe.ID equal to \'247\'</code> finds Pipe 247. Choose <strong>Closed</strong>, choose <strong>Closed</strong> again in the <strong>New value</strong> list, and press <strong>Replace</strong>, then <strong>Change them</strong>, to close the pipe for the connectivity example above. <strong>Undo</strong> opens it again.</p><p><strong>Replace</strong> requires one kind of element, so under Everything, first choose a kind of element in the <strong>What to search</strong> list. In a scenario other than Base, a replacement is stored in that scenario, as the same edit in <strong>Properties</strong> would be. Where Mapbox elevations are available, <strong>Elevation</strong> can be replaced from the Mapbox DEM instead of a typed value.</p>';
+$ec_lang['lpn_guide_find_notes_def']='<ul><li>Values are compared at full precision and listed to four decimal places. Equal to rarely matches a calculated result; use above and below.</li><li>Pressure, head, flow, velocity, and the other results are those of the last calculation. With the <strong>Recalculate automatically</strong> setting cleared, they describe the network as it was at the last <strong>Calculate</strong>.</li><li>Above and below on text use dictionary order, with numbers in numeric order: on Net1, <code>Junction.ID above \'20\'</code> finds Junctions 21, 22, 23, 31, and 32.</li><li>Under <strong>Everything</strong>, only ID, <strong>Description</strong>, <strong>Tag</strong>, and <strong>Connectivity</strong> are offered. Choose a kind of element in the <strong>What to search</strong> list to see its full list of properties.</li><li>A Text item has no ID. <strong>Search</strong> it by its words, as in <code>Text.Text contains \'pump\'</code>.</li><li>The four <strong>Connectivity</strong> conditions for a node are no links at node, no open links at node, no link path to a source, and no open path to a source. A source is a reservoir or a tank.</li></ul>';
 // The Scenarios chapter, in the entry for the Scenario manager box (Task 785). Written from the code of
 // feat/bentley-interop and held by dev/lpn-spike/user-guide-scenarios-harness.js. The box's own help
 // (lpn_sm_help, Tom's wording of 2026-10-16) comes first in the entry; nothing here restates or
@@ -1086,13 +1086,13 @@ $ec_lang['lpn_guide_scn_use_def']='<p>Scenarios save many designs, views, or sit
 $ec_lang['lpn_guide_scn_open_term']='The open scenario';
 $ec_lang['lpn_guide_scn_open_def']='<p>The <strong>Scenario</strong> button in the status strip below the map names the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides</strong>: 0. Click it, or choose <strong>Water</strong>, <strong>Scenarios</strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager</strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode</strong> is checked.</p><p>The drawing, the labels, <strong>Properties</strong>, <strong>Tables</strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison</strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.</p>';
 $ec_lang['lpn_guide_scn_marks_term']='Where overrides show';
-$ec_lang['lpn_guide_scn_marks_def']='<p>On the map, an asset that has an override in the open scenario is ringed in amber, and an asset that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings</strong>, <strong>Symbology</strong>, <strong>Node labels</strong> or <strong>Link labels</strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables</strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties</strong>. Its tip names the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios</strong>, in the cell menu of a table, lists every asset once for each scenario.</p><p>Each row of <strong>Properties</strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that names where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings</strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.</p><p>To hide the rings, clear <strong>Show override markers on the map</strong> in <strong>Settings</strong>, <strong>Page</strong>, or choose <strong>Map</strong>, <strong>Clean map</strong>. Both are kept in this browser, not in the project. <strong>Tables</strong> marks overrides either way.</p>';
+$ec_lang['lpn_guide_scn_marks_def']='<p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings</strong>, <strong>Symbology</strong>, <strong>Node labels</strong> or <strong>Link labels</strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables</strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties</strong>. Its tip names the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios</strong>, in the cell menu of a table, lists every element once for each scenario.</p><p>Each row of <strong>Properties</strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that names where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings</strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.</p><p>To hide the rings, clear <strong>Show override markers on the map</strong> in <strong>Settings</strong>, <strong>Page</strong>, or choose <strong>Map</strong>, <strong>Clean map</strong>. Both are kept in this browser, not in the project. <strong>Tables</strong> marks overrides either way.</p>';
 $ec_lang['lpn_guide_scn_make_term']='Making and clearing overrides';
-$ec_lang['lpn_guide_scn_make_def']='<p>With a scenario other than Base open, an edit to a value that scenarios can override is stored as an override in the open scenario, however it is made: typing in <strong>Properties</strong>, editing a cell in <strong>Tables</strong>, <strong>Replace</strong> in <strong>Find and replace</strong>, dragging a node or entering its coordinates, <strong>Morph</strong> (the new type is the override), or <strong>Paste properties to selection</strong>. A setting typed in the <strong>Settings</strong> box is stored as an override when scenarios can override that setting. Base is not changed. In Base, the same edits change the network itself and reach every scenario that has not overridden the value.</p><p><strong>Delete</strong> acts differently. In a scenario, <strong>Delete</strong> does not remove an asset that exists in Base. It makes the asset inactive in the open scenario, and for a node also its pipes, and a message states this. The asset is still in the drawing and in the other scenarios. An asset drawn while a scenario is open is inactive in Base and active in that scenario, and <strong>Delete</strong> in that scenario removes it. Deleting an asset in Base also deletes its overrides in every scenario, after a question that counts them. A Shape follows the same rule as an asset. Customers belong to no scenario and are deleted outright.</p><p>The <strong>Override manager</strong> row of the <strong>Scenarios</strong> list opens a list of every override of the open scenario by category, each beside the inherited value it replaces. A time series graph on the map that the scenario opened, moved, or changed is a row of its own. Check rows and click <strong>Clear selected overrides</strong>, click <strong>Clear override</strong> in one row, or click <strong>Clear all overrides</strong>. Each value then returns to the inherited value, and <strong>Undo</strong> reverses it. Select an ID in the list to go to the asset on the map. The dot in <strong>Properties</strong> and the <strong>Clear override</strong> row in the cell menu of <strong>Tables</strong> clear one override at a time.</p>';
+$ec_lang['lpn_guide_scn_make_def']='<p>With a scenario other than Base open, an edit to a value that scenarios can override is stored as an override in the open scenario, however it is made: typing in <strong>Properties</strong>, editing a cell in <strong>Tables</strong>, <strong>Replace</strong> in <strong>Find and replace</strong>, dragging a node or entering its coordinates, <strong>Morph</strong> (the new type is the override), or <strong>Paste properties to selection</strong>. A setting typed in the <strong>Settings</strong> box is stored as an override when scenarios can override that setting. Base is not changed. In Base, the same edits change the network itself and reach every scenario that has not overridden the value.</p><p><strong>Delete</strong> acts differently. In a scenario, <strong>Delete</strong> does not remove an element that exists in Base. It makes the element inactive in the open scenario, and for a node also its pipes, and a message states this. The element is still in the drawing and in the other scenarios. An element drawn while a scenario is open is inactive in Base and active in that scenario, and <strong>Delete</strong> in that scenario removes it. Deleting an element in Base also deletes its overrides in every scenario, after a question that counts them. A Shape follows the same rule as an element. Customers belong to no scenario and are deleted outright.</p><p>The <strong>Override manager</strong> row of the <strong>Scenarios</strong> list opens a list of every override of the open scenario by category, each beside the inherited value it replaces. A time series graph on the map that the scenario opened, moved, or changed is a row of its own. Check rows and click <strong>Clear selected overrides</strong>, click <strong>Clear override</strong> in one row, or click <strong>Clear all overrides</strong>. Each value then returns to the inherited value, and <strong>Undo</strong> reverses it. Select an ID in the list to go to the element on the map. The dot in <strong>Properties</strong> and the <strong>Clear override</strong> row in the cell menu of <strong>Tables</strong> clear one override at a time.</p>';
 $ec_lang['lpn_guide_scn_move_term']='Moving or merging between scenarios';
 $ec_lang['lpn_guide_scn_move_def']='<p>To move or merge elements from one scenario to another, open their Table, use the right-click context menu to <strong>Show scenarios</strong>, then set their <strong>Is active</strong> toggle and <strong>Clear override</strong> as desired in each scenario.</p>';
 $ec_lang['lpn_guide_scn_scope_term']='What a scenario can and cannot override';
-$ec_lang['lpn_guide_scn_scope_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>Properties</strong></td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph</strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical</strong>, <strong>Demand</strong>, <strong>Active topology</strong>, <strong>Initial settings</strong>, <strong>Constituent</strong>, <strong>Fire flow</strong>, <strong>Energy cost</strong>, <strong>Custom properties</strong>, Text, <strong>Presentation</strong>, and <strong>Calculation</strong>.</td></tr><tr><td><strong>Settings</strong></td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new assets, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).</td></tr><tr><td><strong>The same in every scenario</strong></td><td>The ID, <strong>Description</strong>, and <strong>Tag</strong> of an asset; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries</strong> (patterns, curves, pipe types, fittings lists, controls, and rules). An edit to any of these changes every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, but cannot change what is in them.</td></tr></tbody></table>';
+$ec_lang['lpn_guide_scn_scope_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>Properties</strong></td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph</strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical</strong>, <strong>Demand</strong>, <strong>Active topology</strong>, <strong>Initial settings</strong>, <strong>Constituent</strong>, <strong>Fire flow</strong>, <strong>Energy cost</strong>, <strong>Custom properties</strong>, Text, <strong>Presentation</strong>, and <strong>Calculation</strong>.</td></tr><tr><td><strong>Settings</strong></td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new elements, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).</td></tr><tr><td><strong>The same in every scenario</strong></td><td>The ID, <strong>Description</strong>, and <strong>Tag</strong> of an element; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries</strong> (patterns, curves, pipe types, fittings lists, controls, and rules). An edit to any of these changes every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, but cannot change what is in them.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_scn_example_term']='Example on Net1';
 $ec_lang['lpn_guide_scn_example_def']='<p>Open the Net1 example. The comparison below also lists the example’s own scenarios, Max day, Peak hour, and their main break children, which are not used here. Choose <strong>Water</strong>, <strong>Scenarios</strong>, <strong>New scenario…</strong>, type Larger main, and click <strong>OK</strong>. Select Pipe 10 on the map and enter 24 for <strong>Diameter</strong> in <strong>Properties</strong>; Base has 18 in., shown beneath the field as Base scenario: 18. Choose Base in the <strong>Scenarios</strong> list, choose <strong>New scenario…</strong> again, type Max day 1.8, and enter 1.8 for <strong>Demand multiplier</strong> in <strong>Settings</strong>, <strong>Calculation</strong>, <strong>Hydraulics</strong>. Then choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Scenario comparison</strong>.</p><table class="lpn-notes-table"><tbody><tr><td></td><td></td><td></td><td colspan="3"><strong>Lowest pressure</strong></td><td colspan="3"><strong>Highest velocity</strong></td></tr><tr><td><strong>Scenario</strong></td><td><strong>No. of overrides</strong></td><td><strong>Demand multiplier</strong></td><td><strong>Junction</strong></td><td><strong>Pressure (psi)</strong></td><td><strong>Time (hr)</strong></td><td><strong>Link</strong></td><td><strong>Velocity (ft/sec)</strong></td><td><strong>Time (hr)</strong></td></tr><tr><td>Base</td><td>0</td><td>1</td><td>N32</td><td>108</td><td>14:00</td><td>L11</td><td>2.76</td><td>16:00</td></tr><tr><td>Larger main</td><td>1</td><td>1</td><td>N32</td><td>109</td><td>14:00</td><td>L11</td><td>2.87</td><td>16:00</td></tr><tr><td>Max day 1.8</td><td>1</td><td>1.8</td><td>N32</td><td>15.78</td><td>9:00</td><td>L10</td><td>3.49</td><td>9:00</td></tr></tbody></table><p>The total run time is 24:00 in all of them, so each lowest pressure and highest velocity is the extreme over the day, at the time shown. The larger main raises the lowest pressure by about 1 psi. A multiplier of 1.8 lowers it to 15.78 psi at 9:00, and the highest velocity moves to Pipe 10. Each scenario made here holds one override, and Base keeps its values.</p>';
 $ec_lang['lpn_guide_scn_notes_term']='Points to note';
@@ -1103,7 +1103,7 @@ $ec_lang['lpn_guide_cmp_cols_term']='What the table holds';
 $ec_lang['lpn_guide_cmp_cols_def']='<table class="lpn-notes-table"><tbody><tr><td>Scenario</td><td>The name of the scenario. The open scenario is marked (currently open).</td></tr><tr><td><strong>No. of overrides</strong></td><td>The overrides of the scenario itself, counted as in the <strong>Scenarios</strong> list. A calculation option such as the demand multiplier counts as one, and an override equal to the inherited value counts.</td></tr><tr><td><strong>Demand multiplier</strong>, <strong>Total run time</strong>, <strong>Hydraulic time step</strong></td><td>The values the scenario was solved under, its own or those of the project. A steady-state scenario shows a dash for the time step.</td></tr><tr><td><strong>Lowest pressure</strong>: <strong>Junction</strong>, <strong>Pressure</strong>, <strong>Time (hr)</strong></td><td>The lowest pressure at a junction, in three columns: the ID of the junction, the pressure, and the time it occurs. Reservoirs and tanks are left out because each has a fixed head.</td></tr><tr><td><strong>Highest velocity</strong>: Link, <strong>Velocity</strong>, <strong>Time (hr)</strong></td><td>The highest velocity in a pipe or valve, in three columns: the ID of the link, the velocity, and the time it occurs. Pumps are left out.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_cmp_run_term']='Steady-state and extended-period scenarios';
 $ec_lang['lpn_guide_cmp_run_def']='<p>A scenario with a <strong>Total run time</strong> greater than 0 is run over the whole period through the EPANET engine. Its lowest pressure and highest velocity are the extremes over every time step, each shown with its time. A scenario with a <strong>Total run time</strong> of 0 is solved at one instant. The total run time is one of the options a scenario can override, so one table can hold both kinds.</p>';
-$ec_lang['lpn_guide_cmp_byasset_def']='<p>Below the table, <strong>Results by asset</strong> lists one row per asset of the type chosen in <strong>Asset type</strong>, with one column for each checked result in each scenario, for example the pressure at every junction in Base, Max day, and Peak hour. A scenario with a total run time is read at the time step on screen, or at its last time step if its run ends sooner, and each heading shows the time read. A scenario that cannot be solved keeps blank columns and a note that says why, and a scenario that did not converge is marked (not converged) in its headings. Copy puts the table on the clipboard as tab-separated text, ready to paste into a spreadsheet. <strong>Download CSV</strong> saves the same table as a file. Both carry the units in the headings and the numbers in full, without the rounding shown in the box. The sign of a flow is the solver\'s internal direction sign. It has no use outside the solver except to show in this table whether a flow changed direction between scenarios.</p>';
+$ec_lang['lpn_guide_cmp_byasset_def']='<p>Below the table, <strong>Results by element</strong> lists one row per element of the type chosen in <strong>Element type</strong>, with one column for each checked result in each scenario, for example the pressure at every junction in Base, Max day, and Peak hour. A scenario with a total run time is read at the time step on screen, or at its last time step if its run ends sooner, and each heading shows the time read. A scenario that cannot be solved keeps blank columns and a note that says why, and a scenario that did not converge is marked (not converged) in its headings. Copy puts the table on the clipboard as tab-separated text, ready to paste into a spreadsheet. <strong>Download CSV</strong> saves the same table as a file. Both carry the units in the headings and the numbers in full, without the rounding shown in the box. The sign of a flow is the solver\'s internal direction sign. It has no use outside the solver except to show in this table whether a flow changed direction between scenarios.</p>';
 $ec_lang['lpn_guide_cmp_notes_def']='<ul><li>A scenario that cannot be solved shows the reason in place of its two results, for example that a junction has no path to a source after a pipe is made inactive. The other scenarios are still solved. A scenario that did not converge shows its last results and a message.</li><li>The block above the table, <strong>The same in every scenario</strong>, states the friction method, units, accuracy, and maximum trials. A setting that differs between scenarios is left out of the block.</li><li>There is no pass or fail threshold. Read the numbers against the design criteria of the system being modeled.</li><li>The example given in the <strong>Scenario manager</strong> entry compares scenarios on Net1.</li></ul>';
 // The Libraries chapter, in the entry for the Libraries box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_library_box">. Written from the code and held by
@@ -1111,9 +1111,9 @@ $ec_lang['lpn_guide_cmp_notes_def']='<ul><li>A scenario that cannot be solved sh
 $ec_lang['lpn_guide_lib_kinds_term']='What each section holds';
 $ec_lang['lpn_guide_lib_kinds_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>Patterns</strong></td><td>A list of multipliers that repeats for as long as a run lasts, one multiplier for each pattern time step. A new pattern is 24 multipliers of 1. Pasting a spreadsheet column fills the <strong>Multipliers</strong> box. The default demand pattern is marked (default) and is chosen in <strong>Settings</strong>, <strong>Calculation</strong>, <strong>Hydraulics</strong>.</td></tr><tr><td><strong>Curves</strong></td><td>Four kinds, chosen as the <strong>Curve type</strong>: <strong>Pump head</strong>, <strong>Pump efficiency</strong>, <strong>Tank volume</strong>, and <strong>Valve head loss</strong>. The points are entered in a grid that accepts a pasted spreadsheet column or lines copied from an EPANET file. A pump head curve with one point or with three points that begin at zero flow is fitted, and the <strong>Equation</strong> line shows the fit; one point is read as the design point, with a shutoff head of 1.33334 times its head and a maximum flow of 2 times its flow, as EPANET reads it. Any other pump head curve, and each of the other kinds, joins its points with straight lines. A pump or valve states its curve in <strong>Properties</strong>, where the last option in the curve list, <strong>Edit curves…</strong>, opens this section.</td></tr><tr><td><strong>Pipe types</strong></td><td>A definition of diameter, roughness, and reaction coefficients that several pipes refer to. A property may be left blank in the definition and then entered for each pipe. In <strong>Properties</strong>, the values a pipe type states are disabled, and <strong>Detach from pipe type</strong> copies them into the pipe and stops the pipe using the type.</td></tr><tr><td><strong>Fittings</strong></td><td>Lists of fittings with a quantity for each, added up to one minor (local) loss coefficient, k, for a pipe or pipe type. The fittings offered are the thirteen in Table 3.3 of the EPANET 2.2 user manual and <strong>Other fitting</strong>. Choosing one copies its coefficient into the row, where it can be changed.</td></tr><tr><td><strong>Controls</strong></td><td>One statement each, in EPANET syntax, as in <code>LINK id OPEN IF NODE id BELOW value</code>. Under each, the box states whether it was understood.</td></tr><tr><td><strong>Rules</strong></td><td>Several lines each, in EPANET syntax: RULE, IF, AND, OR, THEN, ELSE, and PRIORITY. Under each, the box states whether it was read.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_lib_refs_term']='Renaming, deleting, and what refers to an item';
-$ec_lang['lpn_guide_lib_refs_def']='<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction\'s demand pattern and the pattern of each of its demand categories, a Customer\'s demand pattern, a reservoir\'s head pattern, a pump\'s speed pattern, and the default demand pattern.</p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the assets that use it, and each must be given another curve, or detached from the type or list, first.</p>';
+$ec_lang['lpn_guide_lib_refs_def']='<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction\'s demand pattern and the pattern of each of its demand categories, a Customer\'s demand pattern, a reservoir\'s head pattern, a pump\'s speed pattern, and the default demand pattern.</p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the elements that use it, and each must be given another curve, or detached from the type or list, first.</p>';
 $ec_lang['lpn_guide_lib_scn_term']='Libraries and scenarios';
-$ec_lang['lpn_guide_lib_scn_def']='<p>The <strong>Libraries</strong> are the same in every scenario. A scenario can point an asset at a different curve, pipe type, fittings list, or pattern, which is an override of that asset, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, fittings list, control, or rule changes it for every scenario, whichever scenario is open. The default demand pattern is a setting rather than an item, and a scenario can have its own.</p><p>A control or rule that names an asset which is inactive in the open scenario is ignored in that scenario\'s run, and the <strong>Libraries</strong> box lists it. One that names an asset the project does not have is also ignored, with a warning.</p>';
+$ec_lang['lpn_guide_lib_scn_def']='<p>The <strong>Libraries</strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, fittings list, control, or rule changes it for every scenario, whichever scenario is open. The default demand pattern is a setting rather than an item, and a scenario can have its own.</p><p>A control or rule that names an element which is inactive in the open scenario is ignored in that scenario\'s run, and the <strong>Libraries</strong> box lists it. One that names an element the project does not have is also ignored, with a warning.</p>';
 $ec_lang['lpn_guide_lib_ctl_term']='Controls and rules in a run';
 $ec_lang['lpn_guide_lib_ctl_def']='<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project\'s units. <strong>Add a control</strong> inserts a statement built from this network, ready to edit.</p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time</strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.</p>';
 $ec_lang['lpn_guide_lib_import_term']='Importing libraries from another project';
@@ -1123,32 +1123,32 @@ $ec_lang['lpn_guide_lib_notes_def']='<ul><li>A pattern repeats for as long as a 
 // The Properties chapter, in the entry for the Properties box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_popup">. Held by dev/lpn-spike/user-guide-properties-harness.js.
 $ec_lang['lpn_guide_prop_open_term']='Opening Properties';
-$ec_lang['lpn_guide_prop_open_def']='<p>In <strong>Select</strong> mode, click a node, link, Text, or Customer to open <strong>Properties</strong> beside it, or where the box was last moved. Shift-click another asset to add it to the selection. With more than one asset selected, the box lists what can be set on all of them at once (see Several assets selected, below). A Shape has no <strong>Properties</strong> box, because its points are edited on the map.</p><p>The right-click menu of a node or link has <strong>Copy properties</strong>, <strong>Paste properties to selection</strong>, and <strong>Time series graph</strong>. On a touch screen, press and hold the asset for the same menu. <strong>Time series graph</strong> needs the results of an extended-period simulation.</p>';
+$ec_lang['lpn_guide_prop_open_def']='<p>In <strong>Select</strong> mode, click a node, link, Text, or Customer to open <strong>Properties</strong> beside it, or where the box was last moved. Shift-click another element to add it to the selection. With more than one element selected, the box lists what can be set on all of them at once (see Several elements selected, below). A Shape has no <strong>Properties</strong> box, because its points are edited on the map.</p><p>The right-click menu of a node or link has <strong>Copy properties</strong>, <strong>Paste properties to selection</strong>, and <strong>Time series graph</strong>. On a touch screen, press and hold the element for the same menu. <strong>Time series graph</strong> needs the results of an extended-period simulation.</p>';
 $ec_lang['lpn_guide_prop_edit_term']='Editing a value';
 $ec_lang['lpn_guide_prop_edit_def']='<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit named in its label, with no conversion, and the map label, <strong>Tables</strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically</strong> cleared they are those of the last <strong>Calculate</strong>.</p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type</strong> to copy those values into the pipe and edit them there.</p>';
 $ec_lang['lpn_guide_prop_id_term']='The ID';
-$ec_lang['lpn_guide_prop_id_def']='<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node\'s ID cannot be that of another node, nor a link\'s that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an asset carries its scenario overrides with it.</p>';
+$ec_lang['lpn_guide_prop_id_def']='<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node\'s ID cannot be that of another node, nor a link\'s that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an element carries its scenario overrides with it.</p>';
 $ec_lang['lpn_guide_prop_scn_term']='In a scenario';
-$ec_lang['lpn_guide_prop_scn_def']='<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager</strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description</strong>, and <strong>Tag</strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties</strong> open on the same asset, showing the values of the scenario that is now open.</p>';
-$ec_lang['lpn_guide_prop_multi_term']='Several assets selected';
-$ec_lang['lpn_guide_prop_multi_def']='<p>The title reads, for example, 2 selected. The box has one section for each type of asset in the selection, headed by the name of the type and the number of assets of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables</strong> has as columns and that can be set on every asset in it. Results and values that a pipe type states are not listed. A row shows the value the assets share, or Various where they differ.</p><p>Typing a value into a row sets it on every asset of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo</strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.</p>';
+$ec_lang['lpn_guide_prop_scn_def']='<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager</strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description</strong>, and <strong>Tag</strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties</strong> open on the same element, showing the values of the scenario that is now open.</p>';
+$ec_lang['lpn_guide_prop_multi_term']='Several elements selected';
+$ec_lang['lpn_guide_prop_multi_def']='<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables</strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.</p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo</strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.</p>';
 $ec_lang['lpn_guide_prop_virtual_term']='Virtual pipes and length 0';
 $ec_lang['lpn_guide_prop_virtual_def']='<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>';
 $ec_lang['lpn_guide_prop_example_def']='<p>Open the Net1 example and click Pipe 10. <strong>Properties</strong> lists inputs and then results at the time shown: <strong>Flow</strong> 1866.2 gpm, <strong>Velocity</strong> 2.4 ft/sec, and <strong>Head loss</strong> 19.12 ft H2O.</p><p>Click Pipe 113 and Shift-click Pipe 31. The title reads 2 selected, the one section is Pipes (2), and <strong>Diameter</strong> shows Various, because Pipe 31 is 6 in. and Pipe 113 is 8 in. Enter 10 for <strong>Diameter</strong>. The notice reads Set <strong>Diameter</strong> (in) on 2., both pipes are 10 in., and one <strong>Undo</strong> returns them to 6 and 8 in.</p>';
 // The Settings chapter, in the entry for the Settings box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_settings_box">. Held by dev/lpn-spike/user-guide-settings-harness.js.
 $ec_lang['lpn_guide_set_where_term']='Sections, and where settings are saved';
-$ec_lang['lpn_guide_set_where_def']='<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology</strong> (<strong>Node labels</strong>, <strong>Node colors</strong>, <strong>Link labels</strong>, <strong>Link colors</strong>, <strong>Customer</strong>, and <strong>All</strong>), <strong>Map</strong>, <strong>Page</strong>, <strong>Assets</strong> (<strong>ID prefixes</strong>, <strong>Values</strong>, and <strong>Custom properties</strong>), <strong>Calculation</strong> (<strong>Solver</strong>, <strong>Units</strong>, <strong>Time</strong>, <strong>Hydraulics</strong>, <strong>Energy</strong>, and <strong>Quality</strong>), and <strong>Credits</strong>. Each sub-heading states whether its settings are <strong>Saved with the project</strong> or <strong>Saved in this browser</strong>. Everything is saved with the project except the settings under <strong>Page</strong> and one row in <strong>Solver</strong>, <strong>Show the run progress box</strong>, which states <strong>Saved in this browser</strong> itself.</p><p>The <strong>Settings</strong> tab in <strong>Tables</strong> lists the same settings as rows, with their <strong>Category</strong> and <strong>Value</strong>, so a setting can also be found and audited there.</p>';
+$ec_lang['lpn_guide_set_where_def']='<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology</strong> (<strong>Node labels</strong>, <strong>Node colors</strong>, <strong>Link labels</strong>, <strong>Link colors</strong>, <strong>Customer</strong>, and <strong>All</strong>), <strong>Map</strong>, <strong>Page</strong>, <strong>Elements</strong> (<strong>ID prefixes</strong>, <strong>Values</strong>, and <strong>Custom properties</strong>), <strong>Calculation</strong> (<strong>Solver</strong>, <strong>Units</strong>, <strong>Time</strong>, <strong>Hydraulics</strong>, <strong>Energy</strong>, and <strong>Quality</strong>), and <strong>Credits</strong>. Each sub-heading states whether its settings are <strong>Saved with the project</strong> or <strong>Saved in this browser</strong>. Everything is saved with the project except the settings under <strong>Page</strong> and one row in <strong>Solver</strong>, <strong>Show the run progress box</strong>, which states <strong>Saved in this browser</strong> itself.</p><p>The <strong>Settings</strong> tab in <strong>Tables</strong> lists the same settings as rows, with their <strong>Category</strong> and <strong>Value</strong>, so a setting can also be found and audited there.</p>';
 $ec_lang['lpn_guide_set_search_term']='Searching';
 $ec_lang['lpn_guide_set_search_def']='<p>Type one or more words in <strong>Search settings</strong> to list only the settings that mention all of them, in the name or in the tip. A word that matches a heading shows every setting under that heading. For example, opacity lists <strong>Symbol opacity (0 to 1)</strong> and <strong>Background image opacity (0 to 1)</strong>; opacity symbol lists the first alone; and sprinklers lists <strong>Emitter exponent</strong>, whose tip mentions sprinklers and whose name does not. The search changes no setting.</p>';
 $ec_lang['lpn_guide_set_scn_term']='Settings in a scenario';
-$ec_lang['lpn_guide_set_scn_def']='<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager</strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-asset values to every existing asset is refused there, because it changes the drawing itself.</p>';
+$ec_lang['lpn_guide_set_scn_def']='<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager</strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.</p>';
 $ec_lang['lpn_guide_set_units_term']='Changing a unit';
 $ec_lang['lpn_guide_set_units_def']='<p>Each quantity has its own unit in <strong>Units</strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert</strong> rewrites the numbers by conversion, rounded to the <strong>Decimals</strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo</strong> restores the numbers and the unit. <strong>Keep</strong> leaves every number as typed and reads it in the new unit. <strong>Cancel</strong> leaves everything as it was.</p><p>Example on Net1: choose mm for <strong>Diameter</strong> in <strong>Units</strong>. With the field blank, <strong>Convert</strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep</strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.</p>';
-$ec_lang['lpn_guide_set_assets_term']='New assets, and applying values to existing ones';
-$ec_lang['lpn_guide_set_assets_def']='<p><strong>ID prefixes</strong> and <strong>Values</strong> are for assets drawn from now on. They do not change assets already drawn. <strong>Apply to all</strong>, beside an <strong>ID prefix</strong>, gives every existing asset of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-asset values to every existing asset replaces those properties on every existing asset, after a question, but only for the properties whose labels are showing on the map. <strong>Undo</strong> reverses it.</p>';
+$ec_lang['lpn_guide_set_assets_term']='New elements, and applying values to existing ones';
+$ec_lang['lpn_guide_set_assets_def']='<p><strong>ID prefixes</strong> and <strong>Values</strong> are for elements drawn from now on. They do not change elements already drawn. <strong>Apply to all</strong>, beside an <strong>ID prefix</strong>, gives every existing element of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-element values to every existing element replaces those properties on every existing element, after a question, but only for the properties whose labels are showing on the map. <strong>Undo</strong> reverses it.</p>';
 $ec_lang['lpn_guide_set_reset_term']='Restore defaults and Start fresh';
-$ec_lang['lpn_guide_set_reset_def']='<p>Restore defaults asks first, and then returns <strong>ID prefixes</strong>, new-asset values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo</strong> puts the settings back.</p><p><strong>Start fresh</strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.</p>';
+$ec_lang['lpn_guide_set_reset_def']='<p>Restore defaults asks first, and then returns <strong>ID prefixes</strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo</strong> puts the settings back.</p><p><strong>Start fresh</strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.</p>';
 // The Toolbar chapter (Task 785), terms in the Toolbar section above its rows. Held by
 // dev/lpn-spike/user-guide-toolbar-harness.js.
 $ec_lang['lpn_guide_tb_row_term']='Reading a row';
@@ -1165,7 +1165,7 @@ $ec_lang['lpn_guide_mn_kbd_def']='<p>The letters after Alt+Shift are keys at fix
 // The Map chapter (Task 785): terms after the ruled keys table. Held by dev/lpn-spike/user-guide-map-harness.js.
 $ec_lang['lpn_guide_map_undo_term']='Undo and Redo';
 $ec_lang['lpn_guide_map_undo_def']='<p>Ctrl+Z undoes the last change, and Ctrl+Y or Ctrl+Shift+Z redoes it. In a <strong>Tables</strong> cell, the keys belong to the project while the cell is only selected, and to the text of the cell once typing has begun. The page keeps the last 20 steps, in memory only, and switching projects clears them. A step restores the scenarios, the open scenario, and the units along with the drawing.</p>';
-$ec_lang['lpn_guide_map_del_def']='<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo</strong> reverses the deletion of several assets. In a scenario other than Base, Delete does not remove an asset that exists in Base; the <strong>Scenario manager</strong> entry describes what it does.</p>';
+$ec_lang['lpn_guide_map_del_def']='<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo</strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager</strong> entry describes what it does.</p>';
 $ec_lang['lpn_guide_map_esc_term']='Esc';
 $ec_lang['lpn_guide_map_esc_def']='<p>An Esc that closes a menu, a pull-down, or a box does nothing else. The <strong>Properties</strong>, <strong>Settings</strong>, and <strong>Libraries</strong> boxes close only when focus is in the box and the pointer is over it. With none of those open, Esc returns the active tool to <strong>Select</strong>, and in <strong>Select</strong> it clears the selection. A half-drawn pipe takes one Esc to abandon and a second to return to <strong>Select</strong>. In a field, Esc belongs to the field.</p>';
 $ec_lang['lpn_guide_map_letters_term']='Letters, digits, and zoom keys';
@@ -1176,7 +1176,7 @@ $ec_lang['lpn_guide_tbl_tabs_def']='<p>To open the pane, click the <strong>Botto
 $ec_lang['lpn_guide_tbl_cell_term']='Selecting, entering, and editing a cell';
 $ec_lang['lpn_guide_tbl_cell_def']='<p>A cell is in one of three states. While it is only selected, the arrow keys move from cell to cell, and Ctrl+Z is the <strong>Undo</strong> of the project. Typing a character over a selected cell starts an entry: the typed text replaces the value, and an arrow key commits it and moves to the next cell. F2 or a double-click opens the cell to edit it: the caret is in the value, and the arrow keys move the caret. In an entry and in an edit, Ctrl+Z undoes the typing. Esc cancels the entry or edit and leaves the cell selected.</p>';
 $ec_lang['lpn_guide_tbl_fill_term']='Filling, filters, and scenarios';
-$ec_lang['lpn_guide_tbl_fill_def']='<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID</strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the assets selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.</p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.</p>';
+$ec_lang['lpn_guide_tbl_fill_def']='<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID</strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.</p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.</p>';
 // The Boxes chapter (Task 785): terms after Tom's two paragraphs. Held by dev/lpn-spike/user-guide-boxes-harness.js.
 $ec_lang['lpn_guide_bx_dock_term']='Docking and tabs';
 $ec_lang['lpn_guide_bx_dock_def']='<p>The corner of a box\'s title bar has <strong>Dock at the left of the map</strong>, <strong>Dock at the right of the map</strong>, and <strong>Float</strong>, and, once the box is docked, <strong>Auto-hide</strong>. A docked box is a column beside the map. With <strong>Auto-hide</strong>, it is a tab on a slim strip at the edge of the map. The tab opens the box on hover, after 150 ms with a mouse or pen, or on a click or tap. The box collapses to its tab when the pointer has left it and focus is not inside it, when you press anywhere outside it, or when you press Esc. A collapsed box is still open. A menu row or toolbar button that opens it expands it from its tab.</p><p>Dragging a docked box by its title bar floats it and turns auto-hide off. Boxes docked on one side share one width, and the map keeps at least 320 px. Tabs are reordered by dragging them or by pressing Alt+Up or Alt+Down on a focused tab.</p>';
@@ -1224,8 +1224,8 @@ $ec_lang['lpn_guide_rr_example_def']='<p>Open the Net1 example, which has been c
 $ec_lang['lpn_guide_st_what_term']='What is listed';
 $ec_lang['lpn_guide_st_what_def']='<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Status changes</strong>. Each row gives the time of a change and the change: a pump, valve, or pipe now open or now closed, or a tank now filling, emptying, full, or empty. A time step that did not fully converge is listed too. The list is in time order and holds only changes, not every step. It is read from the same extended period run as the <strong>Tables</strong> pane and the <strong>Full report</strong>.</p>';
 $ec_lang['lpn_guide_st_example_def']='<p>Open the Net1 example and choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Status changes</strong>. Tank N2 is now filling at 1:00, emptying at 11:00, filling at 16:00, and emptying at 22:00. Pump L9 is now closed at 10:00, now open at 15:00, and now closed at 21:00.</p>';
-$ec_lang['lpn_guide_fr_what_def']='<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Full</strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables</strong> pane. Its columns are <strong>Type</strong>, <strong>ID</strong>, <strong>Demand</strong>, <strong>Head</strong>, <strong>Pressure</strong>, <strong>Chlorine concentration</strong>, <strong>Flow</strong>, <strong>Velocity</strong>, <strong>Head loss</strong>, <strong>Pump head</strong>, and <strong>Status</strong>, and a cell is blank where the asset has no such quantity. The <strong>Time step</strong> list chooses the step shown, and <strong>Download CSV</strong>, <strong>Copy HTML</strong>, and <strong>Print report</strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.</p>';
-$ec_lang['lpn_guide_fr_example_def']='<p>Open the Net1 example and choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Full</strong>. The 24 assets are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.</p>';
+$ec_lang['lpn_guide_fr_what_def']='<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Full</strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables</strong> pane. Its columns are <strong>Type</strong>, <strong>ID</strong>, <strong>Demand</strong>, <strong>Head</strong>, <strong>Pressure</strong>, <strong>Chlorine concentration</strong>, <strong>Flow</strong>, <strong>Velocity</strong>, <strong>Head loss</strong>, <strong>Pump head</strong>, and <strong>Status</strong>, and a cell is blank where the element has no such quantity. The <strong>Time step</strong> list chooses the step shown, and <strong>Download CSV</strong>, <strong>Copy HTML</strong>, and <strong>Print report</strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.</p>';
+$ec_lang['lpn_guide_fr_example_def']='<p>Open the Net1 example and choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Full</strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.</p>';
 // The Calibration chapter (Task 785). Held by dev/lpn-spike/user-guide-calibration-harness.js.
 $ec_lang['lpn_guide_cal_what_term']='What the report compares';
 $ec_lang['lpn_guide_cal_what_def']='<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Calibration</strong>. The <strong>Parameter</strong> list chooses what the file measures: <strong>Demand</strong>, <strong>Head</strong>, <strong>Pressure</strong>, <strong>Chlorine concentration</strong>, <strong>Flow</strong>, or <strong>Velocity</strong>. One file is held for each parameter, and the <strong>Load calibration file…</strong> button opens a file chooser. The report has three pages. <strong>Statistics</strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error</strong>, then a <strong>Network</strong> row for all locations together and the correlation between the means. <strong>Correlation plot</strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons</strong> draws the observed and computed means as a pair of bars for each location.</p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.</p>';
@@ -1241,7 +1241,7 @@ $ec_lang['lpn_guide_use_def']='<p>Search ignores capitals and accents and lists 
 // Under a toolbar button in the User guide, naming the menu row that does the same thing.
 // {menu} becomes a path such as "Edit > Delete", drawn with chevrons; keep {menu} as it is.
 $ec_lang['lpn_guide_also']='Also in {menu}';
-$ec_lang['lpn_guide_how_popup']='Properties opens when you select an asset or text.';
+$ec_lang['lpn_guide_how_popup']='Properties opens when you select an element or text.';
 $ec_lang['lpn_guide_not_shown']='This control is not on screen right now.';
 // The box's two context headings. "Tables" holds the two table-help entries that used to sit only
 // in the Notes list (lpn_notes_6/7, moved rather than duplicated); "Map" is new -- the digit tool
@@ -1559,7 +1559,7 @@ $ec_lang['lpn_tool_vertices_tip']='Add and remove pipe vertices. Specify a point
 $ec_lang['lpn_tool_undo_tip']='Undo history length = 20 actions';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_tool_zoom_extent_tip']='Fit the whole network to the map window. To zoom to a rectangle you drag instead, press W or click the small triangle in the corner of the Zoom to fit toolbar button. See also the zoom controls at the upper right of the map.';
-$ec_lang['lpn_tool_zoom_selection_tip']='Fit the selected assets to the map window. Select one or more assets first.';
+$ec_lang['lpn_tool_zoom_selection_tip']='Fit the selected elements to the map window. Select one or more elements first.';
 $ec_lang['lpn_tool_zoom_window_tip']='Specify corners or drag a rectangle. Press again for Zoom to fit.';
 // Tom's wording, 2026-09-25.
 $ec_lang['lpn_zoom_in_tip']='Zoom in. Shortcut: +';
@@ -1613,8 +1613,8 @@ $ec_lang['lpn_georef_rotation']='Counterclockwise rotation (degrees)';
 $ec_lang['lpn_georef_rotation_tip']='Counterclockwise rotation of the whole model, to align it with the new coordinate system.';
 // Tom's own wording for these two, from his 2026-09-16 edits (dev/tom-coordinate-vocabulary-2026-09-16.md):
 // the wizard now ends on whichever coordinate system File, Convert as chose, not always lat/lon.
-$ec_lang['lpn_georef_confirm']='Place the model here permanently? Assets can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.';
-$ec_lang['lpn_georef_done']='This project is now on the new coordinate system. You may continue to drag any assets that need further adjustment.';
+$ec_lang['lpn_georef_confirm']='Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.';
+$ec_lang['lpn_georef_done']='This project is now on the new coordinate system. You may continue to drag any elements that need further adjustment.';
 $ec_lang['lpn_georef_backdrop_unrotated']='The background image was moved and resized with the model, but it could not be rotated. Use Map, Background image, Move to align it.';
 $ec_lang['lpn_georef_empty']='That file has no network in it, so there is nothing to place.';
 $ec_lang['lpn_georef_unavailable']='The placement tool did not load. Reload the page and try again.';
@@ -1649,7 +1649,7 @@ $ec_lang['lpn_georef_twopt_done']='The model is now placed on the two points ent
 // profile first, tables later. The toggle is on the toolbar because it is the strip a reader
 // scans for "what else can this page show me".
 $ec_lang['lpn_pane_toggle']='Bottom panel';
-$ec_lang['lpn_pane_toggle_tip']='Show or hide the panel below the map. It holds graphs and a table for each kind of asset.';
+$ec_lang['lpn_pane_toggle_tip']='Show or hide the panel below the map. It holds graphs and a table for each kind of element.';
 $ec_lang['lpn_pane_resize']='Drag to make the panel taller or shorter';
 $ec_lang['lpn_pane_tab_junctions']='Junctions';
 $ec_lang['lpn_pane_tab_reservoirs']='Reservoirs';
@@ -1657,7 +1657,7 @@ $ec_lang['lpn_pane_tab_tanks']='Tanks';
 $ec_lang['lpn_pane_tab_pipes']='Pipes';
 $ec_lang['lpn_pane_tab_pumps']='Pumps';
 $ec_lang['lpn_pane_tab_valves']='Valves';
-$ec_lang['lpn_pane_tab_tip']='Edit assets as a spreadsheet-like table. Result columns cannot be edited. See Help, Notes for keyboard shortcuts.';
+$ec_lang['lpn_pane_tab_tip']='Edit elements as a spreadsheet-like table. Result columns cannot be edited. See Help, Notes for keyboard shortcuts.';
 $ec_lang['lpn_pane_popout']='Open in a box';
 $ec_lang['lpn_pane_none']='This network has none of these yet.';
 // **A PERSISTENT NOTE, NOT A HOVER TIP** (Tom, 2026-09-08, asking for wording "to the effect that
@@ -1783,7 +1783,7 @@ $ec_lang['lpn_tables_menu']='Tables';
 // popup already uses, {value} the number or name with its unit, {scenario} a scenario's name.
 // dev/asset-type.md.
 $ec_lang['lpn_morph_menu']='Morph';
-$ec_lang['lpn_morph_tip']='Change the selected nodes into junctions, reservoirs, or tanks, or the selected links into pipes, pumps, or valves. Each keeps its ID, its location, its connections, and every value the new type also has. In Base the asset itself is changed, and you are asked first if any value would be lost. In any other scenario the new type is an override in that scenario only, and the values only the new type has start from Settings > New assets.';
+$ec_lang['lpn_morph_tip']='Change the selected nodes into junctions, reservoirs, or tanks, or the selected links into pipes, pumps, or valves. Each keeps its ID, its location, its connections, and every value the new type also has. In Base the element itself is changed, and you are asked first if any value would be lost. In any other scenario the new type is an override in that scenario only, and the values only the new type has start from Settings > New elements.';
 $ec_lang['lpn_morph_ok']='Morph';
 // Morph, Vertex (Tom, 2026-10-24: "It would be nice to be able to Morph a Junction into a vertex."). {id} is the
 // junction's ID, {n} a count. A vertex lives on exactly one pipe, so only a junction that joins exactly two
@@ -1815,7 +1815,7 @@ $ec_lang['lpn_assembly_exploded']='Separated {id} into ordinary elements. Undo r
 $ec_lang['lpn_assembly_deleted']='Deleted {id} with {parts}. Undo restores it.';
 // The Properties row shown where a scenario morphs the asset (Task 781): the type it is in this
 // scenario, beside the override marker.
-$ec_lang['lpn_field_type_tip']='The type of this asset in this scenario, set by Morph. Clear the override to use the parent scenario\'s type.';
+$ec_lang['lpn_field_type_tip']='The type of this element in this scenario, set by Morph. Clear the override to use the parent scenario\'s type.';
 $ec_lang['lpn_change_type_lost']='These values will be lost:';
 // The key to the lines under it (Tom, 2026-10-06: *"Provide a key for the loss report. 'ID: Lost entry'."*).
 $ec_lang['lpn_change_type_key']='Each line: ID: the property and value that would be lost';
@@ -1828,13 +1828,13 @@ $ec_lang['lpn_change_type_more']='And {n} more.';
 $ec_lang['lpn_change_type_surface']='These keep the water surface where it was. A reservoir\'s head is the tank\'s elevation plus its water depth, and a tank\'s water depth is the reservoir\'s head minus its elevation:';
 $ec_lang['lpn_change_type_meaning']='These controls and rules test a node being changed, and will read it differently: a junction is tested by its pressure, and a tank or reservoir by its water level.';
 // The link half (Tom, 2026-10-06: "Proceed."). Each heads a list of "ID: entry" lines.
-$ec_lang['lpn_change_type_born']='These values are new, set as on a newly drawn asset:';
+$ec_lang['lpn_change_type_born']='These values are new, set as on a newly drawn element:';
 $ec_lang['lpn_change_type_no_curve']='{id}: No pump head curve, so the pump adds no head until one is chosen, and an .inp export writes it as a pipe';
 $ec_lang['lpn_change_type_becomes']='{id}: {property} {value}, in scenario {scenario}, becomes {new}';
 $ec_lang['lpn_change_type_customers']='Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:';
 $ec_lang['lpn_change_type_setting']='These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:';
 $ec_lang['lpn_change_type_rules']='These rule lines name a link by its kind, and will name its new kind instead:';
-$ec_lang['lpn_tables_menu_tip']='View and edit assets in tables in bottom panel.';
+$ec_lang['lpn_tables_menu_tip']='View and edit elements in tables in bottom panel.';
 // The Run row's own tip, NOT lpn_time_run_tip: this row exists partly to answer "where is my Run
 // button?" for somebody whose project recalculates by itself, and that sentence is not true of the
 // toolbar button, which is the one that goes away.
@@ -1899,9 +1899,9 @@ $ec_lang['lpn_copy_props_no_overrides']='No overrides to copy.';
 $ec_lang['lpn_copy_props_done_ov']='Copied the overrides of {id} in this scenario.';
 $ec_lang['lpn_paste_alt_created']='Created {category} alternative {name} for this scenario.';
 $ec_lang['lpn_paste_props_menu']='Paste properties to selection';
-$ec_lang['lpn_paste_props_off_none']='Nothing is copied. Right-click or long press an asset and choose Copy properties.';
-$ec_lang['lpn_paste_props_off_select']='Select the assets to paste to, then choose Paste properties to selection.';
-$ec_lang['lpn_paste_props_off_kind']='No selected asset can take the copied properties.';
+$ec_lang['lpn_paste_props_off_none']='Nothing is copied. Right-click or long press an element and choose Copy properties.';
+$ec_lang['lpn_paste_props_off_select']='Select the elements to paste to, then choose Paste properties to selection.';
+$ec_lang['lpn_paste_props_off_kind']='No selected element can take the copied properties.';
 $ec_lang['lpn_tsb_menu']='Time series graph';
 // The map's right-click (and long press) menu on a Text and on a dragged label (2026-10-14). Edit text
 // opens the in-place editor; Reset position sends a dragged label or an attached Text home.
@@ -1916,7 +1916,7 @@ $ec_lang['lpn_tsb_resize']='Drag to resize';
 $ec_lang['lpn_tsb_quantity']='Quantity to graph';
 $ec_lang['lpn_tsb_max']='Close a graph before opening another. Up to {n} stay open.';
 $ec_lang['lpn_paste_done_one']='Pasted properties of {id} to {to}. Values changed: {n}.';
-$ec_lang['lpn_paste_done_many']='Pasted properties of {id} to {m} assets. Values changed: {n}.';
+$ec_lang['lpn_paste_done_many']='Pasted properties of {id} to {m} elements. Values changed: {n}.';
 $ec_lang['lpn_paste_skip_breakdown']='Not pasted: {n} (demand is a list of categories).';
 $ec_lang['lpn_paste_skip_valve']='Not pasted: {n} (the valve types differ).';
 $ec_lang['lpn_find_title']='Find and replace';
@@ -2047,7 +2047,7 @@ $ec_lang['lpn_find_q_err_end']='Nothing was expected after this. Join two search
 // says what the section does to the list above it rather than naming a second tool. "Assets" is the
 // word this page already uses for its nodes and pipes.
 $ec_lang['lpn_replace_title']='Change what was found';
-$ec_lang['lpn_replace_selected_only']='Only the selected assets';
+$ec_lang['lpn_replace_selected_only']='Only the selected elements';
 $ec_lang['lpn_replace_prop']='Property to change';
 $ec_lang['lpn_replace_value']='New value';
 $ec_lang['lpn_replace_source']='New value source';
@@ -2055,12 +2055,12 @@ $ec_lang['lpn_replace_asked']='Elevations requested for nodes ({n}). Results app
 $ec_lang['lpn_replace_btn']='Replace';
 // The count IS the confirmation: a bulk write reaches assets spread over a map the user is not
 // looking at, so it is shown, and answered, before anything is written. {n} is a whole number.
-$ec_lang['lpn_replace_preview']='Change assets ({n})?';
+$ec_lang['lpn_replace_preview']='Change elements ({n})?';
 $ec_lang['lpn_replace_apply']='Change them';
-$ec_lang['lpn_replace_done']='Assets changed: {n}. This can be undone in one step.';
+$ec_lang['lpn_replace_done']='Elements changed: {n}. This can be undone in one step.';
 $ec_lang['lpn_replace_none']='Nothing would change.';
 $ec_lang['lpn_replace_no_value']='Enter the new value.';
-$ec_lang['lpn_replace_scope']='Choose one kind of asset above to change values on.';
+$ec_lang['lpn_replace_scope']='Choose one kind of element above to change values on.';
 // ---- the profile view (ROADMAP Task 409) ------------------------------------------------------
 // A drawing of the ground and the hydraulic grade line along one chosen route through the network.
 // {u} is a unit name, {n} a count and {len} a length; they are substituted, not concatenated, so a
@@ -2132,12 +2132,12 @@ $ec_lang['lpn_profile_missing']='The saved path {name} uses nodes that are not i
 // second place a wording could drift. The quantity labels themselves are the Labels popover's, in
 // every language it already has them in.
 $ec_lang['lpn_ts_menu']='Time series';
-$ec_lang['lpn_ts_tip']='Graph one or more assets across an extended period simulation.';
+$ec_lang['lpn_ts_tip']='Graph one or more elements across an extended period simulation.';
 $ec_lang['lpn_ts_title']='Values versus time';
 $ec_lang['lpn_ts_group_nodes']='Nodes';
 $ec_lang['lpn_ts_group_links']='Links';
-$ec_lang['lpn_pgraph_which']='Graph which sub-asset?';
-$ec_lang['lpn_pgraph_none']='This asset has no results in the current run.';
+$ec_lang['lpn_pgraph_which']='Graph which sub-element?';
+$ec_lang['lpn_pgraph_none']='This element has no results in the current run.';
 // The Properties graph's own selector entry for a source share (Tom, 2026-09-30: "In selector, use
 // 'Source share from {trace node}'"). Distinct from the shared lpn_result_source_share, which still
 // labels the bare quantity everywhere else -- the Tables column, Find's property list, the Labels
@@ -2152,12 +2152,12 @@ $ec_lang['lpn_ts_add']='Add selected';
 $ec_lang['lpn_ts_add_none']='Nothing found to add.';
 $ec_lang['lpn_ts_clear']='Remove all';
 $ec_lang['lpn_ts_chip_tip']='Take {id} off the graph';
-$ec_lang['lpn_ts_none']='Nothing to graph yet. Select assets on the map and press Add selected.';
+$ec_lang['lpn_ts_none']='Nothing to graph yet. Select elements on the map and press Add selected.';
 // The run belongs to EPANET alone, so this is also what a page whose engine is unreachable lands
 // on; the status bar says why in that case, and lpn_time_no_period covers the project that has set
 // no run time at all.
 $ec_lang['lpn_ts_no_frames']='No extended period results yet. Press Calculate to run the simulation.';
-$ec_lang['lpn_ts_summary']='Assets: {n}, reporting times: {steps}';
+$ec_lang['lpn_ts_summary']='Elements: {n}, reporting times: {steps}';
 $ec_lang['lpn_ts_axis_time']='Elapsed time';
 // EPANET's Frequency Plot (Task 600): one value over every junction or every pipe, at the time the
 // map shows, against the percent of them less than it. "Percent less than" is EPANET's own axis
@@ -2363,7 +2363,7 @@ $ec_lang['lpn_status_inp_exported_no_picture']='Exported {file}. The background 
 // {n} is a whole number. Said plainly rather than hidden: a file that quietly loses a pump curve is
 // the failure this whole feature exists to prevent.
 $ec_lang['lpn_inp_export_flat_customers_inactive']='{n} of these customers are assigned to a junction that is inactive in this scenario, so their demand is not in the file.';
-$ec_lang['lpn_inp_export_flat_inactive_controls']='These controls and rules refer to an asset that is inactive in this scenario, so they are not in the file: {ids}';
+$ec_lang['lpn_inp_export_flat_inactive_controls']='These controls and rules refer to an element that is inactive in this scenario, so they are not in the file: {ids}';
 $ec_lang['lpn_inp_export_differences']='{n} things the .inp format cannot hold.';
 $ec_lang['lpn_inp_export_difference_one']='One thing the .inp format cannot hold.';
 $ec_lang['lpn_inp_export_refused']='This project cannot be written as an EPANET file: {detail}';
@@ -2377,7 +2377,7 @@ $ec_lang['lpn_wtg_export_lost_energy_price']='An energy price pattern that the p
 $ec_lang['lpn_wtg_export_lost_rules']='Rule-based controls that are not written (rules {ids}).';
 $ec_lang['lpn_wtg_export_lost_controls_pressure']='Controls on a junction pressure or another condition (links {ids}). Each is written as the fixed clock times at which the EPANET run opened or closed the link.';
 $ec_lang['lpn_wtg_export_lost_tank_mixing']='Tank mixing model (tanks {ids}). Tanks are written fully mixed.';
-$ec_lang['lpn_wtg_export_lost_positions']='True map positions. Assets are placed in feet at one scale, so the drawing keeps its shape but not its location.';
+$ec_lang['lpn_wtg_export_lost_positions']='True map positions. Elements are placed in feet at one scale, so the drawing keeps its shape but not its location.';
 $ec_lang['lpn_wtg_export_lost_demand_multiplier']='Demand multiplier {value}, as a setting. Every demand is written already multiplied by it.';
 $ec_lang['lpn_wtg_export_lost_demand_model']='Demand model {value} (pressure-driven analysis). It is not written, so a run uses the demands as stated.';
 $ec_lang['lpn_wtg_export_lost_texts']='Text on the map.';
@@ -2386,7 +2386,7 @@ $ec_lang['lpn_wtg_export_lost_scenario']='Scenario {ids} is not written: {value}
 $ec_lang['lpn_wtg_export_scn_root']='it is a Base of its own, and only children of Base are written.';
 $ec_lang['lpn_wtg_export_scn_nested']='only children of Base are written.';
 $ec_lang['lpn_wtg_export_scn_switching']='its pumps and controls switch at different times than in Base, and the file states Base\'s switching schedule only.';
-$ec_lang['lpn_wtg_export_scn_what_assets']='Assets added or removed';
+$ec_lang['lpn_wtg_export_scn_what_assets']='Elements added or removed';
 $ec_lang['lpn_wtg_export_scn_what_demand_rows']='The number of demands, or a demand pattern';
 $ec_lang['lpn_wtg_export_scn_what_pv_elev']='Elevation at a pump or valve';
 $ec_lang['lpn_wtg_export_scn_what_file']='Project settings';
@@ -2404,7 +2404,7 @@ $ec_lang['lpn_wtg_export_t_gpv_curve']='Valve {id} has no headloss curve in this
 $ec_lang['lpn_wtg_export_t_vol_range']='The volume curve of tank {id} does not cover the tank\'s range of water depth.';
 $ec_lang['lpn_wtg_export_t_head_pattern']='Reservoir {id} states a head pattern that this project does not define.';
 $ec_lang['lpn_wtg_export_t_vol_missing']='Tank {id} states a volume curve that this project does not define.';
-$ec_lang['lpn_wtg_export_t_asset_kind']='Asset {id} is of a kind this export does not write.';
+$ec_lang['lpn_wtg_export_t_asset_kind']='Element {id} is of a kind this export does not write.';
 $ec_lang['lpn_wtg_export_t_offline']='The export needs a connection to this site the first time, to load its template, the database engine, and the EPANET engine. Check the connection and try again.';
 $ec_lang['lpn_wtg_export_t_integrity']='The files failed an integrity check after they were written, so they were not offered for download.';
 $ec_lang['lpn_wtg_export_no_empty']='This project has no nodes, so there is nothing to export.';
@@ -2419,7 +2419,7 @@ $ec_lang['lpn_wtg_export_extract']='Unzip the .zip file into one folder, then op
 $ec_lang['lpn_wtg_export_left_out']='Not written: {items}';
 // Task 772: File > Export DXF file. The model's data for AutoCAD and other CAD programs.
 $ec_lang['lpn_file_export_item_dxf']='DXF file…';
-$ec_lang['lpn_file_export_dxf_tip']='Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every asset as a block whose attributes carry its ID and property values in the project units.';
+$ec_lang['lpn_file_export_dxf_tip']='Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.';
 $ec_lang['lpn_dxf_export_no_utm']='The DXF file was not written: this network lies outside the latitudes UTM covers (80° S to 84° N), and a drawing needs a flat grid to be drawn on.';
 $ec_lang['lpn_dxf_export_refused']='The DXF file was not written: the coordinate conversion it needs did not load. Check the connection and try again.';
 $ec_lang['lpn_dxf_export_failed']='The DXF file was not written: an error in this page stopped it ({error}).';
@@ -2433,7 +2433,7 @@ $ec_lang['lpn_dxf_note_geo']='Coordinates: {crs}, in meters, not latitude and lo
 $ec_lang['lpn_dxf_exported_geo']='Exported {file}. Its coordinates are {crs}, in meters, not latitude and longitude.';
 // {prefix} is the layer-name prefix, C-WATR-MODL-; {example} is a whole layer name such as
 // C-WATR-MODL-NODE-BASE.
-$ec_lang['lpn_dxf_note_blocks']='Layers are named {prefix}, the asset code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.';
+$ec_lang['lpn_dxf_note_blocks']='Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.';
 $ec_lang['lpn_dxf_note_headloss']='Head loss formula: {formula} ({code}). ROUGHNESS is the roughness coefficient of that formula.';
 $ec_lang['lpn_dxf_note_demand_multiplier']='Demand multiplier: {n}.';
 // {layer} is the layer name C-WATR-MODL-EPAN. This is the header at the top of the text on that layer.
@@ -2511,7 +2511,7 @@ $ec_lang['lpn_inp_drop_tank_curve']='These tanks are not straight-sided: the fil
 // their file states, not because anything was thrown away.
 $ec_lang['lpn_inp_drop_tcv']='These throttle valves were imported as throttle valves, with the loss stated in the file.';
 $ec_lang['lpn_inp_drop_valve_active']='These valves control pressure or flow, and their status changes with hydraulic conditions. They were imported without loss of data, and this page solves them.';
-$ec_lang['lpn_inp_drop_valve']='These valves are described by a curve or by a fixed pressure drop, and this page has no such asset. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.';
+$ec_lang['lpn_inp_drop_valve']='These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.';
 $ec_lang['lpn_inp_drop_cv']='In EPANET these pipes allow flow in one direction only (check valves). They were imported as ordinary pipes, so flow may now pass in either direction.';
 $ec_lang['lpn_inp_drop_demands']='These junctions had more than one demand. The demands were added together into the single demand this page holds.';
 $ec_lang['lpn_inp_drop_patterns']='This page did not read the demand patterns, because the extended period simulation module did not load. Every demand is the value stated in the file.';
@@ -2534,7 +2534,7 @@ $ec_lang['lpn_inp_drop_quality']='This file describes water quality: initial con
 $ec_lang['lpn_inp_drop_sources_mixing']='This file states where a chemical is injected into the network and how water mixes in each tank. Each source is shown on the node where it is applied, and each tank shows its mixing model. Both are used when the network is run over a total run time.';
 $ec_lang['lpn_inp_drop_energy']='This EPANET file includes pumping cost modelling data. This page reads it and uses it. Run the model, then open Water, Reports, Pump energy to see how long each pump ran, the power it drew, the energy it used and what that cost. The lines are kept, and they are written back if you save an EPANET file.';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_inp_drop_tags']='This file assigns tags to some junctions, pipes, or other assets. Every tag was imported and appears in the properties of its asset, where it can be viewed or edited.';
+$ec_lang['lpn_inp_drop_tags']='This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_inp_drop_report']='This file contains EPANET report-format settings. The Solver (run) report is available under Reports, Solver (run), but it uses the standard EPANET format rather than the format these settings specify. The lines are kept and are written back if you save an EPANET file.';
 $ec_lang['lpn_inp_drop_sections']='This file holds a section that this page does not read at all. Nothing here uses it. It is kept whole, and it is written back if you save an EPANET file.';
@@ -2555,7 +2555,7 @@ $ec_lang['lpn_net_emergency']='This was an EPANET .net file, the native EPANET p
 $ec_lang['lpn_inp_drop_backdrop']='This file names a background picture but does not contain the picture itself. Add it yourself with File, Background image, Add image.';
 $ec_lang['lpn_inp_drop_dangling']='These pipes name a junction that is not in the file, so they were left out.';
 $ec_lang['lpn_inp_drop_units']='The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
-$ec_lang['lpn_inp_drop_anchor_missing']='This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any asset.';
+$ec_lang['lpn_inp_drop_anchor_missing']='This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.';
 $ec_lang['lpn_import_notes_heading']='This project was read in from an EPANET file. Some of what that file holds is kept but is not used on this page.';
 // {name} is a project name; word order is the translator's to choose. Says where the user landed,
 // the same way lpn_status_deleted_opened does -- an opened file becomes a NEW project here, and
@@ -2564,8 +2564,8 @@ $ec_lang['lpn_status_imported']='Opened {name} from a file, and added it to this
 // Update the open project from an EPANET file (Task 814). Placeholders in braces are filled by the page.
 // {file} is a file name.
 $ec_lang['lpn_inpup_ask_title']='Import {file}';
-$ec_lang['lpn_inpup_lead']='Choose where to import this EPANET file.\n\nOn import, assets are matched by ID. Values are changed on matching assets, assets unique to the import are added, and assets unique to this project are left unaltered.';
-$ec_lang['lpn_inpup_how']='In this project, assets are matched by ID. Values are changed on matching assets, assets unique to the file are added, and assets unique to this project are left unaltered.';
+$ec_lang['lpn_inpup_lead']='Choose where to import this EPANET file.\n\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.';
+$ec_lang['lpn_inpup_how']='In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.';
 $ec_lang['lpn_inpup_base_note']='Choosing Base doesn\'t clear any scenario overrides.';
 $ec_lang['lpn_inpup_btn_new']='A new project';
 // {project} is a project name; it labels a button.
@@ -2600,29 +2600,29 @@ $ec_lang['lpn_survey_where_title']='Import surveyed points';
 $ec_lang['lpn_survey_where_lead']='Each point becomes a node. Choose where the nodes go.';
 $ec_lang['lpn_survey_where_note']='In a scenario, the nodes are inactive in Base and active only there. Choosing Base adds them to Base, so every scenario inherits them.';
 $ec_lang['lpn_inpup_title']='Update from EPANET file';
-$ec_lang['lpn_gjup_lead']='Choose where to import this GeoJSON file.\n\nOn import, assets are matched by ID. Values are changed on matching assets, assets unique to the import are added, and assets unique to this project are left unaltered.';
+$ec_lang['lpn_gjup_lead']='Choose where to import this GeoJSON file.\n\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.';
 $ec_lang['lpn_gjup_title']='Update from GeoJSON file';
 $ec_lang['lpn_gjup_h_notes']='Import notes';
 // {file} is a file name, {scenario} a scenario name and {project} a project name.
 $ec_lang['lpn_inpup_heading']='Imported {file} into {scenario} of {project}';
-$ec_lang['lpn_inpup_counts']='Values changed ({n}), on assets ({m}). Assets added ({a}). Assets kept that the file does not hold ({k}).';
+$ec_lang['lpn_inpup_counts']='Values changed ({n}), on elements ({m}). Elements added ({a}). Elements kept that the file does not hold ({k}).';
 $ec_lang['lpn_inpup_undo']='Undo reverses all of it in one step.';
-$ec_lang['lpn_inpup_nothing']='Every value in the file that matches an asset here is already the same in {scenario}.';
-$ec_lang['lpn_inpup_status']='Imported {file} into {scenario} of {project}. Values changed ({n}). Assets added ({a}).';
+$ec_lang['lpn_inpup_nothing']='Every value in the file that matches an element here is already the same in {scenario}.';
+$ec_lang['lpn_inpup_status']='Imported {file} into {scenario} of {project}. Values changed ({n}). Elements added ({a}).';
 $ec_lang['lpn_inpup_h_changed']='Values changed';
 // {id} is an asset ID, {property} a property name, {old} and {new} are values.
 $ec_lang['lpn_inpup_row']='{id}, {property}: {old} to {new}';
 $ec_lang['lpn_inpup_more']='{n} more';
 $ec_lang['lpn_inpup_blank']='blank';
-$ec_lang['lpn_inpup_h_added']='Assets added';
+$ec_lang['lpn_inpup_h_added']='Elements added';
 $ec_lang['lpn_inpup_h_kept']='Kept, not in the file';
 $ec_lang['lpn_inpup_h_na']='Not applied';
 $ec_lang['lpn_inpup_na_general']='The file also holds {items}. They were not applied.';
-$ec_lang['lpn_inpup_na_type']='The file states a different type for these assets, so none of their values were changed: {ids}';
+$ec_lang['lpn_inpup_na_type']='The file states a different type for these elements, so none of their values were changed: {ids}';
 $ec_lang['lpn_inpup_na_owned']='The pipe type states some values of these pipes, so those values were not changed: {ids}';
 $ec_lang['lpn_inpup_na_roughness']='Roughness was not applied, because this project uses the Darcy-Weisbach formula and roughness is not compared in that case.';
-$ec_lang['lpn_inpup_na_geo']='Assets only in the file ({n}) were not added, because the file and this project use different coordinate systems.';
-$ec_lang['lpn_inpup_na_refs']='These added assets refer to a pattern or curve that this project does not have, so the reference was left out: {ids}';
+$ec_lang['lpn_inpup_na_geo']='Elements only in the file ({n}) were not added, because the file and this project use different coordinate systems.';
+$ec_lang['lpn_inpup_na_refs']='These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}';
 $ec_lang['lpn_inpup_na_msx']='The .msx file chosen with this file was not read. To attach it to this project, choose it alone.';
 $ec_lang['lpn_inpup_refused_heading']='Nothing was changed in {project}.';
 $ec_lang['lpn_inpup_refused_lead']='The units of the file differ from the units of this project, and this page does not convert numbers in a file. Import the file as a new project, or open a project that uses the same units.';
@@ -2632,7 +2632,7 @@ $ec_lang['lpn_inpup_method_row']='Head loss formula: the file uses {file} and th
 $ec_lang['lpn_inpup_refused_lead_formula']='The head loss formula of the file differs from the formula of this project, and this page does not convert roughness values. Import the file as a new project, or open a project that uses the same formula.';
 $ec_lang['lpn_inpup_refused_lead_both']='The units and the head loss formula of the file differ from those of this project, and this page does not convert numbers in a file. Import the file as a new project, or open a project that uses the same units and formula.';
 $ec_lang['lpn_inpup_failed']='The update stopped before it finished, so nothing in {project} was changed. Import the file as a new project to open it. Reason: {reason}';
-$ec_lang['lpn_inpup_i_positions']='positions of existing assets';
+$ec_lang['lpn_inpup_i_positions']='positions of existing elements';
 $ec_lang['lpn_inpup_i_connections']='connections';
 $ec_lang['lpn_inpup_i_descriptions']='descriptions';
 $ec_lang['lpn_inpup_i_patterns']='patterns';
@@ -3156,31 +3156,31 @@ $ec_lang['lpn_pump_effic_unstated']='This pump refers to an efficiency curve cal
 // from a "Mode:" prefix + the tool's own label, per CLAUDE.md's concept-level label reuse rule --
 // word order/grammar around a mode name varies by language, so each mode gets its own full string.
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_mode_select']='Mode: Select. Select an asset, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.';
-$ec_lang['lpn_mode_delete']='Mode: Delete. Select an asset to remove it.';
+$ec_lang['lpn_mode_select']='Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.';
+$ec_lang['lpn_mode_delete']='Mode: Delete. Select an element to remove it.';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_mode_vertices']='Mode: Vertices. The vertices of every pipe are shown as small square handles. Specify a point on a pipe to add a vertex, select a handle to remove it, or drag a handle to move it. Nothing else on the map can be changed in this mode.';
 $ec_lang['lpn_mode_zoom_window']='Mode: Zoom window. Specify two opposite corners of a box, or drag one, on the map to zoom in on it.';
 // One-shot notice when the Delete key is pressed with nothing picked (Task 415). It has to name the
 // gesture, because the whole point of the change is that the order is now subject, then verb.
-$ec_lang['lpn_select_first']='Nothing is selected. Select an asset on the map first, then press Delete.';
-$ec_lang['lpn_mode_add_junction']='Mode: Add Junction. Specify a location on the map to place a junction. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_reservoir']='Mode: Add Reservoir. Specify a location on the map to place a reservoir. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_tank']='Mode: Add Tank. Specify a location on the map to place a tank. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_pipe']='Mode: Add Pipe. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_pump']='Mode: Add Pump. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_valve']='Mode: Add Valve. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.';
+$ec_lang['lpn_select_first']='Nothing is selected. Select an element on the map first, then press Delete.';
+$ec_lang['lpn_mode_add_junction']='Mode: Add Junction. Specify a location on the map to place a junction. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_reservoir']='Mode: Add Reservoir. Specify a location on the map to place a reservoir. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_tank']='Mode: Add Tank. Specify a location on the map to place a tank. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_pipe']='Mode: Add Pipe. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_pump']='Mode: Add Pump. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_valve']='Mode: Add Valve. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.';
 // Text was wrong (Tom, 2026-07-30): "click a node first to anchor it there" implied a two-click
 // sequence (click node, THEN click to place), but placing near a node anchors it in that ONE click.
-$ec_lang['lpn_mode_add_text']='Mode: Add Text. Specify a location on the map to place a Text. Specify a location near a node to attach the Text to that node. Switch to Select mode to change or move assets, labels, and Text.';
-$ec_lang['lpn_mode_add_chain']='Mode: Junction Pipe Chain. Specify a point on the map to add a junction, then specify each next point to add a pipe and a junction. Specify an existing node to continue from it. Press Escape to end the chain. Switch to Select mode to change or move assets, labels, and Text.';
+$ec_lang['lpn_mode_add_text']='Mode: Add Text. Specify a location on the map to place a Text. Specify a location near a node to attach the Text to that node. Switch to Select mode to change or move elements, labels, and Text.';
+$ec_lang['lpn_mode_add_chain']='Mode: Junction Pipe Chain. Specify a point on the map to add a junction, then specify each next point to add a pipe and a junction. Specify an existing node to continue from it. Press Escape to end the chain. Switch to Select mode to change or move elements, labels, and Text.';
 $ec_lang['lpn_mode_add_shape']='Mode: Add Shape. Specify each point. Specify the last point again or press Enter to finish; specify the first point to close a polygon.';
 // Toolbar button tips (Tom, 2026-07-30): hover/tap explanations on the two buttons a new user is
 // most likely to miss the point of -- that Select is what you use to edit/move things, and that a
 // label itself can be dragged. Both economize on translation for later, per CLAUDE.md's tip-only
 // whole-label-wrap convention -- the button itself is already the click target (no separate "?"
 // glyph needed), so the tip goes straight on the button as a title, matched to the .ec-help class.
-$ec_lang['lpn_tip_select']='Use this mode to change, move, and drag assets and text on the map, or to pan the map. This is the default mode for the map. Pressing Esc a second time clears the selection.';
+$ec_lang['lpn_tip_select']='Use this mode to change, move, and drag elements and text on the map, or to pan the map. This is the default mode for the map. Pressing Esc a second time clears the selection.';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_method_switch_confirm']='Changing the friction method does not change the roughness numbers already entered on your pipes, and a roughness for one method is meaningless for another. Check every pipe after this. Change it anyway?';
 // "Closed", not "Shut" (R-224, Tom, 2026-09-24: "we are using different words Shut and Closed.
@@ -3237,9 +3237,9 @@ $ec_lang['lpn_labels_heading_link']='Link labels';
 // you draw from now on, and this is the way to say "I meant the ones already here". {n} and
 // {skipped} are whole numbers; {prefix} is the text the user typed.
 $ec_lang['lpn_settings_apply_to_all']='Apply to all';
-$ec_lang['lpn_settings_apply_to_all_tip']='Every asset of this kind that is already drawn gets an ID starting with this text. Each one keeps its number. An ID that does not end in a number is not changed.';
-$ec_lang['lpn_confirm_apply_prefix']='Rename assets ({n}) so their IDs start with {prefix}? Each one keeps its number.';
-$ec_lang['lpn_prefix_applied']='Assets renamed: {n}. Assets not changed: {skipped}.';
+$ec_lang['lpn_settings_apply_to_all_tip']='Every element of this kind that is already drawn gets an ID starting with this text. Each one keeps its number. An ID that does not end in a number is not changed.';
+$ec_lang['lpn_confirm_apply_prefix']='Rename elements ({n}) so their IDs start with {prefix}? Each one keeps its number.';
+$ec_lang['lpn_prefix_applied']='Elements renamed: {n}. Elements not changed: {skipped}.';
 $ec_lang['lpn_labels_suffix_gradient_tip']='Text added after the head loss gradient on map labels. Do not enter a percent sign here. It is added automatically when the units are percent.';
 $ec_lang['lpn_labels_separator']='Text between values';
 $ec_lang['lpn_labels_separator_tip']='Text between one property and the next on a label. A space by default.';
@@ -3411,7 +3411,7 @@ $ec_lang['lpn_settings_hover_card_tip']='Rest the pointer on a node, link or cus
 // own switch, in Settings, Map and page, Page; and the Map menu row that hides them with the
 // controls over the drawing. Both are browser settings.
 $ec_lang['lpn_settings_override_marks']='Show override markers on the map';
-$ec_lang['lpn_settings_override_marks_tip']='Show the amber ring on an asset with an override in the open scenario, and the dashed gray ring on an asset that inherits one. The Tables pane marks overrides either way. Map, Clean map hides the rings while it is checked. This is a setting for this browser, not for the project.';
+$ec_lang['lpn_settings_override_marks_tip']='Show the amber ring on an element with an override in the open scenario, and the dashed gray ring on an element that inherits one. The Tables pane marks overrides either way. Map, Clean map hides the rings while it is checked. This is a setting for this browser, not for the project.';
 $ec_lang['lpn_clean_map']='Clean map';
 $ec_lang['lpn_clean_map_tip']='Checked: the zoom buttons, the street map and satellite button, the Mode line, the messages and the Messages button, the feedback button, and the override rings are hidden. Cleared: they are shown. Only a message that says a run gave no answer stays on the map. Hidden messages are still kept, and Messages shows them again when this is cleared. This is a setting for this browser, not for the project.';
 $ec_lang['lpn_settings_theme']='Theme';
@@ -3445,15 +3445,15 @@ $ec_lang['lpn_settings_id_prefixes']='ID prefixes';
 // three push strings below it stopped saying "starting values" in sprint 438's Wave 0, which found
 // them still carrying the rejected wording.
 $ec_lang['lpn_settings_defaults']='Values';
-$ec_lang['lpn_settings_defaults_note']='Used for assets you create from now on. Existing assets are not changed.';
+$ec_lang['lpn_settings_defaults_note']='Used for elements you create from now on. Existing elements are not changed.';
 $ec_lang['lpn_settings_push_note']='Only the properties whose labels are showing right now are applied.';
-$ec_lang['lpn_settings_push_btn']='Apply these new-asset values to every existing asset';
-$ec_lang['lpn_push_confirm']='Replace these properties on every existing asset with the values now set for new assets? Values you have entered will be overwritten. This can be undone.';
+$ec_lang['lpn_settings_push_btn']='Apply these new-element values to every existing element';
+$ec_lang['lpn_push_confirm']='Replace these properties on every existing element with the values now set for new elements? Values you have entered will be overwritten. This can be undone.';
 $ec_lang['lpn_push_properties']='Properties:';
 $ec_lang['lpn_push_assets']='Nodes and pipes:';
 $ec_lang['lpn_push_none_displayed']='None of these values is showing as a label right now, so there is nothing to apply. Turn on the labels for the properties you want in the Labels panel, then try again.';
-$ec_lang['lpn_push_nothing']='No existing asset has any of the properties being applied.';
-$ec_lang['lpn_push_no_change']='Every asset already has these values, so nothing would change.';
+$ec_lang['lpn_push_nothing']='No existing element has any of the properties being applied.';
+$ec_lang['lpn_push_no_change']='Every element already has these values, so nothing would change.';
 // ---- Custom properties (ROADMAP Task 636) ----
 // A field the user invents, designed one row at a time in Settings > Assets, and then carried by
 // every asset kind the row applies to. The key a document stores is ALWAYS namespaced, so a custom
@@ -3468,7 +3468,7 @@ $ec_lang['lpn_cp_design']='Design';
 $ec_lang['lpn_cp_design_tip']='One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field named by that choice, Length lower limit, Length upper limit, Low limit, High limit.';
 $ec_lang['lpn_cp_add']='Add custom property';
 $ec_lang['lpn_cp_add_tip']='Add a row to the design table and open it for editing.';
-$ec_lang['lpn_cp_remove_tip']='Remove this property from the design table. Values already entered on assets are kept in the file and are restored if a property with the same key is defined again.';
+$ec_lang['lpn_cp_remove_tip']='Remove this property from the design table. Values already entered on elements are kept in the file and are restored if a property with the same key is defined again.';
 $ec_lang['lpn_cp_none']='No custom property is designed yet.';
 $ec_lang['lpn_cp_unnamed']='Not named yet';
 // **EVERY COLUMN TIP LEADS WITH THE NAME OF ITS COLUMN** (Tom, 2026-09-13, revision 4). The heading
@@ -3479,7 +3479,7 @@ $ec_lang['lpn_cp_key_tip']='Key: A property is stored under this name. Spaces ar
 $ec_lang['lpn_cp_label']='Label';
 $ec_lang['lpn_cp_label_tip']='Label: Appears in the properties box, in Find and at the head of a table column.';
 $ec_lang['lpn_cp_applies']='Applies to';
-$ec_lang['lpn_cp_applies_tip']='Applies to: Comma separated list of ID prefixes for assets that use this property, such as J,L,R.';
+$ec_lang['lpn_cp_applies_tip']='Applies to: Comma separated list of ID prefixes for elements that use this property, such as J,L,R.';
 $ec_lang['lpn_cp_validate']='Validate as';
 $ec_lang['lpn_cp_validate_tip']='Validate as: The format a valid value must have. The case rules apply to the English alphabet only. Choose Do not validate to accept any value.';
 $ec_lang['lpn_cp_restrict']='Restrict these characters';
@@ -3555,8 +3555,8 @@ $ec_lang['lpn_scenario_overrides']='No. of overrides';
 // the readout's, so neither requires clicking the element to find out what is going on.
 // {name} is the active scenario's display name -- the ring is a fact about WHICH SCENARIO is
 // showing, not a state of the element, and naming the scenario is what makes that recoverable.
-$ec_lang['lpn_scenario_mark_tip']='The amber ring means this asset has an override in the scenario {name}.';
-$ec_lang['lpn_scenario_mark_inh_tip']='The dashed gray ring means the scenario {name} inherits an override for this asset from its parent scenario or alternative.';
+$ec_lang['lpn_scenario_mark_tip']='The amber ring means this element has an override in the scenario {name}.';
+$ec_lang['lpn_scenario_mark_inh_tip']='The dashed gray ring means the scenario {name} inherits an override for this element from its parent scenario or alternative.';
 $ec_lang['lpn_scenario_overrides_tip']='Each override is marked on the map with an amber ring. Switch to {base} or another parent scenario to see the drawing without them.';
 $ec_lang['lpn_scenario_menu']='Scenarios';
 $ec_lang['lpn_scenario_tip']='The set of values the drawing is showing and the page is solving right now. Click to switch scenarios, or to add, rename, or delete one.';
@@ -3623,7 +3623,7 @@ $ec_lang['lpn_sm_list_overrides']='Override manager…';
 $ec_lang['lpn_sm_list_overrides_tip']='List the scenario\'s overrides by category, each with the inherited value it overrides, and clear any of them.';
 $ec_lang['lpn_sm_list_overrides_none']='This scenario has no overrides.';
 $ec_lang['lpn_ovl_title']='Override manager: {name}';
-$ec_lang['lpn_ovl_note']='These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the asset on the map.';
+$ec_lang['lpn_ovl_note']='These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the element on the map.';
 $ec_lang['lpn_ovl_clear_selected']='Clear selected overrides';
 $ec_lang['lpn_ovl_clear_all']='Clear all overrides';
 $ec_lang['lpn_ovl_clear_all_ask']='Clear all the overrides ({n}) of {name}? Each value returns to the inherited value. Undo reverses this.';
@@ -3706,7 +3706,7 @@ $ec_lang['lpn_settings_row_contour_opacity']='Contour fill opacity';
 $ec_lang['lpn_settings_row_contour_interval']='Contour interval';
 $ec_lang['lpn_settings_row_contour_buffer']='Contour buffer';
 $ec_lang['lpn_settings_row_contour_terrain']='Contour ground between nodes from Mapbox DEM';
-$ec_lang['lpn_settings_row_new_asset']='New assets: {setting}';
+$ec_lang['lpn_settings_row_new_asset']='New elements: {setting}';
 $ec_lang['lpn_settings_row_default']='{value} (default)';
 $ec_lang['lpn_settings_row_view_value']='Center {x}, {y}; scale {s}';
 $ec_lang['lpn_settings_held_in']='Override in {scenario}.';
@@ -3730,7 +3730,7 @@ $ec_lang['lpn_settings_restore_base_only']='Switch to Base to restore the defaul
 $ec_lang['lpn_alt_cat_physical']='Physical';
 $ec_lang['lpn_alt_cat_demand']='Demand';
 $ec_lang['lpn_alt_cat_topology']='Active topology';
-$ec_lang['lpn_alt_cat_topology_tip']='Asset activation';
+$ec_lang['lpn_alt_cat_topology_tip']='Element activation';
 $ec_lang['lpn_alt_cat_initial']='Initial settings';
 $ec_lang['lpn_alt_cat_constituent']='Constituent';
 $ec_lang['lpn_alt_cat_fireflow']='Fire flow';
@@ -3751,11 +3751,11 @@ $ec_lang['lpn_scenario_preset_average_day_tip']='Demand multiplier 1: every dema
 $ec_lang['lpn_scenario_preset_max_day']='5. Max Day';
 $ec_lang['lpn_scenario_preset_mult_tip']='Demand multiplier {mult} times average day, a placeholder value. Most systems fall between {lo} and {hi} (National Research Council, 2006). Set the value for the system being modeled in Settings, Calculation, Hydraulics, Demand multiplier.';
 $ec_lang['lpn_scenario_preset_peak_hour']='6. Peak hour';
-$ec_lang['lpn_delete_drops_overrides']='Deleting this asset also deletes its scenario overrides ({n}). Continue?';
+$ec_lang['lpn_delete_drops_overrides']='Deleting this element also deletes its scenario overrides ({n}). Continue?';
 $ec_lang['lpn_push_base_only']='This action changes the drawing itself, so it can only be done in {base}. Switch to {base} and try again.';
 $ec_lang['lpn_field_active']='Is active?';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_field_active_tip']='Clear this box to leave the asset on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.';
+$ec_lang['lpn_field_active_tip']='Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.';
 // ---- Task 412: a Base-wide property SAYS it is Base-wide ----
 // Shown only inside a scenario, on the rows that have no "Only in this scenario" box, so the two
 // states are read the same way. Before this, a Base-wide row was announced by an ABSENCE, and an
@@ -3887,8 +3887,8 @@ $ec_lang['lpn_time_run_fell_back']='The numbers on screen came from the built-in
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_control_dangling_note']='These controls refer to an element that is no longer in this project, so they were ignored: {ids}';
 $ec_lang['lpn_control_unreadable_note']='These controls could not be read, so they were left out: {ids}';
-$ec_lang['lpn_control_inactive_note']='These controls refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}';
-$ec_lang['lpn_rule_inactive_note']='These rules refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}';
+$ec_lang['lpn_control_inactive_note']='These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}';
+$ec_lang['lpn_rule_inactive_note']='These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}';
 $ec_lang['lpn_rule_dangling_note']='These rules refer to an element that is no longer in this project, so they were ignored in this run: {ids}';
 $ec_lang['lpn_rule_unreadable_note']='These rules could not be read, so they were ignored in this run: {ids}';
 $ec_lang['lpn_settings_text_size']='Text size (pixels)';
@@ -4131,7 +4131,7 @@ $ec_lang['lpn_time_settings_open']='Time settings';
 // "Hydraulics" is EPANET's own name for the friction-method/accuracy/engine group, which also
 // leaves room for its siblings (Quality, Reactions) as they arrive.
 $ec_lang['lpn_settings_sec_symbology']='Symbology';
-$ec_lang['lpn_settings_sec_assets']='Assets';
+$ec_lang['lpn_settings_sec_assets']='Elements';
 $ec_lang['lpn_settings_sec_calculation']='Calculation';
 // ROADMAP Task 247. A customer label's CONTENT is the node rows above it (Tom: "Customer labels
 // would follow Node styles"), so this section has one control and no checkboxes: how close the
@@ -4331,7 +4331,7 @@ $ec_lang['lpn_energy_no_pumps']='This network has no pumps, so there is nothing 
 // re-keying are lpn_scenario_label and lpn_scenario_overrides, which already name the same two
 // things in the scenario menu.
 $ec_lang['lpn_scncmp_title']='Scenario comparison';
-$ec_lang['lpn_scncmp_menu_tip']='Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by asset that copies to a spreadsheet';
+$ec_lang['lpn_scncmp_menu_tip']='Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet';
 $ec_lang['lpn_scncmp_running']='Solving every scenario…';
 $ec_lang['lpn_scncmp_empty']='Nothing has been drawn yet, so there is nothing to solve.';
 $ec_lang['lpn_scncmp_col_maxvelocity']='Highest velocity';
@@ -4344,10 +4344,10 @@ $ec_lang['lpn_scncmp_stopped']='Stopped after {done} of {total} scenarios. The r
 // Task 752: Results by asset, one row per asset and one column per result and scenario. The Asset
 // type menu reuses lpn_survey_codes_col_type; its choices reuse the lpn_pane_tab_* names; the
 // results reuse lpn_result_*; Copy and Download CSV reuse lpn_time_run_report_copy and lpn_full_download_csv.
-$ec_lang['lpn_scnres_title']='Results by asset';
+$ec_lang['lpn_scnres_title']='Results by element';
 $ec_lang['lpn_scnres_col']='{quantity} ({unit}), {scenario}';
 $ec_lang['lpn_scnres_none']='Check at least one result to show.';
-$ec_lang['lpn_scnres_empty']='This project has none of these assets.';
+$ec_lang['lpn_scnres_empty']='This project has none of these elements.';
 $ec_lang['lpn_scnres_time_note']='A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read.';
 $ec_lang['lpn_scnres_at_time']='({time})';
 $ec_lang['lpn_scnres_steady']='(steady state)';
@@ -5157,11 +5157,11 @@ $ec_lang['lpn_analyze_time_moved']='⚠ This was computed at {time}, and the clo
 // cannot tell a mistake from a place; a file of eastings and northings is refused by name, because
 // a plane coordinate read as a degree is silent and puts a network in the Gulf of Guinea.
 $ec_lang['lpn_file_import_survey']='Surveyed points…';
-$ec_lang['lpn_file_import_survey_tip']='Read a list of surveyed points from a text file and make one junction at each point, taking the new-asset settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.';
+$ec_lang['lpn_file_import_survey_tip']='Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.';
 // GeoJSON import of Shapes (Task 779). Only points, lines and polygons come in, as Shapes; the
 // network is imported from an EPANET file. Every feature not imported is named in the report.
 $ec_lang['lpn_file_import_shapes']='GeoJSON file…';
-$ec_lang['lpn_file_import_shapes_tip']='Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network assets in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.';
+$ec_lang['lpn_file_import_shapes_tip']='Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.';
 $ec_lang['lpn_file_import_gjnet']='GeoJSON file…';
 $ec_lang['lpn_file_import_gjnet_tip']='Open a GeoJSON file as a new project. Points are imported as junctions, reservoirs, or tanks, and lines as pipes. A file exported from this page is read as written; for any other file, one step maps its fields to properties and units.';
 $ec_lang['lpn_file_import_dxfnet']='DXF file…';
@@ -5233,7 +5233,7 @@ $ec_lang['lpn_gjnet_note_pattern_conflict']='These patterns are stated with diff
 $ec_lang['lpn_gjnet_note_end_off_node']='The line of each of these links does not start or end at its node. The node position was used.';
 $ec_lang['lpn_gjnet_note_not_held']='A GeoJSON file does not hold controls, rules, time settings, Text items, EPANET options, or the pipe type, fittings, and efficiency curve libraries, so none of these was imported.';
 $ec_lang['lpn_dxfnet_note_layer_foreign']='These layers do not begin with {prefix}, so nothing on them was read.';
-$ec_lang['lpn_dxfnet_note_layer_unknown']='These layers begin with {prefix} but do not continue with an asset code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.';
+$ec_lang['lpn_dxfnet_note_layer_unknown']='These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.';
 $ec_lang['lpn_dxfnet_note_alternative']='These layers belong to an alternative other than {alt}, the one that was read, so nothing on them was read.';
 $ec_lang['lpn_dxfnet_note_alt_read']='The drawing has no BASE alternative. The alternative {alt} was read.';
 $ec_lang['lpn_dxfnet_note_curve_differs']='These pumps state a curve ID that another pump uses with different points. The first curve was kept.';
@@ -5277,7 +5277,7 @@ $ec_lang['lpn_geojson_import_renamed']='{n} feature names cannot be used as Shap
 $ec_lang['lpn_geojson_import_renamed_one']='One feature name cannot be used as a Shape ID. The Shape was given another ID and keeps its feature name: {list}.';
 $ec_lang['lpn_geojson_import_skipped']='{n} features not imported: {list}.';
 $ec_lang['lpn_geojson_import_skipped_one']='One feature not imported: {list}.';
-$ec_lang['lpn_geojson_import_why_network']='network asset';
+$ec_lang['lpn_geojson_import_why_network']='network element';
 $ec_lang['lpn_geojson_import_why_geometry']='not a point, line, or polygon';
 $ec_lang['lpn_geojson_import_why_position']='position not a valid latitude and longitude';
 $ec_lang['lpn_geojson_import_holes']='{n} polygon holes not imported. A Shape has one boundary.';
@@ -5357,7 +5357,7 @@ $ec_lang['lpn_survey_create']='Create nodes';
 // Which of the two answered for THIS file, said out loud, so the reader can see that a header beat
 // the chooser rather than taking it on trust.
 $ec_lang['lpn_survey_note_header_unread']='The first line was skipped: it names no columns this page knows.';
-$ec_lang['lpn_survey_type_label']='Asset type:';
+$ec_lang['lpn_survey_type_label']='Node type:';
 $ec_lang['lpn_survey_confirm_junction']='{n} junction(s) found. Proceed?';
 $ec_lang['lpn_survey_confirm_reservoir']='{n} reservoir(s) found. Proceed?';
 $ec_lang['lpn_survey_confirm_tank']='{n} tank(s) found. Proceed?';
@@ -5383,12 +5383,12 @@ $ec_lang['lpn_survey_note_id_invalid']='Name cannot be used here, new name assig
 $ec_lang['lpn_survey_codes_toggle']='Read the description as field codes';
 $ec_lang['lpn_survey_codes_tip']='Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point name joins to that point (Carlson), and Civil 3D writes it CPN.';
 $ec_lang['lpn_survey_codes_col_code']='Code';
-$ec_lang['lpn_survey_codes_col_type']='Asset type';
+$ec_lang['lpn_survey_codes_col_type']='Node type';
 $ec_lang['lpn_survey_codes_add']='Add code';
 $ec_lang['lpn_survey_codes_remove']='Remove code';
 $ec_lang['lpn_survey_confirm_coded']='{j} junction(s), {r} reservoir(s), {t} tank(s), and {p} pipe(s) found. Proceed?';
 $ec_lang['lpn_survey_report_coded']='{j} junction(s), {r} reservoir(s), {t} tank(s), and {p} pipe(s) imported, {m} of the nodes with elevation.';
-$ec_lang['lpn_survey_note_code_unknown']='Code not in the code table, imported as the asset type chosen above.';
+$ec_lang['lpn_survey_note_code_unknown']='Code not in the code table, imported as the node type chosen above.';
 $ec_lang['lpn_survey_note_code_two_nodes']='More than one node code, the first was used.';
 $ec_lang['lpn_survey_note_code_unread']='Not every word is a code this page reads, kept in the description.';
 $ec_lang['lpn_survey_note_vertex_text']='Not every word is a code this page reads, and a vertex keeps no description.';
