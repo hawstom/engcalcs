@@ -7,7 +7,7 @@ rather than appended to them.
 
 ## Where it lives
 
-A **Custom properties** heading under `Settings > Assets`, beside ID prefixes and Defaults.
+A **Custom properties** heading under `Settings > Elements`, beside ID prefixes and Defaults.
 
 ## One line per property, with an expander
 
