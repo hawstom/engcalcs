@@ -50348,6 +50348,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'control-comments': return pc.lpn_inp_drop_control_comments || 'These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was.';
 			case 'comments': return pc.lpn_inp_drop_comments || 'These comment lines in the patterns of this file were not imported, because this page has no place to keep them (for example, between the rows of one pattern). Every pattern was imported in full.';
 			case 'duplicate-pattern-id': return pc.lpn_inp_drop_dup_pattern || 'These pattern IDs are defined in more than one place in this file. EPANET appends the later multipliers to the first, so each is one pattern, and this page reads it the same way. Each entry gives the lines where its multipliers start.';
+			case 'missing-default-pattern': return pc.lpn_inp_drop_missing_default_pattern || 'The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.';
 			case 'duplicate-curve-id': return pc.lpn_inp_drop_dup_curve || 'These curve IDs are defined in more than one place in this file. EPANET appends the later points to the first, so each is one curve, and this page reads it the same way. Each entry gives the lines where its points start.';
 			case 'other-sections': return pc.lpn_inp_drop_sections || 'This file holds a section that this page does not read at all. Nothing here uses it. It is kept whole, and it is written back if you save an EPANET file.';
 			// Kept AND reported, the same pairing [RULES] has: the three lines survive the round
@@ -82612,6 +82613,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (stated) { return stated; }
 		return libPatternsRead().some(function (p) { return p.id === '1'; }) ? '1' : null;
 	}
+	// **THE DEFAULT PATTERN AS THE ENGINE FILE MAY NAME IT**. A default that no pattern of the
+	// document defines applies no pattern in EPANET (input1.c adjustdata(): DefPat stays 0), so the
+	// models are handed null for it, never the missing name, which a demand column would make
+	// error 205. A pattern a demand names ITSELF is passed on as it is, and lpnDiagnose refuses it.
+	function definedDefaultPattern() {
+		var d = effDefaultPattern();
+		return d && libPatternsRead().some(function (p) { return p.id === d; }) ? d : null;
+	}
 	function demandMultiplier(n, t) {
 		return patternMultiplier(ownDemandPattern(n) || effDefaultPattern(), t);
 	}
@@ -83098,7 +83107,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var rows = demandRowsOf(n, effective(n, 'demand')), i, out, dp;
 		if (rows.length < 2) { return null; }
 		out = [];
-		dp = effDefaultPattern();
+		dp = definedDefaultPattern();
 		for (i = 0; i < rows.length; i++) {
 			out.push({
 				base: toSI(rows[i].base || 0, 'lpn_u_flow'),
@@ -83250,7 +83259,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// above is still what every one-instant solve reads; js/lpn-epanet.js takes one or
 					// the other and never both, or the multiplier would be applied twice.
 					demandBase: toSI(effective(n, 'demand') || 0, 'lpn_u_flow'),
-					demandPattern: ownDemandPattern(n) || effDefaultPattern() || null,
+					demandPattern: ownDemandPattern(n) || definedDefaultPattern() || null,
 					// **AND THE WHOLE BREAKDOWN RIDES ALONG WITH THEM, for the same reason and only
 					// when there is one** (Task 468). An extended-period run has EPANET doing the
 					// multiplying, and two categories on two patterns are two daily shapes that
@@ -83622,6 +83631,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (issue.code === 'control-refused') { return (pc.lpn_diag_control_refused || 'EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'rule-step-refused') { return pc.lpn_diag_rule_step_refused || 'Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.'; }
 		if (issue.code === 'speed-pattern-refused') { return (pc.lpn_diag_speed_pattern_refused || 'These pumps use a speed pattern that does not exist or that holds a negative value. A speed pattern must exist and hold values of 0 or more:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'demand-pattern-refused') { return (pc.lpn_diag_demand_pattern_refused || 'These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-curve-refused') { return (pc.lpn_diag_tank_curve_refused || 'The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-levels-refused') { return (pc.lpn_diag_tank_levels_refused || 'The initial level of these tanks is not between the minimum level and the maximum level:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'quality-refused') { return (pc.lpn_diag_quality_refused || 'EPANET does not accept this water quality input: a source type, source pattern or mixing model that does not exist, a quality time step of 0 seconds (a hydraulic time step under 10 seconds with no quality time step stated), or an EPANET-MSX file that cannot be read. Correct these:') + ' ' + issue.ids.join(', '); }

@@ -73,6 +73,8 @@ const RUNS = [
 	{ name: 'a speed pattern on a pump without the page\'s unscaled curve is ignored by both', mut: (m) => {
 		m.time.patterns.push({ id: 'S', multipliers: [1, 0.6] }); const p = pump({ speedPattern: 'S' }); delete p.h0Base; delete p.aBase; m.links.push(p);
 	}, moved: (e) => e.frames.some((f) => Math.abs(f.flows.PU) > 1e-4) },
+	{ name: 'a demand with no pattern, under a default pattern no pattern defines, is constant in both (no pattern named to EPANET)', mut: (m) => { m.time.defaultPattern = 'ZZ'; } },
+	{ name: 'a demand on a pattern the model has runs', mut: (m) => { m.nodes.find((n) => n.id === 'J').demandPattern = 'D'; }, moved: (e) => e.frames.length > 1 },
 	{ name: 'a tank that names a volume curve it has no rows for is a cylinder', mut: (m) => { tank(m).volCurveName = 'V1'; tank(m).volCurve = 'V1'; tank(m).volCurveSI = []; } },
 	{ name: 'a tank whose minimum and maximum levels are equal, started at that level', mut: (m) => { const t = tank(m); t.minLevel = 12; t.maxLevel = 12; t.level = 12; } },
 	{ name: 'a trace from a node out of the run is no analysis in either engine (quality 0 everywhere)', mut: (m) => { m.quality = { mode: 'trace', traceNode: 'NOPE' }; }, tolQ: 1e-12, tolL: 1e-12, zero: true },
@@ -95,6 +97,8 @@ const REFUSED = [
 	}],
 	['a negative setting on a pipe (error 211)', 'control-refused', 'P9', (m) => { m.time.controls = [{ link: 'P9', action: { setting: -1 }, condition: { kind: 'time', seconds: 3600 } }]; }],
 	['a pump speed pattern the model lacks (error 205)', 'speed-pattern-refused', 'PU', (m) => { m.links.push(pump({ speedPattern: 'NOPE' })); }],
+	['a demand pattern the model lacks (error 205)', 'demand-pattern-refused', 'J', (m) => { m.nodes.find((n) => n.id === 'J').demandPattern = 'NOPE'; }],
+	['a demand category on a pattern the model lacks (error 205)', 'demand-pattern-refused', 'J', (m) => { m.nodes.find((n) => n.id === 'J').demands = [{ base: 0.01, pattern: 'NOPE' }]; }],
 	['a tank volume curve with one row (error 230)', 'tank-curve-refused', 'T', (m) => { Object.assign(tank(m), { volCurve: 'C1', volCurveSI: [[0, 0]] }); }],
 	['a tank volume curve whose levels do not increase (error 230)', 'tank-curve-refused', 'T', (m) => { Object.assign(tank(m), { volCurve: 'C1', volCurveSI: [[0, 0], [5, 50], [5, 60], [14, 900]] }); }],
 	['a tank volume curve that stops short of the maximum level (error 225)', 'tank-curve-refused', 'T', (m) => { Object.assign(tank(m), { volCurve: 'C1', volCurveSI: [[0, 0], [5, 50], [8, 100]] }); }],
