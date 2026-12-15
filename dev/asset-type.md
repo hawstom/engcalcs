@@ -32,7 +32,7 @@ Links follow under "Links" below.
   while a tank's or reservoir's are derived from its inputs. So a converted node would switch roads
   with no solve between, and show an invented value. `heldTypeChange()` keeps what was on screen
   until the next Calculate, an undo, or an edit of that node's head, depth or elevation.
-- **Born:** what only the new type has comes from `nodeBirthFields()`, the same New assets
+- **Born:** what only the new type has comes from `nodeBirthFields()`, the same New elements
   defaults `addNode()` uses, so a converted tank and a drawn tank cannot differ. A node with no
   elevation (an imported reservoir) gets one the way a drawn node does.
 - **The box opens with a key line, "ID: Lost entry" (`lpn_change_type_key`), and every lost line follows it: the asset ID, a colon, the entry (a scenario override ends ", in scenario NAME").**
@@ -79,7 +79,7 @@ the node types, in Insert's order.
   speed, speed pattern, price of power and price pattern; a valve's type, setting and a GPV's
   head-loss curve; a custom property whose "Applies to" excludes the new type. A pump has no
   diameter. A TCV reads no minor loss (EPANET ignores it), so a pipe's k is listed as lost.
-- **Born, from the New assets settings as `addLink()` draws one. Every born value is listed
+- **Born, from the New elements settings as `addLink()` draws one. Every born value is listed
   under "These are new", with its unit, at the precision its field shows:** a pipe's diameter,
   roughness, minor loss and drawn length (Auto on, 2 places); a valve's diameter, type and
   setting. A valve is a **TCV** with setting 2, zero length, Auto off: TCV because it is the one
@@ -88,9 +88,9 @@ the node types, in Insert's order.
   export writes it as a smooth stand-in pipe, which comes back as a pipe.
 - **A pump's diameter is not the user's.** No field shows it; it only seeds the solver's first
   flow. The importer derives it from the largest pipe the pump touches (no file token: `[PUMPS]`
-  has no diameter column), and a drawn pump gets the New assets diameter. So it is never carried:
-  a pump becoming a pipe or valve gets the New assets diameter, listed as new, and a pipe becoming
-  a pump gets the New assets diameter as its hidden seed.
+  has no diameter column), and a drawn pump gets the New elements diameter. So it is never carried:
+  a pump becoming a pipe or valve gets the New elements diameter, listed as new, and a pipe becoming
+  a pump gets the New elements diameter as its hidden seed.
 - **A library pipe's diameter** is the type's; changing it to a valve writes Base's inherited
   diameter onto the valve. A scenario that chose its own library pipe type loses that type's
   diameter: the box lists "ID: Diameter 30 in, in scenario S1, becomes 18 in".
@@ -125,7 +125,7 @@ four functions (`nodeTypeChangeReport()`, `applyNodeTypeChange()`, `linkTypeChan
 alternative's. A lost value held in a stored alternative is listed by the alternative's name
 ("..., in alternative NAME", `lpn_change_type_line_alternative`) and stripped with the type; a
 carried water surface is carried in the alternative too. The new type's values come from the open
-scenario's New assets settings. Harness: section 4b of `change-type-harness.js`, plus the mutation
+scenario's New elements settings. Harness: section 4b of `change-type-harness.js`, plus the mutation
 "a stored alternative's overrides are not walked".
 
 ## Known gaps

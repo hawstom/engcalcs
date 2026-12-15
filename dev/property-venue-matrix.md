@@ -216,7 +216,7 @@ table's own length cell does, or the next geometry pass silently re-derives the 
 drawing and throws the typed value away. Inside a scenario `lenAuto` is never consulted, so
 `setProp()` alone is correct there.
 
-**A guard closing gaps 2-6 exposed, fixed alongside them.** "Settings > New assets > Apply these
+**A guard closing gaps 2-6 exposed, fixed alongside them.** "Settings > New elements > Apply these
 new-asset values to every existing asset" used to assume every `pushSpecList()` entry with a
 map-label toggle also had a `defaultRow()`-seeded `settings.defaults` entry -- true for every
 property already in the list. `length` and `status` are shown on the map by default option and

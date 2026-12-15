@@ -181,7 +181,7 @@ async function main() {
 		ok('pipe 11 keeps its ID and both end nodes', (await cell('pipes', '11', 'from')) === before11.from && (await cell('pipes', '11', 'to')) === before11.to);
 		ok('pipe 12 keeps its ID and both end nodes', (await cell('pipes', '12', 'from')) === before12.from && (await cell('pipes', '12', 'to')) === before12.to);
 		ok('the network was solved again: flows changed', JSON.stringify(await flows()) !== JSON.stringify(flowsBefore));
-		ok('the notice reports the paste', /^Pasted properties of 10 to 2 assets\. Values changed: \d+\./.test(await a.notice()), await a.notice());
+		ok('the notice reports the paste', /^Pasted properties of 10 to 2 elements\. Values changed: \d+\./.test(await a.notice()), await a.notice());
 		await undo();
 		ok('ONE Undo takes both back', (await cell('pipes', '12', 'diameter')) === before12.d && (await cell('pipes', '11', 'diameter')) === before11.d && (await cell('pipes', '11', 'roughness')) === before11.r && (await cell('pipes', '11', 'km')) === before11.k);
 		ok('and the flows are what they were', JSON.stringify(await flows()) === JSON.stringify(flowsBefore));
