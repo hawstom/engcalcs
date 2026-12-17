@@ -4,7 +4,7 @@
 // Task 822 (Tom, 2026-11-09). Opens dev/lpn-spike/assembly-sections-fixture.lwn (a Well, a Pump+ and a Valve+, an extended period run set;
 // written by `assembly-sections-harness.js --write-fixture`). Asserted: the headings stand in the box in order, bold, clipped and never
 // ellipsed, inside the box's width; the rows under each are laid in the box's two tracks; the right-click menu on a Well lists a Time series
-// graph row per sub-asset and one opens a bubble for that element; the "Graph which sub-asset?" chooser sits above the chart. A picture of
+// graph row per sub-asset and one opens a bubble for that element; the "Graph which sub-element?" chooser sits above the chart. A picture of
 // the Well's box and the Pump+'s is saved when a directory is given.
 //
 // Copyright 2009 Thomas Gail Haws
@@ -93,7 +93,7 @@ async function main() {
 		const flows = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_popup_fields label')).filter((l) => /^Flow/.test(l.textContent.trim())).length);
 		ok('Flow appears once in the Well\'s box, above the headings', flows === 1, String(flows));
 		const chooser = await P.evaluate(() => { const s = document.getElementById('lpn_pgraph_member'), f = document.getElementById('lpn_pgraph_field'); return s && f ? { val: s.value, below: s.getBoundingClientRect().top < f.getBoundingClientRect().top, n: s.options.length } : null; });
-		ok('the graph at the foot has the "Graph which sub-asset?" chooser above its quantity chooser', !!chooser && chooser.n === 5 && chooser.val === 'link:W1P' && chooser.below, JSON.stringify(chooser));
+		ok('the graph at the foot has the "Graph which sub-element?" chooser above its quantity chooser', !!chooser && chooser.n === 5 && chooser.val === 'link:W1P' && chooser.below, JSON.stringify(chooser));
 		if (PICS) { await P.screenshot({ path: path.join(PICS, 'well-selected-properties-v10.png') }); }
 
 		console.log('\n--- the right-click menu ---');

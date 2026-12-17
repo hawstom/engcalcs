@@ -325,7 +325,7 @@ console.log('\n--- a junction and a pipe sharing an ID are told apart ---');
 	const SHARE = US({ j2elev: '95', j2dem: '120', r1head: '200', p1diam: '12' });
 	importText(SHARE.replace(' J3 90 0', ' P3 90 0').replace('J2 J3 1500', 'J2 P3 1500'), 'share.inp'); press(dialogButtons()[1]);
 	const t = dialogText();
-	ok('kept and added lists carry the kind', /Kept[^]*Junction J3/.test(t) && /Assets added\nJunction P3/.test(t) && /connections/.test(t), t.slice(0, 400));
+	ok('kept and added lists carry the kind', /Kept[^]*Junction J3/.test(t) && /Elements added\nJunction P3/.test(t) && /connections/.test(t), t.slice(0, 400));
 }
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');

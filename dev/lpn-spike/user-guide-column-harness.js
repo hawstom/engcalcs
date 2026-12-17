@@ -1,11 +1,11 @@
-// THE GUIDE'S RIGHT PANE IS ONE READING COLUMN, AND IT SAYS "ASSET" (Tom, 2026-10-07).
+// THE GUIDE'S RIGHT PANE IS ONE READING COLUMN, AND IT SAYS "ELEMENT" (Task 865, 2026-12-14).
 //   node dev/lpn-spike/user-guide-column-harness.js
 // (it takes the browser lock itself; never wrap it in that lock).
 //
 // Tom's browser pass: "A lot of real estate is wasted on making the middle part of the box a
 // separate column. And then at Map and afterward, it's suddenly not a separate column. Ditch the
-// two-column approach for the right pane and put it all in line." And: "Every chance we can
-// honestly say 'asset' instead of 'element', we should."
+// two-column approach for the right pane and put it all in line." His 2026-10-07 "say 'asset'
+// instead of 'element'" was reversed by Task 865 (2026-11-15: "using element and asset appropriately").
 //
 // Real Chromium, the Guide opened from its real Help row, at 1400 px and at 390 px:
 //   1. Every toolbar and menu row puts its text BELOW its name, starting at the row's own edge,
@@ -14,8 +14,7 @@
 //      and the terms above them -- starts on one left edge (submenu rows excepted: their indent
 //      means nesting).
 //   3. The pane never scrolls sideways.
-//   4. No Guide text says "element" unless the sentence is on ALLOW below (an interface or DOM
-//      element, never a network asset).
+//   4. No Guide text says "asset" unless the sentence is on ALLOW below.
 //   5. The Properties and Settings entries carry the 2026-10-07 wording.
 //   6. Ida's audit, 2026-10-07: a term that repeats its section's heading is not drawn but search
 //      still finds it; a Boxes entry has 12 px of air and a hairline above it; every key table's
@@ -45,11 +44,13 @@ if (process.env[LOCK_ENV] !== '1') {
 	}
 }
 
-// Sentences in the Guide that may say "element" because they mean an interface or a DOM element,
-// not a junction, pipe, tank or any other network asset. Add the WHOLE sentence, with a reason.
+// Sentences in the Guide that may say "asset" (Task 865: element for what is on the map, asset for
+// the owned thing). Add the WHOLE sentence, with a reason.
 const ALLOW = [
-	// Tom's own sentence, 2026-10-25, kept nearly verbatim: it covers junctions, links, Texts and Shapes alike.
-	'To move or merge elements from one scenario to another, open their Table, use the right-click context menu to Show scenarios, then set their Is active toggle and Clear override as desired in each scenario.'
+	// Criticality keeps asset, Tom 2026-12-13: "it's about breaks".
+	'Each asset is taken out of the network in turn, and the network is solved at the time step on screen in the active scenario.',
+	// lpn_sm_help is Tom's own wording, held back from the Task 865 rewrite.
+	'In any scenario other than Base, it copies only the overrides the asset has in that scenario.'
 ];
 
 let fails = 0;
@@ -144,8 +145,8 @@ async function pass(browser, Session, tag, extra) {
 		const w = await page.evaluate(() => document.getElementById('lpn_guide_content').clientWidth);
 		ok('...measured at desktop width (pane wider than 520 px)', w > 520, String(w));
 		const all = await sentences(page);
-		const bad = all.filter(s => /\belements?\b/i.test(s) && ALLOW.indexOf(s) < 0);
-		ok('4. no Guide sentence says "element" outside the allow-list', bad.length === 0, bad.slice(0, 3).join(' | '));
+		const bad = all.filter(s => /\bassets?\b/i.test(s) && ALLOW.indexOf(s) < 0);
+		ok('4. no Guide sentence says "asset" outside the allow-list', bad.length === 0, bad.slice(0, 3).join(' | '));
 		ok('...and the Guide was read whole', all.length > 150, String(all.length));
 		const entry = (id) => page.evaluate((id) => {
 			const en = document.getElementById('lpn_guide_b_' + id);

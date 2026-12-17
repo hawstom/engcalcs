@@ -23,6 +23,7 @@ require(ROOT + 'js/lpn-time.js');
 require(ROOT + 'js/lpn-inp.js');
 require(ROOT + 'js/lpn-net.js');
 require(ROOT + 'js/lpn-epanet.js');
+require(ROOT + 'js/lpn-native-run.js');
 const { parseReport } = require('./net3-report.js');
 
 global.FileReader = function () {
@@ -181,6 +182,38 @@ const FT = 1 / 0.3048;
 		ok('choosing sets it on every selected junction', [jn[0], jn[1], jn[2]].every(x => x.demandPattern === 'B'),
 			[jn[0], jn[1], jn[2]].map(x => x.demandPattern).join(','));
 	}
+	console.log('\n--- 5. a default pattern the file never defines ---');
+	// EPANET reads [OPTIONS] Pattern as a bare token (input3.c optionchoice()); adjustdata() (input1.c) leaves
+	// the default at 0 when no pattern has that ID, so a demand with a blank column is constant. NOT an error.
+	// Only a pattern named in a demand's OWN column is refused (error 205, juncdata()/demanddata()).
+	// lpn-solver.js keeps its own EngCalcs object here (the stub copies it), so lpnDiagnose reaches the period checks through it.
+	require(ROOT + 'js/lpn-solver.js').lpnPeriodRefused = global.EngCalcs.lpnPeriodRefused;
+	L.importInp({ name: 'Net3.inp', _text: REF_INP.replace(/^ Pattern +\t1\r?\n/m, ' Pattern \tZZ\n') });
+	doc = L.getDoc();
+	const parsed = global.EngCalcs.lpnInpParse(REF_INP.replace(/^ Pattern +\t1\r?\n/m, ' Pattern \tZZ\n'));
+	const mdp = parsed.dropped.filter(x => x.code === 'missing-default-pattern')[0];
+	ok('the import report names the default that is not defined', !!mdp && mdp.ids.length === 1 && mdp.ids[0] === 'ZZ', JSON.stringify(mdp));
+	ok('...in a sentence the English file holds', !!PC.lpn_inp_drop_missing_default_pattern);
+	ok('a default that IS defined ("Pattern 1" in Net3) is not reported',
+		!global.EngCalcs.lpnInpParse(REF_INP).dropped.some(x => x.code === 'missing-default-pattern'));
+	ok('no Pattern option at all is not reported either',
+		!global.EngCalcs.lpnInpParse(NO_PATTERN_OPTION).dropped.some(x => x.code === 'missing-default-pattern'));
+	const jz = doc.nodes.filter(n => n.type === 'junction' && !n.demandPattern && n._demand > 0)[0];
+	ok('the built-in resolution is constant (EPANET: no pattern)', doc.defaultPattern === 'ZZ' && Math.abs(L.resolvedDemand(jz) - jz._demand) < 1e-9);
+	const mz = L.assembleModel(); mz.time = L.timeBlock();
+	ok('the model names no pattern for it, so EPANET is not handed the missing one', mz.nodes.every(x => !x.demandPattern || x.demandPattern !== 'ZZ') && !mz.nodes.filter(x => x.id === jz.id)[0].demandPattern);
+	ok('lpnDiagnose does not refuse it', !global.EngCalcs.lpnDiagnose(JSON.parse(JSON.stringify(mz))).some(i => i.code === 'demand-pattern-refused'));
+	const rz = await global.EngCalcs.lpnEpanetRun(JSON.parse(JSON.stringify(mz)));
+	ok('EPANET runs it', rz.ok);
+	const nz = global.EngCalcs.lpnNativeRunRefusals(JSON.parse(JSON.stringify(mz)));
+	ok('the built-in loop does not refuse it', !nz.some(r => r.code === 'native-run-demand-pattern'));
+	// the same, with a pattern the junction itself names
+	jz.demandPattern = 'NOPE';
+	const mn = L.assembleModel(); mn.time = L.timeBlock();
+	const dn = global.EngCalcs.lpnDiagnose(JSON.parse(JSON.stringify(mn)));
+	ok('a junction naming a pattern that does not exist is refused by name', dn.some(i => i.code === 'demand-pattern-refused' && i.ids.indexOf(jz.id) >= 0), JSON.stringify(dn));
+	jz.demandPattern = null;
+
 	console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 	process.exit(fails ? 1 : 0);
 }());

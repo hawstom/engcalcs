@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**125 still to read on master**, of 128 untranslated keys, of 3499 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**127 still to read on master**, of 130 untranslated keys, of 3501 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (124, 121 to read @@ NEEDS RULING)
+## lpn_  (126, 123 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -140,6 +140,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_ctlset_runs_note`**
   > The open scenario runs {name}, not the set shown.
   @@ NEEDS RULING
+- **`lpn_diag_demand_pattern_refused`**
+  > These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:
+  @@ NEEDS RULING
 - **`lpn_diag_well_levels`**
   > These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:
   @@ NEEDS RULING
@@ -227,6 +230,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_inp_drop_assembly_malformed`**
   > These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.
   @@ NEEDS RULING
+- **`lpn_inp_drop_missing_default_pattern`**
+  > The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.
+  @@ NEEDS RULING
 - **`lpn_inp_drop_well_tank`**
   > These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.
   @@ NEEDS RULING
@@ -237,7 +243,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.
   @@ NEEDS RULING
 - **`lpn_mode_add_virtual`**
-  > Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.
+  > Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.
   @@ NEEDS RULING
 - **`lpn_mode_add_well`**
   > Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.
@@ -252,7 +258,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.
   @@ NEEDS RULING
 - **`lpn_pgraph_which`**
-  > Graph which sub-asset?
+  > Graph which sub-element?
   @@ NEEDS RULING
 - **`lpn_pick_chooser_label`**
   > Select one of the elements here
@@ -402,7 +408,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > it differs from Base in properties this export does not write: {value}.
   @@ NEEDS RULING
 - **`lpn_wtg_export_scn_what_assets`**
-  > Assets added or removed
+  > Elements added or removed
   @@ NEEDS RULING
 - **`lpn_wtg_export_scn_what_auto_length`**
   > Length of pipes that follow the drawing
@@ -439,7 +445,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 8 unmerged branch(es).
+**8 still to read**, of 8 new keys across 8 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -450,18 +456,44 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1213 (`0c6610a27`) — adds no English strings
+### chore/batch-1214 (`f141c540f`) — adds no English strings
 
-### chore/element-asset (`92b980847`) — adds no English strings
+### chore/element-asset (`0b2034c93`) — already merged into chore/batch-1214; its strings are listed there
 
-### feat/assembly (`0b7d057c6`) — already merged into chore/batch-1213; its strings are listed there
+### chore/handoff-1213 (`9d1734128`) — already merged into chore/batch-1214; its strings are listed there
 
-### feat/check-valve-symbol (`10ae0a7a1`) — already merged into chore/batch-1213; its strings are listed there
+### feat/dem-ground (`2075fb955`) — 2 new, 2 to read @@ NEEDS RULING
 
-### feat/control-set (`5aed79feb`) — already merged into chore/batch-1213; its strings are listed there
+- **`lpn_follow_kept`**
+  > Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.
+  @@ NEEDS RULING
+- **`lpn_settings_elev_source_follow`**
+  > Mapbox DEM, updated when moved
+  @@ NEEDS RULING
 
-### feat/reverse-pipe (`5015d7b0d`) — already merged into chore/batch-1213; its strings are listed there
+### feat/pump-power (`084674627`) — 6 new, 6 to read @@ NEEDS RULING
 
-### fix/browser-pass-orphan (`ddca2c301`) — adds no English strings
+- **`lpn_diag_pump_power_invalid`**
+  > The power of these pumps is not a number above zero. State a power above zero or choose a head curve:
+  @@ NEEDS RULING
+- **`lpn_field_pump_power_hp`**
+  > Power (hp)
+  @@ NEEDS RULING
+- **`lpn_field_pump_power_kw`**
+  > Power (kW)
+  @@ NEEDS RULING
+- **`lpn_field_pump_power_tip`**
+  > The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.
+  @@ NEEDS RULING
+- **`lpn_inp_drop_pump_power_curve`**
+  > These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.
+  @@ NEEDS RULING
+- **`lpn_inp_drop_pump_power_invalid`**
+  > These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.
+  @@ NEEDS RULING
 
-### fix/toolbar-cycle-tip (`22c5d143a`) — already merged into chore/batch-1213; its strings are listed there
+### fix/audit-1214 (`47a64b50a`) — already merged into chore/batch-1214; its strings are listed there
+
+### fix/browser-pass-orphan (`4060e595c`) — already merged into chore/batch-1214; its strings are listed there
+
+### fix/missing-pattern (`ad286a546`) — already merged into chore/batch-1214; its strings are listed there

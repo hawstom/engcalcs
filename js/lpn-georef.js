@@ -225,9 +225,11 @@
 	// anchor/origin pair. No compensating translation to get wrong.
 	//
 	// The rebased transform is not bit-identical to its input away from the pivot: the tangent
-	// plane moves to the pivot's latitude, so the radii change by the same few ppm the projection
-	// is accurate to anyway. That is the cost of exactness AT the handle, which is where the user
-	// is looking.
+	// plane moves to the pivot's latitude, so the east-west radius changes by tan(lat) x d / R for a
+	// pivot d north of the old origin: about 120 ppm per km at 38 N, 11.5 m over a 7 km east-west reach for a
+	// pivot 21 km north at 26 N (audit 10, dev/lpn-spike/georef-epsg-gn72-harness.js). The same
+	// order as the projection's own error away from its origin. That is the cost of exactness AT the
+	// handle, which is where the user is looking.
 	function rebase(t, pivotLonLat) {
 		var p = fromLonLat(t, pivotLonLat.lon, pivotLonLat.lat);
 		return {

@@ -310,7 +310,7 @@
 	 * built-in setting and the EPANET setting say the same thing before either runs. The rules EPANET refuses are
 	 * lpnRulesRefused's. Every case here is held against EPANET itself by dev/lpn-spike/native-refusal-harness.js.
 	 */
-	var REFUSED_CODES = { 'native-run-control-unsupported': 'control-refused', 'native-run-speed-pattern': 'speed-pattern-refused',
+	var REFUSED_CODES = { 'native-run-control-unsupported': 'control-refused', 'native-run-speed-pattern': 'speed-pattern-refused', 'native-run-demand-pattern': 'demand-pattern-refused',
 		'native-run-volume-curve': 'tank-curve-refused', 'native-run-tank-levels': 'tank-levels-refused',
 		'native-run-quality': 'quality-refused', 'native-run-energy': 'energy-refused' };
 	// What the loop refuses and lpnDiagnose does NOT name: the records left, as `{code, ids}`. Empty for every model
@@ -380,6 +380,19 @@
 			if (!p || (p.multipliers || []).some(function (v) { return !(v >= 0); })) { ids.push(l.id); }
 		});
 		add('native-run-speed-pattern', ids);
+		// A DEMAND PATTERN THE MODEL LACKS (input3.c juncdata() and demanddata(): error 205), named in a junction's own
+		// column or one of its demand rows. A junction that names none, under a default no pattern defines, is
+		// constant in EPANET (input1.c adjustdata(): DefPat stays 0) and is not here: the page's models carry
+		// no name for it (definedDefaultPattern in js/looped-network.js).
+		ids = [];
+		var havePat = {};
+		((model.time && model.time.patterns) || []).forEach(function (x) { havePat[String(x.id)] = true; });
+		(model.nodes || []).forEach(function (n) {
+			if (n.type !== 'junction') { return; }
+			var names = [n.demandPattern].concat((n.demands || []).map(function (r) { return r.pattern; }));
+			if (names.some(function (nm) { return nm && !havePat[String(nm)]; })) { ids.push(n.id); }
+		});
+		add('native-run-demand-pattern', ids);
 		ids = [];
 		(model.nodes || []).forEach(function (n) {
 			// SLICE 5 RUNS A VOLUME CURVE THE PAGE HANDED OVER (`volCurve` with `volCurveSI`, the

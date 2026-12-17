@@ -423,7 +423,7 @@ are the asset tables' own.
   **Setting is always visitor words, never a stored name**: the box's own label, else a key of its
   own (`lpn_settings_row_*`), a map's member in the Labels box's and toolbar's words ("Node labels:
   Pressure, Decimals", "ID prefixes, Junction"), contour rows saying Contour, and new-asset values
-  saying "New assets: Diameter". `settings-table-labels-harness.js` fails a stored-name-shaped cell
+  saying "New elements: Diameter". `settings-table-labels-harness.js` fails a stored-name-shaped cell
   on every example with every view option on. With Show scenarios on, Scenario sits after Setting.
 - **Value is in visitor words**: a choice or a yes/no is a select of the Settings box's own options;
   a number carries its unit; an object (Map view, colour band boundaries, Quality parameter) is a
@@ -682,7 +682,7 @@ named set and stops pretending to have a parent. Recommendation: keep the column
 ### Questions for Tom (third round, stage 3c)
 
 10. **Decided by CC, because the alternative is an invalid state; Tom may overrule.** Picking a
-    friction method in a scenario also sets two companions there: the New assets roughness and the
+    friction method in a scenario also sets two companions there: the New elements roughness and the
     roughness label's decimals. Clearing the method alone left a Hazen-Williams scenario with a
     Manning n of 0.011 as its new-pipe roughness (Perry). So Clear override on the method clears
     the two companions with it, in one undo step. Each companion still has its own mark and its own
@@ -802,10 +802,10 @@ asset in place, as before (`dev/asset-type.md`). In any other scenario:
   properties and carry by themselves. Each value only the new type has, where neither Base nor an
   override states it, is written as an ordinary override of its own property, in that property's
   category (a tank's depths and diameter in Physical, its water depth in Initial settings), from
-  Settings > New assets. A tank and a reservoir keep the water surface, as in Base. Asks first only
+  Settings > New elements. A tank and a reservoir keep the water surface, as in Base. Asks first only
   where a control or rule tests or sets the asset and would read it differently.
 - **Every reader asks the element** (`morphViewSync()`): the elements are laid out as the open
-  scenario sees them (its type, and New assets values for any field of that type nothing states) and
+  scenario sees them (its type, and New elements values for any field of that type nothing states) and
   laid back as Base by `withBaseTypes()` around the file, the autosave and the undo snapshot. So the
   map, Properties, the Tables, Find, the labels, both solvers and the scenario's `.inp` export see the
   morphed type, and Base and the file never do. The solve re-checks the layout (`morphViewCheck()`),

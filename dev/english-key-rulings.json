@@ -90,9 +90,9 @@
             "answer": "Edited."
         },
         "lpn_alt_cat_topology_tip": {
-            "on": "Asset activation",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "Element activation",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_alt_note": {
             "on": "Read only. Base uses the Base alternative of every category. Each scenario gets its own alternative for any category that is changed, a child of the Base one. The number is how many changed values it has.",
@@ -425,9 +425,9 @@
             "answer": "OK."
         },
         "lpn_change_type_born": {
-            "on": "These values are new, set as on a newly drawn asset:",
-            "ruled": "2026-10-08",
-            "answer": "Calls page 8 October: Use proposed"
+            "on": "These values are new, set as on a newly drawn element:",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_change_type_key": {
             "on": "Each line: ID: the property and value that would be lost",
@@ -595,9 +595,9 @@
             "answer": "OK."
         },
         "lpn_control_inactive_note": {
-            "on": "These controls refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_convas_cancelled": {
             "on": "Nothing was converted. The copy is closed, and the original project is unchanged.",
@@ -785,9 +785,9 @@
             "answer": "OK"
         },
         "lpn_cp_applies_tip": {
-            "on": "Applies to: Comma separated list of ID prefixes for assets that use this property, such as J,L,R.",
-            "ruled": "2026-09-14",
-            "answer": "Edited."
+            "on": "Applies to: Comma separated list of ID prefixes for elements that use this property, such as J,L,R.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_cp_bad_case": {
             "on": "This value is not ALL CAPS as required for this property.",
@@ -1768,9 +1768,9 @@
             "answer": "Tom: \"What page? EPANET++. Also DXF, not drawing.\""
         },
         "lpn_dxf_note_blocks": {
-            "on": "Layers are named {prefix}, the asset code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
-            "ruled": "2026-10-08",
-            "answer": "Calls page 8 October: Use as written"
+            "on": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_elev_dem_none": {
             "on": "The DEM gave no height for this node.",
@@ -2487,9 +2487,9 @@
             "answer": "Edited."
         },
         "lpn_field_meter_pipe": {
-            "on": "Connected asset",
-            "ruled": "2026-09-17",
-            "answer": "Edited. We want to allow connecting directly to a node."
+            "on": "Connected element",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_field_meter_pipe_suggest": {
             "on": "The nearest asset is {id}. Type it here to serve this customer from it.",
@@ -2570,14 +2570,14 @@
             "ruled": "2026-08-29"
         },
         "lpn_field_text_attached_tip": {
-            "on": "This text was placed close enough to an asset to follow it, so it moves with that asset and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
-            "ruled": "2026-09-09",
-            "answer": "Edited."
+            "on": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_field_type_tip": {
-            "on": "The type of this asset in this scenario, set by Morph. Clear the override to use the parent scenario's type.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "The type of this element in this scenario, set by Morph. Clear the override to use the parent scenario's type.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_field_valve_type_tip": {
             "on": "Valve type. A throttle valve (TCV) applies a fixed loss. PRV, PSV, and FCV maintain a pressure or a flow, and open fully, close, or partly close as hydraulic conditions change. A PBV removes a fixed pressure, and a GPV follows a head loss curve. The types control different hydraulic properties, so settings may be lost when the type is changed.",
@@ -3521,9 +3521,9 @@
             "answer": "OK."
         },
         "lpn_guide_lib_refs_def": {
-            "on": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.</p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the assets that use it, and each must be given another curve, or detached from the type or list, first.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.</p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the elements that use it, and each must be given another curve, or detached from the type or list, first.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_lib_refs_term": {
             "on": "Renaming, deleting, and what refers to an item",
@@ -3576,9 +3576,9 @@
             "answer": "Tom's own wording: \"Properties lists inputs and then results\"."
         },
         "lpn_guide_prop_id_def": {
-            "on": "<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node's ID cannot be that of another node, nor a link's that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an asset carries its scenario overrides with it.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node's ID cannot be that of another node, nor a link's that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an element carries its scenario overrides with it.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_prop_id_term": {
             "on": "The ID",
@@ -3586,19 +3586,19 @@
             "answer": "OK."
         },
         "lpn_guide_prop_multi_def": {
-            "on": "<p>The title reads, for example, 2 selected. The box has one section for each type of asset in the selection, headed by the name of the type and the number of assets of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables</strong> has as columns and that can be set on every asset in it. Results and values that a pipe type states are not listed. A row shows the value the assets share, or Various where they differ.</p><p>Typing a value into a row sets it on every asset of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo</strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables</strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.</p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo</strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_prop_multi_term": {
-            "on": "Several assets selected",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "Several elements selected",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_prop_open_def": {
-            "on": "<p>In <strong>Select</strong> mode, click a node, link, Text, or Customer to open <strong>Properties</strong> beside it, or where the box was last moved. Shift-click another asset to add it to the selection. With more than one asset selected, the box lists what can be set on all of them at once (see Several assets selected, below). A Shape has no <strong>Properties</strong> box, because its points are edited on the map.</p><p>The right-click menu of a node or link has <strong>Copy properties</strong>, <strong>Paste properties to selection</strong>, and <strong>Time series graph</strong>. On a touch screen, press and hold the asset for the same menu. <strong>Time series graph</strong> needs the results of an extended-period simulation.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>In <strong>Select</strong> mode, click a node, link, Text, or Customer to open <strong>Properties</strong> beside it, or where the box was last moved. Shift-click another element to add it to the selection. With more than one element selected, the box lists what can be set on all of them at once (see Several elements selected, below). A Shape has no <strong>Properties</strong> box, because its points are edited on the map.</p><p>The right-click menu of a node or link has <strong>Copy properties</strong>, <strong>Paste properties to selection</strong>, and <strong>Time series graph</strong>. On a touch screen, press and hold the element for the same menu. <strong>Time series graph</strong> needs the results of an extended-period simulation.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_prop_open_term": {
             "on": "Opening Properties",
@@ -3606,9 +3606,9 @@
             "answer": "OK."
         },
         "lpn_guide_prop_scn_def": {
-            "on": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager</strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description</strong>, and <strong>Tag</strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties</strong> open on the same asset, showing the values of the scenario that is now open.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager</strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description</strong>, and <strong>Tag</strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties</strong> open on the same element, showing the values of the scenario that is now open.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_prop_scn_term": {
             "on": "In a scenario",
@@ -3686,19 +3686,19 @@
             "answer": "OK."
         },
         "lpn_guide_set_assets_def": {
-            "on": "<p><strong>ID prefixes</strong> and <strong>Values</strong> are for assets drawn from now on. They do not change assets already drawn. <strong>Apply to all</strong>, beside an <strong>ID prefix</strong>, gives every existing asset of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-asset values to every existing asset replaces those properties on every existing asset, after a question, but only for the properties whose labels are showing on the map. <strong>Undo</strong> reverses it.</p>",
-            "ruled": "2026-10-17",
-            "answer": "His own edit of 2026-10-17, applied by CC (steady state hyphenated as a modifier)."
+            "on": "<p><strong>ID prefixes</strong> and <strong>Values</strong> are for elements drawn from now on. They do not change elements already drawn. <strong>Apply to all</strong>, beside an <strong>ID prefix</strong>, gives every existing element of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-element values to every existing element replaces those properties on every existing element, after a question, but only for the properties whose labels are showing on the map. <strong>Undo</strong> reverses it.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_set_assets_term": {
-            "on": "New assets, and applying values to existing ones",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "New elements, and applying values to existing ones",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_set_reset_def": {
-            "on": "<p>Restore defaults asks first, and then returns <strong>ID prefixes</strong>, new-asset values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo</strong> puts the settings back.</p><p><strong>Start fresh</strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>Restore defaults asks first, and then returns <strong>ID prefixes</strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo</strong> puts the settings back.</p><p><strong>Start fresh</strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_set_reset_term": {
             "on": "Restore defaults and Start fresh",
@@ -3706,9 +3706,9 @@
             "answer": "OK."
         },
         "lpn_guide_set_scn_def": {
-            "on": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager</strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-asset values to every existing asset is refused there, because it changes the drawing itself.</p>",
-            "ruled": "2026-10-17",
-            "answer": "OK."
+            "on": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager</strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.</p>",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_guide_set_scn_term": {
             "on": "Settings in a scenario",
@@ -3900,9 +3900,9 @@
             "answer": "Yes. \"Pasted cells ({n})\" etc."
         },
         "lpn_inp_export_flat_inactive_controls": {
-            "on": "These controls and rules refer to an asset that is inactive in this scenario, so they are not in the file: {ids}",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "These controls and rules refer to an element that is inactive in this scenario, so they are not in the file: {ids}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inp_export_flat_lead": {
             "on": "The exported EPANET file is numerically equivalent to this project. But it has no place for the following things:",
@@ -3955,9 +3955,9 @@
             "answer": "OK."
         },
         "lpn_inpup_counts": {
-            "on": "Values changed ({n}), on assets ({m}). Assets added ({a}). Assets kept that the file does not hold ({k}).",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Values changed ({n}), on elements ({m}). Elements added ({a}). Elements kept that the file does not hold ({k}).",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_failed": {
             "on": "The update stopped before it finished, so nothing in {project} was changed. Import the file as a new project to open it. Reason: {reason}",
@@ -3965,9 +3965,9 @@
             "answer": "OK."
         },
         "lpn_inpup_h_added": {
-            "on": "Assets added",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Elements added",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_h_changed": {
             "on": "Values changed",
@@ -4025,9 +4025,9 @@
             "answer": "OK."
         },
         "lpn_inpup_i_positions": {
-            "on": "positions of existing assets",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "positions of existing elements",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_i_rules": {
             "on": "rules",
@@ -4055,9 +4055,9 @@
             "answer": "OK."
         },
         "lpn_inpup_na_geo": {
-            "on": "Assets only in the file ({n}) were not added, because the file and this project use different coordinate systems.",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Elements only in the file ({n}) were not added, because the file and this project use different coordinate systems.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_na_msx": {
             "on": "The .msx file chosen with this file was not read. To attach it to this project, choose it alone.",
@@ -4070,9 +4070,9 @@
             "answer": "OK."
         },
         "lpn_inpup_na_refs": {
-            "on": "These added assets refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_na_roughness": {
             "on": "Roughness was not applied, because this project uses the Darcy-Weisbach formula and roughness is not compared in that case.",
@@ -4080,14 +4080,14 @@
             "answer": "OK."
         },
         "lpn_inpup_na_type": {
-            "on": "The file states a different type for these assets, so none of their values were changed: {ids}",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "The file states a different type for these elements, so none of their values were changed: {ids}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_nothing": {
-            "on": "Every value in the file that matches an asset here is already the same in {scenario}.",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Every value in the file that matches an element here is already the same in {scenario}.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_refused_heading": {
             "on": "Nothing was changed in {project}.",
@@ -4115,9 +4115,9 @@
             "answer": "OK."
         },
         "lpn_inpup_status": {
-            "on": "Imported {file} into {scenario} of {project}. Values changed ({n}). Assets added ({a}).",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Imported {file} into {scenario} of {project}. Values changed ({n}). Elements added ({a}).",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_inpup_t_junction": {
             "on": "Junction",
@@ -4774,14 +4774,14 @@
             "answer": "OK."
         },
         "lpn_mode_add_chain": {
-            "on": "Mode: Junction Pipe Chain. Specify a point on the map to add a junction, then specify each next point to add a pipe and a junction. Specify an existing node to continue from it. Press Escape to end the chain. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Junction Pipe Chain. Specify a point on the map to add a junction, then specify each next point to add a pipe and a junction. Specify an existing node to continue from it. Press Escape to end the chain. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_junction": {
-            "on": "Mode: Add Junction. Specify a location on the map to place a junction. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Junction. Specify a location on the map to place a junction. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_meter": {
             "on": "Customer: click where the customer is, then click the pipe or the node that serves it. Or use Esc to cancel.",
@@ -4789,39 +4789,39 @@
             "answer": "Edited."
         },
         "lpn_mode_add_pipe": {
-            "on": "Mode: Add Pipe. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Pipe. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_pump": {
-            "on": "Mode: Add Pump. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Pump. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_reservoir": {
-            "on": "Mode: Add Reservoir. Specify a location on the map to place a reservoir. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Reservoir. Specify a location on the map to place a reservoir. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_tank": {
-            "on": "Mode: Add Tank. Specify a location on the map to place a tank. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Tank. Specify a location on the map to place a tank. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_text": {
-            "on": "Mode: Add Text. Specify a location on the map to place a Text. Specify a location near a node to attach the Text to that node. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Text. Specify a location on the map to place a Text. Specify a location near a node to attach the Text to that node. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_add_valve": {
-            "on": "Mode: Add Valve. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move assets, labels, and Text.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Add Valve. Select a start node and then an end node to connect them. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_select": {
-            "on": "Mode: Select. Select an asset, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
-            "ruled": "2026-10-15",
-            "answer": "Approved. (proposal: \"labels and Text\")"
+            "on": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_mode_zoom_window": {
             "on": "Mode: Zoom window. Click two opposite corners of a box, or drag one, on the map to zoom in on it.",
@@ -4844,9 +4844,9 @@
             "answer": "OK."
         },
         "lpn_morph_tip": {
-            "on": "Change the selected nodes into junctions, reservoirs, or tanks, or the selected links into pipes, pumps, or valves. Each keeps its ID, its location, its connections, and every value the new type also has. In Base the asset itself is changed, and you are asked first if any value would be lost. In any other scenario the new type is an override in that scenario only, and the values only the new type has start from Settings > New assets.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "Change the selected nodes into junctions, reservoirs, or tanks, or the selected links into pipes, pumps, or valves. Each keeps its ID, its location, its connections, and every value the new type also has. In Base the element itself is changed, and you are asked first if any value would be lost. In any other scenario the new type is an override in that scenario only, and the values only the new type has start from Settings > Elements > Values.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_msglog_ago": {
             "on": "{x} ago",
@@ -5086,9 +5086,9 @@
             "answer": "OK."
         },
         "lpn_ovl_note": {
-            "on": "These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the asset on the map.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the element on the map.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_ovl_pick_tip": {
             "on": "Select this override for the Clear selected overrides button.",
@@ -5491,9 +5491,9 @@
             "answer": "OK."
         },
         "lpn_paste_done_many": {
-            "on": "Pasted properties of {id} to {m} assets. Values changed: {n}.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_paste_done_one": {
             "on": "Pasted properties of {id} to {to}. Values changed: {n}.",
@@ -5506,19 +5506,19 @@
             "answer": "OK."
         },
         "lpn_paste_props_off_kind": {
-            "on": "No selected asset can take the copied properties.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "No selected element can take the copied properties.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_paste_props_off_none": {
-            "on": "Nothing is copied. Right-click or long press an asset and choose Copy properties.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "Nothing is copied. Right-click or long press an element and choose Copy properties.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_paste_props_off_select": {
-            "on": "Select the assets to paste to, then choose Paste properties to selection.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "Select the elements to paste to, then choose Paste properties to selection.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_paste_skip_breakdown": {
             "on": "Not pasted: {n} (demand is a list of categories).",
@@ -5536,9 +5536,9 @@
             "answer": "OK."
         },
         "lpn_pgraph_none": {
-            "on": "This asset has no results in the current run.",
-            "ruled": "2026-10-01",
-            "answer": "OK."
+            "on": "This element has no results in the current run.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_pgraph_source_share_from": {
             "on": "Source share from {node}",
@@ -5566,9 +5566,9 @@
             "answer": "OK"
         },
         "lpn_popup_none": {
-            "on": "Nothing is selected. Select an asset on the map to see its properties.",
-            "ruled": "2026-10-08",
-            "answer": "Calls page 8 October: Use as written"
+            "on": "Nothing is selected. Select an element on the map to see its properties.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_profile_delete": {
             "on": "Delete path",
@@ -5837,14 +5837,14 @@
             "answer": "Yes. \"Pasted cells ({n})\" etc."
         },
         "lpn_replace_done": {
-            "on": "Assets changed: {n}. This can be undone in one step.",
-            "ruled": "2026-10-15",
-            "answer": "Approved."
+            "on": "Elements changed: {n}. This can be undone in one step.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_replace_preview": {
-            "on": "Change assets ({n})?",
-            "ruled": "2026-10-15",
-            "answer": "Approved."
+            "on": "Change elements ({n})?",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_replace_q_bad": {
             "on": "This query cannot be read, so there is nothing to change. Fix it above first.",
@@ -6014,9 +6014,9 @@
             "answer": "OK."
         },
         "lpn_rule_inactive_note": {
-            "on": "These rules refer to an asset that is inactive in this scenario, so they are ignored in its run: {ids}",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_rule_unreadable_note": {
             "on": "These rules could not be read, so they were ignored in this run: {ids}",
@@ -6103,9 +6103,9 @@
             "answer": "Edited"
         },
         "lpn_scenario_mark_inh_tip": {
-            "on": "The dashed gray ring means the scenario {name} inherits an override for this asset from its parent scenario or alternative.",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "The dashed gray ring means the scenario {name} inherits an override for this element from its parent scenario or alternative.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_scenario_mark_tip": {
             "on": "Ringed: this element holds a value that belongs to the scenario {name} alone.",
@@ -6348,9 +6348,9 @@
             "answer": "OK."
         },
         "lpn_scnres_empty": {
-            "on": "This project has none of these assets.",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "This project has none of these elements.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_scnres_failed": {
             "on": "{scenario} could not be solved, so its columns are blank. {why}",
@@ -6393,9 +6393,9 @@
             "answer": "OK."
         },
         "lpn_scnres_title": {
-            "on": "Results by asset",
-            "ruled": "2026-10-20",
-            "answer": "OK."
+            "on": "Results by element",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_search_refused": {
             "on": "Place-name search is off, and nothing was sent. The Go to a latitude and longitude command still works.",
@@ -6621,9 +6621,9 @@
             "answer": "Approved."
         },
         "lpn_settings_override_marks_tip": {
-            "on": "Show the amber ring on an asset with an override in the open scenario, and the dashed gray ring on an asset that inherits one. The Tables pane marks overrides either way. Map, Clean map hides the rings while it is checked. This is a setting for this browser, not for the project.",
-            "ruled": "2026-10-16",
-            "answer": "I approve all three."
+            "on": "Show the amber ring on an element with an override in the open scenario, and the dashed gray ring on an element that inherits one. The Tables pane marks overrides either way. Map, Clean map hides the rings while it is checked. This is a setting for this browser, not for the project.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_settings_pressure_exponent": {
             "on": "Pressure exponent",
@@ -6806,9 +6806,9 @@
             "answer": "OK."
         },
         "lpn_settings_row_new_asset": {
-            "on": "New assets: {setting}",
-            "ruled": "2026-10-16",
-            "answer": "OK."
+            "on": "New elements: {setting}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_settings_row_of": {
             "on": "{setting}, {member}",
@@ -7719,9 +7719,9 @@
             "answer": "OK."
         },
         "lpn_survey_type_label": {
-            "on": "Asset type:",
-            "ruled": "2026-09-23",
-            "answer": "OK."
+            "on": "Node type:",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_survey_unit_ft": {
             "on": "feet",
@@ -8068,9 +8068,9 @@
             "answer": "OK."
         },
         "lpn_ts_summary": {
-            "on": "Assets: {n}, reporting times: {steps}",
-            "ruled": "2026-09-17",
-            "answer": "OK."
+            "on": "Elements: {n}, reporting times: {steps}",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
         "lpn_ts_tip": {
             "on": "Graph one or more assets against time across an extended period simulation.",

@@ -934,7 +934,7 @@
 		else if (code === 'id-duplicate') { text = lineNote(code, PC.lpn_survey_note_id_duplicate || 'Name already used earlier in this file, new name assigned.', ax, line); }
 		else if (code === 'id-taken') { text = lineNote(code, PC.lpn_survey_note_id_taken || 'Name already in project, new name assigned.', ax, line); }
 		else if (code === 'id-invalid') { text = lineNote(code, PC.lpn_survey_note_id_invalid || 'Name cannot be used here, new name assigned.', ax, line); }
-		else if (code === 'code-unknown') { text = lineNote(code, PC.lpn_survey_note_code_unknown || 'Code not in the code table, imported as the asset type chosen above.', ax, line); }
+		else if (code === 'code-unknown') { text = lineNote(code, PC.lpn_survey_note_code_unknown || 'Code not in the code table, imported as the node type chosen above.', ax, line); }
 		else if (code === 'code-two-nodes') { text = lineNote(code, PC.lpn_survey_note_code_two_nodes || 'More than one node code, the first was used.', ax, line); }
 		else if (code === 'code-unread') { text = lineNote(code, PC.lpn_survey_note_code_unread || 'Not every word is a code this page reads, kept in the description.', ax, line); }
 		else if (code === 'vertex-text') { text = lineNote(code, PC.lpn_survey_note_vertex_text || 'Not every word is a code this page reads, and a vertex keeps no description.', ax, line); }
