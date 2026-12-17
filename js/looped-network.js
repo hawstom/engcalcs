@@ -21649,8 +21649,14 @@ var EngCalcs = EngCalcs || {};
 		var following = (replaceValue === 'follow'), ticket = terrainFollowTicket, ownStep = false;
 		if (following) {
 			terrainFollowTicket = null;
-			// Undone, redone, or another scenario open since the request went out: this reading is for a state that is gone.
-			if (!ticket || ticket.gen !== undoRestoreGen || ticket.scn !== activeScenario().id) { return []; }
+			// Undone, redone, another project or another scenario open since the request went out: this reading is for a state that is gone.
+			// `project` is reassigned wholesale on new/open/close, so a different document holding the same ids is not written to.
+			if (!ticket || ticket.gen !== undoRestoreGen || ticket.proj !== project) { return []; }
+			if (ticket.scn !== activeScenario().id) {
+				setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.')
+					.replace('{ids}', EngCalcs.lpnTerrainNameList((list || []).map(function (e) { return e.id; }))));
+				return [];
+			}
 			ownStep = ticket.serial !== undoPushSerial;
 		}
 		var mayReplace = (typeof replaceValue === 'number' && isFinite(replaceValue));
@@ -21696,7 +21702,8 @@ var EngCalcs = EngCalcs || {};
 		});
 		if (following) {
 			// Only these nodes' own labels, never a network-wide pass: Recalculate off leaves every other label where it is.
-			pending.forEach(function (p) { if (nodeEls[p.n.id]) { updateNode(p.n.id, true); } });
+			// afterPropertyEdits() also saves and refreshes the Tables, which a solve would otherwise be the only thing to do.
+			afterPropertyEdits(pending.map(function (p) { return p.n; }));
 		} else { buildDom(); }
 		refreshPopupIfOpen();
 		scheduleSolve();
@@ -41465,6 +41472,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		terrainNewProject = null;
 		if (!ids.length || !EngCalcs.lpnTerrainFillFor) { return; }
 		if (wasProject !== project) { return; }   // a different document is open now
+		// A follower's refill (Task 867) is on the wire without anyone asking: wait for it rather than be refused with a notice and leave the new node blank.
+		if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) {
+			terrainNewQueue = ids.concat(terrainNewQueue); terrainNewProject = wasProject;
+			terrainNewTimer = setTimeout(flushTerrainForNewNodes, 400);
+			return;
+		}
 		var pts = terrainPointsForIds(ids);
 		if (!pts.length) { return; }
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true });
@@ -41508,7 +41521,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pts = pts.filter(function (p) { return off.indexOf(p.id) < 0; });
 		}
 		if (!pts.length) { return; }
-		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial };
+		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial, proj: project };
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
@@ -77905,6 +77918,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * already ticked, so the state stays visible and can be cleared. Absent for a reservoir and for a node a Well owns, which never follow.
 	 */
 	function demFollowAlso(n) { return (projectLocatable() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
+	var demFollowBoxSeq = 0;
 	function demFollowTick(elevLabel, n, nodeId) {
 		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, ready, box;
 		if (!elevLabel || !demFollowAlso(n)) { return; }
@@ -77921,14 +77935,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		input.addEventListener('change', function () {
 			saveUndoSnapshot();
 			demFollowSet(n, input.checked);
-			updateNode(nodeId, true);
+			afterPropertyEdit(n);   // the save, the override ring, the Custom values count and the Tables, as every other popup commit
 			refreshPopupIfOpen();
 		});
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM', input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : pc.lpn_field_dem_follow_tip);
+		// The words toggle the tick; the `?` stays a tip.
+		text.addEventListener('click', function (e) {
+			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
+			e.preventDefault();
+			if (!input.disabled) { input.click(); }
+		});
 		wrap.appendChild(input);
 		wrap.appendChild(document.createTextNode(' '));
 		wrap.appendChild(text);
 		box = elevLabel.querySelector('input[type="number"]');
+		// The checkbox comes before the number box inside the same <label>, so without `for` the label's control would be the
+		// checkbox and a click on "Elevation" would toggle Follow DEM (and read the DEM over the elevation).
+		if (box) { if (!box.id) { box.id = 'lpn-elev-box-' + (++demFollowBoxSeq); } elevLabel.htmlFor = box.id; }
 		elevLabel.insertBefore(wrap, box || null);
 	}
 	/**
