@@ -252,6 +252,7 @@ const L = loadLoopedNetwork(
 	"\t\tsetElev: function (id, v) { var n = nodeById(id); if (v === undefined) { delete n.elev; } else { n.elev = v; } },\n" +
 	"\t\telev: function (id) { return nodeById(id).elev; },\n" +
 	"\t\treset: function (coords) { doc = { nodes: [], links: [], labels: [] };\n" +
+	"\t\t\tterrainReadAt = {}; terrainAskedAt = {};\n" +
 	// **A NEW DOCUMENT FORGETS THE READINGS, as the real open path does** (applySaved calls
 	// lpnTerrainForget() and clears these two). Without it the stub holds a constant the page does
 	// not: node ids restart at J1 on every reset, so section 7's freshly minted J2 inherited the
@@ -303,6 +304,7 @@ const L = loadLoopedNetwork(
 	"\t\tsnapshot: saveUndoSnapshot,\n" +
 	"\t\tflushMoved: flushTerrainForMovedNodes,\n" +
 	"\t\tmovedQueued: function () { return Object.keys(terrainMovedQueue).length; },\n" +
+	"\t\tmovedIds: function () { return Object.keys(terrainMovedQueue).join(); },\n" +
 	"\t\tnode: nodeById,\n" +
 	"\t\tserialize: function () { return JSON.parse(JSON.stringify(serializeProject())); },\n" +
 	"\t\treopen: function (saved) { applySaved(JSON.parse(JSON.stringify(saved))); },\n" +
@@ -1200,6 +1202,75 @@ function runFill(answers) {
 		L.tick('J1', true); await wait();
 		L.pasteProps('J1', 'J9'); await wait();
 		ok('867: pasting properties onto a node carries the tick and reads the DEM there', L.following('J9') === true && near(L.elev('J9'), want(-122.2, 37.95)), String(L.elev('J9')));
+	}
+
+	// ---- 6b3. REVIEW LEFTOVERS: Use DEM, one `?`, Redo, Clear override (Task 867) ----------------
+	{
+		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
+		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;
+		const wait = async () => { await new Promise(r => setTimeout(r, 30)); await settle(); };
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('follow');
+		L.mark(L.addNode('junction', 0, 0)); L.place('J1', -122.4, 37.8);
+		L.mark(L.addNode('junction', 0, 0)); L.place('J2', -122.4, 37.81);
+		L.mark(L.addNode('junction', 0, 0)); L.place('J3', -122.4, 37.82);
+		confirmAnswers = [true];
+		L.flushNewNodes(); await settle();
+		// Use DEM is a reading, not typing: the tick stays. Reading first, then writing.
+		L.openPopupFor('J1');
+		const row = L.popupRowText('J1');
+		const countTips = row => (function count(e) { return ((e.className || '').split(/\s+/).indexOf('ec-tip') >= 0 ? 1 : 0) + (e.children || []).reduce((t, c) => t + count(c), 0); })(row.label);
+		ok('867: a junction\'s Elevation label carries no ? of its own from Follow DEM', countTips(row) === 0, String(countTips(row)));
+		L.mark(L.addNode('tank', 0, 0)); L.place('T1', -122.4, 37.83);
+		L.openPopupFor('T1');
+		const trow = L.popupRowText('T1');
+		ok('867: a tank\'s Elevation label has exactly one ?, its own tip', countTips(trow) === 1 && trow.inputs[0].title === PC.lpn_field_dem_follow_tip, String(countTips(trow)));
+		L.openPopupFor('J1');
+		ok('867: the Follow DEM tip rides on the tick as a title', row.inputs[0].title === PC.lpn_field_dem_follow_tip && !!PC.lpn_field_dem_follow_tip, JSON.stringify(row.inputs[0].title));
+		L.openPopupFor('J1');
+		L.popupButtons().filter(b => /Use DEM/.test(b.textContent))[0]._listeners.click[0]();
+		await settle();
+		ok('867: Use DEM leaves the Follow DEM tick on', L.following('J1') === true && L.node('J1').demFollow === true);
+		L.openPopupFor('J1');
+		L.popupButtons().filter(b => /Use DEM/.test(b.textContent))[0]._listeners.click[0]();
+		await settle();
+		ok('867: ...also when a reading is already in hand', L.following('J1') === true);
+		L.type('J1', 5);
+		ok('867: typing still clears the tick', L.following('J1') === false);
+
+		// Redo of a move whose refill was dropped by the Undo: the follower is refilled at the redone place.
+		const e2 = L.elev('J2');
+		L.snapshot();
+		L.move('J2', -122.3, 37.9);
+		L.flushMoved();
+		L.undo();
+		await settle();   // the answer arrives and is dropped: it was for a state that is gone
+		ok('867: Undo before the refill leaves the old place and elevation', L.elev('J2') === e2);
+		L.redo();
+		ok('867: Redo to a place its elevation was not read for queues the refill', L.movedQueued() === 1 && L.elev('J2') === e2, L.movedIds());
+		L.flushMoved(); await settle();
+		ok('867: ...and J2 then holds the elevation of the redone place', near(L.elev('J2'), want(-122.3, 37.9)) && L.elev('J2') !== e2, String(L.elev('J2')));
+		L.undo();
+		ok('867: ...in the redone step: one Undo returns the old elevation', L.elev('J2') === e2, String(L.elev('J2')));
+		L.redo();
+		ok('867: Redo of a move whose refill had arrived queues nothing', L.movedQueued() === 0);
+
+		// Clear override on a follower's place in a scenario: back at Base's place, refilled there.
+		{
+			const e3 = L.elev('J3');
+			L.inScenario('s9');
+			L.snapshot();
+			L.move('J3', -121.0, 38.4);
+			L.flushMoved(); await settle();
+			ok('867: the scenario holds J3 elsewhere with its own elevation', near(L.ovOf('J3').elev, want(-121.0, 38.4)), JSON.stringify(L.ovOf('J3')));
+			L.clearOverride('J3', 'x');
+			L.clearOverride('J3', 'y');
+			ok('867: clearing a follower\'s place override queues a refill', L.movedQueued() === 1);
+			L.flushMoved(); await settle();
+			ok('867: ...and the scenario elevation is that of Base\'s place', near(L.elev('J3'), want(-122.4, 37.82)) && Math.abs(L.elev('J3') - e3) < 25, String(L.elev('J3')));
+			L.inScenario('base');
+		}
 	}
 
 	// ---- 6c. FIND AND REPLACE, WITH ELEVATION SET TO FROM DEM -----------------------------------

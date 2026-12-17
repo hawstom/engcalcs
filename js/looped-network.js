@@ -6063,6 +6063,8 @@ var EngCalcs = EngCalcs || {};
 		touchTreeKey('clearOverride', (t && t.kind === 'alt' ? 'alt' : 'scn') + '\u0000' + (t ? t.obj.id : scn.id), map, key);
 		if (LPN_MORPH_PROP[prop]) { touchTree('clearOverride'); }
 		if (prop === 'elev' && elGroup(el) === 'node') { wellTankFollowClear(el); }
+		// A follower whose place override is cleared is back at Base's place: it reads the DEM there (the move's own refill does not run, as no write came through writeNodeCoord()).
+		if ((prop === 'x' || prop === 'y') && elGroup(el) === 'node' && nodeDemFollowing(el)) { queueTerrainForFollower(el.id); }
 	}
 	// THE ONE WRITE SEAM every property editor goes through. In Base it writes the element (which
 	// IS the propagation -- there is no push upward in the delta model); in a scenario it records
@@ -6095,6 +6097,9 @@ var EngCalcs = EngCalcs || {};
 	// is that scenario's and not Base's. A follower is written through setProp(), so inside a scenario it is an override too, and clearing the outlet's override
 	// there clears the followers' (wellTankFollowClear()).
 	var wellTankAuto = false;
+	// A value read from the DEM (Use DEM) is not typed: it leaves the Follow DEM tick as it is.
+	var demReadWriting = false;
+	function demReadWrite(fn) { var was = demReadWriting; demReadWriting = true; try { fn(); } finally { demReadWriting = was; } }
 	function wellTeeFollowing(asm) {
 		var off = (asm.followOff || {})[activeScenario().id];
 		return !!asm.teeFollow && !(off && off.tee);
@@ -6132,7 +6137,7 @@ var EngCalcs = EngCalcs || {};
 		if (ownerOfProp(el, prop)) { setNotice(ownedSentence(ownerOfProp(el, prop))); return; }
 		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
 		// Typing an Elevation turns Follow DEM off, in the scenario showing (Base: everywhere). The program's own writes (the DEM refill) do not.
-		if (prop === 'elev' && elGroup(el) === 'node' && !wellTankAuto && nodeDemFollowing(el)) { demFollowSet(el, false); }
+		if (prop === 'elev' && elGroup(el) === 'node' && !wellTankAuto && !demReadWriting && nodeDemFollowing(el)) { demFollowSet(el, false); }
 		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
 		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
 		if ((prop === 'elev' || prop === 'x' || prop === 'y') && elGroup(el) === 'node' && !assemblyWriting) {
@@ -21543,6 +21548,7 @@ var EngCalcs = EngCalcs || {};
 			var n = nodeById(id), ll = nodeLonLat(n);
 			if (!n || !ll || wellUnderground(id)) { return; }
 			out.push({ id: n.id, lon: ll.lon, lat: ll.lat });
+			terrainAskedAt[n.id] = ll.lon + ',' + ll.lat;   // the place this request is for
 		});
 		return out;
 	}
@@ -21629,6 +21635,8 @@ var EngCalcs = EngCalcs || {};
 	// about the network -- the same standing as a solve result -- and writing it into the project
 	// would put a number nobody typed into a file they save.
 	var terrainLastRead = {};
+	// The place (lon,lat of the request) each node's last reading was taken for, so a Redo can tell a follower whose place is not the one its elevation is for.
+	var terrainReadAt = {}, terrainAskedAt = {};
 	// Which nodes this session has already ASKED about, so opening a popup twice does not send a
 	// second request for an answer we have, and a failed read is not retried on every redraw.
 	var terrainAsked = {};
@@ -21666,7 +21674,7 @@ var EngCalcs = EngCalcs || {};
 			if (!n || wellUnderground(e.id)) { return; }
 			// Recorded BEFORE the write is decided, so a reading is remembered even where the
 			// elevation is left alone -- see terrainLastRead's own note.
-			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; }
+			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; if (terrainAskedAt[e.id] !== undefined) { terrainReadAt[e.id] = terrainAskedAt[e.id]; } }
 			if (following && !nodeDemFollowing(n)) { return; }
 			if (terrainHasElev(n) && !replaceAny && !following && !(mayReplace && effective(n, 'elev') === replaceValue)) { return; }
 			if (typeof e.meters !== 'number' || !isFinite(e.meters)) { return; }
@@ -45185,7 +45193,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// inherited the elevation of the J2 in the project being closed, and offered it as "Mapbox
 		// DEM says" for a place nobody had sampled. Same shape as the creation queue's own
 		// project guard; found by `dev/lpn-spike/terrain-harness.js` reusing an id across sections.
-		terrainLastRead = {};
+		terrainLastRead = {}; terrainReadAt = {}; terrainAskedAt = {};
 		terrainAsked = {};
 		// **AND THE INDEXEDDB, WHICH WAS THE LAST THING THIS BUTTON DID NOT KEEP ITS WORD ABOUT.**
 		// `engcalcs-lpn` holds `handles` (a FileSystemFileHandle per open project, Task 212) and
@@ -77938,7 +77946,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			afterPropertyEdit(n);   // the save, the override ring, the Custom values count and the Tables, as every other popup commit
 			refreshPopupIfOpen();
 		});
-		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM', input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : pc.lpn_field_dem_follow_tip);
+		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
+		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
+		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When ticked, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears the tick.');
 		// The words toggle the tick; the `?` stays a tip.
 		text.addEventListener('click', function (e) {
 			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
@@ -77985,8 +77995,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * ABSENT WHERE IT CANNOT WORK — an XY project, or no `EC_MAPBOX_TOKEN` — the same gate every
 	 * other door to this feature uses.
 	 */
-	function elevationDemRow(fields, n, nodeId, setElev) {
-		var pc = EngCalcs.pageConfig || {}, wrap, sample, use, said, m, shown;
+	function elevationDemRow(fields, n, nodeId, setElevTyped) {
+		var pc = EngCalcs.pageConfig || {}, wrap, sample, use, said, m, shown,
+			setElev = function (v) { demReadWrite(function () { setElevTyped(v); }); };
 		if (!projectLocatable() || !mapboxToken() || !EngCalcs.lpnTerrainSample) { return; }
 		wrap = document.createElement('div');
 		wrap.className = 'lpn-elev-dem';
@@ -82356,6 +82367,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		pushBounded(undoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
 		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
+		// A follower redone to a place its elevation was not read for (Undo came before the refill arrived) is refilled. No undo push is made, so the refill joins the redone step.
+		doc.nodes.forEach(function (n) {
+			var at = terrainReadAt[n.id], ll = at !== undefined ? nodeLonLat(n) : null;
+			if (ll && at !== ll.lon + ',' + ll.lat && nodeDemFollowing(n) && !assemblyOfNode(n.id)) { queueTerrainForFollower(n.id); }
+		});
 	}
 	// The state being left, recorded the same way `snap` was: a snapshot carrying the whole
 	// `project` (Delete network's) is answered by one that carries it too, so Redo drops again
