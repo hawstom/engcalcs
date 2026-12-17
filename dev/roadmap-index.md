@@ -7,7 +7,7 @@ One line per open task: priority band, ID, marker, actor tag, and the executive-
 title — the first bolded run of the description, 4–12 words. The rule and its rationale
 live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
-**82 open tasks.** Next (100): 5 · Soon (75): 7 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
+**81 open tasks.** Next (100): 5 · Soon (75): 6 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
 
 ## 100 — Next (5)
 
@@ -17,7 +17,7 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 822 — Pump and valve assemblies: one point on the map, two nodes underneath.
 - Task 867 — Ground elevation follows the DEM: a Follow DEM state on each node.
 
-## 75 — Soon (7)
+## 75 — Soon (6)
 
 - Task 578 — Fire flow: the Run concept, extracted from 530.
 - ! Task 752 — Spreadsheet data in and out, one scenario at a time, as a file.
@@ -25,7 +25,6 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 772 — AutoCAD: import, export, and perhaps sync, on a long-lived branch.
 - Task 813 — Pre-processing the network for label placement: methods, benefits, results.
 - Task 823 — Starter examples a new user can build from.
-- Task 860 — Controls that differ by scenario.
 
 ## 50 — Someday (33)
 
@@ -110,5 +109,5 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
 ---
 
-75 of 82 titles are within 4–12 words. `!` marks the rest;
+74 of 81 titles are within 4–12 words. `!` marks the rest;
 `php dev/scripts/roadmap_id_check.php` lists them with their word counts.
