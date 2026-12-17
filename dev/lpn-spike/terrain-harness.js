@@ -325,6 +325,10 @@ const L = loadLoopedNetwork(
 	"\t\treplaceFollow: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'demFollow'; replaceState.source = 'value'; replaceState.value = word; runReplacePreview(); return applyReplace(); },\n" +
 	"\t\treplaceProps: function (scope) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; return replaceSpecs().map(function (x) { return x.field; }); },\n" +
 	"\t\tsourceOptions: function () { return settingTableChoices(['settings', 'nodeElevSource']).map(function (o) { return o[0]; }); },\n" +
+	"\t\tpasteRow: function (tableId, map) { var spec = paneTableById(tableId), line = paneCols(spec).map(function (c) { return map[c.key] === undefined ? '' : map[c.key]; }).join('\\t'); return panePasteAt(spec, libPasteCells(line), { append: true }); },\n" +
+	"\t\tpasteProps: function (fromId, toId) { copyProperties({ kind: 'node', id: fromId }); pasteProperties([{ kind: 'node', id: toId }]); },\n" +
+	"\t\tpopupRowText: function () { var out = null; function inputs(e, acc) { (e.children || []).forEach(function (c) { if (c.tagName === 'INPUT') { acc.push(c); } inputs(c, acc); }); return acc; }\n" +
+	"\t\t\t(function walk(e) { (e.children || []).forEach(function (c) { if (!out && c.tagName === 'LABEL' && inputs(c, []).some(function (i) { return /lpn-dem-follow/.test(i.className || ''); })) { out = { label: c, inputs: inputs(c, []) }; } walk(c); }); })(document.getElementById('lpn_popup_fields')); return out; },\n" +
 	"\t\tfollowers: function () { return doc.nodes.filter(function (n) { return nodeDemFollowing(n); }).map(function (n) { return n.id; }).sort(); },\n" +
 	"\t\tfollowing: function (id) { return nodeDemFollowing(nodeById(id)); },\n" +
 	"\t\ttick: function (id, on) { saveUndoSnapshot(); return demFollowSet(nodeById(id), on); },\n" +
@@ -1144,6 +1148,58 @@ function runFill(answers) {
 			L.followers().forEach(id => L.tick(id, false));
 			ok('867: nothing ticked, no ;FOLLOWDEM: line', L.exportInp().indexOf(';FOLLOWDEM') < 0);
 		}
+	}
+
+	// ---- 6b4. A PASTED NODE THAT FOLLOWS READS THE DEM WHERE IT LANDS; THE TICK IS ON THE ELEVATION ROW (Task 867) ----
+	{
+		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
+		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;
+		const wait = async () => { await new Promise(r => setTimeout(r, 30)); await settle(); };
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('value');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		const before = L.followers().length;
+		// Paste a new row whose Follow DEM cell says Yes and whose Elevation carries the copied number.
+		const row = { id: 'J7', axis1: '37.9', axis2: '-122.3', elev: '5', demFollow: 'Yes' };
+		L.snapshot();
+		L.pasteRow('junctions', row);
+		const n7 = L.node('J7');
+		ok('867: a pasted junction row is made and ticked', !!n7 && L.following('J7') === true, JSON.stringify(n7 && { x: n7.x, y: n7.y, f: n7.demFollow }));
+		await wait();
+		ok('867: ...and reads the DEM at the place it landed, over the copied number', n7 && near(L.elev('J7'), want(-122.3, 37.9)) && L.elev('J7') !== 5, String(L.elev('J7')));
+		// One Undo takes the paste back whole: the node and its reading.
+		L.undo();
+		ok('867: one Undo takes the paste and the reading together', !L.node('J7') && L.movedQueued() === 0 && L.followers().length === before, String(!!L.node('J7')));
+		L.redo();
+		ok('867: Redo brings the pasted node back with its reading, fetching nothing', !!L.node('J7') && near(L.elev('J7'), want(-122.3, 37.9)) && L.movedQueued() === 0);
+		// Where the DEM cannot be read (no token on this server) the copied elevation and the tick are kept, as for a move.
+		const tokenKey = 'lpn_mapbox_token', hadToken = PC[tokenKey];
+		PC[tokenKey] = '';
+		L.snapshot();
+		L.pasteRow('junctions', { id: 'J8', axis1: '37.91', axis2: '-122.31', elev: '7', demFollow: 'Yes' });
+		await wait();
+		ok('867: with no DEM available a pasted ticked node keeps the copied elevation and the tick', !!L.node('J8') && L.node('J8').demFollow === true && L.elev('J8') === 7, JSON.stringify(L.node('J8') && { e: L.elev('J8'), f: L.node('J8').demFollow }));
+		// A ticked node's tick shows on the Elevation row's label line, beside its words, and the row stays one label with the number box.
+		L.openPopupFor('J8');
+		const lab = L.popupRowText('J8');
+		ok('867: with no DEM the ticked node\'s tick is shown, enabled so it can be cleared', !!lab && lab.inputs[0].checked === true && lab.inputs[0].disabled === false);
+		L.type('J8', 9);
+		L.openPopupFor('J8');
+		const lab2 = L.popupRowText('J8');
+		ok('867: ...and with it cleared, disabled with the reason', !!lab2 && lab2.inputs[0].checked === false && lab2.inputs[0].disabled === true);
+		PC[tokenKey] = hadToken;
+		// The row: Elevation's own label holds the tick, its words, and the number box, in that order; no separate tick row.
+		L.openPopupFor('J1');
+		const lab3 = L.popupRowText('J1');
+		const kids = lab3 ? lab3.inputs.map(i => i.type) : [];
+		ok('867: the tick is inside the Elevation row\'s label, before its number box', kids.length === 2 && kids[0] === 'checkbox' && kids[1] === 'number', kids.join());
+		ok('867: its words are Follow DEM', /Follow DEM/.test(lab3.label.textContent), lab3.label.textContent);
+		// Paste properties onto a node carries the tick too.
+		L.addNode('junction', 0, 0); L.place('J9', -122.2, 37.95);
+		L.tick('J1', true); await wait();
+		L.pasteProps('J1', 'J9'); await wait();
+		ok('867: pasting properties onto a node carries the tick and reads the DEM there', L.following('J9') === true && near(L.elev('J9'), want(-122.2, 37.95)), String(L.elev('J9')));
 	}
 
 	// ---- 6c. FIND AND REPLACE, WITH ELEVATION SET TO FROM DEM -----------------------------------

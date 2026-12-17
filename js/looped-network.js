@@ -35737,7 +35737,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}, buttons);
 		return { asked: true, extra: extra, fit: fit, errors: errs };
 	}
+	// A paste carries a node's Follow DEM tick as it carries its other cells: the tick is stored even where the DEM cannot be read (no refill then,
+	// as for a move), and where it can be read the node's Elevation is refilled at its new place, in the paste's one undo step (Task 867).
+	var demFollowPasting = 0;
 	function panePasteAt(spec, cells, opts) {
+		demFollowPasting++;
+		try { return panePasteAtRun(spec, cells, opts); } finally { demFollowPasting--; }
+	}
+	function panePasteAtRun(spec, cells, opts) {
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
 			box = paneSelBox(spec, rows, cols), pc = EngCalcs.pageConfig || {},
 			srcRows, srcCols = 0, nRows, nCols, r, cIdx, line, txt, lineOffset = 0,
@@ -41418,10 +41425,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function demFollowSet(n, on) {
 		var pc = EngCalcs.pageConfig || {};
 		if (!n) { return false; }
-		if (on && !(nodeCanDemFollow(n) && demFollowReady())) { setNotice(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); return false; }
+		if (on && !(nodeCanDemFollow(n) && (demFollowReady() || demFollowPasting))) { setNotice(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); return false; }
 		if (!on && inBaseFor(categoryOf('demFollow', 'node'))) { delete n.demFollow; }   // base-write: Follow DEM off in Base is the property's absence (Task 867)
 		else { setProp(n, 'demFollow', !!on); }
-		if (on) { queueTerrainForFollower(n.id, true); }
+		if (on && demFollowReady()) { queueTerrainForFollower(n.id, true); }
 		return true;
 	}
 	// **ONE BATCH PER BURST OF DRAWING, NOT ONE REQUEST PER NODE** (Task 542). Drawing a run of ten
@@ -63351,6 +63358,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// Paste the clipboard onto targets, a list of {kind,id}: one undo step, one solve, no question.
 	function pasteProperties(targets) {
+		demFollowPasting++;
+		try { return pastePropertiesRun(targets); } finally { demFollowPasting--; }
+	}
+	function pastePropertiesRun(targets) {
 		var pc = EngCalcs.pageConfig || {}, els, said, snapped = false, parts = [],
 			ctx = { changed: 0, skip: { breakdown: 0, valve: 0 },
 				before: function () { if (!snapped) { snapped = true; saveUndoSnapshot(); } } };
@@ -76857,7 +76868,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			for (i = 0; i < n.childNodes.length; i++) {
 				k = n.childNodes[i];
 				if (k.nodeType === 3) { if (/\S/.test(k.nodeValue)) { leaf = k; } }
-				else if (k.nodeType === 1 && !/(^| )ec-tip( |$)/.test(k.className || '')) { walk(k); }
+				else if (k.nodeType === 1 && !/(^| )(ec-tip|lpn-gtick)( |$)/.test(k.className || '')) { walk(k); }
 			}
 		}(nameEl));
 		if (!leaf) { return; }
@@ -77629,14 +77640,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function propDisplayValue(prop, v) {
 		return (prop === 'emitter' && typeof v === 'number') ? emitterToDisplay(v) : v;
 	}
-	function overrideMarker(fields, el, prop, format) {
+	// `also`: a second property whose override rides on the same mark (Follow DEM beside Elevation: one row, one mark, both held or released).
+	function overrideMarker(fields, el, prop, format, also) {
+		var props = [prop].concat(also && isOverridable(el, also) ? [also] : []);
 		if (!el || !isOverridable(el, prop)) { return; }
 		ovmGutter(fields, {
-			el: el, props: [prop], on: !inBaseFor(categoryOf(prop, elGroup(el))) && hasOverride(el, prop), cats: [categoryOf(prop, elGroup(el))],
+			el: el, props: props, on: !inBaseFor(categoryOf(prop, elGroup(el))) && props.some(function (p) { return hasOverride(el, p); }), cats: [categoryOf(prop, elGroup(el))],
 			// The hollow dot records the value the field is ALREADY showing: a claim about intent, not
 			// an edit, so it changes no number by itself.
-			set: function () { setOverride(el, prop, effective(el, prop)); },
-			clear: function () { clearOverride(el, prop); },
+			set: function () { props.forEach(function (p) { setOverride(el, p, effective(el, p)); }); },
+			clear: function () { props.forEach(function (p) { clearOverride(el, p); }); },
 			line: function () { return inheritedLine(function () { return (format || formatPropValue)(propDisplayValue(prop, effective(el, prop))); }); }
 		});
 	}
@@ -77709,7 +77722,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (ov) { valueWarnPaint(label, valueWarnText(ov.prop, ov.el, v0)); }
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
-		if (ov) { overrideMarker(fields, ov.el, ov.prop); }   // and see completeEdit() on the setter
+		if (ov) { overrideMarker(fields, ov.el, ov.prop, undefined, ov.also); }   // and see completeEdit() on the setter
 		return label;
 	}
 	// Same as unitNumberField(), but the value may be BLANK, meaning "follow whatever this field
@@ -77884,18 +77897,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	/**
-	 * **THE FOLLOW DEM TICK, UNDER THE ELEVATION ROW** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then words, as
-	 * closedField(), and the override marker beside it as every overridable row has. The Elevation box is never greyed by it: typing
-	 * a number clears the tick (setProp()). Shown in a located project; where the DEM cannot be read (no Mapbox token on this server)
-	 * the box is disabled with the reason as its tip, unless it is already ticked, so the state stays visible and can be cleared.
-	 * Absent for a reservoir and for a node a Well owns, which never follow.
+	 * **THE FOLLOW DEM TICK, ON THE ELEVATION ROW'S LABEL LINE** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then
+	 * words, as closedField(), put inside the Elevation label before its box, so the row reads `Elevation (ft)  [ ] Follow DEM` and the box
+	 * wraps beneath when the line is full (gpRow() sends the tick to the name cell). The row's one override mark covers both properties
+	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown in a located
+	 * project; where the DEM cannot be read (no Mapbox token on this server) the box is disabled with the reason as its tip, unless it is
+	 * already ticked, so the state stays visible and can be cleared. Absent for a reservoir and for a node a Well owns, which never follow.
 	 */
-	function demFollowField(fields, n, nodeId) {
-		var pc = EngCalcs.pageConfig || {}, label, input, text, on, ready;
-		if (!projectLocatable() || !nodeCanDemFollow(n)) { return; }
+	function demFollowAlso(n) { return (projectLocatable() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
+	function demFollowTick(elevLabel, n, nodeId) {
+		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, ready, box;
+		if (!elevLabel || !demFollowAlso(n)) { return; }
 		on = nodeDemFollowing(n);
 		ready = demFollowReady();
-		label = document.createElement('label');
+		wrap = document.createElement('span');
+		wrap.className = 'lpn-gtick';
 		input = document.createElement('input');
 		text = document.createElement('span');
 		input.type = 'checkbox';
@@ -77909,12 +77925,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			refreshPopupIfOpen();
 		});
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM', input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : pc.lpn_field_dem_follow_tip);
-		label.appendChild(input);
-		label.appendChild(document.createTextNode(' '));
-		label.appendChild(text);
-		fields.appendChild(label);
-		fields.appendChild(document.createElement('br'));
-		overrideMarker(fields, n, 'demFollow', function (v) { return formatPropValue(v === true); });
+		wrap.appendChild(input);
+		wrap.appendChild(document.createTextNode(' '));
+		wrap.appendChild(text);
+		box = elevLabel.querySelector('input[type="number"]');
+		elevLabel.insertBefore(wrap, box || null);
 	}
 	/**
 	 * **TWO BUTTONS UNDER ELEVATION: Sample DEM, and Use DEM** (ROADMAP Task 542).
@@ -79401,11 +79416,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function tankElevationRows(fields, n, nodeId, own, door) {
 		var pc = EngCalcs.pageConfig || {}, eu = ' (' + unitLabel('lpn_u_elevhead') + ')', W = door ? viaOwnerDoor : function (f) { return f(); }, base;
 		if (!door) {
-			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); },
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev' });
-			demFollowField(fields, n, nodeId);
+				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 		}
 		if (own === false && !door) {
@@ -79642,9 +79656,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// head and no elevation, and a pressure row reading 0 asserts what the file never said.
 			reservoirResultFields(fields, n);
 		} else {
-			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
-				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev' });
-			demFollowField(fields, n, nodeId);
+			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId,
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 			// **THERE IS NO PLAIN Base demand / Demand pattern FIELD ANY MORE** (Task 553, Tom

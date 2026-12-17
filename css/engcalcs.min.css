@@ -2118,6 +2118,7 @@ option:disabled { color: var(--ec-ink-muted); }
 .lpn-gprops > br { display: none; }
 .lpn-gprops .lpn-grow > * { min-width: 0; }
 .lpn-gprops .lpn-gname .ec-help { display: inline; min-width: 0; }
+.lpn-gprops .lpn-gtick { display: inline-block; margin-inline-start: .8em; white-space: nowrap; }
 .lpn-gprops .lpn-gutext { font-size: .85em; opacity: .8; }
 .lpn-gprops .lpn-ggut { display: block; }
 .lpn-gprops .lpn-ggut .lpn-ovm { position: static; margin: 0; }
