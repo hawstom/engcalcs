@@ -169,31 +169,38 @@ Never call it "preview". Scope: `dev/looped-network-calculator-scope.md`; ROADMA
   and for Terrain-RGB (all gated on `EC_MAPBOX_TOKEN`; absent means neither option exists). The
   tiles are never cached by us, never in the service worker's manifest, attribution required on the
   map and one credit set per source. It is `project.basemap`, never `backdrop.href`, and an `.inp`
-  exporter must skip it. **The elevation fill is TWO ORDINARY CONTROLS and NOT a menu row** (Task
-  542, and the row it names was deleted twice over — the menu became Map, not View, under Task 543):
+  exporter must skip it. **The elevation fill has THREE ORDINARY DOORS and NO menu row** (Task
+  542, and the row it names was deleted twice over — the menu became Map, not View, under Task 543; the third door is Task 867):
   `Settings > Elements > Values > Elevation source`, where a node is born reading its own ground and nothing
-  existing is touched, and `From Mapbox DEM` as the New-value source in Find and replace, where the
-  user has already chosen the set. **Do not add a third door** — a menu row that filled the whole
+  existing is touched; `From Mapbox DEM` as the New-value source in Find and replace, where the
+  user has already chosen the set; and the **Follow DEM** tick on a node (or for many in Find and replace), where the user
+  has chosen the node. **Do not add a fourth door** — a menu row that filled the whole
   drawing in one press is what Tom called *"a cool new button that I found"*, and it is the defect
   542 exists to have removed. It TYPES numbers into the document, so it never overwrites an
   elevation the user has without their having asked for exactly that, it is one undo snapshot, and
   it states its ~30 m accuracy in the interface, not in a comment. A burst of drawing is one batch
   of requests, never one per node.
-- **GROUND ELEVATION THAT FOLLOWS THE DEM** (Task 867; Tom, 2026-12-13, yes to all three): Elevation source's third
-  value, `Mapbox DEM, updated when moved` (`'follow'`), reads the DEM at placement as `Mapbox DEM` does and marks the new
-  node `demFollow`, so a move by any route (all go through `writeNodeCoord()`) refills its elevation at the new spot,
-  once the move settles (600 ms batch, `flushTerrainForMovedNodes()`). **(a)** The mark ends when the user types an
-  elevation on the node, the pattern of a Well's tee (`wellTeeFollowEnd()`): in Base everywhere, in a scenario for that
-  scenario only (`demFollowOff`); the program's own writes (`wellTankAuto`) never end it. **(b)** Only a node placed under
-  the setting follows: imported, earlier, Well, plain-DEM nodes do not, and the mark stays with the node when the setting
-  is changed. **(c)** A reservoir never follows (its blank head would move too); a junction's and a tank's ground
-  Elevation follow, a tank's Base elevation and levels never. The refill joins the move's undo step (no snapshot of its
-  own) and rewrites only the moved nodes' own labels, never a network-wide pass. A Well's nodes are left to the Well.
-  The mark is put on by the placing doors only (`markDemFollow()`), never by `addNode()`, so imports, pastes and a Well's or
-  assembly's nodes never carry it; a follower made a reservoir loses it. The refill waits for a drag to end and for a fill in
-  flight, is cancelled by Undo/Redo or a scenario change, is its own undo step when an edit came between the move and the
-  refill, fixes a tank's blank Base elevation at the old ground first, and says so when a node keeps its elevation (off the
-  terrain map, or dropped). Harness: `dev/lpn-spike/terrain-harness.js` section 6b2.
+- **FOLLOW DEM** (Task 867; Tom, 2026-12-16, after rejecting a hidden flag: *"A node that has 'Follow DEM' or equivalent wording
+  active"*, *"maybe there can be a setting for the default for new elements"*). A junction's or a tank's ground Elevation can
+  follow the Mapbox DEM. **The state is the node's own property `demFollow`, VISIBLE**: a tick under Elevation in Properties,
+  a Follow DEM column in Tables (junctions and tanks), a yes/no row in Find and in Replace. It is an ordinary overridable
+  property (`LPN_OVERRIDABLE`, category `physical`, stored bare, one door `demFollowSet()`), so a scenario overrides it as it
+  does Elevation. **(a)** Ticking reads the DEM at once (the refill, no 600 ms wait; one undo step with the tick); Replace
+  to yes is one batch. **(b)** Typing an Elevation turns the tick off, visibly, in the scenario showing or in Base; the
+  Elevation box is never greyed by it; the program's own writes (`wellTankAuto`, the refill, From Mapbox DEM) never turn it
+  off. **(c)** Elevation source's third value, `Mapbox DEM, with Follow DEM` (`'follow'`), is only the DEFAULT for NEW nodes:
+  it reads the DEM at placement as `Mapbox DEM` does and ticks the node (`markDemFollow()`, the placing doors only, never
+  `addNode()`); imported, earlier, Well and plain-DEM nodes are not ticked, and the tick stays when the setting changes.
+  **(d)** A reservoir never follows (its blank head would move too), nor a node a Well owns; a tank's ground Elevation
+  follows, its Base elevation and levels never. **(e)** A ticked node that is moved (every route goes through
+  `writeNodeCoord()`) is refilled at the new spot once the move settles (600 ms batch, `flushTerrainForMovedNodes()`). The
+  refill joins the move's undo step, rewrites only the moved nodes' own labels, waits for a drag to end and for a fill in
+  flight, is cancelled by Undo/Redo or a scenario change, is its own undo step when an edit came between, fixes a tank's blank
+  Base elevation at the old ground first, and says so when a node keeps its elevation (off the terrain map, or dropped).
+  **(f)** Stored in the project and written to the `.inp` as `;FOLLOWDEM: id id ...` (junctions and tanks, as the scenario
+  being written states it; no line when none follow, so Net1/2/3 stay character-exact), read back on import. **(g)** Where the
+  DEM cannot be read (no Mapbox token on the server) the tick is disabled with the reason as its tip, unless already ticked;
+  an XY project shows no tick. Harness: `dev/lpn-spike/terrain-harness.js` sections 6b2 and 6b3.
 - **THE SUITE MAKES FOUR THIRD-PARTY REQUESTS, ALL ON THIS PAGE, ALL OPT-IN:** OSM tiles, Mapbox
   satellite tiles, Nominatim place-name search (`js/lpn-search.js`), and Mapbox Terrain-RGB elevation
   lookup (`js/lpn-terrain.js`, Task 497). **The last two are the sensitive ones and each has its own

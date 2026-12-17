@@ -5201,7 +5201,7 @@ var EngCalcs = EngCalcs || {};
 	 */
 	function writeNodeCoord(n, isY, inward, outward) {
 		if (!n) { return; }
-		if (n.demFollow) { queueTerrainForMovedNode(n.id); }   // a follower is refilled from the DEM once the move settles (Task 867)
+		if (nodeDemFollowing(n)) { queueTerrainForFollower(n.id); }   // a follower is refilled from the DEM once the move settles (Task 867)
 		if (!inBaseFor(categoryOf(isY ? 'y' : 'x', 'node'))) {
 			if (outward === undefined) { outward = isY ? outwardY(inward) : outwardX(inward); }
 			setOverride(n, isY ? 'y' : 'x', outward);
@@ -5428,7 +5428,7 @@ var EngCalcs = EngCalcs || {};
 		// if we raise this tank" or "what if this pump runs at 90 percent" is exactly a scenario's
 		// question. Stored bare, as the file and EPANET name them: see LPN_BARE_PROP.
 			elev: true, bottomElev: true, minLevel: true, maxLevel: true, tankDiameter: true, volCurve: true,
-			minVolume: true, overflow: true,
+			minVolume: true, overflow: true, demFollow: true,
 			mixingModel: true, mixingFraction: true, headPattern: true,
 		// `demands` is a junction's WHOLE DEMAND BREAKDOWN -- every row's base, pattern and
 		// description -- as ONE property (R-369; Tom, 2026-09-28: *"Add a demand category in a
@@ -5503,7 +5503,7 @@ var EngCalcs = EngCalcs || {};
 	// that is not marked `// base-write:`.
 	// A Text's own look is stored bare too, as it always was (`sizeMult`, `align`...).
 	var LPN_BARE_PROP = { x: true, y: true, elev: true, bottomElev: true, minLevel: true, maxLevel: true, tankDiameter: true, volCurve: true,
-		minVolume: true, overflow: true,
+		minVolume: true, overflow: true, demFollow: true,
 		mixingModel: true, mixingFraction: true, headPattern: true, speed: true, speedPattern: true,
 		sizeMult: true, align: true, valign: true, bold: true, rot: true, allZoom: true };
 	// **WHERE BASE KEEPS A JUNCTION'S `demands`** (R-369): row 0 is `_demand` plus two of these
@@ -6054,7 +6054,6 @@ var EngCalcs = EngCalcs || {};
 	function clearOverride(el, prop) {
 		var scn = activeScenario(), key = ovKey(el), t = writeTargetFor(scn, categoryOf(prop, elGroup(el))),
 			map = !t ? scn.overrides : (t.kind === 'alt' ? t.obj.values : scn.overrides), ov = map ? map[key] : null;
-		if (prop === 'elev' && elGroup(el) === 'node' && el.demFollowOff) { delete el.demFollowOff[scn.id]; }   // base-write: clearing the scenario's elevation override clears its end of following (Task 867)
 		if (!ov) { return; }
 		delete ov[prop];
 		// An empty map is dropped rather than left behind: an element with an empty object still in
@@ -6132,7 +6131,8 @@ var EngCalcs = EngCalcs || {};
 		// A pressure tank's own limits, start level and volume curve are the Well's (syncPressureTank()): an edit through any door (Properties, Tables, Find and replace) is refused and says whose they are.
 		if (ownerOfProp(el, prop)) { setNotice(ownedSentence(ownerOfProp(el, prop))); return; }
 		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
-		if (prop === 'elev' && el.demFollow && elGroup(el) === 'node' && !wellTankAuto) { nodeDemFollowEnd(el); }
+		// Typing an Elevation turns Follow DEM off, in the scenario showing (Base: everywhere). The program's own writes (the DEM refill) do not.
+		if (prop === 'elev' && elGroup(el) === 'node' && !wellTankAuto && nodeDemFollowing(el)) { demFollowSet(el, false); }
 		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
 		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
 		if ((prop === 'elev' || prop === 'x' || prop === 'y') && elGroup(el) === 'node' && !assemblyWriting) {
@@ -6392,7 +6392,7 @@ var EngCalcs = EngCalcs || {};
 			// mixing model we place with the rest of water quality; a reservoir's head pattern goes
 			// with the head it varies.
 			elev: 'physical', bottomElev: 'physical', minLevel: 'physical', maxLevel: 'physical', tankDiameter: 'physical', volCurve: 'physical',
-			minVolume: 'physical', overflow: 'physical',
+			minVolume: 'physical', overflow: 'physical', demFollow: 'physical',
 			headPattern: 'physical',
 			mixingModel: 'constituent', mixingFraction: 'constituent' },
 		link: { diameter: 'physical', roughness: 'physical', k: 'physical', length: 'physical',
@@ -8823,7 +8823,6 @@ var EngCalcs = EngCalcs || {};
 		// In place, so the list keeps its identity and the epoch bump below is what the resolver's
 		// cache answers to (not the identity guard, which is for a whole document swapped in).
 		scenarios.splice(scenarios.indexOf(s), 1);
-		doc.nodes.forEach(function (nd) { if (nd.demFollowOff) { delete nd.demFollowOff[id]; } });   // base-write: a deleted scenario's end of following goes with it
 		dropScenarioOrphans(plan);
 		if (Array.isArray(project.compareSet)) { project.compareSet = project.compareSet.filter(function (x) { return x !== id; }); }
 		touchTree('deleteScenario');
@@ -9158,6 +9157,13 @@ var EngCalcs = EngCalcs || {};
 			// label, so pushFieldShown() is false for it and BOTH pushes skip it -- a junction is
 			// given a fire flow because of what stands on it, which is not a thing to seed from a
 			// default or to force onto every scenario at once.
+			// **FOLLOW DEM** (Task 867): Find and replace's row, a yes/no choice. No `prop`, so the write goes through demFollowSet(), the tick's own door,
+			// which reads the DEM at once for every node set to yes (one batch of requests). Like a required fire flow it has no Settings row and no map
+			// label, so both pushes skip it.
+			{ key: 'demFollow', group: 'node', field: 'demFollow', choices: ['yes', 'no'], label: pc.lpn_field_dem_follow || 'Follow DEM',
+				applies: function (n) { return nodeCanDemFollow(n) && demFollowReady(); },
+				get: function (n) { return nodeDemFollowing(n) ? 'yes' : 'no'; },
+				set: function (n, v) { demFollowSet(n, v === 'yes'); } },
 			{ key: 'fireFlow', group: 'node', field: 'fireFlow', prop: 'fireFlow', label: pc.lpn_ff_required || 'Required fire flow',
 				applies: function (n) { return n.type === 'junction'; }, get: function (n) { return fireFlowOwn(n); }, set: function (n, v) { n._fireFlow = fireFlowStore(v); } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			// **A PROPERTY THE PIPE'S TYPE STATES IS NOT WRITABLE FROM HERE EITHER** (Task 465). This
@@ -24738,6 +24744,8 @@ var EngCalcs = EngCalcs || {};
 		// because every addition was pushed before everything already written.
 		var BAND_NODE = [
 			['elev', 'lpn_field_elev', 'Elevation'],
+			// **FOLLOW DEM** (Task 867): a yes/no choice on a junction or a tank, offered where the project can read a DEM.
+			['demFollow', 'lpn_field_dem_follow', 'Follow DEM'],
 			['demand', 'lpn_field_base_demand', 'Base demand'],
 			['demandCategory', 'lpn_find_prop_demand_desc', 'Demand category description'],
 			['fireFlow', 'lpn_ff_required', 'Required fire flow'],
@@ -24840,6 +24848,8 @@ var EngCalcs = EngCalcs || {};
 					if (d.group !== 'link' || (d.type && d.type !== 'pipe') || !reactionFieldsShown()) { return; }
 				} else if (key === 'emitter') {
 					if (d.group !== 'node' || (d.type && d.type !== 'junction')) { return; }
+				} else if (key === 'demFollow') {
+					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !projectLocatable()) { return; }
 				} else if (key === 'level' || key === 'minLevel' || key === 'maxLevel' || key === 'depth' || key === 'volume'
 						|| key === 'bottomElev' || key === 'tankDiameter' || key === 'minVolume' || key === 'overflow' || key === 'mixingModel' || key === 'mixingFraction') {
 					if (d.group !== 'node' || (d.type && d.type !== 'tank')) { return; }
@@ -25095,7 +25105,7 @@ var EngCalcs = EngCalcs || {};
 		return prop === 'id' || prop === 'text' || prop === 'demandCategory' ||
 			prop === 'tag' || prop === 'desc' ||
 			prop === 'link' || prop === 'atNode' ||
-			prop === 'status' || prop === 'mixingModel' || prop === 'energyPattern' ||
+			prop === 'status' || prop === 'mixingModel' || prop === 'demFollow' || prop === 'energyPattern' ||
 			prop === 'sourceType' || prop === 'sourcePattern';
 	}
 	/**
@@ -25126,6 +25136,7 @@ var EngCalcs = EngCalcs || {};
 				['cv', pc.lpn_result_status_cv || 'CV']];
 		}
 		if (prop === 'mixingModel') { return paneColMixingModel().choices(); }
+		if (prop === 'demFollow') { return [['yes', pc.lpn_settings_table_yes || 'Yes'], ['no', pc.lpn_settings_table_no || 'No']]; }
 		// The four dose types, from the one list the popup and the table draw (called with no node,
 		// which is the form that omits the disabled "None" row: a search is for a type that exists).
 		if (prop === 'sourceType') { return paneColSourceType().choices(); }
@@ -25491,6 +25502,10 @@ var EngCalcs = EngCalcs || {};
 		}
 		if (prop === 'overflow') {
 			return (cand.group === 'node' && cand.el.type === 'tank') ? tankOverflowWord(cand.el) : undefined;
+		}
+		// **FOLLOW DEM, AS ITS CODE** ('yes' or 'no'), read through the same effective() the tick and the column read; undefined where a node cannot follow.
+		if (prop === 'demFollow') {
+			return (cand.group === 'node' && nodeCanDemFollow(cand.el)) ? (nodeDemFollowing(cand.el) ? 'yes' : 'no') : undefined;
 		}
 		// **THE MIXING MODEL, AS THE TOKEN THE DOCUMENT STORES** -- 'MIXED' is the standing
 		// default, exactly as the table's own get() answers it.
@@ -29898,6 +29913,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			get: function (n) { return effective(n, 'elev'); },
 			set: function (n, v) { setProp(n, 'elev', v); updateNode(n.id, true); } };
 	}
+	// **FOLLOW DEM, THE POPUP'S TICK AS A COLUMN** (Task 867): the same effective() read and the same door, demFollowSet(). On junctions and tanks
+	// only, in a located project; a node a Well owns reads Not used. Not on reservoirs, which never follow.
+	function paneColDemFollow() {
+		var c = { key: 'demFollow', label: 'lpn_field_dem_follow', bool: true, em: 3.5, prop: 'demFollow',
+			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
+			get: function (n) { return nodeDemFollowing(n); },
+			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); } };
+		c.when = projectLocatable;
+		return c;
+	}
 	/**
 	 * **A NODE'S POSITION AS TWO COLUMNS** (ROADMAP Task 674), the property popup's own two rows
 	 * in the table, through the same setNodeCoordAxis() seam so the two editors of one position
@@ -30975,7 +31000,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TYPED ONE IS THE EDITABLE ONE, AND IT IS THE ONLY EDITABLE ONE** -- see
 					// resolvedDemand(). The Demand column beside it is a plain cell with no control
 					// in it at all, so there is no path by which the resolved number could be typed
@@ -31049,7 +31074,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TANK BASE, BESIDE ITS GROUND** (Tom, 2026-10-11). Blank means the base is
 					// at the ground -- the popup's rule -- so an empty cell shows the ground as its
 					// placeholder and writes nothing.
@@ -32963,7 +32988,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (s === 'settings.nodeElevSource' || s === 'settings.defaults.nodeElevSource') {
 			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
-				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, updated when moved']];
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']];
 		}
 		if (s === 'project.basemap' || s === 'project.basemapLast') {
 			return [['osm', pc.lpn_settings_row_basemap_osm || 'Street map'],
@@ -41363,17 +41388,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var m = (scnSetting('defaults') || {}).nodeElevSource || 'value';
 		return (m === 'dem' || m === 'follow') && projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
 	}
-	// **GROUND ELEVATION THAT FOLLOWS THE DEM** (Task 867; Tom, 2026-12-13: all three recommendations, yes). The third value of
-	// Elevation source, 'follow', reads the DEM at placement as 'dem' does and also marks the new node (`demFollow`, kept in the
-	// project) so that a move refills its elevation from the DEM at the new spot. The mark ends when the user types an
-	// elevation on the node (as a Well's tee ends following the Well's elevation, wellTeeFollowEnd()), per scenario: typed in
-	// Base it ends everywhere, typed in a scenario it ends there only (`demFollowOff`). Only a node PLACED under the setting
-	// follows: an imported node, one that existed before, a Well's or a pasted one does not. A reservoir never follows (its head
-	// would move with it); a tank's ground Elevation follows, its Base elevation and levels never do. The mark is the node's, so
-	// it stays when the setting is changed afterwards. The program's own writes (the fill, wellTankAuto) neither end it nor follow.
+	// **FOLLOW DEM** (Task 867; Tom, 2026-12-16). A junction's or a tank's ground Elevation can follow the Mapbox DEM: the node's own
+	// property `demFollow`, ticked in Properties, shown in Tables, set for many nodes in Find and replace, overridable by a scenario
+	// exactly as Elevation is (setProp(), category physical). Ticking it reads the DEM at once; a move refills the Elevation at the new
+	// spot; typing an Elevation turns it off (setProp() below), in the scenario showing or in Base. A reservoir never follows (its blank
+	// head would move too), and neither does a node a Well or another grouping owns. A tank's ground Elevation follows; its Base
+	// elevation and levels never do. The program's own writes (the refill, wellTankAuto) never turn it off.
+	// The third value of Elevation source, 'follow', is the default for NEW nodes: it reads the DEM at placement as 'dem' does and
+	// ticks Follow DEM on the node. An imported, pasted or earlier node is not ticked by it, and the tick stays when the setting changes.
 	function elevSourceFollows() {
 		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'follow' && elevSourceIsDem();
 	}
+	// Whether a node kind and place can follow at all; the DEM being reachable is demFollowReady().
+	function nodeCanDemFollow(n) {
+		return !!n && (n.type === 'junction' || n.type === 'tank') && !assemblyOfNode(n.id);
+	}
+	function demFollowReady() { return projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor; }
 	// The mark is put on by the ordinary placing doors only (a click or a pipe's end on open ground), never by addNode(): an import, a paste, a
 	// Find and replace, and a Well's or an assembly's own nodes are built through addNode() too, and none of them is a node the user placed.
 	function markDemFollow(n) {
@@ -41381,14 +41411,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return n;
 	}
 	function nodeDemFollowing(n) {
-		if (!n || !n.demFollow || n.type === 'reservoir') { return false; }
-		return !(n.demFollowOff || {})[activeScenario().id];
+		return !!n && n.type !== 'reservoir' && effective(n, 'demFollow') === true;
 	}
-	function nodeDemFollowEnd(n) {
-		if (!n || !n.demFollow) { return; }
-		if (inBaseFor(categoryOf('elev', 'node'))) { delete n.demFollow; delete n.demFollowOff; return; }   // base-write: typing in Base ends following everywhere
-		if (!n.demFollowOff) { n.demFollowOff = {}; }   // base-write: the end is this scenario's own, recorded on the node beside the mark
-		n.demFollowOff[activeScenario().id] = true;
+	// The one door for the tick, for Properties, Tables and Find and replace alike. Ticking reads the DEM at once (the refill below, no
+	// 600 ms wait); a refusal says why. Unticking in Base removes the property rather than storing false; in a scenario it is an override.
+	function demFollowSet(n, on) {
+		var pc = EngCalcs.pageConfig || {};
+		if (!n) { return false; }
+		if (on && !(nodeCanDemFollow(n) && demFollowReady())) { setNotice(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); return false; }
+		if (!on && inBaseFor(categoryOf('demFollow', 'node'))) { delete n.demFollow; }   // base-write: Follow DEM off in Base is the property's absence (Task 867)
+		else { setProp(n, 'demFollow', !!on); }
+		if (on) { queueTerrainForFollower(n.id, true); }
+		return true;
 	}
 	// **ONE BATCH PER BURST OF DRAWING, NOT ONE REQUEST PER NODE** (Task 542). Drawing a run of ten
 	// junctions is ten calls to addNode() inside a few seconds; ten tile requests for ten points
@@ -41438,12 +41472,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// never swallow the refill and leave the place and the ground of one node from two different steps.
 	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null, terrainMovedScn = null, terrainMovedSerial = 0;
 	var terrainFollowTicket = null;
-	function queueTerrainForMovedNode(id) {
+	function queueTerrainForFollower(id, atOnce) {
 		if (terrainMovedProject !== project) { terrainMovedQueue = {}; terrainMovedProject = project; }
 		if (!Object.keys(terrainMovedQueue).length) { terrainMovedScn = activeScenario().id; terrainMovedSerial = undoPushSerial; }
 		terrainMovedQueue[id] = true;
 		if (terrainMovedTimer) { clearTimeout(terrainMovedTimer); }
-		terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, 600);
+		terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, atOnce ? 0 : 600);
 	}
 	function flushTerrainForMovedNodes() {
 		var ids = Object.keys(terrainMovedQueue), wasProject = terrainMovedProject, wasScn = terrainMovedScn, keep, pts, plan, off, pc = EngCalcs.pageConfig || {};
@@ -41457,13 +41491,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Still a follower (a typed elevation or a delete may have come first), and not part of a grouping, whose members place together.
 		keep = ids.filter(function (id) { var n = nodeById(id); return n && nodeDemFollowing(n) && !assemblyOfNode(id); });
 		if (!keep.length) { return; }
-		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
+		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
 		pts = terrainPointsForIds(keep);
 		// A spot off the terrain map has no reading: the node keeps its old elevation, and says so.
 		plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
 		off = plan && plan.unplaced ? plan.unplaced : [];
 		if (off.length) {
-			setNotice(String(pc.lpn_follow_kept || 'Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
+			setNotice(String(pc.lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
 			pts = pts.filter(function (p) { return off.indexOf(p.id) < 0; });
 		}
 		if (!pts.length) { return; }
@@ -43237,7 +43271,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		if (n.tok && !Object.keys(n.tok).length) { delete n.tok; }
 		n.type = to;
-		if (to === 'reservoir') { delete n.demFollow; delete n.demFollowOff; }   // base-write: a reservoir never follows, and turning it back does not resume (Task 867)
+		if (to === 'reservoir') { delete n.demFollow; }   // base-write: a reservoir never follows, and turning it back does not resume (Task 867)
 		for (k in birth) {
 			if (Object.prototype.hasOwnProperty.call(birth, k) && n[k] === undefined) {
 				n[k] = birth[k];   // base-write: the new type's own values are born in Base, as addNode() writes them
@@ -49920,6 +49954,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// edits either; both engines are handed them by assembleModel().
 				if (n.overflow) { tk.overflow = n.overflow; }   // base-write: an imported document is born in Base
 				if (n.volColumn) { tk.volColumn = n.volColumn; }
+				if (n.demFollow) { tk.demFollow = true; }   // base-write: import builds Base; a `;FOLLOWDEM:` comment (Task 867)
 				// The ground starts as the same number in the same characters, so a DXF or GeoJSON
 				// written straight after import states it as the file did.
 				// Rebuilt rather than added to, so the bag reads in the order a migrated v11 project's
@@ -49966,6 +50001,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					return carryInpTokens(d, row, LPN_INP_TOK_DEMAND);
 				});
 			}
+			if (n.demFollow) { j.demFollow = true; }   // base-write: import builds Base; a `;FOLLOWDEM:` comment (Task 867)
 			return withInpNotes(carryInpTokens(n, j, LPN_INP_TOK_JUNCTION), inpNodeNotes[n.id]);
 		});
 		var links = parsed.links.map(function (l) {
@@ -67817,7 +67853,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
 				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
-				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, updated when moved']].forEach(function (o) {
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
@@ -77848,6 +77884,39 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	/**
+	 * **THE FOLLOW DEM TICK, UNDER THE ELEVATION ROW** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then words, as
+	 * closedField(), and the override marker beside it as every overridable row has. The Elevation box is never greyed by it: typing
+	 * a number clears the tick (setProp()). Shown in a located project; where the DEM cannot be read (no Mapbox token on this server)
+	 * the box is disabled with the reason as its tip, unless it is already ticked, so the state stays visible and can be cleared.
+	 * Absent for a reservoir and for a node a Well owns, which never follow.
+	 */
+	function demFollowField(fields, n, nodeId) {
+		var pc = EngCalcs.pageConfig || {}, label, input, text, on, ready;
+		if (!projectLocatable() || !nodeCanDemFollow(n)) { return; }
+		on = nodeDemFollowing(n);
+		ready = demFollowReady();
+		label = document.createElement('label');
+		input = document.createElement('input');
+		text = document.createElement('span');
+		input.type = 'checkbox';
+		input.className = 'lpn-dem-follow';
+		input.checked = on;
+		input.disabled = !ready && !on;
+		input.addEventListener('change', function () {
+			saveUndoSnapshot();
+			demFollowSet(n, input.checked);
+			updateNode(nodeId, true);
+			refreshPopupIfOpen();
+		});
+		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM', input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : pc.lpn_field_dem_follow_tip);
+		label.appendChild(input);
+		label.appendChild(document.createTextNode(' '));
+		label.appendChild(text);
+		fields.appendChild(label);
+		fields.appendChild(document.createElement('br'));
+		overrideMarker(fields, n, 'demFollow', function (v) { return formatPropValue(v === true); });
+	}
+	/**
 	 * **TWO BUTTONS UNDER ELEVATION: Sample DEM, and Use DEM** (ROADMAP Task 542).
 	 *
 	 * **THIS IS THE THIRD SHAPE AND TOM SPECIFIED IT** (2026-08-29): *"Since we have (a)
@@ -79336,6 +79405,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				function () { return effective(n, 'elev'); },
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
 				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev' });
+			demFollowField(fields, n, nodeId);
 			elevationDemRow(fields, n, nodeId, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 		}
 		if (own === false && !door) {
@@ -79574,6 +79644,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else {
 			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev' });
+			demFollowField(fields, n, nodeId);
 			elevationDemRow(fields, n, nodeId,
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 			// **THERE IS NO PLAIN Base demand / Demand pattern FIELD ANY MORE** (Task 553, Tom
@@ -81054,7 +81125,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		roughness: 'lpn_field_roughness_tip', km: 'lpn_field_km_short_tip', length: 'lpn_field_length_slope_tip', diameter: 'lpn_field_pipetype_tip', typeId: 'lpn_field_pipetype_tip',
 		fittingsId: 'lpn_field_fittings_tip', axis1: 'lpn_field_coord_tip', axis2: 'lpn_field_coord_tip', allZoom: 'lpn_field_text_all_zoom_tip', anchor: 'lpn_field_text_attached_tip',
 		bottomElev: 'lpn_field_tank_base_elev_tip', level: 'lpn_field_tank_level_short_tip', minLevel: 'lpn_field_tank_minlevel_short_tip', maxLevel: 'lpn_field_tank_maxlevel_short_tip',
-		tankDiameter: 'lpn_field_tank_diameter_tip', minVolume: 'lpn_field_tank_minvol_tip', overflow: 'lpn_field_tank_overflow_tip', demand: 'lpn_demand_tip', fireFlow: 'lpn_ff_required_node_tip', initQuality: 'lpn_quality_initial_tip',
+		tankDiameter: 'lpn_field_tank_diameter_tip', minVolume: 'lpn_field_tank_minvol_tip', overflow: 'lpn_field_tank_overflow_tip', demFollow: 'lpn_field_dem_follow_tip', demand: 'lpn_demand_tip', fireFlow: 'lpn_ff_required_node_tip', initQuality: 'lpn_quality_initial_tip',
 		sourceType: 'lpn_source_type_tip', sourceQuality: 'lpn_source_quality_tip', sourcePattern: 'lpn_source_pattern_tip', mixingModel: 'lpn_mixing_model_tip', mixingFraction: 'lpn_mixing_fraction_tip',
 		curveId: 'lpn_pump_curve_source_tip', efficCurveId: 'lpn_pump_effic_curve_tip', energyPrice: 'lpn_energy_price_tip', energyPattern: 'lpn_energy_price_pattern_tip'   // the pump's curves, price and price pattern carry the `?` one pump's Properties gives them
 	};

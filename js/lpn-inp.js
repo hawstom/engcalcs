@@ -432,7 +432,7 @@
 			seen = {},          // name -> row count, for the ones we only count
 			i, line, semi, toks, cmt, titleLines = [];
 
-		var markVirtual = [], markAssemblies = [], assemblyMalformed = [];
+		var markVirtual = [], markFollow = [], markAssemblies = [], assemblyMalformed = [];
 		var carried = {};   // section name -> the file's own lines, for every section not read below
 		// The `;PUMP:`-style line last seen inside [CURVES], waiting for the row it describes.
 		var pendingCurveType = null;
@@ -480,13 +480,14 @@
 			// **THE GROUPING COMMENTS THIS PAGE WRITES** (Task 822): `;VIRTUAL: id ...` and
 			// `;ASSEMBLY: kind up down link ...`, read wherever they sit and never carried as text.
 			if (semi >= 0 && !line.trim()) {
-				var gm = /^(VIRTUAL|ASSEMBLY): (.*)$/.exec(cmt);   // exactly as this page writes them: a user's `;Virtual: ...` or `;VIRTUAL:text` is an ordinary comment
+				var gm = /^(VIRTUAL|ASSEMBLY|FOLLOWDEM): (.*)$/.exec(cmt);   // exactly as this page writes them: a user's `;Virtual: ...` or `;VIRTUAL:text` is an ordinary comment
 				if (gm) {
 					var gt = gm[2].split(/\s+/).filter(Boolean), gOpt = {};
 					// `ON=3 OFF=6` after a well's ids: the pump-on and pump-off tank depths its two controls were written from.
 					// `TEE=` `TANK=` `PIPES=a,b` after a Well with tank's ids: its tee, its tank and the two pipes between them (Round 7).
 					// `ID=` the Well's own id, written where it is not the pump's (Round 8: the outlet node's, W1, the pump being W1P).
 					// `PT=vol,pre,on,off,curve` a Well with pressure tank's own numbers in the FILE's units, as a tank's MinVol is (volume in the file's length cubed, pressures in its pressure unit; the empty pressure blank while it follows its default), and the VOLUME curve it wrote.
+					if (gm[1] === 'FOLLOWDEM') { gt.forEach(function (tk) { markFollow.push(tk); }); continue; }
 					if (gm[1] === 'VIRTUAL') {
 						// `id` or `id=length|diameter|roughness|minor`: the pipe's own typed numbers, which the stand-in row replaced (written by this page).
 						gt.forEach(function (tk) { var eq = tk.indexOf('='); markVirtual.push(eq < 0 ? { id: tk } : { id: tk.slice(0, eq), tok: tk.slice(eq + 1).split('|') }); });
@@ -1471,6 +1472,10 @@
 		// Read after every link kind is in, the valves last, so a Valve+ finds its valve.
 		// A pipe named by `;VIRTUAL:` comes back virtual; an assembly comes back only if every element it
 		// names is in the file as the right kind. One that is not is reported, never half-restored.
+		markFollow.forEach(function (id) {
+			var fn = nodeIndex[id];
+			if (fn && fn.type !== 'reservoir') { fn.demFollow = true; }
+		});
 		markVirtual.forEach(function (mv) {
 			var vp = linkIndex[mv.id], tk = mv.tok;
 			if (!vp || vp.type !== 'pipe') { return; }
@@ -3135,7 +3140,7 @@
 		opts = opts || {};
 		// The properties a document stores under their own name rather than an underscore, which
 		// every one became overridable as (Tom, 2026-10-12; LPN_BARE_PROP in js/looped-network.js).
-		var BARE = { elev: 1, bottomElev: 1, minLevel: 1, maxLevel: 1, tankDiameter: 1, volCurve: 1, minVolume: 1, overflow: 1, mixingModel: 1, mixingFraction: 1,
+		var BARE = { demFollow: 1, elev: 1, bottomElev: 1, minLevel: 1, maxLevel: 1, tankDiameter: 1, volCurve: 1, minVolume: 1, overflow: 1, mixingModel: 1, mixingFraction: 1,
 			headPattern: 1, speed: 1, speedPattern: 1 };
 		// A caller's resolver written before then reads `_prop` only; a bare one it cannot find is
 		// read off the element, which is what Base holds.
@@ -3279,7 +3284,7 @@
 		}
 
 		var junctions = [], reservoirs = [], tanks = [], pipes = [], pumps = [], valves = [],
-			virtualIds = [],
+			virtualIds = [], followIds = [],
 			curves = [], emitters = [], statuses = [], coords = [], verts = [], labelRows = [],
 			demandRows = [],
 			nodeById = {}, linkById = {}, omitted = {}, offLink = {}, i, j, nd, lk, lb;
@@ -3337,6 +3342,8 @@
 			nd = doc.nodes[i];
 			nodeById[nd.id] = nd;
 			if (!isActive(nd)) { omitted[nd.id] = 1; continue; }
+			// Follow DEM (Task 867), as the scenario being written states it: a junction or a tank, never a reservoir.
+			if (nd.type !== 'reservoir' && eff(nd, 'demFollow') === true) { followIds.push(nd.id); }
 			if (nd.type === 'reservoir') {
 				// A blank head means "the water surface follows the ground", which is a rule of this
 				// page and not of the file. EPANET states one number, so the rule is resolved here --
@@ -4096,7 +4103,7 @@
 		});
 		/**
 		 * **THE GROUPING IS COMMENT LINES, AND ONLY WHERE THERE IS ONE** (Task 822; dev/assemblies.md).
-		 * `;VIRTUAL: id id ...` names the pipes that are virtual (written as the stand-in row above) and
+		 * `;FOLLOWDEM: id id ...` names the nodes that follow the DEM; `;VIRTUAL: id id ...` names the pipes that are virtual (written as the stand-in row above) and
 		 * `;ASSEMBLY: pump U1 D1 P1` names an assembly's kind, upstream node, downstream node and links.
 		 * Plain EPANET sees comments. A file without either gets no line, so Net1/2/3 stay character-exact.
 		 */
@@ -4118,6 +4125,15 @@
 					line += (line ? ' ' : '') + v;
 				});
 				if (line) { out += ';VIRTUAL: ' + line + '\n'; }
+			}());
+			// `;FOLLOWDEM: id id ...` names the junctions and tanks whose ground Elevation follows the Mapbox DEM (Task 867), in several lines as above.
+			(function () {
+				var line = '';
+				followIds.forEach(function (v) {
+					if (line && (';FOLLOWDEM: ' + line + ' ' + v).length > 254) { out += ';FOLLOWDEM: ' + line + '\n'; line = ''; }
+					line += (line ? ' ' : '') + v;
+				});
+				if (line) { out += ';FOLLOWDEM: ' + line + '\n'; }
 			}());
 			(doc.assemblies || []).forEach(function (a) {
 				var ends = a && a.kind === 'well' ? a.nodes : a && [a.up, a.down], tail = a && a.kind === 'well' && a.tank && a.tee && a.branch ? [a.tee, a.tank].concat(a.branch) : [];

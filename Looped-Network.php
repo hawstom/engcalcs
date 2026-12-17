@@ -4629,6 +4629,9 @@ EngCalcs.pageConfig = {
 	lpn_settings_elev_source_dem: <?=json_encode($ec_lang['lpn_settings_elev_source_dem'])?>,
 	lpn_settings_elev_source_follow: <?=json_encode($ec_lang['lpn_settings_elev_source_follow'])?>,
 	lpn_follow_kept: <?=json_encode($ec_lang['lpn_follow_kept'])?>,
+	lpn_follow_unavailable: <?=json_encode($ec_lang['lpn_follow_unavailable'])?>,
+	lpn_field_dem_follow: <?=json_encode($ec_lang['lpn_field_dem_follow'])?>,
+	lpn_field_dem_follow_tip: <?=json_encode($ec_lang['lpn_field_dem_follow_tip'])?>,
 
 	lpn_saved_project: <?=json_encode($ec_lang['lpn_saved_project'])?>,
 	lpn_saved_browser: <?=json_encode($ec_lang['lpn_saved_browser'])?>,
