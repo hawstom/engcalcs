@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "ar",
-        "expected_key_count": 3501,
-        "delta_key_count": 251,
+        "expected_key_count": 3506,
+        "delta_key_count": 256,
         "english_changed_key_count": 121,
         "exempt_key_count": 38,
         "exempt_keys": [
@@ -122,6 +122,8 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -269,6 +271,9 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -375,6 +380,8 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -522,6 +529,9 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -1468,6 +1478,46 @@
                 "key": "lpn_field_text_attached",
                 "english": "Attached element",
                 "value": "العنصر المرفق"
+            }
+        },
+        "lpn_field_dem_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "المنسوب",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "العلو",
+                    "english": "Head"
+                }
+            },
+            "tip": {
+                "key": "lpn_field_dem_follow_tip",
+                "english": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM."
+            }
+        },
+        "lpn_field_dem_follow_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "المنسوب",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "العلو",
+                    "english": "Head"
+                }
+            },
+            "label": {
+                "key": "lpn_field_dem_follow",
+                "english": "Follow DEM"
             }
         },
         "lpn_field_tank_initvol": {
@@ -3865,6 +3915,54 @@
                 "key": "lpn_field_active",
                 "english": "Is active?",
                 "value": "نشط؟"
+            }
+        },
+        "lpn_settings_elev_source_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "نموذج Mapbox الرقمي (DEM)",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "الدقة",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_kept": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "نموذج Mapbox الرقمي (DEM)",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "الدقة",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_unavailable": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "نموذج Mapbox الرقمي (DEM)",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "الدقة",
+                    "english": "Accuracy"
+                }
             }
         },
         "lpn_control_inactive_note": {

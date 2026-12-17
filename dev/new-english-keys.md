@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**127 still to read on master**, of 130 untranslated keys, of 3501 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**132 still to read on master**, of 135 untranslated keys, of 3506 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (126, 123 to read @@ NEEDS RULING)
+## lpn_  (131, 128 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -152,6 +152,12 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_edit_reverse`**
   > Reverse direction
   @@ NEEDS RULING
+- **`lpn_field_dem_follow`**
+  > Follow DEM
+  @@ NEEDS RULING
+- **`lpn_field_dem_follow_tip`**
+  > When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.
+  @@ NEEDS RULING
 - **`lpn_field_tank_initvol`**
   > Initial volume
   @@ NEEDS RULING
@@ -205,6 +211,12 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_field_well_static_tip`**
   > Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.
+  @@ NEEDS RULING
+- **`lpn_follow_kept`**
+  > Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.
+  @@ NEEDS RULING
+- **`lpn_follow_unavailable`**
+  > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
   @@ NEEDS RULING
 - **`lpn_guide_lib_cset_def`**
   > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a <strong>Well</strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
@@ -286,6 +298,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_settings_control_set_tip`**
   > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
+  @@ NEEDS RULING
+- **`lpn_settings_elev_source_follow`**
+  > Mapbox DEM, with Follow DEM
   @@ NEEDS RULING
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
@@ -445,7 +460,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**8 still to read**, of 8 new keys across 8 unmerged branch(es).
+**6 still to read**, of 6 new keys across 4 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -456,22 +471,11 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1214 (`f141c540f`) — adds no English strings
+### chore/batch-1216 (`b63a90926`) — adds no English strings
 
-### chore/element-asset (`0b2034c93`) — already merged into chore/batch-1214; its strings are listed there
+### feat/dem-ground (`8f4885ef3`) — adds no English strings
 
-### chore/handoff-1213 (`9d1734128`) — already merged into chore/batch-1214; its strings are listed there
-
-### feat/dem-ground (`2075fb955`) — 2 new, 2 to read @@ NEEDS RULING
-
-- **`lpn_follow_kept`**
-  > Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.
-  @@ NEEDS RULING
-- **`lpn_settings_elev_source_follow`**
-  > Mapbox DEM, updated when moved
-  @@ NEEDS RULING
-
-### feat/pump-power (`084674627`) — 6 new, 6 to read @@ NEEDS RULING
+### feat/pump-power (`29651cd56`) — 6 new, 6 to read @@ NEEDS RULING
 
 - **`lpn_diag_pump_power_invalid`**
   > The power of these pumps is not a number above zero. State a power above zero or choose a head curve:
@@ -492,8 +496,4 @@ build for that would be a gate nobody keeps. Refresh it with
   > These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.
   @@ NEEDS RULING
 
-### fix/audit-1214 (`47a64b50a`) — already merged into chore/batch-1214; its strings are listed there
-
-### fix/browser-pass-orphan (`4060e595c`) — already merged into chore/batch-1214; its strings are listed there
-
-### fix/missing-pattern (`ad286a546`) — already merged into chore/batch-1214; its strings are listed there
+### fix/audit-1216 (`a4451179b`) — already merged into chore/batch-1216; its strings are listed there
