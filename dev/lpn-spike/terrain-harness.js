@@ -1220,12 +1220,26 @@ function runFill(answers) {
 		// Use DEM is a reading, not typing: the tick stays. Reading first, then writing.
 		L.openPopupFor('J1');
 		const row = L.popupRowText('J1');
+		const tipOf = el => el.title || (el.getAttribute && el.getAttribute('data-bs-original-title')) || '';   // an armed tip keeps its text there
 		const countTips = row => (function count(e) { return ((e.className || '').split(/\s+/).indexOf('ec-tip') >= 0 ? 1 : 0) + (e.children || []).reduce((t, c) => t + count(c), 0); })(row.label);
-		ok('867: a junction\'s Elevation label carries no ? of its own from Follow DEM', countTips(row) === 0, String(countTips(row)));
+		ok('867: a junction\'s Elevation label has exactly one ?, the Follow DEM tip', countTips(row) === 1 && row.label.children.some(function (c) { return c.className === 'ec-help' && tipOf(c) === PC.lpn_field_dem_follow_tip; }), String(countTips(row)));
 		L.mark(L.addNode('tank', 0, 0)); L.place('T1', -122.4, 37.83);
 		L.openPopupFor('T1');
 		const trow = L.popupRowText('T1');
-		ok('867: a tank\'s Elevation label has exactly one ?, its own tip', countTips(trow) === 1 && trow.inputs[0].title === PC.lpn_field_dem_follow_tip, String(countTips(trow)));
+		ok('867: a tank\'s Elevation label has exactly one ?, its own tip then the Follow DEM tip', countTips(trow) === 1 && trow.label.children.some(function (c) { return c.className === 'ec-help' && tipOf(c) === PC.lpn_tank_ground_elev_tip + ' ' + PC.lpn_field_dem_follow_tip; }), String(countTips(trow)));
+		L.openPopupFor('J1');
+		{
+			// Typing an Elevation in the open box clears the tick in the box at once, with no reselecting; the next click reads the DEM.
+			const r = L.popupRowText('J1'), chk = r.inputs[0], num = r.inputs[1];
+			ok('867: the open box starts with the tick selected', chk.checked === true);
+			num.value = '123';
+			(num._listeners.change || []).forEach(function (f) { f({ target: num }); });
+			ok('867: typing an Elevation and leaving the box clears the tick in the open box', L.following('J1') === false && chk.checked === false, String(chk.checked));
+			chk.checked = true;
+			(chk._listeners.change || []).forEach(function (f) { f({ target: chk }); });
+			await settle();
+			ok('867: ...and the next click reads the DEM', L.following('J1') === true && L.elev('J1') !== 123, String(L.elev('J1')));
+		}
 		L.openPopupFor('J1');
 		ok('867: the Follow DEM tip rides on the tick as a title', row.inputs[0].title === PC.lpn_field_dem_follow_tip && !!PC.lpn_field_dem_follow_tip, JSON.stringify(row.inputs[0].title));
 		L.openPopupFor('J1');

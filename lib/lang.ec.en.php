@@ -910,7 +910,7 @@ $ec_lang['lpn_field_emitter']='Emitter coefficient';
 $ec_lang['lpn_field_emitter_tip']='An extra outflow that depends on pressure, for a sprinkler, an open outlet, or a modeled leak. The flow it releases is this coefficient times the pressure raised to the emitter exponent, which is set once for the whole network under Settings, Calculation, Hydraulics. Leave it blank on an ordinary junction.';
 $ec_lang['lpn_field_elev']='Elevation';
 $ec_lang['lpn_field_dem_follow']='Follow DEM';
-$ec_lang['lpn_field_dem_follow_tip']='When ticked, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears the tick.';
+$ec_lang['lpn_field_dem_follow_tip']='When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.';
 // Task 193 trap-term tips. Every one of these is a DEFINITION the user can read, which is also
 // what anchors the concept for the 26 translators in sprint 146.06 -- per CLAUDE.md's polysemy
 // protocol, a visible tip is the preferred home for a definition, in place of a plain-sentence

@@ -77927,6 +77927,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 */
 	function demFollowAlso(n) { return (projectLocatable() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
 	var demFollowBoxSeq = 0;
+	// The Elevation label's one `?`: where the row shows the tick it carries the Follow DEM tip (after the row's own tip, a tank's, as a second sentence), so touch can reach it.
+	function demFollowLabelTip(n, own) {
+		var pc = EngCalcs.pageConfig || {}, t;
+		if (!demFollowAlso(n)) { return own; }
+		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.';
+		return own ? own + ' ' + t : t;
+	}
 	function demFollowTick(elevLabel, n, nodeId) {
 		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, ready, box;
 		if (!elevLabel || !demFollowAlso(n)) { return; }
@@ -77948,7 +77955,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
-		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When ticked, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears the tick.');
+		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.');
 		// The words toggle the tick; the `?` stays a tip.
 		text.addEventListener('click', function (e) {
 			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
@@ -77958,10 +77965,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		wrap.appendChild(input);
 		wrap.appendChild(document.createTextNode(' '));
 		wrap.appendChild(text);
-		box = elevLabel.querySelector('input[type="number"]');
+		box = elevLabel.querySelector('input[type=number]');
 		// The checkbox comes before the number box inside the same <label>, so without `for` the label's control would be the
 		// checkbox and a click on "Elevation" would toggle Follow DEM (and read the DEM over the elevation).
 		if (box) { if (!box.id) { box.id = 'lpn-elev-box-' + (++demFollowBoxSeq); } elevLabel.htmlFor = box.id; }
+		// Typing an Elevation clears Follow DEM in the model (setProp); the box follows at once. This listener is added after
+		// unitNumberField()'s own, so it runs once the typed number is stored.
+		if (box) { box.addEventListener('change', function () { var now = nodeDemFollowing(n); input.checked = now; input.disabled = !demFollowReady() && !now; }); }
 		elevLabel.insertBefore(wrap, box || null);
 	}
 	/**
@@ -79453,7 +79463,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); },
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
+				demFollowLabelTip(n, pc.lpn_tank_ground_elev_tip), { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 		}
 		if (own === false && !door) {
@@ -79691,7 +79701,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			reservoirResultFields(fields, n);
 		} else {
 			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
-				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
+				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, demFollowLabelTip(n, undefined), { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId,
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 			// **THERE IS NO PLAIN Base demand / Demand pattern FIELD ANY MORE** (Task 553, Tom
