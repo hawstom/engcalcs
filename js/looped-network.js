@@ -29929,7 +29929,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			set: function (n, v) { setProp(n, 'elev', v); updateNode(n.id, true); } };
 	}
 	// **FOLLOW DEM, THE POPUP'S TICK AS A COLUMN** (Task 867): the same effective() read and the same door, demFollowSet(). On junctions and tanks
-	// only, in a located project; a node a Well owns reads Not used. Not on reservoirs, which never follow.
+	// only, in a located project, and LAST in the table: a column that comes and goes must not move the columns a pasted block is laid over, so a table
+	// copied from a located project pastes into one that is not with every other column in place; a node a Well owns reads Not used. Not on reservoirs, which never follow.
 	function paneColDemFollow() {
 		var c = { key: 'demFollow', label: 'lpn_field_dem_follow', bool: true, em: 3.5, prop: 'demFollow',
 			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
@@ -31015,7 +31016,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(), paneColDemFollow(),
+					paneColActive(), paneColElev(),
 					// **THE TYPED ONE IS THE EDITABLE ONE, AND IT IS THE ONLY EDITABLE ONE** -- see
 					// resolvedDemand(). The Demand column beside it is a plain cell with no control
 					// in it at all, so there is no path by which the resolved number could be typed
@@ -31043,7 +31044,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					paneColNodeResult('pressure', 'lpn_result_pressure', paneUnitPressure),
 					paneColNodeInitQuality(),
 					paneColSourceType(), paneColSourceQuality(), paneColSourcePattern(),
-					paneColNodeQuality()
+					paneColNodeQuality(),
+					paneColDemFollow()
 				]
 			},
 			{
@@ -31089,7 +31091,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(), paneColDemFollow(),
+					paneColActive(), paneColElev(),
 					// **THE TANK BASE, BESIDE ITS GROUND** (Tom, 2026-10-11). Blank means the base is
 					// at the ground -- the popup's rule -- so an empty cell shows the ground as its
 					// placeholder and writes nothing.
@@ -31159,7 +31161,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					}()),
 					paneColNodeInitQuality(),
 					paneColSourceType(), paneColSourceQuality(), paneColSourcePattern(),
-					paneColNodeQuality()
+					paneColNodeQuality(),
+					paneColDemFollow()
 				]
 			},
 			{
