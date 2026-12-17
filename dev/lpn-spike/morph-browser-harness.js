@@ -137,7 +137,7 @@ async function main() {
 				dot: !!(g && g.classList.contains('lpn-ovm') && g.querySelector('.lpn-ovm-dot')) };
 		}, await L('lpn_survey_codes_col_type'));
 		ok('2.1 a Type row says Tank', props.type !== null && props.type.indexOf(await L('lpn_tool_add_tank')) >= 0, props.type);
-		ok('2.1b the row is called Asset type', (await L('lpn_survey_codes_col_type')) === 'Asset type' && props.type.indexOf('Asset type') === 0, props.type);
+		ok('2.1b the row is called Element type', (await L('lpn_survey_codes_col_type')) === 'Element type' && props.type.indexOf('Element type') === 0, props.type);
 		ok('2.2 ...marked as an override in this scenario', props.dot);
 		const tankDia = await L('lpn_field_tank_diameter');
 		ok('2.3 the tank\'s own rows are shown (Tank diameter)', props.rows.some((r) => r.indexOf(tankDia.slice(0, 20)) === 0), JSON.stringify(props.rows));

@@ -211,7 +211,7 @@ takes 0.037 m3/s and the pump 0.047 (the engines agree to 5e-6).
   Valve+: Junction, Pump or Valve, Junction). Under each, the rows that element owns, from the ordinary box's own row functions
   (`junctionResultFields`, `linkResultFields`, `tankResultFields`, `reservoirResultFields`, `tankDepthFields`): its solved head,
   pressure, flow, velocity, head loss and status; the Tank's Base elevation, depths and diameter. Not collapsible: every edit rebuilds the box.
-- **The graph asks "Graph which sub-asset?"** A chooser above the Properties graph lists the members in the same order, opens on the
+- **The graph asks "Graph which sub-element?"** A chooser above the Properties graph lists the members in the same order, opens on the
   device (pump, valve) and is remembered for the session; the chart is the ordinary element's (`pgAssemblySubject()`). The map's right-click
   menu shows one Time series graph row per member in place of its single row, and each opens an ordinary bubble. Chosen over a graph in each section
   because it reuses the one chart host and the one subject finder, and a bubble already takes any node or link.

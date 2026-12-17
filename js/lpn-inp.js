@@ -937,6 +937,13 @@
 		var dupPatterns = duplicateRuns(rawSections.PATTERNS || [], 'lpn_inp_dup_pattern_entry', 'Pattern {id} (lines {lines})'),
 			dupCurves = duplicateRuns(rawSections.CURVES || [], 'lpn_inp_dup_curve_entry', 'Curve {id} (lines {lines})');
 		if (dupPatterns.length) { drop('duplicate-pattern-id', dupPatterns); }
+		// **A DEFAULT PATTERN THE FILE NEVER DEFINES IS NOT AN ERROR, AND IS REPORTED**. [OPTIONS]
+		// Pattern only stores its token (input3.c optionchoice(), no findpattern()); adjustdata()
+		// (input1.c, `i = findpattern(net, parser->DefPatID); if (i > 0) hyd->DefPat = i;`) leaves
+		// the default at 0 when no such pattern exists, so every demand with a blank pattern column
+		// is constant. Only a pattern named in a demand's own column is refused (error 205, input3.c
+		// juncdata(), demanddata()). Hence the difference is reported here and nothing is refused.
+		if (haveClock && defaultPattern && !patternIndex[defaultPattern]) { drop('missing-default-pattern', [defaultPattern]); }
 		if (dupCurves.length) { drop('duplicate-curve-id', dupCurves); }
 
 		// [TIMES] values are DURATIONS AND CLOCK TIMES, not plain numbers -- `24:00` is 86400

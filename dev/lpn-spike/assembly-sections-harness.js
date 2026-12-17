@@ -2,12 +2,12 @@
 //   node dev/lpn-spike/assembly-sections-harness.js
 //
 // Task 822 (Tom, 2026-11-09: "add headings for the sub-assets"; "results areas for every subasset from upstream to downstream";
-// "we will need a way to ask 'Graph which sub-asset?'"). Covered:
+// "we will need a way to ask 'Graph which sub-element?'"). Covered:
 //   1. a Well's box: its entry area first, then the well's one Flow, then one heading per member, upstream to downstream, each titled with its kind
 //      and ID, results only, a pressure under the outlet alone;
 //   2. a Pump+ and a Valve+: Junction, Pump or Valve, Junction;
 //   3. the field is "Static water level elevation";
-//   4. the time series graph of an assembly: a "Graph which sub-asset?" chooser lists the members in order, opens on the pump, and choosing
+//   4. the time series graph of an assembly: a "Graph which sub-element?" chooser lists the members in order, opens on the pump, and choosing
 //      another redraws the chart for that element; a steady-state project has none;
 //   (the right-click menu's rows are in assembly-sections-browser-harness.js, with the look of the box.)
 //
@@ -186,7 +186,7 @@ L.openPopup('W1', 10, 10);
 const g = byId.lpn_popup_graph;
 const gsel = (id) => { let r = null; walk(g, (e) => { if (e.id === id) { r = e; } }); return r; };
 const which = gsel('lpn_pgraph_member');
-ok('the Well\'s graph has a "Graph which sub-asset?" chooser', !!which && PC.lpn_pgraph_which === 'Graph which sub-asset?');
+ok('the Well\'s graph has a "Graph which sub-element?" chooser', !!which && PC.lpn_pgraph_which === 'Graph which sub-element?');
 const opts = which ? (which.children || which.childNodes).map((o) => o.textContent) : [];
 ok('it lists the five members upstream to downstream', JSON.stringify(opts) === JSON.stringify(['Reservoir W1R', 'Drawdown valve W1DV', 'Junction W1D', 'Pump W1P', 'Junction W1']), JSON.stringify(opts));
 ok('it opens on the pump', which && which.value === 'link:W1P', which && which.value);

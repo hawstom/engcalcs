@@ -4031,6 +4031,7 @@ EngCalcs.pageConfig = {
 	lpn_inp_drop_comments: <?=json_encode($ec_lang['lpn_inp_drop_comments'])?>,
 	lpn_inp_drop_control_comments: <?=json_encode($ec_lang['lpn_inp_drop_control_comments'])?>,
 	lpn_inp_drop_dup_pattern: <?=json_encode($ec_lang['lpn_inp_drop_dup_pattern'])?>,
+	lpn_inp_drop_missing_default_pattern: <?=json_encode($ec_lang['lpn_inp_drop_missing_default_pattern'])?>,
 	lpn_inp_drop_dup_curve: <?=json_encode($ec_lang['lpn_inp_drop_dup_curve'])?>,
 	lpn_inp_dup_pattern_entry: <?=json_encode($ec_lang['lpn_inp_dup_pattern_entry'])?>,
 	lpn_inp_dup_curve_entry: <?=json_encode($ec_lang['lpn_inp_dup_curve_entry'])?>,
@@ -4256,7 +4257,7 @@ EngCalcs.pageConfig = {
 	lpn_settings_id_prefixes: <?=json_encode($ec_lang['lpn_settings_id_prefixes'])?>,
 	lpn_settings_defaults: <?=json_encode($ec_lang['lpn_settings_defaults'])?>,
 	lpn_settings_defaults_note: <?=json_encode($ec_lang['lpn_settings_defaults_note'])?>,
-	<?php // Custom properties (ROADMAP Task 636): the design table under Settings > Assets, the
+	<?php // Custom properties (ROADMAP Task 636): the design table under Settings > Elements, the
 	      // rows it draws on every asset it applies to, and the sentence a value that breaks its
 	      // own design carries in its tip. ?>
 	lpn_cp_add: <?=json_encode($ec_lang['lpn_cp_add'])?>,
@@ -4567,6 +4568,7 @@ EngCalcs.pageConfig = {
 	lpn_diag_control_refused: <?=json_encode($ec_lang['lpn_diag_control_refused'])?>,
 	lpn_diag_rule_step_refused: <?=json_encode($ec_lang['lpn_diag_rule_step_refused'])?>,
 	lpn_diag_speed_pattern_refused: <?=json_encode($ec_lang['lpn_diag_speed_pattern_refused'])?>,
+	lpn_diag_demand_pattern_refused: <?=json_encode($ec_lang['lpn_diag_demand_pattern_refused'])?>,
 	lpn_diag_tank_curve_refused: <?=json_encode($ec_lang['lpn_diag_tank_curve_refused'])?>,
 	lpn_diag_tank_levels_refused: <?=json_encode($ec_lang['lpn_diag_tank_levels_refused'])?>,
 	lpn_diag_pda_pressure_gap: <?=json_encode($ec_lang['lpn_diag_pda_pressure_gap'])?>,
