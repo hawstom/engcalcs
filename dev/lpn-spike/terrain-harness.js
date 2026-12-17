@@ -315,8 +315,19 @@ const L = loadLoopedNetwork(
 	"\t\tsetDrag: function (v) { drag = v; },\n" +
 	"\t\tredo: redo,\n" +
 	"\t\tinScenario: function (id) { if (!scenarioById(id)) { scenarios.push({ id: id, name: id, parent: baseScenario().id, overrides: {} }); } project.activeScenario = id; },\n" +
-	"\t\tdeleteScn: function (id) { var s = scenarioById(id); scenarios.splice(scenarios.indexOf(s), 1); doc.nodes.forEach(function (nd) { if (nd.demFollowOff) { delete nd.demFollowOff[id]; } }); },\n" +
-	"\t\tclearElevOverride: function (id) { clearOverride(nodeById(id), 'elev'); },\n" +
+	"\t\tdeleteScn: function (id) { var s = scenarioById(id); scenarios.splice(scenarios.indexOf(s), 1); },\n" +
+	"\t\tclearOverride: function (id, prop) { clearOverride(nodeById(id), prop); },\n" +
+	"\t\texportInp: function () { return EngCalcs.lpnExportInp(inpExportDocument(), inpExportOptions()).inp; },\n" +
+	"\t\timportInp: function (text) { return docFromInp(EngCalcs.lpnInpParse(text), 'x'); },\n" +
+	"\t\ttableCols: function (id) { var t = paneTables().filter(function (x) { return x.id === id; })[0]; return t ? t.cols : []; },\n" +
+	"\t\tfindProps: function (scope) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; findNormalize(); return findPropDefs().map(function (d) { return d[0]; }); },\n" +
+	"\t\tfindFollowers: function (scope, word) { findState.scope = scope; findState.prop = 'demFollow'; findState.op = 'equals'; findState.value = word; return findMatches().map(function (c) { return c.el.id; }).sort(); },\n" +
+	"\t\treplaceFollow: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'demFollow'; replaceState.source = 'value'; replaceState.value = word; runReplacePreview(); return applyReplace(); },\n" +
+	"\t\treplaceProps: function (scope) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; return replaceSpecs().map(function (x) { return x.field; }); },\n" +
+	"\t\tsourceOptions: function () { return settingTableChoices(['settings', 'nodeElevSource']).map(function (o) { return o[0]; }); },\n" +
+	"\t\tfollowers: function () { return doc.nodes.filter(function (n) { return nodeDemFollowing(n); }).map(function (n) { return n.id; }).sort(); },\n" +
+	"\t\tfollowing: function (id) { return nodeDemFollowing(nodeById(id)); },\n" +
+	"\t\ttick: function (id, on) { saveUndoSnapshot(); return demFollowSet(nodeById(id), on); },\n" +
 	"\t\tretype: applyNodeTypeChange,\n" +
 	"\t\ttankBase: function (id) { return tankBottom(nodeById(id)); },\n" +
 	"\t\tbuildTank: function (id, tankDiam) { var n = nodeById(id); n.bottomElev = 5; n._level = 2; n.minLevel = 1; n.maxLevel = 4; },\n" +
@@ -770,7 +781,7 @@ function runFill(answers) {
 		L.mark(L.addNode('junction', 0, 0)); L.place('J2', -122.4, 37.801);
 		L.mark(L.addNode('tank', 0, 0)); L.place('T1', -122.4, 37.802);
 		L.mark(L.addNode('reservoir', 0, 0)); L.place('R1', -122.4, 37.803);
-		ok('867: nodes placed under Mapbox DEM, updated when moved, carry the mark; a reservoir does not',
+		ok('867: nodes placed under Mapbox DEM, with Follow DEM, are ticked; a reservoir does not',
 			L.node('J1').demFollow === true && L.node('J2').demFollow === true && L.node('T1').demFollow === true && !L.node('R1').demFollow,
 			JSON.stringify(['J1', 'J2', 'T1', 'R1'].map(id => !!L.node(id).demFollow)));
 		confirmAnswers = [true];
@@ -962,18 +973,23 @@ function runFill(answers) {
 			L.redo();
 		}
 
-		// The mark ends where its scenario's elevation override is cleared, goes with a deleted scenario, and a reservoir made of a follower loses it.
+		// A scenario's own Follow DEM: typing an elevation there turns it off in that scenario only (an ordinary override, as Elevation is);
+		// clearing the override returns to Base's tick; a reservoir made of a follower loses it.
 		{
 			const n = L.node('J2');
-			n.demFollow = true; n.demFollowOff = { s2: true, s3: true };
+			n.demFollow = true;   // J2 had a typed elevation in Base; tick it again by hand
 			L.inScenario('s2');
-			L.clearElevOverride('J2');
-			ok('867: clearing a scenario\'s elevation override clears its end of following', !('s2' in (n.demFollowOff || {})) && n.demFollowOff.s3 === true);
-			L.deleteScn('s3');
-			ok('867: deleting a scenario drops its entries', !('s3' in (n.demFollowOff || {})));
+			ok('867: Base\'s tick shows in a scenario', L.following('J2') === true);
+			L.type('J2', 55);
+			ok('867: typing an elevation in a scenario turns Follow DEM off there, as an override', L.following('J2') === false && L.ovOf('J2').demFollow === false && n.demFollow === true, JSON.stringify(L.ovOf('J2')));
+			L.inScenario('base');
+			ok('867: ...and Base is still ticked', L.following('J2') === true);
+			L.inScenario('s2');
+			L.clearOverride('J2', 'demFollow');
+			ok('867: clearing the scenario\'s override returns the scenario to Base\'s tick', L.following('J2') === true && !('demFollow' in L.ovOf('J2')));
 			L.inScenario('base');
 			L.retype(n, 'reservoir');
-			ok('867: a follower turned into a reservoir loses the mark', !n.demFollow && !n.demFollowOff);
+			ok('867: a follower turned into a reservoir loses the tick', !n.demFollow && L.following('J2') === false);
 			L.retype(n, 'junction');
 			ok('867: ...and turning it back does not resume following', !n.demFollow);
 		}
@@ -1008,6 +1024,126 @@ function runFill(answers) {
 		L.reopen(file);
 		L.move('J1', -122.2, 37.9);
 		ok('867: an imported node does not follow', L.movedQueued() === 0);
+	}
+
+	// ---- 6b3. THE FOLLOW DEM TICK, ON EVERY DOOR (Task 867; Tom, 2026-12-16) ----------------------
+	const atOnce = async () => { await new Promise(r => setTimeout(r, 30)); await settle(); };   // the zero-delay timer a tick sets, then the stubbed tiles
+	{
+		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
+		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('value');
+		ok('867: Elevation source offers three values, the third being the Follow DEM one', L.sourceOptions().join() === 'value,dem,follow', L.sourceOptions().join());
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
+		L.addNode('tank', 0, 0); L.place('T1', -122.4, 37.802);
+		L.addNode('reservoir', 0, 0); L.place('R1', -122.4, 37.803);
+		L.setElev('J1', 111); L.setElev('J2', 222);
+		ok('867: nothing placed under Typed value is ticked', ['J1', 'J2', 'T1', 'R1'].every(id => !L.following(id)));
+
+		// Ticking reads the DEM at once, over the typed number, in one undo step.
+		tileRequests = 0;
+		confirmAnswers = [true];
+		ok('867: ticking a junction is accepted', L.tick('J1', true) === true);
+		ok('867: ...and the tick shows at once', L.following('J1') === true && L.node('J1').demFollow === true);
+		await atOnce();
+		ok('867: the junction\'s elevation is the DEM reading of where it stands', near(L.elev('J1'), want(-122.4, 37.8)) && L.elev('J1') !== 111, String(L.elev('J1')));
+		ok('867: ...from one request', tileRequests === 1 && realFetches === 0, tileRequests + ' requests');
+		L.undo();
+		ok('867: one Undo takes back the tick and the reading together', L.elev('J1') === 111 && !L.following('J1') && L.movedQueued() === 0, JSON.stringify({ e: L.elev('J1'), f: L.following('J1') }));
+		L.redo();
+		ok('867: Redo ticks it again without a second request', L.following('J1') === true && L.movedQueued() === 0);
+
+		// A tank ticks too; its Base elevation and levels are not touched by the reading.
+		L.buildTank('T1');
+		const tk0 = { b: L.node('T1').bottomElev, l: L.node('T1')._level };
+		L.tick('T1', true); await atOnce();
+		ok('867: a tank\'s ground reads the DEM when ticked', near(L.elev('T1'), want(-122.4, 37.802)), String(L.elev('T1')));
+		ok('867: ...and its base and levels do not move', L.node('T1').bottomElev === tk0.b && L.node('T1')._level === tk0.l);
+
+		// A reservoir never follows, on any door.
+		byId.lpn_map_notice.textContent = '';
+		ok('867: a reservoir refuses the tick', L.tick('R1', true) === false && !L.following('R1') && !L.node('R1').demFollow);
+		ok('867: ...and says so', noticeText().indexOf(PC.lpn_follow_unavailable) >= 0, noticeText());
+		ok('867: the Reservoirs table has no Follow DEM column', !L.tableCols('reservoirs').some(c => c.key === 'demFollow'));
+		ok('867: Find offers no Follow DEM under Reservoir', L.findProps('reservoir').indexOf('demFollow') < 0);
+		ok('867: Replace offers no Follow DEM under Reservoir', L.replaceProps('reservoir').indexOf('demFollow') < 0);
+
+		// Typing a number turns it off, and the typed number stays through a move.
+		L.type('J1', 99);
+		ok('867: typing an Elevation clears the tick', !L.following('J1') && L.node('J1').demFollow === undefined && L.elev('J1') === 99);
+		L.move('J1', -122.3, 37.9);
+		ok('867: an unticked node is not queued by a move', L.movedQueued() === 0);
+		L.flushMoved(); await atOnce();
+		ok('867: ...and keeps the typed elevation', L.elev('J1') === 99);
+		// A node ticked and then moved is refilled.
+		L.tick('J1', true); await atOnce();
+		L.move('J1', -122.2, 37.95);
+		ok('867: a ticked node is queued by a move', L.movedQueued() === 1);
+		L.flushMoved(); await atOnce();
+		ok('867: ...and refilled at the new spot', near(L.elev('J1'), want(-122.2, 37.95)), String(L.elev('J1')));
+		// Untick leaves the elevation where it is.
+		const eKeep = L.elev('J1');
+		L.tick('J1', false);
+		ok('867: unticking leaves the elevation and removes the property', !L.following('J1') && L.node('J1').demFollow === undefined && L.elev('J1') === eKeep);
+
+		// Tables: a Follow DEM column on junctions and tanks, reading and writing through the same door.
+		{
+			const col = L.tableCols('junctions').filter(c => c.key === 'demFollow')[0];
+			ok('867: the Junctions table has a Follow DEM column, a tick', !!col && col.bool === true && col.prop === 'demFollow' && L.tableCols('tanks').some(c => c.key === 'demFollow'));
+			ok('867: ...heading text', PC[col.label] === 'Follow DEM', String(PC[col.label]));
+			ok('867: the cell reads the node', col.get(L.node('J2')) === false && col.get(L.node('J1')) === false);
+			col.set(L.node('J2'), true); await atOnce();
+			ok('867: ticking the cell ticks the node and reads the DEM', L.following('J2') === true && near(L.elev('J2'), want(-122.4, 37.801)), String(L.elev('J2')));
+			ok('867: the cell reads ticked', col.get(L.node('J2')) === true);
+		}
+
+		// Find and replace: a yes/no row for junctions and tanks, setting many at once.
+		{
+			ok('867: Find offers Follow DEM under Junction and Tank', L.findProps('junction').indexOf('demFollow') >= 0 && L.findProps('tank').indexOf('demFollow') >= 0);
+			ok('867: Find reads it as yes and no', L.findFollowers('junction', 'yes').join() === 'J2' && L.findFollowers('junction', 'no').join() === 'J1');
+			ok('867: Replace offers Follow DEM under Junction', L.replaceProps('junction').indexOf('demFollow') >= 0);
+			L.addNode('junction', 0, 0); L.place('J3', -122.4, 37.804);
+			L.setElev('J1', 10); L.setElev('J3', 30);
+			tileRequests = 0;
+			const n = L.replaceFollow('junction', 'yes'); await atOnce();
+			ok('867: Replace sets Follow DEM to yes for the nodes that were not ticked', n === 2 && L.following('J1') && L.following('J2') && L.following('J3'), String(n));
+			ok('867: ...and each reads the DEM, in one batch of requests', near(L.elev('J3'), want(-122.4, 37.804)) && near(L.elev('J1'), want(-122.2, 37.95)) && tileRequests <= 2, tileRequests + ' requests');
+			const m = L.replaceFollow('junction', 'no'); await atOnce();
+			ok('867: Replace sets it to no for them all and leaves their elevations', m === 3 && !L.following('J1') && !L.following('J2') && !L.following('J3') && near(L.elev('J3'), want(-122.4, 37.804)), String(m));
+		}
+
+		// Save and reload keep the tick; a scenario override is part of the project.
+		{
+			L.tick('J1', true); await atOnce();
+			L.inScenario('s5'); L.tick('J1', false);
+			ok('867: unticking in a scenario is an override and Base stays ticked', !L.following('J1') && L.ovOf('J1').demFollow === false && L.node('J1').demFollow === true);
+			L.inScenario('base');
+			const saved = L.serialize();
+			L.reopen(saved);
+			ok('867: the project file keeps the tick and the scenario override', L.following('J1') === true && L.node('J1').demFollow === true);
+			L.inScenario('s5');
+			ok('867: ...in the scenario too', L.following('J1') === false);
+			L.inScenario('base');
+		}
+
+		// The .inp: written as a comment, read back, and absent when nothing follows.
+		{
+			L.addNode('junction', 0, 0); L.place('J4', -122.4, 37.805);
+			L.tick('J2', true); L.tick('T1', true); await atOnce();
+			const inp = L.exportInp();
+			const line = (inp.split('\n').filter(l => /^;FOLLOWDEM:/.test(l)) || [])[0] || '';
+			ok('867: the .inp carries a ;FOLLOWDEM: comment naming the ticked junctions and tanks', /^;FOLLOWDEM: /.test(line) && line.split(/\s+/).slice(1).sort().join() === L.followers().join(), line);
+			ok('867: ...never a reservoir', line.indexOf('R1') < 0);
+			const back = L.importInp(inp);
+			const got = back.nodes.filter(n => n.demFollow).map(n => n.id).sort().join();
+			ok('867: reading the .inp back restores the ticks', got === L.followers().join(), got + ' vs ' + L.followers().join());
+			ok('867: ...and an exported scenario writes its own state', (function () { L.inScenario('s5'); const t = L.exportInp(); L.inScenario('base'); return /;FOLLOWDEM: [^\n]*/.exec(t) === null || !/;FOLLOWDEM:[^\n]*\bJ1\b/.test(t); }()));
+			// Nothing follows: no comment at all, so a plain file is character-exact.
+			L.followers().forEach(id => L.tick(id, false));
+			ok('867: nothing ticked, no ;FOLLOWDEM: line', L.exportInp().indexOf(';FOLLOWDEM') < 0);
+		}
 	}
 
 	// ---- 6c. FIND AND REPLACE, WITH ELEVATION SET TO FROM DEM -----------------------------------
