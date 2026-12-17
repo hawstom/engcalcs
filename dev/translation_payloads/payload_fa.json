@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "fa",
-        "expected_key_count": 3501,
-        "delta_key_count": 251,
-        "english_changed_key_count": 121,
+        "expected_key_count": 3506,
+        "delta_key_count": 258,
+        "english_changed_key_count": 122,
         "exempt_key_count": 34,
         "exempt_keys": [
             "u_imgd",
@@ -66,7 +66,7 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: دبی\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: سرعت\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: هد\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: افت هد\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: بخش\n- toward where the water comes from\n    English: upstream\n    Your language: بالادست\n- toward where the water goes\n    English: downstream\n    Your language: پایین‌دست\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: افت موضعی\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: مصرف\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: فشار\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: تراز\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: (no preferred translation yet: use your language's standard term)\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: اتصال\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: (no preferred translation yet: use your language's standard term)\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: پیش‌فرض\n- solver or the part that works out the answer\n    English: solver\n    Your language: حل‌کننده\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: تانک\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: شیر\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: مقادیر اختصاصی\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: تگ\n- how the map shows, displays, or marks things with colour, size, and words\n    English: symbology\n    Your language: (no preferred translation yet: use your language's standard term)\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: مشترک\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: کالیبراسیون\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: بحرانی بودن\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: شکل\n- project placed on the earth, with real-world coordinates\n    English: georeferenced (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- project drawn on its own flat grid, with no place on the earth\n    English: local (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: دبی\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: سرعت\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: هد\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: افت هد\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: بخش\n- toward where the water comes from\n    English: upstream\n    Your language: بالادست\n- toward where the water goes\n    English: downstream\n    Your language: پایین‌دست\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: افت موضعی\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: مصرف\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: فشار\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: تراز\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: (no preferred translation yet: use your language's standard term)\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: اتصال\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: (no preferred translation yet: use your language's standard term)\n- curve, graph, or line telling how the energy per weight of water added by a pump changes as its flow changes\n    English: pump curve\n    Your language: (no preferred translation yet: use your language's standard term)\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: پیش‌فرض\n- solver or the part that works out the answer\n    English: solver\n    Your language: حل‌کننده\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: تانک\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: شیر\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: مقادیر اختصاصی\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: تگ\n- how the map shows, displays, or marks things with colour, size, and words\n    English: symbology\n    Your language: (no preferred translation yet: use your language's standard term)\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: مشترک\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: کالیبراسیون\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: بحرانی بودن\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: شکل\n- project placed on the earth, with real-world coordinates\n    English: georeferenced (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- project drawn on its own flat grid, with no place on the earth\n    English: local (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
         "u_gal": "gal",
         "u_mgal": "MG",
@@ -235,6 +235,7 @@
         "lpn_inpup_na_geo": "Elements only in the file ({n}) were not added, because the file and this project use different coordinate systems.",
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
+        "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -295,6 +296,12 @@
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
         "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_field_pump_power_kw": "Power (kW)",
+        "lpn_field_pump_power_hp": "Power (hp)",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
+        "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
+        "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -488,6 +495,7 @@
         "lpn_inpup_na_geo": "Elements only in the file ({n}) were not added, because the file and this project use different coordinate systems.",
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
+        "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -548,6 +556,12 @@
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
         "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_field_pump_power_kw": "Power (kW)",
+        "lpn_field_pump_power_hp": "Power (hp)",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
+        "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
+        "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -3358,6 +3372,22 @@
                 }
             }
         },
+        "lpn_notes_5_def": {
+            "reason": "english_changed",
+            "current_value": "یک منحنی پمپ در <strong>آب<\/strong>، <strong>کتابخانه‌ها<\/strong> به‌صورت منحنی <strong>هد پمپ<\/strong> وارد می‌شود، و پمپ آن منحنی را در <strong>ویژگی‌ها<\/strong> بیان می‌کند. هر دو حل‌کننده آن را همان‌طور که EPANET می‌خواند می‌خوانند. یک نقطه از قاعدهٔ EPANET استفاده می‌کند: هد در دبی صفر 1.33334 برابر هدی است که وارد شده، و بیشترین دبی 2 برابر دبی واردشده است. منحنی با یک نقطه و منحنی با سه نقطه که از دبی صفر آغاز می‌شود به‌صورت H = H₀ − aQ^b برازش می‌شوند، که H هدی است که پمپ می‌افزاید و Q دبی عبوری از آن است، و خط <strong>معادله<\/strong> برازش را نشان می‌دهد. هر منحنی دیگر (دو نقطه، سه نقطه که از دبی صفر آغاز نمی‌شود، یا چهار نقطه و بیشتر) به‌صورت خط‌های راست میان نقطه‌هایش به کار می‌رود، و نخستین و آخرین خط فراتر از دو سر منحنی امتداد داده می‌شوند. پمپی که منحنی‌ای برایش بیان نشده هدی نمی‌افزاید. منحنی در جایی که هد به صفر می‌رسد بریده نمی‌شود، پس دبی بیشتر از آنچه منحنی می‌تواند تحویل دهد هد منفی تولید می‌کند. چاره پمپ بزرگ‌تر یا مصرف کمتر است، نه منحنی متفاوت.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_notes_5_term",
+                    "value": "منحنی پمپ",
+                    "english": "Pump curve"
+                },
+                "next_translated": {
+                    "key": "lpn_notes_6_term",
+                    "value": "راهنمای ستون‌های جدول",
+                    "english": "Table columns help"
+                }
+            }
+        },
         "lpn_mode_select": {
             "reason": "english_changed",
             "current_value": "حالت: انتخاب. برای دیدن یا تغییر یک المان، یک برچسب یا یک متن، آن را انتخاب کنید. برای جابه‌جا کردن یک گره، یک برچسب یا یک متن بکشید. برای افزودن یا حذف خم‌های یک لوله از ابزار رأس‌ها استفاده کنید.",
@@ -4380,6 +4410,102 @@
                     "key": "lpn_settings_default_pattern_none",
                     "value": "هیچ (ثابت)",
                     "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_field_pump_power_kw": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_field_pump_power_hp": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_field_pump_power_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_inp_drop_pump_power_invalid": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_diag_pump_power_invalid": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_inp_drop_pump_power_curve": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_pump_speed",
+                    "value": "سرعت نسبی",
+                    "english": "Relative speed"
+                },
+                "next_translated": {
+                    "key": "lpn_field_pump_speed_tip",
+                    "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
+                    "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
                 }
             }
         },
