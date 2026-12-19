@@ -8593,6 +8593,16 @@
             "ruled": "2026-12-17",
             "answer": "All approved except as noted."
         },
+        "lpn_field_dem_follow_tip": {
+            "on": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
+            "ruled": "2026-12-19",
+            "answer": "Change \"read\" to \"updated\". OK."
+        },
+        "lpn_follow_opened": {
+            "on": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
+            "ruled": "2026-12-19",
+            "answer": "OK."
+        },
         "lpn_follow_kept": {
             "on": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
             "ruled": "2026-12-17",

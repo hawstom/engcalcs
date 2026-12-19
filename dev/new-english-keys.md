@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**137 still to read on master**, of 143 untranslated keys, of 3513 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**134 still to read on master**, of 142 untranslated keys, of 3512 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (139, 133 to read @@ NEEDS RULING)
+## lpn_  (138, 130 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -159,8 +159,8 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Follow DEM
   _Ruled 2026-12-17: All approved except as noted._
 - **`lpn_field_dem_follow_tip`**
-  > When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
-  @@ NEEDS RULING
+  > When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
+  _Ruled 2026-12-19: Change "read" to "updated". OK._
 - **`lpn_field_pump_power_hp`**
   > Power (hp)
   @@ NEEDS RULING
@@ -229,7 +229,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   _Ruled 2026-12-17: All approved except as noted._
 - **`lpn_follow_opened`**
   > Elevations updated from Mapbox DEM by Follow DEM: {n}.
-  @@ NEEDS RULING
+  _Ruled OK 2026-12-19._
 - **`lpn_follow_unavailable`**
   > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
   _Ruled 2026-12-17: All approved except as noted._
@@ -322,9 +322,6 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_settings_elev_source_follow`**
   > Mapbox DEM, with Follow DEM
-  @@ NEEDS RULING
-- **`lpn_settings_elev_source_unavailable`**
-  > Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.
   @@ NEEDS RULING
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
@@ -484,7 +481,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 4 unmerged branch(es).
+**0 still to read**, of 0 new keys across 3 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -495,10 +492,8 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1219 (`2efce95dd`) — adds no English strings
+### feat/dem-ground (`65d1d9075`) — adds no English strings
 
-### feat/dem-ground (`fc8b7388a`) — adds no English strings
+### fix/audit-criticality (`43308df6e`) — adds no English strings
 
-### fix/audit-1219 (`da4fdae6d`) — already merged into chore/batch-1219; its strings are listed there
-
-### fix/tank-head-eps (`0e51c6bc1`) — already merged into chore/batch-1219; its strings are listed there
+### fix/tank-initial-depth (`0fa76a2c9`) — adds no English strings
