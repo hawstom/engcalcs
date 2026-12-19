@@ -21660,7 +21660,8 @@ var EngCalcs = EngCalcs || {};
 		// property, they chose the set, and Replace already owns the undo snapshot and the report.
 		// The narrow "only this exact number" form stays for the menu row's second question, where
 		// the user agreed to replace ONE named value and not anything else.
-		var replaceAny = (replaceValue === true);
+		var replaceAny = (replaceValue === true), rt = null;
+		if (replaceAny && replaceFollowTicket) { rt = replaceFollowTicket; replaceFollowTicket = null; }
 		// 'follow' (Task 867): the refill of moved followers. It replaces what is there, but only on a node that still follows.
 		var following = (replaceValue === 'follow'), ticket = terrainFollowTicket, ownStep = false;
 		if (following) {
@@ -21701,7 +21702,9 @@ var EngCalcs = EngCalcs || {};
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
 		if (following && ticket.open) { setOpenNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length)), 'count'); }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
-		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
+		if (following && !ownStep) { markEdited(); }
+		else if (rt && rt.gen === undoRestoreGen && rt.proj === project && rt.serial === undoPushSerial) { markEdited(); }   // Replace with Follow DEM: its snapshot already holds the ticks
+		else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
 		// outlet in the list): each node takes its own reading, the outlet's included, and a tee that follows is not carried to the outlet's reading, so the
 		// batch's order cannot change an answer.
@@ -21715,7 +21718,7 @@ var EngCalcs = EngCalcs || {};
 				setProp(p.n, 'elev', p.v);
 			} finally { wellTankAuto = false; }
 			// Find and replace's Mapbox DEM (once) ends Follow DEM, as typing a number does; the snapshot above holds the tick, so one Undo restores both.
-			if (replaceAny && nodeDemFollowing(p.n)) { demFollowSet(p.n, false); }
+			if (replaceAny && !rt && nodeDemFollowing(p.n)) { demFollowSet(p.n, false); }
 			// A Well born where the ground was not yet known has no static level yet: it takes the ground less the round depth.
 			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
 			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
@@ -21724,7 +21727,7 @@ var EngCalcs = EngCalcs || {};
 			// Only these nodes' own labels, never a network-wide pass: Recalculate off leaves every other label where it is.
 			// afterPropertyEdits() also saves and refreshes the Tables, which a solve would otherwise be the only thing to do.
 			afterPropertyEdits(pending.map(function (p) { return p.n; }));
-		} else { buildDom(); }
+		} else { buildDom(); refreshPaneIfOpen(); }   // the Tables too: with Recalculate off no solve comes to redraw them
 		refreshPopupIfOpen();
 		scheduleSolve();
 		// **THE IDS ACTUALLY WRITTEN, not the count** (2026-08-25). The list the caller planned and
@@ -24876,7 +24879,7 @@ var EngCalcs = EngCalcs || {};
 				} else if (key === 'emitter') {
 					if (d.group !== 'node' || (d.type && d.type !== 'junction')) { return; }
 				} else if (key === 'demFollow') {
-					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !demFollowReady()) { return; }   // searched only where the DEM can be used, as every other Follow DEM door is
+					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !demFollowDoor()) { return; }   // searched where the DEM can be used or a node already follows, as every other Follow DEM door is
 				} else if (key === 'level' || key === 'minLevel' || key === 'maxLevel' || key === 'depth' || key === 'volume'
 						|| key === 'bottomElev' || key === 'tankDiameter' || key === 'minVolume' || key === 'overflow' || key === 'mixingModel' || key === 'mixingFraction') {
 					if (d.group !== 'node' || (d.type && d.type !== 'tank')) { return; }
@@ -27979,19 +27982,17 @@ var EngCalcs = EngCalcs || {};
 		// a count invented here that would be wrong whenever a pixel failed to decode.
 		if (replacePending.dem) {
 			var demIds = replacePending.refs.map(function (r) { return r.id; });
+			replaceFollowTicket = null;
 			if (replacePending.follow) {
-				// ONE STEP: the snapshot is taken before the first tick, so the read that follows (queued by the first tick, no undo step of
-				// its own while nothing else was pushed) is part of it and one Undo restores both the ticks and the elevations.
+				// ONE STEP, AND ITS OWN TICKET: the snapshot is taken here, before the first tick, and the fill that follows (the same non-quiet one the
+				// plain Mapbox DEM replace makes, so it reports the same: done line, receipt, still-blank list) adds to it instead of taking another, as
+				// long as nothing else pushed an undo step in between. A moved follower still queued does not matter: nothing here joins that queue.
 				saveUndoSnapshot();
-				demIds.forEach(function (id) { var nd = nodeById(id); if (nd) { demFollowSet(nd, true); updateNode(id, true); } });
-				replacePending = null;
-				refreshScenarioMarks();
-				saveToStorage();
-				refreshPaneIfOpen();
-				renderReplace(String(pc.lpn_replace_asked || 'Elevations requested for nodes ({n}). Results appear when they are received.').replace('{n}', String(demIds.length)));
-				return demIds.length;
+				demIds.forEach(function (id) { var nd = nodeById(id); if (nd) { demFollowSet(nd, true, true); updateNode(id, true); } });
+				replaceFollowTicket = { serial: undoPushSerial, gen: undoRestoreGen, proj: project };
 			}
 			replacePending = null;
+			if (replaceFollowTicket) { refreshScenarioMarks(); saveToStorage(); refreshPaneIfOpen(); }
 			EngCalcs.lpnTerrainFillFor(terrainPointsForIds(demIds), { replaceAny: true });
 			renderReplace(String(pc.lpn_replace_asked || 'Elevations requested for nodes ({n}). Results appear when they are received.').replace('{n}', String(demIds.length)));
 			return demIds.length;
@@ -29969,7 +29970,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
 			get: function (n) { return nodeDemFollowing(n); },
 			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); },
-			when: demFollowReady };
+			when: demFollowDoor };
 		return c;
 	}
 	/**
@@ -41480,6 +41481,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return !!n && (n.type === 'junction' || n.type === 'tank') && !assemblyOfNode(n.id);
 	}
 	function demFollowReady() { return projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor; }
+	// Whether any node, in Base, a scenario or a stored alternative, holds a Follow DEM tick.
+	function demFollowAnyTicked() {
+		function held(map) {
+			return !!map && typeof map === 'object' && Object.keys(map).some(function (k) { return !!map[k] && map[k].demFollow === true; });
+		}
+		return (doc.nodes || []).some(function (n) { return n.type !== 'reservoir' && n.demFollow === true; }) ||
+			(scenarios || []).some(function (sc) { return held(sc.overrides); }) ||
+			(doc.alternatives || []).some(function (al) { return held(al.values); });
+	}
+	// **WHERE A FOLLOW DEM DOOR SHOWS** (Properties tick, Tables column, Find, Settings row): where the DEM can be read, and also wherever a node already
+	// follows, so a tick that came in with a file stays visible and can be cleared. Ticking another is refused by demFollowSet() where the DEM cannot be read.
+	function demFollowDoor() { return demFollowReady() || demFollowAnyTicked(); }
+	// The open Tables, Properties, Find and Settings are rebuilt for the doors' new state (the coordinate-system table has just loaded).
+	function refreshDemFollowDoors() {
+		refreshPaneIfOpen();
+		refreshPopupIfOpen();
+		rebuildFindForm();
+		rebuildSettingsBox();
+	}
 	// The mark is put on by the ordinary placing doors only (a click or a pipe's end on open ground), never by addNode(): an import, a paste, a
 	// Find and replace, and a Well's or an assembly's own nodes are built through addNode() too, and none of them is a node the user placed.
 	function markDemFollow(n) {
@@ -41491,13 +41511,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// The one door for the tick, for Properties, Tables and Find and replace alike. Ticking reads the DEM at once (the refill below, no
 	// 600 ms wait); a refusal says why. Unticking in Base removes the property rather than storing false; in a scenario it is an override.
-	function demFollowSet(n, on) {
+	function demFollowSet(n, on, noRead) {
 		var pc = EngCalcs.pageConfig || {};
 		if (!n) { return false; }
 		if (on && !(nodeCanDemFollow(n) && (demFollowReady() || demFollowPasting))) { setNotice(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); return false; }
 		if (!on && inBaseFor(categoryOf('demFollow', 'node'))) { delete n.demFollow; }   // base-write: Follow DEM off in Base is the property's absence (Task 867)
 		else { setProp(n, 'demFollow', !!on); }
-		if (on && demFollowReady()) { queueTerrainForFollower(n.id, true); }
+		if (on && demFollowReady() && !noRead) { queueTerrainForFollower(n.id, true); }
 		return true;
 	}
 	// **ONE BATCH PER BURST OF DRAWING, NOT ONE REQUEST PER NODE** (Task 542). Drawing a run of ten
@@ -41554,6 +41574,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// never swallow the refill and leave the place and the ground of one node from two different steps.
 	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null, terrainMovedScn = null, terrainMovedSerial = 0;
 	var terrainFollowTicket = null;
+	// Find and replace's "Mapbox DEM, with Follow DEM" (applyReplace()): the snapshot it took before ticking, which the fill joins.
+	var replaceFollowTicket = null;
 	function queueTerrainForFollower(id, atOnce) {
 		if (terrainMovedProject !== project) { terrainMovedQueue = {}; terrainMovedProject = project; }
 		if (!Object.keys(terrainMovedQueue).length) { terrainMovedScn = activeScenario().id; terrainMovedSerial = undoPushSerial; }
@@ -65394,6 +65416,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		EngCalcs.lpnCrsLoad(function () {
 			refreshBasemap();
 			refreshMapStatus();
+			refreshDemFollowDoors();   // demFollowReady() is true only now: the Tables column, Properties tick, Find and Settings row appear
 		});
 	}
 	// **THE MAP COORDINATES LINE UNDER LENGTH** (Task 693, folded into 696). Derived, never chosen:
@@ -67971,8 +67994,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// of the number rather than a replacement for it.
 		//
 		// **THE ROW IS THERE ONLY WHERE THE DEM CAN BE USED** (demFollowReady(): a project placed on the world map, Mapbox on this server), as Follow DEM's
-		// other doors are. Tom, 2026-12-19: *"I didn't ask for it to be on every project."*
-		if (demFollowReady()) {
+		// other doors are, or where the stored source already holds Follow DEM (so it can be changed back; the DEM values then cannot be chosen). Tom,
+		// 2026-12-19: *"I didn't ask for it to be on every project."*
+		if (demFollowReady() || (settings.defaults.nodeElevSource || 'value') === 'follow') {
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
 				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
@@ -67980,6 +68004,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
+				else if (o[0] !== 'value' && !demFollowReady()) { opt.disabled = true; }
 				elevSrc.appendChild(opt);
 			});
 			// **AND THE NUMBER ABOVE GOES BLANK WHEN IT IS NOT THE SOURCE** (Tom, 2026-08-28: *"It
@@ -78012,10 +78037,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * **THE FOLLOW DEM TICK, ON THE ELEVATION ROW'S LABEL LINE** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then
 	 * words, as closedField(), put inside the Elevation label before its box, so the row reads `Elevation (ft)  [ ] Follow DEM` and the box
 	 * wraps beneath when the line is full (gpRow() sends the tick to the name cell). The row's one override mark covers both properties
-	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown only where the
-	 * DEM can be read (demFollowReady()), as the Tables column and Settings row are. Absent for a reservoir and for a node a Well owns, which never follow.
+	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown where the
+	 * DEM can be read, or where any node already follows (demFollowDoor()), as the Tables column and Settings row are. Absent for a reservoir and for a node a Well owns, which never follow.
 	 */
-	function demFollowAlso(n) { return (demFollowReady() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
+	function demFollowAlso(n) { return (demFollowDoor() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
 	var demFollowBoxSeq = 0;
 	// The Elevation label's one `?`: where the row shows the tick it carries the Follow DEM tip (after the row's own tip, a tank's, as a second sentence), so touch can reach it.
 	function demFollowLabelTip(n, own) {

@@ -62,6 +62,9 @@ async function openPage(browser, Session, name, doc) {
 const stubDem = (P, m0) => P.evaluate((m) => {
 	const v = Math.round((m + 10000) / 0.1), r = Math.floor(v / 65536), g = Math.floor((v % 65536) / 256), b = v % 256;
 	window.__demCalls = 0;
+	// The done line is spoken by a notice, or by a receipt dialog when the project has more than Base (Task 814): both are made from this text.
+	window.__done = window.__done || [];
+	if (!EngCalcs.lpnTerrainDoneText.__spied) { const o = EngCalcs.lpnTerrainDoneText; EngCalcs.lpnTerrainDoneText = function () { const r = o.apply(this, arguments); window.__done.push(r); return r; }; EngCalcs.lpnTerrainDoneText.__spied = true; }
 	EngCalcs.lpnTerrainConsented = () => true;
 	EngCalcs.lpnTerrainFetchPixels = (tile) => { window.__demCalls++; return Promise.resolve(tile.points.map((p) => ({ id: p.id, r, g, b }))); };
 }, m0 === undefined ? DEM_M : m0);
@@ -150,9 +153,9 @@ async function main() {
 		// ---------------- a grid project: no door ----------------
 		console.log('\n--- A grid project (EPA Net3.lwn, not the gallery\'s Net3): no Follow DEM door ---');
 		{
-			// Saved while its Elevation source was Follow DEM, then opened where the DEM cannot be used.
+			// No follower and a typed-value source: nothing for a Follow DEM door to show.
 			const net3 = JSON.parse(fs.readFileSync(path.join(REPO, 'dev', 'water-network-examples', 'Net3.lwn'), 'utf8'));
-			net3.settings.defaults.nodeElevSource = 'follow'; net3.settings.defaults.nodeElev = 12;
+			net3.settings.defaults.nodeElevSource = 'value'; net3.settings.defaults.nodeElev = 12;
 			const a = await openPage(browser, Session, NAME + '-grid', JSON.stringify(net3));
 			const P = a.page;
 			const pc = await P.evaluate(() => EngCalcs.pageConfig);
@@ -175,6 +178,71 @@ async function main() {
 			await a.settle(300);
 			ok('1 Replace on Elevation has no "New value source" select', (await sourceSelectIndex(P)) < 0, await findForm(P).then((t) => t.slice(-200).replace(/\n/g, ' | ')));
 			ok('Grid: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
+			await a.close();
+		}
+
+		// ---------------- a grid project with one follower: the doors stay, to clear it ----------------
+		console.log('\n--- A grid project with one ticked junction: the tick shows and clears, another cannot be ticked ---');
+		{
+			const net3 = JSON.parse(fs.readFileSync(path.join(REPO, 'dev', 'water-network-examples', 'Net3.lwn'), 'utf8'));
+			net3.settings.defaults.nodeElevSource = 'follow';
+			const js = net3.nodes.filter((n) => n.type === 'junction');
+			js[0].demFollow = true;
+			const a = await openPage(browser, Session, NAME + '-gridfol', JSON.stringify(net3));
+			const P = a.page;
+			const pc = await P.evaluate(() => EngCalcs.pageConfig);
+			await openSettings(a);
+			const row = await sourceRow(P);
+			ok('1b the Elevation source row shows where it holds Follow DEM, the DEM values not choosable', !!row && row.options === 'value:on,dem:off,follow:on', row && row.options);
+			await P.keyboard.press('Escape');
+			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
+			await a.settle(700);
+			await P.evaluate(() => { const t = document.getElementById('lpn_pane_tab_junctions'); if (t) { t.click(); } });
+			await a.settle(900);
+			const cells = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions input[type=checkbox]')).filter((i) => (i.getAttribute('aria-label') || '').indexOf(EngCalcs.pageConfig.lpn_field_dem_follow) === 0).map((i) => i.checked));
+			let c = await cells();
+			ok('1b the Junctions table has the Follow DEM column, one cell ticked', c.length > 1 && c.filter((x) => x).length === 1, c.length + ' cells, ' + c.filter((x) => x).length + ' ticked');
+			await openFind(a, 'junction');
+			ok('1b Find offers Follow DEM', (await optionValues(P, 1)).indexOf('demFollow') >= 0);
+			ok('1b ...and Replace on Elevation still has no source select', (await (async () => { await P.selectOption('#lpn_find_form select >> nth=3', 'elev'); await a.settle(300); return sourceSelectIndex(P); })()) < 0);
+			await P.evaluate(() => { const c = document.getElementById('lpn_find_close'); if (c) { c.click(); } });
+			// Ticking another cell is refused, with the reason.
+			await P.evaluate(() => { const i = Array.from(document.querySelectorAll('#lpn_pane_junctions input[type=checkbox]')).filter((x) => (x.getAttribute('aria-label') || '').indexOf(EngCalcs.pageConfig.lpn_field_dem_follow) === 0).find((x) => !x.checked); i.click(); });
+			await a.settle(800);
+			ok('1b ticking another is refused: its notice says why', (await a.notice()).indexOf(pc.lpn_follow_unavailable) >= 0, await a.notice());
+			ok('1b ...and nothing else follows', (await storedDoc(P)).nodes.filter((n) => n.demFollow).length === 1);
+			// Unticking the follower works.
+			await P.evaluate(() => { const i = Array.from(document.querySelectorAll('#lpn_pane_junctions input[type=checkbox]')).filter((x) => (x.getAttribute('aria-label') || '').indexOf(EngCalcs.pageConfig.lpn_field_dem_follow) === 0).find((x) => x.checked); i.click(); });
+			await a.settle(1000);
+			ok('1b unticking the follower works', (await storedDoc(P)).nodes.filter((n) => n.demFollow).length === 0);
+			ok('Grid follower: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
+			await a.close();
+		}
+
+		// ---------------- a projected project, Tables opened before its coordinate-system table has loaded ----------------
+		console.log('\n--- The gallery\'s Net3 opened at boot, Tables opened at once: the column appears when the CRS table loads ---');
+		{
+			const novato = fs.readFileSync(path.join(REPO, 'examples', 'Net3-Novato-CA-World.lwn'), 'utf8');
+			const a = await Session.open(browser, NAME + '-boot', { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 } });
+			const P = a.page;
+			await P.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
+			await a.goto('Looped-Network.php?ec_nolog=1');
+			await P.evaluate((t) => { localStorage.clear(); localStorage.setItem('lpn_project_hover', t); }, novato);
+			// The coordinate-system table arrives late (4 s), so the Tables are open and drawn before it.
+			await P.route(/epsg-proj4\.json/, async (route) => { await new Promise((r) => setTimeout(r, 4000)); await route.continue(); });
+			await a.reload();
+			await a.answerTrainingPanel().catch(() => {});
+			await P.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } });
+			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
+			await P.evaluate(() => { const t = document.getElementById('lpn_pane_tab_junctions'); if (t) { t.click(); } });
+			await a.settle(1500);
+			const pc = await P.evaluate(() => EngCalcs.pageConfig);
+			const headsOf = () => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions th')).filter((t) => t.getBoundingClientRect().width > 0).map((t) => t.textContent.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim()));
+			const early = await headsOf();
+			ok('4 before the table loads there is no Follow DEM column (the point of the wait)', !early.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(early.slice(5, 9)));
+			await a.settle(6000);
+			const heads = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions th')).filter((t) => t.getBoundingClientRect().width > 0).map((t) => t.textContent.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim()));
+			ok('4 the Follow DEM column is in the open Tables after the CRS table loads', heads.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(heads));
 			await a.close();
 		}
 
@@ -224,7 +292,6 @@ async function main() {
 		await openSettings(a);
 		const row = await sourceRow(P);
 		ok('3 the Elevation source values are all enabled', !!row && row.options === 'value:on,dem:on,follow:on', row && row.options);
-		ok('3 ...and the tip does not lead with the unavailable sentence', !!row && row.tip.indexOf(pc.lpn_settings_elev_source_unavailable) < 0);
 		await P.keyboard.press('Escape');
 
 		const box = await P.evaluate(() => { const r = document.getElementById('lpn_canvas').getBoundingClientRect(); return { x: r.left, y: r.top }; });
@@ -249,7 +316,8 @@ async function main() {
 
 		const nodesOf = async () => ((await storedDoc(P)).nodes || []).filter((n) => ids.indexOf(n.id) >= 0);
 		const closeFind = async () => { await P.evaluate(() => { const c = document.getElementById('lpn_find_close'); if (c) { c.click(); } }); await P.keyboard.press('Escape'); };
-		const undo = async () => { await a.settle(1500); /* a fill's write and save are asynchronous; Undo before they land undoes nothing */ await P.keyboard.press('Control+z'); await a.settle(1500); };
+		// Ctrl+Z is the browser's own text undo while focus is in a text box (the Find form's), so focus is taken off first.
+		const undo = async () => { await P.evaluate(() => { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } }); await P.keyboard.press('Control+z'); await a.settle(1500); };
 		const same = (x, y) => JSON.stringify(x.map((n) => [n.elev, !!n.demFollow])) === JSON.stringify(y.map((n) => [n.elev, !!n.demFollow]));
 		const base = await nodesOf();
 
@@ -274,6 +342,7 @@ async function main() {
 		ok('3 Replace previews the two junctions', (await findForm(P)).indexOf(pc.lpn_replace_preview.replace('{n}', '2')) >= 0, (await findForm(P)).slice(-120).replace(/\n/g, ' | '));
 		await applyReplace(a);
 		const js = await nodesOf();
+		ok('3 Mapbox DEM, with Follow DEM: reports as the plain Mapbox DEM replace does (the done line)', (await P.evaluate(() => window.__done)).some((t) => t.indexOf(pc.lpn_terrain_done.replace('{n}', '2')) === 0), JSON.stringify(await P.evaluate(() => window.__done.map((t) => t.slice(0, 40)))));
 		ok('3 Mapbox DEM, with Follow DEM: sets the tick on both junctions', js.length === 2 && js.every((n) => !!n.demFollow), JSON.stringify(js.map((n) => n.demFollow)));
 		ok('3 ...and their Elevation is the stubbed ground', js.every((n) => near(+n.elev, DEM_FT, 0.1)), JSON.stringify(js.map((n) => n.elev)) + ' want ' + DEM_FT.toFixed(2));
 		// The Elevation cells in the table say the same.

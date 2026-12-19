@@ -1185,13 +1185,20 @@ function runFill(answers) {
 		L.snapshot();
 		L.pasteRow('junctions', { id: 'J8', axis1: '37.91', axis2: '-122.31', elev: '7', demFollow: 'Yes' });
 		await wait();
-		ok('867: with no DEM available a pasted node keeps the copied elevation (the Follow DEM column is not there to paste)', !!L.node('J8') && L.node('J8').demFollow === undefined && L.elev('J8') === 7, JSON.stringify(L.node('J8') && { e: L.elev('J8'), f: L.node('J8').demFollow }));
-		L.node('J8').demFollow = true;   // a tick that came in with a file, on a server with no DEM
-		// With no DEM on this server the tick is absent from the Elevation row (and the column and Settings row with it), as everywhere else.
+		ok('867: with no DEM available a pasted ticked node keeps the copied elevation and the tick', !!L.node('J8') && L.node('J8').demFollow === true && L.elev('J8') === 7, JSON.stringify(L.node('J8') && { e: L.elev('J8'), f: L.node('J8').demFollow }));
+		// Where a node already follows the doors stay, so the tick can be cleared; ticking another is refused with the reason.
 		L.openPopupFor('J8');
-		ok('867: with no DEM the popup has no Follow DEM tick, even on a ticked node', !L.popupRowText('J8'));
-		ok('867: ...and the Junctions table has no Follow DEM column', !L.tableCols('junctions').some(c => c.key === 'demFollow'));
-		ok('867: ...and Find offers no Follow DEM', L.findProps('junction').indexOf('demFollow') < 0);
+		const lab = L.popupRowText('J8');
+		ok('867: with no DEM the ticked node\'s tick is shown, enabled', !!lab && lab.inputs[0].checked === true && lab.inputs[0].disabled === false);
+		ok('867: ...and the Junctions table and Find still offer Follow DEM, because nodes follow', L.tableCols('junctions').some(c => c.key === 'demFollow') && L.findProps('junction').indexOf('demFollow') >= 0);
+		byId.lpn_map_notice.textContent = '';
+		ok('867: ...ticking another is refused, with the reason', L.tick('J1', true) === false && noticeText().indexOf(PC.lpn_follow_unavailable) >= 0, noticeText());
+		ok('867: ...and unticking works', L.tick('J8', false) === true && !L.following('J8'));
+		// With no follower anywhere there is no door.
+		L.followers().forEach(id => { L.tick(id, false); });
+		L.openPopupFor('J8');
+		ok('867: with no DEM and no follower the popup has no tick', !L.popupRowText('J8'));
+		ok('867: ...the Junctions table has no Follow DEM column and Find offers none', !L.tableCols('junctions').some(c => c.key === 'demFollow') && L.findProps('junction').indexOf('demFollow') < 0);
 		PC[tokenKey] = hadToken;
 		// The row: Elevation's own label holds the tick, its words, and the number box, in that order; no separate tick row.
 		L.openPopupFor('J1');
@@ -1608,8 +1615,21 @@ function runFill(answers) {
 		L.snapshot();
 		const nSet = L.replaceFollow('junction', 'yes'); await wait();
 		ok('867 replace: Yes sets Follow DEM and reads the DEM at once', nSet === 2 && L.following('J1') && L.following('J2') && near(L.elev('J1'), want(-122.4, 37.8)) && near(L.elev('J2'), want(-122.4, 37.801)));
+		ok('867 replace: Mapbox DEM with Follow DEM reports as the plain Mapbox DEM replace does (the done line)', noticeText().indexOf((PC.lpn_terrain_done || '').replace('{n}', '2')) >= 0, noticeText().slice(0, 120));
 		L.undo();
 		ok('867 replace: one Undo restores the elevations and the ticks together', L.elev('J1') === 11 && L.elev('J2') === 22 && !L.following('J1') && !L.following('J2'), JSON.stringify([L.elev('J1'), L.elev('J2'), L.following('J1')]));
+		// A moved follower still queued (inside its 600 ms window) does not make the Replace two Undo steps.
+		L.reset(L.GEO); L.setElevSource('value');
+		['J1', 'J2', 'J3'].forEach((id, i) => { L.addNode('junction', 0, 0); L.place(id, -122.4, 37.8 + i * 0.001); L.setElev(id, 11 * (i + 1)); });
+		L.snapshot(); L.tick('J1', true); await wait();
+		L.move('J1', -122.39, 37.8);
+		ok('867 replace: a follower is queued by its move', L.movedQueued() === 1);
+		L.replaceFollow('junction', 'yes'); await wait();
+		ok('867 replace: the others follow now', L.following('J2') && L.following('J3'));
+		L.undo();
+		ok('867 replace: with a moved follower queued, one Undo restores the ticks and the elevations together', !L.following('J2') && !L.following('J3') && L.elev('J2') === 22 && L.elev('J3') === 33, JSON.stringify([L.following('J2'), L.elev('J2'), L.elev('J3')]));
+		L.reset(L.GEO); L.setElevSource('value');
+		['J1', 'J2'].forEach((id, i) => { L.addNode('junction', 0, 0); L.place(id, -122.4, 37.8 + i * 0.001); L.setElev(id, 11 * (i + 1)); });
 		// Mapbox DEM, with Follow DEM, then Mapbox DEM once over it: the second clears the ticks, and one Undo restores them with the elevations.
 		L.snapshot(); L.replaceFollow('junction', 'yes'); await wait();
 		const eFol = [L.elev('J1'), L.elev('J2')];
