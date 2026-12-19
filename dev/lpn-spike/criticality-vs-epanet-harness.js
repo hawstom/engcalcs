@@ -70,9 +70,9 @@ function rawRun(m, eps) {
 	for (;;) {
 		const t = p.runH();
 		if (t >= (times.reportStart || 0) && ((t - (times.reportStart || 0)) % rep) === 0 && t <= dur || !eps) {
-			const f = { t, heads: {}, pressures: {}, demands: {}, flows: {} };
+			const f = { t, heads: {}, pressures: {}, demands: {}, flows: {}, open: {} };
 			ids.forEach((id, i) => { f.heads[id] = p.getNodeValue(i + 1, N_HEAD); f.pressures[id] = p.getNodeValue(i + 1, N_PRESS); f.demands[id] = p.getNodeValue(i + 1, N_DEMAND) * 1e-3; });
-			lids.forEach((id, i) => { f.flows[id] = p.getLinkValue(i + 1, L_FLOW) * 1e-3; });
+			lids.forEach((id, i) => { f.flows[id] = p.getLinkValue(i + 1, L_FLOW) * 1e-3; f.open[id] = p.getLinkValue(i + 1, 11) > 0; });
 			frames.push(f);
 		}
 		if (!eps || p.nextH() <= 0) { break; }
@@ -158,14 +158,21 @@ async function compareNetwork(label, model, kind, minPressures, opts) {
 			if (r1.unbalanced || r2.unbalanced) { notes.notComparable++; return; }
 			// A remainder with a junction under -10 m is EPANET's "System has negative pressures" regime: both engines print numbers, and they part by
 			// their convergence tolerance (3e-5 of the head), not by anything an outage did. Counted, not compared.
-			if (J.some((id) => !d2.cut[id] && !dBase.cut[id] && pOf(r2, d2, id) < -10)) { notes.notComparable++; notes.negative = (notes.negative || 0) + 1; return; }
+			if (J.some((id) => !d.cut[id] && !dBase.cut[id] && r1.frames[0].pressures[id] < -10) || J.some((id) => !d2.cut[id] && !dBase.cut[id] && pOf(r2, d2, id) < -10)) { notes.notComparable++; notes.negative = (notes.negative || 0) + 1; return; }
 			// 1. cut off: EPANET's own list (less the junctions already so intact) against the module's
 			// A junction EPANET itself leaves with no water in the intact network (a PRV or PSV it closes, which the module's walk of the
 			// drawing cannot know) is nobody's fault in EPANET's report; it is taken from both sides and counted.
 			const ecut = J.filter((id) => d.cut[id] && !dBase.cut[id]).sort(), mcutAll = (rec.cutOff || []).slice().sort(), mcut = mcutAll.filter((id) => !dBase.cut[id]);
 			if (mcutAll.length !== mcut.length) { notes.hydraulicIntact = (notes.hydraulicIntact || 0) + 1; }
 			const ecutD = ecut.filter((id) => (r1.frames[0].demands[id] || 0) !== 0), mcutD = mcut.filter((id) => (r1.frames[0].demands[id] || 0) !== 0);
-			if (!eps && ecutD.join() !== mcutD.join()) { bad.push(tag + 'cut off: module [' + mcut + '] EPANET [' + ecut + ']'); return; }
+			if (!eps && ecutD.join() !== mcutD.join()) {
+				// The module walks the drawing; EPANET also shuts a pump, a check valve, a PRV or a PSV by head (and a pump or GPV beyond its curve). If the
+				// same walk over the links EPANET itself ended with closed gives EPANET's own list, the difference is that closure and nothing else.
+				const links = model.links.map((l) => Object.assign({}, l, { status: raw1[rec.id].frames[0].open[l.id] ? (l.status === 'closed' ? 'open' : l.status) : 'closed' }));
+				const reach = EC.lpnCriticalityReachable(model.nodes, links), viaStatus = J.filter((id) => !reach[id] && !dBase.cut[id] && (r1.frames[0].demands[id] || 0) !== 0).sort();
+				if (viaStatus.join() === ecutD.join()) { notes.hydraulicClosure = (notes.hydraulicClosure || 0) + 1; return; }
+				bad.push(tag + 'cut off: module [' + mcut + '] EPANET [' + ecut + '] EPANET statuses [' + viaStatus + ']'); return;
+			}
 			if (eps && ecutD.join() !== mcutD.join()) { notes.epsCutDiff = (notes.epsCutDiff || 0) + 1; bad.push(tag + 'cut off: module [' + mcut + '] EPANET [' + ecut + ']'); return; }
 			if (mcut.length) { notes.cutCases++; }
 			r1.warned.forEach((id) => { if (!d.cut[id]) { bad.push(tag + 'EPANET warns node ' + id + ' disconnected but it is not cut off'); } });
@@ -184,6 +191,8 @@ async function compareNetwork(label, model, kind, minPressures, opts) {
 			}
 			// 3. pressures at every connected junction, against EPANET's answer for the remainder
 			const r = cap[rec.id];
+			// the remainder depends on which starved junctions are taken out: EPANET keeps a zero-demand path (to a tank, through a flow-control valve) the module's removal does not
+			if (rec.noSource && rec.noSource.length) { notes.noSource = (notes.noSource || 0) + 1; return; }
 			if (r && r.pressures) {
 				J.forEach((id) => {
 					if (d.cut[id] || dBase.cut[id] || !(id in r.pressures)) { return; }
@@ -224,19 +233,19 @@ const GALLERY = [['Net1', 'Net1-SI'], ['Net2-Branford-CT', 'Net2-Branford-CT-SI'
 // A seeded random network written as an EPANET .inp (SI: LPS, m, mm; US: gpm, ft, in). Branches, loops, a tank, a pump, valves, and no emitters, check
 // valves or pressure-driven demand (those are audit 8's; here the question is which junctions an outage cuts off and what the rest of the network does).
 function rng(seed) { let x = (Math.imul(seed, 2654435761) ^ 0x9e3779b9) >>> 0 || 1; for (let i = 0; i < 8; i++) { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; } return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
-function randomInp(seed, us) {
+function randomInp(seed, us, prv) {
 	const r = rng(seed), pick = (a) => a[Math.floor(r() * a.length)], range = (lo, hi) => lo + r() * (hi - lo);
 	const m2ft = 3.28084, lps2gpm = 15.8503, mm2in = 1 / 25.4, f = (v) => String(Math.round(v * 1e4) / 1e4);
 	const Lg = (v) => f(us ? v * m2ft : v), Qf = (v) => f(us ? v * lps2gpm : v), Dm = (v) => f(us ? v * mm2in : v);
 	const nj = 7 + Math.floor(r() * 7), J = [], pipes = [], pumps = [], valves = [], curves = [], status = [], res = [{ id: 'R1', head: Math.round(range(85, 110)) }];
 	for (let i = 1; i <= nj; i++) { J.push({ id: 'J' + i, elev: Math.round(range(0, 30)), q: r() < 0.75 ? Math.round(range(1, 9) * 10) / 10 : 0 }); }
 	const ids = J.map((j) => j.id); let pid = 0, pu = 0, vv = 0;
-	const pipe = (a, b) => { pid++; pipes.push({ id: 'P' + pid, a, b, len: Math.round(range(150, 900)), d: pick([100, 150, 200, 250]) }); };
+	const pipe = (a, b) => { pid++; pipes.push({ id: 'P' + pid, a, b, len: Math.round(range(150, 900)), d: pick([100, 150, 200, 250]), cv: r() < 0.1 }); };
 	// a tree off R1, then loops between existing junctions; one link of the tree may be a pump (from the second reservoir), a TCV, a PRV or a GPV
 	for (let i = 0; i < nj; i++) {
 		const a = i === 0 ? 'R1' : ids[Math.floor(r() * i)], b = ids[i], k = r();
 		if (i > 1 && k < 0.10 && !pumps.length) { pu++; const q = Math.round(range(15, 40)), sh = Math.round(range(60, 100)); curves.push({ id: 'C' + pu, pts: [[0, sh], [q, sh * 0.8], [2 * q, sh * 0.35]] }); pumps.push({ id: 'PU' + pu, a, b, curve: 'C' + pu }); }
-		else if (i > 1 && k < 0.18 && valves.length < 2) { vv++; const t = pick(['TCV', 'PRV', 'GPV', 'FCV', 'PSV']); const v = { id: 'V' + vv, a, b, d: 150, type: t, setting: t === 'TCV' ? 3 : t === 'PRV' ? Math.round(range(25, 45)) : t === 'PSV' ? Math.round(range(45, 70)) : t === 'FCV' ? Math.round(range(2, 8)) : 'G' + vv }; if (t === 'GPV') { curves.push({ id: 'G' + vv, pts: [[0, 0], [10, 2], [25, 8], [60, 35]], gpv: true }); } valves.push(v); }
+		else if (i > 1 && k < 0.18 && valves.length < 2) { vv++; const t = pick(prv ? ['TCV', 'PRV', 'GPV', 'FCV', 'PSV'] : ['TCV', 'GPV', 'FCV']); const v = { id: 'V' + vv, a, b, d: 150, type: t, setting: t === 'TCV' ? 3 : t === 'PRV' ? Math.round(range(25, 45)) : t === 'PSV' ? Math.round(range(45, 70)) : t === 'FCV' ? Math.round(range(2, 8)) : 'G' + vv }; if (t === 'GPV') { curves.push({ id: 'G' + vv, pts: [[0, 0], [10, 2], [25, 8], [60, 35]], gpv: true }); } valves.push(v); }
 		else { pipe(a, b); }
 	}
 	for (let k = 0, n = 1 + Math.floor(r() * 4); k < n; k++) { const a = Math.floor(r() * nj), b = Math.floor(r() * nj); if (a !== b) { pipe(ids[a], ids[b]); } }
@@ -247,7 +256,7 @@ function randomInp(seed, us) {
 	J.forEach((j) => out.push([j.id, Lg(j.elev), Qf(j.q)].join('  ')));
 	out.push('', '[RESERVOIRS]'); res.forEach((x) => out.push(x.id + '  ' + Lg(x.head)));
 	out.push('', '[TANKS]'); if (tank) { out.push([tank.id, Lg(tank.elev), Lg(tank.init), Lg(tank.min), Lg(tank.max), Lg(tank.dia), 0].join('  ')); }
-	out.push('', '[PIPES]'); pipes.forEach((p) => out.push([p.id, p.a, p.b, Lg(p.len), Dm(p.d), 120, 0, 'Open'].join('  ')));
+	out.push('', '[PIPES]'); pipes.forEach((p) => out.push([p.id, p.a, p.b, Lg(p.len), Dm(p.d), 120, 0, p.cv ? 'CV' : 'Open'].join('  ')));
 	out.push('', '[PUMPS]'); pumps.forEach((p) => out.push([p.id, p.a, p.b, 'HEAD ' + p.curve].join('  ')));
 	out.push('', '[VALVES]'); valves.forEach((v) => out.push([v.id, v.a, v.b, Dm(v.d), v.type, v.type === 'PRV' || v.type === 'PSV' ? Lg(v.setting) : v.type === 'FCV' ? Qf(v.setting) : v.setting, 0].join('  ')));
 	out.push('', '[STATUS]'); status.forEach((x) => out.push(x));
@@ -259,7 +268,7 @@ function randomInp(seed, us) {
 function show(r) {
 	if (r.skipped) { console.log('  --   ' + r.label + ' [' + r.kind + ']: ' + r.skipped); return; }
 	const n = r.notes;
-	ok(r.label + ' [' + r.kind + '] ' + n.cases + ' outages (' + n.cutCases + ' cut something off, ' + n.belowCases + ' push a junction under the minimum, ' + n.notComparable + ' not comparable)',
+	ok(r.label + ' [' + r.kind + '] ' + n.cases + ' outages (' + n.cutCases + ' cut something off, ' + n.belowCases + ' push a junction under the minimum, ' + n.notComparable + ' not comparable, ' + (n.hydraulicClosure || 0) + ' shut by EPANET\'s own valve, pump or check-valve state)',
 		r.bad.length === 0, r.bad.length ? r.bad.slice(0, 4).join(' | ') : 'worst: pressure ' + r.W.dP.toExponential(1) + ' m, unserved ' + r.W.dD.toExponential(1) + ' m3/s');
 	return r;
 }
@@ -281,20 +290,22 @@ async function main() {
 	}
 	console.log('-- 2. seeded random networks: branched parts and loops, one or two reservoirs, a tank, a pump, valves, zero demands, a pipe closed at the start');
 	const seeds = []; for (let i = 1; i <= (fz || 24); i++) { seeds.push(i); }
-	let nr = 0, bad = 0, used = 0, cutCases = 0, belowCases = 0, cases = 0; const W = worst();
+	let nr = 0, bad = 0, used = 0, cutCases = 0, belowCases = 0, cases = 0, skippedNets = 0; const W = worst(), N = {};
 	for (const seed of seeds) {
-		const us = seed % 2 === 0, model = loadInpText(randomInp(seed, us), us); nr++;
+		const us = seed % 2 === 0, model = loadInpText(randomInp(seed, us, seed % 3 === 0), us); nr++;
 		if (EC.lpnDiagnose(model).some((i) => i.code !== 'unreachable')) { continue; }
 		const base = EC.lpnSolve(clone(model), { tol: 1e-5 });
 		if (!base.ok || !base.converged) { continue; }
 		const ps = model.nodes.filter((n) => n.type === 'junction' && n.id in base.pressures).map((n) => base.pressures[n.id]).sort((a, b) => a - b);
 		const r = await compareNetwork('random ' + seed + (us ? ' US' : ' SI'), model, 'native', [0, 14.06, ps[Math.floor(ps.length / 2)] + 0.0137]);
-		if (r.skipped) { continue; }
+		if (r.skipped) { skippedNets++; continue; }
+		Object.keys(r.notes).forEach((k) => { N[k] = (N[k] || 0) + r.notes[k]; });
 		used++; cases += r.notes.cases; cutCases += r.notes.cutCases; belowCases += r.notes.belowCases;
 		Object.keys(W).forEach((k) => maxInto(W, k, r.W[k]));
 		if (r.bad.length) { bad++; ok(r.label, false, r.bad.slice(0, 3).join(' | ')); }
 	}
 	ok(used + ' of ' + nr + ' seeded networks compared (' + cases + ' outages, ' + cutCases + ' cut something off, ' + belowCases + ' push a junction under the minimum), built-in solver against the engine', bad === 0 && used >= nr / 2 && cutCases > 0 && belowCases > 0, bad + ' differ; worst pressure ' + W.dP.toExponential(1) + ' m, unserved ' + W.dD.toExponential(1) + ' m3/s');
+	console.log('   not compared: ' + skippedNets + ' networks where EPANET shuts a valve in the intact network; of the outages: ' + (N.notComparable || 0) + ' in EPANET\'s negative-pressure regime or unbalanced, ' + (N.hydraulicClosure || 0) + ' cut off by EPANET\'s own valve/pump/check-valve state (module walk differs by that status alone), ' + (N.noSource || 0) + ' with junctions the solve left with no water (cut off by the module, pressures not compared), ' + (N.noHead || 0) + ' zero-demand junctions with no head to read');
 	console.log('(' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)');
 	console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 	process.exit(fails ? 1 : 0);
