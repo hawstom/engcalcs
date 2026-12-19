@@ -13,7 +13,8 @@
 //   CUT OFF       every junction left with no path, through open links, to a reservoir or a tank.
 //                 Found by walking the graph, never by watching a solve fail: a junction with no
 //                 source is not a small pressure, it is a question with no answer.
-//   NOT SERVED    the sum of the cut-off junctions' demands at this time step.
+//   NOT SERVED    the sum of the cut-off junctions' demands at this time step (consumers only: a junction
+//                 with a negative demand is an inflow, and its loss is not demand unserved).
 //   BELOW MINIMUM every junction still connected whose pressure falls below the caller's minimum
 //                 -- and that was NOT already below it with nothing broken. A junction that fails
 //                 with the whole network intact would otherwise appear on every row, which says
@@ -54,9 +55,19 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		return EngCalcs.lpnIsFixedHead ? EngCalcs.lpnIsFixedHead(n) : (n.type === 'reservoir' || n.type === 'tank');
 	}
 
-	// Which nodes can reach a reservoir or a tank through links that are not closed. The same walk
-	// EngCalcs.lpnDiagnose makes for its 'unreachable' check, so the two agree on what "no path"
-	// means: a closed link carries nothing, and every other link carries in both directions.
+	// A link EPANET lets water through in one direction only: a pump (it closes at reverse flow), a
+	// check-valve pipe, a PRV and a PSV (each closes at reverse flow). A TCV, PBV, GPV, FCV (which, unable
+	// to hold its flow, acts as open) and an ordinary pipe pass water both ways.
+	function oneWay(l) {
+		var vt = l.type === 'valve' ? String(l.valveType || 'TCV').toUpperCase() : '';
+		return l.type === 'pump' || (l.type === 'pipe' && l.status === 'cv') || vt === 'PRV' || vt === 'PSV';
+	}
+
+	// Which nodes can be reached from a reservoir or a tank through links that are not closed, water
+	// going the way each link allows. A closed link carries nothing; a one-way link carries water from
+	// its start node to its end node only, so a junction whose only way out of the network is the
+	// suction side of a pump has no source (random network 1 of the audit: pipe 5 broken left J5 with
+	// the pump's suction as its one link, and EPANET reports it disconnected at -3.2e6 m).
 	function reachable(nodes, links) {
 		var adj = {}, seen = {}, queue = [], i, id, l;
 		for (i = 0; i < nodes.length; i++) { adj[nodes[i].id] = []; }
@@ -64,7 +75,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			l = links[i];
 			if (l.status === 'closed' || !adj[l.from] || !adj[l.to]) { continue; }
 			adj[l.from].push(l.to);
-			adj[l.to].push(l.from);
+			if (!oneWay(l)) { adj[l.to].push(l.from); }
 		}
 		for (i = 0; i < nodes.length; i++) {
 			if (isFixed(nodes[i])) { seen[nodes[i].id] = true; queue.push(nodes[i].id); }
@@ -229,7 +240,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		model.nodes.forEach(function (n) {
 			if (n.type === 'junction') {
 				isJunction[n.id] = true;
-				demandOf[n.id] = (typeof n.demand === 'number' && isFinite(n.demand)) ? n.demand : 0;
+				// A negative demand is an inflow (Net2's junction 1): cutting it off loses supply, not demand, and
+				// netting it against the consumers cut off beside it printed a negative "demand not served".
+				demandOf[n.id] = (typeof n.demand === 'number' && isFinite(n.demand) && n.demand > 0) ? n.demand : 0;
 			}
 		});
 
@@ -312,7 +325,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				rec.unserved = 0;
 				baseFrames.forEach(function (f) {
 					var sum = 0;
-					cut.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d)) ? d : 0; });
+					cut.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d) && d > 0) ? d : 0; });
 					if (sum > rec.unserved) { rec.unserved = sum; rec.unservedAt = f.t; }
 				});
 			} else if (baseFrames) { rec.unserved = 0; }
