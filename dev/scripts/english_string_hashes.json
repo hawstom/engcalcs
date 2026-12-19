@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-11-01",
-    "count": 3378,
+    "count": 3377,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -8346,7 +8346,6 @@
         "lpn_inp_drop_other_options": "ce4331153ea32e205034738833ac9ec5015d09bd",
         "lpn_inp_drop_patterns": "2023ec860a58a38523522c27a8584810ee33837e",
         "lpn_inp_drop_pressure_unit": "e97ea2dfdd993e5f3f4f60b932babe790d8af19d",
-        "lpn_inp_drop_pump_other": "a2fb002123b214c66fa396c709638b4ed7c020fe",
         "lpn_inp_drop_pump_speed": "9ed560116830e6d68418e5149383f1b3d5d318e8",
         "lpn_inp_drop_quality": "e7408141ab44188aa2d1696ba7a7bb55be926a84",
         "lpn_inp_drop_quality_options": "bc1077ac6e9ead437fd1bae600eda5bd23050398",
@@ -16482,10 +16481,6 @@
         },
         "lpn_inp_drop_pressure_unit": {
             "words": 55,
-            "ends_sentence": true
-        },
-        "lpn_inp_drop_pump_other": {
-            "words": 25,
             "ends_sentence": true
         },
         "lpn_inp_drop_pump_speed": {

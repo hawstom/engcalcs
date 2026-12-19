@@ -532,7 +532,21 @@
 					ph0 = pumpEps ? link.h0Base : link.h0,
 					pa = pumpEps ? link.aBase : link.a,
 					pStatus = (eps && link.statusBase !== undefined) ? link.statusBase : link.status;
-				if (ph0 > 0 || pa > 0) {
+				if (link.power > 0) {
+					// **A CONSTANT-POWER PUMP** (EPANET's `POWER`, kW under LPS; input3.c pumpdata()). The text states the power as typed, but THE
+					// ENGINE IS HANDED IT AGAIN THROUGH THE API (setPumpPowers()), because the vendored engine converts a file's kW to hp twice: EPANET 2.2
+					// input1.c convertunits() divides the stated kW by Ucf[POWER] (0.7457) once, and 2.3.x (validate.c constpowerpump(), at openH) divides
+					// again unless the project's units were switched to US first. EN_PUMP_POWER skips the first division, so one remains, as 2.2 has it
+					// (pump-power-harness.js section 0). No curve, and no affinity scaling
+					// baked in anywhere, so the SPEED goes out as itself: the instant's (`pumpSpeed`, the pattern's multiplier included)
+					// for a single solve, and under `eps` the pump's own speed or its PATTERN, as for a curve pump. EPANET cubes the speed
+					// (hydcoeffs.c pumpcoeff(): R * setting^(2 - N), N = -1), as the built-in solver does.
+					pumpsWritten[link.id] = 1;
+					pumps.push(' ' + link.id + '  ' + link.from + '  ' + link.to + '  POWER ' + link.power +
+						(eps ? (link.speedPattern ? '  PATTERN ' + link.speedPattern : (link.speed !== undefined && link.speed !== 1 ? '  SPEED ' + link.speed : ''))
+							: (link.pumpSpeed > 0 && link.pumpSpeed !== 1 ? '  SPEED ' + link.pumpSpeed : '')));
+					if (pStatus === 'closed') { statuses.push(' ' + link.id + '  Closed'); }
+				} else if (ph0 > 0 || pa > 0) {
 					// Our curve is H = h0 - a Q^b, and EPANET fits exactly that form to a 3-point
 					// HEAD curve -- so three points sampled off our own curve round-trip it
 					// rather than approximating it, PROVIDED the first sample sits at Q = 0.
@@ -1190,6 +1204,19 @@
 		var real = link.curveSI || [];
 		return real.length > 0 && !!EngCalcs.lpnPumpFromCurve(real).custom;
 	}
+	// **THE POWER OF EVERY CONSTANT-POWER PUMP, GIVEN TO THE ENGINE THROUGH THE API** (see the POWER writer in lpnToInp for why not the
+	// file's own text). EN_PUMP_POWER stores the number as the engine's `Km` with no conversion, and openH then divides it by Ucf[POWER] once
+	// (validate.c constpowerpump(): R = -8.814 Km / Ucf[POWER]). Ucf[POWER] is 0.7457 while the engine is in an SI flow unit and 1 once
+	// it has been switched to a US one, so the number is kilowatts in the first case and horsepower in the second: `engineUs` says which.
+	// Call it after the last flow-unit switch and before openH.
+	var EN_PUMP_POWER = 18, ENGINE_KW_PER_HP = 0.7457;
+	function setPumpPowers(p, model, engineUs) {
+		var i, l;
+		for (i = 0; i < model.links.length; i++) {
+			l = model.links[i];
+			if (l.type === 'pump' && l.power > 0) { p.setLinkValue(p.getLinkIndex(l.id), EN_PUMP_POWER, engineUs ? l.power / ENGINE_KW_PER_HP : l.power); }
+		}
+	}
 	function pumpCurveSamples(link, h0, a) {
 		var real = link.curveSI || [], pts = [0, 0.5, 0.9], xs = [], ys = [], j, q, qMax;
 		if (isCustomCurve(link)) {
@@ -1209,11 +1236,14 @@
 	}
 
 	function isCurvedPump(link) {
-		// Must stay identical to the test in lpnToInp's [PUMPS] writer: a pump with no curve is
+		// Must stay identical to the test of lpnToInp's [PUMPS] writer for a HEAD row: a pump with neither a curve nor a power is
 		// written there as a short fat pipe, so it is a PIPE to every setter below. The two are
 		// held together by dev/lpn-spike/session-harness.js, which parses lpnToInp's own output.
-		return link.type === 'pump' && (link.h0 > 0 || link.a > 0);
+		// A pump with a power (isPowerPump) is the writer's other [PUMPS] row, a POWER row: a pump to the engine, with no curve for
+		// a setter to push (its power is set through setPumpPowers() and is in the signature).
+		return link.type === 'pump' && !(link.power > 0) && (link.h0 > 0 || link.a > 0);
 	}
+	function isPowerPump(link) { return link.type === 'pump' && link.power > 0; }
 
 	/**
 	 * The warm path's curve, and it is the SAME answer lpnToInp's [CURVES] writer states -- one
@@ -1341,7 +1371,7 @@
 			// type through a setter is not possible anyway: EPANET fixes a link's type when the
 			// file is read.
 			parts.push('l' + l.id + '\u0001' + l.type + '\u0001' + l.from + '\u0001' + l.to + '\u0001' + (l.valveFixed || '') +
-				'\u0001' + (isCurvedPump(l) ? 'c' : 'p') +
+				'\u0001' + (isCurvedPump(l) ? 'c' : (isPowerPump(l) ? 'w' + l.power + ':' + l.pumpSpeed : 'p')) +
 				// **HOW MANY POINTS A PUMP'S CURVE HAS IS A TOPOLOGY FACT** (Task 586). EPANET
 				// decides what KIND of pump curve it is holding -- a fitted power law or a
 				// piecewise-linear custom curve -- when the file is read, and setCurve() on a
@@ -1479,6 +1509,7 @@
 			var p = new mod.Project(ws);
 			ws.writeFile('net.inp', built.inp);
 			p.open('net.inp', 'net.rpt', 'net.out');
+			setPumpPowers(p, model, false);   // the session stays in LPS
 			var s = {
 				ws: ws, project: p, sig: sig, moduleUrl: moduleUrl || null,
 				warnings: built.warnings, nodeIdx: {}, linkIdx: {}, curveIdx: {}
@@ -1540,8 +1571,8 @@
 				pts = pumpCurvePoints(l);
 				p.setCurve(s.curveIdx[l.id], pts.x, pts.y);
 			} else if (l.type === 'pump') {
-				// Curveless pump: a stand-in pipe whose geometry lpnToInp fixes from the method,
-				// and the method is in the signature. Only its status can change.
+				// A constant-power pump (a POWER row: its power is in the signature and was set when the session opened), or a curveless one,
+				// a stand-in pipe whose geometry lpnToInp fixes from the method, and the method is in the signature. Only its status can change.
 			} else if (l.virtual) {
 				// A virtual pipe (Task 822) is the same stand-in: its geometry is fixed, only its status moves.
 			} else if (l.type === 'valve') {
@@ -2299,6 +2330,7 @@
 							ru = null;
 						}
 					}
+					setPumpPowers(p, model, !!(ru && ru.code <= 4));   // EN_FlowUnits 0-4 (CFS, GPM, MGD, IMGD, AFD) are the US ones   // after the last flow-unit switch above, before openH
 					// The engine writes its own report only when it is asked to. Level 1 is the
 					// status report -- what balanced in how many trials, which control fired, which
 					// tank filled -- which is the half of EPANET's report that says what HAPPENED.

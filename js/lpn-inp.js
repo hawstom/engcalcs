@@ -1343,15 +1343,27 @@
 					// the whole of what the pump stores about its curve -- so Net3's curves `1` and
 					// `2` stay `1` and `2`, and a five-point curve keeps all five points because
 					// nothing on this path truncates one any more.
+					// EPANET (input3.c pumpdata()) keeps the LAST of POWER and HEAD on a row; the other is discarded, and said so.
+					if (pump.power !== undefined) { delete pump.power; if (pump.tok) { delete pump.tok.power; } drop('pump-power-and-curve', [r[0]], r[j + 1], 'link'); }
 					pump.curveId = r[j + 1];
 					curveKind(r[j + 1], 'head');
 					if (!(curves[r[j + 1]] || []).length) { drop('pump-curve-missing', [r[0]], r[j + 1], 'link'); }
 					j++;
 				} else if (kw === 'POWER') {
-					// A constant-power pump is H = P/(rho g Q) -- a different law from the one this
-					// page's solver carries, and not expressible as three points on ours. Imported
-					// as a curveless pump (a lossless connection) and reported.
-					drop('pump-constant-power', [r[0]], r[j + 1], 'link');
+					// **A CONSTANT-POWER PUMP KEEPS ITS POWER AS THE FILE STATED IT** (kW in an SI file, hp in a US one,
+					// which is the unit the page shows it in -- EngCalcs.lpnPowerUnit), token and all, so an unedited
+					// export writes back what came in. Both solvers run EPANET's own law for it (EngCalcs.lpnPowerPumpCoeffs).
+					// A value EPANET refuses (not a number above 0, input3.c pumpdata() error 202) is reported by name and kept
+					// verbatim (`powerRaw`), so the export writes the file's own text back and both engines refuse the pump by
+					// name (EngCalcs.lpnDiagnose, 'pump-power-invalid'), as EPANET refuses the file.
+					var pw = num(r[j + 1], 0);
+					if (pw > 0) {
+						if (pump.curveId) { drop('pump-power-and-curve', [r[0]], pump.curveId, 'link'); delete pump.curveId; }
+						pump.power = mergeTok(pump, 'power', r[j + 1], pw);
+					} else {
+						drop('pump-power-invalid', [r[0]], r[j + 1], 'link');
+						pump.powerRaw = String(r[j + 1] === undefined ? '' : r[j + 1]);
+					}
 					j++;
 				} else if (kw === 'SPEED') {
 					// A RELATIVE SPEED, dimensionless: 1 is the curve as drawn, 0.9 is the same
@@ -2050,6 +2062,16 @@
 		}
 		if (!sys) { sys = (lengthUnit === 'ft' || diameterUnit === 'in') ? 'us' : 'si'; }
 		return FILE_UNITS[sys].press;
+	};
+
+	/**
+	 * The unit a constant-power pump's power is stated in: horsepower for a US flow keyword, kilowatts otherwise,
+	 * which is the unit EPANET's own [PUMPS] POWER is in (input1.c Ucf[POWER]). Decided like the pressure unit
+	 * above: by the flow unit, and by the length and diameter units when that flow unit names no keyword.
+	 * Returns the unit's name as lib/Units.lib.php's 'power' family spells it ('hp', 'kw').
+	 */
+	EngCalcs.lpnPowerUnit = function (flowUnit, lengthUnit, diameterUnit) {
+		return EngCalcs.lpnFilePressureUnit(flowUnit, lengthUnit, diameterUnit) === 'psi' ? 'hp' : 'kw';
 	};
 
 	/**
@@ -3141,7 +3163,7 @@
 		// The properties a document stores under their own name rather than an underscore, which
 		// every one became overridable as (Tom, 2026-10-12; LPN_BARE_PROP in js/looped-network.js).
 		var BARE = { demFollow: 1, elev: 1, bottomElev: 1, minLevel: 1, maxLevel: 1, tankDiameter: 1, volCurve: 1, minVolume: 1, overflow: 1, mixingModel: 1, mixingFraction: 1,
-			headPattern: 1, speed: 1, speedPattern: 1 };
+			headPattern: 1, speed: 1, speedPattern: 1, power: 1 };
 		// A caller's resolver written before then reads `_prop` only; a bare one it cannot find is
 		// read off the element, which is what Base holds.
 		var effIn = typeof opts.effective === 'function' ? opts.effective : function (el, prop) { return el['_' + prop]; },
@@ -3541,7 +3563,18 @@
 				var cname = eff(lk, 'curveId'),
 					pcurve = cname ? curveById[cname] : null,
 					pts = pcurve ? EngCalcs.lpnCurvePoints(pcurve) : [];
-				if (pts.length) {
+				var ppow = eff(lk, 'power'),
+					powBad = !(typeof ppow === 'number' && isFinite(ppow) && ppow > 0) && !pts.length && lk.powerRaw !== undefined;
+				if ((typeof ppow === 'number' && isFinite(ppow) && ppow > 0) || powBad) {
+					// **A CONSTANT-POWER PUMP** states `POWER p` in place of `HEAD c`, in the file's own power unit (kW or hp,
+					// the unit the page shows it in), with the same SPEED / PATTERN pairs and the same token rule as a curve pump.
+					var powRow = [lk.id, lk.from, lk.to, 'POWER ' + (powBad ? lk.powerRaw : n(PLAIN, lk, 'power', ppow))],
+						psp2 = eff(lk, 'speed');
+					if (typeof psp2 === 'number' && isFinite(psp2) && psp2 !== 1) { powRow.push('SPEED ' + n(PLAIN, lk, 'speed', psp2)); }
+					if (eff(lk, 'speedPattern')) { powRow.push('PATTERN ' + String(eff(lk, 'speedPattern'))); }
+					pumps.push(row(powRow) + descOf(lk));
+					if (status === 'Closed') { statuses.push(row([lk.id, 'Closed'])); }
+				} else if (pts.length) {
 					// **KEYWORD-VALUE PAIRS, AND ONLY THE ONES THIS PUMP ACTUALLY STATES** (Task
 					// 248.02). EPANET reads a [PUMPS] row as `HEAD c [SPEED s] [PATTERN p]` in any
 					// order; a speed of exactly 1 is EPANET's own default, so writing it would put a

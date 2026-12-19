@@ -59,9 +59,19 @@ async function truth(EngCalcs, model, wantReport) {
 	return truthOfInp(EngCalcs, model, built.inp, wantReport);
 }
 // The same on any .inp text (the ORIGINAL file, to see what an export drops); `model` names the nodes for the full-tank hold.
+// The vendored engine (2.3.x) converts an SI file's POWER kW to hp twice; EPANET 2.2 (and the page, through EN_PUMP_POWER: js/lpn-epanet.js
+// setPumpPowers) once. The reference engine is handed an SI file's POWER times 0.7457 so that it runs the physical pump (pump-power-harness.js section 0).
+function engineSiPower(inp) {
+	if (!/^\s*Units\s+(LPS|LPM|MLD|CMH|CMD)\b/mi.test(inp)) { return inp; }
+	let sec = '';
+	return inp.split('\n').map((ln) => {
+		const m = /^\s*\[(\w+)\]/.exec(ln); if (m) { sec = m[1].toUpperCase(); return ln; }
+		return sec === 'PUMPS' ? ln.replace(/(\bPOWER\s+)([-+0-9.eE]+)/i, (x, k, v) => k + Number((parseFloat(v) * 0.7457).toPrecision(15))) : ln;
+	}).join('\n');
+}
 async function truthOfInp(EngCalcs, model, inpText, wantReport) {
 	await engine(EngCalcs);
-	const built = { inp: inpText };
+	const built = { inp: engineSiPower(inpText) };
 	const p = new MODULE.Project(WS);
 	WS.writeFile('e.inp', built.inp);
 	p.open('e.inp', 'e.rpt', 'e.out');
@@ -123,4 +133,4 @@ function diff(n, t) {
 	if (!close(n.totalCostPerDay, totT, REL_TOL, REL_TOL * Math.max(totT, 1e-12))) { good = false; detail += ` total ${n.totalCostPerDay} vs ${totT};`; }
 	return { good, worst, detail };
 }
-module.exports = { truth, truthOfInp, engine, energyFromBinary, energyFromReport, diff, USAGE_TOL, REL_TOL, EFF_REL };
+module.exports = { truth, truthOfInp, engineSiPower, engine, energyFromBinary, energyFromReport, diff, USAGE_TOL, REL_TOL, EFF_REL };

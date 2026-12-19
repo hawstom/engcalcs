@@ -2299,7 +2299,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Simpul-simpul ini memiliki kebutuhan ya
 $ec_lang['lpn_inp_drop_emitters']='Simpul-simpul ini memiliki koefisien sprinkler atau kebocoran. Koefisien itu disimpan dan ikut diselesaikan, dan setiap simpul menampilkannya di kotak Koefisien emiter pada propertinya.';
 $ec_lang['lpn_inp_drop_curve_long']='Kurva pompa ini memiliki lebih dari tiga titik. Titik terendah, tengah, dan tertinggi disimpan, karena halaman ini mencocokkan kurva ke paling banyak tiga titik.';
 $ec_lang['lpn_inp_drop_curve_missing']='Pompa ini merujuk pada kurva yang tidak ada dalam berkas. Pompa diimpor tanpa kurva, sehingga tidak menambahkan tinggi tekan.';
-$ec_lang['lpn_inp_drop_pump_other']='Pompa ini dijelaskan berdasarkan daya yang diambilnya, bukan berdasarkan kurva. Pompa diimpor tanpa kurva, sehingga tidak menambahkan tinggi tekan.';
 $ec_lang['lpn_inp_drop_head_pattern']='Reservoir-reservoir ini memiliki tinggi tekan yang bervariasi sepanjang proses. Polanya diimpor secara utuh, dan muka air yang ditampilkan adalah nilai pada waktu di jam.';
 $ec_lang['lpn_inp_drop_pump_speed']='Pompa-pompa ini berputar pada kecepatan selain kecepatan saat kurvanya diukur, atau berubah kecepatan sepanjang proses. Kecepatan dan polanya diimpor secara utuh, dan tinggi tekan yang ditampilkan adalah nilai pada waktu di jam.';
 $ec_lang['lpn_inp_drop_setting']='Pipa, pompa, dan katup ini memiliki pengaturan yang tidak dapat ditampung halaman ini. Elemen diimpor dalam keadaan terbuka.';

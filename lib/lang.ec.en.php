@@ -2525,7 +2525,6 @@ $ec_lang['lpn_inp_drop_assembly_malformed']='These ;ASSEMBLY lines are not in a 
 $ec_lang['lpn_inp_drop_well_tank']='These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
 $ec_lang['lpn_inp_drop_curve_long']='This pump curve had more than three points. Its lowest, middle and highest points were kept, because this page fits a curve to three points at most.';
 $ec_lang['lpn_inp_drop_curve_missing']='This pump refers to a curve that is not in the file. The pump was imported without a curve, so it adds no head.';
-$ec_lang['lpn_inp_drop_pump_other']='This pump is described by the power it draws, rather than by a curve. It was imported without a curve, so it adds no head.';
 $ec_lang['lpn_inp_drop_head_pattern']='These reservoirs have a head that varies over the run. Their patterns were imported in full, and the water level shown is the value at the time on the clock.';
 $ec_lang['lpn_inp_drop_pump_speed']='These pumps run at a speed other than the speed at which their curve was measured, or change speed over the run. The speed and its pattern were imported in full, and the head shown is the value at the time on the clock.';
 $ec_lang['lpn_inp_drop_setting']='These pipes, pumps, and valves have a setting this page cannot hold. They were imported as open.';
@@ -2910,7 +2909,7 @@ $ec_lang['lpn_notes_3_def']='Every project is a tab, and every tab is saved in t
 // H and Q are symbols -- keep them as they are in every language.
 $ec_lang['lpn_notes_5_term']='Pump curve';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_notes_5_def']='A pump curve is entered in <strong>Water</strong>, <strong>Libraries</strong>, as a <strong>Pump head</strong> curve, and the pump states that curve in <strong>Properties</strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation</strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with no curve stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.';
+$ec_lang['lpn_notes_5_def']='A pump curve is entered in <strong>Water</strong>, <strong>Libraries</strong>, as a <strong>Pump head</strong> curve, and the pump states that curve in <strong>Properties</strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation</strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.';
 // WAS "Planned additions", NAMING THREE THINGS THAT NOW SHIP (scenarios, result tables, .inp
 // export). A planned-additions list is stale the moment it is right, and it tells a returning
 // user the tool is less capable than it is, so this slot now points at what is here instead.
@@ -4791,6 +4790,12 @@ $ec_lang['lpn_demand_total_tip']='The total of the base demands of all demand ca
 $ec_lang['lpn_field_head_pattern']='Head pattern';
 $ec_lang['lpn_field_head_pattern_tip']='Pattern of this reservoir’s water level through the run. The head above is multiplied by the pattern.';
 $ec_lang['lpn_field_pump_speed']='Relative speed';
+$ec_lang['lpn_field_pump_power_kw']='Power (kW)';
+$ec_lang['lpn_field_pump_power_hp']='Power (hp)';
+$ec_lang['lpn_field_pump_power_tip']='The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.';
+$ec_lang['lpn_inp_drop_pump_power_invalid']='These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.';
+$ec_lang['lpn_diag_pump_power_invalid']='The power of these pumps is not a number above zero. State a power above zero or choose a head curve:';
+$ec_lang['lpn_inp_drop_pump_power_curve']='These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.';
 $ec_lang['lpn_field_pump_speed_tip']='Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern.';
 $ec_lang['lpn_field_speed_pattern']='Speed pattern';
 $ec_lang['lpn_field_speed_pattern_tip']='Each pattern entry gives the relative speed for that part of the run rather than scaling a base value.';

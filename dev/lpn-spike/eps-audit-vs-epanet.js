@@ -89,6 +89,8 @@ async function rawRun(inp, model, times, withQuality, sc) {
 	const U = sc || { len: 1, head: 1, press: 1, flow: 0.001 }, VOLSC = U.head * U.head * U.head;
 	const ws = new MOD.Workspace();
 	await ws.loadModule();
+	// The vendored engine (2.3.x) converts an SI file's POWER kW to hp twice (EPANET 2.2 once): see native-eps-energy-truth.js engineSiPower().
+	inp = T.engineSiPower(inp);
 	ws.writeFile('a.inp', inp);
 	const p = new MOD.Project(ws);
 	try { p.open('a.inp', 'a.rpt', 'a.out'); } catch (e) {

@@ -2299,7 +2299,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Ovi čvorovi imaju potražnje koje se m
 $ec_lang['lpn_inp_drop_emitters']='Ovi čvorovi imaju koeficijent prskalice ili curenja. Zadržan je i uključen u rješavanje, ali na ovoj stranici ga još nije moguće vidjeti ni promijeniti.';
 $ec_lang['lpn_inp_drop_curve_long']='Ova krivulja pumpe imala je više od tri točke. Zadržane su njezina najniža, srednja i najviša točka, jer ova stranica prilagođava krivulju najviše trima točkama.';
 $ec_lang['lpn_inp_drop_curve_missing']='Ova pumpa upućuje na krivulju koje nema u datoteci. Pumpa je uvezena bez krivulje, pa ne dodaje tlačnu visinu.';
-$ec_lang['lpn_inp_drop_pump_other']='Ova pumpa opisana je snagom koju troši, a ne krivuljom. Uvezena je bez krivulje, pa ne dodaje tlačnu visinu.';
 $ec_lang['lpn_inp_drop_head_pattern']='Ovi rezervoari imaju tlačnu visinu koja se mijenja tijekom pokretanja. Njihovi obrasci uvezeni su u cijelosti, a prikazana razina vode je vrijednost u trenutku koji pokazuje sat.';
 $ec_lang['lpn_inp_drop_pump_speed']='Ove pumpe rade pri brzini različitoj od one pri kojoj je izmjerena njihova krivulja ili mijenjaju brzinu tijekom pokretanja. Brzina i njezin obrazac uvezeni su u cijelosti, a prikazana tlačna visina je vrijednost u trenutku koji pokazuje sat.';
 $ec_lang['lpn_inp_drop_setting']='Ove cijevi, pumpe i ventili imaju postavku koju ova stranica ne može pohraniti. Uvezeni su kao otvoreni.';
