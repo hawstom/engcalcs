@@ -3786,7 +3786,7 @@ $ec_lang['lpn_settings_elev_source_follow']='Mapbox DEM, with Follow DEM';
 $ec_lang['lpn_follow_kept']='Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.';
 $ec_lang['lpn_follow_unavailable']='Follow DEM requires a geographic project and Mapbox DEM, which is not available here.';
 $ec_lang['lpn_follow_opened']='Elevations updated from Mapbox DEM by Follow DEM: {n}.';
-$ec_lang['lpn_settings_elev_source_unavailable']='Mapbox DEM requires a geographic project and access to Mapbox, and one of these is not available here.';
+$ec_lang['lpn_settings_elev_source_unavailable']='Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.';
 $ec_lang['lpn_settings_accuracy']='Accuracy';
 // **APPENDED TO EVERY HYDRAULICS TIP, because the box no longer shows the default** (Tom,
 // 2026-09-01: *"There's no value, and the tip states the default."*). A whole sentence with a

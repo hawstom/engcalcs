@@ -313,6 +313,7 @@ async function main() {
 		ok('4c opened as a copy: the follower was updated', !!n7 && near(+n7.elev, DEM_FT, 0.1), n7 && String(n7.elev));
 		ok('4c ...the notice keeps the Follow DEM count', notice3.indexOf(want3) >= 0, JSON.stringify(notice3));
 		ok('4c ...and the copy sentence', copyHeads.some((h) => h && notice3.indexOf(h) >= 0), JSON.stringify(notice3));
+		ok('4c ...naming the file once', notice3.split('FollowThree.lwn').length === 2, JSON.stringify(notice3));
 		// File > Revert loads the file again, and its followers are read again with it; the revert sentence and the count both stay.
 		await stubDem(P, DEM_M + 5);   // the file (saved with the copy) holds the old ground, so Revert has something to update
 		await a.makeEdit();   // Revert is offered on a tab with changes the file does not have

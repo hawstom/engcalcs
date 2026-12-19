@@ -21702,7 +21702,7 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
-		if (following && ticket.open) { setOpenNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length))); }
+		if (following && ticket.open) { setOpenNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length)), 'count'); }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
 		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
@@ -41590,7 +41590,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var proj = project;
 		function go() {
 			var ids, pts, plan, pol, ft = EngCalcs.lpnTerrainPolicy ? EngCalcs.lpnTerrainPolicy() : null;
-			if (proj !== project || !demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented() || !ft || !EngCalcs.lpnTerrainPlan) { return; }
+			if (proj !== project) { return; }
+			// A projected project is locatable only once its coordinate-system table has loaded, which at boot comes after this (Perry, 2026-12-19:
+			// Novato in EPSG:2227 came back as the last session unread), so wait for it as the other projected-project readers do.
+			if (isProjectedProject() && EngCalcs.lpnCrsLoad && EngCalcs.lpnCrsReady && !EngCalcs.lpnCrsReady()) { EngCalcs.lpnCrsLoad(go); return; }
+			if (!demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented() || !ft || !EngCalcs.lpnTerrainPlan) { return; }
 			if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) { setTimeout(go, 400); return; }
 			ids = (doc.nodes || []).filter(function (n) { return nodeDemFollowing(n) && nodeCanDemFollow(n); }).map(function (n) { return n.id; });
 			if (!ids.length) { return; }
@@ -54825,7 +54829,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				entry.dirty = false;
 			}
 			saveIndex();
-			setOpenNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name), true);   // says what importProject()'s sentence just said, better
+			setOpenNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name));   // takes the place of importProject()'s sentence, saying it better
 		}
 		// A read-only open takes NO lock -- that is what makes it read-only, and taking one would
 		// contend with the person who already has the file.
@@ -67995,7 +67999,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				syncElevSource();
 			});
 			setboxTag(row(defBody, pc.lpn_settings_elev_source || 'Elevation source', elevSrc,
-				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a geographic project and access to Mapbox, and one of these is not available here.') + ' ')
+				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.') + ' ')
 					+ pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
 			syncElevSource();   // the box opens in the state the setting already says
 		}
@@ -84351,12 +84355,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// Only while the first is still showing: a later opening of the same project starts afresh.
 	var openNoticeParts = { proj: null, parts: [], t: 0 };
 	// `supersede`: this sentence says what the last one said, better, so it takes its place.
-	function setOpenNotice(text, supersede) {
-		var now = Date.now();
+	// Every sentence but the Follow DEM count (`kind` 'count') says how the project arrived; a later one (Opened {file}. after importProject()'s, the copy's after
+	// both) takes its place rather than repeating the file name, and the Follow DEM count stays wherever it fell.
+	function setOpenNotice(text, kind) {
+		var now = Date.now(), i, opening = kind !== 'count';
 		if (openNoticeParts.proj !== project || now - openNoticeParts.t > STATUS_NOTICE_MS) { openNoticeParts = { proj: project, parts: [], t: now }; }
-		if (supersede) { openNoticeParts.parts.pop(); }
-		openNoticeParts.parts.push(text);
-		setNotice(openNoticeParts.parts.join(' '));
+		for (i = 0; opening && i < openNoticeParts.parts.length; i++) {
+			if (openNoticeParts.parts[i].opening) { openNoticeParts.parts[i] = { text: text, opening: true }; break; }
+		}
+		if (!opening || i === openNoticeParts.parts.length) { openNoticeParts.parts.push({ text: text, opening: !!opening }); }
+		setNotice(openNoticeParts.parts.map(function (q) { return q.text; }).join(' '));
 	}
 	function setNotice(text) {
 		if (statusNoticeTimer) { clearTimeout(statusNoticeTimer); statusNoticeTimer = null; }
