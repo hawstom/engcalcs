@@ -801,7 +801,9 @@
 				n = model.nodes[i];
 				if (!n.source || typeof n.source.quality !== 'number' || !isFinite(n.source.quality)) { continue; }
 				sourceRows.push(' ' + n.id + '  ' + (n.source.type || 'CONCEN') + '  ' + n.source.quality
-					+ (n.source.pattern ? '  ' + n.source.pattern : ''));
+					// The one-instant file carries no [PATTERNS], so a pattern named here is an input EPANET refuses
+					// (Error 200); Net2's source on pattern 3 made the whole static solve fail.
+					+ (eps && n.source.pattern ? '  ' + n.source.pattern : ''));
 			}
 			var react = model.reactions || {};
 			[['orderBulk', 'Order Bulk'], ['orderTank', 'Order Tank'], ['orderWall', 'Order Wall'],

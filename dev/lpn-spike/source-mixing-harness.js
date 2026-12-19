@@ -399,9 +399,29 @@ const SRC = sectionLines(FIXTURE);
 		quality: { mode: 'chemical', chemical: 'Chlorine mg/L' },
 		reactions: { bulk: {}, wall: {}, tank: {} }
 	}).inp;
-	ok('the engine input states the booster, its type and its pattern',
-		/\[SOURCES\]\n B  MASS  12  PAT1/.test(engineInp),
+	// A one-instant input carries no [PATTERNS], so it states the booster without its pattern: a pattern named
+	// there is an input EPANET refuses (Error 200; audit 13). A run over time carries both.
+	ok('the one-instant engine input states the booster and its type, and no pattern it does not carry',
+		/\[SOURCES\]\n B  MASS  12\n/.test(engineInp),
 		JSON.stringify(sectionLines(engineInp).SOURCES));
+	const epsModel = {
+		nodes: [
+			{ id: 'R', type: 'reservoir', head: 10, elev: 0 },
+			{ id: 'B', type: 'junction', elev: 0, demand: 0.01, source: { type: 'MASS', quality: 12, pattern: 'PAT1' } }
+		],
+		links: [{ id: 'P1', type: 'pipe', from: 'R', to: 'B', length: 100, diameter: 0.2, roughness: 130, k: 0, status: 'open' }],
+		method: 'hw',
+		quality: { mode: 'chemical', chemical: 'Chlorine mg/L' },
+		reactions: { bulk: {}, wall: {}, tank: {} },
+		time: {
+			times: { duration: 86400, hydraulicStep: 3600, patternStep: 3600, patternStart: 0, reportStep: 3600, reportStart: 0, startClock: 0, qualityStep: 300 },
+			patterns: [{ id: 'PAT1', multipliers: [1, 0.5] }], controls: [], warnings: []
+		}
+	};
+	const epsInp = EngCalcs.lpnToInp(epsModel, { eps: true }).inp;
+	ok('a run over time states the booster with its pattern',
+		/\[SOURCES\]\n B  MASS  12  PAT1/.test(epsInp),
+		JSON.stringify(sectionLines(epsInp).SOURCES));
 	ok('and the tank\'s mixing model and fraction',
 		/\[MIXING\]\n T  2COMP  0.35/.test(engineInp),
 		JSON.stringify(sectionLines(engineInp).MIXING));
