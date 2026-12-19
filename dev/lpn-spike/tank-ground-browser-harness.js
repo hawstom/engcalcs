@@ -130,8 +130,10 @@ async function main() {
 		const heads = await page.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_tanks table th'))
 			.map((h) => h.textContent.replace(/­/g, '').trim()));
 		const iElev = heads.findIndex((h) => h.indexOf(esElev) === 0);
-		ok(esBase + ' (Base elevation) is the column right after ' + esElev,
-			iElev >= 0 && heads[iElev + 1].indexOf(esBase) === 0, heads.join(' | '));
+		// Follow DEM sits immediately after Elevation (Tom, 2026-12-17: "It should be immediately after the Elevation column."), then Base elevation.
+		const esFollow = await a.lang('lpn_field_dem_follow');
+		ok(esFollow + ' (Follow DEM) is the column right after ' + esElev + ', and ' + esBase + ' (Base elevation) the next',
+			iElev >= 0 && heads[iElev + 1].indexOf(esFollow) === 0 && heads[iElev + 2].indexOf(esBase) === 0, heads.join(' | '));
 		ok('a Pressure column (' + esPressure + ') is in the tanks table', heads.some((h) => h.indexOf(esPressure) === 0));
 		ok('no heading reads "undefined" or is blank', heads.every((h) => h && h.indexOf('undefined') < 0));
 

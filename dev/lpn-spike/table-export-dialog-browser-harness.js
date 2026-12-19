@@ -228,7 +228,7 @@ async function main() {
 			const rows = Array.from(t.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.querySelectorAll('td')).map((td) => {
 				const i = td.querySelector('input, select');
 				if (!i) { return td.textContent.trim(); }
-				if (i.type === 'checkbox') { return i.checked ? '1' : ''; }
+				if (i.type === 'checkbox') { return i.checked ? '1' : '0'; }   // a tick column exports 1 or 0 (paneCellExportText()); Follow DEM is the first that can sit unticked here
 				if (i.tagName === 'SELECT') { return i.options[i.selectedIndex] ? i.options[i.selectedIndex].text : ''; }
 				return i.value;
 			}));
