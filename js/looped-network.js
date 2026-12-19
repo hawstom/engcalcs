@@ -9177,7 +9177,7 @@ var EngCalcs = EngCalcs || {};
 			// which reads the DEM at once for every node set to yes (one batch of requests). Like a required fire flow it has no Settings row and no map
 			// label, so both pushes skip it.
 			{ key: 'demFollow', group: 'node', field: 'demFollow', choices: ['yes', 'no'], label: pc.lpn_field_dem_follow || 'Follow DEM',
-				applies: function (n) { return nodeCanDemFollow(n) && demFollowReady(); },
+				applies: function (n) { return nodeCanDemFollow(n); },   // offered everywhere a node can follow; Yes is refused with the reason where the DEM cannot be read (runReplacePreview())
 				get: function (n) { return nodeDemFollowing(n) ? 'yes' : 'no'; },
 				set: function (n, v) { demFollowSet(n, v === 'yes'); } },
 			{ key: 'fireFlow', group: 'node', field: 'fireFlow', prop: 'fireFlow', label: pc.lpn_ff_required || 'Required fire flow',
@@ -21676,7 +21676,7 @@ var EngCalcs = EngCalcs || {};
 					.replace('{ids}', EngCalcs.lpnTerrainNameList((list || []).map(function (e) { return e.id; }))));
 				return [];
 			}
-			ownStep = ticket.serial !== undoPushSerial;
+			ownStep = ticket.serial !== undoPushSerial || !!ticket.open;   // the open-time refresh is never part of a move's step
 		}
 		var mayReplace = (typeof replaceValue === 'number' && isFinite(replaceValue));
 		var pending = [];
@@ -21694,6 +21694,7 @@ var EngCalcs = EngCalcs || {};
 			// a glance that it is a contour reading rather than a survey mark.
 			var v = +toDisplay(e.meters, 'lpn_u_elevhead').toFixed(2);
 			if (!isFinite(v)) { return; }
+			if (following && ticket.open && effective(n, 'elev') === v) { return; }   // the open-time refresh writes only what the DEM now says differently
 			pending.push({ n: n, v: v });
 		});
 		// **THE POPUP IS REFRESHED EVEN WHEN NOTHING IS WRITTEN**, and that is not tidiness: a
@@ -21701,6 +21702,7 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
+		if (following && ticket.open) { setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Follow DEM updated the elevation of {n} node(s) from Mapbox DEM.').replace('{n}', String(pending.length))); }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
 		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
@@ -24875,7 +24877,7 @@ var EngCalcs = EngCalcs || {};
 				} else if (key === 'emitter') {
 					if (d.group !== 'node' || (d.type && d.type !== 'junction')) { return; }
 				} else if (key === 'demFollow') {
-					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !projectLocatable()) { return; }
+					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank')) { return; }   // offered on every project, as Replace's row is: a grid project can search it, and Yes there says why it cannot be set
 				} else if (key === 'level' || key === 'minLevel' || key === 'maxLevel' || key === 'depth' || key === 'volume'
 						|| key === 'bottomElev' || key === 'tankDiameter' || key === 'minVolume' || key === 'overflow' || key === 'mixingModel' || key === 'mixingFraction') {
 					if (d.group !== 'node' || (d.type && d.type !== 'tank')) { return; }
@@ -27953,6 +27955,11 @@ var EngCalcs = EngCalcs || {};
 		if (!refs.length) {
 			replacePending = null;
 			renderReplace(replaceOwnedNote(replaceSpec(replaceState.prop), true) || pc.lpn_replace_none || 'Nothing would change.');
+			return;
+		}
+		if (replaceState.prop === 'demFollow' && replaceValueOf(replaceSpec('demFollow')) === 'yes' && !demFollowReady()) {
+			replacePending = null;
+			renderReplace(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.');
 			return;
 		}
 		replacePending = { prop: replaceState.prop, value: replaceValueOf(replaceSpec(replaceState.prop)),
@@ -31044,7 +31051,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TYPED ONE IS THE EDITABLE ONE, AND IT IS THE ONLY EDITABLE ONE** -- see
 					// resolvedDemand(). The Demand column beside it is a plain cell with no control
 					// in it at all, so there is no path by which the resolved number could be typed
@@ -31072,8 +31079,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					paneColNodeResult('pressure', 'lpn_result_pressure', paneUnitPressure),
 					paneColNodeInitQuality(),
 					paneColSourceType(), paneColSourceQuality(), paneColSourcePattern(),
-					paneColNodeQuality(),
-					paneColDemFollow()
+					paneColNodeQuality()
 				]
 			},
 			{
@@ -31119,7 +31125,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TANK BASE, BESIDE ITS GROUND** (Tom, 2026-10-11). Blank means the base is
 					// at the ground -- the popup's rule -- so an empty cell shows the ground as its
 					// placeholder and writes nothing.
@@ -31189,8 +31195,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					}()),
 					paneColNodeInitQuality(),
 					paneColSourceType(), paneColSourceQuality(), paneColSourcePattern(),
-					paneColNodeQuality(),
-					paneColDemFollow()
+					paneColNodeQuality()
 				]
 			},
 			{
@@ -41563,6 +41568,26 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial, proj: project };
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
 	}
+	// **FOLLOW DEM ON OPENING A PROJECT** (Task 867; Tom, 2026-12-19). A project opened from a file, the library, an example or the last session
+	// re-reads the Mapbox DEM for the nodes that follow it, and writes the elevations that differ, saying how many. It asks only when the DEM
+	// is already available and the visitor has already said yes to the terrain request (no consent question, no refusal notice, nothing
+	// when there is no follower), so opening a project never nags. Nothing changed means no undo step and no dirty mark.
+	function refreshFollowersOnOpen() {
+		var proj = project;
+		setTimeout(function () {
+			var ids, pts, plan;
+			if (proj !== project || !demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented()) { return; }
+			if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) { return; }
+			ids = (doc.nodes || []).filter(function (n) { return nodeDemFollowing(n) && nodeCanDemFollow(n); }).map(function (n) { return n.id; });
+			if (!ids.length) { return; }
+			pts = terrainPointsForIds(ids);
+			plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
+			if (plan && plan.unplaced && plan.unplaced.length) { pts = pts.filter(function (p) { return plan.unplaced.indexOf(p.id) < 0; }); }
+			if (!pts.length) { return; }
+			terrainFollowTicket = { gen: undoRestoreGen, scn: activeScenario().id, serial: undoPushSerial, proj: project, open: true };
+			EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
+		}, 0);
+	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
 	// array is view state that is emptied on the next drawing, and a link holding a reference to it
@@ -47325,6 +47350,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		clearUndo();
 		holdLegendsOnPhone();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();
 		return true;
 	}
 	// A new project inherits the CURRENT project's settings and label choices rather than factory
@@ -49748,6 +49774,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		saveToStorage();
 		holdLegendsOnPhone();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();
 		// Says where the user landed, the same way discardProject() does: a project appearing on
 		// screen that was not there a moment ago wants narration.
 		setNotice((pc.lpn_status_imported || 'Opened {name} from a file, and added it to this browser as a new project.')
@@ -61466,6 +61493,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (EngCalcs.lpnTimeArrived) { EngCalcs.lpnTimeArrived(); }
 			scheduleSolve();
 			if (backdrop) { buildBackdropImg(); }
+			refreshFollowersOnOpen();
 		} else if (!indexEntry(library.openId)) {
 			// **`!indexEntry()`, not `!library.openId`**: an id pointing at a project no longer in the
 			// library is not an open project, and treating it as one leaves the page with no tab at
@@ -67912,11 +67940,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// it is a choice between two SOURCES and a checkbox beside a number box reads as a modifier
 		// of the number rather than a replacement for it.
 		//
-		// **THE ROW IS ABSENT WHERE THE OPTION CANNOT WORK** -- an XY project, or a deployment with
-		// no `EC_MAPBOX_TOKEN` -- which is the same gate the Map menu's own row used, and the same
-		// argument: a control that is visibly inert teaches nobody anything. rebuildSettingsBox()
-		// runs on a project switch, so the row appears and disappears with the project it is about.
-		if (projectLocatable() && mapboxToken() && EngCalcs.lpnTerrainFillFor) {
+		// **THE ROW IS ALWAYS THERE** (Tom, 2026-12-19: *"Doesn't appear on existing projects. This is bad."*): on a project that cannot use Mapbox DEM (a grid
+		// project such as Net3, or no token) its two DEM values are shown disabled, and the row's tip says why.
+		{
+			var elevSrcOk = projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
 				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
@@ -67924,6 +67951,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
+				if (o[0] !== 'value' && !elevSrcOk) { opt.disabled = true; }
 				elevSrc.appendChild(opt);
 			});
 			// **AND THE NUMBER ABOVE GOES BLANK WHEN IT IS NOT THE SOURCE** (Tom, 2026-08-28: *"It
@@ -67948,7 +67976,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				syncElevSource();
 			});
 			setboxTag(row(defBody, pc.lpn_settings_elev_source || 'Elevation source', elevSrc,
-				pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
+				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a geographic project and Mapbox DEM access, which are not available here.') + ' ')
+					+ pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
 			syncElevSource();   // the box opens in the state the setting already says
 		}
 		// The BASE demand, because a starting value is a typed number: a resolved demand is worked
@@ -77966,7 +77995,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function demFollowLabelTip(n, own) {
 		var pc = EngCalcs.pageConfig || {}, t;
 		if (!demFollowAlso(n)) { return own; }
-		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.';
+		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM, then again when the node is moved and when the project is opened. Typing an Elevation clears Follow DEM.';
 		return own ? own + ' ' + t : t;
 	}
 	function demFollowTick(elevLabel, n, nodeId) {
@@ -77990,7 +78019,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
-		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.');
+		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM, then again when the node is moved and when the project is opened. Typing an Elevation clears Follow DEM.');
 		// The words toggle the tick; the `?` stays a tip.
 		text.addEventListener('click', function (e) {
 			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }

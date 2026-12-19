@@ -338,6 +338,11 @@ const L = loadLoopedNetwork(
 	"\t\ttankBase: function (id) { return tankBottom(nodeById(id)); },\n" +
 	"\t\tbuildTank: function (id, tankDiam) { var n = nodeById(id); n.bottomElev = 5; n._level = 2; n.minLevel = 1; n.maxLevel = 4; },\n" +
 	"\t\tmapMenuRows: mapMenuRows,\n" +
+	"\t\trefreshOpen: refreshFollowersOnOpen, pushSerial: function () { return undoPushSerial; }, setNoticeText: function (t) { setNotice(t); },\n" +
+	"\t\televSourceRow: function () { rebuildSettingsBox(); var out = null; (function walk(e) { (e.children || []).forEach(function (c) { if (!out && c.tagName === 'SELECT' && (c.children || []).some(function (o) { return o.value === 'follow'; })) { out = c; } walk(c); }); })(document.getElementById('lpn_set_default_fields'));\n" +
+	"\t\t\tif (!out) { return null; } var line = out.parentNode, help = null; (function w(e) { (e.children || []).forEach(function (c) { if (!help && /ec-help/.test(c.className || '')) { help = c; } w(c); }); })(line);\n" +
+	"\t\t\treturn { sel: out, label: help ? help.textContent.replace(/\\s*\\?\\s*$/, '').trim() : '', tip: help ? (help.getAttribute('data-bs-original-title') || help.title) : '' }; },\n" +
+	"\t\treplaceFollowPreview: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'demFollow'; replaceState.source = 'value'; replaceState.value = word; runReplacePreview(); return replacePending ? replacePending.refs.length : 0; },\n" +
 	"\t\treplace: function (prop, source) { findState.scope = 'junction'; findState.prop = 'id';\n" +
 	"\t\t\tfindState.op = 'contains'; findState.value = '';\n" +
 	"\t\t\treplaceState.prop = prop; replaceState.source = source; replaceState.value = '';\n" +
@@ -1237,7 +1242,7 @@ function runFill(answers) {
 			ok('867: typing an Elevation and leaving the box clears the tick in the open box', L.following('J1') === false && chk.checked === false, String(chk.checked));
 			chk.checked = true;
 			(chk._listeners.change || []).forEach(function (f) { f({ target: chk }); });
-			await settle();
+			await wait();
 			ok('867: ...and the next click reads the DEM', L.following('J1') === true && L.elev('J1') !== 123, String(L.elev('J1')));
 		}
 		L.openPopupFor('J1');
@@ -1534,6 +1539,93 @@ function runFill(answers) {
 		ok('...and so does the fill door that Find and replace and a new node use',
 			noticeText() === PC.lpn_terrain_no_place, JSON.stringify(noticeText()));
 		ok('...and neither of them sent anything', tileRequests === 0, tileRequests + ' requests');
+	}
+
+	// ---- 6b5. FOLLOW DEM AFTER TOM'S PASS (Task 867; Tom, 2026-12-19) -----------------------------
+	{
+		const want = (lon, lat) => +(surface(lon, lat) * FT).toFixed(2);
+		const near = (v, w) => typeof v === 'number' && Math.abs(v - w) < 25;
+		const wait = async () => { await new Promise(r => setTimeout(r, 30)); await settle(); };
+		// (1) Opening a project re-reads the DEM for followers: changed elevations are written and counted; unchanged ones leave no step.
+		jar.value = 'ec_terrain=1.1755000000.1';
+		L.reset(L.GEO);
+		L.setElevSource('value');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
+		L.addNode('junction', 0, 0); L.place('J3', -122.4, 37.802);
+		L.setElev('J1', 5); L.setElev('J2', want(-122.4, 37.801)); L.setElev('J3', 7);
+		L.node('J1').demFollow = true; L.node('J2').demFollow = true;   // J3 does not follow
+		byId.lpn_map_notice.textContent = '';
+		const s0 = L.pushSerial();
+		tileRequests = 0;
+		L.refreshOpen(); await wait();
+		ok('867 open: a follower whose elevation differs from the DEM is updated', near(L.elev('J1'), want(-122.4, 37.8)) && L.elev('J1') !== 5, String(L.elev('J1')));
+		ok('867 open: a node that does not follow keeps its elevation', L.elev('J3') === 7);
+		ok('867 open: the notice says how many nodes changed', noticeText() === PC.lpn_follow_opened.replace('{n}', '1'), noticeText());
+		ok('867 open: one request, one undo step', tileRequests === 1 && L.pushSerial() === s0 + 1, tileRequests + ' requests, serial ' + (L.pushSerial() - s0));
+		// Nothing differs now: no step, no notice.
+		byId.lpn_map_notice.textContent = '';
+		const s1 = L.pushSerial();
+		L.refreshOpen(); await wait();
+		ok('867 open: with nothing changed there is no undo step and no notice', L.pushSerial() === s1 && noticeText() === '', noticeText());
+		// Not consented: nothing is asked and nothing is sent.
+		jar.value = '';
+		L.setElev('J1', 5); tileRequests = 0; confirmTexts.length = 0;
+		L.refreshOpen(); await wait();
+		ok('867 open: without the terrain consent nothing is asked, sent or changed', tileRequests === 0 && confirmTexts.length === 0 && L.elev('J1') === 5);
+		// No token: nothing changes and nothing speaks.
+		jar.value = 'ec_terrain=1.1755000000.1';
+		const hadTok = PC.lpn_mapbox_token;
+		PC.lpn_mapbox_token = '';
+		byId.lpn_map_notice.textContent = '';
+		L.refreshOpen(); await wait();
+		ok('867 open: with no DEM available nothing changes and nothing nags', L.elev('J1') === 5 && noticeText() === '' && tileRequests === 0);
+		PC.lpn_mapbox_token = hadTok;
+		// A grid project: nothing.
+		L.reset(null);
+		L.addNode('junction', 10, 10); L.node('J1').demFollow = true; L.setElev('J1', 3);
+		L.refreshOpen(); await wait();
+		ok('867 open: a grid project is left alone', L.elev('J1') === 3 && tileRequests === 0);
+
+		// (2) the Follow DEM column sits immediately after Elevation, in Junctions and Tanks.
+		['junctions', 'tanks'].forEach(id => {
+			const keys = L.tableCols(id).map(c => c.key), i = keys.indexOf('elev');
+			ok('867 columns: ' + id + ' has Follow DEM immediately after Elevation', i >= 0 && keys[i + 1] === 'demFollow', keys.slice(Math.max(0, i - 1), i + 3).join());
+		});
+
+		// (3) Find and replace offers Follow DEM even where the DEM cannot be read; Yes there says why and writes nothing.
+		L.reset(null);
+		L.addNode('junction', 10, 10); L.addNode('tank', 20, 20);
+		ok('867 replace: a grid project still offers Follow DEM under Junction and Tank', L.replaceProps('junction').indexOf('demFollow') >= 0 && L.replaceProps('tank').indexOf('demFollow') >= 0);
+		ok('867 replace: Yes on a project that cannot read the DEM changes nothing', L.replaceFollowPreview('junction', 'yes') === 0 && !L.following('J1'));
+		ok('867 replace: Find offers it there too', L.findProps('junction').indexOf('demFollow') >= 0);
+		// On a geographic project: Yes sets and reads, one undo step takes it all back, and From Mapbox DEM still works.
+		L.reset(L.GEO); L.setElevSource('value');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.addNode('junction', 0, 0); L.place('J2', -122.4, 37.801);
+		L.setElev('J1', 11); L.setElev('J2', 22);
+		const sR = L.pushSerial();
+		ok('867 replace: Yes previews both junctions', L.replaceFollowPreview('junction', 'yes') === 2);
+		L.snapshot();
+		const nSet = L.replaceFollow('junction', 'yes'); await wait();
+		ok('867 replace: Yes sets Follow DEM and reads the DEM at once', nSet === 2 && L.following('J1') && L.following('J2') && near(L.elev('J1'), want(-122.4, 37.8)) && near(L.elev('J2'), want(-122.4, 37.801)));
+		L.undo();
+		ok('867 replace: one Undo restores the elevations and the ticks together', L.elev('J1') === 11 && L.elev('J2') === 22 && !L.following('J1') && !L.following('J2'), JSON.stringify([L.elev('J1'), L.elev('J2'), L.following('J1')]));
+		L.setElevSource('value');
+		confirmAnswers = [true];
+		const asked = L.replace('elev', 'dem'); await wait();
+		ok('867 replace: From Mapbox DEM still reads the whole found set', asked === 2 && near(L.elev('J1'), want(-122.4, 37.8)), String(asked));
+
+		// (4) The Elevation source row is always there; the DEM values are disabled where Mapbox DEM cannot be used.
+		L.reset(null);
+		let row = L.elevSourceRow(), sel = row && row.sel;
+		const opts = o => (o.children || []).map(x => x.value + (x.disabled ? ':off' : ':on')).join();
+		ok('867 source row: a grid project shows all three values, the two DEM ones disabled', !!sel && opts(sel) === 'value:on,dem:off,follow:off', sel && opts(sel));
+		ok('867 source row: ...and its tip says why', !!row && row.tip.indexOf(PC.lpn_settings_elev_source_unavailable) === 0, row && row.tip.slice(0, 90));
+		ok('867 source row: the row is labelled Elevation source', row.label === 'Elevation source' && row.label === PC.lpn_settings_elev_source, row.label);
+		L.reset(L.GEO);
+		row = L.elevSourceRow(); sel = row && row.sel;
+		ok('867 source row: a geographic project with a token shows them enabled', !!sel && opts(sel) === 'value:on,dem:on,follow:on', sel && opts(sel));
 	}
 
 	// ---- 5h. THE ONE STRUCTURAL ASSERTION ABOUT THE NETWORK --------------------------------------

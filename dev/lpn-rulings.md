@@ -192,7 +192,7 @@ Never call it "preview". Scope: `dev/looped-network-calculator-scope.md`; ROADMA
   it reads the DEM at placement as `Mapbox DEM` does and ticks the node (`markDemFollow()`, the placing doors only, never
   `addNode()`); imported, earlier, Well and plain-DEM nodes are not ticked, and the tick stays when the setting changes.
   **(d)** A reservoir never follows (its blank head would move too), nor a node a Well owns; a tank's ground Elevation
-  follows, its Base elevation and levels never. **(e)** A ticked node that is moved (every route goes through
+  follows, its Base elevation and levels never. **(d2)** Opening a project (file, library tab, example, last session) re-reads the DEM for its followers when the DEM is available and the terrain request is already consented to, writes only elevations that differ and says how many (`refreshFollowersOnOpen()`); nothing changed, no undo step and no notice; no DEM, nothing. The Elevation source row, Find and Replace's Follow DEM row and the Tables column show on every project (Tom, 2026-12-19: a grid project saw none of them); where the DEM cannot be read the two DEM values are disabled, and Replace to Yes says why instead of previewing. **(e)** A ticked node that is moved (every route goes through
   `writeNodeCoord()`) is refilled at the new spot once the move settles (600 ms batch, `flushTerrainForMovedNodes()`). The
   refill joins the move's undo step, rewrites only the moved nodes' own labels, waits for a drag to end and for a fill in
   flight, is cancelled by Undo/Redo or a scenario change, is its own undo step when an edit came between, fixes a tank's blank
