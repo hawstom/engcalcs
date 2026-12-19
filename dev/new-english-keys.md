@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**134 still to read on master**, of 142 untranslated keys, of 3512 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**133 still to read on master**, of 136 untranslated keys, of 3506 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (138, 130 to read @@ NEEDS RULING)
+## lpn_  (132, 129 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -155,12 +155,6 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_edit_reverse`**
   > Reverse direction
   @@ NEEDS RULING
-- **`lpn_field_dem_follow`**
-  > Follow DEM
-  _Ruled 2026-12-17: All approved except as noted._
-- **`lpn_field_dem_follow_tip`**
-  > When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
-  _Ruled 2026-12-19: Change "read" to "updated". OK._
 - **`lpn_field_pump_power_hp`**
   > Power (hp)
   @@ NEEDS RULING
@@ -224,15 +218,6 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_field_well_static_tip`**
   > Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.
   @@ NEEDS RULING
-- **`lpn_follow_kept`**
-  > Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.
-  _Ruled 2026-12-17: All approved except as noted._
-- **`lpn_follow_opened`**
-  > Elevations updated from Mapbox DEM by Follow DEM: {n}.
-  _Ruled OK 2026-12-19._
-- **`lpn_follow_unavailable`**
-  > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
-  _Ruled 2026-12-17: All approved except as noted._
 - **`lpn_guide_lib_cset_def`**
   > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a <strong>Well</strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
   @@ NEEDS RULING
@@ -319,9 +304,6 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_settings_control_set_tip`**
   > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
-  @@ NEEDS RULING
-- **`lpn_settings_elev_source_follow`**
-  > Mapbox DEM, with Follow DEM
   @@ NEEDS RULING
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
@@ -481,7 +463,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 3 unmerged branch(es).
+**6 still to read**, of 6 new keys across 4 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -492,8 +474,29 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`65d1d9075`) — adds no English strings
+### chore/batch-1219b (`d3739eb8d`) — adds no English strings
 
-### fix/audit-criticality (`43308df6e`) — adds no English strings
+### feat/dem-ground (`9e06d192a`) — 6 new, 6 to read @@ NEEDS RULING
 
-### fix/tank-initial-depth (`0fa76a2c9`) — adds no English strings
+- **`lpn_field_dem_follow`**
+  > Follow DEM
+  @@ NEEDS RULING
+- **`lpn_field_dem_follow_tip`**
+  > When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
+  @@ NEEDS RULING
+- **`lpn_follow_kept`**
+  > Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.
+  @@ NEEDS RULING
+- **`lpn_follow_opened`**
+  > Elevations updated from Mapbox DEM by Follow DEM: {n}.
+  @@ NEEDS RULING
+- **`lpn_follow_unavailable`**
+  > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
+  @@ NEEDS RULING
+- **`lpn_settings_elev_source_follow`**
+  > Mapbox DEM, with Follow DEM
+  @@ NEEDS RULING
+
+### fix/audit-criticality (`7e5533f1f`) — already merged into chore/batch-1219b; its strings are listed there
+
+### fix/tank-initial-depth (`0fa76a2c9`) — already merged into chore/batch-1219b; its strings are listed there

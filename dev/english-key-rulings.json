@@ -6,6 +6,11 @@
             "ruled": "2026-10-07",
             "answer": "Technical-English interview: Use proposed"
         },
+        "lpn_field_tank_level": {
+            "on": "Initial depth",
+            "ruled": "2026-12-19",
+            "answer": "Initial depth. OK."
+        },
         "bpn_demand_mult": {
             "on": "Demand multiplier",
             "ruled": "2026-08-29"

@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "uk",
-        "expected_key_count": 3513,
-        "delta_key_count": 266,
-        "english_changed_key_count": 122,
+        "expected_key_count": 3506,
+        "delta_key_count": 260,
+        "english_changed_key_count": 123,
         "exempt_key_count": 41,
         "exempt_keys": [
             "u_imgd",
@@ -125,8 +125,7 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
-        "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
+        "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -276,11 +275,6 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
-        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
-        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
-        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
-        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
-        "lpn_settings_elev_source_unavailable": "Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -393,8 +387,7 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
-        "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
+        "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -544,11 +537,6 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
-        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
-        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
-        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
-        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
-        "lpn_settings_elev_source_unavailable": "Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -1503,44 +1491,25 @@
                 "value": "Прикріплений елемент"
             }
         },
-        "lpn_field_dem_follow": {
-            "reason": "missing",
-            "current_value": null,
+        "lpn_field_tank_level": {
+            "reason": "english_changed",
+            "current_value": "Глибина води",
             "neighbors": {
                 "previous_translated": {
-                    "key": "lpn_field_elev",
-                    "value": "Відмітка",
-                    "english": "Elevation"
+                    "key": "lpn_tank_ground_elev_tip",
+                    "value": "Відмітка землі біля ємності. Тиск в ємності відлічують від неї, як у вузлі.",
+                    "english": "Ground elevation at the tank. Pressure at the tank is measured from here, as at a junction."
                 },
                 "next_translated": {
-                    "key": "lpn_field_head",
-                    "value": "Напір",
-                    "english": "Head"
+                    "key": "lpn_field_tank_level_tip",
+                    "value": "Глибина води в ємності, відлічена вгору від дна ємності. Рівень поверхні води дорівнює відмітці дна ємності плюс ця глибина.",
+                    "english": "Depth of water in the tank, measured up from the tank bottom."
                 }
             },
             "tip": {
-                "key": "lpn_field_dem_follow_tip",
-                "english": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM."
-            }
-        },
-        "lpn_field_dem_follow_tip": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_field_elev",
-                    "value": "Відмітка",
-                    "english": "Elevation"
-                },
-                "next_translated": {
-                    "key": "lpn_field_head",
-                    "value": "Напір",
-                    "english": "Head"
-                }
-            },
-            "label": {
-                "key": "lpn_field_dem_follow",
-                "english": "Follow DEM"
+                "key": "lpn_field_tank_level_tip",
+                "english": "Depth of water in the tank, measured up from the tank bottom.",
+                "value": "Глибина води в ємності, відлічена вгору від дна ємності. Рівень поверхні води дорівнює відмітці дна ємності плюс ця глибина."
             }
         },
         "lpn_field_tank_initvol": {
@@ -1550,7 +1519,7 @@
                 "previous_translated": {
                     "key": "lpn_field_tank_level",
                     "value": "Глибина води",
-                    "english": "Water depth"
+                    "english": "Initial depth"
                 },
                 "next_translated": {
                     "key": "lpn_field_tank_level_tip",
@@ -3972,86 +3941,6 @@
                 "value": "Активний?"
             }
         },
-        "lpn_settings_elev_source_follow": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "DEM Mapbox",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "Точність",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_kept": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "DEM Mapbox",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "Точність",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_unavailable": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "DEM Mapbox",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "Точність",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_opened": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "DEM Mapbox",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "Точність",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_settings_elev_source_unavailable": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "DEM Mapbox",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "Точність",
-                    "english": "Accuracy"
-                }
-            }
-        },
         "lpn_control_inactive_note": {
             "reason": "english_changed",
             "current_value": "Ці керування посилаються на елемент, який у цьому сценарії неактивний, тому під час його розрахунку їх ігнорують: {ids}",
@@ -5098,6 +4987,15 @@
     "key_plain": [],
     "key_notes": [],
     "key_concepts": {
+        "lpn_field_tank_level": [
+            {
+                "concept": "depth",
+                "plain_name": "how deep the flowing water is",
+                "english_rendering": "depth",
+                "preferred_translation": "",
+                "symbol": "y"
+            }
+        ],
         "lpn_guide_scn_marks_def": [
             {
                 "concept": "family-tree-parent",

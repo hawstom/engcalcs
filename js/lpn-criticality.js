@@ -13,7 +13,8 @@
 //   CUT OFF       every junction left with no path, through open links, to a reservoir or a tank.
 //                 Found by walking the graph, never by watching a solve fail: a junction with no
 //                 source is not a small pressure, it is a question with no answer.
-//   NOT SERVED    the sum of the cut-off junctions' demands at this time step.
+//   NOT SERVED    the sum of the cut-off junctions' demands at this time step (consumers only: a junction
+//                 with a negative demand is an inflow, and its loss is not demand unserved).
 //   BELOW MINIMUM every junction still connected whose pressure falls below the caller's minimum
 //                 -- and that was NOT already below it with nothing broken. A junction that fails
 //                 with the whole network intact would otherwise appear on every row, which says
@@ -50,13 +51,29 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		BASELINE_FAILED: 'baseline-did-not-solve'
 	};
 
+	// A solved pressure at or below this, in metres of head, is not a pressure. Both engines print one
+	// for a junction no water can reach in the state the solve found (EPANET's disconnected-node value is
+	// about -1e7 m, and -2e5 m for one with no demand): a flow-control valve at its limit, a PRV or PSV
+	// that shut, a check valve that closed. The walk over the drawing cannot see those states.
+	var NO_SOURCE_P = -1e4;
+
 	function isFixed(n) {
 		return EngCalcs.lpnIsFixedHead ? EngCalcs.lpnIsFixedHead(n) : (n.type === 'reservoir' || n.type === 'tank');
 	}
 
-	// Which nodes can reach a reservoir or a tank through links that are not closed. The same walk
-	// EngCalcs.lpnDiagnose makes for its 'unreachable' check, so the two agree on what "no path"
-	// means: a closed link carries nothing, and every other link carries in both directions.
+	// A link EPANET lets water through in one direction only: a pump (it closes at reverse flow), a
+	// check-valve pipe, a PRV and a PSV (each closes at reverse flow). A TCV, PBV, GPV, FCV (which, unable
+	// to hold its flow, acts as open) and an ordinary pipe pass water both ways.
+	function oneWay(l) {
+		var vt = l.type === 'valve' ? String(l.valveType || 'TCV').toUpperCase() : '';
+		return l.type === 'pump' || (l.type === 'pipe' && l.status === 'cv') || vt === 'PRV' || vt === 'PSV';
+	}
+
+	// Which nodes can be reached from a reservoir or a tank through links that are not closed, water
+	// going the way each link allows. A closed link carries nothing; a one-way link carries water from
+	// its start node to its end node only, so a junction whose only way out of the network is the
+	// suction side of a pump has no source (random network 1 of the audit: pipe 5 broken left J5 with
+	// the pump's suction as its one link, and EPANET reports it disconnected at -3.2e6 m).
 	function reachable(nodes, links) {
 		var adj = {}, seen = {}, queue = [], i, id, l;
 		for (i = 0; i < nodes.length; i++) { adj[nodes[i].id] = []; }
@@ -64,7 +81,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			l = links[i];
 			if (l.status === 'closed' || !adj[l.from] || !adj[l.to]) { continue; }
 			adj[l.from].push(l.to);
-			adj[l.to].push(l.from);
+			if (!oneWay(l)) { adj[l.to].push(l.from); }
 		}
 		for (i = 0; i < nodes.length; i++) {
 			if (isFixed(nodes[i])) { seen[nodes[i].id] = true; queue.push(nodes[i].id); }
@@ -142,7 +159,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		for (i = 0; i < frames.length; i++) {
 			f = frames[i];
 			if (f.t >= stopT) { break; }
-			if (f.converged === false) { bad = true; }
+			// A step that did not balance AFTER a tank emptied is the garbage the empty tank leaves (junctions with no
+			// source), not a failure of the run: the case reports the tank, and the steps before it are good. Before it,
+			// an unbalanced step is still no answer. (Net1 in metres with the pump out: 11:00 did not balance, the
+			// tank had been empty since 5:00, and the whole row read "did not converge".)
+			if (f.converged === false && !(emptied && f.t >= emptied.t)) { bad = true; }
 			for (id in f.pressures) {
 				if (!Object.prototype.hasOwnProperty.call(f.pressures, id)) { continue; }
 				p = f.pressures[id];
@@ -218,6 +239,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			drop0 = {},
 			baseBelow = {},
 			baseEmpty = {},
+			baseNoSource = {},
 			baseRun = null,
 			baseFrames = null,
 			baseCut = 0;
@@ -229,7 +251,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		model.nodes.forEach(function (n) {
 			if (n.type === 'junction') {
 				isJunction[n.id] = true;
-				demandOf[n.id] = (typeof n.demand === 'number' && isFinite(n.demand)) ? n.demand : 0;
+				// A negative demand is an inflow (Net2's junction 1): cutting it off loses supply, not demand, and
+				// netting it against the consumers cut off beside it printed a negative "demand not served".
+				demandOf[n.id] = (typeof n.demand === 'number' && isFinite(n.demand) && n.demand > 0) ? n.demand : 0;
 			}
 		});
 
@@ -244,7 +268,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			var out = [];
 			m.nodes.forEach(function (n) {
 				var p = result.pressures ? result.pressures[n.id] : undefined;
-				if (isJunction[n.id] && typeof p === 'number' && isFinite(p) && p < minPressure) {
+				if (isJunction[n.id] && typeof p === 'number' && isFinite(p) && p < minPressure && p > NO_SOURCE_P) {
 					out.push({ id: n.id, pressure: p });
 				}
 			});
@@ -284,6 +308,49 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return out;
 		}
 
+		// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
+		// cut-off junctions' demands in the intact run, and the step it occurs at.
+		function unservedOver(rec, cutList) {
+			if (!baseFrames) { return; }
+			rec.unserved = 0;
+			delete rec.unservedAt;
+			baseFrames.forEach(function (f) {
+				var sum = 0;
+				cutList.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d) && d > 0) ? d : 0; });
+				if (sum > rec.unserved) { rec.unserved = sum; rec.unservedAt = f.t; }
+			});
+		}
+
+		// Solve the case, and where the solve leaves a junction with no water (a pressure of millions of metres
+		// below the ground: a flow-control valve at its limit, a PRV or PSV that shut, a check valve that
+		// closed) take that junction out and solve again, as the walk of the drawing does for one it can see.
+		// Left in, its demand is drawn through the shut link and moves every pressure around it (random
+		// network 43 of the audit: 5.7 m on every junction). `extra` lists the junctions found this way.
+		function solveDropping(links, drop, always) {
+			var extra = [];
+			function go(depth) {
+				var m = caseModel(model, links, drop);
+				if (!always && !depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
+				if (depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
+				solves++;
+				return solveOnce(opts.solve, m).then(function (r) {
+					var found = [];
+					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
+					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
+					// tank leaves later has its own account (`run.emptyAt`).
+					var at = r.frames ? (r.frames[0] && r.frames[0].pressures) : r.pressures;
+					m.nodes.forEach(function (n) {
+						var p = at ? at[n.id] : undefined;
+						if (isJunction[n.id] && typeof p === 'number' && p <= NO_SOURCE_P) { found.push(n.id); }
+					});
+					if (!found.length) { return { r: r, m: m, extra: extra }; }
+					found.forEach(function (id) { drop[id] = true; extra.push(id); });
+					return go(depth + 1);
+				});
+			}
+			return go(0);
+		}
+
 		function breakOne(id) {
 			var links, reach, drop = {}, cut = [], unserved = 0, m, rec;
 			rec = { id: id };
@@ -308,24 +375,23 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			rec.unserved = unserved;
 			// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
 			// cut-off junctions' demands in the intact run, and the step it occurs at.
-			if (baseFrames && cut.length) {
-				rec.unserved = 0;
-				baseFrames.forEach(function (f) {
-					var sum = 0;
-					cut.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d)) ? d : 0; });
-					if (sum > rec.unserved) { rec.unserved = sum; rec.unservedAt = f.t; }
-				});
-			} else if (baseFrames) { rec.unserved = 0; }
-			m = caseModel(model, links, drop);
-			if (!m.nodes.some(function (n) { return isJunction[n.id]; })) {
-				rec.below = [];
-				rec.state = cut.length ? STATES.IMPACT : STATES.NONE;
-				rec.code = CODES.OK;
-				return Promise.resolve(rec);
-			}
-			solves++;
-			return solveOnce(opts.solve, m).then(function (r) {
-				var bad = badResult(r);
+			unservedOver(rec, cut);
+			Object.keys(baseNoSource).forEach(function (nid) { drop[nid] = true; });
+			return solveDropping(links, drop, false).then(function (o) {
+				var r = o.r, m = o.m, bad;
+				if (!r) {
+					rec.below = [];
+					rec.state = cut.length ? STATES.IMPACT : STATES.NONE;
+					rec.code = CODES.OK;
+					return rec;
+				}
+				// What the solve found with no water is cut off like the rest, its demand unserved, as EPANET's own
+				// report says "disconnected"; it is not a pressure below the minimum. Static only: a run's
+				// frames have their own account of a tank that emptied (`run.emptyAt`).
+				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
+				if (o.extra.length) { unservedOver(rec, cut); }
+				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
+				bad = badResult(r);
 				if (bad) {
 					rec.state = STATES.ERROR;
 					rec.code = bad.code;
@@ -359,11 +425,10 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			});
 		}
 
-		var base = caseModel(model, model.links, drop0);
-		solves++;
-		return solveOnce(opts.solve, base).then(function (r) {
-			var bad = badResult(r);
+		return solveDropping(model.links, drop0, true).then(function (o) {
+			var r = o.r, base = o.m, bad = badResult(r);
 			if (bad) { return { ok: false, code: CODES.BASELINE_FAILED, cause: bad.code, issues: bad.issues }; }
+			o.extra.forEach(function (nid) { baseNoSource[nid] = true; });
 			belowIn(r, base).forEach(function (b) { baseBelow[b.id] = true; });
 			if (r.frames) {
 				baseFrames = r.frames;

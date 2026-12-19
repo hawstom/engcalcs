@@ -9269,7 +9269,7 @@ var EngCalcs = EngCalcs || {};
 				} },
 			// **FOUR TANK SCALARS (gap #4).** All four are overridable (the geometry since
 			// 2026-10-12), so each has its `prop`; each `set` is the push's bare Base write, marked.
-			{ key: 'level', group: 'node', field: 'level', prop: 'level', label: pc.lpn_field_tank_level || 'Water depth',
+			{ key: 'level', group: 'node', field: 'level', prop: 'level', label: pc.lpn_field_tank_level || 'Initial depth',
 				applies: function (n) { return n.type === 'tank' && !wellTankOwner(n); },
 				get: function (n) { return effective(n, 'level'); }, set: function (n, v) { n._level = v; } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			{ key: 'bottomElev', group: 'node', field: 'bottomElev', prop: 'bottomElev', label: pc.lpn_field_tank_base_elev || 'Base elevation',
@@ -24799,7 +24799,7 @@ var EngCalcs = EngCalcs || {};
 			// #4). A tank is the one node type with several scalar inputs of its own; gated to
 			// `d.type === 'tank'` below exactly as the fire flow pair is gated to a junction.
 			['bottomElev', 'lpn_field_tank_base_elev', 'Base elevation'],
-			['level', 'lpn_field_tank_level', 'Water depth'],
+			['level', 'lpn_field_tank_level', 'Initial depth'],
 			['minLevel', 'lpn_field_tank_minlevel', 'Lowest water depth'],
 			['maxLevel', 'lpn_field_tank_maxlevel', 'Highest water depth'],
 			['tankDiameter', 'lpn_field_tank_diameter', 'Tank diameter'],
@@ -48032,7 +48032,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pcX = EngCalcs.pageConfig || {}, f = u.field, byField = {
 			elev: ['lpn_field_elev', 'Elevation'], emitter: ['lpn_field_emitter', 'Emitter coefficient'], head: ['lpn_field_head', 'Head'],
 			demandPattern: ['lpn_field_demand_pattern', 'Demand pattern'], headPattern: ['lpn_field_head_pattern', 'Head pattern'],
-			level: ['lpn_field_tank_level', 'Water depth'], minLevel: ['lpn_field_tank_minlevel', 'Lowest water depth'],
+			level: ['lpn_field_tank_level', 'Initial depth'], minLevel: ['lpn_field_tank_minlevel', 'Lowest water depth'],
 			maxLevel: ['lpn_field_tank_maxlevel', 'Highest water depth'], minVol: ['lpn_field_tank_minvol', 'Minimum volume'],
 			length: ['lpn_field_length', 'Length'], k: ['lpn_field_km_short', 'Minor loss, k'], status: ['lpn_result_status', 'Status'],
 			roughness: ['lpn_field_roughness', 'Roughness'], setting: ['lpn_field_valve_setting', 'Setting'],
@@ -49352,7 +49352,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			DEMAND: [pc.lpn_field_base_demand || 'Base demand', 'lpn_u_flow'],
 			HEAD: [pc.lpn_field_head || 'Head', 'lpn_u_elevhead'],
 			BASEELEV: [pc.lpn_field_tank_base_elev || 'Base elevation', 'lpn_u_elevhead'],
-			LEVEL: [pc.lpn_field_tank_level || 'Water depth', 'lpn_u_elevhead'],
+			LEVEL: [pc.lpn_field_tank_level || 'Initial depth', 'lpn_u_elevhead'],
 			MINLEVEL: [pc.lpn_field_tank_minlevel || 'Lowest water depth', 'lpn_u_elevhead'],
 			MAXLEVEL: [pc.lpn_field_tank_maxlevel || 'Highest water depth', 'lpn_u_elevhead'],
 			DIAMETER: [pc.lpn_field_diameter || 'Diameter', 'lpn_u_diameter'],
@@ -50943,7 +50943,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		junction: [['elev', 'elev', 'lpn_field_elev', 'Elevation'], ['demand', '_demand', 'lpn_field_base_demand', 'Base demand'],
 			['emitter', '_emitter', 'lpn_field_emitter', 'Emitter coefficient']],
 		reservoir: [['head', '_head', 'lpn_field_head', 'Head']],
-		tank: [['bottomElev', 'bottomElev', 'lpn_field_tank_base_elev', 'Base elevation'], ['level', '_level', 'lpn_field_tank_level', 'Water depth'],
+		tank: [['bottomElev', 'bottomElev', 'lpn_field_tank_base_elev', 'Base elevation'], ['level', '_level', 'lpn_field_tank_level', 'Initial depth'],
 			['minLevel', 'minLevel', 'lpn_field_tank_minlevel', 'Lowest water depth'], ['maxLevel', 'maxLevel', 'lpn_field_tank_maxlevel', 'Highest water depth'],
 			['tankDiameter', 'tankDiameter', 'lpn_field_tank_diameter', 'Tank diameter']],
 		pipe: [['diameter', '_diameter', 'lpn_field_diameter', 'Diameter'], ['roughness', '_roughness', 'lpn_field_roughness', 'Roughness'],
@@ -65795,7 +65795,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			['demandActual', pc.bpn_demand || 'Demand'],
 			// **TANK WATER DEPTH** (Task 696). A tank is the one node type that has it, and the node
 			// loop prints it only where one is typed.
-			['level', pc.lpn_field_tank_level || 'Water depth'],
+			['level', pc.lpn_field_tank_level || 'Initial depth'],
 			// **A TANK'S INITIAL VOLUME** (Task 857, Tom 2026-11-18), in the Volume unit; blank for any other node.
 			['initVolume', pc.lpn_field_tank_initvol || 'Initial volume'],
 			['head', pc.lpn_field_head || 'Head'], ['pressure', pc.lpn_result_pressure || 'Pressure'],
@@ -72723,7 +72723,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// A volume curve's axes are a LEVEL and a VOLUME. The level is in the elevation unit like
 			// every other vertical distance on a tank; the volume is carried as the file's own number
 			// (the elevation unit cubed), outside the Volume selector, so it names no unit rather than an invented one.
-			return { x: (pc.lpn_field_tank_level || 'Water depth') + ' (' + unitLabel('lpn_u_elevhead') + ')',
+			return { x: (pc.lpn_result_depth || 'Depth') + ' (' + unitLabel('lpn_u_elevhead') + ')',
 				y: pc.lpn_curve_volume_col || 'Volume' };
 		}
 		return { x: pc.lpn_library_curve_x || 'X', y: pc.lpn_library_curve_y || 'Y' };
