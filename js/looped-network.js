@@ -21702,7 +21702,7 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
-		if (following && ticket.open) { setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length))); }
+		if (following && ticket.open) { setOpenNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length))); }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
 		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
@@ -54755,7 +54755,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if ((await handlePermission(handle, true)) === 'granted') { wrote = await writeOpenProjectToFile(); }
 			} catch (err) { wrote = false; }
 		}
-		setNotice(wrote
+		setOpenNotice(wrote
 			? (pc.lpn_copy_opened || 'Opened {file} as a copy and saved it, with a new lock.').replace('{file}', name)
 			: (pc.lpn_copy_opened_unsaved || 'Opened {file} as a copy, with a new lock that will be saved with the next file save.').replace('{file}', name));
 	}
@@ -84326,6 +84326,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function setWarning(text) { tellDialog(text, 'warning'); }
 	function tellNotice(text) { tellDialog(text, 'notice'); }
 	var lastNoticeText = '';   // what setNotice() last put up, so a later notice is never taken back by mistake
+	// **TWO NOTICES FROM ONE OPENING BOTH STAY ON SCREEN** (Task 867): opening a file as a copy says so after an await, and the Follow DEM
+	// refresh says how many elevations it updated after its tile read; whichever came second used to wipe the first. Each speaks through
+	// this door, which joins the sentences said for the same open project.
+	// Only while the first is still showing: a later opening of the same project starts afresh.
+	var openNoticeParts = { proj: null, parts: [], t: 0 };
+	function setOpenNotice(text) {
+		var now = Date.now();
+		if (openNoticeParts.proj !== project || now - openNoticeParts.t > STATUS_NOTICE_MS) { openNoticeParts = { proj: project, parts: [], t: now }; }
+		openNoticeParts.parts.push(text);
+		setNotice(openNoticeParts.parts.join(' '));
+	}
 	function setNotice(text) {
 		if (statusNoticeTimer) { clearTimeout(statusNoticeTimer); statusNoticeTimer = null; }
 		// **EVERY NOTICE IS KEPT BEFORE IT IS SHOWN** (Task 704). This is the one door 66 call

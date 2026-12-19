@@ -274,6 +274,23 @@ async function main() {
 		ok('4 ...nothing changed, and no Follow DEM notice', notice2.indexOf(pc.lpn_follow_opened.split('{n}')[0]) < 0, JSON.stringify(notice2));
 		const n6 = (d6.nodes || []).filter((n) => ids.indexOf(n.id) >= 0);
 		ok('4 ...the elevations are as the file had them', n6.length === 2 && n6.every((n) => near(+n.elev, DEM_FT, 0.1)), JSON.stringify(n6.map((n) => n.elev)));
+		// Opened as a copy (a new file carrying the id of the project open here, so the page asks "Original or copy?" and the harness answers
+		// A copy): the copy's sentence comes after an await and must not wipe the count.
+		const doc3 = JSON.parse(JSON.stringify(doc2));
+		const openId = d6 && d6.project && d6.project.docId;
+		ok('4c the open project has a document id to repeat', !!openId, String(openId));
+		doc3.project = Object.assign({}, doc3.project, { name: 'FollowDemCopy', docId: openId });
+		(doc3.nodes || []).filter((n) => n.id === stale.id).forEach((n) => { n.elev = 2; });
+		await open('FollowThree.lwn', JSON.stringify(doc3));
+		await a.settle(1500);
+		const notice3 = await a.notice();
+		const want3 = pc.lpn_follow_opened.replace('{n}', '1');
+		const copyHeads = [pc.lpn_copy_opened, pc.lpn_copy_opened_unsaved].map((t) => String(t || '').split('{file}')[0]);
+		const d7 = await storedDoc(P);
+		const n7 = (d7.nodes || []).filter((n) => n.id === stale.id)[0];
+		ok('4c opened as a copy: the follower was updated', !!n7 && near(+n7.elev, DEM_FT, 0.1), n7 && String(n7.elev));
+		ok('4c ...the notice keeps the Follow DEM count', notice3.indexOf(want3) >= 0, JSON.stringify(notice3));
+		ok('4c ...and the copy sentence', copyHeads.some((h) => h && notice3.indexOf(h) >= 0), JSON.stringify(notice3));
 		ok('geo: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
 		await a.close();
 	} finally {
