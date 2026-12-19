@@ -11416,7 +11416,17 @@ var EngCalcs = EngCalcs || {};
 	// change until the next Calculate (see heldTypeChange()), else derived from its inputs.
 	function fixedHeadDisplay(n) {
 		var held = heldTypeChange(n, 'head');
-		return held !== undefined ? held : toDisplay(toSI(nodeFixedHead(n), 'lpn_u_elevhead'), resultUnit('elevhead'));
+		return held !== undefined ? held : toDisplay(fixedHeadSI(n), resultUnit('elevhead'));
+	}
+	// **A TANK'S OR RESERVOIR'S HEAD AS A READING, SI: THE FRAME'S INSIDE A RUN, THE TYPED NUMBERS
+	// OTHERWISE** (Task 599; the label, the Properties Head row and the label extrema had kept
+	// reading the typed level, so a tank's head stood at its initial value while the graph moved).
+	// Gated on `t`, which only a frame of a run carries, so a single-instant solve is unchanged and
+	// a reservoir's frame head is its pattern's. The ONE reader every display of this head shares.
+	function fixedHeadSI(n) {
+		var R = lastSolveResult;
+		if (R && typeof R.t === 'number' && R.heads && typeof R.heads[n.id] === 'number') { return R.heads[n.id]; }
+		return toSI(nodeFixedHead(n), 'lpn_u_elevhead');
 	}
 	// **A NODE WHOSE TYPE CHANGED KEEPS ITS STALE RESULTS UNTIL THE NEXT CALCULATE** (CLAUDE.md:
 	// Recalculate OFF means a snapshot; pre-review of Change type, 2026-10-06, which saw a converted
@@ -13130,13 +13140,7 @@ var EngCalcs = EngCalcs || {};
 			// elevation as 0, so believing its pressure array would assert a head above a ground
 			// the file never gave. A tank's pressure therefore still follows its stored level; the
 			// head above is the reading that moves.
-			if (isFixedHeadNode(n)) {
-				if (lastSolveResult && typeof lastSolveResult.t === 'number' &&
-					lastSolveResult.heads && typeof lastSolveResult.heads[n.id] === 'number') {
-					return toDisplay(lastSolveResult.heads[n.id], resultUnit('elevhead'));
-				}
-				return fixedHeadDisplay(n);
-			}
+			if (isFixedHeadNode(n)) { return fixedHeadDisplay(n); }
 			return lastSolveResult ? toDisplay(lastSolveResult.heads[n.id], resultUnit('elevhead')) : undefined;
 		}
 		if (field === 'depth') {
@@ -79376,7 +79380,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function tankResultFields(fields, n) {
 		var pc = EngCalcs.pageConfig || {};
 		readonlyUnitField(fields, pc.lpn_field_head || 'Head', resultUnit('elevhead'),
-			toSI(nodeFixedHead(n), 'lpn_u_elevhead'), pc.lpn_tank_head_tip, resultDec('node', 'head'));
+			fixedHeadSI(n), pc.lpn_tank_head_tip, resultDec('node', 'head'));
 		// The head above the GROUND, as at any node: the reading the Tables pane, the labels and
 		// the colouring take (tankPressureSI()), so it follows the two elevations as they are typed.
 		if (typeof effective(n, 'elev') === 'number') {
@@ -85278,7 +85282,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// comparing two quantities (Task 422).
 				if (isFixedHeadNode(n)) {
 					return heldTypeChange(n, 'head') !== undefined ? plainRound(heldTypeChange(n, 'head'), nd.head)
-						: displayRound(toSI(nodeFixedHead(n), 'lpn_u_elevhead'), resultUnit('elevhead'), nd.head);
+						: displayRound(fixedHeadSI(n), resultUnit('elevhead'), nd.head);
 				}
 				return lastSolveResult ? displayRound(lastSolveResult.heads[n.id], resultUnit('elevhead'), nd.head) : undefined;
 			}),
