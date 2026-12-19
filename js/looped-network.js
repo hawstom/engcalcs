@@ -9173,13 +9173,6 @@ var EngCalcs = EngCalcs || {};
 			// label, so pushFieldShown() is false for it and BOTH pushes skip it -- a junction is
 			// given a fire flow because of what stands on it, which is not a thing to seed from a
 			// default or to force onto every scenario at once.
-			// **FOLLOW DEM** (Task 867): Find and replace's row, a yes/no choice. No `prop`, so the write goes through demFollowSet(), the tick's own door,
-			// which reads the DEM at once for every node set to yes (one batch of requests). Like a required fire flow it has no Settings row and no map
-			// label, so both pushes skip it.
-			{ key: 'demFollow', group: 'node', field: 'demFollow', choices: ['yes', 'no'], label: pc.lpn_field_dem_follow || 'Follow DEM',
-				applies: function (n) { return nodeCanDemFollow(n); },   // offered everywhere a node can follow; Yes is refused with the reason where the DEM cannot be read (runReplacePreview())
-				get: function (n) { return nodeDemFollowing(n) ? 'yes' : 'no'; },
-				set: function (n, v) { demFollowSet(n, v === 'yes'); } },
 			{ key: 'fireFlow', group: 'node', field: 'fireFlow', prop: 'fireFlow', label: pc.lpn_ff_required || 'Required fire flow',
 				applies: function (n) { return n.type === 'junction'; }, get: function (n) { return fireFlowOwn(n); }, set: function (n, v) { n._fireFlow = fireFlowStore(v); } },   // base-write: pushSpecList: the documented Base-level push, refused outside Base
 			// **A PROPERTY THE PIPE'S TYPE STATES IS NOT WRITABLE FROM HERE EITHER** (Task 465). This
@@ -21721,6 +21714,8 @@ var EngCalcs = EngCalcs || {};
 				if (following && p.n.type === 'tank' && terrainHasElev(p.n) && typeof effective(p.n, 'bottomElev') !== 'number') { setTankBottom(p.n, effective(p.n, 'elev')); }
 				setProp(p.n, 'elev', p.v);
 			} finally { wellTankAuto = false; }
+			// Find and replace's Mapbox DEM (once) ends Follow DEM, as typing a number does; the snapshot above holds the tick, so one Undo restores both.
+			if (replaceAny && nodeDemFollowing(p.n)) { demFollowSet(p.n, false); }
 			// A Well born where the ground was not yet known has no static level yet: it takes the ground less the round depth.
 			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
 			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
@@ -24776,7 +24771,7 @@ var EngCalcs = EngCalcs || {};
 		// because every addition was pushed before everything already written.
 		var BAND_NODE = [
 			['elev', 'lpn_field_elev', 'Elevation'],
-			// **FOLLOW DEM** (Task 867): a yes/no choice on a junction or a tank, offered where the project can read a DEM.
+			// **FOLLOW DEM** (Task 867): a yes/no choice on a junction or a tank, searched only where the project can read a DEM (demFollowReady()).
 			['demFollow', 'lpn_field_dem_follow', 'Follow DEM'],
 			['demand', 'lpn_field_base_demand', 'Base demand'],
 			['demandCategory', 'lpn_find_prop_demand_desc', 'Demand category description'],
@@ -24881,7 +24876,7 @@ var EngCalcs = EngCalcs || {};
 				} else if (key === 'emitter') {
 					if (d.group !== 'node' || (d.type && d.type !== 'junction')) { return; }
 				} else if (key === 'demFollow') {
-					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank')) { return; }   // offered on every project, as Replace's row is: a grid project can search it, and Yes there says why it cannot be set
+					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !demFollowReady()) { return; }   // searched only where the DEM can be used, as every other Follow DEM door is
 				} else if (key === 'level' || key === 'minLevel' || key === 'maxLevel' || key === 'depth' || key === 'volume'
 						|| key === 'bottomElev' || key === 'tankDiameter' || key === 'minVolume' || key === 'overflow' || key === 'mixingModel' || key === 'mixingFraction') {
 					if (d.group !== 'node' || (d.type && d.type !== 'tank')) { return; }
@@ -27791,9 +27786,10 @@ var EngCalcs = EngCalcs || {};
 	// Three conditions, all live: the choice, Elevation as the property, and a project the feature
 	// can work on at all.
 	function replaceIsDem() {
-		return replaceState.source === 'dem' && replaceState.prop === 'elev' &&
-			projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+		return (replaceState.source === 'dem' || replaceState.source === 'follow') && replaceState.prop === 'elev' && demFollowReady();
 	}
+	// Mapbox DEM with Follow DEM: the same read, and the nodes are ticked too (through demFollowSet(), the tick's one door).
+	function replaceIsFollow() { return replaceIsDem() && replaceState.source === 'follow'; }
 	// **THE DEM SET IS EVERY NODE THE QUERY FOUND, WHATEVER ELEVATION IT HOLDS** (Task 542). The
 	// typed-value path below skips an element that already holds the target number, because writing
 	// 8 over 8 is not a change; there is no such shortcut here, since what the DEM will say is not
@@ -27805,6 +27801,7 @@ var EngCalcs = EngCalcs || {};
 		if (!spec) { return out; }
 		replaceFoundSet().forEach(function (c) {
 			if (!replaceSpecGroupOk(spec, c.group) || !spec.applies(c.el)) { return; }
+			if (replaceIsFollow() && !nodeCanDemFollow(c.el)) { return; }   // a reservoir or a Well's node never follows
 			out.push({ group: c.group, id: c.el.id });
 		});
 		return out;
@@ -27961,13 +27958,8 @@ var EngCalcs = EngCalcs || {};
 			renderReplace(replaceOwnedNote(replaceSpec(replaceState.prop), true) || pc.lpn_replace_none || 'Nothing would change.');
 			return;
 		}
-		if (replaceState.prop === 'demFollow' && replaceValueOf(replaceSpec('demFollow')) === 'yes' && !demFollowReady()) {
-			replacePending = null;
-			renderReplace(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.');
-			return;
-		}
 		replacePending = { prop: replaceState.prop, value: replaceValueOf(replaceSpec(replaceState.prop)),
-			refs: refs, dem: replaceIsDem() };
+			refs: refs, dem: replaceIsDem(), follow: replaceIsFollow() };
 		renderReplace(null);
 	}
 	function cancelReplace() { replacePending = null; renderReplace(null); }
@@ -27987,6 +27979,18 @@ var EngCalcs = EngCalcs || {};
 		// a count invented here that would be wrong whenever a pixel failed to decode.
 		if (replacePending.dem) {
 			var demIds = replacePending.refs.map(function (r) { return r.id; });
+			if (replacePending.follow) {
+				// ONE STEP: the snapshot is taken before the first tick, so the read that follows (queued by the first tick, no undo step of
+				// its own while nothing else was pushed) is part of it and one Undo restores both the ticks and the elevations.
+				saveUndoSnapshot();
+				demIds.forEach(function (id) { var nd = nodeById(id); if (nd) { demFollowSet(nd, true); updateNode(id, true); } });
+				replacePending = null;
+				refreshScenarioMarks();
+				saveToStorage();
+				refreshPaneIfOpen();
+				renderReplace(String(pc.lpn_replace_asked || 'Elevations requested for nodes ({n}). Results appear when they are received.').replace('{n}', String(demIds.length)));
+				return demIds.length;
+			}
 			replacePending = null;
 			EngCalcs.lpnTerrainFillFor(terrainPointsForIds(demIds), { replaceAny: true });
 			renderReplace(String(pc.lpn_replace_asked || 'Elevations requested for nodes ({n}). Results appear when they are received.').replace('{n}', String(demIds.length)));
@@ -28112,12 +28116,14 @@ var EngCalcs = EngCalcs || {};
 		// Elevation is selected to change, From DEM as an option for New value."*). Offered ONLY for
 		// Elevation and only on a project the feature can work on, which is why it is built here
 		// rather than being a permanent row: a source select over Diameter would be nonsense.
-		if (replaceState.prop === 'elev' && projectLocatable() && mapboxToken() && EngCalcs.lpnTerrainFillFor) {
+		// Three sources, in the order Tom named them (2026-12-19): a typed value, the DEM once, the DEM with Follow DEM. The same three as Settings.
+		if (replaceState.prop === 'elev' && demFollowReady()) {
 			findSelect(box, pc.lpn_replace_source || 'New value source',
 				[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
-					['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']],
+					['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+					['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']],
 				replaceState.source, function (v) {
-					replaceState.source = (v === 'dem') ? 'dem' : 'value';
+					replaceState.source = (v === 'dem' || v === 'follow') ? v : 'value';
 					replacePending = null;
 					// Rebuilt rather than patched: choosing the DEM takes the value box away, and a
 					// box still on screen over a value nothing will read is the preview lying.
@@ -29951,21 +29957,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			set: function (n, v) { setProp(n, 'elev', v); updateNode(n.id, true); } };
 	}
 	// **FOLLOW DEM, THE POPUP'S TICK AS A COLUMN** (Task 867): the same effective() read and the same door, demFollowSet(). On junctions and tanks
-	// only, on every project: where the DEM cannot be read (demFollowReady()) its cell is disabled, with lpn_follow_unavailable as its tip, and cannot be ticked
-	// (a ticked one can be cleared). A node a Well owns reads Not used. Not on reservoirs, which never follow.
-	// A checkbox column that declares disabledFor(el) is greyed where the reason holds, with disabledTip(el) as its tip (written as `title`, cleared with '').
+	// only, and only where the DEM can be read (demFollowReady(): `when`), so elsewhere the column is absent, not greyed. A node a Well owns reads Not used.
+	// Not on reservoirs, which never follow.
+	// A checkbox column that declares disabledFor(el) is greyed where the reason holds.
 	function paneApplyBoolDisabled(input, c, el) {
 		var off = !!(c.disabledFor && c.disabledFor(el));
 		if (input.disabled !== off) { input.disabled = off; }
-		if (c.disabledTip) { var t = off ? c.disabledTip(el) : ''; if (input.title !== t) { input.title = t; } }
 	}
 	function paneColDemFollow() {
 		var c = { key: 'demFollow', label: 'lpn_field_dem_follow', bool: true, em: 3.5, prop: 'demFollow',
 			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
 			get: function (n) { return nodeDemFollowing(n); },
 			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); },
-			disabledFor: function (n) { return !demFollowReady() && !nodeDemFollowing(n); },
-			disabledTip: function () { return String((EngCalcs.pageConfig || {}).lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); } };
+			when: demFollowReady };
 		return c;
 	}
 	/**
@@ -67966,19 +67970,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// it is a choice between two SOURCES and a checkbox beside a number box reads as a modifier
 		// of the number rather than a replacement for it.
 		//
-		// **THE ROW IS ALWAYS THERE** (Tom, 2026-12-19: *"Doesn't appear on existing projects. This is bad."*): on a project that cannot use Mapbox DEM (a grid
-		// project such as Net3, or no token) its two DEM values are shown disabled, and the row's tip says why.
-		{
-			var elevSrcOk = projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+		// **THE ROW IS THERE ONLY WHERE THE DEM CAN BE USED** (demFollowReady(): a project placed on the world map, Mapbox on this server), as Follow DEM's
+		// other doors are. Tom, 2026-12-19: *"I didn't ask for it to be on every project."*
+		if (demFollowReady()) {
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
 				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
 				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
-				// Where Mapbox DEM cannot be used the row shows what new nodes really get, Typed value; the stored setting is left as it is and comes back with the DEM.
-				if (o[0] === (elevSrcOk ? (settings.defaults.nodeElevSource || 'value') : 'value')) { opt.selected = true; }
-				if (o[0] !== 'value' && !elevSrcOk) { opt.disabled = true; }
+				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
 				elevSrc.appendChild(opt);
 			});
 			// **AND THE NUMBER ABOVE GOES BLANK WHEN IT IS NOT THE SOURCE** (Tom, 2026-08-28: *"It
@@ -68003,8 +68004,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				syncElevSource();
 			});
 			setboxTag(row(defBody, pc.lpn_settings_elev_source || 'Elevation source', elevSrc,
-				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.') + ' ')
-					+ pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
+				pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
 			syncElevSource();   // the box opens in the state the setting already says
 		}
 		// The BASE demand, because a starting value is a typed number: a resolved demand is worked
@@ -78012,24 +78012,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * **THE FOLLOW DEM TICK, ON THE ELEVATION ROW'S LABEL LINE** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then
 	 * words, as closedField(), put inside the Elevation label before its box, so the row reads `Elevation (ft)  [ ] Follow DEM` and the box
 	 * wraps beneath when the line is full (gpRow() sends the tick to the name cell). The row's one override mark covers both properties
-	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown in a located
-	 * project; where the DEM cannot be read (no Mapbox token on this server) the box is disabled with the reason as its tip, unless it is
-	 * already ticked, so the state stays visible and can be cleared. Absent for a reservoir and for a node a Well owns, which never follow.
+	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown only where the
+	 * DEM can be read (demFollowReady()), as the Tables column and Settings row are. Absent for a reservoir and for a node a Well owns, which never follow.
 	 */
-	function demFollowAlso(n) { return (projectLocatable() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
+	function demFollowAlso(n) { return (demFollowReady() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
 	var demFollowBoxSeq = 0;
 	// The Elevation label's one `?`: where the row shows the tick it carries the Follow DEM tip (after the row's own tip, a tank's, as a second sentence), so touch can reach it.
 	function demFollowLabelTip(n, own) {
 		var pc = EngCalcs.pageConfig || {}, t;
 		if (!demFollowAlso(n)) { return own; }
-		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
+		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
 		return own ? own + ' ' + t : t;
 	}
 	function demFollowTick(elevLabel, n, nodeId) {
-		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, ready, box;
+		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, box;
 		if (!elevLabel || !demFollowAlso(n)) { return; }
 		on = nodeDemFollowing(n);
-		ready = demFollowReady();
 		wrap = document.createElement('span');
 		wrap.className = 'lpn-gtick';
 		input = document.createElement('input');
@@ -78037,7 +78035,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		input.type = 'checkbox';
 		input.className = 'lpn-dem-follow';
 		input.checked = on;
-		input.disabled = !ready && !on;
 		input.addEventListener('change', function () {
 			saveUndoSnapshot();
 			demFollowSet(n, input.checked);
@@ -78046,12 +78043,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
-		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.');
+		input.title = text.title = wrap.title = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
 		// The words toggle the tick; the `?` stays a tip.
 		text.addEventListener('click', function (e) {
 			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
 			e.preventDefault();
-			if (!input.disabled) { input.click(); }
+			input.click();
 		});
 		wrap.appendChild(input);
 		wrap.appendChild(document.createTextNode(' '));
@@ -78062,7 +78059,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (box) { if (!box.id) { box.id = 'lpn-elev-box-' + (++demFollowBoxSeq); } elevLabel.htmlFor = box.id; }
 		// Typing an Elevation clears Follow DEM in the model (setProp); the box follows at once. This listener is added after
 		// unitNumberField()'s own, so it runs once the typed number is stored.
-		if (box) { box.addEventListener('change', function () { var now = nodeDemFollowing(n); input.checked = now; input.disabled = !demFollowReady() && !now; }); }
+		if (box) { box.addEventListener('change', function () { input.checked = nodeDemFollowing(n); }); }
 		elevLabel.insertBefore(wrap, box || null);
 	}
 	/**

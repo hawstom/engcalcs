@@ -148,7 +148,7 @@ console.log('\n--- 3. dragging right extends the fill by COLUMNS ---');
 	report(L.cellText('junctions', ids[0], 'demand') === '7', 'Demand in row 0 now carries Elev\'s source value',
 		L.cellText('junctions', ids[0], 'demand'));
 	const box = L.selBox('junctions');
-	report(!!box && box.c0 === box.c1 - 2, 'the selection afterward spans source + filled COLUMN (Follow DEM between them), one row tall',
+	report(!!box && box.c0 === box.c1 - 1, 'the selection afterward spans source + filled COLUMN (adjacent: a grid project has no Follow DEM column), one row tall',
 		JSON.stringify(box));
 }
 

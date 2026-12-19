@@ -2,13 +2,15 @@
 // projects. This is bad."). terrain-harness.js section 6b5 holds the same rules against a DOM stub; the
 // defects Tom found were ones a stub does not draw (a row that was not there, a column in the wrong place, a
 // refresh that never ran on opening), so this drives the real page:
-//   1. Net3 (a grid project): Settings > Elements > Values shows the Elevation source row, visible, with all
-//      three values and the two Mapbox ones disabled, and its tip leads with the "unavailable" sentence.
-//   2. Net3: Find and replace offers Follow DEM in Find and in Replace for junctions; Replace to Yes writes
-//      nothing and says why.
+//   1. A grid project (EPA Net3.lwn, not the gallery's Net3): every Follow DEM door is ABSENT, not greyed: no
+//      Elevation source row in Settings, no Follow DEM column in Tables, no Follow DEM in Find's properties or
+//      Replace's, and no "New value source" under Replace's Elevation.
+//   2. The gallery's Net3 (Net3-Novato-CA-World.lwn, EPSG:26943, placed on the world map): the row's three values
+//      are enabled, the Tables column is there and enabled, Replace on Elevation offers the three sources.
 //   3. A new latitude/longitude project, DEM stubbed: the row's values are enabled; two junctions inserted;
-//      the Junctions table's column right after Elevation is Follow DEM; Replace Yes on all junctions sets
-//      the ticks and writes the ground, and one Undo takes both back.
+//      the Junctions table's column right after Elevation is Follow DEM; Replace Elevation with "Mapbox DEM, with
+//      Follow DEM" ticks and reads, "Mapbox DEM" reads once and clears the ticks, "Typed value" writes and clears
+//      them, and each is one Undo.
 //   4. Reopening: a saved project whose follower's elevation differs from the DEM is opened through File >
 //      Open; the elevation is updated and the notice counts it. Opening what that left changes nothing and
 //      says nothing.
@@ -96,15 +98,30 @@ async function openFind(a, scope) {
 	await a.page.selectOption('#lpn_find_form select >> nth=0', scope);
 	await a.settle(300);
 }
-async function replaceFollowYes(a) {
+// The index of the "New value source" select in the Find form (the one offering a Mapbox DEM value), or -1.
+const sourceSelectIndex = (P) => P.evaluate(() => Array.from(document.querySelectorAll('#lpn_find_form select')).findIndex((s) => Array.from(s.options).some((o) => o.value === 'dem')));
+// Replace Elevation of the found junctions from `source` ('value' types `typed` first), up to the preview.
+async function replaceElevation(a, source, typed) {
 	const P = a.page;
-	await P.selectOption('#lpn_find_form select >> nth=3', 'demFollow');
+	await P.selectOption('#lpn_find_form select >> nth=3', 'elev');
 	await a.settle(300);
-	await P.selectOption('#lpn_find_form select >> nth=4', 'yes');
-	await a.settle(200);
+	const k = await sourceSelectIndex(P);
+	if (k < 0) { return false; }
+	await P.selectOption('#lpn_find_form select >> nth=' + k, source);
+	await a.settle(300);
+	if (source === 'value') {
+		await P.evaluate((v) => {
+			const f = document.getElementById('lpn_find_form'), sels = Array.from(f.querySelectorAll('select')), src = sels.find((s) => Array.from(s.options).some((o) => o.value === 'dem'));
+			const inputs = Array.from(f.querySelectorAll('input')).filter((i) => i.type !== 'checkbox' && i.type !== 'radio' && i.getBoundingClientRect().width > 0 && (src.compareDocumentPosition(i) & 4));
+			const i = inputs[0];
+			i.value = String(v); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true }));
+		}, typed);
+		await a.settle(200);
+	}
 	const btn = await a.lang('lpn_replace_btn');
 	await P.evaluate((t) => { const b = Array.from(document.querySelectorAll('#lpn_find_form button')).find((x) => x.textContent.trim() === t); if (b) { b.click(); } }, btn);
 	await a.settle(500);
+	return true;
 }
 async function applyReplace(a) {
 	const t = await a.lang('lpn_replace_apply');
@@ -130,27 +147,49 @@ async function main() {
 	if (!executablePath) { console.error(NAME + ': no Chromium found (set CHROME_PATH). SKIPPING.'); env.stopServer(); process.exit(0); }
 	const browser = await chromium.launch({ executablePath });
 	try {
-		// ---------------- Net3: a grid project ----------------
-		console.log('\n--- Net3 (a grid project): the row is there, the DEM is not ---');
+		// ---------------- a grid project: no door ----------------
+		console.log('\n--- A grid project (EPA Net3.lwn, not the gallery\'s Net3): no Follow DEM door ---');
 		{
-			// Net3 as a project that was saved while its Elevation source was Follow DEM, then opened where the DEM cannot be used.
+			// Saved while its Elevation source was Follow DEM, then opened where the DEM cannot be used.
 			const net3 = JSON.parse(fs.readFileSync(path.join(REPO, 'dev', 'water-network-examples', 'Net3.lwn'), 'utf8'));
 			net3.settings.defaults.nodeElevSource = 'follow'; net3.settings.defaults.nodeElev = 12;
-			const a = await openPage(browser, Session, NAME + '-net3', JSON.stringify(net3));
+			const a = await openPage(browser, Session, NAME + '-grid', JSON.stringify(net3));
 			const P = a.page;
 			const pc = await P.evaluate(() => EngCalcs.pageConfig);
 			await openSettings(a);
-			const row = await sourceRow(P);
-			ok('1 the Elevation source row is on Settings > Elements > Values', !!row);
-			ok('1 ...it is visible (non-zero width and height)', !!row && row.rowW > 0 && row.rowH > 0 && row.selW > 0, row && JSON.stringify([row.rowW, row.rowH, row.selW]));
-			ok('1 ...it is labelled by lpn_settings_elev_source', !!row && row.label === pc.lpn_settings_elev_source, row && row.label);
-			ok('1 ...all three values, the two Mapbox ones disabled', !!row && row.options === 'value:on,dem:off,follow:off', row && row.options);
-			ok('1 ...and its tip contains lpn_settings_elev_source_unavailable', !!row && !!pc.lpn_settings_elev_source_unavailable && row.tip.indexOf(pc.lpn_settings_elev_source_unavailable) >= 0, row && row.tip.slice(0, 100));
-			ok('1b a stored Follow DEM shows Typed value as selected where the DEM cannot be used', !!row && row.selected === 'value', row && row.selected);
-			ok('1b ...and the default Elevation box stays enabled and holds its number', !!row && !!row.elevBox && !row.elevBox.disabled && +row.elevBox.value === 12, row && JSON.stringify(row.elevBox));
+			ok('1 Settings > Elements > Values has no Elevation source row', (await sourceRow(P)) === null);
+			ok('1 ...and the default Elevation box is there and holds its number', await P.evaluate(() => !!document.getElementById('lpn_set_default_fields') && Array.from(document.querySelectorAll('#lpn_set_default_fields input')).some((i) => i.type !== 'checkbox' && +i.value === 12)));
 			await P.keyboard.press('Escape');
 
-			// The Tables' Follow DEM column is there on a grid project too, its cells disabled with the unavailable sentence as the tip.
+			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
+			await a.settle(700);
+			await P.evaluate(() => { const t = document.getElementById('lpn_pane_tab_junctions'); if (t) { t.click(); } });
+			await a.settle(900);
+			const heads = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions th')).filter((t) => t.getBoundingClientRect().width > 0).map((t) => t.textContent.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim()));
+			ok('1 the Junctions table has an Elevation column and no Follow DEM column', heads.some((h) => h.indexOf(pc.lpn_field_elev.replace(/\u00AD/g, '')) === 0) && !heads.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(heads));
+
+			await openFind(a, 'junction');
+			ok('1 Find offers no Follow DEM for junctions', (await optionValues(P, 1)).indexOf('demFollow') < 0);
+			ok('1 Replace offers no Follow DEM for junctions', (await optionValues(P, 3)).indexOf('demFollow') < 0);
+			await P.selectOption('#lpn_find_form select >> nth=3', 'elev');
+			await a.settle(300);
+			ok('1 Replace on Elevation has no "New value source" select', (await sourceSelectIndex(P)) < 0, await findForm(P).then((t) => t.slice(-200).replace(/\n/g, ' | ')));
+			ok('Grid: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
+			await a.close();
+		}
+
+		// ---------------- the gallery's Net3: placed on the world map ----------------
+		console.log('\n--- The gallery\'s Net3 (Net3-Novato-CA-World.lwn, EPSG:26943): every door is there ---');
+		{
+			const novato = fs.readFileSync(path.join(REPO, 'examples', 'Net3-Novato-CA-World.lwn'), 'utf8');
+			const a = await openPage(browser, Session, NAME + '-novato', novato);
+			const P = a.page;
+			const pc = await P.evaluate(() => EngCalcs.pageConfig);
+			await a.settle(2500);
+			await openSettings(a);
+			const row = await sourceRow(P);
+			ok('2 the Elevation source row is on Settings > Elements > Values with all three values enabled', !!row && row.options === 'value:on,dem:on,follow:on', row && row.options);
+			await P.keyboard.press('Escape');
 			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
 			await a.settle(700);
 			await P.evaluate(() => { const t = document.getElementById('lpn_pane_tab_junctions'); if (t) { t.click(); } });
@@ -158,23 +197,18 @@ async function main() {
 			const col = await P.evaluate(() => {
 				const heads = Array.from(document.querySelectorAll('#lpn_pane_junctions th')).filter((t) => t.getBoundingClientRect().width > 0).map((t) => t.textContent.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim());
 				const boxes = Array.from(document.querySelectorAll('#lpn_pane_junctions input[type=checkbox]')).filter((i) => (i.getAttribute('aria-label') || '').indexOf(EngCalcs.pageConfig.lpn_field_dem_follow) === 0);
-				return { heads, n: boxes.length, off: boxes.filter((i) => i.disabled).length, tips: Array.from(new Set(boxes.map((i) => i.title || i.getAttribute('data-bs-original-title') || ''))) };
+				return { heads, n: boxes.length, off: boxes.filter((i) => i.disabled).length };
 			});
-			ok('3 Net3: the Junctions table has a Follow DEM column', col.heads.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(col.heads));
-			ok('3 ...its cells are all disabled', col.n > 0 && col.off === col.n, col.off + ' of ' + col.n);
-			ok('3 ...with lpn_follow_unavailable as the tip', col.tips.length === 1 && col.tips[0] === pc.lpn_follow_unavailable, JSON.stringify(col.tips));
-
+			ok('2 the Junctions table has a Follow DEM column', col.heads.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(col.heads));
+			ok('2 ...and its cells are enabled', col.n > 0 && col.off === 0, col.off + ' of ' + col.n + ' disabled');
 			await openFind(a, 'junction');
 			ok('2 Find offers Follow DEM for junctions', (await optionValues(P, 1)).indexOf('demFollow') >= 0);
-			ok('2 Replace offers Follow DEM for junctions', (await optionValues(P, 3)).indexOf('demFollow') >= 0);
-			const before = JSON.stringify((await storedDoc(P)).nodes);
-			await replaceFollowYes(a);
-			const form = await findForm(P);
-			ok('2 Replace to Yes says lpn_follow_unavailable', form.indexOf(pc.lpn_follow_unavailable) >= 0, form.slice(-160).replace(/\n/g, ' | '));
-			ok('2 ...and offers no "Change them" step', form.indexOf(pc.lpn_replace_apply) < 0);
-			await a.settle(1500);
-			ok('2 ...and writes nothing', JSON.stringify((await storedDoc(P)).nodes) === before && !(await storedDoc(P)).nodes.some((n) => n.demFollow));
-			ok('Net3: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
+			ok('2 Replace does not offer it as a property', (await optionValues(P, 3)).indexOf('demFollow') < 0);
+			await P.selectOption('#lpn_find_form select >> nth=3', 'elev');
+			await a.settle(300);
+			const k = await sourceSelectIndex(P);
+			ok('2 Replace on Elevation offers the three sources', k >= 0 && (await optionValues(P, k)).join() === 'value,dem,follow', k >= 0 ? (await optionValues(P, k)).join() : 'no source select');
+			ok('Gallery Net3: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
 			await a.close();
 		}
 
@@ -213,30 +247,62 @@ async function main() {
 		ok('3 the Junctions table has an Elevation column and a Follow DEM column', iE >= 0 && iF >= 0, JSON.stringify(heads));
 		ok('3 ...Follow DEM is the column immediately after Elevation', iE >= 0 && iF === iE + 1, 'Elevation at ' + iE + ', Follow DEM at ' + iF);
 
+		const nodesOf = async () => ((await storedDoc(P)).nodes || []).filter((n) => ids.indexOf(n.id) >= 0);
+		const closeFind = async () => { await P.evaluate(() => { const c = document.getElementById('lpn_find_close'); if (c) { c.click(); } }); await P.keyboard.press('Escape'); };
+		const undo = async () => { await a.settle(1500); /* a fill's write and save are asynchronous; Undo before they land undoes nothing */ await P.keyboard.press('Control+z'); await a.settle(1500); };
+		const same = (x, y) => JSON.stringify(x.map((n) => [n.elev, !!n.demFollow])) === JSON.stringify(y.map((n) => [n.elev, !!n.demFollow]));
+		const base = await nodesOf();
+
+		// Typed value: writes the number (and would clear Follow DEM, as typing does); one Undo restores the project as it was.
 		await openFind(a, 'junction');
-		await replaceFollowYes(a);
+		await replaceElevation(a, 'value', 77);
+		await applyReplace(a);
+		const jv = await nodesOf();
+		ok('3 Typed value: writes the number on both', jv.length === 2 && jv.every((n) => near(+n.elev, 77, 0.01)), JSON.stringify(jv.map((n) => n.elev)));
+		ok('3 ...and leaves no Follow DEM', jv.every((n) => !n.demFollow), JSON.stringify(jv.map((n) => n.demFollow)));
+		await closeFind();
+		await undo();
+		ok('3 one Undo restores the elevations', same(await nodesOf(), base), JSON.stringify((await nodesOf()).map((n) => [n.elev, n.demFollow])));
+		await P.keyboard.press('Control+y');
+		await a.settle(1500);
+		const typed = await nodesOf();
+		ok('3 Redo brings the typed numbers back', typed.every((n) => near(+n.elev, 77, 0.01)));
+
+		// Mapbox DEM, with Follow DEM: ticks and reads; one Undo takes both back.
+		await openFind(a, 'junction');
+		ok('3 Replace offers the Elevation source here', await replaceElevation(a, 'follow'));
 		ok('3 Replace previews the two junctions', (await findForm(P)).indexOf(pc.lpn_replace_preview.replace('{n}', '2')) >= 0, (await findForm(P)).slice(-120).replace(/\n/g, ' | '));
 		await applyReplace(a);
-		const d2 = await storedDoc(P);
-		const js = (d2.nodes || []).filter((n) => ids.indexOf(n.id) >= 0);
-		ok('3 Follow DEM = Yes set the tick on both junctions', js.length === 2 && js.every((n) => !!n.demFollow), JSON.stringify(js.map((n) => n.demFollow)));
+		const js = await nodesOf();
+		ok('3 Mapbox DEM, with Follow DEM: sets the tick on both junctions', js.length === 2 && js.every((n) => !!n.demFollow), JSON.stringify(js.map((n) => n.demFollow)));
 		ok('3 ...and their Elevation is the stubbed ground', js.every((n) => near(+n.elev, DEM_FT, 0.1)), JSON.stringify(js.map((n) => n.elev)) + ' want ' + DEM_FT.toFixed(2));
 		// The Elevation cells in the table say the same.
 		const cells = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions td')).filter((t) => t._lpnPaneKey === 'elev').map((t) => { const i = t.querySelector('input'); return i ? i.value : t.textContent.trim(); }));
 		ok('3 ...and so do the Elevation cells of the table', cells.length === 2 && cells.every((c) => near(+String(c).replace(/[^0-9.+-]/g, ''), DEM_FT, 0.1)), JSON.stringify(cells));
-		await P.evaluate(() => { const c = document.getElementById('lpn_find_close'); if (c) { c.click(); } });
-		await P.keyboard.press('Escape');
-		await P.keyboard.press('Control+z');
-		await a.settle(1500);
-		const d3 = await storedDoc(P);
-		const js3 = (d3.nodes || []).filter((n) => ids.indexOf(n.id) >= 0);
-		ok('3 one Undo takes the ticks back', js3.length === 2 && js3.every((n) => !n.demFollow), JSON.stringify(js3.map((n) => n.demFollow)));
-		ok('3 ...and the elevations too', JSON.stringify(js3.map((n) => n.elev)) === JSON.stringify((d1.nodes || []).filter((n) => ids.indexOf(n.id) >= 0).map((n) => n.elev)), JSON.stringify(js3.map((n) => n.elev)) + ' was ' + JSON.stringify(elev0));
-
-		// ---------------- 5. the Properties tick's tip (with the ticks on again) ----------------
-		console.log('\n--- Properties ---');
+		await closeFind();
+		await undo();
+		ok('3 one Undo takes the ticks and the elevations back', same(await nodesOf(), typed), JSON.stringify((await nodesOf()).map((n) => [n.elev, n.demFollow])));
 		await P.keyboard.press('Control+y');
 		await a.settle(1500);
+		const followed = await nodesOf();
+		ok('3 ...ticked and at the ground', followed.every((n) => !!n.demFollow && near(+n.elev, DEM_FT, 0.1)));
+		ok('3 Redo brings both back', followed.every((n) => !!n.demFollow && near(+n.elev, DEM_FT, 0.1)));
+
+		// Mapbox DEM (once): reads the DEM and clears the ticks.
+		await stubDem(P, DEM_M + 5);
+		await openFind(a, 'junction');
+		await replaceElevation(a, 'dem');
+		await applyReplace(a);
+		const jd = await nodesOf();
+		ok('3 Mapbox DEM: reads the (new) ground', jd.every((n) => near(+n.elev, (DEM_M + 5) / 0.3048, 0.1)), JSON.stringify(jd.map((n) => n.elev)));
+		ok('3 ...and clears Follow DEM', jd.every((n) => !n.demFollow), JSON.stringify(jd.map((n) => n.demFollow)));
+		await closeFind();
+		await undo();
+		ok('3 one Undo restores the elevations and the ticks', same(await nodesOf(), followed), JSON.stringify((await nodesOf()).map((n) => [n.elev, n.demFollow])));
+		await stubDem(P);   // back to the ground the later sections expect
+
+		// ---------------- 5. the Properties tick's tip (the ticks are on) ----------------
+		console.log('\n--- Properties ---');
 		await U.openProperties({ a, P }, 'node', ids[0]);
 		const tick = await P.evaluate(() => { const i = document.querySelector('#lpn_popup_fields input.lpn-dem-follow'); return i ? { title: i.title || i.getAttribute('data-bs-original-title') || '', checked: i.checked, disabled: i.disabled, w: i.getBoundingClientRect().width } : null; });
 		ok('5 the Properties Follow DEM tick is drawn', !!tick && tick.w > 0, JSON.stringify(tick));

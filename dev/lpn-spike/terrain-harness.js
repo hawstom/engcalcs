@@ -321,10 +321,10 @@ const L = loadLoopedNetwork(
 	"\t\tclearOverride: function (id, prop) { clearOverride(nodeById(id), prop); },\n" +
 	"\t\texportInp: function () { return EngCalcs.lpnExportInp(inpExportDocument(), inpExportOptions()).inp; },\n" +
 	"\t\timportInp: function (text) { return docFromInp(EngCalcs.lpnInpParse(text), 'x'); },\n" +
-	"\t\ttableCols: function (id) { var t = paneTables().filter(function (x) { return x.id === id; })[0]; return t ? t.cols : []; },\n" +
+	"\t\ttableCols: function (id) { var t = paneTables().filter(function (x) { return x.id === id; })[0]; return t ? t.cols.filter(function (c) { return !c.when || c.when(); }) : []; },\n" +
 	"\t\tfindProps: function (scope) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; findNormalize(); return findPropDefs().map(function (d) { return d[0]; }); },\n" +
 	"\t\tfindFollowers: function (scope, word) { findState.scope = scope; findState.prop = 'demFollow'; findState.op = 'equals'; findState.value = word; return findMatches().map(function (c) { return c.el.id; }).sort(); },\n" +
-	"\t\treplaceFollow: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'demFollow'; replaceState.source = 'value'; replaceState.value = word; runReplacePreview(); return applyReplace(); },\n" +
+	"\t\treplaceFollow: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'elev'; replaceState.source = word === 'yes' ? 'follow' : 'dem'; replaceState.value = ''; runReplacePreview(); return applyReplace(); },\n" +
 	"\t\treplaceProps: function (scope) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; return replaceSpecs().map(function (x) { return x.field; }); },\n" +
 	"\t\tsourceOptions: function () { return settingTableChoices(['settings', 'nodeElevSource']).map(function (o) { return o[0]; }); },\n" +
 	"\t\tpasteRow: function (tableId, map) { var spec = paneTableById(tableId), line = paneCols(spec).map(function (c) { return map[c.key] === undefined ? '' : map[c.key]; }).join('\\t'); return panePasteAt(spec, libPasteCells(line), { append: true }); },\n" +
@@ -342,7 +342,7 @@ const L = loadLoopedNetwork(
 	"\t\televSourceRow: function () { rebuildSettingsBox(); var out = null; (function walk(e) { (e.children || []).forEach(function (c) { if (!out && c.tagName === 'SELECT' && (c.children || []).some(function (o) { return o.value === 'follow'; })) { out = c; } walk(c); }); })(document.getElementById('lpn_set_default_fields'));\n" +
 	"\t\t\tif (!out) { return null; } var line = out.parentNode, help = null; (function w(e) { (e.children || []).forEach(function (c) { if (!help && /ec-help/.test(c.className || '')) { help = c; } w(c); }); })(line);\n" +
 	"\t\t\treturn { sel: out, label: help ? help.textContent.replace(/\\s*\\?\\s*$/, '').trim() : '', tip: help ? (help.getAttribute('data-bs-original-title') || help.title) : '' }; },\n" +
-	"\t\treplaceFollowPreview: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'demFollow'; replaceState.source = 'value'; replaceState.value = word; runReplacePreview(); return replacePending ? replacePending.refs.length : 0; },\n" +
+	"\t\treplaceFollowPreview: function (scope, word) { findState.scope = scope; findState.prop = 'id'; findState.op = 'contains'; findState.value = ''; replaceState.prop = 'elev'; replaceState.source = word === 'yes' ? 'follow' : 'dem'; replaceState.value = ''; runReplacePreview(); return replacePending ? replacePending.refs.length : 0; },\n" +
 	"\t\treplace: function (prop, source) { findState.scope = 'junction'; findState.prop = 'id';\n" +
 	"\t\t\tfindState.op = 'contains'; findState.value = '';\n" +
 	"\t\t\treplaceState.prop = prop; replaceState.source = source; replaceState.value = '';\n" +
@@ -1079,7 +1079,7 @@ function runFill(answers) {
 		ok('867: ...and says so', noticeText().indexOf(PC.lpn_follow_unavailable) >= 0, noticeText());
 		ok('867: the Reservoirs table has no Follow DEM column', !L.tableCols('reservoirs').some(c => c.key === 'demFollow'));
 		ok('867: Find offers no Follow DEM under Reservoir', L.findProps('reservoir').indexOf('demFollow') < 0);
-		ok('867: Replace offers no Follow DEM under Reservoir', L.replaceProps('reservoir').indexOf('demFollow') < 0);
+		ok('867: Replace never offers Follow DEM as a property (it is a source of Elevation)', ['reservoir', 'junction', 'tank'].every(sc => L.replaceProps(sc).indexOf('demFollow') < 0));
 
 		// Typing a number turns it off, and the typed number stays through a move.
 		L.type('J1', 99);
@@ -1114,15 +1114,14 @@ function runFill(answers) {
 		{
 			ok('867: Find offers Follow DEM under Junction and Tank', L.findProps('junction').indexOf('demFollow') >= 0 && L.findProps('tank').indexOf('demFollow') >= 0);
 			ok('867: Find reads it as yes and no', L.findFollowers('junction', 'yes').join() === 'J2' && L.findFollowers('junction', 'no').join() === 'J1');
-			ok('867: Replace offers Follow DEM under Junction', L.replaceProps('junction').indexOf('demFollow') >= 0);
 			L.addNode('junction', 0, 0); L.place('J3', -122.4, 37.804);
 			L.setElev('J1', 10); L.setElev('J3', 30);
 			tileRequests = 0;
 			const n = L.replaceFollow('junction', 'yes'); await atOnce();
-			ok('867: Replace sets Follow DEM to yes for the nodes that were not ticked', n === 2 && L.following('J1') && L.following('J2') && L.following('J3'), String(n));
+			ok('867: Replace Elevation from Mapbox DEM with Follow DEM ticks the nodes that were not ticked', n === 3 && L.following('J1') && L.following('J2') && L.following('J3'), String(n));
 			ok('867: ...and each reads the DEM, in one batch of requests', near(L.elev('J3'), want(-122.4, 37.804)) && near(L.elev('J1'), want(-122.2, 37.95)) && tileRequests <= 2, tileRequests + ' requests');
 			const m = L.replaceFollow('junction', 'no'); await atOnce();
-			ok('867: Replace sets it to no for them all and leaves their elevations', m === 3 && !L.following('J1') && !L.following('J2') && !L.following('J3') && near(L.elev('J3'), want(-122.4, 37.804)), String(m));
+			ok('867: Replace Elevation from Mapbox DEM (once) reads them all and clears the ticks', m === 3 && !L.following('J1') && !L.following('J2') && !L.following('J3') && near(L.elev('J3'), want(-122.4, 37.804)), String(m));
 		}
 
 		// Save and reload keep the tick; a scenario override is part of the project.
@@ -1186,15 +1185,13 @@ function runFill(answers) {
 		L.snapshot();
 		L.pasteRow('junctions', { id: 'J8', axis1: '37.91', axis2: '-122.31', elev: '7', demFollow: 'Yes' });
 		await wait();
-		ok('867: with no DEM available a pasted ticked node keeps the copied elevation and the tick', !!L.node('J8') && L.node('J8').demFollow === true && L.elev('J8') === 7, JSON.stringify(L.node('J8') && { e: L.elev('J8'), f: L.node('J8').demFollow }));
-		// A ticked node's tick shows on the Elevation row's label line, beside its words, and the row stays one label with the number box.
+		ok('867: with no DEM available a pasted node keeps the copied elevation (the Follow DEM column is not there to paste)', !!L.node('J8') && L.node('J8').demFollow === undefined && L.elev('J8') === 7, JSON.stringify(L.node('J8') && { e: L.elev('J8'), f: L.node('J8').demFollow }));
+		L.node('J8').demFollow = true;   // a tick that came in with a file, on a server with no DEM
+		// With no DEM on this server the tick is absent from the Elevation row (and the column and Settings row with it), as everywhere else.
 		L.openPopupFor('J8');
-		const lab = L.popupRowText('J8');
-		ok('867: with no DEM the ticked node\'s tick is shown, enabled so it can be cleared', !!lab && lab.inputs[0].checked === true && lab.inputs[0].disabled === false);
-		L.type('J8', 9);
-		L.openPopupFor('J8');
-		const lab2 = L.popupRowText('J8');
-		ok('867: ...and with it cleared, disabled with the reason', !!lab2 && lab2.inputs[0].checked === false && lab2.inputs[0].disabled === true);
+		ok('867: with no DEM the popup has no Follow DEM tick, even on a ticked node', !L.popupRowText('J8'));
+		ok('867: ...and the Junctions table has no Follow DEM column', !L.tableCols('junctions').some(c => c.key === 'demFollow'));
+		ok('867: ...and Find offers no Follow DEM', L.findProps('junction').indexOf('demFollow') < 0);
 		PC[tokenKey] = hadToken;
 		// The row: Elevation's own label holds the tick, its words, and the number box, in that order; no separate tick row.
 		L.openPopupFor('J1');
@@ -1588,17 +1585,19 @@ function runFill(answers) {
 		ok('867 open: a grid project is left alone', L.elev('J1') === 3 && tileRequests === 0);
 
 		// (2) the Follow DEM column sits immediately after Elevation, in Junctions and Tanks.
+		L.reset(L.GEO);
 		['junctions', 'tanks'].forEach(id => {
 			const keys = L.tableCols(id).map(c => c.key), i = keys.indexOf('elev');
 			ok('867 columns: ' + id + ' has Follow DEM immediately after Elevation', i >= 0 && keys[i + 1] === 'demFollow', keys.slice(Math.max(0, i - 1), i + 3).join());
 		});
 
-		// (3) Find and replace offers Follow DEM even where the DEM cannot be read; Yes there says why and writes nothing.
+		// (3) On a project that cannot read the DEM every Follow DEM door is absent, not greyed.
 		L.reset(null);
 		L.addNode('junction', 10, 10); L.addNode('tank', 20, 20);
-		ok('867 replace: a grid project still offers Follow DEM under Junction and Tank', L.replaceProps('junction').indexOf('demFollow') >= 0 && L.replaceProps('tank').indexOf('demFollow') >= 0);
-		ok('867 replace: Yes on a project that cannot read the DEM changes nothing', L.replaceFollowPreview('junction', 'yes') === 0 && !L.following('J1'));
-		ok('867 replace: Find offers it there too', L.findProps('junction').indexOf('demFollow') >= 0);
+		ok('867 grid: Find offers no Follow DEM', L.findProps('junction').indexOf('demFollow') < 0 && L.findProps('tank').indexOf('demFollow') < 0);
+		ok('867 grid: the Junctions and Tanks tables have no Follow DEM column', !L.tableCols('junctions').some(c => c.key === 'demFollow') && !L.tableCols('tanks').some(c => c.key === 'demFollow'));
+		ok('867 grid: Replace offers no Follow DEM property', L.replaceProps('junction').indexOf('demFollow') < 0);
+		ok('867 grid: Replace Elevation from Follow DEM does nothing', L.replaceFollowPreview('junction', 'yes') === 0 && !L.following('J1'));
 		// On a geographic project: Yes sets and reads, one undo step takes it all back, and From Mapbox DEM still works.
 		L.reset(L.GEO); L.setElevSource('value');
 		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
@@ -1611,20 +1610,29 @@ function runFill(answers) {
 		ok('867 replace: Yes sets Follow DEM and reads the DEM at once', nSet === 2 && L.following('J1') && L.following('J2') && near(L.elev('J1'), want(-122.4, 37.8)) && near(L.elev('J2'), want(-122.4, 37.801)));
 		L.undo();
 		ok('867 replace: one Undo restores the elevations and the ticks together', L.elev('J1') === 11 && L.elev('J2') === 22 && !L.following('J1') && !L.following('J2'), JSON.stringify([L.elev('J1'), L.elev('J2'), L.following('J1')]));
+		// Mapbox DEM, with Follow DEM, then Mapbox DEM once over it: the second clears the ticks, and one Undo restores them with the elevations.
+		L.snapshot(); L.replaceFollow('junction', 'yes'); await wait();
+		const eFol = [L.elev('J1'), L.elev('J2')];
+		confirmAnswers = [true];
+		const askedOnce = L.replace('elev', 'dem'); await wait();
+		ok('867 replace: Mapbox DEM (once) clears the ticks it finds', askedOnce === 2 && !L.following('J1') && !L.following('J2') && L.node('J1').demFollow === undefined);
+		L.undo();
+		ok('867 replace: one Undo puts the ticks and the elevations back', L.following('J1') && L.following('J2') && L.elev('J1') === eFol[0] && L.elev('J2') === eFol[1], JSON.stringify([L.following('J1'), L.elev('J1'), eFol[0]]));
+		L.undo();
+		ok('867 replace: and one more Undo, the follow replace', !L.following('J1') && L.elev('J1') === 11);
 		L.setElevSource('value');
 		confirmAnswers = [true];
 		const asked = L.replace('elev', 'dem'); await wait();
 		ok('867 replace: From Mapbox DEM still reads the whole found set', asked === 2 && near(L.elev('J1'), want(-122.4, 37.8)), String(asked));
 
-		// (4) The Elevation source row is always there; the DEM values are disabled where Mapbox DEM cannot be used.
+		// (4) The Elevation source row is there only where the DEM can be used.
 		L.reset(null);
 		let row = L.elevSourceRow(), sel = row && row.sel;
 		const opts = o => (o.children || []).map(x => x.value + (x.disabled ? ':off' : ':on')).join();
-		ok('867 source row: a grid project shows all three values, the two DEM ones disabled', !!sel && opts(sel) === 'value:on,dem:off,follow:off', sel && opts(sel));
-		ok('867 source row: ...and its tip says why', !!row && row.tip.indexOf(PC.lpn_settings_elev_source_unavailable) === 0, row && row.tip.slice(0, 90));
-		ok('867 source row: the row is labelled Elevation source', row.label === 'Elevation source' && row.label === PC.lpn_settings_elev_source, row.label);
+		ok('867 source row: a grid project has no Elevation source row', !row && !sel);
 		L.reset(L.GEO);
 		row = L.elevSourceRow(); sel = row && row.sel;
+		ok('867 source row: the row is labelled Elevation source', row.label === 'Elevation source' && row.label === PC.lpn_settings_elev_source, row.label);
 		ok('867 source row: a geographic project with a token shows them enabled', !!sel && opts(sel) === 'value:on,dem:on,follow:on', sel && opts(sel));
 
 		// (5) The open-time refresh reads where a placed node is read (z14), whatever else is in the set.
