@@ -35814,11 +35814,39 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		demFollowPasting++;
 		try { return panePasteAtRun(spec, cells, opts); } finally { demFollowPasting--; }
 	}
+	/**
+	 * **FOLLOW DEM IS NOT ON EVERY PROJECT** (demFollowDoor()), and a copy carries no heading line (paneCopyTsv()), so a paste maps by column POSITION
+	 * and a table copied where the column is shown lands one column off where it is not (and the reverse). A whole-table paste into a Junctions or
+	 * Tanks table that is exactly one column wider, whose cell right after Elevation reads as Follow DEM as the copy writes it (1, 0 or Not used in every row), drops
+	 * that cell. One exactly one column narrower, into a table that has the column, gets an empty cell there, which the write loops skip
+	 * (`skip`), so a node's tick is left as it was. Any other width mismatch is not touched. Every paste comes through panePasteAtRun().
+	 */
+	function paneFollowDemShift(spec, cols, box, cells, srcCols) {
+		var none = { skip: -1 }, ie, id, notUsed, out, i, line, ok = true;
+		if (spec.group !== 'node' || (spec.type !== 'junction' && spec.type !== 'tank') || box.c0 !== 0) { return none; }
+		if (!cells.every(function (l) { return l.length === srcCols; })) { return none; }
+		id = -1; ie = -1;
+		cols.forEach(function (c, k) { if (c.key === 'demFollow') { id = k; } else if (c.key === 'elev') { ie = k; } });
+		if (id < 0 && srcCols === cols.length + 1 && ie >= 0 && spec.cols.some(function (c) { return c.key === 'demFollow'; })) {
+			notUsed = String(paneNotUsedWord()).trim();
+			for (i = 0; i < cells.length; i++) {
+				if (!/^(0|1)$/.test(cells[i][ie + 1].trim()) && cells[i][ie + 1].trim() !== notUsed) { ok = false; break; }
+			}
+			if (!ok) { return none; }
+			out = cells.map(function (l) { var m = l.slice(); m.splice(ie + 1, 1); return m; });
+			return { skip: -1, cells: out };
+		}
+		if (id >= 0 && srcCols === cols.length - 1) {
+			out = cells.map(function (l) { var m = l.slice(); m.splice(id, 0, ''); return m; });
+			return { skip: id, cells: out };
+		}
+		return none;
+	}
 	function panePasteAtRun(spec, cells, opts) {
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
 			box = paneSelBox(spec, rows, cols), pc = EngCalcs.pageConfig || {},
 			srcRows, srcCols = 0, nRows, nCols, r, cIdx, line, txt, lineOffset = 0,
-			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec),
+			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec), gap,
 			creates = [], plan, made, created = [], firstId, i,
 			overflow = (opts && opts.overflow) || '', mayAsk = false, extra,
 			ovBefore = overrideCount(activeScenario());
@@ -35841,6 +35869,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		srcRows = cells.length;
 		cells.forEach(function (line2) { srcCols = Math.max(srcCols, line2.length); });
 		if (!srcCols) { return null; }
+		gap = paneFollowDemShift(spec, cols, box, cells, srcCols);
+		if (gap.cells) { cells = gap.cells; srcCols = cols.length; }
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
 		extra = Math.max(0, box.r0 + nRows - rows.length);
@@ -35870,6 +35900,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var rowCells = {};
 				for (cIdx = 0; cIdx < nCols; cIdx++) {
 					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
+					if (cIdx === gap.skip) { continue; }
 					txt = line[cIdx % srcCols];
 					if (txt === undefined) { continue; }
 					rowCells[cols[box.c0 + cIdx].key] = { c: cols[box.c0 + cIdx], t: String(txt).trim() };
@@ -35894,6 +35925,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			line = cells[r % srcRows];
 			for (cIdx = 0; cIdx < nCols; cIdx++) {
 				if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
+				if (cIdx === gap.skip) { continue; }   // the Follow DEM cell a paste from a table without the column never had: left as it is, and not a cell that failed
 				el = rows[box.r0 + r];
 				col = cols[box.c0 + cIdx];
 				txt = line[cIdx % srcCols];
