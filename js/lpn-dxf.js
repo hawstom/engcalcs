@@ -80,6 +80,10 @@
 	// Reference width (group 41) of the read-me and of the embedded text, in text heights: the
 	// network's width, held between these, so a long line wraps in CAD instead of running off.
 	var WRAP_MIN = 80, WRAP_MAX = 160, CHAR_W = 0.9;
+	// A layer name is at most 255 characters (the Reference's symbol-table limit, and AutoCAD's with
+	// EXTNAMES = 1), and the prefix and asset code take 16 of them; 200 leaves room for the "_2" that
+	// tells two long names apart.
+	var ALT_MAX = 200;
 	/**
 	 * An alternative's name as the part of a layer name after the asset code: capitals in the
 	 * page's locale, letters and digits of ANY script kept (pre-review 2026-10-07: "Пожар" fell back
@@ -91,7 +95,7 @@
 	 * for other purposes". Returns '' when nothing is left; the caller chooses then, never BASE.
 	 */
 	function alternativeCode(name, locale) {
-		return caps(name, locale).replace(/[^\p{L}\p{N}_]+/gu, '_').replace(/^_+|_+$/g, '');
+		return Array.from(caps(name, locale).replace(/[^\p{L}\p{N}_]+/gu, '_').replace(/^_+|_+$/g, '')).slice(0, ALT_MAX).join('').replace(/_+$/, '');
 	}
 	var BLOCK_OF = {
 		junction: 'WATR_JUNCTION', reservoir: 'WATR_RESERVOIR', tank: 'WATR_TANK',
