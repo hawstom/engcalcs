@@ -41483,12 +41483,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function demFollowReady() { return projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor; }
 	// Whether any node, in Base, a scenario or a stored alternative, holds a Follow DEM tick.
 	function demFollowAnyTicked() {
-		function held(map) {
-			return !!map && typeof map === 'object' && Object.keys(map).some(function (k) { return !!map[k] && map[k].demFollow === true; });
+		var any = (doc.nodes || []).some(function (n) { return n.type !== 'reservoir' && n.demFollow === true; });
+		if (!any) {
+			eachOverrideMap(function (map) {
+				if (!any && Object.keys(map).some(function (k) { return !!map[k] && map[k].demFollow === true; })) { any = true; }
+			}, undefined, true);
 		}
-		return (doc.nodes || []).some(function (n) { return n.type !== 'reservoir' && n.demFollow === true; }) ||
-			(scenarios || []).some(function (sc) { return held(sc.overrides); }) ||
-			(doc.alternatives || []).some(function (al) { return held(al.values); });
+		return any;
 	}
 	// **WHERE A FOLLOW DEM DOOR SHOWS** (Properties tick, Tables column, Find, Settings row): where the DEM can be read, and also wherever a node already
 	// follows, so a tick that came in with a file stays visible and can be cleared. Ticking another is refused by demFollowSet() where the DEM cannot be read.
