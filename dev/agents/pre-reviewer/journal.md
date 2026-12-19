@@ -5267,3 +5267,11 @@ Not checked: WaterGEMS export, saved-file reopen in browser, translations, rules
 - OBSERVED DEFECT: typing an Elevation in the OPEN Properties box commits and turns Follow DEM off (map label, reselect, Undo all agree), but the box keeps showing the tick selected until reselected. Next click on that stale tick un-ticks instead of re-reading. Tom's "visibly" is missed in Properties (Tables is right). terrain-harness is data-only and cannot see it.
 - OBSERVED: new tip lpn_field_dem_follow_tip says "ticked"/"tick"; dev/language-strings.md 2026-10-04 ruling says selected/cleared, never tick. Junction Elevation label has no `?`, so the Follow DEM tip is hover-only.
 - Not checked: mutation claims, Firefox/touch, real Mapbox, multi-select move, Well-owned nodes.
+
+## 2026-12-19 (Arizona) — feat/dem-ground round 3 (Task 867)
+- CITED: Tom's 12-19 notes: tip "read" to "updated"; "I didn't ask for it to be on every project"; New value source should offer (a) Typed, (b) Mapbox DEM, (c) Mapbox DEM with Follow; "Net3 is on the World Map".
+- OBSERVED (8101, real Chromium, DEM stubbed to 200 m): gallery card "EPANET Net3, gpm (US)" shows the Settings row (3 enabled), a Tables column right after Elevation, Find (not Replace) lists Follow DEM, and 3 sources under Replace > Elevation. A new lat/lon project is the same. A grid project shows no door anywhere. Each Replace source does what it says and one Undo restores. Done line fired (spied). No page errors.
+- OBSERVED: dem-ground follow-dem-browser-harness 67/67.
+- OBSERVED: the Elevation source defaults to "Mapbox DEM" on the gallery Net3 and a new geo project (stored or default, unchanged by the branch).
+- LESSON: a replace probe must use a DEM height different from the placement height, or it proves nothing.
+- NOT CHECKED: real DEM, look and layout, scenarios, .inp round trip, mutation test, other languages.
