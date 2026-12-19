@@ -57,12 +57,12 @@ async function openPage(browser, Session, name, doc) {
 	return a;
 }
 // Consent given, and every requested pixel answers DEM_M.
-const stubDem = (P) => P.evaluate((m) => {
+const stubDem = (P, m0) => P.evaluate((m) => {
 	const v = Math.round((m + 10000) / 0.1), r = Math.floor(v / 65536), g = Math.floor((v % 65536) / 256), b = v % 256;
 	window.__demCalls = 0;
 	EngCalcs.lpnTerrainConsented = () => true;
 	EngCalcs.lpnTerrainFetchPixels = (tile) => { window.__demCalls++; return Promise.resolve(tile.points.map((p) => ({ id: p.id, r, g, b }))); };
-}, DEM_M);
+}, m0 === undefined ? DEM_M : m0);
 const storedDoc = (P) => P.evaluate(() => {
 	const i = (JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover';
 	return JSON.parse(localStorage.getItem('lpn_project_' + i) || localStorage.getItem('lpn_project_hover') || 'null');
@@ -74,7 +74,9 @@ const sourceRow = (P) => P.evaluate(() => {
 	if (!sel) { return null; }
 	const row = sel.closest('label'), help = row.querySelector('.ec-help');
 	const r = row.getBoundingClientRect(), s = sel.getBoundingClientRect();
+	const box = Array.from(document.querySelectorAll('#lpn_set_default_fields input')).find((i) => { const l = i.closest('label'); return l && l !== row && (l.firstElementChild.textContent || '').trim().indexOf(EngCalcs.pageConfig.lpn_field_elev) === 0 && i.type !== 'checkbox'; });
 	return {
+		selected: sel.value, elevBox: box ? { disabled: box.disabled, value: box.value } : null,
 		options: Array.from(sel.options).map((o) => o.value + (o.disabled ? ':off' : ':on')).join(),
 		label: (row.firstElementChild.textContent || '').replace('?', '').trim(),
 		tip: help ? (help.getAttribute('data-bs-original-title') || help.title || '') : '',
@@ -131,7 +133,10 @@ async function main() {
 		// ---------------- Net3: a grid project ----------------
 		console.log('\n--- Net3 (a grid project): the row is there, the DEM is not ---');
 		{
-			const a = await openPage(browser, Session, NAME + '-net3', fs.readFileSync(path.join(REPO, 'dev', 'water-network-examples', 'Net3.lwn'), 'utf8'));
+			// Net3 as a project that was saved while its Elevation source was Follow DEM, then opened where the DEM cannot be used.
+			const net3 = JSON.parse(fs.readFileSync(path.join(REPO, 'dev', 'water-network-examples', 'Net3.lwn'), 'utf8'));
+			net3.settings.defaults.nodeElevSource = 'follow'; net3.settings.defaults.nodeElev = 12;
+			const a = await openPage(browser, Session, NAME + '-net3', JSON.stringify(net3));
 			const P = a.page;
 			const pc = await P.evaluate(() => EngCalcs.pageConfig);
 			await openSettings(a);
@@ -141,7 +146,23 @@ async function main() {
 			ok('1 ...it is labelled by lpn_settings_elev_source', !!row && row.label === pc.lpn_settings_elev_source, row && row.label);
 			ok('1 ...all three values, the two Mapbox ones disabled', !!row && row.options === 'value:on,dem:off,follow:off', row && row.options);
 			ok('1 ...and its tip contains lpn_settings_elev_source_unavailable', !!row && !!pc.lpn_settings_elev_source_unavailable && row.tip.indexOf(pc.lpn_settings_elev_source_unavailable) >= 0, row && row.tip.slice(0, 100));
+			ok('1b a stored Follow DEM shows Typed value as selected where the DEM cannot be used', !!row && row.selected === 'value', row && row.selected);
+			ok('1b ...and the default Elevation box stays enabled and holds its number', !!row && !!row.elevBox && !row.elevBox.disabled && +row.elevBox.value === 12, row && JSON.stringify(row.elevBox));
 			await P.keyboard.press('Escape');
+
+			// The Tables' Follow DEM column is there on a grid project too, its cells disabled with the unavailable sentence as the tip.
+			await a.toolbarClick(await a.lang('lpn_pane_toggle'));
+			await a.settle(700);
+			await P.evaluate(() => { const t = document.getElementById('lpn_pane_tab_junctions'); if (t) { t.click(); } });
+			await a.settle(900);
+			const col = await P.evaluate(() => {
+				const heads = Array.from(document.querySelectorAll('#lpn_pane_junctions th')).filter((t) => t.getBoundingClientRect().width > 0).map((t) => t.textContent.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim());
+				const boxes = Array.from(document.querySelectorAll('#lpn_pane_junctions input[type=checkbox]')).filter((i) => (i.getAttribute('aria-label') || '').indexOf(EngCalcs.pageConfig.lpn_field_dem_follow) === 0);
+				return { heads, n: boxes.length, off: boxes.filter((i) => i.disabled).length, tips: Array.from(new Set(boxes.map((i) => i.title || i.getAttribute('data-bs-original-title') || ''))) };
+			});
+			ok('3 Net3: the Junctions table has a Follow DEM column', col.heads.some((h) => h.indexOf(pc.lpn_field_dem_follow.replace(/\u00AD/g, '')) === 0), JSON.stringify(col.heads));
+			ok('3 ...its cells are all disabled', col.n > 0 && col.off === col.n, col.off + ' of ' + col.n);
+			ok('3 ...with lpn_follow_unavailable as the tip', col.tips.length === 1 && col.tips[0] === pc.lpn_follow_unavailable, JSON.stringify(col.tips));
 
 			await openFind(a, 'junction');
 			ok('2 Find offers Follow DEM for junctions', (await optionValues(P, 1)).indexOf('demFollow') >= 0);
@@ -258,7 +279,8 @@ async function main() {
 		ok('4 the opened project is the file (named for it)', !!d5 && !!d5.project && d5.project.name === 'FollowDemReopened', d5 && d5.project && d5.project.name);
 		ok('4 the out-of-date follower was updated to the ground', !!n5 && near(+n5.elev, DEM_FT, 0.1), n5 && String(n5.elev));
 		ok('4 ...the follower already at the ground kept its value', !!f5 && near(+f5.elev, +fresh.elev, 0.001));
-		ok('4 the notice is lpn_follow_opened with the count', notice1 === want1, JSON.stringify(notice1) + ' want ' + JSON.stringify(want1));
+		ok('4 the notice carries the count', notice1.indexOf(want1) >= 0, JSON.stringify(notice1) + ' want ' + JSON.stringify(want1));
+		ok('6 ...and the opening sentence of the same opening stays with it', notice1.indexOf('FollowOne.lwn') >= 0 && notice1.indexOf(want1) > notice1.indexOf('FollowOne.lwn'), JSON.stringify(notice1));
 		// Save what that left and open it: nothing differs.
 		await a.menuClick(await a.lang('lpn_file_saveas'));
 		await a.settle(800);
@@ -291,6 +313,26 @@ async function main() {
 		ok('4c opened as a copy: the follower was updated', !!n7 && near(+n7.elev, DEM_FT, 0.1), n7 && String(n7.elev));
 		ok('4c ...the notice keeps the Follow DEM count', notice3.indexOf(want3) >= 0, JSON.stringify(notice3));
 		ok('4c ...and the copy sentence', copyHeads.some((h) => h && notice3.indexOf(h) >= 0), JSON.stringify(notice3));
+		// File > Revert loads the file again, and its followers are read again with it; the revert sentence and the count both stay.
+		await stubDem(P, DEM_M + 5);   // the file (saved with the copy) holds the old ground, so Revert has something to update
+		await a.makeEdit();   // Revert is offered on a tab with changes the file does not have
+		await a.menuClick(await a.lang('lpn_file_revert'));
+		await a.settle(500);
+		await a.dialogClick(await a.lang('lpn_dialog_ok'));
+		await a.settle(2500);
+		const notice4 = await a.notice(), n8 = ((await storedDoc(P)).nodes || []).filter((n) => n.id === stale.id)[0];
+		ok('4d Revert: the followers are read again', !!n8 && near(+n8.elev, (DEM_M + 5) / 0.3048, 0.1), n8 && String(n8.elev));
+		ok('4d ...and the notice keeps both the revert sentence and the count', notice4.indexOf(pc.lpn_status_reverted.split('{file}')[0]) >= 0 && notice4.indexOf(pc.lpn_follow_opened.replace('{n}', '2')) >= 0, JSON.stringify(notice4));
+		// Closing the tab lands on another project, whose followers are read as it arrives (the ground now reads differently).
+		await stubDem(P, DEM_M + 10);
+		await P.evaluate(() => { const t = document.querySelector('#lpn_tabs .lpn-tab-current .lpn-tab-x'); if (t) { t.click(); } });
+		await a.settle(800);
+		if (await a.dialog()) { await a.dialogClick(await a.lang('lpn_close_discard')); }
+		await a.settle(2500);
+		const notice5 = await a.notice(), d9 = await storedDoc(P);
+		const n9 = ((d9 && d9.nodes) || []).filter((n) => n.demFollow);
+		ok('4e Closing a tab: the project landed on has its followers read', n9.length >= 1 && n9.every((n) => near(+n.elev, (DEM_M + 10) / 0.3048, 0.1)), JSON.stringify(n9.map((n) => n.elev)));
+		ok('4e ...and the notice keeps both the closing sentence and the count', notice5.indexOf(pc.lpn_status_closed_opened.split('{closed}')[0] + '') >= 0 && notice5.indexOf(pc.lpn_follow_opened.replace('{n}', String(n9.length))) >= 0, JSON.stringify(notice5));
 		ok('geo: no uncaught page errors', a.pageErrors.length === 0, a.pageErrors.slice(0, 2).join(' | '));
 		await a.close();
 	} finally {

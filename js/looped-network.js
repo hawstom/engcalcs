@@ -21694,7 +21694,7 @@ var EngCalcs = EngCalcs || {};
 			// a glance that it is a contour reading rather than a survey mark.
 			var v = +toDisplay(e.meters, 'lpn_u_elevhead').toFixed(2);
 			if (!isFinite(v)) { return; }
-			if (following && ticket.open && effective(n, 'elev') === v) { return; }   // the open-time refresh writes only what the DEM now says differently
+			if (following && ticket.open && typeof effective(n, 'elev') === 'number' && +effective(n, 'elev').toFixed(2) === v) { return; }   // the open-time refresh writes only what the DEM now says differently
 			pending.push({ n: n, v: v });
 		});
 		// **THE POPUP IS REFRESHED EVEN WHEN NOTHING IS WRITTEN**, and that is not tidiness: a
@@ -29947,14 +29947,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			set: function (n, v) { setProp(n, 'elev', v); updateNode(n.id, true); } };
 	}
 	// **FOLLOW DEM, THE POPUP'S TICK AS A COLUMN** (Task 867): the same effective() read and the same door, demFollowSet(). On junctions and tanks
-	// only, in a located project, and LAST in the table: a column that comes and goes must not move the columns a pasted block is laid over, so a table
-	// copied from a located project pastes into one that is not with every other column in place; a node a Well owns reads Not used. Not on reservoirs, which never follow.
+	// only, on every project: where the DEM cannot be read (demFollowReady()) its cell is disabled, with lpn_follow_unavailable as its tip, and cannot be ticked
+	// (a ticked one can be cleared). A node a Well owns reads Not used. Not on reservoirs, which never follow.
+	// A checkbox column that declares disabledFor(el) is greyed where the reason holds, with disabledTip(el) as its tip (written as `title`, cleared with '').
+	function paneApplyBoolDisabled(input, c, el) {
+		var off = !!(c.disabledFor && c.disabledFor(el));
+		if (input.disabled !== off) { input.disabled = off; }
+		if (c.disabledTip) { var t = off ? c.disabledTip(el) : ''; if (input.title !== t) { input.title = t; } }
+	}
 	function paneColDemFollow() {
 		var c = { key: 'demFollow', label: 'lpn_field_dem_follow', bool: true, em: 3.5, prop: 'demFollow',
 			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
 			get: function (n) { return nodeDemFollowing(n); },
-			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); } };
-		c.when = projectLocatable;
+			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); },
+			disabledFor: function (n) { return !demFollowReady() && !nodeDemFollowing(n); },
+			disabledTip: function () { return String((EngCalcs.pageConfig || {}).lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); } };
 		return c;
 	}
 	/**
@@ -34540,8 +34547,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// the popup refresh are the same three lines. `readOnly` on the checkbox is what
 				// keeps paneInEdit() honest -- a checkbox is never "being typed in".
 				input = document.createElement(c.bool ? 'input' : 'select');
-				if (c.bool) { input.type = 'checkbox'; input.checked = !!c.get(el); input.readOnly = true; }
-				else {
+				if (c.bool) {
+					input.type = 'checkbox'; input.checked = !!c.get(el); input.readOnly = true;
+					paneApplyBoolDisabled(input, c, el);
+				} else {
 					c.choices(el).forEach(function (o) {
 						var opt = document.createElement('option');
 						opt.value = o[0]; opt.textContent = o[1];
@@ -34694,6 +34703,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (target.textContent !== text) { target.textContent = text; }
 				} else if (c.bool && target.type === 'checkbox') {
 					if (target.checked !== !!c.get(el)) { target.checked = !!c.get(el); }
+					paneApplyBoolDisabled(target, c, el);
 				} else if (!(target === activeElementSafe() && paneInEdit(target))) {
 					// The suggestion follows the drawing: move the meter and the pipe it would be
 					// served from changes, so a placeholder written once at build time would be
@@ -41572,21 +41582,27 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// re-reads the Mapbox DEM for the nodes that follow it, and writes the elevations that differ, saying how many. It asks only when the DEM
 	// is already available and the visitor has already said yes to the terrain request (no consent question, no refusal notice, nothing
 	// when there is no follower), so opening a project never nags. Nothing changed means no undo step and no dirty mark.
+	// **IT READS WHERE A PLACED NODE IS READ, AT THE SAME ZOOM** (z=14, `lpnTerrainPolicy().fillZoom`), so a follower's value is the one it was given
+	// when it was placed and the same one on every later opening; the plan is not allowed to step the zoom down to fit a small budget, which
+	// would move every follower of a spread-out project by tenths each time. A set that does not fit the hard tile cap at that zoom is skipped
+	// without a word, as is an unreachable service (`silent`): opening a project never nags. It waits while another fill is on the wire.
 	function refreshFollowersOnOpen() {
 		var proj = project;
-		setTimeout(function () {
-			var ids, pts, plan;
-			if (proj !== project || !demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented()) { return; }
-			if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) { return; }
+		function go() {
+			var ids, pts, plan, pol, ft = EngCalcs.lpnTerrainPolicy ? EngCalcs.lpnTerrainPolicy() : null;
+			if (proj !== project || !demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented() || !ft || !EngCalcs.lpnTerrainPlan) { return; }
+			if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) { setTimeout(go, 400); return; }
 			ids = (doc.nodes || []).filter(function (n) { return nodeDemFollowing(n) && nodeCanDemFollow(n); }).map(function (n) { return n.id; });
 			if (!ids.length) { return; }
 			pts = terrainPointsForIds(ids);
-			plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
-			if (plan && plan.unplaced && plan.unplaced.length) { pts = pts.filter(function (p) { return plan.unplaced.indexOf(p.id) < 0; }); }
-			if (!pts.length) { return; }
+			pol = { zoom: ft.fillZoom, minZoom: ft.fillZoom, maxTiles: ft.hardTiles };
+			plan = EngCalcs.lpnTerrainPlan(pts, pol);
+			if (plan.unplaced && plan.unplaced.length) { pts = pts.filter(function (p) { return plan.unplaced.indexOf(p.id) < 0; }); }
+			if (!pts.length || plan.tiles.length > ft.hardTiles) { return; }
 			terrainFollowTicket = { gen: undoRestoreGen, scn: activeScenario().id, serial: undoPushSerial, proj: project, open: true };
-			EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
-		}, 0);
+			EngCalcs.lpnTerrainFillFor(pts, { quiet: true, silent: true, fixedZoom: true, replacing: 'follow' });
+		}
+		setTimeout(go, 0);
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
@@ -44677,7 +44693,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				galleryForced = false; // the wall has done its job; get out of the way of the drawing
 				updateEmptyHint();
 				renderTabs();
-				setNotice((pc.lpn_status_example_opened || 'Opened {name} as a copy. Save it with File, Save as.')
+				setOpenNotice((pc.lpn_status_example_opened || 'Opened {name} as a copy. Save it with File, Save as.')
 					.replace(/\{name\}/g, projectDisplayName(project)));
 			})
 			.catch(function () {
@@ -49777,7 +49793,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		refreshFollowersOnOpen();
 		// Says where the user landed, the same way discardProject() does: a project appearing on
 		// screen that was not there a moment ago wants narration.
-		setNotice((pc.lpn_status_imported || 'Opened {name} from a file, and added it to this browser as a new project.')
+		setOpenNotice((pc.lpn_status_imported || 'Opened {name} from a file, and added it to this browser as a new project.')
 			.replace(/\{name\}/g, projectDisplayName(project)));
 		return id;
 	}
@@ -54353,8 +54369,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		setFileChangedElsewhere(false); // we have their version now
 		saveIndex();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();   // the file's elevations are read again, so its followers are read again too
 		renderTabs();
-		setNotice((pc.lpn_status_reverted || 'Loaded {file} again from the disk.').replace('{file}', entry.fileName));
+		setOpenNotice((pc.lpn_status_reverted || 'Loaded {file} again from the disk.').replace('{file}', entry.fileName));
 	}
 	async function openFromFile() {
 		// The toolbar's Open button reaches here without passing the File menu, so the guard is
@@ -54776,7 +54793,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			stampFile(id, handle); // just read it, so this IS the file
 		}
 		openProject(id);
-		setNotice(((entry && entry.dirty)
+		setOpenNotice(((entry && entry.dirty)
 			? (pc.lpn_status_already_open_dirty || 'That file is already open here as {name}, with changes you have not saved to it. This switched to it rather than opening a second copy. Use File, Revert if you want the version on disk instead.')
 			: (pc.lpn_status_already_open || 'That file is already open here as {name}, so this switched to it rather than opening a second copy.')
 		).replace(/\{name\}/g, projectDisplayName(entry || project)));
@@ -54808,7 +54825,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				entry.dirty = false;
 			}
 			saveIndex();
-			setNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name));
+			setOpenNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name), true);   // says what importProject()'s sentence just said, better
 		}
 		// A read-only open takes NO lock -- that is what makes it read-only, and taking one would
 		// contend with the person who already has the file.
@@ -55504,7 +55521,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				clearUndo();
 				holdLegendsOnPhone();
 				refreshAllFromDocument();
-				setNotice((pc.lpn_status_closed_opened || 'Closed {closed}. Now showing {opened}.')
+				refreshFollowersOnOpen();
+				setOpenNotice((pc.lpn_status_closed_opened || 'Closed {closed}. Now showing {opened}.')
 					.replace('{closed}', goneName)
 					.replace('{opened}', projectDisplayName(landed)));
 			} else {
@@ -67950,7 +67968,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
-				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
+				// Where Mapbox DEM cannot be used the row shows what new nodes really get, Typed value; the stored setting is left as it is and comes back with the DEM.
+				if (o[0] === (elevSrcOk ? (settings.defaults.nodeElevSource || 'value') : 'value')) { opt.selected = true; }
 				if (o[0] !== 'value' && !elevSrcOk) { opt.disabled = true; }
 				elevSrc.appendChild(opt);
 			});
@@ -84331,9 +84350,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// this door, which joins the sentences said for the same open project.
 	// Only while the first is still showing: a later opening of the same project starts afresh.
 	var openNoticeParts = { proj: null, parts: [], t: 0 };
-	function setOpenNotice(text) {
+	// `supersede`: this sentence says what the last one said, better, so it takes its place.
+	function setOpenNotice(text, supersede) {
 		var now = Date.now();
 		if (openNoticeParts.proj !== project || now - openNoticeParts.t > STATUS_NOTICE_MS) { openNoticeParts = { proj: project, parts: [], t: now }; }
+		if (supersede) { openNoticeParts.parts.pop(); }
 		openNoticeParts.parts.push(text);
 		setNotice(openNoticeParts.parts.join(' '));
 	}

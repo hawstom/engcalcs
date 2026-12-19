@@ -1626,6 +1626,56 @@ function runFill(answers) {
 		L.reset(L.GEO);
 		row = L.elevSourceRow(); sel = row && row.sel;
 		ok('867 source row: a geographic project with a token shows them enabled', !!sel && opts(sel) === 'value:on,dem:on,follow:on', sel && opts(sel));
+
+		// (5) The open-time refresh reads where a placed node is read (z14), whatever else is in the set.
+		const spread = (count, step) => {
+			L.reset(L.GEO); L.setElevSource('value');
+			for (let i = 0; i < count; i++) { L.addNode('junction', 0, 0); L.place('J' + (i + 1), -122.4 + i * step, 37.8); L.setElev('J' + (i + 1), 5); L.node('J' + (i + 1)).demFollow = true; }
+		};
+		spread(40, 0.1);   // 40 tiles at z14: over the ordinary budget of 24, under the hard cap
+		servedTiles.length = 0; tileRequests = 0; byId.lpn_map_notice.textContent = '';
+		L.refreshOpen(); await wait();
+		ok('867 open: a widely spread set is still read at z14, as a placed node is', tileRequests === 40 && servedTiles.every(t => t.split('/')[0] === '14'), tileRequests + ' requests, zooms ' + Array.from(new Set(servedTiles.map(t => t.split('/')[0]))).join());
+		ok('867 open: ...and the readings were written', near(L.elev('J7'), want(-122.4 + 6 * 0.1, 37.8)) && L.elev('J7') !== 5);
+		const sSp = L.pushSerial(), eSp = L.elev('J7');
+		tileRequests = 0; L.refreshOpen(); await wait();
+		ok('867 open: opening it again changes nothing', L.pushSerial() === sSp && L.elev('J7') === eSp);
+		// Over the hard cap at z14: skipped without a word.
+		spread(250, 0.05);
+		servedTiles.length = 0; tileRequests = 0; byId.lpn_map_notice.textContent = '';
+		L.refreshOpen(); await wait();
+		ok('867 open: a set over the hard tile cap is skipped silently', tileRequests === 0 && L.elev('J1') === 5 && noticeText() === '', tileRequests + ' requests, notice ' + JSON.stringify(noticeText()));
+
+		// (6) A failed read says nothing on opening.
+		spread(2, 0.001);
+		const goodFetch = EC.lpnTerrainFetchPixels;
+		EC.lpnTerrainFetchPixels = () => Promise.reject({ kind: 'http', status: 403 });
+		byId.lpn_map_notice.textContent = '';
+		L.refreshOpen(); await wait();
+		ok('867 open: an unreachable or refusing service leaves no notice', noticeText() === '' && L.elev('J1') === 5, JSON.stringify(noticeText()));
+		EC.lpnTerrainFetchPixels = goodFetch;
+
+		// (7) Another fill on the wire at the moment of opening: the refresh waits and then runs.
+		spread(2, 0.001);
+		const realBusy = EC.lpnTerrainBusy;
+		let busyOn = true;
+		EC.lpnTerrainBusy = () => busyOn;
+		tileRequests = 0;
+		L.refreshOpen(); await wait();
+		ok('867 open: while a fill is on the wire nothing is sent', tileRequests === 0);
+		busyOn = false;
+		await new Promise(r => setTimeout(r, 600)); await settle();
+		ok('867 open: ...and it runs when the wire is free', tileRequests === 1 && L.elev('J1') !== 5, tileRequests + ' requests, J1 ' + L.elev('J1'));
+		EC.lpnTerrainBusy = realBusy;
+
+		// (8) A stored 123.456 against a reading of 123.46 is the same elevation: nothing is rewritten.
+		L.reset(L.GEO); L.setElevSource('value');
+		L.addNode('junction', 0, 0); L.place('J1', -122.4, 37.8);
+		L.setElev('J1', want(-122.4, 37.8) + 0.004); L.node('J1').demFollow = true;
+		const sR8 = L.pushSerial(), eR8 = L.elev('J1');
+		byId.lpn_map_notice.textContent = '';
+		L.refreshOpen(); await wait();
+		ok('867 open: an elevation equal to the reading at two decimals is not rewritten', L.pushSerial() === sR8 && L.elev('J1') === eR8 && noticeText() === '', JSON.stringify([L.elev('J1'), eR8, noticeText()]));
 	}
 
 	// ---- 5h. THE ONE STRUCTURAL ASSERTION ABOUT THE NETWORK --------------------------------------

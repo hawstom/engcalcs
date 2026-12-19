@@ -325,6 +325,7 @@
 	var running = false;
 
 	function notice(text) { if (seam && seam.notice) { seam.notice(text); } }
+	var EC_notice = notice;
 
 	// Every visitor-facing string here is an English literal in the `pc.key || '...'` position, the
 	// same arrangement js/lpn-search.js ships under: lib/lang.ec.en.php belongs to the translation
@@ -803,7 +804,10 @@
 		}
 		if (!want || !want.length) { reportNothingToDo(); return; }
 		mayWeSend(want.length, function () {
-			var plan = EC.lpnTerrainPlan(want);
+			// `opts.fixedZoom`: read at FILL_ZOOM only, as a node placed one at a time is, so a value is the same whatever else is in the set;
+			// over the hard cap at that zoom nothing is sent. `opts.silent`: a caller that must never nag (the open-time refresh) hears no failure.
+			var plan = EC.lpnTerrainPlan(want, opts.fixedZoom ? { zoom: FILL_ZOOM, minZoom: FILL_ZOOM, maxTiles: HARD_TILES } : undefined);
+			var notice = opts.silent ? function () {} : EC_notice;
 			if (!plan || !plan.tiles.length) {
 				notice(t('lpn_terrain_offmap',
 					'These node positions are not on the terrain map, so nothing was sent.'));
@@ -824,7 +828,7 @@
 				// `replacing` is a NUMBER the plan text names out loud ("still on 0") and is the menu row's
 				// second question. `replaceAny` is Find and replace's blanket permission, which has no
 				// number to name -- passing it as `replacing` would print `true` where a number goes.
-				run(plan, token, want, opts.replaceAny ? true : opts.replacing, opts.quiet);
+				run(plan, token, want, opts.replaceAny ? true : opts.replacing, opts.quiet, opts.silent);
 			}
 			if (!opts.confirm) { go(); return; }
 			ask({ kind: 'confirm', text: EC.lpnTerrainPlanText(want, opts.keep || [], plan.tiles.length, opts.replacing) }, function (yes) {
@@ -837,7 +841,8 @@
 		});
 	};
 
-	function run(plan, token, want, replacing, quiet) {
+	function run(plan, token, want, replacing, quiet, silent) {
+		var notice = silent ? function () {} : EC_notice;
 		running = true;
 		// **A NODE BEING BORN DOES NOT ANNOUNCE ITSELF.** `quiet` suppresses the progress line and
 		// the success line, not the failures: a fill that could not reach the service, or that left
