@@ -309,10 +309,10 @@ console.log('\n--- 5. the Vertices cell, per the clerk\'s vertex spec ---');
 console.log('\n--- 6. inside a scenario: born as a drawn element is, cells as overrides ---');
 {
 	L.reset();
-	pasteIntoEmpty('junctions', 'B1\t0\t0\t\t\t1\t10\t5');
+	pasteIntoEmpty('junctions', 'B1\t0\t0\t\t\t1\t10\t\t5');
 	const scn = L.createScenario('Growth');
 	L.switchScenario(scn.id);
-	const r = L.pasteAppend('junctions', 'S1\t50\t0\t\t\t1\t20\t7');
+	const r = L.pasteAppend('junctions', 'S1\t50\t0\t\t\t1\t20\t\t7');
 	const s1 = L.nodeById('S1');
 	report(r && r.created === 1 && !!s1, 'a scenario paste creates the new junction');
 	report(s1 && s1._active === false && L.hasOverride(s1, 'active') && L.effective(s1, 'active') === true,

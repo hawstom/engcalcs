@@ -235,7 +235,8 @@ function tokens(text, section) {
 	openInp('Net1.inp');
 	L.openPane('tanks');
 	const heads = L.headings('tanks'), keys = heads.map((h) => h.key);
-	ok('Base elevation is the column right after Elevation', keys.indexOf('bottomElev') === keys.indexOf('elev') + 1, keys.join(','));
+	// Follow DEM sits immediately after Elevation on every project (Task 867), so Base elevation is the next one after that.
+	ok('Base elevation is the column right after Elevation and Follow DEM', keys[keys.indexOf('elev') + 1] === 'demFollow' && keys.indexOf('bottomElev') === keys.indexOf('elev') + 2, keys.join(','));
 	const elevUnit = heads[keys.indexOf('elev')].h.replace(/^Elevation/, '');
 	ok('its heading names it, in the unit the Elevation column is in',
 		heads[keys.indexOf('bottomElev')].h === 'Base elevation' + elevUnit, heads[keys.indexOf('bottomElev')].h + ' / ' + elevUnit);
