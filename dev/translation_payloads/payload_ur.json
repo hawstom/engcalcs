@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "ur",
-        "expected_key_count": 3511,
-        "delta_key_count": 263,
+        "expected_key_count": 3513,
+        "delta_key_count": 265,
         "english_changed_key_count": 122,
         "exempt_key_count": 43,
         "exempt_keys": [
@@ -128,7 +128,7 @@
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
         "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -280,6 +280,8 @@
         "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
         "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
         "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
+        "lpn_settings_elev_source_unavailable": "Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -393,7 +395,7 @@
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
         "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM.",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -545,6 +547,8 @@
         "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
         "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
         "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
+        "lpn_settings_elev_source_unavailable": "Mapbox DEM requires a project placed on the world map (latitude and longitude, or a projected coordinate system) and Mapbox access on this server.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
@@ -1516,7 +1520,7 @@
             },
             "tip": {
                 "key": "lpn_field_dem_follow_tip",
-                "english": "When selected, the ground Elevation is read from the Mapbox DEM now and again each time the node is moved. Typing an Elevation clears Follow DEM."
+                "english": "When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM."
             }
         },
         "lpn_field_dem_follow_tip": {
@@ -3985,6 +3989,38 @@
             }
         },
         "lpn_follow_unavailable": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox کا DEM",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "درستگی",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_opened": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox کا DEM",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "درستگی",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_settings_elev_source_unavailable": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
