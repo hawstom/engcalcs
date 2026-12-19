@@ -8587,6 +8587,21 @@
             "on": "Comment rows left out because the item below each was skipped, or nothing follows them: {n}",
             "ruled": "2026-11-18",
             "answer": "Tom, 2026-11-18: \"Good.\""
+        },
+        "lpn_field_dem_follow": {
+            "on": "Follow DEM",
+            "ruled": "2026-12-17",
+            "answer": "All approved except as noted."
+        },
+        "lpn_follow_kept": {
+            "on": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+            "ruled": "2026-12-17",
+            "answer": "All approved except as noted."
+        },
+        "lpn_follow_unavailable": {
+            "on": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+            "ruled": "2026-12-17",
+            "answer": "All approved except as noted."
         }
     }
 }
