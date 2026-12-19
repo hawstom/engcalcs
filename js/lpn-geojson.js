@@ -375,6 +375,9 @@
 		if (bad) { return refuse('range', bad); }
 		if (!features.length) { return refuse('empty'); }
 
+		// proj4 shifts the datum where the definition states a shift; the file must not say it did not.
+		var shiftOf = opts.crsDatumShifted || EngCalcs.lpnCrsDatumShifted,
+			shifted = !geographic && typeof shiftOf === 'function' && shiftOf(crsCode) === true;
 		var meta = {
 			format: 'LibreWaterNet GeoJSON',
 			version: 1,
@@ -390,7 +393,9 @@
 			result_precision: 'Result numbers are rounded to 6 significant figures; typed inputs are never rounded.',
 			coordinates: geographic
 				? 'Longitude and latitude exactly as stored in the project (WGS 84).'
-				: 'Converted from ' + crsCode + ' to longitude and latitude by proj4 with no datum shift, so a NAD83 system such as State Plane is treated as WGS 84, which agrees to under a metre in North America.',
+				: (shifted
+					? 'Converted from ' + crsCode + ' to longitude and latitude by proj4, which applies the datum shift (+towgs84) that this system\'s definition states, so the positions are WGS 84.'
+					: 'Converted from ' + crsCode + ' to longitude and latitude by proj4 with no datum shift, so a NAD83 system such as State Plane is treated as WGS 84, which agrees to under a metre in North America.'),
 			results: hasResults
 				? { included: true, note: 'Results are those on the screen when the file was written.' +
 					(results && typeof results.time === 'number' ? ' Time of day, seconds: ' + results.time + '.' : '') }

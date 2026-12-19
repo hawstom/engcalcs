@@ -17,9 +17,11 @@ under Export EPANET file…, in `js/looped-network.js` (`exportGeoJsonFile`). Ha
   `5.`, `+3`) is written as the plain rendering of the same value. The rule is the suite's raw-token
   rule, through `EngCalcs.lpnNumText`.
 - **A projected project with a known CRS** (state plane etc.) is converted by the page's own
-  transform (`EngCalcs.lpnCrsInverse`; proj4 with no datum shift) and `lwn.coordinates` says so.
-  These are numbers of ours, not the user's. **A NAD83 system such as State Plane is treated as WGS
-  84**, which agrees to under a metre in North America. The page loads the definition table before
+  transform (`EngCalcs.lpnCrsInverse`) and `lwn.coordinates` says so. These are numbers of ours,
+  not the user's. proj4 applies the `+towgs84` a definition states, so **a system with a non-zero
+  shift (NAD27 State Plane, OSGB 36) is shifted to WGS 84, about 100 m for those two, and the file
+  says that** (`EngCalcs.lpnCrsDatumShifted`); **a NAD83 system such as State Plane has none and is
+  treated as WGS 84**, which agrees to under a metre in North America. The page loads the definition table before
   asking (`exportGeoJsonResult`); a code with no definition is refused as `crs` ("not known to this
   page", with Convert as…), and a position the transform cannot place as `range`.
 - **A local (XY) project is refused**, never written with a non-standard `crs` member. Reasons: a

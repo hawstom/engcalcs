@@ -170,6 +170,22 @@
 		return { x: out[0], y: out[1] };
 	}
 
+	/**
+	 * **DOES CONVERTING THIS SYSTEM TO LON/LAT SHIFT THE DATUM?** proj4 applies the `+towgs84`
+	 * parameters a definition states, in forward() and inverse() alike, so a system with
+	 * non-zero ones (NAD27 State Plane, OSGB 36) lands up to a few hundred metres from where its
+	 * numbers read as WGS 84, and one with none, or all zero (NAD83), is not shifted. Returns true
+	 * or false, or null where there is no definition to ask. A file that states how its positions
+	 * were converted (GeoJSON, `lwn.coordinates`) must say which.
+	 */
+	function datumShifted(code) {
+		var k = key(code), m;
+		if (k === WEBMERC) { return false; }
+		if (!has(k)) { return null; }
+		m = /\+towgs84=(\S+)/.exec(defs[k]);
+		return !!m && m[1].split(',').some(function (v) { return parseFloat(v) !== 0; });
+	}
+
 	/** The plane -> lon/lat. Returns `{lon, lat}` or null. */
 	function inverse(code, xy) {
 		var id, out;
@@ -354,6 +370,7 @@
 	EngCalcs.lpnCrsHas = has;
 	EngCalcs.lpnCrsForward = forward;
 	EngCalcs.lpnCrsInverse = inverse;
+	EngCalcs.lpnCrsDatumShifted = datumShifted;
 	EngCalcs.lpnCrsBounds = boundsOf;
 	EngCalcs.lpnCrsTileCorners = tileCorners;
 	// For a harness: the count it holds, so a test can say the file arrived without reaching in.
