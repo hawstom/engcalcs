@@ -270,7 +270,7 @@ async function main() {
 	L.setCanvas(1400, 700);
 	L.markSized();
 	const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lpn-dxf-'));
-	const T = { ID: 'ID', ELEV: 'ELEVATION', DEMAND: 'BASE_DEMAND', HEAD: 'HEAD', LEVEL: 'WATER_DEPTH',
+	const T = { ID: 'ID', ELEV: 'ELEVATION', DEMAND: 'BASE_DEMAND', HEAD: 'HEAD', LEVEL: 'INITIAL_DEPTH',
 		MINLEVEL: 'LOWEST_WATER_DEPTH', MAXLEVEL: 'HIGHEST_WATER_DEPTH', DIAMETER: 'DIAMETER',
 		TANKDIAM: 'TANK_DIAMETER', LENGTH: 'LENGTH', ROUGHNESS: 'ROUGHNESS', TAG: 'TAG', DESC: 'DESCRIPTION' };
 
@@ -332,7 +332,7 @@ async function main() {
 		});
 		if (!ins.attribEnts.every(a => g(a, 70) === '0')) { attrBad.push(n.id + ': every attribute must be visible'); }
 	});
-	ok('Net1: every node attribute (ELEVATION, BASE_DEMAND, HEAD, WATER_DEPTH...) equals the model', attrBad.length === 0, attrBad.slice(0, 5).join('; '));
+	ok('Net1: every node attribute (ELEVATION, BASE_DEMAND, HEAD, INITIAL_DEPTH...) equals the model', attrBad.length === 0, attrBad.slice(0, 5).join('; '));
 	ok('Net1: every node lands on the file\'s own coordinates, exactly', coordBad.length === 0, coordBad.slice(0, 3).join('; '));
 	const pipeBad = [];
 	e1.filter(e => e.type === 'INSERT' && e.layer === LAY.pipe).forEach(ins => {

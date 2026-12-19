@@ -2,8 +2,8 @@
     "meta": {
         "language": "hi",
         "expected_key_count": 3506,
-        "delta_key_count": 259,
-        "english_changed_key_count": 122,
+        "delta_key_count": 260,
+        "english_changed_key_count": 123,
         "exempt_key_count": 51,
         "exempt_keys": [
             "u_imgd",
@@ -135,6 +135,7 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -396,6 +397,7 @@
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
         "lpn_popup_pressure_tank": "Pressure tank {id}",
@@ -1499,6 +1501,27 @@
                 "value": "संलग्न तत्व"
             }
         },
+        "lpn_field_tank_level": {
+            "reason": "english_changed",
+            "current_value": "जल गहराई",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_tank_ground_elev_tip",
+                    "value": "टैंक स्थल का भू-स्तर। टैंक पर दाब यहीं से मापा जाता है, जैसे जंक्शन पर।",
+                    "english": "Ground elevation at the tank. Pressure at the tank is measured from here, as at a junction."
+                },
+                "next_translated": {
+                    "key": "lpn_field_tank_level_tip",
+                    "value": "टैंक में खड़े जल की गहराई, टैंक के तल से ऊपर की ओर मापी गई। जल-सतह टैंक के तल के स्तर और इस गहराई का योग है।",
+                    "english": "Depth of water in the tank, measured up from the tank bottom."
+                }
+            },
+            "tip": {
+                "key": "lpn_field_tank_level_tip",
+                "english": "Depth of water in the tank, measured up from the tank bottom.",
+                "value": "टैंक में खड़े जल की गहराई, टैंक के तल से ऊपर की ओर मापी गई। जल-सतह टैंक के तल के स्तर और इस गहराई का योग है।"
+            }
+        },
         "lpn_field_tank_initvol": {
             "reason": "missing",
             "current_value": null,
@@ -1506,7 +1529,7 @@
                 "previous_translated": {
                     "key": "lpn_field_tank_level",
                     "value": "जल गहराई",
-                    "english": "Water depth"
+                    "english": "Initial depth"
                 },
                 "next_translated": {
                     "key": "lpn_field_tank_level_tip",
@@ -4974,6 +4997,15 @@
     "key_plain": [],
     "key_notes": [],
     "key_concepts": {
+        "lpn_field_tank_level": [
+            {
+                "concept": "depth",
+                "plain_name": "how deep the flowing water is",
+                "english_rendering": "depth",
+                "preferred_translation": "",
+                "symbol": "y"
+            }
+        ],
         "lpn_guide_scn_marks_def": [
             {
                 "concept": "family-tree-parent",

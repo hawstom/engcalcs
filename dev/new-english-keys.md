@@ -463,7 +463,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**2 still to read**, of 2 new keys across 2 unmerged branch(es).
+**6 still to read**, of 6 new keys across 4 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -474,13 +474,29 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`26c77e812`) — 2 new, 2 to read @@ NEEDS RULING
+### chore/batch-1219b (`d3739eb8d`) — adds no English strings
 
+### feat/dem-ground (`9e06d192a`) — 6 new, 6 to read @@ NEEDS RULING
+
+- **`lpn_field_dem_follow`**
+  > Follow DEM
+  @@ NEEDS RULING
+- **`lpn_field_dem_follow_tip`**
+  > When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
+  @@ NEEDS RULING
 - **`lpn_follow_kept`**
-  > Moved nodes keep their previous elevation (Mapbox DEM was not read): {ids}.
+  > Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.
+  @@ NEEDS RULING
+- **`lpn_follow_opened`**
+  > Elevations updated from Mapbox DEM by Follow DEM: {n}.
+  @@ NEEDS RULING
+- **`lpn_follow_unavailable`**
+  > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
   @@ NEEDS RULING
 - **`lpn_settings_elev_source_follow`**
-  > Mapbox DEM, updated when moved
+  > Mapbox DEM, with Follow DEM
   @@ NEEDS RULING
 
-### feat/pump-power (`a3a79a548`) — adds no English strings
+### fix/audit-criticality (`7e5533f1f`) — already merged into chore/batch-1219b; its strings are listed there
+
+### fix/tank-initial-depth (`0fa76a2c9`) — already merged into chore/batch-1219b; its strings are listed there

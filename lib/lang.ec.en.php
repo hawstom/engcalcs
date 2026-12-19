@@ -937,7 +937,7 @@ $ec_lang['lpn_field_head_tip']='Water surface level in the reservoir, measured a
 $ec_lang['lpn_field_tank_base_elev']='Base elevation';
 $ec_lang['lpn_field_tank_base_elev_tip']='Elevation of the tank bottom, from which water depth and volume are measured. Left blank, the bottom is at the ground elevation.';
 $ec_lang['lpn_tank_ground_elev_tip']='Ground elevation at the tank. Pressure at the tank is measured from here, as at a junction.';
-$ec_lang['lpn_field_tank_level']='Water depth';
+$ec_lang['lpn_field_tank_level']='Initial depth';
 $ec_lang['lpn_field_tank_initvol']='Initial volume';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_field_tank_level_tip']='Depth of water in the tank, measured up from the tank bottom.';
