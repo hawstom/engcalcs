@@ -910,7 +910,7 @@ $ec_lang['lpn_field_emitter']='Emitter coefficient';
 $ec_lang['lpn_field_emitter_tip']='An extra outflow that depends on pressure, for a sprinkler, an open outlet, or a modeled leak. The flow it releases is this coefficient times the pressure raised to the emitter exponent, which is set once for the whole network under Settings, Calculation, Hydraulics. Leave it blank on an ordinary junction.';
 $ec_lang['lpn_field_elev']='Elevation';
 $ec_lang['lpn_field_dem_follow']='Follow DEM';
-$ec_lang['lpn_field_dem_follow_tip']='When selected, the ground Elevation is read from the Mapbox DEM, then again when the node is moved and when the project is opened. Typing an Elevation clears Follow DEM.';
+$ec_lang['lpn_field_dem_follow_tip']='When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
 // Task 193 trap-term tips. Every one of these is a DEFINITION the user can read, which is also
 // what anchors the concept for the 26 translators in sprint 146.06 -- per CLAUDE.md's polysemy
 // protocol, a visible tip is the preferred home for a definition, in place of a plain-sentence
@@ -3785,8 +3785,8 @@ $ec_lang['lpn_settings_elev_source_dem']='Mapbox DEM';
 $ec_lang['lpn_settings_elev_source_follow']='Mapbox DEM, with Follow DEM';
 $ec_lang['lpn_follow_kept']='Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.';
 $ec_lang['lpn_follow_unavailable']='Follow DEM requires a geographic project and Mapbox DEM, which is not available here.';
-$ec_lang['lpn_follow_opened']='Follow DEM updated the elevation of {n} node(s) from Mapbox DEM.';
-$ec_lang['lpn_settings_elev_source_unavailable']='Mapbox DEM requires a geographic project and Mapbox DEM access, which are not available here.';
+$ec_lang['lpn_follow_opened']='Elevations updated from Mapbox DEM by Follow DEM: {n}.';
+$ec_lang['lpn_settings_elev_source_unavailable']='Mapbox DEM requires a geographic project and access to Mapbox, and one of these is not available here.';
 $ec_lang['lpn_settings_accuracy']='Accuracy';
 // **APPENDED TO EVERY HYDRAULICS TIP, because the box no longer shows the default** (Tom,
 // 2026-09-01: *"There's no value, and the tip states the default."*). A whole sentence with a

@@ -21702,7 +21702,7 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
-		if (following && ticket.open) { setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Follow DEM updated the elevation of {n} node(s) from Mapbox DEM.').replace('{n}', String(pending.length))); }
+		if (following && ticket.open) { setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length))); }
 		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
 		if (following && !ownStep) { markEdited(); } else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
@@ -67976,7 +67976,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				syncElevSource();
 			});
 			setboxTag(row(defBody, pc.lpn_settings_elev_source || 'Elevation source', elevSrc,
-				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a geographic project and Mapbox DEM access, which are not available here.') + ' ')
+				(elevSrcOk ? '' : (pc.lpn_settings_elev_source_unavailable || 'Mapbox DEM requires a geographic project and access to Mapbox, and one of these is not available here.') + ' ')
 					+ pc.lpn_settings_elev_source_tip), [['settings', 'defaults', 'nodeElevSource'], ['settings', 'nodeElevSource']]);
 			syncElevSource();   // the box opens in the state the setting already says
 		}
@@ -77995,7 +77995,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function demFollowLabelTip(n, own) {
 		var pc = EngCalcs.pageConfig || {}, t;
 		if (!demFollowAlso(n)) { return own; }
-		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM, then again when the node is moved and when the project is opened. Typing an Elevation clears Follow DEM.';
+		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
 		return own ? own + ' ' + t : t;
 	}
 	function demFollowTick(elevLabel, n, nodeId) {
@@ -78019,7 +78019,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
 		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
-		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM, then again when the node is moved and when the project is opened. Typing an Elevation clears Follow DEM.');
+		input.title = text.title = wrap.title = input.disabled ? (pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.') : (pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is read from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.');
 		// The words toggle the tick; the `?` stays a tip.
 		text.addEventListener('click', function (e) {
 			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
