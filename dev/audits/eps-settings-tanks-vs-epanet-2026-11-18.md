@@ -58,7 +58,7 @@ a minimum volume and overflow, to 1e-11 m3.
 | 2 | A valve stated `Open` in `[STATUS]` was imported as a regulating valve; EPANET fixes it open | defect in ours (import) | **fixed** for PRV, PSV, FCV, PBV |
 | 3 | `[TIMES] Rule Timestep` read and dropped: rules ran on EPANET's default grid, not the file's | defect in ours (import) | **fixed** |
 | 4 | A TCV's stated minor loss is not carried, so a TCV fixed open (stated Open, or by a control) loses it | known difference | open |
-| 5 | A constant-power pump (`POWER`) is imported as a 0.01 m, 1000 mm pipe | known limitation, reported by name (`pump-constant-power`) | open |
+| 5 | A constant-power pump (`POWER`) is imported as a 0.01 m, 1000 mm pipe | built on branch feat/pump-power: imported as a pump with its stated power, solved by both engines, exported character for character (`dev/lpn-spike/pump-power-harness.js`) | built, not merged |
 | 6 | Velocity tolerance of audit 1 was stricter than its flow tolerance | audit method | fixed in the script |
 
 ### 1. Emitter backflow (fixed)
@@ -106,7 +106,7 @@ setting; left, and the fixtures state a TCV minor loss of 0.
 
 ### 5. Constant-power pump (open, reported)
 
-`POWER` pumps are imported as a pipe and named in the import report (`pump-constant-power`); EPANET then runs a different network. A first draft of `pumps2.inp` met it
+`POWER` pumps were imported as a pipe and named in the import report; built now on branch feat/pump-power (a pump with a stated power, both engines, exact export). The text below is the record of what was found.
 (66 m). Not a built-in-solver difference; recorded because the original-vs-export column is where it shows.
 
 ## Test results

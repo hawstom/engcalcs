@@ -2299,7 +2299,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Estos nudos tienen demandas que varían
 $ec_lang['lpn_inp_drop_emitters']='Estos nudos tienen un coeficiente de aspersor o de fuga. Se conservó, se está resolviendo, y cada uno lo muestra en el cuadro Coeficiente de emisor en sus propiedades.';
 $ec_lang['lpn_inp_drop_curve_long']='Esta curva de bomba tenía más de tres puntos. Se conservaron su punto más bajo, el medio y el más alto, porque esta página ajusta una curva a un máximo de tres puntos.';
 $ec_lang['lpn_inp_drop_curve_missing']='Esta bomba hace referencia a una curva que no está en el archivo. La bomba se importó sin curva, así que no agrega carga.';
-$ec_lang['lpn_inp_drop_pump_other']='Esta bomba se describe por la potencia que consume, en vez de por una curva. Se importó sin curva, así que no agrega carga.';
 $ec_lang['lpn_inp_drop_head_pattern']='Estos embalses tienen una carga que varía a lo largo de la ejecución. Sus patrones se importaron completos, y el nivel de agua que se muestra es el valor a la hora del reloj.';
 $ec_lang['lpn_inp_drop_pump_speed']='Estas bombas funcionan a una velocidad distinta de aquella con la que se midió su curva, o cambian de velocidad a lo largo de la ejecución. La velocidad y su patrón se importaron completos, y la carga que se muestra es el valor a la hora del reloj.';
 $ec_lang['lpn_inp_drop_setting']='Estas tuberías, bombas y válvulas tienen un ajuste que esta página no puede contener. Se importaron como abiertas.';

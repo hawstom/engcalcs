@@ -2299,7 +2299,6 @@ $ec_lang['lpn_inp_drop_demand_pattern']='Aceste joncțiuni își schimbă cerin�
 $ec_lang['lpn_inp_drop_emitters']='Aceste joncțiuni au un coeficient de aspersor sau scurgere. A fost păstrat și este luat în calcul, dar deocamdată nu există un loc pe această pagină unde să îl vedeți sau să îl modificați.';
 $ec_lang['lpn_inp_drop_curve_long']='Această curbă de pompă avea mai mult de trei puncte. Au fost păstrate punctul cel mai jos, punctul din mijloc și punctul cel mai înalt, deoarece această pagină ajustează o curbă la cel mult trei puncte.';
 $ec_lang['lpn_inp_drop_curve_missing']='Această pompă indică o curbă care nu se află în fișier. Pompa a fost importată fără curbă, deci nu adaugă nicio sarcină.';
-$ec_lang['lpn_inp_drop_pump_other']='Această pompă este descrisă prin puterea pe care o consumă, nu printr-o curbă. A fost importată fără curbă, deci nu adaugă nicio sarcină.';
 $ec_lang['lpn_inp_drop_head_pattern']='Aceste rezervoare au o sarcină care variază pe parcursul rulării. Modelele lor au fost importate integral, iar nivelul de apă afișat este valoarea la momentul indicat de ceas.';
 $ec_lang['lpn_inp_drop_pump_speed']='Aceste pompe funcționează la o turație diferită de cea la care a fost măsurată curba lor, sau își schimbă turația pe parcursul rulării. Turația și modelul ei au fost importate integral, iar sarcina afișată este cea pentru momentul indicat de ceas.';
 $ec_lang['lpn_inp_drop_setting']='Aceste conducte, pompe și vane au o setare pe care această pagină nu o poate păstra. Au fost importate deschise.';

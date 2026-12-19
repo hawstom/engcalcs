@@ -45,7 +45,7 @@ Where neither engine can be compared (counted and listed by the script, not hidd
 - **EPANET itself does not converge.** 16 of 1000 networks print "System hydraulically unbalanced" (exponent 2, heads below the elevations). Nothing to compare.
 - **The built-in loop refuses a run by name** (`unreachable`) when a closed link or a check valve pointing the wrong way cuts a demand node off from every fixed-head node; EPANET runs it at about -1.0e7 m. 136 of 1000 random networks. This is the standing difference of audit 5 finding 3 (his call whether it matters), not new.
 - **EPANET's own accuracy floor.** Two static cases of 400 differ above tolerance: head 0.019 m (exponent 2, 29 EPANET trials) and flow 2.3e-6 m3/s (PDA, 9 EPANET trials). The built-in answer is the same to 1e-9 at Accuracy 1e-5, 1e-7 and 1e-9; EPANET stops at its relative criterion and does not move when asked for more. Not a built-in defect.
-- **A pump with no curve at all (constant power, `POWER 30`)** imports as a pipe (refused by name; the standing "constant-power pumps import as pipes" in the handoff), so its `.inp` run differs by design. A pump "without a curve" the page can hold is the one-point curve, which is in the matrix and passes.
+- **A constant-power pump (`POWER 30`)** is built on branch feat/pump-power: it imports as a pump with a stated power, both engines run EPANET's law for it and the export is character-exact (`dev/lpn-spike/pump-power-harness.js`); until that branch merges it imports as a pipe, as the original finding said.
 
 ## Gate
 
