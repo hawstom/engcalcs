@@ -159,7 +159,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		for (i = 0; i < frames.length; i++) {
 			f = frames[i];
 			if (f.t >= stopT) { break; }
-			if (f.converged === false) { bad = true; }
+			// A step that did not balance AFTER a tank emptied is the garbage the empty tank leaves (junctions with no
+			// source), not a failure of the run: the case reports the tank, and the steps before it are good. Before it,
+			// an unbalanced step is still no answer. (Net1 in metres with the pump out: 11:00 did not balance, the
+			// tank had been empty since 5:00, and the whole row read "did not converge".)
+			if (f.converged === false && !(emptied && f.t >= emptied.t)) { bad = true; }
 			for (id in f.pressures) {
 				if (!Object.prototype.hasOwnProperty.call(f.pressures, id)) { continue; }
 				p = f.pressures[id];
@@ -304,6 +308,19 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return out;
 		}
 
+		// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
+		// cut-off junctions' demands in the intact run, and the step it occurs at.
+		function unservedOver(rec, cutList) {
+			if (!baseFrames) { return; }
+			rec.unserved = 0;
+			delete rec.unservedAt;
+			baseFrames.forEach(function (f) {
+				var sum = 0;
+				cutList.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d) && d > 0) ? d : 0; });
+				if (sum > rec.unserved) { rec.unserved = sum; rec.unservedAt = f.t; }
+			});
+		}
+
 		// Solve the case, and where the solve leaves a junction with no water (a pressure of millions of metres
 		// below the ground: a flow-control valve at its limit, a PRV or PSV that shut, a check valve that
 		// closed) take that junction out and solve again, as the walk of the drawing does for one it can see.
@@ -318,9 +335,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				solves++;
 				return solveOnce(opts.solve, m).then(function (r) {
 					var found = [];
-					if (badResult(r) || r.frames || depth >= 8) { return { r: r, m: m, extra: extra }; }
+					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
+					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
+					// tank leaves later has its own account (`run.emptyAt`).
+					var at = r.frames ? (r.frames[0] && r.frames[0].pressures) : r.pressures;
 					m.nodes.forEach(function (n) {
-						var p = r.pressures ? r.pressures[n.id] : undefined;
+						var p = at ? at[n.id] : undefined;
 						if (isJunction[n.id] && typeof p === 'number' && p <= NO_SOURCE_P) { found.push(n.id); }
 					});
 					if (!found.length) { return { r: r, m: m, extra: extra }; }
@@ -355,14 +375,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			rec.unserved = unserved;
 			// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
 			// cut-off junctions' demands in the intact run, and the step it occurs at.
-			if (baseFrames && cut.length) {
-				rec.unserved = 0;
-				baseFrames.forEach(function (f) {
-					var sum = 0;
-					cut.forEach(function (cid) { var d = f.demands ? f.demands[cid] : 0; sum += (typeof d === 'number' && isFinite(d) && d > 0) ? d : 0; });
-					if (sum > rec.unserved) { rec.unserved = sum; rec.unservedAt = f.t; }
-				});
-			} else if (baseFrames) { rec.unserved = 0; }
+			unservedOver(rec, cut);
 			Object.keys(baseNoSource).forEach(function (nid) { drop[nid] = true; });
 			return solveDropping(links, drop, false).then(function (o) {
 				var r = o.r, m = o.m, bad;
@@ -376,6 +389,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// report says "disconnected"; it is not a pressure below the minimum. Static only: a run's
 				// frames have their own account of a tank that emptied (`run.emptyAt`).
 				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
+				if (o.extra.length) { unservedOver(rec, cut); }
 				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
 				bad = badResult(r);
 				if (bad) {

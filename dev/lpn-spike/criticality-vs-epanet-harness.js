@@ -66,22 +66,25 @@ function rawRun(m, eps) {
 	for (let i = 1; i <= nl; i++) { lids.push(p.getLinkId(i)); }
 	const times = Object.assign({}, EC.lpnTimesDefaults(), (m.time && m.time.times) || {});
 	const dur = eps && times.duration > 0 ? times.duration : 0, rep = times.reportStep > 0 ? times.reportStep : 3600, frames = [];
+	let failed = false;
 	p.openH(); p.initH(1);
 	for (;;) {
-		const t = p.runH();
+		let t; try { t = p.runH(); } catch (e) { failed = true; break; }   // Error 110: EPANET cannot solve a step
 		if (t >= (times.reportStart || 0) && ((t - (times.reportStart || 0)) % rep) === 0 && t <= dur || !eps) {
 			const f = { t, heads: {}, pressures: {}, demands: {}, flows: {}, open: {} };
 			ids.forEach((id, i) => { f.heads[id] = p.getNodeValue(i + 1, N_HEAD); f.pressures[id] = p.getNodeValue(i + 1, N_PRESS); f.demands[id] = p.getNodeValue(i + 1, N_DEMAND) * 1e-3; });
 			lids.forEach((id, i) => { f.flows[id] = p.getLinkValue(i + 1, L_FLOW) * 1e-3; f.open[id] = p.getLinkValue(i + 1, 11) > 0; });
 			frames.push(f);
 		}
-		if (!eps || p.nextH() <= 0) { break; }
+		if (!eps) { break; }
+		let nx; try { nx = p.nextH(); } catch (e) { failed = true; break; }
+		if (nx <= 0) { break; }
 	}
 	p.closeH();
 	let rpt = ''; try { p.saveH(); p.report && 0; } catch (e) { }
 	try { rpt = WS.readFile('c.rpt'); } catch (e) { }
 	p.close();
-	return { frames, rpt, warned: (rpt.match(/Node (\S+) disconnected/g) || []).map((s) => s.split(' ')[1]), unbalanced: /unbalanced|Cannot solve|ill-conditioned/i.test(rpt) };
+	return { frames, rpt, warned: (rpt.match(/Node (\S+) disconnected/g) || []).map((s) => s.split(' ')[1]), unbalanced: failed || /unbalanced|Cannot solve|ill-conditioned/i.test(rpt) };
 }
 
 // ---- the module under test, driven as the page drives it -------------------------------------------------------------------------------
@@ -89,7 +92,7 @@ function rawRun(m, eps) {
 function solverFor(kind) {
 	if (kind === 'native') { return (m) => EC.lpnSolve(m, { tol: 1e-5 }); }
 	if (kind === 'epanet') { return (m) => EC.lpnSolveEpanet(m, { moduleUrl: MODULE_URL, tol: 1e-5 }); }
-	if (kind === 'native-eps') { return (m) => EC.lpnEpsRunResult(EC.lpnNativeRun(m, {}), m); }
+	if (kind === 'native-eps') { return (m) => EC.lpnEpsRunResult(EC.lpnNativeRun(m, { quality: true }), m); }
 	return (m) => EC.lpnEpanetRun(m, { moduleUrl: MODULE_URL, quiet: true }).then((run) => EC.lpnEpsRunResult(run, m));
 }
 async function moduleSweep(model, kind, minPressure) {
@@ -221,6 +224,85 @@ async function compareNetwork(label, model, kind, minPressures, opts) {
 	return { label, kind, W, bad, notes };
 }
 
+
+// ---- the same, over the whole run ----------------------------------------------------------------------------------------------------------
+// Module (EPS sweep: runResult of the period engine) against the engine run directly over the same period, case by case:
+//   cut off at the first step and the demand not served (the largest over the run); the lowest pressure of every connected junction; the first
+//   tank to empty and when; the lowest pressure anywhere before it and where; the time any junction spent under the minimum.
+async function compareEps(label, model, kind, minP) {
+	const W = worst(), bad = [], notes = { cases: 0, cutCases: 0, emptyCases: 0, notComparable: 0 };
+	await engine();
+	const tanks = model.nodes.filter((n) => n.type === 'tank'), elev = {}; model.nodes.forEach((n) => { elev[n.id] = n.elev || 0; });
+	const withLevels = (raw) => { raw.frames.forEach((f) => { f.levels = {}; tanks.forEach((t) => { f.levels[t.id] = f.heads[t.id] - elev[t.id]; }); }); return raw; };
+	const emptyOf = (raw, skip) => { for (const f of raw.frames) { for (const t of tanks) { if (!skip[t.id] && f.levels[t.id] <= (t.minLevel || 0) + 1e-3) { return { id: t.id, t: f.t }; } } } return null; };
+	const rawBase = withLevels(rawRun(model, true)), J = model.nodes.filter((n) => n.type === 'junction').map((n) => n.id);
+	if (rawBase.unbalanced) { return { label, kind, skipped: 'EPANET itself reports the intact run unbalanced' }; }
+	const cut0 = (raw) => J.filter((id) => Math.abs(raw.frames[0].heads[id]) >= -CUT_HEAD);
+	const baseCut = {}; cut0(rawBase).forEach((id) => { baseCut[id] = true; });
+	if (Object.keys(baseCut).length) { return { label, kind, skipped: 'EPANET leaves ' + Object.keys(baseCut).join(',') + ' with no water in the intact network (a valve at its limit or shut): the module takes them out of every case, EPANET keeps drawing their demand' }; }
+	const baseEmpty = {}; tanks.forEach((t) => { if (emptyOf(rawBase, tanks.reduce((o, x) => { if (x.id !== t.id) { o[x.id] = true; } return o; }, {}))) { baseEmpty[t.id] = true; } });
+	const lowest = (raw, skip) => { const o = {}; raw.frames.forEach((f) => { J.forEach((id) => { if (!skip[id] && (!(id in o) || f.pressures[id] < o[id])) { o[id] = f.pressures[id]; } }); }); return o; };
+	const baseLowP = lowest(rawBase, {}), baseLow = {}; J.forEach((id) => { if (!baseCut[id] && baseLowP[id] < minP) { baseLow[id] = true; } });
+	const { set, cap } = await moduleSweep(model, kind, minP);
+	if (!set.ok) { return { label, kind, W, bad: [label + ' ' + kind + ': the sweep did not run: ' + (set.code || '') + ' ' + (set.cause || '')], notes }; }
+	for (const rec of set.results) {
+		notes.cases++;
+		const tag = label + ' ' + kind + ' break ' + rec.id + ': ';
+		const r1 = withLevels(rawRun(brokenModel(model, rec.id), true));
+		if (r1.unbalanced) { notes.notComparable++; continue; }
+		if (J.every((id) => baseCut[id] || (rec.cutOff || []).indexOf(id) >= 0)) { notes.notComparable++; continue; }   // nothing is left connected to compare
+		const ecut = cut0(r1).filter((id) => !baseCut[id]), ecutD = ecut.filter((id) => (r1.frames[0].demands[id] || 0) !== 0).sort();
+		const mcutD = (rec.cutOff || []).filter((id) => (r1.frames[0].demands[id] || 0) !== 0).sort();
+		if (ecutD.join() !== mcutD.join()) { bad.push(tag + 'cut off: module [' + rec.cutOff + '] EPANET [' + ecut + ']'); continue; }
+		if (ecut.length) { notes.cutCases++; }
+		let eun = 0; r1.frames.forEach((f) => { let sum = 0; ecut.forEach((id) => { sum += Math.max(0, f.demands[id] || 0); }); if (sum > eun) { eun = sum; } });
+		maxInto(W, 'dD', Math.abs((rec.unserved || 0) - eun));
+		if (Math.abs((rec.unserved || 0) - eun) > Math.max(FLOW_TOL, FLOW_REL * eun)) { bad.push(tag + 'largest unserved module ' + rec.unserved + ' EPANET ' + eun); }
+		if (rec.noSource && rec.noSource.length) { notes.noSource = (notes.noSource || 0) + 1; continue; }   // as in the one-instant comparison: the remainder depends on which starved junctions are taken out
+		// the remainder: the cut-off demand taken out, as the module's case model has it
+		const r2 = ecut.length ? withLevels(rawRun(remainder(model, rec.id, ecut), true)) : r1, gone = {}; ecut.forEach((id) => { gone[id] = true; });
+		(rec.cutOff || []).forEach((id) => { gone[id] = true; });   // a cut-off junction with no demand has a head EPANET prints and nobody reads
+		if (r2.unbalanced) { notes.notComparable++; continue; }   // EPANET stops the remainder part-way (Error 110: it cannot solve a step)
+		const r = cap[rec.id];
+		// The built-in loop refuses a run by name when a control or a check valve cuts a demand node off at some step (audit 5 finding 3: EPANET runs it at -1e7 m).
+		if (rec.state === 'error' && !rec.thrown && !(r && r.ok)) { notes.refused = (notes.refused || 0) + 1; continue; }
+		if (J.every((id) => gone[id] || baseCut[id] || (rec.cutOff || []).indexOf(id) >= 0)) { notes.notComparable++; continue; }   // nothing is left connected to compare
+		if (!r || !rec.run) { bad.push(tag + 'no run digest (' + rec.state + ' ' + rec.code + ')'); continue; }
+		// the first tank to empty, and when (one that was empty intact is nobody's fault)
+		const emp = emptyOf(r2, baseEmpty), me = rec.run.emptyAt;
+		if (emp) { notes.emptyCases++; }
+		if ((emp ? emp.id + '@' + emp.t : '') !== (me ? me.id + '@' + me.t : '')) { bad.push(tag + 'first tank to empty: module ' + (me ? me.id + '@' + me.t : 'none') + ' EPANET ' + (emp ? emp.id + '@' + emp.t : 'none')); continue; }
+		// From the step a tank empties EPANET prints a head of minus millions of metres for a junction left with no source, and a dead end beyond a closed
+		// pump any pressure it likes: nothing to compare. Before it, every step: every connected junction's pressure, frame against frame.
+		// Likewise from the step a full tank (or anything else) leaves a junction a head of plus millions of metres.
+		// (and from the step the pressures go under -10 m: EPANET's negative-pressure regime, where the two solvers part by their own tolerance)
+		let garbageT = Infinity; r2.frames.forEach((f) => { if (garbageT === Infinity && !(emp && f.t >= emp.t) && J.some((id) => !gone[id] && !baseCut[id] && (Math.abs(f.pressures[id]) >= -CUT_HEAD || f.pressures[id] < -10))) { garbageT = f.t; } });
+		const upto = (f) => !(emp && f.t >= emp.t) && f.t < garbageT;
+		let nIdle = {}; J.forEach((id) => { if (r2.frames.every((f) => !(Math.abs(f.demands[id]) > 0) && model.links.every((l) => (l.from !== id && l.to !== id) || Math.abs(f.flows[l.id]) < FLOW_TOL))) { nIdle[id] = true; } });
+		let low = null, secs = 0;
+		r2.frames.forEach((f, i) => {
+			const g = r.frames[i];
+			if (!g || g.t !== f.t) { bad.push(tag + 'frame times differ at ' + f.t); return; }
+			let any = false;
+			J.forEach((id) => {
+				if (gone[id] || baseCut[id]) { return; }
+				if (upto(f)) {
+					if (!nIdle[id]) {   // a junction with no demand that no water ever passes has a pressure of its own, which both engines print, and nobody reads
+						const dp = Math.abs(g.pressures[id] - f.pressures[id]); maxInto(W, 'dP', dp);
+						if (dp > HEAD_TOL_EPS) { bad.push(tag + 't=' + f.t + ' pressure at ' + id + ' module ' + g.pressures[id] + ' EPANET ' + f.pressures[id]); }
+					}
+					if (!nIdle[id] && (!low || f.pressures[id] < low.p)) { low = { id, p: f.pressures[id], t: f.t }; }
+				}
+				if (f.pressures[id] < minP && !baseLow[id]) { any = true; }
+			});
+			if (any && i + 1 < r2.frames.length) { secs += r2.frames[i + 1].t - f.t; }
+		});
+		if (garbageT !== Infinity) { notes.garbage = (notes.garbage || 0) + 1; } else if (low && rec.run.lowest && nIdle[rec.run.lowest.id]) { notes.idleLowest = (notes.idleLowest || 0) + 1; } else if (low && rec.run.lowest) { const dp = Math.abs(low.p - rec.run.lowest.pressure); if (dp > HEAD_TOL_EPS) { bad.push(tag + 'lowest before empty: module ' + rec.run.lowest.pressure + ' at ' + rec.run.lowest.id + ' EPANET ' + low.p + ' at ' + low.id); } }
+		if (!emp && garbageT === Infinity && Math.abs(secs - rec.run.belowSeconds) > 1) { bad.push(tag + 'seconds under the minimum: module ' + rec.run.belowSeconds + ' EPANET ' + secs); }
+	}
+	return { label, kind, W, bad, notes };
+}
+
 function loadGallery(name, us) {
 	setUnitSet(us ? 'us' : 'si');
 	L.applySaved(L.migrateSaved(JSON.parse(fs.readFileSync(ROOT + 'dev/water-network-examples/' + name + '.lwn', 'utf8'))));
@@ -233,7 +315,7 @@ const GALLERY = [['Net1', 'Net1-SI'], ['Net2-Branford-CT', 'Net2-Branford-CT-SI'
 // A seeded random network written as an EPANET .inp (SI: LPS, m, mm; US: gpm, ft, in). Branches, loops, a tank, a pump, valves, and no emitters, check
 // valves or pressure-driven demand (those are audit 8's; here the question is which junctions an outage cuts off and what the rest of the network does).
 function rng(seed) { let x = (Math.imul(seed, 2654435761) ^ 0x9e3779b9) >>> 0 || 1; for (let i = 0; i < 8; i++) { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; } return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
-function randomInp(seed, us, prv) {
+function randomInp(seed, us, prv, eps) {
 	const r = rng(seed), pick = (a) => a[Math.floor(r() * a.length)], range = (lo, hi) => lo + r() * (hi - lo);
 	const m2ft = 3.28084, lps2gpm = 15.8503, mm2in = 1 / 25.4, f = (v) => String(Math.round(v * 1e4) / 1e4);
 	const Lg = (v) => f(us ? v * m2ft : v), Qf = (v) => f(us ? v * lps2gpm : v), Dm = (v) => f(us ? v * mm2in : v);
@@ -253,7 +335,7 @@ function randomInp(seed, us, prv) {
 	let tank = null; if (r() < 0.6) { tank = { id: 'T1', elev: 40, init: 5, min: 0, max: 9, dia: 12 }; pipe(ids[Math.floor(r() * nj)], 'T1'); }
 	if (r() < 0.5 && pipes.length > nj) { status.push(pipes[pipes.length - 1 - Math.floor(r() * 2)].id + ' Closed'); }
 	const out = ['[TITLE]', 'random ' + seed, '', '[JUNCTIONS]'];
-	J.forEach((j) => out.push([j.id, Lg(j.elev), Qf(j.q)].join('  ')));
+	J.forEach((j) => out.push([j.id, Lg(j.elev), Qf(j.q)].concat(eps && j.q ? ['D1'] : []).join('  ')));
 	out.push('', '[RESERVOIRS]'); res.forEach((x) => out.push(x.id + '  ' + Lg(x.head)));
 	out.push('', '[TANKS]'); if (tank) { out.push([tank.id, Lg(tank.elev), Lg(tank.init), Lg(tank.min), Lg(tank.max), Lg(tank.dia), 0].join('  ')); }
 	out.push('', '[PIPES]'); pipes.forEach((p) => out.push([p.id, p.a, p.b, Lg(p.len), Dm(p.d), 120, 0, p.cv ? 'CV' : 'Open'].join('  ')));
@@ -261,7 +343,8 @@ function randomInp(seed, us, prv) {
 	out.push('', '[VALVES]'); valves.forEach((v) => out.push([v.id, v.a, v.b, Dm(v.d), v.type, v.type === 'PRV' || v.type === 'PSV' ? Lg(v.setting) : v.type === 'FCV' ? Qf(v.setting) : v.setting, 0].join('  ')));
 	out.push('', '[STATUS]'); status.forEach((x) => out.push(x));
 	out.push('', '[CURVES]'); curves.forEach((c) => c.pts.forEach((pt) => out.push(c.id + '  ' + Qf(pt[0]) + '  ' + Lg(pt[1]))));
-	out.push('', '[OPTIONS]', 'Units ' + (us ? 'GPM' : 'LPS'), 'Headloss H-W', 'Accuracy 0.00001', 'Trials 100', '', '[TIMES]', 'Duration 0', '', '[END]');
+	if (eps) { out.push('', '[PATTERNS]', 'D1  0.6 0.5 0.5 0.7 1.0 1.4', 'D1  1.6 1.5 1.3 1.1 0.9 0.7'); if (pumps.length && r() < 0.5) { out.push('', '[CONTROLS]', 'LINK PU1 CLOSED AT TIME 4', 'LINK PU1 OPEN AT TIME 8'); } }
+	out.push('', '[OPTIONS]', 'Units ' + (us ? 'GPM' : 'LPS'), 'Headloss H-W', 'Accuracy 0.00001', 'Trials 100', '', '[TIMES]', eps ? 'Duration 12:00\nHydraulic Timestep 1:00\nPattern Timestep 1:00\nReport Timestep 1:00' : 'Duration 0', '', '[END]');
 	return out.join('\n') + '\n';
 }
 
@@ -275,17 +358,18 @@ function show(r) {
 
 async function main() {
 	await warmEpanet();
-	const fz = +((process.argv.find((a) => /^--fuzz=/.test(a)) || '--fuzz=0').slice(7)), withEps = process.argv.includes('--eps');
+	const fz = +((process.argv.find((a) => /^--fuzz=/.test(a)) || '--fuzz=0').slice(7)), withEps = !process.argv.includes('--no-eps');
 	const t0 = Date.now();
 	console.log('-- 1. the gallery networks, one instant: every link broken, module (built-in solver and EPANET bridge) against the engine');
-	for (const pair of GALLERY) {
+	const only = (process.argv.find((a) => /^--only=/.test(a)) || '').slice(7);
+	for (const pair of GALLERY.filter((p) => !only || p[0].indexOf(only) === 0)) {
 		for (const us of [true, false]) {
 			const name = us ? pair[0] : pair[1], model = loadGallery(name, us);
 			// minimums that leave a mix: none, 20 psi, 14 m, and one near the median pressure of the intact network
 			const base = EC.lpnSolve(clone(model), { tol: 1e-5 }), ps = model.nodes.filter((n) => n.type === 'junction').map((n) => base.pressures[n.id]).sort((a, b) => a - b);
 			const mins = [0, 14.06, ps[Math.floor(ps.length / 2)] + 0.0137, ps[Math.floor(ps.length * 0.9)] + 0.0137];
 			for (const kind of (name.indexOf('Net3') === 0 ? ['native'] : ['native', 'epanet'])) { show(await compareNetwork(name, model, kind, mins)); }
-			if (withEps) { for (const kind of ['native-eps', 'epanet-eps']) { show(await compareNetwork(name, model, kind, [14.06])); } }
+			if (withEps) { for (const kind of ['native-eps', 'epanet-eps']) { const r = await compareEps(name, model, kind, 14.06); const n = r.notes; if (r.skipped) { show(r); } else { ok(name + ' [' + kind + '] ' + n.cases + ' outages over the run (' + n.cutCases + ' cut something off, ' + n.emptyCases + ' empty a tank, ' + n.notComparable + ' not comparable)', r.bad.length === 0, r.bad.length ? r.bad.slice(0, 4).join(' | ') : 'worst: pressure ' + r.W.dP.toExponential(1) + ' m, unserved ' + r.W.dD.toExponential(1) + ' m3/s'); } } }
 		}
 	}
 	console.log('-- 2. seeded random networks: branched parts and loops, one or two reservoirs, a tank, a pump, valves, zero demands, a pipe closed at the start');
@@ -306,9 +390,24 @@ async function main() {
 	}
 	ok(used + ' of ' + nr + ' seeded networks compared (' + cases + ' outages, ' + cutCases + ' cut something off, ' + belowCases + ' push a junction under the minimum), built-in solver against the engine', bad === 0 && used >= nr / 2 && cutCases > 0 && belowCases > 0, bad + ' differ; worst pressure ' + W.dP.toExponential(1) + ' m, unserved ' + W.dD.toExponential(1) + ' m3/s');
 	console.log('   not compared: ' + skippedNets + ' networks where EPANET shuts a valve in the intact network; of the outages: ' + (N.notComparable || 0) + ' in EPANET\'s negative-pressure regime or unbalanced, ' + (N.hydraulicClosure || 0) + ' cut off by EPANET\'s own valve/pump/check-valve state (module walk differs by that status alone), ' + (N.noSource || 0) + ' with junctions the solve left with no water (cut off by the module, pressures not compared), ' + (N.noHead || 0) + ' zero-demand junctions with no head to read');
+	if (withEps) {
+		console.log('-- 3. seeded random networks over 12 hours (a demand pattern, the pump shut by time controls), built-in loop against the engine');
+		let used3 = 0, bad3 = 0, cases3 = 0, cut3 = 0, empty3 = 0, nc3 = 0; const W3 = worst();
+		for (let seed = 1; seed <= (fz ? Math.min(fz, 120) : 16); seed++) {
+			const us = seed % 2 === 0, model = loadInpText(randomInp(seed, us, false, true), us);
+			if (EC.lpnDiagnose(model).some((i) => i.code !== 'unreachable')) { continue; }
+			const run = EC.lpnNativeRun(clone(model), { quality: true });
+			if (!run.ok || !run.frames.length) { continue; }
+			const r = await compareEps('random ' + seed + (us ? ' US' : ' SI') + ' (12 h)', model, 'native-eps', 14.06);
+			if (r.skipped) { continue; }
+			used3++; cases3 += r.notes.cases; cut3 += r.notes.cutCases; empty3 += r.notes.emptyCases; nc3 += r.notes.notComparable; Object.keys(W3).forEach((k) => maxInto(W3, k, r.W[k]));
+			if (r.bad.length) { bad3++; ok(r.label, false, r.bad.slice(0, 3).join(' | ')); }
+		}
+		ok(used3 + ' seeded networks over 12 hours compared (' + cases3 + ' outages, ' + cut3 + ' cut something off, ' + empty3 + ' empty a tank, ' + nc3 + ' not comparable)', bad3 === 0 && used3 > 0, bad3 + ' differ; worst pressure ' + W3.dP.toExponential(1) + ' m, unserved ' + W3.dD.toExponential(1) + ' m3/s');
+	}
 	console.log('(' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)');
 	console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 	process.exit(fails ? 1 : 0);
 }
-module.exports = { randomInp, loadGallery, loadInpText, brokenModel, rawRun, engine, clone, moduleSweep, solverFor, G, L, EC, warmEpanet, setUnitSet };
+module.exports = { remainder, randomInp, loadGallery, loadInpText, brokenModel, rawRun, engine, clone, moduleSweep, solverFor, G, L, EC, warmEpanet, setUnitSet };
 if (require.main === module) { main().catch((e) => { console.log('ERR', e.stack); process.exit(2); }); }
