@@ -8,6 +8,8 @@
 //       copy event writes both types, every row lands with its elevation, both ways; a pattern ID the target lacks is named in the report;
 //   (b) a real Ctrl+Shift+V does NOT carry the map (Chromium strips custom types from a plain-text paste): it is read by position, and
 //       what it cannot read refuses the whole paste by name, writing nothing. This documents the limit rather than hiding it;
+//   (e) the SAME page: Ctrl+C in Net1, then Open example > Net3 in that page (a fetch, no reload: a page marker survives), then a real Ctrl+Shift+V
+//       lands by key, because the page remembers its own last copy (paneLastCopy) and the pasted text is exactly it;
 //   (c) the page never reads the clipboard through the async API (no permission prompt): navigator.clipboard.read() is called zero times;
 //   (d) the copy writes text/plain and the private type and never text/html (a spreadsheet prefers html).
 //   node dev/lpn-spike/paste-new-rows-across-projects-browser-harness.js   (takes the browser lock itself)
@@ -168,6 +170,41 @@ async function main() {
 			ok(label + ': no uncaught page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 			await B.close();
 			await A.close();
+		}
+		// (e) one page throughout: copy rows 2..last of Net1 (no ID in common with Net3), open Net3 from the gallery in the same page, Ctrl+Shift+V.
+		console.log('\n--- the same page: Net1 rows 2..last, then Open example > Net3, Ctrl+Shift+V ---');
+		{
+			const C = await openSide('net1'), P = C.page;
+			await P.evaluate(() => { window.__marker = 'alive'; });
+			const keysFrom = await keysOf(P);
+			const row = (n) => P.evaluateHandle((k) => { const trs = Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr')); return Array.from(trs[k - 1].querySelectorAll('td')).filter((x) => x._lpnPaneKey)[0]; }, n);
+			const last = (await cellHandle(P, 'last')).asElement();
+			await P.evaluate(() => { window.__set = {}; const o = DataTransfer.prototype.setData; DataTransfer.prototype.setData = function (t, v) { window.__set[t] = v; return o.call(this, t, v); }; });
+			await (await row(2)).asElement().click();
+			await last.click({ modifiers: ['Shift'] });
+			await P.keyboard.press('Control+c');
+			await C.settle(500);
+			const rec = await P.evaluate(() => window.__set);
+			const lines = (rec['text/plain'] || '').split('\n').filter((l) => l.length).map((l) => l.split('\t'));
+			ok('same page: a real Ctrl+C copied rows 2..last of Net1', lines.length >= 2 && !!rec[TYPE], lines.length + ' rows');
+			await clearDialogs(C);
+			await C.menuClick(await C.lang('lpn_examples_menu')); await C.settle(800);
+			await C.openExampleCard(await C.lang(TITLES.net3)); await C.settle(1500);
+			await clearDialogs(C);
+			await P.evaluate(() => document.getElementById('lpn_pane_tab_junctions').click()); await C.settle(900);
+			ok('same page: opening an example from the gallery did not reload the page', (await P.evaluate(() => window.__marker)) === 'alive');
+			const keysTo = await keysOf(P);
+			const before = await junctions(P);
+			await P.evaluate(() => { window.__set = {}; });
+			const first = (await cellHandle(P, 'first')).asElement();
+			await first.click();
+			await P.keyboard.press('Control+Shift+V');
+			await C.settle(1500);
+			const after = await junctionsAt(P, before.length + lines.length), note = await C.notice();
+			const iElev = keysFrom.indexOf('elev'), byId = {}; after.forEach((j) => { byId[j.id] = j; });
+			ok('same page: the tables differ in columns (the point)', keysFrom.join() !== keysTo.join(), keysFrom.length + ' and ' + keysTo.length);
+			ok('same page: a real Ctrl+Shift+V of the last copy lands by key, every row with its elevation', after.length === before.length + lines.length && lines.every((c) => byId[c[0]] && near(byId[c[0]].elev, +c[iElev])), before.length + ' -> ' + after.length + '; ' + note);
+			await C.close();
 		}
 	} finally {
 		await browser.close();

@@ -66,6 +66,10 @@ const L = loadLoopedNetwork(
 	"\t\t\tmultiRow(host, c, doc.nodes.filter(function (n) { return n.type === 'junction'; }));\n" +
 	"\t\t\t(function walk(e) { if (e && e.setAttribute && e._listeners && e._listeners.change && !found) { found = e; } (e && e.children || []).forEach(walk); })(host);\n" +
 	"\t\t\tif (!found) { return null; } found.value = value; found._listeners.change.forEach(function (f) { f(); }); return true; },\n" +
+	"\t\tfillDown: function (id) { return paneFillDown(paneTableById(id)); },\n" +
+	"\t\tsetLastCopy: function (id) { var s = paneTableById(id), rows = paneTableRowsInOrder(s), cols = paneCols(s), box = { r0: 0, r1: rows.length - 1, c0: 0, c1: cols.length - 1 };\n" +
+	"\t\t\tpaneLastCopy = { text: paneCopyTsv(s, rows, cols, box), meta: paneClipMeta(s, cols, box) }; return paneLastCopy.text; },\n" +
+	"\t\tpasteNoType: function (id, text, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); } return panePasteAt(s, paneClipCells(text, ''), append ? { append: true } : undefined); },\n" +
 	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
@@ -780,6 +784,61 @@ console.log('\n--- 17. the multi-element box refuses a pattern the project lacks
 	report(L.undoDepth() === d0 && L.cellText('junctions', 'MA', 'demandPattern') === '' && /Patterns not in this project: 99\./.test(L.notice()), 'an unknown pattern writes nothing, takes no undo step, and the notice names it', 'depth ' + d0 + '->' + L.undoDepth() + ' ' + L.notice());
 	L.multiProbe('junctions', 'demandPattern', '1');
 	report(L.undoDepth() === d0 + 1 && L.cellText('junctions', 'MA', 'demandPattern') === '1' && L.cellText('junctions', 'MB', 'demandPattern') === '1', 'a known pattern is written to both in one undo step', L.notice());
+}
+
+console.log('\n--- 18. same-page paste without the private type uses this page\'s last copy; a heading line never falls back to position; a narrow keyed copy tiles as before; fills name refused patterns ---');
+{
+	// the in-page record: placed (Follow DEM column) copy, pasted with no private type into a grid project, text exactly as copied but for the IDs
+	L.reset();
+	L.addNode('junction', 10, 10, 'JA'); L.addNode('junction', 20, 10, 'JB');
+	L.setCell('junctions', 'JA', 'elev', '123.5'); L.setCell('junctions', 'JA', 'demand', '7.25'); L.setCell('junctions', 'JB', 'elev', '88'); L.setCell('junctions', 'JB', 'demand', '3');
+	L.nodeById('JB').demFollow = true;
+	const copied = L.setLastCopy('junctions');
+	const keysP = L.headings('junctions').map((h) => h.key);
+	L.reset();
+	L.addNode('junction', 10, 10, 'GA');
+	const same = copied.split('\n').map((l) => l.replace(/^[^\t]*/, 'Z' + Math.random().toString(36).slice(2, 5))).join('\n');
+	// ids differ, so the record (exact text) does not match: by position, which refuses (a Follow DEM column the grid lacks)
+	L.pasteNoType('junctions', same, true);
+	const posRows = L.getDoc().nodes.filter((n) => n.id !== 'GA');
+	report(posRows.length === 2 && posRows.every((n) => L.cellText('junctions', n.id, 'demand') !== '7.25' && L.cellText('junctions', n.id, 'demand') !== '3'), 'a paste that is not exactly the last copy (IDs changed) has no map: by position, so Base demand does not reach the Demand column', L.notice());
+	// exactly the last copy, into a project where those IDs are free: the map applies. (Rows keep their IDs: JA and JB are free after the reset.)
+	L.pasteNoType('junctions', copied, true);
+	const got = ['JA', 'JB'].map((id) => L.nodeById(id) && (L.cellText('junctions', id, 'elev') + '/' + L.cellText('junctions', id, 'demand')));
+	report(got.join('|') === '123.5/7.25|88/3', 'exactly the last copy pasted with no private type (Ctrl+Shift+V, menu Paste) lands by column in the same page', got.join('|') + ' ' + L.notice());
+
+	// a heading line whose data row is another width: mapped per row as far as it goes, never dropped to position, the units note only for a mapping
+	L.reset();
+	L.addNode('junction', 10, 10, 'HA');
+	const hs = L.headings('junctions'), hOf = (k) => hs.find((h) => h.key === k).h, bareH = (k) => hOf(k).replace(/\s*\([^()]*\)\s*$/, '');
+	const hl = [hOf('id'), hOf('axis1'), hOf('axis2'), bareH('elev') + ' (zz)', hOf('demand')].join('\t');
+	L.pasteAppend('junctions', hl + '\nR1\t1\t2\t50\t4\nR2\t3\t4\t60');
+	report(!!L.nodeById('R1') && !!L.nodeById('R2') && L.cellText('junctions', 'R1', 'elev') === '50' && L.cellText('junctions', 'R1', 'demand') === '4' && L.cellText('junctions', 'R2', 'elev') === '60', 'a heading line with a short data row maps each row by its headings as far as it goes', L.notice());
+	report(/Headings with other units: .*\(zz\)/.test(L.notice()), '...and the units note belongs to that mapping', L.notice());
+
+	// a narrow copy at the ID column tiles across a wider selection as it does by position (master): keyed and unkeyed give the same document
+	function tileRun(keyed) {
+		L.reset();
+		L.addNode('junction', 10, 10, 'TA'); L.addNode('junction', 20, 10, 'TB'); L.addNode('junction', 30, 10, 'TC');
+		const ks = L.headings('junctions').map((h) => h.key), ne = ks.indexOf('elev');
+		const text = 'TA\t1\t2\t\t\t1\t55\nTB\t3\t4\t\t\t1\t66\nTC\t5\t6\t\t\t1\t77';   // id..elev: the first 7 columns, in order
+		const meta = JSON.stringify({ keys: ks.slice(0, 7), group: 'node', type: 'junction' });
+		L.spec('junctions').sel = { aId: 'TA', aKey: 'id', fId: 'TC', fKey: ks[ne + 3] };   // rows TA..TC, columns id..demandPattern
+		L.pasteClip('junctions', text, keyed ? meta : '');
+		return JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.x, n.y, n.elev, n.demand, n.demands && n.demands.map((d) => d.pattern)])) + L.notice();
+	}
+	const tk = tileRun(true), tu = tileRun(false);
+	report(tk === tu && /"TC",[^\]]*,77/.test(tk), 'a keyed copy that is the table\'s first columns tiles across a wider selection exactly as by position', tk.slice(0, 200));
+
+	// Ctrl+D (fill down) names a pattern the project lacks
+	L.reset();
+	L.addNode('junction', 10, 10, 'FA'); L.addNode('junction', 20, 10, 'FB');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	L.setCell('junctions', 'FA', 'demandPattern', '1');
+	L.getDoc().patterns = [];
+	L.spec('junctions').sel = { aId: 'FA', aKey: 'demandPattern', fId: 'FB', fKey: 'demandPattern' };
+	L.fillDown('junctions');
+	report(/Patterns not in this project: 1\./.test(L.notice()) && L.cellText('junctions', 'FB', 'demandPattern') === '', 'fill down names the pattern the project lacks, in its one notice', L.notice());
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);

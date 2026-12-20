@@ -35197,8 +35197,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return m;
 	}
 	// The pasted text as cells, carrying its keys where the clipboard has them.
+	// What this page last copied (text and map), in page memory: a paste that carries no private type (Ctrl+Shift+V, the right-click Paste) in this same page
+	// uses the map when its text is exactly that copy. In another tab or after a reload there is no record, and such a paste is by position.
+	var paneLastCopy = null;
 	function paneClipCells(text, json) {
-		var cells = libPasteCells(text), clip = paneClipKeys(json);
+		var norm = function (t) { return String(t || '').replace(/\r\n?/g, '\n'); },
+			cells = libPasteCells(text), clip = paneClipKeys(json || ((paneLastCopy && norm(text) === norm(paneLastCopy.text)) ? paneLastCopy.meta : ''));
 		if (clip) { cells.ecClip = clip; }
 		return cells;
 	}
@@ -35212,11 +35216,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var text = paneCopyTsv(spec, rows, cols, box), meta = paneClipMeta(spec, cols, box), done = false;
 		function h(e) {
 			document.removeEventListener('copy', h, true);
+			// The plain text first, and the copy is ours the moment it is set; the map in its own try, so a browser that refuses it still copies the text.
 			try {
 				e.clipboardData.setData('text/plain', text);
-				e.clipboardData.setData(PANE_COLS_TYPE, meta);
 				e.preventDefault(); e.stopImmediatePropagation(); done = true;
-			} catch (err) { /* the plain copy below */ }
+			} catch (err) { return; }
+			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			paneLastCopy = { text: text, meta: meta };
 		}
 		document.addEventListener('copy', h, true);
 		try { document.execCommand('copy'); } catch (e) { /* the plain copy below */ }
@@ -35272,13 +35278,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneRemapByKeys(spec, cols, box, cells, clip) {
 		var from = {}, skips = {}, last = -1, width;
 		if (!clip || box.c0 !== 0 || clip.group !== (spec.group || '') || clip.type !== (spec.type || '') || clip.keys[0] !== 'id') { return null; }
-		if (!cells.every(function (l) { return l.length === clip.keys.length; })) { return null; }   // edited in a spreadsheet to another width: its columns are no longer the keys'
-		if (clip.keys.length === cols.length && cols.every(function (c, i) { return c.key === clip.keys[i]; })) { return null; }
+		// A copy's map is for rows of exactly its width (edited in a spreadsheet to another width, its columns are no longer the keys'); a heading line names the columns itself, so a short or long row is mapped as far as it goes.
+		if (!clip.fromHeadings && !cells.every(function (l) { return l.length === clip.keys.length; })) { return null; }
+		if (clip.keys.length <= cols.length && clip.keys.every(function (k, i) { return k === cols[i].key; })) { return null; }   // the copy's columns are this table's first ones, in order: position says the same
 		clip.keys.forEach(function (k, i) { if (k) { from[k] = i; } });
 		cols.forEach(function (c, i) { if (from[c.key] !== undefined) { last = i; } });
 		if (last < 0) { return null; }
-		cols.forEach(function (c, i) { if (from[c.key] === undefined) { skips[i] = true; } });
 		width = last + 1;
+		cols.forEach(function (c, i) { if (i < width && from[c.key] === undefined) { skips[i] = true; } });   // only inside the block: beyond it a wider selection tiles as it always did
 		return { skips: skips, width: width, dropped: cells.length * clip.keys.filter(function (k) { return k !== '' && (k === null || !cols.some(function (c) { return c.key === k; })); }).length, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
 	}
 	// ---- FOUR MODES, AND THE PASTE (ROADMAP Task 690; Tom, 2026-09-21, on his own earlier
@@ -35937,7 +35944,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The sentence for the IDs a bulk write refused (each once), or ''.
 	function paneRefsSentence(ids) {
 		var pc = EngCalcs.pageConfig || {}, u = (ids || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
-		return u.length ? String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left as they were.').replace('{ids}', u.join(', ')) : '';
+		return u.length ? String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left as they were.').split('{ids}').join(u.join(', ')) : '';
 	}
 	// Runs `fn` with a collector for refused IDs: the outer one when a bulk write is already collecting (a paste's dialog re-run), else its own.
 	function paneCollectRefs(fn) {
@@ -35975,7 +35982,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		clip = cells.ecClip;
 		if (!clip && cells.length > 1) {
 			var hk = paneHeadingKeys(cols, box, cells[0]);
-			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '', unitNotes: hk.unitNotes }; cells = cells.slice(1); lineOffset = 1; }
+			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '', unitNotes: hk.unitNotes, fromHeadings: true }; cells = cells.slice(1); lineOffset = 1; }
 		}
 		if (!lineOffset && cells.length > 1 && paneIsHeadingLine(cells[0], cols, box.c0)) { cells = cells.slice(1); lineOffset = 1; }
 		srcRows = cells.length;
@@ -36012,7 +36019,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var rowCells = {};
 				for (cIdx = 0; cIdx < nCols; cIdx++) {
 					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-					if (gap.skips[cIdx]) { continue; }
+					if (gap.skips[cIdx % srcCols]) { continue; }
 					txt = line[cIdx % srcCols];
 					if (txt === undefined) { continue; }
 					rowCells[cols[box.c0 + cIdx].key] = { c: cols[box.c0 + cIdx], t: String(txt).trim() };
@@ -36037,7 +36044,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			line = cells[r % srcRows];
 			for (cIdx = 0; cIdx < nCols; cIdx++) {
 				if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-				if (gap.skips[cIdx]) { continue; }   // a column the copy did not have: left as it is, and not a cell that failed
+				if (gap.skips[cIdx % srcCols]) { continue; }   // a column the copy did not have: left as it is, and not a cell that failed
 				el = rows[box.r0 + r];
 				col = cols[box.c0 + cIdx];
 				txt = line[cIdx % srcCols];
@@ -36083,7 +36090,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
 		if (paneRefusedRefs && paneRefusedRefs.length) { pasteTail += ' ' + paneRefsSentence(paneRefusedRefs); }
 		if (clip && clip.unitNotes && clip.unitNotes.length) {
-			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.').replace('{cols}', clip.unitNotes.join(', '));
+			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.').split('{cols}').join(clip.unitNotes.join(', '));
 		}
 		if (created.length) {
 			setNotice(String(refused + dropped
@@ -36118,7 +36125,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneFillDown(spec) {
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
 			box = paneSelBox(spec, rows, cols), pc = EngCalcs.pageConfig || {},
-			r, c, el, col, text, wrote = 0, refused = 0, any = false;
+			r, c, el, col, text, wrote = 0, refused = 0, any = false, refs = [];
 		if (!box || box.r1 <= box.r0) { return false; }
 		for (c = box.c0; c <= box.c1; c++) {
 			col = cols[c];
@@ -36127,21 +36134,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (!any) { return false; }
 		saveUndoSnapshot();
-		for (c = box.c0; c <= box.c1; c++) {
-			col = cols[c];
-			if (col.key === 'id') { continue; }
-			text = paneCellInputText(col, rows[box.r0]);
-			for (r = box.r0 + 1; r <= box.r1; r++) {
-				el = rows[r];
-				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+		refs = paneCollectRefs(function () {
+			for (c = box.c0; c <= box.c1; c++) {
+				col = cols[c];
+				if (col.key === 'id') { continue; }
+				text = paneCellInputText(col, rows[box.r0]);
+				for (r = box.r0 + 1; r <= box.r1; r++) {
+					el = rows[r];
+					if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+				}
 			}
-		}
+			return paneRefusedRefs.slice();
+		});
 		completeEdit(null);
 		refreshPopupIfOpen();
 		renderPaneTable(spec);
 		setNotice(String(pc.lpn_pane_filled || 'Filled down cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (refs.length ? ' ' + paneRefsSentence(refs) : ''));
 		return true;
 	}
 	/**
@@ -36199,6 +36209,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (pendingCommit) { paneCommitCell(pendingCommit, { noSnapshot: true }); }
 		text = paneCellInputText(cols[box.ac], anchorEl);
 		sent = String(text).trim();   // what the commit actually left in the anchor: the refusal below is judged on it
+		refs = [];
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
@@ -36208,7 +36219,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// spans the id column still touched N cells the person selected, and {skipped} is
 				// where every one of those "not changed" cells is accounted for, id or read-only alike.
 				if (col.key === 'id') { refused++; continue; }
-				if (col.refuses && col.refuses(el, sent)) { refused++; continue; }
+				if (col.refuses && col.refuses(el, sent)) { refused++; refs.push(sent); continue; }
 				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
 			}
 		}
@@ -36379,17 +36390,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (!any) { return false; }
 		saveUndoSnapshot();
-		for (r = target.r0; r <= target.r1; r++) {
-			for (c = target.c0; c <= target.c1; c++) {
-				if (inSrc(r, c)) { continue; }
-				col = cols[c]; el = rows[r];
-				if (col.key === 'id') { refused++; continue; }
-				pr = rowExtend ? (((r - srcBox.r0) % srcRowsN) + srcRowsN) % srcRowsN : (r - srcBox.r0);
-				pc2 = rowExtend ? (c - srcBox.c0) : (((c - srcBox.c0) % srcColsN) + srcColsN) % srcColsN;
-				text = paneCellInputText(cols[srcBox.c0 + pc2], rows[srcBox.r0 + pr]);
-				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+		var fillRefs = paneCollectRefs(function () {
+			for (r = target.r0; r <= target.r1; r++) {
+				for (c = target.c0; c <= target.c1; c++) {
+					if (inSrc(r, c)) { continue; }
+					col = cols[c]; el = rows[r];
+					if (col.key === 'id') { refused++; continue; }
+					pr = rowExtend ? (((r - srcBox.r0) % srcRowsN) + srcRowsN) % srcRowsN : (r - srcBox.r0);
+					pc2 = rowExtend ? (c - srcBox.c0) : (((c - srcBox.c0) % srcColsN) + srcColsN) % srcColsN;
+					text = paneCellInputText(cols[srcBox.c0 + pc2], rows[srcBox.r0 + pr]);
+					if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+				}
 			}
-		}
+			return paneRefusedRefs.slice();
+		});
 		completeEdit(null);
 		refreshPopupIfOpen();
 		spec.sel = { aId: rows[target.r0].id, aKey: cols[target.c0].key,
@@ -36397,7 +36411,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		renderPaneTable(spec);
 		setNotice(String(pc.lpn_pane_ctrlenter_filled || 'Filled cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (fillRefs.length ? ' ' + paneRefsSentence(fillRefs) : ''));
 		return true;
 	}
 	/**
@@ -36924,7 +36938,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
-				box = paneSelBox(spec, rows, cols), tsv;
+				box = paneSelBox(spec, rows, cols), tsv, meta;
 			if (!box) { return; }
 			// **ONE CELL IS A RANGE OF ONE, AND IT IS COPIED.** This used to hand a single cell
 			// back to the browser, on the argument that its own copy of the characters the caret
@@ -36937,9 +36951,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			tsv = paneCopyTsv(spec, rows, cols, box);
 			try {
 				e.clipboardData.setData('text/plain', tsv);
-				e.clipboardData.setData(PANE_COLS_TYPE, paneClipMeta(spec, cols, box));
 				e.preventDefault();
-			} catch (err) { /* no clipboardData: the browser's own copy stands */ }
+			} catch (err) { return; /* no clipboardData: the browser's own copy stands */ }
+			meta = paneClipMeta(spec, cols, box);
+			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			paneLastCopy = { text: tsv, meta: meta };
 		});
 		// **A RIGHT-CLICK OFFERS THE FOUR THINGS A SPREADSHEET'S OWN MENU DOES** (Tom, 2026-09-21:
 		// *"For a complete spreadsheet experience, right-click should offer Copy, Paste, Select in
@@ -37334,7 +37350,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			try {
 				if (navigator.clipboard && navigator.clipboard.readText) {
 					navigator.clipboard.readText().then(function (text) {
-						var cells = libPasteCells(text);   // by position: the async API cannot read a type set on a copy event (see PANE_COLS_TYPE)
+						var cells = paneClipCells(text, '');   // the map only from this page's own last copy: the async API cannot read a type set on a copy event (see PANE_COLS_TYPE)
 						if (cells.length) { panePasteAt(spec, cells); }
 					}, function () {});
 				}
