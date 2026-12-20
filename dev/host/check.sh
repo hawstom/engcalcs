@@ -244,6 +244,8 @@ PHPERR='(Fatal error|Parse error|Warning|Notice|Deprecated|Recoverable fatal err
 
 FAILFILE=$STATEDIR/failures
 : > "$FAILFILE"
+RETRYFILE=$STATEDIR/retry
+: > "$RETRYFILE"
 BODY=$STATEDIR/body
 n=0; fails=0
 
@@ -268,7 +270,10 @@ while read -r url; do
                    why="HTTP $code but PHP error in body: $detail"
                  fi ;;
   esac
-  if [ -n "$why" ]; then
+  if [ "$code" = 000 ]; then
+    echo "$url" >> "$RETRYFILE"
+    [ "$VERBOSE" = 1 ] && echo "WAIT 000 $url (asked again at the end)"
+  elif [ -n "$why" ]; then
     fails=$((fails + 1))
     printf '%s\n    %s\n' "$url" "$why" >> "$FAILFILE"
     [ "$VERBOSE" = 1 ] && echo "FAIL $code $url"
@@ -277,6 +282,36 @@ while read -r url; do
   fi
   sleep "$PAUSE"
 done < "$URLS"
+
+# 5a. ASK "NO ANSWER" AGAIN, ONCE. From 2026-12-14 the 04:22 run lost its FIRST
+# URLs every morning to "no answer" while all 628 passed by hand: the host was
+# not answering for about 100 s as the run began; nothing was wrong with those
+# pages. A URL that answers a minute later counts as retried=N in the log, not
+# as a failure; one that still does not answer fails as before.
+retried=0
+if [ -s "$RETRYFILE" ]; then
+  sleep 60
+  while read -r url; do
+    hostpath=${url#https://}
+    host=${hostpath%%/*}
+    code=$(curl -sS -o "$BODY" -w '%{http_code}' -L --max-redirs 5 \
+                --max-time "$MAXTIME" --resolve "$host:443:$SERVERIP" \
+                -A "$UA" "$url" 2>/dev/null)
+    [ -n "$code" ] || code=000
+    case "$code" in
+      000)     fails=$((fails + 1))
+               printf '%s\n    %s\n' "$url" "no answer (timeout or connection refused), twice, a minute apart" >> "$FAILFILE"
+               [ "$VERBOSE" = 1 ] && echo "FAIL $code $url" ;;
+      401)     retried=$((retried + 1)) ;;
+      [45]??)  fails=$((fails + 1))
+               printf '%s\n    %s\n' "$url" "no answer, then HTTP $code" >> "$FAILFILE"
+               [ "$VERBOSE" = 1 ] && echo "FAIL $code $url" ;;
+      *)       retried=$((retried + 1))
+               [ "$VERBOSE" = 1 ] && echo "ok   $code $url (on the second try)" ;;
+    esac
+    sleep "$PAUSE"
+  done < "$RETRYFILE"
+fi
 
 # ---------------------------------------------------------------------------
 # 5b. THE INVERSE LEG: URLs THAT MUST NOT BE REACHABLE.
@@ -323,7 +358,7 @@ fi
 # (and therefore in mail) only when something is wrong.
 # ---------------------------------------------------------------------------
 stamp=$(date '+%Y-%m-%d %H:%M:%S')
-echo "$stamp	checked=$TOTAL	blocked=$BLOCKED_N	failed=$fails" >> "$LOGFILE" 2>/dev/null
+echo "$stamp	checked=$TOTAL	blocked=$BLOCKED_N	failed=$fails	retried=$retried" >> "$LOGFILE" 2>/dev/null
 
 if [ "$fails" -gt 0 ]; then
   REPORT=$STATEDIR/report
