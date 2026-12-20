@@ -3,6 +3,7 @@
 // or run longer than LONG row heights; and (leader-path-inquiry.md) run EXCESS px beyond the nearest row of their own label, pass through their own label, or leave the node more than 60 degrees away from the label's direction. A leader is counted once per fault kind; "bad" is the leaders with at least one fault.
 //   node dev/lpn-spike/label-leader-draw-measure.js
 //   DRAW_SHOTS=<dir>  pictures about N163 (crop 560 x 380; DRAW_W, DRAW_H, DRAW_DSF set the crop and the pixel ratio), DRAW_ONLY=novato,net3,n600  DRAW_JSON=<file>  DRAW_LONG=6  DRAW_NOTCHES=10,11,..
+//   DRAW_RAW=<dir>  write each view's raw leaders, nodes and pipes as <scene>-<notch>.json (leader-shape.md's offline measures)
 //   DRAW_MUT='[["old","new"]]'  a text swap in looped-network.js for a trial, without editing the file
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
@@ -107,6 +108,7 @@ async function run(Session, browser, sc) {
 			await a.page.evaluate(([n, around]) => { window.__lpnForm.fitNotch(n, around); window.__lpnForm.content(); }, [k, sc.around]);
 			await a.settle(1500);
 			const S = await a.page.evaluate(() => window.__lpnForm.leaderShapes());
+			if (process.env.DRAW_RAW) { fs.mkdirSync(process.env.DRAW_RAW, { recursive: true }); fs.writeFileSync(path.join(process.env.DRAW_RAW, sc.key + '-' + k + '.json'), JSON.stringify(S)); }
 			const j = judge(S);
 			j.k = k; j.nodes = S.nodesShown; j.pipes = S.pipesShown;
 			if (sc.around) {
