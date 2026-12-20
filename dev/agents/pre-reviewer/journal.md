@@ -5275,3 +5275,11 @@ Not checked: WaterGEMS export, saved-file reopen in browser, translations, rules
 - OBSERVED: the Elevation source defaults to "Mapbox DEM" on the gallery Net3 and a new geo project (stored or default, unchanged by the branch).
 - LESSON: a replace probe must use a DEM height different from the placement height, or it proves nothing.
 - NOT CHECKED: real DEM, look and layout, scenarios, .inp round trip, mutation test, other languages.
+
+## Perry, 2026-12-20, feat/dem-ground 85b71fd14 pass 3 (Task 867, paste)
+- TRAP: another session was editing js/looped-network.js uncommitted in the worktree (page error paneLastCopy is not defined). I tested a `git archive` copy of HEAD under the scratchpad (perry3/head), not the working tree.
+- OBSERVED (real Chromium, real keys): armed route Net1<->Net3 refuses only "Row 1: the ID 10 is already in use." Net1->new grid and Net3->new grid land by key (empty-table note + Ctrl+V); Net3's pattern IDs 3,4,2,5 refused once by name; grid->grid exact. Plain Ctrl+V over existing rows maps by key after "IDs that do not match (8). Paste anyway?". Plain text from a textarea at Demand cell: by position, no prompt, one Ctrl+Z restores.
+- OBSERVED DEFECT: Ctrl+Shift+V and right-click Paste do NOT refuse misaligned columns; they refuse only where a cell fails validation. Net3->new grid (Ctrl+Shift+V): 92 rows added, Demand 0 (was 1), Required fire flow = Demand actual (620), 57-number "Patterns not in this project" notice. Net1->Net3 menu Paste over rows: Emitter coefficient got Head 1004.35 on node 10, IDs renamed.
+- OBSERVED: Copy-with-headings + Ctrl+Shift+V lands by heading only where coordinate headings match (X/Y to X/Y); Net1->geo, Net3->grid, Net3->geo: "a new node needs both X and Y" for every row.
+- OBSERVED: Demand pattern cell is a pull-down; an unknown pattern cannot be typed, only pasted. A paste that writes nothing still takes an Undo step.
+- OBSERVED: right-click Paste still calls navigator.clipboard.readText() (Chrome's permission prompt in a real browser; headless had it granted).
