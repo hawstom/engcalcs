@@ -2839,6 +2839,7 @@
         "lpn_settings_default_pattern": "Default demand pattern",
         "lpn_settings_default_pattern_tip": "Every junction with no pattern uses this one.",
         "lpn_junction_pattern_unknown": "No pattern in this project has the ID {id}, so the junction was left as it was.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -3514,7 +3515,7 @@
         "lpn_field_auto_length_tip": "Auto length: when checked, the slope length is calculated along the drawn line, and follows the drawing when a node is moved or an end elevation changes. Clear the box to type a length of your own.",
         "lpn_prop_label_symbol": "{label}, {symbol}"
     },
-    "count": 3512,
+    "count": 3513,
     "active_prefixes": [
         "about",
         "bpn",

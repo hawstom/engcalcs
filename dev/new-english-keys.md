@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**134 still to read on master**, of 142 untranslated keys, of 3512 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**135 still to read on master**, of 143 untranslated keys, of 3513 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (138, 130 to read @@ NEEDS RULING)
+## lpn_  (139, 131 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -290,6 +290,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_morph_exploded`**
   > Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.
   @@ NEEDS RULING
+- **`lpn_pane_paste_refs_unknown`**
+  > Patterns not in this project: {ids}. Those cells were left as they were.
+  @@ NEEDS RULING
 - **`lpn_pgraph_which`**
   > Graph which sub-element?
   @@ NEEDS RULING
@@ -481,7 +484,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 1 unmerged branch(es).
+**0 still to read**, of 0 new keys across 6 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -492,4 +495,14 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`196563040`) — adds no English strings
+### chore/batch-1220 (`d4f5b66e9`) — adds no English strings
+
+### chore/check-retry (`3c88f4432`) — already merged into chore/batch-1220; its strings are listed there
+
+### feat/dem-ground (`fff54cb8d`) — adds no English strings
+
+### feat/leader-shape (`ed8d3a94b`) — already merged into chore/batch-1220; its strings are listed there
+
+### fix/criticality-no-source (`4d3151740`) — already merged into chore/batch-1220; its strings are listed there
+
+### fix/unit-convert-audit (`b1f310237`) — already merged into chore/batch-1220; its strings are listed there
