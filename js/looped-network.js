@@ -36012,8 +36012,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		gap = paneRemapByKeys(spec, cols, box, cells, clip) || { skips: {} };
 		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
 		// By position, no map, no heading line, from the ID column, looking like whole rows of another width: ask before writing.
-		if (!clip && !lineOffset && !opts.raw.ecWidthOk && overflow !== 'check' && box.c0 === 0 && srcCols > 1 && srcCols !== cols.length && (srcCols > cols.length || srcCols * 4 >= cols.length * 3)) {
-			return paneAskWidth(spec, opts.raw, srcCols, cols.length, !!opts.append);
+		var srcRaw = (opts && opts.raw) || cells;
+		if (!clip && !lineOffset && !srcRaw.ecWidthOk && overflow !== 'check' && box.c0 === 0 && srcCols > 1 && srcCols !== cols.length && (srcCols > cols.length || srcCols * 4 >= cols.length * 3)) {
+			return paneAskWidth(spec, srcRaw, srcCols, cols.length, !!(opts && opts.append));
 		}   // the copy's columns this table has none for are counted, not lost
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
