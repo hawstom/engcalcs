@@ -36055,7 +36055,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			? ' ' + String(pc.lpn_pane_pasted_scenario || 'These values are overrides in the scenario {scenario}.').split('{scenario}').join(scenarioDisplayName(pasteScn))
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
 		if (paneRefusedRefs && paneRefusedRefs.length) {
-			pasteTail += ' ' + String(pc.lpn_pane_paste_refs_unknown || 'No pattern in this project has the ID {ids}. Those cells were left as they were.')
+			pasteTail += ' ' + String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left as they were.')
 				.replace('{ids}', paneRefusedRefs.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '));
 		}
 		if (created.length) {
