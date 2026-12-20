@@ -1,0 +1,164 @@
+[TITLE]
+Unit-convert fixture (Darcy-Weisbach, absolute viscosity and diffusivity), US units: a curve pump and a constant-power pump, a cylindrical tank and a volume-curve tank,
+tank-level, pressure and flow controls, rules, chlorine with a wall reaction, a PRV and an FCV, emitters.
+
+[JUNCTIONS]
+;ID              	Elev        	Demand      	Pattern
+ J0              	60          	0           	
+ J1              	100         	0           	
+ J2              	95          	120         	P1
+ J3              	90          	150         	P1
+ J4              	92          	100         	
+ J5              	85          	80          	
+ J6              	88          	60          	
+ J7              	86          	40          	
+ J8              	84          	30          	
+
+[RESERVOIRS]
+;ID              	Head        	Pattern
+ R1              	62          	
+
+[TANKS]
+;ID              	Elevation   	InitLevel   	MinLevel    	MaxLevel    	Diameter    	MinVol      	VolCurve
+ T1              	180         	10          	2           	20          	40          	0           	
+ T2              	170         	8           	1           	15          	0           	0           	VC1
+
+[PIPES]
+;ID              	Node1           	Node2           	Length      	Diameter    	Roughness   	MinorLoss   	Status
+ P1	J0	J1	800	12	0.45	0	Open
+ P2	J1	J2	1200	10	0.5	0	Open
+ P3	J2	J3	1500	8	0.55	0	Open
+ P4	J3	J4	1000	8	0.6	0	Open
+ P5	J2	J5	900	8	0.65	0	Open
+ P6	J5	J4	900	6	0.7	0	Open
+ P7	J1	T1	700	10	0.75	0	Open
+ P8	J3	J6	800	6	0.8	0	Open
+ P9	J6	T2	600	8	0.85	0	Open
+ P10	J4	J7	700	6	0.9	0	Open
+ P11	J7	J8	700	6	0.95	0	Open
+ P12	J8	J5	900	6	1.0	0	Open
+
+[PUMPS]
+;ID              	Node1           	Node2           	Parameters
+ PMP1            	R1              	J0              	HEAD PC1
+ PMP2            	R1              	J0              	POWER 25
+
+[VALVES]
+;ID              	Node1           	Node2           	Diameter    	Type	Setting     	MinorLoss
+ PRV1            	J6              	J7              	6           	PRV 	40          	0
+ FCV1            	J4              	J8              	6           	FCV 	60          	0
+
+[DEMANDS]
+;Junction        	Demand      	Pattern         	Category
+
+[STATUS]
+;ID              	Status/Setting
+
+[PATTERNS]
+;ID              	Multipliers
+ P1              	0.8 1.0 1.2 1.4 1.2 1.0
+
+[CURVES]
+;ID              	X-Value     	Y-Value
+;PUMP: pump curve
+ PC1             	0           	320
+ PC1             	500         	290
+ PC1             	1000        	200
+;VOLUME: tank volume curve
+ VC1             	0           	0
+ VC1             	5           	9000
+ VC1             	15          	45000
+
+[CONTROLS]
+ LINK PMP2 CLOSED IF NODE T1 ABOVE 17
+ LINK PMP2 OPEN IF NODE T1 BELOW 9
+ LINK PMP1 CLOSED IF NODE J4 ABOVE 75
+
+[RULES]
+RULE 1
+IF TANK T2 LEVEL BELOW 4
+THEN PUMP PMP1 STATUS IS OPEN
+RULE 2
+IF NODE J5 PRESSURE ABOVE 60
+AND LINK P6 FLOW BELOW 50
+THEN LINK FCV1 SETTING IS 80
+ELSE LINK FCV1 SETTING IS 60
+
+[ENERGY]
+ Global Efficiency  	75
+ Global Price       	0.10
+ Pump PMP2 Price 0.12
+
+[EMITTERS]
+;Junction        	Coefficient
+ J5              	2
+ J6              	1.5
+
+[QUALITY]
+;Node            	InitQual
+ J2              	0.5
+
+[SOURCES]
+
+[REACTIONS]
+ Order Bulk            	1
+ Order Wall            	1
+ Global Bulk           	-0.5
+ Global Wall           	-1
+ Limiting Potential    	0
+ Roughness Correlation 	0
+
+[MIXING]
+;Tank            	Model
+ T1              	MIXED
+
+[TIMES]
+ Duration           	24:00
+ Hydraulic Timestep 	1:00
+ Quality Timestep   	0:05
+ Pattern Timestep   	4:00
+ Pattern Start      	0:00
+ Report Timestep    	1:00
+ Report Start       	0:00
+ Start ClockTime    	12 am
+ Statistic          	NONE
+
+[REPORT]
+ Status             	No
+ Summary            	No
+ Page               	0
+
+[OPTIONS]
+ Units              	GPM
+ Headloss           	D-W
+ Specific Gravity   	1
+ Viscosity          	1.1E-5
+ Trials             	40
+ Accuracy           	0.001
+ Unbalanced         	Continue 10
+ Pattern            	1
+ Demand Multiplier  	1
+ Emitter Exponent   	0.5
+ Quality            	Chlorine mg/L
+ Diffusivity        	1.3E-8
+ Tolerance          	0.01
+
+[COORDINATES]
+;Node            	X-Coord         	Y-Coord
+ J0              	0               	0
+ J1              	1000            	0
+ J2              	2200            	0
+ J3              	3500            	0
+ J4              	3500            	-1500
+ J5              	2200            	-1500
+ J6              	4500            	500
+ J7              	4500            	-1500
+ J8              	3000            	-2500
+ R1              	-1000           	0
+ T1              	1000            	800
+ T2              	5500            	500
+
+[VERTICES]
+;Link            	X-Coord         	Y-Coord
+
+[END]
