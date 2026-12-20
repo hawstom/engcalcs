@@ -53164,7 +53164,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var changed = {}, fromUnits = readUnitSelections(), mult = convasUnitMultipliers(a.units);
 		Object.keys(mult).forEach(function (name) {
 			applyOneUnit(name, a.units[name]);
-			convertUnitValues(name, mult[name]);
+			convertUnitValues(name, mult[name], undefined, undefined, fromUnits[name]);
 			convertDefaultInputs(name, mult[name]);
 			changed[name] = true;
 		});
@@ -64346,26 +64346,28 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// that actually now owns the number, or a Length change would rescale a field this dialog
 		// never mentioned.
 		if (name === 'lpn_u_length') {
-			return [pc.lpn_field_length || 'Length', pc.lpn_field_tank_diameter || 'Tank diameter'];
+			return [pc.lpn_field_length || 'Length', pc.lpn_field_tank_diameter || 'Tank diameter',
+				pc.lpn_reaction_wall || 'Wall reaction coefficient'];
 		}
 		if (name === 'lpn_u_volume') { return [pc.lpn_field_tank_minvol || 'Minimum volume', pc.lpn_field_well_pt_volume || 'Total tank volume']; }
-		if (name === 'lpn_u_diameter') { return [pc.lpn_field_diameter || 'Diameter']; }
+		if (name === 'lpn_u_diameter') { return [pc.lpn_field_diameter || 'Diameter', pc.lpn_library_pipetypes || 'Pipe types']; }
 		if (name === 'lpn_u_roughness') { return [roughnessLabel()]; }
 		if (name === 'lpn_u_elevhead') {
 			return [pc.lpn_field_elev || 'Elevation', pc.lpn_field_head || 'Head',
 				pc.lpn_field_tank_level_short || 'Initial depth', pc.lpn_settings_head_error || 'Head error limit',
-				(pc.lpn_field_head || 'Head') + ' (pump curve)'];
+				(pc.lpn_field_head || 'Head') + ' (pump curve)', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_pressure') {
 			return [pc.lpn_field_valve_setting_pressure || 'Pressure setting',
 				pc.lpn_settings_min_pressure || 'Minimum pressure',
-				pc.lpn_settings_req_pressure || 'Required pressure'];
+				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit']; }
 		if (name === 'lpn_u_flow') {
 			return [pc.lpn_field_base_demand || 'Base demand', pc.lpn_field_valve_setting_flow || 'Flow setting',
 				(pc.lpn_result_flow || 'Flow') + ' (pump curve)',
-				pc.lpn_settings_flow_change || 'Flow change limit'];
+				pc.lpn_settings_flow_change || 'Flow change limit', pc.lpn_ff_required || 'Required fire flow',
+				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		return [];
 	}
@@ -64389,7 +64391,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// `probe`, when given ({zeroed: 0}), makes this a dry run that writes nothing: it counts the
 	// nonzero numbers that the same multiplication and the same rounding would turn into 0 (the
 	// Decimals warning in the unit question), so the warning can never disagree with Convert.
-	function convertUnitValues(name, k, dec, probe) {
+	function convertUnitValues(name, k, dec, probe, fromKey) {
 		var n = 0;
 		// `dec`, when given, is the Decimals the visitor chose in the unit question: every converted
 		// input is rounded to that many places by roundToStep(), the one rounding of this page.
@@ -64400,10 +64402,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (typeof dec === 'number') { return roundToStep(v, Math.pow(10, -dec)); }
 			return (k === 1 || !isFinite(v)) ? v : Number(v.toPrecision(12));
 		}
-		function conv(obj, prop) {
+		// `factor` is the multiplier where it is not this unit's own `k` (a pump's power moves between kW and hp, a volume curve's ordinate by the cube)
+		function conv(obj, prop, factor) {
+			var f = factor === undefined ? k : factor;
 			if (!obj || typeof obj[prop] !== 'number') { return; }
-			if (probe) { if (obj[prop] !== 0 && rnd(obj[prop] * k) === 0) { probe.zeroed++; } return; }
-			obj[prop] = rnd(obj[prop] * k);
+			if (probe) { if (obj[prop] !== 0 && rnd(obj[prop] * f) === 0) { probe.zeroed++; } return; }
+			obj[prop] = rnd(obj[prop] * f);
 			n++;
 		}
 		// **ONE AXIS OF EVERY CURVE OF THE NAMED KINDS** (Task 586). A curve is a DOCUMENT object, so
@@ -64605,6 +64609,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// A curve point is [flow, value]; this unit owns the second, for the two kinds whose
 			// second column IS a head (Task 586). An efficiency curve's is a percent.
 			n += convCurveAxis(1, ['head', 'headloss'], k);
+			// A VOLUME curve is depth against volume, both read through this unit (EngCalcs.lpnTankVolumeAttach: depth, and depth cubed).
+			n += convCurveAxis(0, ['volume'], k);
+			n += convCurveAxis(1, ['volume'], k * k * k);
 		} else if (name === 'lpn_u_pressure') {
 			// The pressure-driven limits are typed in this unit (Task 762). conv() leaves a stale
 			// text token behind, and lpnNumText() drops it by itself because it no longer parses
@@ -64641,6 +64648,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			doc.nodes.forEach(function (nd) { (nd.extraDemands || []).forEach(function (d) { conv(d, 'base'); }); });
 			(doc.customers || []).forEach(function (c) { conv(c, 'demand'); });
 			convOverrides('demand');
+			// A junction's own required fire flow (Task 530) is typed in the flow unit, in Base and in a scenario.
+			doc.nodes.forEach(function (nd) { conv(nd, '_fireFlow'); });
+			convOverrides('fireFlow');
+			// A constant-power pump's power is in hp under a US flow unit and kW under any other (pumpPowerUnit()), so it moves
+			// by EPANET's own factor when the flow unit changes the system, and is only counted when it does not (or when we are counting).
+			(function () {
+				var sysFrom, sysTo = EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')), f = 1;
+				if (fromKey && k !== 1) {
+					sysFrom = EngCalcs.lpnPowerUnit(fromKey, unitKey('lpn_u_length'), unitKey('lpn_u_diameter'));
+					f = sysFrom === sysTo ? 1 : (sysFrom === 'hp' ? EngCalcs.lpnKwPerHp : 1 / EngCalcs.lpnKwPerHp);
+				}
+				doc.links.forEach(function (l) { if (l.type === 'pump') { conv(l, 'power', f); } });
+				eachOverrideMap(function (map) {
+					Object.keys(map).forEach(function (key) { if (map[key] && typeof map[key].power === 'number') { conv(map[key], 'power', f); } });
+				});
+			}());
 			// A scenario's own demand list (R-369) is flows in the same unit, row by row.
 			eachOverrideMap(function (map) {
 				Object.keys(map).forEach(function (key) {
@@ -64728,7 +64751,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function unitZeroedCount(name, from, to, dec) {
 		var fOld = EngCalcs.unitFactors[from], fNew = EngCalcs.unitFactors[to], probe = { zeroed: 0 };
 		if (typeof dec !== 'number' || !fOld || !fNew) { return 0; }
-		convertUnitValues(name, fNew / fOld, dec, probe);
+		convertUnitValues(name, fNew / fOld, dec, probe, from);
 		return probe.zeroed;
 	}
 	function refreshUnitZeroWarn(el, u, dec) {
@@ -64777,7 +64800,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					dec = unitDecimalsOf(fields, name);
 				saveUndoSnapshot();
 				applyOneUnit(name, to);
-				n = (fOld && fNew) ? convertUnitValues(name, fNew / fOld, dec) : 0;
+				n = (fOld && fNew) ? convertUnitValues(name, fNew / fOld, dec, undefined, from) : 0;
 				// Settings > New assets numbers go with the network's, as Convert as does it.
 				if (fOld && fNew) { convertDefaultInputs(name, fNew / fOld); }
 				rememberUnitSelections();
@@ -64912,7 +64935,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					var fOld = EngCalcs.unitFactors[c.from], fNew = EngCalcs.unitFactors[c.to];
 					applyOneUnit(c.name, c.to);
 					if (fOld && fNew) {
-						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name));
+						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name), undefined, c.from);
 						convertDefaultInputs(c.name, fNew / fOld);
 					}
 				});
