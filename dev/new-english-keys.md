@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**137 still to read on master**, of 145 untranslated keys, of 3515 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**138 still to read on master**, of 146 untranslated keys, of 3516 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (141, 133 to read @@ NEEDS RULING)
+## lpn_  (142, 134 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -296,6 +296,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_pane_paste_units_asis`**
   > Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.
   @@ NEEDS RULING
+- **`lpn_pane_paste_width`**
+  > Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.
+  @@ NEEDS RULING
 - **`lpn_paste_skip_pattern`**
   > Not pasted: {n} (the pattern is not in this project).
   @@ NEEDS RULING
@@ -505,7 +508,7 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### chore/check-retry (`3c88f4432`) — already merged into chore/batch-1220; its strings are listed there
 
-### feat/dem-ground (`441569be6`) — adds no English strings
+### feat/dem-ground (`21fa6b1d8`) — adds no English strings
 
 ### feat/leader-shape (`ed8d3a94b`) — already merged into chore/batch-1220; its strings are listed there
 

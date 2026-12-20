@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "sr",
-        "expected_key_count": 3515,
-        "delta_key_count": 269,
+        "expected_key_count": 3516,
+        "delta_key_count": 270,
         "english_changed_key_count": 123,
         "exempt_key_count": 48,
         "exempt_keys": [
@@ -295,6 +295,7 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_width": "Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.",
         "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
         "lpn_settings_control_set": "Control set",
@@ -566,6 +567,7 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_width": "Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.",
         "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
         "lpn_settings_control_set": "Control set",
@@ -4179,6 +4181,22 @@
                     "key": "lpn_scnres_time_note",
                     "value": "Сценарио са укупним временом рада чита се у временском кораку на екрану, {time}, или у свом последњем кораку ако му се прорачун раније заврши. Сваки наслов показује прочитано време.",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
+                }
+            }
+        },
+        "lpn_pane_paste_width": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ниједан образац у овом пројекту нема ID {id}, па је чвор остављен какав је био.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ниједан (константна)",
+                    "english": "None (constant)"
                 }
             }
         },
