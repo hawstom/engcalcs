@@ -53597,7 +53597,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var changed = {}, fromUnits = readUnitSelections(), mult = convasUnitMultipliers(a.units);
 		Object.keys(mult).forEach(function (name) {
 			applyOneUnit(name, a.units[name]);
-			convertUnitValues(name, mult[name]);
+			convertUnitValues(name, mult[name], undefined, undefined, fromUnits[name]);
 			convertDefaultInputs(name, mult[name]);
 			changed[name] = true;
 		});
@@ -64788,26 +64788,28 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// that actually now owns the number, or a Length change would rescale a field this dialog
 		// never mentioned.
 		if (name === 'lpn_u_length') {
-			return [pc.lpn_field_length || 'Length', pc.lpn_field_tank_diameter || 'Tank diameter'];
+			return [pc.lpn_field_length || 'Length', pc.lpn_field_tank_diameter || 'Tank diameter',
+				pc.lpn_reaction_wall || 'Wall reaction coefficient'];
 		}
 		if (name === 'lpn_u_volume') { return [pc.lpn_field_tank_minvol || 'Minimum volume', pc.lpn_field_well_pt_volume || 'Total tank volume']; }
-		if (name === 'lpn_u_diameter') { return [pc.lpn_field_diameter || 'Diameter']; }
+		if (name === 'lpn_u_diameter') { return [pc.lpn_field_diameter || 'Diameter', pc.lpn_library_pipetypes || 'Pipe types']; }
 		if (name === 'lpn_u_roughness') { return [roughnessLabel()]; }
 		if (name === 'lpn_u_elevhead') {
 			return [pc.lpn_field_elev || 'Elevation', pc.lpn_field_head || 'Head',
 				pc.lpn_field_tank_level_short || 'Initial depth', pc.lpn_settings_head_error || 'Head error limit',
-				(pc.lpn_field_head || 'Head') + ' (pump curve)'];
+				(pc.lpn_field_head || 'Head') + ' (pump curve)', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_pressure') {
 			return [pc.lpn_field_valve_setting_pressure || 'Pressure setting',
 				pc.lpn_settings_min_pressure || 'Minimum pressure',
-				pc.lpn_settings_req_pressure || 'Required pressure'];
+				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit']; }
 		if (name === 'lpn_u_flow') {
 			return [pc.lpn_field_base_demand || 'Base demand', pc.lpn_field_valve_setting_flow || 'Flow setting',
 				(pc.lpn_result_flow || 'Flow') + ' (pump curve)',
-				pc.lpn_settings_flow_change || 'Flow change limit'];
+				pc.lpn_settings_flow_change || 'Flow change limit', pc.lpn_ff_required || 'Required fire flow',
+				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		return [];
 	}
@@ -64831,7 +64833,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// `probe`, when given ({zeroed: 0}), makes this a dry run that writes nothing: it counts the
 	// nonzero numbers that the same multiplication and the same rounding would turn into 0 (the
 	// Decimals warning in the unit question), so the warning can never disagree with Convert.
-	function convertUnitValues(name, k, dec, probe) {
+	function convertUnitValues(name, k, dec, probe, fromKey) {
 		var n = 0;
 		// `dec`, when given, is the Decimals the visitor chose in the unit question: every converted
 		// input is rounded to that many places by roundToStep(), the one rounding of this page.
@@ -64842,10 +64844,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (typeof dec === 'number') { return roundToStep(v, Math.pow(10, -dec)); }
 			return (k === 1 || !isFinite(v)) ? v : Number(v.toPrecision(12));
 		}
-		function conv(obj, prop) {
+		// `factor` is the multiplier where it is not this unit's own `k` (a pump's power moves between kW and hp, a volume curve's ordinate by the cube)
+		function conv(obj, prop, factor) {
+			var f = factor === undefined ? k : factor;
 			if (!obj || typeof obj[prop] !== 'number') { return; }
-			if (probe) { if (obj[prop] !== 0 && rnd(obj[prop] * k) === 0) { probe.zeroed++; } return; }
-			obj[prop] = rnd(obj[prop] * k);
+			if (probe) { if (obj[prop] !== 0 && rnd(obj[prop] * f) === 0) { probe.zeroed++; } return; }
+			obj[prop] = rnd(obj[prop] * f);
 			n++;
 		}
 		// **ONE AXIS OF EVERY CURVE OF THE NAMED KINDS** (Task 586). A curve is a DOCUMENT object, so
@@ -64857,9 +64861,55 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// typed. Demands and elevations are rounded for display elsewhere; these are shown raw.
 		function convSetting(key) {
 			var h = settings.hydraulics;
-			if (probe || !h || typeof h[key] !== 'number') { return; }
-			h[key] = +(h[key] * k).toPrecision(6);   // a Settings value: never rounded by Decimals
-			n++;
+			if (probe) { return; }
+			if (h && typeof h[key] === 'number') {
+				h[key] = +(h[key] * k).toPrecision(6);   // a Settings value: never rounded by Decimals
+				n++;
+			}
+			// A scenario, a stored alternative or a calculation set may state its own (Calculation, Settings in scenarios): the same number in the same unit.
+			convScenarioSettings(['hydraulics', key]);
+		}
+		// **A SCENARIO'S OWN SETTINGS ARE NUMBERS IN THE PROJECT'S UNITS TOO** (dev/scenario-alternatives.md). They live in
+		// `holder.settings.settings`, beside the project's own `settings`, and the unit question never reached them.
+		function convScenarioSettings(path) {
+			if (probe) { return; }
+			scenarioSettingHolders().forEach(function (o) {
+				var node = o && !o.isBase && o.settings && o.settings.settings, i;
+				for (i = 0; i < path.length - 1 && node; i++) { node = node[path[i]]; }
+				if (node && typeof node[path[path.length - 1]] === 'number') {
+					node[path[path.length - 1]] = +(node[path[path.length - 1]] * k).toPrecision(6);
+					n++;
+				}
+			});
+		}
+		// The wall reaction coefficient is a LENGTH per day at order 1 (EPANET's default, so an unstated order is 1) and a mass per area
+		// per day at order 0, which is no length at all (wallCoeffUnitText(), engineQuality()). A scenario that states its own order
+		// reads its own numbers by it.
+		function wallIsLength(order) { return order === undefined || order === null || order === 1; }
+		function convWall() {
+			var baseOrder = (settings.reactions || {}).orderWall;
+			if (probe) { return; }
+			if (wallIsLength(baseOrder) && settings.reactions && typeof settings.reactions.globalWall === 'number') {
+				settings.reactions.globalWall = +(settings.reactions.globalWall * k).toPrecision(6);
+				n++;
+			}
+			if (wallIsLength(baseOrder)) {
+				doc.links.forEach(function (l) { conv(l, '_wallCoeff'); });
+				docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'wallCoeff'); } });
+			}
+			eachOverrideMap(function (map, holder) {
+				var own = holder && holder.settings && holder.settings.settings && holder.settings.settings.reactions,
+					order = own && own.orderWall !== undefined ? own.orderWall : baseOrder, key;
+				if (!wallIsLength(order)) { return; }
+				for (key in map) { if (Object.prototype.hasOwnProperty.call(map, key)) { conv(map[key], 'wallCoeff'); } }
+			});
+			scenarioSettingHolders().forEach(function (o) {
+				var r = o && !o.isBase && o.settings && o.settings.settings && o.settings.settings.reactions;
+				if (r && typeof r.globalWall === 'number' && wallIsLength(r.orderWall !== undefined ? r.orderWall : baseOrder)) {
+					r.globalWall = +(r.globalWall * k).toPrecision(6);
+					n++;
+				}
+			});
 		}
 		function convCurveAxis(axis, kinds, factor) {
 			var moved = 0;
@@ -64887,6 +64937,59 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 			});
 		}
+		// **THE CONTROLS AND RULES STATE THEIR NUMBERS IN THE PROJECT'S UNITS TOO**, and a tank level, a
+		// pressure at a junction, a flow or a valve setting in one is as much a typed number as a pipe's
+		// diameter. Left alone they were silently reinterpreted: `IF TANK T1 LEVEL ABOVE 20` meant 20 ft
+		// before a Convert to metres and 20 m after, and the run changed (dev/audits/unit-convert-
+		// scenarios-vs-epanet-2026-12-19.md, Net1 pump cycling 47 m off). `kind` is the quantity this
+		// unit decides: head (Elevation/Head), pressure, flow, or roughness (a length under Darcy-Weisbach only).
+		// Every control set is walked, the default one and each further one (Task 860). A Well's own
+		// controls (`asm`) are written again from the pressure tank by afterUnitChange(), so they are left.
+		function convControlsAndRules(kind) {
+			var sets = [{ controls: doc.controls, rules: doc.rules }].concat(Array.isArray(doc.controlSets) ? doc.controlSets : []);
+			sets.forEach(function (set) {
+				(set.controls || []).forEach(function (c) {
+					var cond = c && c.condition, act = c && c.action, raw, was, now, ckind;
+					if (!c || c.comment || c.asm !== undefined || typeof c.raw !== 'string') { return; }
+					raw = c.raw;
+					if (cond && cond.kind === 'node' && typeof cond.value === 'number') {
+						ckind = cond.unit === 'press' ? 'pressure' : 'head';
+						if (ckind === kind) {
+							was = cond.value;
+							if (probe) { if (was !== 0 && rnd(was * k) === 0) { probe.zeroed++; } } else {
+								now = rnd(was * k);
+								raw = raw.replace(/(\b(?:ABOVE|BELOW)\s+)[-+0-9.eE]+(\s*)$/i, function (m, a, b) { return a + String(now) + b; });
+								cond.value = now;
+								if (c.text) { c.text.value = String(now); }
+								n++;
+							}
+						}
+					}
+					if (act && typeof act.setting === 'number' && ((act.settingUnit === 'press' && kind === 'pressure') || (act.settingUnit === 'flow' && kind === 'flow'))) {
+						was = act.setting;
+						if (probe) { if (was !== 0 && rnd(was * k) === 0) { probe.zeroed++; } } else {
+							now = rnd(was * k);
+							raw = raw.replace(/^(\s*LINK\s+\S+\s+)[-+0-9.eE]+/i, function (m, a) { return a + String(now); });
+							act.setting = now;
+							if (c.text) { c.text.setting = String(now); }
+							n++;
+						}
+					}
+					if (!probe) { c.raw = raw; }
+				});
+				if (Array.isArray(set.rules) && set.rules.length && EngCalcs.lpnRuleRewrite) {
+					var done = EngCalcs.lpnRuleRewrite(set.rules, function (value, rkind) {
+						var v;
+						if (rkind !== kind) { return undefined; }
+						v = rnd(value * k);
+						if (probe) { if (value !== 0 && v === 0) { probe.zeroed++; } return undefined; }
+						return v;
+					}, ruleSettingKind);
+					if (!probe && done.n) { set.rules.length = 0; Array.prototype.push.apply(set.rules, done.lines); n += done.n; }
+				}
+			});
+			if (!probe && k !== 1) { touchTree('convertUnitValues'); }
+		}
 		if (name === 'lpn_u_length') {
 			doc.links.forEach(function (l) { conv(l, '_length'); });
 			convOverrides('length');
@@ -64895,6 +64998,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// rescale it and an Elevation/Head change must leave it alone, both now true below.
 			doc.nodes.forEach(function (nd) { conv(nd, 'tankDiameter'); });
 			convOverrides('tankDiameter');
+			convWall();
 		} else if (name === 'lpn_u_volume') {
 			// **MINIMUM VOLUME IS TYPED IN THE VOLUME UNIT** (Task 857), not the Length unit cubed: a
 			// Length change leaves it alone, as an Elevation/Head change leaves a tank diameter alone.
@@ -64917,14 +65021,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (name === 'lpn_u_diameter') {
 			doc.links.forEach(function (l) { conv(l, '_diameter'); });
 			convOverrides('diameter');
+			// a library pipe states its diameter in the same unit, and a pipe naming it reads it
+			docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'diameter'); } });
 		} else if (name === 'lpn_u_roughness') {
 			// ONLY under Darcy-Weisbach, where roughness is a LENGTH. Hazen-Williams C and Manning's
 			// n are dimensionless, and multiplying either would be inventing a different pipe.
 			if (frictionMethod() === 'dw') {
 				doc.links.forEach(function (l) { conv(l, '_roughness'); });
 				convOverrides('roughness');
+				docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'roughness'); } });
 				// mm -> ft moves e three orders of magnitude, so the places that showed 1.5 show
 				// 0.0 (Task 491). Raised only when it has gone unreadable, never lowered.
+				convControlsAndRules('roughness');
 				if (!probe) { syncRoughnessLabelDecimals(); }
 			}
 		} else if (name === 'lpn_u_elevhead') {
@@ -64939,14 +65047,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			convOverrides('elev'); convOverrides('bottomElev'); convOverrides('minLevel'); convOverrides('maxLevel');
 			// Head error limit is a head typed in this unit (Task 762 pass: it was missed here).
 			convSetting('headError');
+			convControlsAndRules('head');
 			// A curve point is [flow, value]; this unit owns the second, for the two kinds whose
 			// second column IS a head (Task 586). An efficiency curve's is a percent.
 			n += convCurveAxis(1, ['head', 'headloss'], k);
+			// A VOLUME curve is depth against volume, both read through this unit (EngCalcs.lpnTankVolumeAttach: depth, and depth cubed).
+			n += convCurveAxis(0, ['volume'], k);
+			n += convCurveAxis(1, ['volume'], k * k * k);
 		} else if (name === 'lpn_u_pressure') {
 			// The pressure-driven limits are typed in this unit (Task 762). conv() leaves a stale
 			// text token behind, and lpnNumText() drops it by itself because it no longer parses
 			// to the new value.
 			convSetting('minPressure'); convSetting('reqPressure');
+			convControlsAndRules('pressure');
 			assemblyList().forEach(function (a) { if (a.pt) { conv(a.pt, 'on'); conv(a.pt, 'off'); conv(a.pt, 'pre'); } });
 			doc.links.forEach(function (l) {
 				if (l.type !== 'valve') { return; }
@@ -64970,12 +65083,54 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (n && !probe) { touchTree('convertUnitValues'); }
 		} else if (name === 'lpn_u_flow') {
 			convSetting('flowChange');   // a flow typed in this unit
+			convControlsAndRules('flow');
 			doc.nodes.forEach(function (nd) { conv(nd, '_demand'); });
 			// A junction's further demand categories (Task 468) and a customer's own demand (Task
 			// 247) are flows in the same unit, and were missed until File, Convert as needed them.
 			doc.nodes.forEach(function (nd) { (nd.extraDemands || []).forEach(function (d) { conv(d, 'base'); }); });
 			(doc.customers || []).forEach(function (c) { conv(c, 'demand'); });
 			convOverrides('demand');
+			// A junction's own required fire flow (Task 530) is typed in the flow unit, in Base and in a scenario.
+			doc.nodes.forEach(function (nd) { conv(nd, '_fireFlow'); });
+			convOverrides('fireFlow');
+			// A constant-power pump's power is in hp under a US flow unit and kW under any other (pumpPowerUnit()), so it moves
+			// by EPANET's own factor when the flow unit changes the system, and is only counted when it does not (or when we are counting).
+			(function () {
+				var sysFrom, sysTo = EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')), f = 1;
+				if (fromKey && k !== 1) {
+					sysFrom = EngCalcs.lpnPowerUnit(fromKey, unitKey('lpn_u_length'), unitKey('lpn_u_diameter'));
+					f = sysFrom === sysTo ? 1 : (sysFrom === 'hp' ? EngCalcs.lpnKwPerHp : 1 / EngCalcs.lpnKwPerHp);
+				}
+				doc.links.forEach(function (l) { if (l.type === 'pump') { conv(l, 'power', f); } });
+				eachOverrideMap(function (map) {
+					Object.keys(map).forEach(function (key) { if (map[key] && typeof map[key].power === 'number') { conv(map[key], 'power', f); } });
+				});
+			}());
+			// Viscosity and diffusivity: a value at or below EPANET's threshold is ABSOLUTE, in ft2/s under a US flow unit and m2/s under any
+			// other (EngCalcs.lpnFluidOptionRead); above it, a multiple of EPANET's own default, the same in both. A change of system moves the
+			// absolute ones by the square of the foot; a relative one is a bare number and stays. Counting (k = 1) counts the absolute ones.
+			(function () {
+				var sysFrom = fromKey ? EngCalcs.lpnPowerUnit(fromKey, unitKey('lpn_u_length'), unitKey('lpn_u_diameter')) : null,
+					sysTo = EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')),
+					f = (!sysFrom || k === 1 || sysFrom === sysTo) ? 1 : (sysFrom === 'hp' ? 0.3048 * 0.3048 : 1 / (0.3048 * 0.3048));
+				function fluid(holder, group, key, limit) {
+					var v = holder && holder[group] ? holder[group][key] : undefined, num = typeof v === 'string' ? parseFloat(v) : v;
+					if (typeof num !== 'number' || !isFinite(num) || !(num > 0) || num > limit) { return; }
+					if (probe) { return; }
+					if (f !== 1) {
+						holder[group][key] = typeof v === 'string' ? String(+(num * f).toPrecision(6)) : +(num * f).toPrecision(6);
+						if (holder[group].tok) { delete holder[group].tok[key]; }   // the file's own text no longer states it
+					}
+					n++;
+				}
+				fluid(settings, 'hydraulics', 'viscosity', 1e-3);
+				fluid(settings, 'qualityOptions', 'diffusivity', 1e-4);
+				scenarioSettingHolders().forEach(function (o) {
+					var blk = o && !o.isBase && o.settings && o.settings.settings;
+					fluid(blk, 'hydraulics', 'viscosity', 1e-3);
+					fluid(blk, 'qualityOptions', 'diffusivity', 1e-4);
+				});
+			}());
 			// A scenario's own demand list (R-369) is flows in the same unit, row by row.
 			eachOverrideMap(function (map) {
 				Object.keys(map).forEach(function (key) {
@@ -65063,7 +65218,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function unitZeroedCount(name, from, to, dec) {
 		var fOld = EngCalcs.unitFactors[from], fNew = EngCalcs.unitFactors[to], probe = { zeroed: 0 };
 		if (typeof dec !== 'number' || !fOld || !fNew) { return 0; }
-		convertUnitValues(name, fNew / fOld, dec, probe);
+		convertUnitValues(name, fNew / fOld, dec, probe, from);
 		return probe.zeroed;
 	}
 	function refreshUnitZeroWarn(el, u, dec) {
@@ -65112,7 +65267,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					dec = unitDecimalsOf(fields, name);
 				saveUndoSnapshot();
 				applyOneUnit(name, to);
-				n = (fOld && fNew) ? convertUnitValues(name, fNew / fOld, dec) : 0;
+				n = (fOld && fNew) ? convertUnitValues(name, fNew / fOld, dec, undefined, from) : 0;
 				// Settings > New assets numbers go with the network's, as Convert as does it.
 				if (fOld && fNew) { convertDefaultInputs(name, fNew / fOld); }
 				rememberUnitSelections();
@@ -65247,7 +65402,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					var fOld = EngCalcs.unitFactors[c.from], fNew = EngCalcs.unitFactors[c.to];
 					applyOneUnit(c.name, c.to);
 					if (fOld && fNew) {
-						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name));
+						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name), undefined, c.from);
 						convertDefaultInputs(c.name, fNew / fOld);
 					}
 				});
