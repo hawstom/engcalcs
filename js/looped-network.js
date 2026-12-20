@@ -64445,6 +64445,59 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 			});
 		}
+		// **THE CONTROLS AND RULES STATE THEIR NUMBERS IN THE PROJECT'S UNITS TOO**, and a tank level, a
+		// pressure at a junction, a flow or a valve setting in one is as much a typed number as a pipe's
+		// diameter. Left alone they were silently reinterpreted: `IF TANK T1 LEVEL ABOVE 20` meant 20 ft
+		// before a Convert to metres and 20 m after, and the run changed (dev/audits/unit-convert-
+		// scenarios-vs-epanet-2026-12-19.md, Net1 pump cycling 47 m off). `kind` is the quantity this
+		// unit decides: head (Elevation/Head), pressure, flow, or roughness (a length under Darcy-Weisbach only).
+		// Every control set is walked, the default one and each further one (Task 860). A Well's own
+		// controls (`asm`) are written again from the pressure tank by afterUnitChange(), so they are left.
+		function convControlsAndRules(kind) {
+			var sets = [{ controls: doc.controls, rules: doc.rules }].concat(Array.isArray(doc.controlSets) ? doc.controlSets : []);
+			sets.forEach(function (set) {
+				(set.controls || []).forEach(function (c) {
+					var cond = c && c.condition, act = c && c.action, raw, was, now, ckind;
+					if (!c || c.comment || c.asm !== undefined || typeof c.raw !== 'string') { return; }
+					raw = c.raw;
+					if (cond && cond.kind === 'node' && typeof cond.value === 'number') {
+						ckind = cond.unit === 'press' ? 'pressure' : 'head';
+						if (ckind === kind) {
+							was = cond.value;
+							if (probe) { if (was !== 0 && rnd(was * k) === 0) { probe.zeroed++; } } else {
+								now = rnd(was * k);
+								raw = raw.replace(/(\b(?:ABOVE|BELOW)\s+)[-+0-9.eE]+(\s*)$/i, function (m, a, b) { return a + String(now) + b; });
+								cond.value = now;
+								if (c.text) { c.text.value = String(now); }
+								n++;
+							}
+						}
+					}
+					if (act && typeof act.setting === 'number' && ((act.settingUnit === 'press' && kind === 'pressure') || (act.settingUnit === 'flow' && kind === 'flow'))) {
+						was = act.setting;
+						if (probe) { if (was !== 0 && rnd(was * k) === 0) { probe.zeroed++; } } else {
+							now = rnd(was * k);
+							raw = raw.replace(/^(\s*LINK\s+\S+\s+)[-+0-9.eE]+/i, function (m, a) { return a + String(now); });
+							act.setting = now;
+							if (c.text) { c.text.setting = String(now); }
+							n++;
+						}
+					}
+					if (!probe) { c.raw = raw; }
+				});
+				if (Array.isArray(set.rules) && set.rules.length && EngCalcs.lpnRuleRewrite) {
+					var done = EngCalcs.lpnRuleRewrite(set.rules, function (value, rkind) {
+						var v;
+						if (rkind !== kind) { return undefined; }
+						v = rnd(value * k);
+						if (probe) { if (value !== 0 && v === 0) { probe.zeroed++; } return undefined; }
+						return v;
+					}, ruleSettingKind);
+					if (!probe && done.n) { set.rules.length = 0; Array.prototype.push.apply(set.rules, done.lines); n += done.n; }
+				}
+			});
+			if (!probe && k !== 1) { touchTree('convertUnitValues'); }
+		}
 		if (name === 'lpn_u_length') {
 			doc.links.forEach(function (l) { conv(l, '_length'); });
 			convOverrides('length');
@@ -64483,6 +64536,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				convOverrides('roughness');
 				// mm -> ft moves e three orders of magnitude, so the places that showed 1.5 show
 				// 0.0 (Task 491). Raised only when it has gone unreadable, never lowered.
+				convControlsAndRules('roughness');
 				if (!probe) { syncRoughnessLabelDecimals(); }
 			}
 		} else if (name === 'lpn_u_elevhead') {
@@ -64497,6 +64551,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			convOverrides('elev'); convOverrides('bottomElev'); convOverrides('minLevel'); convOverrides('maxLevel');
 			// Head error limit is a head typed in this unit (Task 762 pass: it was missed here).
 			convSetting('headError');
+			convControlsAndRules('head');
 			// A curve point is [flow, value]; this unit owns the second, for the two kinds whose
 			// second column IS a head (Task 586). An efficiency curve's is a percent.
 			n += convCurveAxis(1, ['head', 'headloss'], k);
@@ -64505,6 +64560,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// text token behind, and lpnNumText() drops it by itself because it no longer parses
 			// to the new value.
 			convSetting('minPressure'); convSetting('reqPressure');
+			convControlsAndRules('pressure');
 			assemblyList().forEach(function (a) { if (a.pt) { conv(a.pt, 'on'); conv(a.pt, 'off'); conv(a.pt, 'pre'); } });
 			doc.links.forEach(function (l) {
 				if (l.type !== 'valve') { return; }
@@ -64528,6 +64584,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (n && !probe) { touchTree('convertUnitValues'); }
 		} else if (name === 'lpn_u_flow') {
 			convSetting('flowChange');   // a flow typed in this unit
+			convControlsAndRules('flow');
 			doc.nodes.forEach(function (nd) { conv(nd, '_demand'); });
 			// A junction's further demand categories (Task 468) and a customer's own demand (Task
 			// 247) are flows in the same unit, and were missed until File, Convert as needed them.

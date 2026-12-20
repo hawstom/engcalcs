@@ -270,6 +270,48 @@ var EngCalcs = EngCalcs || {};
 		return out;
 	}
 
+
+	// ---------------------------------------------------------------------------
+	// 3b. REWRITE -- the user's own lines, with their numbers moved to another unit
+	// ---------------------------------------------------------------------------
+	/**
+	 * `lines` with every dimensioned number restated by `convert(value, kind)`, and nothing else touched:
+	 * the same lines in the same order, a clause's value token replaced in place, its keywords, spacing,
+	 * comment and every blank line left as they were.
+	 *
+	 * **THIS IS THE ONE PLACE A RULE'S TEXT IS WRITTEN.** ruleConvert() above gives an engine a converted
+	 * COPY; the Convert answer to the units question is the user's own deliberate edit of the document, and
+	 * a rule that kept `IF TANK T1 LEVEL ABOVE 20` after the project moved from feet to metres would be
+	 * reinterpreted as 20 m (dev/audits/unit-convert-scenarios-vs-epanet-2026-12-19.md). `convert` returns
+	 * the new number, or undefined to leave a value as written. Returns `{ lines, n }`, n being how many
+	 * numbers it changed. An unreadable clause is left exactly as it came.
+	 */
+	function ruleRewrite(lines, convert, settingKindOf) {
+		var out = [], n = 0;
+		ruleParse(lines).forEach(function (block) {
+			var at = 0;
+			block.lines.forEach(function (line) {
+				var w = words(line), clause, kind, v, left, comment, idx, tail;
+				if (!w.length || up(w[0]) === 'RULE') { out.push(line); return; }
+				clause = block.clauses[at++];
+				if (!clause || !clause.ok || clause.part === 'priority') { out.push(line); return; }
+				kind = clause.kind === 'setting' ? ((settingKindOf ? settingKindOf(clause) : 'none') || 'none') : clause.kind;
+				if (kind === 'none' || typeof clause.value !== 'number' || !isFinite(clause.value)) { out.push(line); return; }
+				v = convert(clause.value, kind);
+				if (typeof v !== 'number' || !isFinite(v)) { out.push(line); return; }
+				idx = line.indexOf(';');
+				left = idx < 0 ? line : line.slice(0, idx);
+				comment = idx < 0 ? '' : line.slice(idx);
+				// the value is the last word before the comment
+				tail = /(\S+)(\s*)$/.exec(left);
+				if (!tail || tail[1] !== clause.valueText) { out.push(line); return; }
+				out.push(left.slice(0, tail.index) + String(v) + tail[2] + comment);
+				n++;
+			});
+		});
+		return { lines: out, n: n };
+	}
+
 	// ---------------------------------------------------------------------------
 	// 4. WRITE -- the engine's own text
 	// ---------------------------------------------------------------------------
@@ -307,6 +349,7 @@ var EngCalcs = EngCalcs || {};
 	EngCalcs.lpnRuleSplit = ruleSplit;
 	EngCalcs.lpnRuleParse = ruleParse;
 	EngCalcs.lpnRuleConvert = ruleConvert;
+	EngCalcs.lpnRuleRewrite = ruleRewrite;
 	EngCalcs.lpnRuleWrite = ruleWrite;
 	// The tables, exported so a harness can assert the vocabulary is EPANET's rather than restating
 	// it, and so nothing outside this file has to keep a second copy of them.

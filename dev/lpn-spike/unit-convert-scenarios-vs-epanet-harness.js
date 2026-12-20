@@ -297,7 +297,12 @@ function modelDiff(m0, m1) {
 		(m0[g] || []).forEach((e) => { numDiff(e, by1[e.id], g + ' ' + e.id, out, 1e-6); });
 	});
 	// reportUnits names the unit the report is read in: it is supposed to change
-	const rest = (m) => { const c = Object.assign({}, m); delete c.nodes; delete c.links; delete c.reportUnits; return c; };
+	// a rule's TEXT (its lines and each clause's raw and value token) states the number in the unit it was written in, so it is supposed to change; its numeric value is compared
+	const rest = (m) => {
+		const c = Object.assign({}, m); delete c.nodes; delete c.links; delete c.reportUnits;
+		if (Array.isArray(c.rules)) { c.rules = c.rules.map((r) => Object.assign({}, r, { lines: undefined, clauses: (r.clauses || []).map((q) => Object.assign({}, q, { raw: undefined, valueText: undefined })) })); }
+		return c;
+	};
 	numDiff(rest(m0), rest(m1), 'model', out, 1e-6);
 	return out;
 }
@@ -395,6 +400,19 @@ async function runSource(name) {
 	const asked = preset(toSystem);
 	ok(name + ': the ' + toSystem.toUpperCase() + ' button asks the question', asked);
 	console.log('  units now ' + L.unitKey('lpn_u_flow') + ', ' + L.unitKey('lpn_u_length') + ', ' + L.unitKey('lpn_u_diameter') + ', ' + L.unitKey('lpn_u_elevhead') + ', ' + L.unitKey('lpn_u_pressure'));
+	// every control's SENTENCE (what the .inp says and the Library shows) must state the number its fields hold
+	{
+		const bad = [], d = L.getDoc();
+		[{ controls: d.controls }].concat(d.controlSets || []).forEach((set) => (set.controls || []).forEach((c) => {
+			if (!c || c.comment || !c.raw || !c.condition) { return; }
+			const parsed = EC.lpnParseControl(String(c.raw).trim().split(/\s+/));
+			if (!parsed.ok) { bad.push(c.raw + ' does not parse'); return; }
+			const a = parsed.control, cv = a.condition && a.condition.value, av = a.action && a.action.setting;
+			if (c.condition.kind === 'node' && Math.abs(cv - c.condition.value) > 1e-9) { bad.push(c.raw + ' says ' + cv + ', fields hold ' + c.condition.value); }
+			if (c.action && typeof c.action.setting === 'number' && Math.abs(av - c.action.setting) > 1e-9) { bad.push(c.raw + ' setting ' + av + ' vs ' + c.action.setting); }
+		}));
+		ok(name + ': after Convert every control sentence states the numbers its fields hold', !bad.length, bad.join(' | '));
+	}
 	const typed1 = typedValues();
 	{ const bad = factorCheck(typed0, typed1); judge('typed values moved by their unit factor', name + ' ' + startUnits.flow + '->' + L.unitKey('lpn_u_flow'), bad.map((x) => 'typed ' + x.replace(/^([^|]*)\|[^.]+\./, '$1 *.'))); typedBad(bad); }
 	const rec1 = {};
@@ -444,6 +462,12 @@ async function runSource(name) {
 		}
 		console.log(bad ? '\n' + bad + ' source(s) FAILED' : '\nunit-convert-scenarios-vs-epanet: ALL PASS');
 		process.exit(bad ? 1 : 0);
+	}
+	if (one === 'mixed') {
+		// the rule rewriter: only the value token moves; spacing, comment, blank lines, a clock time and an unread line stay
+		const src = [';a note', 'RULE R1  ;why', '  IF TANK T1 LEVEL ABOVE 20  ; twenty', 'AND SYSTEM CLOCKTIME > 3 PM', 'THEN PUMP P1 STATUS IS OPEN', '', 'PRIORITY 2', 'this line is not a clause'];
+		const r = EC.lpnRuleRewrite(src, (v, kind) => (kind === 'head' ? v * 0.3048 : undefined), () => 'none');
+		ok('lpnRuleRewrite restates a level and nothing else', r.n === 1 && JSON.stringify(r.lines) === JSON.stringify([';a note', 'RULE R1  ;why', '  IF TANK T1 LEVEL ABOVE 6.096  ; twenty', 'AND SYSTEM CLOCKTIME > 3 PM', 'THEN PUMP P1 STATUS IS OPEN', '', 'PRIORITY 2', 'this line is not a clause']), JSON.stringify(r));
 	}
 	await runSource(one);
 	summary();
