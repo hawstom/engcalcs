@@ -35164,7 +35164,34 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			for (c = box.c0; c <= box.c1; c++) { line.push(paneQuoteCell(paneCellInputText(cols[c], rows[r]))); }
 			out.push(line.join('\t'));
 		}
+		// What this page last copied, with the columns' keys (see paneRemapByKeys()): a copy carries no heading line, so the keys are the only
+		// thing that can say which column each cell was.
+		if (!withHeads) {
+			paneLastCopy = { cells: paneCellsSansId(libPasteCells(out.join('\n'))), keys: cols.slice(box.c0, box.c1 + 1).map(function (k) { return k.key; }), group: spec.group, type: spec.type };
+		}
 		return out.join('\n');
+	}
+	var paneLastCopy = null;
+	// The cells without the first column, as one string: a pasted copy whose IDs were changed (a paste as new rows needs IDs that collide with nothing) is still that copy.
+	function paneCellsSansId(cells) { return JSON.stringify(cells.map(function (l) { return l.slice(1); })); }
+	/**
+	 * **A WHOLE-ROW COPY PASTED INTO A TABLE WITH OTHER COLUMNS LANDS BY COLUMN, NOT BY POSITION** (Task 867, Tom 2026-12-19: Net1's Junctions would not paste as
+	 * new rows into Net3's). Which columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality columns
+	 * where there is quality data), and the copy carries no heading line, so a paste that went by position put Base demand in Follow DEM and
+	 * Net3's results in Net1's Source type. Where the text pasted is what this page last copied (its IDs may have been changed), starting at the ID column, from the same
+	 * kind of table, each cell goes to the column of its own key; a target column with no source cell is left as it was (`skips`), a source
+	 * column the target does not have is dropped. Text from anywhere else (a spreadsheet, another tab) still pastes by position.
+	 * Returns null where it does not apply, else `{ skip: -1, skips, cells }` in the target's column order.
+	 */
+	function paneRemapByKeys(spec, cols, box, cells) {
+		var lc = paneLastCopy, from = {}, skips = {}, out, any = false;
+		if (!lc || box.c0 !== 0 || lc.group !== spec.group || lc.type !== spec.type || lc.keys[0] !== 'id' || paneCellsSansId(cells) !== lc.cells) { return null; }
+		lc.keys.forEach(function (k, i) { from[k] = i; });
+		if (lc.keys.length === cols.length && cols.every(function (c, i) { return c.key === lc.keys[i]; })) { return null; }
+		cols.forEach(function (c, i) { if (from[c.key] === undefined) { skips[i] = true; } else { any = true; } });
+		if (!any) { return null; }
+		out = cells.map(function (l) { return cols.map(function (c) { return from[c.key] === undefined ? '' : (l[from[c.key]] === undefined ? '' : l[from[c.key]]); }); });
+		return { skip: -1, skips: skips, cells: out };
 	}
 	// ---- FOUR MODES, AND THE PASTE (ROADMAP Task 690; Tom, 2026-09-21, on his own earlier
 	// three-mode spec of 2026-09-18: *"There is another mode, and it is Select. So there are four
@@ -35869,7 +35896,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		srcRows = cells.length;
 		cells.forEach(function (line2) { srcCols = Math.max(srcCols, line2.length); });
 		if (!srcCols) { return null; }
-		gap = paneFollowDemShift(spec, cols, box, cells, srcCols);
+		gap = paneRemapByKeys(spec, cols, box, cells) || paneFollowDemShift(spec, cols, box, cells, srcCols);
+		gap.skips = gap.skips || (gap.skip >= 0 ? (function (o) { o[gap.skip] = true; return o; })({}) : {});
 		if (gap.cells) { cells = gap.cells; srcCols = cols.length; }
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
@@ -35900,7 +35928,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				var rowCells = {};
 				for (cIdx = 0; cIdx < nCols; cIdx++) {
 					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-					if (cIdx === gap.skip) { continue; }
+					if (gap.skips[cIdx]) { continue; }
 					txt = line[cIdx % srcCols];
 					if (txt === undefined) { continue; }
 					rowCells[cols[box.c0 + cIdx].key] = { c: cols[box.c0 + cIdx], t: String(txt).trim() };
@@ -35925,7 +35953,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			line = cells[r % srcRows];
 			for (cIdx = 0; cIdx < nCols; cIdx++) {
 				if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-				if (cIdx === gap.skip) { continue; }   // the Follow DEM cell a paste from a table without the column never had: left as it is, and not a cell that failed
+				if (gap.skips[cIdx]) { continue; }   // the Follow DEM cell a paste from a table without the column never had: left as it is, and not a cell that failed
 				el = rows[box.r0 + r];
 				col = cols[box.c0 + cIdx];
 				txt = line[cIdx % srcCols];
