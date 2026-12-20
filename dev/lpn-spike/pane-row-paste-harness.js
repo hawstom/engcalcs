@@ -45,6 +45,13 @@ const L = loadLoopedNetwork(
 	"\t\tpasteAt: function (id, text) { return panePasteAt(paneTableById(id), libPasteCells(text)); },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
 	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\tcopyClip: function (id) { var s = paneTableById(id), rows = paneTableRowsInOrder(s), cols = paneCols(s),\n" +
+	"\t\t\tbox = { r0: 0, r1: rows.length - 1, c0: 0, c1: cols.length - 1 };\n" +
+	"\t\t\treturn { text: paneCopyTsv(s, rows, cols, box), html: paneClipHtml(s, rows, cols, box) }; },\n" +
+	"\t\tpasteClip: function (id, text, html, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); }\n" +
+	"\t\t\treturn panePasteAt(s, paneClipCells(text, html), append ? { append: true } : undefined); },\n" +
+	"\t\tremapProbe: function (id, text, html) { var s = paneTableById(id), cells = paneClipCells(text, html);\n" +
+	"\t\t\treturn paneRemapByKeys(s, paneCols(s), { c0: 0 }, cells, cells.ecClip); },\n" +
 	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
@@ -560,7 +567,7 @@ console.log('\n--- 12. twenty bad IDs in one paste: ONE message, not twenty aler
 	report(JSON.stringify(nodes()) === orig && L.undoDepth() === d0, 'and nothing was written');
 }
 
-console.log('\n--- 13. Follow DEM is not on every project: a table copied where the column is shown pastes right where it is not, and back ---');
+console.log('\n--- 13. Follow DEM is not on every project: the copy carries its columns\' keys, so a paste lands by column; text from outside lands by position ---');
 {
 	// placed: one node follows, so the column is shown (demFollowDoor()). grid: nothing follows, no door.
 	const setProp = (id, k, v) => { L.setCell('junctions', id, k, v); };
@@ -585,47 +592,94 @@ console.log('\n--- 13. Follow DEM is not on every project: a table copied where 
 	const pj = copyTsv('junctions'), pt = copyTsv('tanks');
 	const ie = pj.keys.indexOf('elev');
 	report(pj.keys[ie + 1] === 'demFollow' && pt.keys[pt.keys.indexOf('elev') + 1] === 'demFollow', 'the placed tables carry Follow DEM right after Elevation', pj.keys.join(','));
+	const cj = L.copyClip('junctions'), ct = L.copyClip('tanks');
+	report(cj.text === pj.text && !/<|data-ec/.test(cj.text), 'the plain-text flavour of a copy is the cells and nothing else (a spreadsheet sees no difference)');
+	report(/^<table data-ec-keys="id,[^"]*demFollow[^"]*" data-ec-group="node" data-ec-type="junction">/.test(cj.html), 'the html flavour names the columns, the group and the type', cj.html.slice(0, 120));
 	// grid: same ids, nothing follows
 	build();
 	const gj0 = copyTsv('junctions');
 	report(gj0.keys.indexOf('demFollow') < 0, 'a grid project shows no Follow DEM column', gj0.keys.join(','));
-	// paste the placed junctions and tank as new rows into the grid project
-	L.pasteAppend('junctions', pj.text.split('\n').map((l, i) => l.replace(/^[^\t]*/, 'N' + i)).join('\n'));
+	// paste the placed junctions and tank as new rows into the grid project, IDs changed as a clerk must (keys from the clipboard, not the content)
+	const rename = (t, f) => t.split('\n').map((l, i) => l.replace(/^[^\t]*/, f(i))).join('\n');
+	L.pasteClip('junctions', rename(cj.text, (i) => 'N' + i), cj.html, true);
 	const nj = L.getDoc().nodes.filter((n) => /^N\d/.test(n.id));
 	const vJ = nj.map((n) => L.cellText('junctions', n.id, 'elev') + '/' + L.cellText('junctions', n.id, 'demand'));
-	const src = L.tableOrder('junctions');
 	report(nj.length === 2 && vJ.join('|') === '123.5/7.25|88/3', 'placed Junctions pasted into a grid project: Elevation and demand land right', vJ.join('|') + ' ' + L.notice());
 	report(nj.every((n) => !n.demFollow), '...and nothing follows the DEM there');
-	L.pasteAppend('tanks', pt.text.split('\n').map((l) => l.replace(/^[^\t]*/, 'NT')).join('\n'));
+	L.pasteClip('tanks', rename(ct.text, () => 'NT'), ct.html, true);
 	const nt = L.nodeById('NT');
 	const tk = pt.keys.filter((k) => k !== 'demFollow');
 	const same = nt && tk.every((k) => k === 'id' || L.cellText('tanks', 'NT', k) === pt.text.split('\n')[0].split('\t')[pt.keys.indexOf(k)]);
 	report(!!nt && same, 'placed Tanks pasted into a grid project: every cell lands (elevation, levels, diameter)', nt ? tk.map((k) => k + '=' + L.cellText('tanks', 'NT', k)).join(' ') : L.notice());
 	report(nt && L.cellText('tanks', 'NT', 'tankDiameter') === '50' && L.cellText('tanks', 'NT', 'elev') === '432.1', '...Diameter 50 and Elevation 432.1 by value');
-	// a grid copy pasted over a placed project's existing rows: Follow DEM left alone
+	// the reverse: a grid copy over a placed project's existing rows, Follow DEM left alone
+	build();
+	const gclip = L.copyClip('junctions');
 	fill();
-	L.addNode('junction', 40, 10, 'JC'); L.nodeById('JC').demFollow = true;   // the door stays open: a node outside the paste still follows
-	const gjCols = pj.keys.filter((k) => k !== 'demFollow');
-	const gtext = L.tableOrder('junctions').filter((eid) => eid !== 'JC').map((eid) => gjCols.map((k) => k === 'elev' ? '55' : k === 'demand' ? '9' : L.cellText('junctions', eid, k)).join('\t')).join('\n');
-	L.selectCell('junctions', 'JA', pj.keys[0]);
-	L.pasteAt('junctions', gtext);
+	L.addNode('junction', 40, 10, 'JC'); L.nodeById('JC').demFollow = true; L.nodeById('JA').demFollow = true;   // the door stays open; JA follows
+	const gtext = gclip.text.split('\n').map((l, i) => l.replace(/^[^\t]*/, i ? 'JB' : 'JA')).join('\n');
+	const gkeys = /data-ec-keys="([^"]*)"/.exec(gclip.html)[1].split(',');
+	const gset = (t, k, v) => t.split('\n').map((l) => { const c = l.split('\t'); c[gkeys.indexOf(k)] = v; return c.join('\t'); }).join('\n');
+	L.selectCell('junctions', 'JA', 'id');
+	L.pasteClip('junctions', gset(gset(gtext, 'elev', '55'), 'demand', '9'), gclip.html);
 	report(L.cellText('junctions', 'JA', 'elev') === '55' && L.cellText('junctions', 'JA', 'demand') === '9',
 		'a grid project\'s Junctions pasted into a placed project land right', L.cellText('junctions', 'JA', 'elev') + ' ' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
-	report(L.headings('junctions').some((h) => h.key === 'demFollow'), '...(the placed project still shows the column)');
-	const shifted = L.notice();
-	// same layout, placed to placed: unchanged
-	const same2 = copyTsv('junctions');
-	L.selectCell('junctions', 'JA', pj.keys[0]);
-	L.pasteAt('junctions', same2.text.split('\n').slice(0, 2).join('\n'));
-	report(L.notice().replace(/\(\d+\)\. Cells not changed \(\d+\)/, '') === shifted.replace(/\(\d+\)\. Cells not changed \(\d+\)/, '') && /Cells not changed \(8\)/.test(shifted), '...and the shifted paste reports the same cells as a same-layout paste (8 read-only result cells, none for the gap)', shifted + ' | ' + L.notice());
-	const again = copyTsv('junctions');
-	report(again.text === same2.text && true, 'a same-layout paste changes nothing', L.notice());
-	// any other width mismatch is not shifted: two columns narrower writes by position, as before
-	const narrow = L.tableOrder('junctions').slice(0, 2).map((eid) => same2.keys.slice(0, -2).map((k) => L.cellText('junctions', eid, k)).join('\t')).join('\n');
-	L.selectCell('junctions', 'JA', pj.keys[0]);
-	const before = JSON.stringify(L.getDoc().nodes);
+	report(L.nodeById('JC').demFollow === true, '...and a node outside the paste still follows');
+	// the remap leaves unmatched cells undefined, never an empty text a validator would read
+	const probe = L.remapProbe('junctions', gtext, gclip.html);
+	report(!!probe && probe.cells.every((l) => l.length === probe.width) && probe.cells[0][L.headings('junctions').findIndex((h) => h.key === 'demFollow')] === undefined && Object.keys(probe.skips).length > 0,
+		'a column the copy lacks is left undefined in the mapped block, and skipped', JSON.stringify(Object.keys(probe.skips)));
+	// same layout, placed to placed, with keys: unchanged
+	const same2 = L.copyClip('junctions');
+	const valsBefore = JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.elev, n.demFollow === true, n.demand]));
+	L.selectCell('junctions', 'JA', 'id');
+	L.pasteClip('junctions', same2.text, same2.html);
+	const vals = () => JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.elev, n.demFollow === true, n.demand]));
+	report(vals() === valsBefore, 'a same-layout paste of the page\'s own copy changes nothing', L.notice());
+	// text from OUTSIDE (no keys) is by position, as before Follow DEM existed
+	const keysP = L.headings('junctions').map((h) => h.key);
+	const row = (id, over) => keysP.map((k) => (over[k] !== undefined ? over[k] : L.cellText('junctions', id, k))).join('\t');
+	// one column WIDER (a spreadsheet with a notes column at the end), Base demand all 0: nothing is dropped or shifted
+	L.selectCell('junctions', 'JA', 'id');
+	L.pasteAt('junctions', row('JA', { elev: '61', demFollow: '1', demand: '0' }) + '\tnotes here\n' + row('JB', { elev: '62', demFollow: '0', demand: '0' }) + '\tmore notes');
+	report(L.cellText('junctions', 'JA', 'elev') === '61' && L.cellText('junctions', 'JB', 'elev') === '62' && L.cellText('junctions', 'JA', 'demand') === '0' && L.cellText('junctions', 'JB', 'demand') === '0',
+		'a spreadsheet paste one column wider, Demand all 0: lands by position, the Demand column kept', L.cellText('junctions', 'JA', 'elev') + '/' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
+	report(L.nodeById('JA').demFollow === true && !L.nodeById('JB').demFollow, '...and the Follow DEM cells are the ones in the Follow DEM column');
+	// one column NARROWER from outside: by position (the cell under Follow DEM gets what the sheet's next column holds), nothing is inserted
+	const narrowKeys = keysP.filter((k) => k !== 'demFollow');
+	const narrow = narrowKeys.map((k) => (k === 'elev' ? '70' : k === 'demand' ? '5' : L.cellText('junctions', 'JA', k))).join('\t');
+	L.selectCell('junctions', 'JA', 'id');
 	L.pasteAt('junctions', narrow);
-	report(JSON.stringify(L.getDoc().nodes) === before, 'a paste two columns short is read by position as before (no insertion)');
+	report(L.cellText('junctions', 'JA', 'elev') === '70' && L.cellText('junctions', 'JA', 'demand') !== '5', 'a spreadsheet paste one column narrower: by position, no cell is inserted', 'elev ' + L.cellText('junctions', 'JA', 'elev') + ' demand ' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
+	// the same, into a project WITHOUT the column, text whose cell after Elevation is 0 (a zero Base demand): nothing is read as a Follow DEM cell and dropped
+	build();
+	const gk = L.headings('junctions').map((h) => h.key);
+	L.selectCell('junctions', 'JA', 'id');
+	L.pasteAt('junctions', gk.map((k) => (k === 'elev' ? '81' : k === 'demand' ? '0' : L.cellText('junctions', 'JA', k))).join('\t') + '\tnotes');
+	report(L.cellText('junctions', 'JA', 'elev') === '81' && L.cellText('junctions', 'JA', 'demand') === '0' && L.cellText('junctions', 'JA', 'demandPattern') === '', 'into a project without the column, a sheet one column wider with Demand 0 lands by position, Demand kept', L.notice());
+	// two columns short: by position, as before
+	const narrow2 = L.tableOrder('junctions').slice(0, 2).map((eid) => same2.text.split('\n')[0].split('\t').slice(0, -2).join('\t').replace(/^[^\t]*/, eid)).join('\n');
+	L.selectCell('junctions', 'JA', 'id');
+	L.pasteAt('junctions', narrow2);
+	report(L.notice().indexOf('Pasted cells') === 0, 'a paste two columns short is read by position (no insertion)', L.notice());
+}
+
+console.log('\n--- 14. a pasted demand pattern this project lacks is counted among the cells not changed, never dropped silently ---');
+{
+	L.reset();
+	L.addNode('junction', 10, 10, 'JA');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	const keys = L.headings('junctions').map((h) => h.key);
+	const line = (id, pat) => keys.map((k) => (k === 'id' ? id : k === 'axis1' ? '50' : k === 'axis2' ? '60' : k === 'active' ? '1' : k === 'demandPattern' ? pat : '')).join('\t');
+	L.pasteAppend('junctions', line('NP', '3') + '\n' + line('NQ', '1'));
+	const rep = L.notice();
+	report(!!L.nodeById('NP') && !!L.nodeById('NQ'), 'both rows are added');
+	report(L.cellText('junctions', 'NQ', 'demandPattern') === '1' && L.cellText('junctions', 'NP', 'demandPattern') === '', 'the known pattern lands, the unknown one is not written');
+	report(/Cells not changed \(\d+\)/.test(rep) && !/Cells not changed \(0\)/.test(rep), 'the report counts the refused pattern cell', rep);
+	const lonely = L.getDoc().nodes.length;
+	L.selectCell('junctions', 'NP', 'demandPattern');
+	L.pasteAt('junctions', '3');
+	report(/Cells not changed \(1\)/.test(L.notice()) && L.getDoc().nodes.length === lonely, 'the same refusal on an ordinary paste is counted too', L.notice());
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);
