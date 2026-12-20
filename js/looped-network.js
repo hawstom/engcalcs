@@ -64664,6 +64664,31 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					Object.keys(map).forEach(function (key) { if (map[key] && typeof map[key].power === 'number') { conv(map[key], 'power', f); } });
 				});
 			}());
+			// Viscosity and diffusivity: a value at or below EPANET's threshold is ABSOLUTE, in ft2/s under a US flow unit and m2/s under any
+			// other (EngCalcs.lpnFluidOptionRead); above it, a multiple of EPANET's own default, the same in both. A change of system moves the
+			// absolute ones by the square of the foot; a relative one is a bare number and stays. Counting (k = 1) counts the absolute ones.
+			(function () {
+				var sysFrom = fromKey ? EngCalcs.lpnPowerUnit(fromKey, unitKey('lpn_u_length'), unitKey('lpn_u_diameter')) : null,
+					sysTo = EngCalcs.lpnPowerUnit(unitKey('lpn_u_flow'), unitKey('lpn_u_length'), unitKey('lpn_u_diameter')),
+					f = (!sysFrom || k === 1 || sysFrom === sysTo) ? 1 : (sysFrom === 'hp' ? 0.3048 * 0.3048 : 1 / (0.3048 * 0.3048));
+				function fluid(holder, group, key, limit) {
+					var v = holder && holder[group] ? holder[group][key] : undefined, num = typeof v === 'string' ? parseFloat(v) : v;
+					if (typeof num !== 'number' || !isFinite(num) || !(num > 0) || num > limit) { return; }
+					if (probe) { return; }
+					if (f !== 1) {
+						holder[group][key] = typeof v === 'string' ? String(+(num * f).toPrecision(6)) : +(num * f).toPrecision(6);
+						if (holder[group].tok) { delete holder[group].tok[key]; }   // the file's own text no longer states it
+					}
+					n++;
+				}
+				fluid(settings, 'hydraulics', 'viscosity', 1e-3);
+				fluid(settings, 'qualityOptions', 'diffusivity', 1e-4);
+				scenarioSettingHolders().forEach(function (o) {
+					var blk = o && !o.isBase && o.settings && o.settings.settings;
+					fluid(blk, 'hydraulics', 'viscosity', 1e-3);
+					fluid(blk, 'qualityOptions', 'diffusivity', 1e-4);
+				});
+			}());
 			// A scenario's own demand list (R-369) is flows in the same unit, row by row.
 			eachOverrideMap(function (map) {
 				Object.keys(map).forEach(function (key) {

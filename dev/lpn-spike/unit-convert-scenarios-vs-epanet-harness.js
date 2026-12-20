@@ -68,9 +68,12 @@ const TOL = { head: 2e-3, flowAbs: 2e-6, flowRel: 1e-5 };
 // A head of -330 m (Net2 with a scenario that drains its one tank: an unphysical state, the engine reports it with a warning) is only good to its own
 // convergence, 1e-5 of its size; a physical state is held to 2 mm.
 const HEAD_REL = 2e-5;
+// EPANET's quality transport can be chaotic: Net2's tank cycles move a parcel boundary when an input moves by 1e-12, and a quality then differs by 3e-3. So a quality
+// is judged against the NOISE FLOOR the run itself has, measured per source by moving every elevation and length by 1e-12 and running again (3 times what that moved).
+let QNOISE = 0;
 const RT_REL = 1e-9;
 // A Settings number is held to six significant figures when converted (convSetting()), so it can be 5e-6 off, twice over a round trip.
-const SET_REL = 1e-5;
+const SET_REL = +(process.env.UC_SET_REL || 1e-5);
 let fails = 0, notes = 0;
 const rows = [];
 function ok(name, cond, extra) {
@@ -284,6 +287,9 @@ async function record(id) {
 
 // ---- comparing ---------------------------------------------------------------------------------------------
 function numDiff(a, b, p, out, rel) {
+	// a number carried as TEXT (Diffusivity is) is compared as the number it states; the file's own spelling of one it no longer states (`tok`) is not a value
+	if (typeof a === 'string' && typeof b === 'string' && /^[-+0-9.eE]+$/.test(a) && /^[-+0-9.eE]+$/.test(b) && isFinite(parseFloat(a)) && isFinite(parseFloat(b))) { a = parseFloat(a); b = parseFloat(b); }
+	if (/\.tok(\.|$)/.test(p)) { return; }
 	if (typeof a === 'number' && typeof b === 'number') {
 		if (!isFinite(a) || !isFinite(b)) { if (a !== b) { out.push(p + ' ' + a + ' vs ' + b); } return; }
 		if (Math.abs(a - b) > 1e-9 + rel * Math.max(Math.abs(a), Math.abs(b))) { out.push(p + ' ' + a + ' vs ' + b); }
@@ -316,7 +322,7 @@ function modelDiff(m0, m1) {
 function framesDiff(a, b, label) {
 	// a, b arrays of frames, SI. Worst per quantity.
 	const w = {}; let qMax = 0;
-	const keyOf = { heads: 'head', pressures: 'head', levels: 'head', flows: 'flow', quality: 'qual', demands: 'flow' };
+	const keyOf = { heads: 'head', pressures: 'head', levels: 'head', flows: 'flow', qualities: 'qual', demands: 'flow' };
 	if (!a || !b) { return { missing: true }; }
 	// the whole hours only: a tank filling or a control firing makes the engine stop at its own instant, and a 1e-5 difference moves that instant by a second
 	a = a.filter((f) => f.t % 3600 === 0); b = b.filter((f) => f.t % 3600 === 0);
@@ -330,7 +336,7 @@ function framesDiff(a, b, label) {
 			if (!f[k] || typeof f[k] !== 'object' || !g[k]) { return; }
 			Object.keys(f[k]).forEach((id) => {
 				if (typeof f[k][id] !== 'number' || typeof g[k][id] !== 'number') { return; }
-				const d = Math.abs(f[k][id] - g[k][id]), tol = keyOf[k] === 'flow' ? tolQ : (keyOf[k] === 'qual' ? 1e-3 * Math.max(1, Math.abs(f[k][id])) : TOL.head + HEAD_REL * Math.max(Math.abs(f[k][id]), Math.abs(g[k][id])));
+				const d = Math.abs(f[k][id] - g[k][id]), tol = keyOf[k] === 'flow' ? tolQ : (keyOf[k] === 'qual' ? Math.max(1e-3 * Math.max(1, Math.abs(f[k][id])), 3 * QNOISE) : TOL.head + HEAD_REL * Math.max(Math.abs(f[k][id]), Math.abs(g[k][id])));
 				if (d > tol && (!w[k] || d > w[k].d)) { w[k] = { d, id, t: f.t / 3600, a: f[k][id], b: g[k][id] }; }
 			});
 		});
@@ -366,6 +372,8 @@ const SOURCES = {
 	Net2: { file: 'dev/water-network-examples/Net2.inp', inp: true },
 	Net3: { file: 'dev/water-network-examples/Net3.inp', inp: true },
 	mixed: { file: 'dev/lpn-spike/fixtures/unit-convert/mixed.inp', inp: true },
+	'mixed-dw': { file: 'dev/lpn-spike/fixtures/unit-convert/mixed-dw.inp', inp: true },
+	'pbvgpv-us': { file: 'dev/lpn-spike/fixtures/eps-audit/pbvgpv-us.inp', inp: true },
 	usovr: { file: 'dev/lpn-spike/fixtures/eps-audit/usovr.inp', inp: true },
 	'Net1-Scenarios-SI': { file: 'examples/Net1-Scenarios-SI.lwn', inp: false, si: true },
 	'Net1-Scenarios': { file: 'examples/Net1-Scenarios.lwn', inp: false }
@@ -397,10 +405,27 @@ async function runSource(name) {
 	report.forEach((r) => console.log('  ' + r.scenario + ': ' + r.count + ' overrides: ' + r.list.slice(0, 160)));
 	const ids = L.getScenarios().map((s) => ({ id: s.id, name: s.name }));
 	const toSystem = src.si ? 'us' : 'si', backSystem = src.si ? 'si' : 'us';
-	const snap0 = JSON.parse(JSON.stringify([L.getDoc(), L.getScenarios(), L.settings()])), typed0 = typedValues();
+	// a Darcy-Weisbach roughness comes back in the preset's own unit (ft), not the file's (millifeet): the model comparison holds its physical value
+	const strip = (k, v) => ((k === '_roughness' || k === 'roughness') && typeof v === 'number' ? undefined : v);
+	const snap0 = JSON.parse(JSON.stringify([L.getDoc(), L.getScenarios(), L.settings()], strip)), typed0 = typedValues();
 	const rec0 = {};
 	for (const s of ids) { rec0[s.id] = await record(s.id); }
+	{
+		const m = JSON.parse(JSON.stringify(rec0[ids[0].id].model));
+		m.nodes.forEach((n) => { if (typeof n.elev === 'number') { n.elev *= 1 + 1e-12; } });
+		m.links.forEach((l) => { if (typeof l.length === 'number') { l.length *= 1 + 1e-12; } });
+		const r = await EC.lpnEpanetRun(m, {});
+		QNOISE = 0;
+		(rec0[ids[0].id].frames || []).forEach((f, i) => { Object.keys(f.qualities || {}).forEach((id) => { if (r.frames && r.frames[i] && r.frames[i].qualities) { QNOISE = Math.max(QNOISE, Math.abs(f.qualities[id] - r.frames[i].qualities[id])); } }); });
+		console.log('  quality noise floor (inputs moved by 1e-12): ' + QNOISE.toExponential(1));
+	}
 	L.switchScenario(L.baseScenarioId());
+	{
+		// what the comparison has to bite on: the frames, the tank level span and the quality span of the busiest scenario
+		const fr = rec0[ids[ids.length - 2].id].frames || [], lv = [], q = [];
+		fr.forEach((f) => { Object.keys(f.levels || {}).forEach((i) => lv.push(f.levels[i])); Object.keys(f.qualities || {}).forEach((i) => q.push(f.qualities[i])); });
+		console.log('  covers ' + fr.length + ' frames' + (lv.length ? ', tank level ' + Math.min.apply(null, lv).toFixed(2) + ' to ' + Math.max.apply(null, lv).toFixed(2) + ' m' : '') + (q.length ? ', quality ' + Math.min.apply(null, q).toFixed(3) + ' to ' + Math.max.apply(null, q).toFixed(3) : ', no quality'));
+	}
 	ok(name + ': every scenario solves in EPANET before the conversion', ids.every((s) => rec0[s.id].frames), ids.filter((s) => !rec0[s.id].frames).map((s) => s.name + ' ' + rec0[s.id].bridgeIssues).join(' | '));
 	ok(name + ': every scenario\'s exported .inp runs in EPANET before the conversion', ids.every((s) => rec0[s.id].raw), ids.filter((s) => !rec0[s.id].raw).map((s) => s.name + ' ' + rec0[s.id].rawErr).join(' | '));
 	void preExisting;
@@ -448,7 +473,7 @@ async function runSource(name) {
 		const xd = framesDiff(rec0[s.id].raw, rec2[s.id].raw);
 		judge('exported .inp run', lab, xd.missing ? ['no run'] : (xd.frames ? ['frame count ' + xd.frames] : (Object.keys(xd.w).length ? [fmtW(xd.w)] : [])));
 	}
-	const snap2 = JSON.parse(JSON.stringify([L.getDoc(), L.getScenarios(), L.settings()]));
+	const snap2 = JSON.parse(JSON.stringify([L.getDoc(), L.getScenarios(), L.settings()], strip));
 	const stored = [];
 	numDiff(snap0[0].nodes, snap2[0].nodes, 'doc.nodes', stored, RT_REL);
 	numDiff(snap0[0].links, snap2[0].links, 'doc.links', stored, RT_REL);
