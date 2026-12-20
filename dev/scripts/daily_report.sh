@@ -83,6 +83,8 @@ echo "   checked=N is how many URLs were fetched. failed=N is how many answered"
 echo "   BADLY: a status of 400 or worse, no answer at all, or a PHP error found in"
 echo "   the body of a page that still returned 200. failed=0 is the healthy line;"
 echo "   any other number means the URLs listed underneath were broken that morning."
+echo "   retried=N is how many gave no answer at first and answered a minute later;"
+echo "   they are not failures."
 echo
 if [ -r "$CHECKLOG" ]; then
     tail -7 "$CHECKLOG" | sed 's/^/   /'
