@@ -321,15 +321,29 @@ async function openPane(a) {
 // Net3's tables as a person copies them: stand on a cell, Ctrl+A, Ctrl+C.
 async function copyTables(a) {
 	const tsv = {};
+	// The column map the page's copy puts beside the text, kept so the paste below carries it as a real Ctrl+V does.
+	await a.page.evaluate(() => {
+		window.__ecColsSeen = '';
+		// Capturing on window, ahead of the page's own handler (which stops the event), and watching what that handler writes.
+		window.addEventListener('copy', (e) => {
+			const dt = e.clipboardData; if (!dt) { return; }
+			const set = dt.setData.bind(dt);
+			dt.setData = (type, v) => { if (type === 'application/x-engcalcs-cols') { window.__ecColsSeen = v; } return set(type, v); };
+		}, true);
+	});
+	const cols = {};
 	for (const t of PASTE_TABS) {
 		await a.page.evaluate((t) => document.getElementById('lpn_pane_tab_' + t).click(), t);
 		await a.settle(300);
+		await a.page.evaluate(() => { window.__ecColsSeen = ''; });
 		await a.page.click('#lpn_pane_' + t + ' tbody tr:first-child td:nth-child(2)');
 		await a.page.keyboard.press('Control+A');
 		await a.page.keyboard.press('Control+C');
 		await a.settle(200);
 		tsv[t] = await a.page.evaluate(() => navigator.clipboard.readText());
+		cols[t] = await a.page.evaluate(() => window.__ecColsSeen);
 	}
+	tsv.cols = cols;
 	// Work-arounds for paste defects owned elsewhere (fix/table-paste), and for a new project
 	// having no curves: the widths under test do not depend on either cell.
 	tsv.tanks = tsv.tanks.split('\n').map((r) => r.split('\t').map((v) => (v === 'Not used' ? '' : v)).join('\t')).join('\n');
@@ -342,14 +356,15 @@ async function pasteTables(a, tsv) {
 	for (const t of PASTE_TABS) {
 		await a.page.evaluate((t) => document.getElementById('lpn_pane_tab_' + t).click(), t);
 		await a.settle(300);
-		const r = await a.page.evaluate(([t, text]) => {
+		const r = await a.page.evaluate(([t, text, meta]) => {
 			const note = document.querySelector('#lpn_pane_' + t + ' .lpn-pane-paste-target');
 			if (!note) { return 'no paste target'; }
 			note.focus();
 			const dt = new DataTransfer(); dt.setData('text/plain', text);
+			if (meta) { dt.setData('application/x-engcalcs-cols', meta); }
 			note.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
 			return document.getElementById('lpn_map_notice').textContent;
-		}, [t, tsv[t]]);
+		}, [t, tsv[t], (tsv.cols || {})[t]]);
 		await a.settle(400);
 		notes.push(t + ': ' + r);
 	}

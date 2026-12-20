@@ -863,6 +863,10 @@ console.log('\n--- 19. a whole-row paste by position of another width asks first
 	r = L.pasteAppend('junctions', row('X2', n - 1));
 	report(r && r.asked, 'rows one column narrower ask too');
 	fire(dlgButton(PC.lpn_cancel), 'click');
+	// narrower in a table whose columns never come and go mid-row (Shapes: Active was put last, Task 831): an older sheet lands by position, nothing asked
+	const ns = L.headings('shapes').length;
+	r = L.pasteAppend('shapes', Array.from({ length: ns - 1 }, (_, i) => (i === 0 ? 'SN1' : i === 3 ? '1/2|3/4' : i === 2 ? '0' : '')).join('\t'));
+	report(r && !r.asked, 'a Shapes row one column narrower (no Active) asks nothing', JSON.stringify(r) + ' ' + L.headings('shapes').map((h) => h.key).join() + ' ' + L.notice());
 	// equal width: nothing asked
 	r = L.pasteAppend('junctions', row('X3', n));
 	report(r && !r.asked && !!L.nodeById('X3'), 'equal width asks nothing');
