@@ -234,6 +234,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			stopped = false,
 			linkById = {},
 			demandOf = {},
+			isInflow = {},
 			isJunction = {},
 			reach0,
 			drop0 = {},
@@ -253,6 +254,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				isJunction[n.id] = true;
 				// A negative demand is an inflow (Net2's junction 1): cutting it off loses supply, not demand, and
 				// netting it against the consumers cut off beside it printed a negative "demand not served".
+				isInflow[n.id] = typeof n.demand === 'number' && n.demand < 0;
 				demandOf[n.id] = (typeof n.demand === 'number' && isFinite(n.demand) && n.demand > 0) ? n.demand : 0;
 			}
 		});
@@ -351,6 +353,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return go(0);
 		}
 
+		// Cut-off junctions left with no source and not themselves one: a consumer or a zero-demand junction has
+		// no water; an inflow (negative demand) is a supply, and losing it is not a node without water.
+		function starvedIn(cutList) {
+			return cutList.filter(function (nid) { return !isInflow[nid]; }).length;
+		}
+
 		function breakOne(id) {
 			var links, reach, drop = {}, cut = [], unserved = 0, m, rec;
 			rec = { id: id };
@@ -373,6 +381,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			});
 			rec.cutOff = cut;
 			rec.unserved = unserved;
+			rec.starved = starvedIn(cut);
 			// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
 			// cut-off junctions' demands in the intact run, and the step it occurs at.
 			unservedOver(rec, cut);
@@ -389,7 +398,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// report says "disconnected"; it is not a pressure below the minimum. Static only: a run's
 				// frames have their own account of a tank that emptied (`run.emptyAt`).
 				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
-				if (o.extra.length) { unservedOver(rec, cut); }
+				if (o.extra.length) { unservedOver(rec, cut); rec.starved = starvedIn(cut); }
 				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
 				bad = badResult(r);
 				if (bad) {
@@ -469,15 +478,16 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 
 	// HOW BAD ONE ROW IS, in fire flow's own four tiers so the two reports tint and read alike (Tom,
 	// 2026-10-02: "It's of course critical that we have consistent styles throughout the app."):
-	//   'fail'    demand left unserved -- the system failed to deliver, as a fire-flow FAIL does. This
-	//             holds even when the remainder did not solve, because the loss is known by the walk.
-	//   'design'  nothing unserved, but a junction fell below the minimum or a zero-demand junction
-	//             was cut off -- fire flow's "pushes something else out of limits".
+	//   'fail'    demand left unserved, or any junction left with no source at all (a zero-demand one too,
+	//             whatever the minimum; Tom, 2026-12-19) -- the system failed to deliver, as a fire-flow FAIL
+	//             does. This holds even when the remainder did not solve, because the loss is known by the walk.
+	//   'design'  no junction without a source, but one fell below the minimum, or only an inflow was cut
+	//             off -- fire flow's "pushes something else out of limits".
 	//   'error'   the remainder did not solve and no demand is known lost.
 	//   'none'    nothing was lost.
 	var TIERS = ['fail', 'design', 'error', 'none'];
 	function severity(r) {
-		if (r.unserved > 0 || (r.run && (r.run.emptyAt || r.run.stoppedAt))) { return 'fail'; }
+		if (r.unserved > 0 || r.starved > 0 || (r.run && (r.run.emptyAt || r.run.stoppedAt))) { return 'fail'; }
 		if (r.state === STATES.ERROR) { return 'error'; }
 		if (r.state === STATES.IMPACT) { return 'design'; }
 		return 'none';

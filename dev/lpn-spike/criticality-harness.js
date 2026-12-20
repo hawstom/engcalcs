@@ -15,7 +15,7 @@
 //   6. A closed pipe is no path; a junction already cut off is nobody's fault.
 //   7. Fire flow's Clear rings leaves this report alone; the two analyses never run at once.
 //   8. Severity order and row tints: fire flow's four tiers and its own row classes -- demand not
-//      served red (lpn-ff-fail), below minimum or a zero-demand junction cut off orange
+//      served, or any junction left with no source, red (lpn-ff-fail), below minimum, or only an inflow cut off, orange
 //      (lpn-ff-design), no answer grey (lpn-ff-error), nothing lost untinted -- most severe first.
 //
 // Mutations this must catch (Perry, 2026-09-30): the already-below exclusion removed; closed pipes
@@ -307,19 +307,53 @@ function openNet1() {
 		{ id: 'e', state: S.ERROR, unserved: 0, cutOff: [] },
 		{ id: 'd1', state: S.IMPACT, unserved: 0, cutOff: [], below: [{ id: 'x' }] },
 		{ id: 'f1', state: S.IMPACT, unserved: 1, cutOff: ['a'], below: [] },
-		{ id: 'z', state: S.IMPACT, unserved: 0, cutOff: ['q'], below: [] },
+		{ id: 'z', state: S.IMPACT, unserved: 0, cutOff: ['q'], starved: 1, below: [] },
+		{ id: 'zi', state: S.IMPACT, unserved: 0, cutOff: ['i'], starved: 0, below: [] },
 		{ id: 'd3', state: S.IMPACT, unserved: 0, cutOff: [], below: [{ id: 'x' }, { id: 'y' }, { id: 'w' }] },
 		{ id: 'fe', state: S.ERROR, unserved: 2, cutOff: ['a', 'b'] },
 		{ id: 'f5', state: S.IMPACT, unserved: 5, cutOff: ['a'], below: [{ id: 'x' }] }
 	];
-	ok('tiers: unserved is fail, even unsolved; below or a zero-demand cut-off is design; then error; then none',
+	ok('tiers: unserved is fail, even unsolved; a zero-demand cut-off is fail; below or an inflow-only cut-off is design; then error; then none',
 		recs.map((r) => r.id + ':' + E.lpnCriticalitySeverity(r)).join() ===
-		'n:none,e:error,d1:design,f1:fail,z:design,d3:design,fe:fail,f5:fail',
+		'n:none,e:error,d1:design,f1:fail,z:fail,zi:design,d3:design,fe:fail,f5:fail',
 		recs.map((r) => r.id + ':' + E.lpnCriticalitySeverity(r)).join());
 	const ord = E.lpnCriticalityOrder(recs).map((r) => r.id).join();
 	ok('order: most demand lost first, then most junctions below, then most cut off, then error, then none',
-		ord === 'f5,fe,f1,d3,d1,z,e,n', ord);
-	ok('the order is a copy; the run\'s own list is untouched', recs.map((r) => r.id).join() === 'n,e,d1,f1,z,d3,fe,f5');
+		ord === 'f5,fe,f1,z,d3,d1,zi,e,n', ord);
+	ok('the order is a copy; the run\'s own list is untouched', recs.map((r) => r.id).join() === 'n,e,d1,f1,z,zi,d3,fe,f5');
+
+	console.log('\n--- 8b. A junction left with no source rates fail, whatever the minimum (Tom, 2026-12-19) ---');
+	{
+		// R - A - B (B a dead end), A - C (C an inflow dead end), A - D (D a consumer dead end), A - E (E zero-demand), and a loop R - F - G - R.
+		const node = (id, type, demand) => ({ id, type, demand });
+		const nodes = [node('R', 'reservoir'), node('A', 'junction', 0), node('B', 'junction', 0), node('C', 'junction', -5),
+			node('D', 'junction', 3), node('F', 'junction', 1), node('G', 'junction', 1)];
+		const lk = (id, from, to) => ({ id, from, to, type: 'pipe' });
+		const links = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('AC', 'A', 'C'), lk('AD', 'A', 'D'),
+			lk('RF', 'R', 'F'), lk('FG', 'F', 'G'), lk('GR', 'G', 'R')];
+		const sweepIt = async (minP, pressure) => {
+			const solve = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: pressure }))) });
+			return E.lpnCriticalitySweep({ nodes, links }, { solve, links: links.map((l) => l.id), minPressure: minP });
+		};
+		for (const minP of [0, 20]) {
+			const r = await sweepIt(minP, 30);
+			const t = (id) => E.lpnCriticalitySeverity(r.byId[id]);
+			ok('min ' + minP + ': zero-demand dead end cut off (AB) is fail, nothing unserved', t('AB') === 'fail' && r.byId.AB.unserved === 0, t('AB'));
+			ok('min ' + minP + ': consumer cut off (AD) is fail, as before', t('AD') === 'fail' && r.byId.AD.unserved === 3, t('AD'));
+			ok('min ' + minP + ': inflow-only cut-off (AC) is unchanged, design', t('AC') === 'design' && r.byId.AC.cutOff.join() === 'C', t('AC'));
+			ok('min ' + minP + ': a loop leg breaks nothing, none', t('FG') === 'none', t('FG'));
+		}
+		// A junction in a cut-off group that has the inflow AND a zero-demand junction: the zero-demand one has no source.
+		const nodes2 = nodes.concat([node('H', 'junction', 0)]), links2 = links.concat([lk('CH', 'C', 'H')]);
+		const r2 = await E.lpnCriticalitySweep({ nodes: nodes2, links: links2 }, { solve: (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))) }), links: ['AC'], minPressure: 0 });
+		ok('an inflow cut off with a zero-demand junction behind it is fail', E.lpnCriticalitySeverity(r2.byId.AC) === 'fail', E.lpnCriticalitySeverity(r2.byId.AC));
+		// Nothing cut off, one junction below the minimum: still design.
+		const r3 = await sweepIt(20, 10);
+		ok('nothing cut off, below minimum (baseline excluded) is not fail', E.lpnCriticalitySeverity(r3.byId.FG) === 'none', E.lpnCriticalitySeverity(r3.byId.FG));
+		let calls = 0;
+		const r4 = await E.lpnCriticalitySweep({ nodes, links }, { solve: (m) => { calls++; return { ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (calls > 1 && n.id === 'G') ? 10 : 30 }))) }; }, links: ['FG'], minPressure: 20 });
+		ok('nothing cut off, G pushed below minimum is design, not fail', r4.byId.FG.cutOff.length === 0 && E.lpnCriticalitySeverity(r4.byId.FG) === 'design', E.lpnCriticalitySeverity(r4.byId.FG) + ' ' + JSON.stringify(r4.byId.FG.below));
+	}
 
 	// **{n} AFTER A COLON, AND THE RIGHT NOUN** (Tom's 2026-10-02 pass: "1 more junctions are not
 	// shown"). Criticality's hidden rows are links; fire flow's and the lowest pressures' are junctions.
