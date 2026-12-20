@@ -65,6 +65,8 @@ const EC = global.EngCalcs;
 const TOL = { head: 2e-3, flowAbs: 2e-6, flowRel: 1e-5 };
 // Stored-number round trip, with Decimals left blank: convertUnitValues() holds 12 significant figures.
 const RT_REL = 1e-9;
+// A Settings number is held to six significant figures when converted (convSetting()), so it can be 5e-6 off, twice over a round trip.
+const SET_REL = 1e-5;
 let fails = 0, notes = 0;
 const rows = [];
 function ok(name, cond, extra) {
@@ -294,7 +296,7 @@ function modelDiff(m0, m1) {
 	const out = [];
 	['nodes', 'links'].forEach((g) => {
 		const by1 = {}; (m1[g] || []).forEach((e) => { by1[e.id] = e; });
-		(m0[g] || []).forEach((e) => { numDiff(e, by1[e.id], g + ' ' + e.id, out, 1e-6); });
+		(m0[g] || []).forEach((e) => { numDiff(e, by1[e.id], g + ' ' + e.id, out, SET_REL); });
 	});
 	// reportUnits names the unit the report is read in: it is supposed to change
 	// a rule's TEXT (its lines and each clause's raw and value token) states the number in the unit it was written in, so it is supposed to change; its numeric value is compared
@@ -303,7 +305,7 @@ function modelDiff(m0, m1) {
 		if (Array.isArray(c.rules)) { c.rules = c.rules.map((r) => Object.assign({}, r, { lines: undefined, clauses: (r.clauses || []).map((q) => Object.assign({}, q, { raw: undefined, valueText: undefined })) })); }
 		return c;
 	};
-	numDiff(rest(m0), rest(m1), 'model', out, 1e-6);
+	numDiff(rest(m0), rest(m1), 'model', out, SET_REL);
 	return out;
 }
 function framesDiff(a, b, label) {
@@ -443,8 +445,8 @@ async function runSource(name) {
 	const stored = [];
 	numDiff(snap0[0].nodes, snap2[0].nodes, 'doc.nodes', stored, RT_REL);
 	numDiff(snap0[0].links, snap2[0].links, 'doc.links', stored, RT_REL);
-	numDiff(snap0[1], snap2[1], 'scenarios', stored, RT_REL);
-	numDiff(snap0[2], snap2[2], 'settings', stored, RT_REL);
+	numDiff(snap0[1], snap2[1], 'scenarios', stored, SET_REL);
+	numDiff(snap0[2], snap2[2], 'settings', stored, SET_REL);
 	judge('stored numbers after the round trip', name, stored);
 	return fails;
 }

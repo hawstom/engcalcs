@@ -64415,9 +64415,55 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// typed. Demands and elevations are rounded for display elsewhere; these are shown raw.
 		function convSetting(key) {
 			var h = settings.hydraulics;
-			if (probe || !h || typeof h[key] !== 'number') { return; }
-			h[key] = +(h[key] * k).toPrecision(6);   // a Settings value: never rounded by Decimals
-			n++;
+			if (probe) { return; }
+			if (h && typeof h[key] === 'number') {
+				h[key] = +(h[key] * k).toPrecision(6);   // a Settings value: never rounded by Decimals
+				n++;
+			}
+			// A scenario, a stored alternative or a calculation set may state its own (Calculation, Settings in scenarios): the same number in the same unit.
+			convScenarioSettings(['hydraulics', key]);
+		}
+		// **A SCENARIO'S OWN SETTINGS ARE NUMBERS IN THE PROJECT'S UNITS TOO** (dev/scenario-alternatives.md). They live in
+		// `holder.settings.settings`, beside the project's own `settings`, and the unit question never reached them.
+		function convScenarioSettings(path) {
+			if (probe) { return; }
+			scenarioSettingHolders().forEach(function (o) {
+				var node = o && !o.isBase && o.settings && o.settings.settings, i;
+				for (i = 0; i < path.length - 1 && node; i++) { node = node[path[i]]; }
+				if (node && typeof node[path[path.length - 1]] === 'number') {
+					node[path[path.length - 1]] = +(node[path[path.length - 1]] * k).toPrecision(6);
+					n++;
+				}
+			});
+		}
+		// The wall reaction coefficient is a LENGTH per day at order 1 (EPANET's default, so an unstated order is 1) and a mass per area
+		// per day at order 0, which is no length at all (wallCoeffUnitText(), engineQuality()). A scenario that states its own order
+		// reads its own numbers by it.
+		function wallIsLength(order) { return order === undefined || order === null || order === 1; }
+		function convWall() {
+			var baseOrder = (settings.reactions || {}).orderWall;
+			if (probe) { return; }
+			if (wallIsLength(baseOrder) && settings.reactions && typeof settings.reactions.globalWall === 'number') {
+				settings.reactions.globalWall = +(settings.reactions.globalWall * k).toPrecision(6);
+				n++;
+			}
+			if (wallIsLength(baseOrder)) {
+				doc.links.forEach(function (l) { conv(l, '_wallCoeff'); });
+				docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'wallCoeff'); } });
+			}
+			eachOverrideMap(function (map, holder) {
+				var own = holder && holder.settings && holder.settings.settings && holder.settings.settings.reactions,
+					order = own && own.orderWall !== undefined ? own.orderWall : baseOrder, key;
+				if (!wallIsLength(order)) { return; }
+				for (key in map) { if (Object.prototype.hasOwnProperty.call(map, key)) { conv(map[key], 'wallCoeff'); } }
+			});
+			scenarioSettingHolders().forEach(function (o) {
+				var r = o && !o.isBase && o.settings && o.settings.settings && o.settings.settings.reactions;
+				if (r && typeof r.globalWall === 'number' && wallIsLength(r.orderWall !== undefined ? r.orderWall : baseOrder)) {
+					r.globalWall = +(r.globalWall * k).toPrecision(6);
+					n++;
+				}
+			});
 		}
 		function convCurveAxis(axis, kinds, factor) {
 			var moved = 0;
@@ -64506,6 +64552,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// rescale it and an Elevation/Head change must leave it alone, both now true below.
 			doc.nodes.forEach(function (nd) { conv(nd, 'tankDiameter'); });
 			convOverrides('tankDiameter');
+			convWall();
 		} else if (name === 'lpn_u_volume') {
 			// **MINIMUM VOLUME IS TYPED IN THE VOLUME UNIT** (Task 857), not the Length unit cubed: a
 			// Length change leaves it alone, as an Elevation/Head change leaves a tank diameter alone.
@@ -64528,12 +64575,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		} else if (name === 'lpn_u_diameter') {
 			doc.links.forEach(function (l) { conv(l, '_diameter'); });
 			convOverrides('diameter');
+			// a library pipe states its diameter in the same unit, and a pipe naming it reads it
+			docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'diameter'); } });
 		} else if (name === 'lpn_u_roughness') {
 			// ONLY under Darcy-Weisbach, where roughness is a LENGTH. Hazen-Williams C and Manning's
 			// n are dimensionless, and multiplying either would be inventing a different pipe.
 			if (frictionMethod() === 'dw') {
 				doc.links.forEach(function (l) { conv(l, '_roughness'); });
 				convOverrides('roughness');
+				docPipeTypesRead().forEach(function (t) { if (t && t.props) { conv(t.props, 'roughness'); } });
 				// mm -> ft moves e three orders of magnitude, so the places that showed 1.5 show
 				// 0.0 (Task 491). Raised only when it has gone unreadable, never lowered.
 				convControlsAndRules('roughness');
