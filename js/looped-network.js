@@ -34281,7 +34281,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					catch (err) { return; }
 					if (!text || !libPasteCells(text).length) { return; }
 					if (e.preventDefault) { e.preventDefault(); }
-					paneClipCellsThen(spec, text, e.clipboardData, true, function (cells) { panePasteAt(spec, cells, { append: true }); });
+					panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), { append: true });
 				});
 			}
 			// **FOCUSABLE EVEN WITH NOTHING TO PASTE INTO, AND EVEN UNDER A FILTER** (Task 690,
@@ -35174,16 +35174,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * **THE COPY CARRIES ITS COLUMNS' KEYS, BESIDE THE PLAIN TEXT, IN A TYPE NO SPREADSHEET READS** (Task 867, Tom 2026-12-19: Net1's Junctions would not
 	 * paste as new rows into Net3's). Which columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality
 	 * columns where there is quality data), and a copy has no heading line, so a paste by position put Base demand in Follow DEM. This page's own copy
-	 * therefore also writes a private column map, JSON `{keys, group, type}`, and **nothing else beside the plain text**: a spreadsheet prefers text/html
-	 * when it finds one and would re-read the values (spaces, tabs, numbers), so no html is ever written, and the plain text is exactly what it always was.
+	 * therefore also writes a private column map, JSON `{keys, group, type}`, on the copy event, and **nothing else beside the plain text**: a spreadsheet
+	 * prefers text/html when it finds one and would re-read the values (spaces, tabs, numbers), so no html is ever written, and the plain text is exactly
+	 * what it always was.
 	 *
-	 * **TWO WAYS TO CARRY IT, BECAUSE NO ONE WAY REACHES EVERY DOOR (measured in Chromium 151).** A custom type set on a copy EVENT's clipboardData reaches a
-	 * plain Ctrl+V paste event but is stripped from Ctrl+Shift+V (Chromium's paste-as-plain-text), and the async API never sees it. A type written with
-	 * navigator.clipboard.write as `web application/x-engcalcs-cols` is read back by navigator.clipboard.read() and is never in a paste event. So the copy
-	 * writes the async one (and falls back to the copy event's private type where the async write is refused or unsupported), and the paste, whichever key or
-	 * menu raised it, takes the text from the paste event and asks navigator.clipboard.read() for the map (paneClipMapAsync()), using it only when the text read
-	 * back is the text pasted. Where the read is refused (the browser's own permission prompt, asked once) or missing, the paste is by position as it always
-	 * was. A paste that finds a map, from the same kind of table, starting at the ID column, puts each cell in the column of its own key (paneRemapByKeys()).
+	 * **WHERE THE MAP REACHES, MEASURED IN CHROMIUM 151.** A custom type set on a copy event's clipboardData reaches a plain Ctrl+V paste event, in another
+	 * tab or after a reload as well. Chromium strips custom types from a Ctrl+Shift+V paste event (paste as plain text), so a Ctrl+Shift+V paste is by
+	 * position, and so is the right-click Paste, which reads the clipboard through navigator.clipboard.readText(): the async API cannot see a type set on a
+	 * copy event. The route that carries the map is therefore the armed one (right-click "Paste as new rows at end of table", then Ctrl+V) or a plain Ctrl+V.
+	 * A paste that finds the map, from the same kind of table, starting at the ID column, puts each cell in the column of its own key (paneRemapByKeys());
+	 * anything else, a spreadsheet's cells included, pastes by position as it always did. No clipboard read permission is asked anywhere.
 	 */
 	var PANE_COLS_TYPE = 'application/x-engcalcs-cols';
 	function paneClipMeta(spec, cols, box) {
@@ -35205,68 +35205,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneClipRead(dt) {
 		try { return dt && dt.getData ? dt.getData(PANE_COLS_TYPE) : ''; } catch (err) { return ''; }
 	}
-	var PANE_COLS_WEB = 'web ' + PANE_COLS_TYPE;
-	// Copy from a menu or a key. The async write carries both types (the map as a web custom format); where it is missing or refused, the page's own copy
-	// event, raised inside the gesture with document.execCommand('copy'), writes the plain text and the private type in one handler; where that is refused too,
-	// the plain text goes through libCopyOut() and its manual fallback.
+	// Copy from a menu or a key: the page's own copy event, raised inside the gesture with document.execCommand('copy'), writes the plain text and the private type
+	// in one handler, so it is the same bytes a native copy writes. Where the browser refuses, the plain text goes through libCopyOut() and its manual copy box.
+	// True whenever the handler ran, whatever execCommand reported.
 	function paneCopyOut(spec, rows, cols, box) {
 		var text = paneCopyTsv(spec, rows, cols, box), meta = paneClipMeta(spec, cols, box), done = false;
-		function viaEvent() {
-			function h(e) {
-				document.removeEventListener('copy', h, true);
-				try {
-					e.clipboardData.setData('text/plain', text);
-					e.clipboardData.setData(PANE_COLS_TYPE, meta);
-					e.preventDefault(); e.stopImmediatePropagation(); done = true;
-				} catch (err) { /* the plain copy below */ }
-			}
-			document.addEventListener('copy', h, true);
-			try { document.execCommand('copy'); } catch (e) { /* the plain copy below */ }
+		function h(e) {
 			document.removeEventListener('copy', h, true);
-			if (!done) { libCopyOut(text); }
+			try {
+				e.clipboardData.setData('text/plain', text);
+				e.clipboardData.setData(PANE_COLS_TYPE, meta);
+				e.preventDefault(); e.stopImmediatePropagation(); done = true;
+			} catch (err) { /* the plain copy below */ }
 		}
-		try {
-			if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) {
-				var item = {};
-				item['text/plain'] = new Blob([text], { type: 'text/plain' });
-				item[PANE_COLS_WEB] = new Blob([meta], { type: PANE_COLS_WEB });
-				navigator.clipboard.write([new ClipboardItem(item)]).then(function () {}, viaEvent);
-				return true;
-			}
-		} catch (e) { /* the copy event below */ }
-		viaEvent();
-		return done;
-	}
-	// The clipboard's column map for the text a paste just brought, from the async API: `cb(clip)` with the map, or `cb(null)` where the clipboard holds none, its text is
-	// not the text pasted (it changed meanwhile), or the read is missing or refused. Called exactly once.
-	function paneClipMapAsync(text, cb) {
-		var norm = function (t) { return String(t || '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''); };
-		try {
-			if (navigator.clipboard && navigator.clipboard.read) {
-				navigator.clipboard.read().then(function (items) {
-					var it = null, i;
-					for (i = 0; i < items.length; i++) { if (items[i].types.indexOf(PANE_COLS_WEB) >= 0 && items[i].types.indexOf('text/plain') >= 0) { it = items[i]; break; } }
-					if (!it) { return null; }
-					return Promise.all([it.getType('text/plain').then(function (b) { return b.text(); }), it.getType(PANE_COLS_WEB).then(function (b) { return b.text(); })]).then(function (v) {
-						return norm(v[0]) === norm(text) ? paneClipKeys(v[1]) : null;
-					});
-				}).then(function (clip) { cb(clip || null); }, function () { cb(null); });
-				return;
-			}
-		} catch (e) { /* by position */ }
-		cb(null);
-	}
-	// A paste's cells with the column map attached from wherever it can be had: the paste event's own private type, else the async read; then `go(cells)`.
-	// The clipboard is read (and the browser may ask permission for it) only where a map could change the outcome: a paste at the ID column (paneRemapByKeys()'s
-	// one case; any paste as new rows starts there) of more than one column. A single cell, a column of values, a paste into a Demand column never read it.
-	function paneMapCouldMatter(spec, cells, append) {
-		var box = append ? { c0: 0 } : paneSelBox(spec, paneTableRowsInOrder(spec), paneCols(spec));
-		return !!box && box.c0 === 0 && cells.some(function (l) { return l.length > 1; });
-	}
-	function paneClipCellsThen(spec, text, dt, append, go) {
-		var cells = paneClipCells(text, paneClipRead(dt));
-		if (cells.ecClip || !cells.length || !paneMapCouldMatter(spec, cells, append)) { go(cells); return; }
-		paneClipMapAsync(text, function (clip) { if (clip) { cells.ecClip = clip; } go(cells); });
+		document.addEventListener('copy', h, true);
+		try { document.execCommand('copy'); } catch (e) { /* the plain copy below */ }
+		document.removeEventListener('copy', h, true);
+		if (done) { return true; }
+		libCopyOut(text);
+		return false;
 	}
 	/**
 	 * **COPY WITH COLUMN HEADINGS CARRIES ITS COLUMNS' NAMES, AND A PASTE USES THEM** (the same cause as the keys above): a first line whose first cell is the
@@ -35282,6 +35239,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		line.forEach(function (t) {
 			var k = null, i, c, exact = false;
 			t = String(t === undefined ? '' : t).trim();
+			if (!t) { keys.push(''); return; }
 			if (t) {
 				named++;
 				// The heading as the table writes it (unit and all) first; only then the name alone, so two columns of one name keep their units apart.
@@ -35310,6 +35268,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * column the target does not have is dropped. The block ends at the last target column that got a cell, so a prefix copy stays a prefix.
 	 * Null where it does not apply, and the paste is by position. The cell content is not compared: the clerk may change the IDs before a paste as new rows.
 	 */
+	// (`dropped` counts the copy's cells under a named heading this table has no column for; a blank heading, a trailing empty spreadsheet column, is no lost data.)
 	function paneRemapByKeys(spec, cols, box, cells, clip) {
 		var from = {}, skips = {}, last = -1, width;
 		if (!clip || box.c0 !== 0 || clip.group !== (spec.group || '') || clip.type !== (spec.type || '') || clip.keys[0] !== 'id') { return null; }
@@ -35320,7 +35279,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (last < 0) { return null; }
 		cols.forEach(function (c, i) { if (from[c.key] === undefined) { skips[i] = true; } });
 		width = last + 1;
-		return { skips: skips, width: width, dropped: cells.length * clip.keys.filter(function (k) { return !k || !cols.some(function (c) { return c.key === k; }); }).length, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
+		return { skips: skips, width: width, dropped: cells.length * clip.keys.filter(function (k) { return k !== '' && (k === null || !cols.some(function (c) { return c.key === k; })); }).length, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
 	}
 	// ---- FOUR MODES, AND THE PASTE (ROADMAP Task 690; Tom, 2026-09-21, on his own earlier
 	// three-mode spec of 2026-09-18: *"There is another mode, and it is Select. So there are four
@@ -36219,7 +36178,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			anchorEl = rows[box.ar], text, r, c, col, el, wrote = 0, refused = 0, any = false;
 		if (!anchorEl || !cols[box.ac]) { return false; }
 		// What would be broadcast: the pending edit's text, else the anchor's cell. A column that refuses it (a pattern this project lacks) is no reason for a snapshot.
-		var sent = pendingCommit ? String(pendingCommit.value).trim() : String(paneCellInputText(cols[box.ac], anchorEl)).trim(), refs = [];
+		var sent = pendingCommit ? String(pendingCommit.value).trim() : String(paneCellInputText(cols[box.ac], anchorEl)).trim(), refs = [];   // the pre-commit estimate, for the early out only
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
@@ -36239,6 +36198,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		saveUndoSnapshot();
 		if (pendingCommit) { paneCommitCell(pendingCommit, { noSnapshot: true }); }
 		text = paneCellInputText(cols[box.ac], anchorEl);
+		sent = String(text).trim();   // what the commit actually left in the anchor: the refusal below is judged on it
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
@@ -36950,7 +36910,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		 * all"*. So there is nothing here but letting it through.
 		 */
 		table.addEventListener('paste', function (e) {
-			var text, popts;
+			var text;
 			// While a cell is being EDITED, a paste is a text paste into that box and nothing else.
 			// Intercepting there would make it impossible to paste a number into half a value.
 			// This is the line that stays: it is about a caret, not about how many cells there are.
@@ -36959,9 +36919,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			catch (err) { return; }
 			if (!text || !libPasteCells(text).length) { return; }
 			if (e.preventDefault) { e.preventDefault(); }
-			// Decided now: the armed state and the Ctrl+Shift+V mark are read once, at the keystroke (paneTakeAppend()), and the map may arrive a moment later.
-			popts = paneTakeAppend(spec) ? { append: true } : undefined;
-			paneClipCellsThen(spec, text, e.clipboardData, !!(popts && popts.append), function (cells) { panePasteAt(spec, cells, popts); });
+			// The map comes from the paste event's own private type only (see PANE_COLS_TYPE: Ctrl+Shift+V does not carry it).
+			panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), paneTakeAppend(spec) ? { append: true } : undefined);
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
@@ -37375,7 +37334,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			try {
 				if (navigator.clipboard && navigator.clipboard.readText) {
 					navigator.clipboard.readText().then(function (text) {
-						if (libPasteCells(text).length) { paneClipCellsThen(spec, text, null, false, function (cells) { panePasteAt(spec, cells); }); }
+						var cells = libPasteCells(text);   // by position: the async API cannot read a type set on a copy event (see PANE_COLS_TYPE)
+						if (cells.length) { panePasteAt(spec, cells); }
 					}, function () {});
 				}
 			} catch (e) { /* no clipboard access: nothing this menu item can do about it */ }

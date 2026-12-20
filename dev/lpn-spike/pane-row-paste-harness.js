@@ -740,6 +740,9 @@ console.log('\n--- 16. headings with another unit are taken as typed and said; d
 	report(L.cellText('junctions', 'U1', 'elev') === '321', 'a heading of another unit still maps by name, the number as typed', n);
 	report(/Headings with other units: .*\(zz\)\. The numbers were taken as typed/.test(n), 'and the report says which headings carried another unit', n);
 	report(/Cells not changed \(2\)/.test(n), 'the dropped column\'s cells (2 rows) are counted among the cells not changed', n);
+	// a blank trailing heading (an empty spreadsheet column) is no lost data: nothing is counted for it
+	L.pasteAppend('junctions', [hOf('id'), hOf('axis1'), hOf('axis2'), hOf('elev'), ''].join('\t') + '\nU4\t5\t6\t8\t');
+	report(L.cellText('junctions', 'U4', 'elev') === '8' && !/Cells not changed/.test(L.notice()), 'a blank trailing heading column is not counted as cells not changed', L.notice());
 	// an exact heading text is preferred over a bare-name match (no note when the unit matches)
 	L.pasteAppend('junctions', [hOf('id'), hOf('axis1'), hOf('axis2'), hOf('elev')].join('\t') + '\nU3\t5\t6\t9');
 	report(L.cellText('junctions', 'U3', 'elev') === '9' && !/other units/.test(L.notice()), 'a heading with this table\'s own unit gives no unit note', L.notice());

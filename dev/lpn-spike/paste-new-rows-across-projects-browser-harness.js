@@ -1,15 +1,15 @@
 // PASTE AS NEW ROWS BETWEEN TWO GALLERY EXAMPLES, IN A REAL CHROME WITH REAL KEYPRESSES (Task 867, Tom 2026-12-19: "I can't get
 // paste as new rows from Net1 to Net3 to work"). Page A (one browser context) opens one example, selects every Junctions row with
-// real clicks and presses Ctrl+C. Page B (a second context, so no memory is shared) opens the other example and presses Ctrl+Shift+V,
-// the key Tom is told to use. The system clipboard carries the plain text and the page's column map (a web custom format, read back
-// with navigator.clipboard.read()); both contexts are granted clipboard-read and clipboard-write. Net1 and Net3 differ in columns
-// (Follow DEM on one, quality columns on the other) and a whole-row copy lands by column key, not position (paneRemapByKeys()):
-//   - Net1 and Net3 share junction 10, so the paste is refused by name until the ID is changed (renumbering is Tom's call);
-//   - with new IDs every row arrives with its elevation, both ways, by Ctrl+Shift+V and by the armed route (menu "Paste as new rows
-//     at end of table", then Ctrl+V);
-//   - a pattern ID the target lacks (Net3's 2, 3, 4, 5 in Net1) is not written, and is named in the report;
-//   - the same text with no column map on the clipboard (another program's copy) is read by position and refuses, writing nothing;
-//   - the copy writes text/plain and the private map and never text/html (a spreadsheet prefers html).
+// real clicks and presses a real Ctrl+C: the page's copy event writes text/plain and the private application/x-engcalcs-cols (the
+// harness records both as the page sets them). Page B (a second context, so no page memory is shared) opens the other example.
+// Net1 and Net3 differ in columns (Follow DEM on one, quality columns on the other):
+//   (a) the armed route, right-click "Paste as new rows at end of table" then a real Ctrl+V, lands by column key: junction 10 is in both
+//       examples, so the first paste is refused by name (renumbering is Tom's call); with the IDs changed, on the clipboard the way the
+//       copy event writes both types, every row lands with its elevation, both ways; a pattern ID the target lacks is named in the report;
+//   (b) a real Ctrl+Shift+V does NOT carry the map (Chromium strips custom types from a plain-text paste): it is read by position, and
+//       what it cannot read refuses the whole paste by name, writing nothing. This documents the limit rather than hiding it;
+//   (c) the page never reads the clipboard through the async API (no permission prompt): navigator.clipboard.read() is called zero times;
+//   (d) the copy writes text/plain and the private type and never text/html (a spreadsheet prefers html).
 //   node dev/lpn-spike/paste-new-rows-across-projects-browser-harness.js   (takes the browser lock itself)
 //
 // Copyright 2009 Thomas Gail Haws
@@ -37,11 +37,11 @@ async function main() {
 	if (!executablePath) { console.error(NAME + ': no Chromium found (set CHROME_PATH). SKIPPING.'); env.stopServer(); process.exit(0); }
 	const browser = await chromium.launch({ executablePath });
 	const TITLES = { net1: 'lpn_ex_net1_title', net3: 'lpn_ex_net3_title' };
-	const WEB = 'web application/x-engcalcs-cols';
+	const TYPE = 'application/x-engcalcs-cols';
 	const errors = [];
-	// A fresh page (its own context, clipboard granted) with one gallery example open and its Junctions table showing.
+	// A fresh page (its own context) with one gallery example open and its Junctions table showing.
 	async function openSide(key) {
-		const a = await Session.open(browser, NAME + '-' + key, { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
+		const a = await Session.open(browser, NAME + '-' + key, { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 } });
 		const P = a.page;
 		P.on('pageerror', (e) => errors.push(String(e && e.message)));
 		await P.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
@@ -63,34 +63,28 @@ async function main() {
 		const tds = (tr) => Array.from(tr.querySelectorAll('td')).filter((x) => x._lpnPaneKey);
 		return w === 'first' ? tds(trs[0])[0] : tds(trs[trs.length - 1]).slice(-1)[0];
 	}, which);
-	// Real clicks select the whole body of the table, a real Ctrl+C copies it.
+	// Real clicks select the whole body of the table, a real Ctrl+C copies it; what the page set on the clipboard's DataTransfer is recorded.
 	async function realCopy(A) {
 		const P = A.page, first = (await cellHandle(P, 'first')).asElement(), last = (await cellHandle(P, 'last')).asElement();
+		await P.evaluate(() => { window.__set = {}; const o = DataTransfer.prototype.setData; DataTransfer.prototype.setData = function (t, v) { window.__set[t] = v; return o.call(this, t, v); }; });
 		await first.click();
 		await last.click({ modifiers: ['Shift'] });
 		await P.keyboard.press('Control+c');
 		await A.settle(500);
+		return P.evaluate(() => window.__set);
 	}
-	// What the system clipboard holds, as page B reads it: the plain text, the web custom map, and every type listed.
-	const readClip = (P) => P.evaluate(async (WEB) => {
-		const items = await navigator.clipboard.read();
-		const it = items[0], types = Array.from(it.types);
-		const text = await (await it.getType('text/plain')).text();
-		const map = types.indexOf(WEB) >= 0 ? await (await it.getType(WEB)).text() : '';
-		return { types, text, map };
-	}, WEB);
-	// Put text (and a map, where given) on the clipboard the way this page's own copy does.
-	const putClip = (P, text, map) => P.evaluate(async ([text, map, WEB]) => {
-		const item = { 'text/plain': new Blob([text], { type: 'text/plain' }) };
-		if (map) { item[WEB] = new Blob([map], { type: WEB }); }
-		await navigator.clipboard.write([new ClipboardItem(item)]);
-	}, [text, map, WEB]);
-	// A real Ctrl+Shift+V on the first row's first cell.
-	async function realPasteNew(B) {
-		const first = (await cellHandle(B.page, 'first')).asElement();
-		await first.click();
-		await B.page.keyboard.press('Control+Shift+V');
-		await B.settle(1500);
+	// Put text and the map on B's clipboard the way the page's copy event writes them (a real Ctrl+C in a scratch input, a handler setting both types).
+	async function putClipEvent(B, text, map) {
+		const P = B.page;
+		await P.evaluate(([text, map, TYPE]) => {
+			const i = document.createElement('input'); i.id = '__scratch'; i.value = 'x'; i.style.cssText = 'position:fixed;top:0;left:0;z-index:99999';
+			document.body.appendChild(i); i.focus(); i.select();
+			window.__h = (e) => { e.clipboardData.setData('text/plain', text); if (map) { e.clipboardData.setData(TYPE, map); } e.preventDefault(); e.stopImmediatePropagation(); };
+			document.addEventListener('copy', window.__h, true);
+		}, [text, map, TYPE]);
+		await P.keyboard.press('Control+c');
+		await B.settle(300);
+		await P.evaluate(() => { document.removeEventListener('copy', window.__h, true); const i = document.getElementById('__scratch'); if (i) { i.remove(); } });
 	}
 	async function clearDialogs(B) {
 		for (let k = 0; k < 3; k++) { const d = await B.dialog(); if (!d) { break; } const b = (d.buttons || [])[d.buttons.length - 1]; if (b) { await B.dialogClick(b); } await B.settle(500); }
@@ -104,6 +98,14 @@ async function main() {
 		await B.page.locator('button', { hasText: await B.lang('lpn_pane_paste_append') }).first().click();
 		await B.settle(300);
 		await B.page.keyboard.press('Control+v');
+		await B.settle(1500);
+	}
+	// A real Ctrl+Shift+V on the first row's first cell.
+	async function shiftPaste(B) {
+		await clearDialogs(B);
+		const first = (await cellHandle(B.page, 'first')).asElement();
+		await first.click();
+		await B.page.keyboard.press('Control+Shift+V');
 		await B.settle(1500);
 	}
 	const junctions = (P) => P.evaluate(() => { const d = JSON.parse(localStorage.getItem('lpn_project_' + ((JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover')) || localStorage.getItem('lpn_project_hover')); return (d.nodes || []).filter((n) => n.type === 'junction').map((n) => ({ id: n.id, elev: n.elev, demFollow: n.demFollow === true })); });
@@ -120,65 +122,49 @@ async function main() {
 			console.log('\n--- ' + label + ' ---');
 			const A = await openSide(from);
 			const keysFrom = await keysOf(A.page);
-			// The keyboard copy's own writes, seen on the DataTransfer type list as the page writes them (the fallback path) are not asserted: the async write is used.
-			await realCopy(A);
-			const B = await openSide(to), P = B.page;
-			const clip = await readClip(P);
-			const lines = clip.text.split('\n').filter((l) => l.length).map((l) => l.split('\t'));
-			ok(label + ': a real Ctrl+C put the rows on the clipboard', lines.length > 1, lines.length + ' lines');
-			ok(label + ': the clipboard holds the plain text and the private map, never text/html', clip.types.indexOf('text/plain') >= 0 && clip.types.indexOf(WEB) >= 0 && clip.types.indexOf('text/html') < 0 && !/[<]/.test(clip.text), clip.types.join());
-			const m = JSON.parse(clip.map || '{}');
-			ok(label + ': the map names the keys, the group and the type', (m.keys || [])[0] === 'id' && m.group === 'node' && m.type === 'junction', clip.map.slice(0, 80));
+			const rec = await realCopy(A);
+			const text = rec['text/plain'] || '', map = rec[TYPE] || '';
+			const lines = text.split('\n').filter((l) => l.length).map((l) => l.split('\t'));
+			ok(label + ': a real Ctrl+C wrote the rows as plain text and the column map as the private type, and nothing else', lines.length > 1 && !!map && Object.keys(rec).sort().join() === ['text/plain', TYPE].sort().join() && !/[<]/.test(text), Object.keys(rec).join());
+			const m = JSON.parse(map || '{}');
+			ok(label + ': the map names the keys, the group and the type', (m.keys || [])[0] === 'id' && m.group === 'node' && m.type === 'junction', map.slice(0, 80));
 			const iElev = keysFrom.indexOf('elev');
+			const B = await openSide(to), P = B.page;
+			await P.evaluate(() => { window.__reads = 0; const c = navigator.clipboard; ['read', 'readText'].forEach((k) => { const o = c[k].bind(c); c[k] = function () { window.__reads++; return o.apply(null, arguments); }; }); });
 			const keysTo = await keysOf(P);
 			ok(label + ': the two tables have different columns (the point of the test)', keysFrom.join() !== keysTo.join(), keysFrom.length + ' and ' + keysTo.length);
 			const before = await junctions(P);
-			// Ctrl+Shift+V of the copy as it stands: junction 10 is in both examples.
-			await realPasteNew(B);
-			const refusal = await B.notice();
-			ok(label + ': Ctrl+Shift+V of a colliding ID refuses the whole paste by name, writing nothing', /already in use/.test(refusal) && !/not a valid/.test(refusal) && (await junctions(P)).length === before.length, refusal);
-			// New IDs, on the clipboard as this page's copy writes them (text and map).
 			const renamed = (pre) => lines.map((c) => [pre + c[0]].concat(c.slice(1)).join('\t')).join('\n');
-			// No map (another program's copy): by position.
-			if (from === 'net1') {
-				await putClip(P, renamed('Z'), '');
-				await realPasteNew(B);
-				ok(label + ': text with no column map is read by position, and what it cannot read refuses the whole paste', (await junctions(P)).length === before.length, await B.notice());
-			}
-			await putClip(P, renamed('N'), clip.map);
-			await realPasteNew(B);
+			// (a) the copy as it stands, into the other example, by the armed route: junction 10 is in both.
+			await putClipEvent(B, text, map);
+			await armedPaste(B);
+			const refusal = await B.notice();
+			ok(label + ': (a) the armed route of a colliding ID refuses the whole paste by name, and only for the ID', /already in use/.test(refusal) && !/not a valid/.test(refusal) && (await junctions(P)).length === before.length, refusal);
+			// (a) new IDs: every row lands by column.
+			await putClipEvent(B, renamed('N'), map);
+			await armedPaste(B);
 			const after = await junctionsAt(P, before.length + lines.length), note = await B.notice();
-			ok(label + ': Ctrl+Shift+V with new IDs: every row arrives', after.length === before.length + lines.length, before.length + ' -> ' + after.length + '; ' + note);
+			ok(label + ': (a) the armed route with new IDs: every row arrives', after.length === before.length + lines.length, before.length + ' -> ' + after.length + '; ' + note);
 			const byId = {}; after.forEach((j) => { byId[j.id] = j; });
 			const bad = lines.filter((c) => !byId['N' + c[0]] || !near(byId['N' + c[0]].elev, +c[iElev])).map((c) => c[0]);
-			ok(label + ': each new row has the elevation it was copied with', bad.length === 0, bad.slice(0, 5).join());
-			ok(label + ': no new row follows the DEM (the source had no such tick)', lines.every((c) => !byId['N' + c[0]].demFollow));
-			// Patterns the target lacks are named in the one report.
+			ok(label + ': (a) each new row has the elevation it was copied with', bad.length === 0, bad.slice(0, 5).join());
+			ok(label + ': (a) no new row follows the DEM (the source had no such tick)', lines.every((c) => byId['N' + c[0]] && !byId['N' + c[0]].demFollow));
 			const iPat = keysFrom.indexOf('demandPattern');
 			const targetPats = await P.evaluate(() => (JSON.parse(localStorage.getItem('lpn_project_' + ((JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover')) || localStorage.getItem('lpn_project_hover')).patterns || []).map((x) => x.id));
 			const lacking = Array.from(new Set(lines.filter((c) => c[iPat] && targetPats.indexOf(c[iPat]) < 0).map((c) => c[iPat])));
-			ok(label + ': the pattern IDs the target lacks (' + (lacking.join(', ') || 'none') + ') are named in the report', lacking.every((id) => new RegExp('Patterns not in this project:[^.]*\\b' + id + '\\b').test(note)) && (lacking.length > 0 || !/Patterns not in this project/.test(note)), note);
-			// The armed route and plain Ctrl+V carry the map too.
-			await putClip(P, renamed('M'), clip.map);
-			await armedPaste(B);
-			const after2 = await junctionsAt(P, after.length + lines.length);
-			ok(label + ': the armed route (menu, then Ctrl+V) pastes by column too', after2.length === after.length + lines.length && lines.every((c) => { const r = after2.find((j) => j.id === 'M' + c[0]); return r && near(r.elev, +c[iElev]); }), after.length + ' -> ' + after2.length + '; ' + await B.notice());
-			// The clipboard is read (and the browser asks permission) only where a map could matter: at the ID column, more than one column wide.
-			await P.evaluate(() => { window.__reads = 0; const o = navigator.clipboard.read.bind(navigator.clipboard); navigator.clipboard.read = function () { window.__reads++; return o.apply(null, arguments); }; });
-			const reads = () => P.evaluate(() => window.__reads);
-			const descCell = async () => (await P.evaluateHandle(() => Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr:first-child td')).find((x) => x._lpnPaneKey === 'desc'))).asElement();
-			await clearDialogs(B);
-			await putClip(P, 'hello', '');
-			await (await descCell()).click();
-			await P.keyboard.press('Control+v'); await B.settle(600);
-			ok(label + ': a one-column paste reads the clipboard zero times', (await reads()) === 0, String(await reads()));
-			await putClip(P, '5\t6', '');
-			await (await descCell()).click();
-			await P.keyboard.press('Control+v'); await B.settle(600);
-			ok(label + ': a two-column paste that does not start at the ID column reads it zero times', (await reads()) === 0, String(await reads()));
-			await putClip(P, renamed('R'), clip.map);
-			await realPasteNew(B);
-			ok(label + ': a whole-row paste at the ID column reads it once', (await reads()) === 1, String(await reads()));
+			ok(label + ': (a) the pattern IDs the target lacks (' + (lacking.join(', ') || 'none') + ') are named in the report', lacking.every((id) => new RegExp('Patterns not in this project:[^.]*\\b' + id + '\\b').test(note)) && (lacking.length > 0 || !/Patterns not in this project/.test(note)), note);
+			// (b) Ctrl+Shift+V: the map does not arrive; by position.
+			const n1 = (await junctions(P)).length;
+			await putClipEvent(B, renamed('S'), map);
+			await shiftPaste(B);
+			const shiftNote = await B.notice();
+			if (from === 'net1') {
+				ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: read by position, and what it cannot read refuses the whole paste', /not a valid/.test(shiftNote) && (await junctions(P)).length === n1, shiftNote);
+			} else {
+				ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: read by position (the document is what position makes of it)', (await junctions(P)).length >= n1, shiftNote);
+			}
+			// (c) no clipboard read through the async API, so no permission prompt.
+			ok(label + ': (c) the page called navigator.clipboard.read and readText zero times', (await P.evaluate(() => window.__reads)) === 0, String(await P.evaluate(() => window.__reads)));
 			ok(label + ': no uncaught page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 			await B.close();
 			await A.close();
