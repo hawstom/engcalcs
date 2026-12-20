@@ -78,7 +78,7 @@ const L = loadLoopedNetwork(
 	"\t\tselectCell: function (id, elId, key) { paneTableById(id).sel = { aId: elId, aKey: key, fId: elId, fKey: key }; },\n" +
 	"\t\tsel: function (id) { return paneTableById(id).sel; },\n" +
 	"\t\tcellText: function (id, elId, key) { var s = paneTableById(id),\n" +
-	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0];\n" +
+	"\t\t\tel = paneTableRowsInOrder(s).filter(function (x) { return x.id === elId; })[0];\n" +
 	"\t\t\treturn paneCellText(paneColByKey(s, key), el); },\n" +
 	"\t\tsetCell: function (id, elId, key, v) { var s = paneTableById(id),\n" +
 	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0];\n" +
@@ -863,10 +863,14 @@ console.log('\n--- 19. a whole-row paste by position of another width asks first
 	r = L.pasteAppend('junctions', row('X2', n - 1));
 	report(r && r.asked, 'rows one column narrower ask too');
 	fire(dlgButton(PC.lpn_cancel), 'click');
-	// narrower in a table whose columns never come and go mid-row (Shapes: Active was put last, Task 831): an older sheet lands by position, nothing asked
-	const ns = L.headings('shapes').length;
-	r = L.pasteAppend('shapes', Array.from({ length: ns - 1 }, (_, i) => (i === 0 ? 'SN1' : i === 3 ? '1/2|3/4' : i === 2 ? '0' : '')).join('\t'));
-	report(r && !r.asked, 'a Shapes row one column narrower (no Active) asks nothing', JSON.stringify(r) + ' ' + L.headings('shapes').map((h) => h.key).join() + ' ' + L.notice());
+	// Shapes' own columns less Active (put last, Task 831): by position, nothing asked, each cell in its column; the junction case above still asks
+	{
+		const sk = L.headings('shapes').map((h) => h.key), sRow = (id, k) => sk.slice(0, k).map((key) => (key === 'id' ? id : key === 'desc' ? 'Pond' : key === 'closed' ? '0' : key === 'verts' ? '1/2|3/4' : '')).join('\t');
+		r = L.pasteAppend('shapes', sRow('SN1', sk.length - 1));
+		const made = !r.asked && L.tableOrder('shapes').indexOf('SN1') >= 0;
+		if (r && r.asked) { fire(dlgButton(PC.lpn_cancel), 'click'); }
+		report(made && L.cellText('shapes', 'SN1', 'desc') === 'Pond' && L.cellText('shapes', 'SN1', 'verts') === '1/2|3/4', 'a Shapes sheet without Active lands by position, nothing asked', JSON.stringify(r) + ' ' + sk.join());
+	}
 	// equal width: nothing asked
 	r = L.pasteAppend('junctions', row('X3', n));
 	report(r && !r.asked && !!L.nodeById('X3'), 'equal width asks nothing');

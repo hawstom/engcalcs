@@ -35895,14 +35895,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	/**
 	 * **A WHOLE-ROW PASTE BY POSITION INTO A TABLE OF ANOTHER WIDTH ASKS FIRST** (Perry, 2026-12-19: Net3's rows by position into a new project added 92 rows with Base demand
 	 * in the wrong column and no refusal, because no cell happened to fail). Without a column map or a heading line the columns are read by position, and where the paste
-	 * looks like a whole row (wider than the table, or, where paneNarrowRisk(), within three quarters of its width) of another width, the position is a guess; it is put to the clerk in the overflow
+	 * looks like a whole row (wider than the table, or within three quarters of its width) of another width, the position is a guess; it is put to the clerk in the overflow
 	 * question's own shape. A short paste (ID, X, Y of a spreadsheet) is never asked: that is the ordinary use of paste as new rows. The answer is kept on the pasted cells.
 	 */
-	// A narrower whole row is asked about only in a table whose columns come and go mid-row (Follow DEM, the water-quality columns: `when`) or where the user hid
-	// one, so the sheet's cells may sit one column off. Elsewhere every added column was put last (Active, Task 831), and an older, narrower sheet lands by position.
-	function paneNarrowRisk(spec, cols) {
+	// The one narrower sheet read by position without asking: the table's own columns less Active, which was put last so such a sheet still lands (Task 831).
+	// Only where the columns shown are exactly the declared ones, in order (none comes and goes by `when`, none hidden, moved, added, or a scenario column).
+	function paneSansActiveSheet(spec, cols, srcCols) {
 		var all = spec.cols || [];
-		return all.some(function (c, i) { return c.when && i < all.length - 1; }) || paneColsAll(spec).length !== cols.length;
+		return srcCols === cols.length - 1 && all.length === cols.length && all[all.length - 1].key === 'active' &&
+			all.every(function (c, i) { return !c.when && cols[i].key === c.key; });
 	}
 	function paneAskWidth(spec, raw, n, m, append) {
 		var pc = EngCalcs.pageConfig || {},
@@ -36019,7 +36020,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
 		// By position, no map, no heading line, from the ID column, looking like whole rows of another width: ask before writing.
 		var srcRaw = (opts && opts.raw) || cells;
-		if (!clip && !lineOffset && !srcRaw.ecWidthOk && overflow !== 'check' && box.c0 === 0 && srcCols > 1 && srcCols !== cols.length && (srcCols > cols.length || (paneNarrowRisk(spec, cols) && srcCols * 4 >= cols.length * 3))) {
+		if (!clip && !lineOffset && !srcRaw.ecWidthOk && overflow !== 'check' && box.c0 === 0 && srcCols > 1 && srcCols !== cols.length && (srcCols > cols.length || srcCols * 4 >= cols.length * 3) && !paneSansActiveSheet(spec, cols, srcCols)) {
 			return paneAskWidth(spec, srcRaw, srcCols, cols.length, !!(opts && opts.append));
 		}   // the copy's columns this table has none for are counted, not lost
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
