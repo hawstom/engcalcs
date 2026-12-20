@@ -2405,10 +2405,10 @@ var EngCalcs = EngCalcs || {};
 				'background:#0f0;color:#000;border:0;padding:1px 6px;cursor:pointer';
 			copyBtn.addEventListener('click', function () {
 				var txt = perfDebugRowsText(perfDebugEl);
-				if (libCopyOut(txt)) {
+				libCopyOut(txt, function () {
 					copyBtn.textContent = 'copied';
 					setTimeout(function () { copyBtn.textContent = 'copy'; }, 700);
-				}
+				});
 			});
 			document.body.appendChild(perfDebugEl);
 			document.body.appendChild(copyBtn);
@@ -34276,14 +34276,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				note.textContent += ' ' + (pc.lpn_pane_paste_here || 'Select this area and paste rows from a spreadsheet to add them.');
 				note.className += ' lpn-pane-paste-target';
 				note.addEventListener('paste', function (e) {
-					var text, cells;
+					var text;
 					try { text = e.clipboardData && e.clipboardData.getData('text/plain'); }
 					catch (err) { return; }
-					if (!text) { return; }
-					cells = paneClipCells(text, paneClipRead(e.clipboardData));
-					if (!cells.length) { return; }
+					if (!text || !libPasteCells(text).length) { return; }
 					if (e.preventDefault) { e.preventDefault(); }
-					panePasteAt(spec, cells, { append: true });
+					paneClipCellsThen(text, e.clipboardData, function (cells) { panePasteAt(spec, cells, { append: true }); });
 				});
 			}
 			// **FOCUSABLE EVEN WITH NOTHING TO PASTE INTO, AND EVEN UNDER A FILTER** (Task 690,
@@ -35176,12 +35174,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * **THE COPY CARRIES ITS COLUMNS' KEYS, BESIDE THE PLAIN TEXT, IN A TYPE NO SPREADSHEET READS** (Task 867, Tom 2026-12-19: Net1's Junctions would not
 	 * paste as new rows into Net3's). Which columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality
 	 * columns where there is quality data), and a copy has no heading line, so a paste by position put Base demand in Follow DEM. This page's own copy
-	 * therefore also writes `application/x-engcalcs-cols`, JSON `{keys, group, type}`, and **nothing else beside the plain text**: a spreadsheet
-	 * prefers text/html when it finds one and would re-read the values (spaces, tabs, numbers), so no html is ever written. The plain text is exactly
-	 * what it always was. A paste that finds the type, from the same kind of table, starting at the ID column, puts each cell in the column of its own
-	 * key (paneRemapByKeys()); anything else, a spreadsheet's cells included, pastes by position as it always did. The clipboard carries the keys, so
-	 * another tab and a reload make no difference. The right-click Paste reads the clipboard through the async API, which cannot read a private type,
-	 * so it pastes by position (Ctrl+V and Ctrl+Shift+V, which raise a paste event, carry the keys).
+	 * therefore also writes a private column map, JSON `{keys, group, type}`, and **nothing else beside the plain text**: a spreadsheet prefers text/html
+	 * when it finds one and would re-read the values (spaces, tabs, numbers), so no html is ever written, and the plain text is exactly what it always was.
+	 *
+	 * **TWO WAYS TO CARRY IT, BECAUSE NO ONE WAY REACHES EVERY DOOR (measured in Chromium 151).** A custom type set on a copy EVENT's clipboardData reaches a
+	 * plain Ctrl+V paste event but is stripped from Ctrl+Shift+V (Chromium's paste-as-plain-text), and the async API never sees it. A type written with
+	 * navigator.clipboard.write as `web application/x-engcalcs-cols` is read back by navigator.clipboard.read() and is never in a paste event. So the copy
+	 * writes the async one (and falls back to the copy event's private type where the async write is refused or unsupported), and the paste, whichever key or
+	 * menu raised it, takes the text from the paste event and asks navigator.clipboard.read() for the map (paneClipMapAsync()), using it only when the text read
+	 * back is the text pasted. Where the read is refused (the browser's own permission prompt, asked once) or missing, the paste is by position as it always
+	 * was. A paste that finds a map, from the same kind of table, starting at the ID column, puts each cell in the column of its own key (paneRemapByKeys()).
 	 */
 	var PANE_COLS_TYPE = 'application/x-engcalcs-cols';
 	function paneClipMeta(spec, cols, box) {
@@ -35203,22 +35205,62 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneClipRead(dt) {
 		try { return dt && dt.getData ? dt.getData(PANE_COLS_TYPE) : ''; } catch (err) { return ''; }
 	}
-	// Copy from a menu or a key: the page's own copy event, raised inside the gesture, writes both types in one handler (document.execCommand('copy')),
-	// so it is the same bytes the keyboard's copy writes. Where the browser refuses, the plain text goes through libCopyOut() and its manual fallback.
+	var PANE_COLS_WEB = 'web ' + PANE_COLS_TYPE;
+	// Copy from a menu or a key. The async write carries both types (the map as a web custom format); where it is missing or refused, the page's own copy
+	// event, raised inside the gesture with document.execCommand('copy'), writes the plain text and the private type in one handler; where that is refused too,
+	// the plain text goes through libCopyOut() and its manual fallback.
 	function paneCopyOut(spec, rows, cols, box) {
 		var text = paneCopyTsv(spec, rows, cols, box), meta = paneClipMeta(spec, cols, box), done = false;
-		function h(e) {
+		function viaEvent() {
+			function h(e) {
+				document.removeEventListener('copy', h, true);
+				try {
+					e.clipboardData.setData('text/plain', text);
+					e.clipboardData.setData(PANE_COLS_TYPE, meta);
+					e.preventDefault(); e.stopImmediatePropagation(); done = true;
+				} catch (err) { /* the plain copy below */ }
+			}
+			document.addEventListener('copy', h, true);
+			try { document.execCommand('copy'); } catch (e) { /* the plain copy below */ }
 			document.removeEventListener('copy', h, true);
-			try {
-				e.clipboardData.setData('text/plain', text);
-				e.clipboardData.setData(PANE_COLS_TYPE, meta);
-				e.preventDefault(); e.stopImmediatePropagation(); done = true;
-			} catch (err) { /* the plain copy below */ }
+			if (!done) { libCopyOut(text); }
 		}
-		document.addEventListener('copy', h, true);
-		try { if (document.execCommand('copy') && done) { return true; } } catch (e) { /* the plain copy below */ }
-		document.removeEventListener('copy', h, true);
-		return libCopyOut(text);
+		try {
+			if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && navigator.clipboard.write) {
+				var item = {};
+				item['text/plain'] = new Blob([text], { type: 'text/plain' });
+				item[PANE_COLS_WEB] = new Blob([meta], { type: PANE_COLS_WEB });
+				navigator.clipboard.write([new ClipboardItem(item)]).then(function () {}, viaEvent);
+				return true;
+			}
+		} catch (e) { /* the copy event below */ }
+		viaEvent();
+		return done;
+	}
+	// The clipboard's column map for the text a paste just brought, from the async API: `cb(clip)` with the map, or `cb(null)` where the clipboard holds none, its text is
+	// not the text pasted (it changed meanwhile), or the read is missing or refused. Called exactly once.
+	function paneClipMapAsync(text, cb) {
+		var norm = function (t) { return String(t || '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''); };
+		try {
+			if (navigator.clipboard && navigator.clipboard.read) {
+				navigator.clipboard.read().then(function (items) {
+					var it = null, i;
+					for (i = 0; i < items.length; i++) { if (items[i].types.indexOf(PANE_COLS_WEB) >= 0 && items[i].types.indexOf('text/plain') >= 0) { it = items[i]; break; } }
+					if (!it) { return null; }
+					return Promise.all([it.getType('text/plain').then(function (b) { return b.text(); }), it.getType(PANE_COLS_WEB).then(function (b) { return b.text(); })]).then(function (v) {
+						return norm(v[0]) === norm(text) ? paneClipKeys(v[1]) : null;
+					});
+				}).then(function (clip) { cb(clip || null); }, function () { cb(null); });
+				return;
+			}
+		} catch (e) { /* by position */ }
+		cb(null);
+	}
+	// A paste's cells with the column map attached from wherever it can be had: the paste event's own private type, else the async read; then `go(cells)`.
+	function paneClipCellsThen(text, dt, go) {
+		var cells = paneClipCells(text, paneClipRead(dt));
+		if (cells.ecClip || !cells.length) { go(cells); return; }
+		paneClipMapAsync(text, function (clip) { if (clip) { cells.ecClip = clip; } go(cells); });
 	}
 	/**
 	 * **COPY WITH COLUMN HEADINGS CARRIES ITS COLUMNS' NAMES, AND A PASTE USES THEM** (the same cause as the keys above): a first line whose first cell is the
@@ -35227,24 +35269,34 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * the first line is not a heading line of this kind (then paneIsHeadingLine() and position apply as before).
 	 */
 	function paneHeadingKeys(cols, box, line) {
-		var pc = EngCalcs.pageConfig || {}, used = {}, keys = [], hit = 0, named = 0, bare = function (t) { return String(t).replace(/\s*\([^()]*\)\s*$/, '').trim().toLowerCase(); };
+		var pc = EngCalcs.pageConfig || {}, used = {}, keys = [], hit = 0, named = 0, units = [],
+			bare = function (t) { return String(t).replace(/\s*\([^()]*\)\s*$/, '').trim().toLowerCase(); },
+			labelOf = function (c) { return (typeof c.label === 'function') ? c.label() : (pc[c.label] || c.key); };
 		if (box.c0 !== 0 || !line.length) { return null; }
 		line.forEach(function (t) {
-			var k = null, i, c, label;
+			var k = null, i, c, exact = false;
 			t = String(t === undefined ? '' : t).trim();
 			if (t) {
 				named++;
+				// The heading as the table writes it (unit and all) first; only then the name alone, so two columns of one name keep their units apart.
+				for (i = 0; i < cols.length && k === null; i++) {
+					if (!used[cols[i].key] && t.toLowerCase() === paneHeadingText(cols[i]).toLowerCase()) { k = cols[i].key; exact = true; }
+				}
 				for (i = 0; i < cols.length && k === null; i++) {
 					c = cols[i];
-					if (used[c.key]) { continue; }
-					label = (typeof c.label === 'function') ? c.label() : (pc[c.label] || c.key);
-					if (t.toLowerCase() === paneHeadingText(c).toLowerCase() || bare(t) === bare(label)) { k = c.key; }
+					if (!used[c.key] && (bare(t) === bare(labelOf(c)))) { k = c.key; }
 				}
-				if (k !== null) { used[k] = 1; hit++; }
+				if (k !== null) {
+					used[k] = 1; hit++;
+					// A unit that is not this project's: the numbers are taken as typed (changing a unit reinterprets, never converts), and the report says so.
+					if (!exact && /\([^()]*\)\s*$/.test(t)) { units.push(t); }
+				}
 			}
 			keys.push(k);
 		});
-		return (keys[0] === 'id' && hit * 2 > named) ? keys : null;
+		if (!(keys[0] === 'id' && hit * 2 > named)) { return null; }
+		keys.unitNotes = units;
+		return keys;
 	}
 	/**
 	 * Where the paste carries keys (paneClipCells()), from the same kind of table and starting at the ID column, each cell goes to the column of its
@@ -35262,7 +35314,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (last < 0) { return null; }
 		cols.forEach(function (c, i) { if (from[c.key] === undefined) { skips[i] = true; } });
 		width = last + 1;
-		return { skips: skips, width: width, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
+		return { skips: skips, width: width, dropped: cells.length * clip.keys.filter(function (k) { return !k || !cols.some(function (c) { return c.key === k; }); }).length, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
 	}
 	// ---- FOUR MODES, AND THE PASTE (ROADMAP Task 690; Tom, 2026-09-21, on his own earlier
 	// three-mode spec of 2026-09-18: *"There is another mode, and it is Select. So there are four
@@ -35917,10 +35969,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var demFollowPasting = 0;
 	// The IDs a paste's cells named that the project does not have (a demand pattern): collected, and said once in the paste's own report.
 	var paneRefusedRefs = null;
+	// The sentence for the IDs a bulk write refused (each once), or ''.
+	function paneRefsSentence(ids) {
+		var pc = EngCalcs.pageConfig || {}, u = (ids || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+		return u.length ? String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left as they were.').replace('{ids}', u.join(', ')) : '';
+	}
+	// Runs `fn` with a collector for refused IDs: the outer one when a bulk write is already collecting (a paste's dialog re-run), else its own.
+	function paneCollectRefs(fn) {
+		var outer = paneRefusedRefs;
+		if (!outer) { paneRefusedRefs = []; }
+		try { return fn(); } finally { paneRefusedRefs = outer; }
+	}
 	function panePasteAt(spec, cells, opts) {
 		demFollowPasting++;
-		paneRefusedRefs = [];
-		try { return panePasteAtRun(spec, cells, opts); } finally { demFollowPasting--; paneRefusedRefs = null; }
+		try { return paneCollectRefs(function () { return panePasteAtRun(spec, cells, opts); }); } finally { demFollowPasting--; }
 	}
 	function panePasteAtRun(spec, cells, opts) {
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
@@ -35948,14 +36010,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		clip = cells.ecClip;
 		if (!clip && cells.length > 1) {
 			var hk = paneHeadingKeys(cols, box, cells[0]);
-			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '' }; cells = cells.slice(1); lineOffset = 1; }
+			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '', unitNotes: hk.unitNotes }; cells = cells.slice(1); lineOffset = 1; }
 		}
 		if (!lineOffset && cells.length > 1 && paneIsHeadingLine(cells[0], cols, box.c0)) { cells = cells.slice(1); lineOffset = 1; }
 		srcRows = cells.length;
 		cells.forEach(function (line2) { srcCols = Math.max(srcCols, line2.length); });
 		if (!srcCols) { return null; }
 		gap = paneRemapByKeys(spec, cols, box, cells, clip) || { skips: {} };
-		if (gap.cells) { cells = gap.cells; srcCols = gap.width; }
+		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }   // the copy's columns this table has none for are counted, not lost
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
 		extra = Math.max(0, box.r0 + nRows - rows.length);
@@ -36054,9 +36116,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pasteTail = (pasteScn && !pasteScn.isBase && (wrote || created.length))
 			? ' ' + String(pc.lpn_pane_pasted_scenario || 'These values are overrides in the scenario {scenario}.').split('{scenario}').join(scenarioDisplayName(pasteScn))
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
-		if (paneRefusedRefs && paneRefusedRefs.length) {
-			pasteTail += ' ' + String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left as they were.')
-				.replace('{ids}', paneRefusedRefs.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '));
+		if (paneRefusedRefs && paneRefusedRefs.length) { pasteTail += ' ' + paneRefsSentence(paneRefusedRefs); }
+		if (clip && clip.unitNotes && clip.unitNotes.length) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.').replace('{cols}', clip.unitNotes.join(', '));
 		}
 		if (created.length) {
 			setNotice(String(refused + dropped
@@ -36150,11 +36212,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec), pc = EngCalcs.pageConfig || {},
 			anchorEl = rows[box.ar], text, r, c, col, el, wrote = 0, refused = 0, any = false;
 		if (!anchorEl || !cols[box.ac]) { return false; }
+		// What would be broadcast: the pending edit's text, else the anchor's cell. A column that refuses it (a pattern this project lacks) is no reason for a snapshot.
+		var sent = pendingCommit ? String(pendingCommit.value).trim() : String(paneCellInputText(cols[box.ac], anchorEl)).trim(), refs = [];
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
 				col = cols[c];
 				if (col.key === 'id' || paneCellIsPlain(col, rows[r]) || !col.set) { continue; }
+				if (col.refuses && col.refuses(rows[r], sent)) { refs.push(sent); continue; }
 				any = true;
 			}
 		}
@@ -36162,6 +36227,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Nothing to broadcast, but a pending edit on the anchor is still a real, ordinary
 			// commit -- it takes its own snapshot exactly as leaving the cell any other way would.
 			if (pendingCommit) { paneCommitCell(pendingCommit); }
+			if (refs.length) { setNotice(paneRefsSentence(refs)); }
 			return false;
 		}
 		saveUndoSnapshot();
@@ -36176,6 +36242,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// spans the id column still touched N cells the person selected, and {skipped} is
 				// where every one of those "not changed" cells is accounted for, id or read-only alike.
 				if (col.key === 'id') { refused++; continue; }
+				if (col.refuses && col.refuses(el, sent)) { refused++; continue; }
 				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
 			}
 		}
@@ -36185,7 +36252,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		paneSelPaint(spec, paneTableRowsInOrder(spec), paneCols(spec));
 		setNotice(String(pc.lpn_pane_ctrlenter_filled || 'Filled cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (refs.length ? ' ' + paneRefsSentence(refs) : ''));
 		return true;
 	}
 	/**
@@ -36877,18 +36944,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		 * all"*. So there is nothing here but letting it through.
 		 */
 		table.addEventListener('paste', function (e) {
-			var text, cells;
+			var text, popts;
 			// While a cell is being EDITED, a paste is a text paste into that box and nothing else.
 			// Intercepting there would make it impossible to paste a number into half a value.
 			// This is the line that stays: it is about a caret, not about how many cells there are.
 			if (paneInEdit(activeElementSafe())) { return; }
 			try { text = e.clipboardData && e.clipboardData.getData('text/plain'); }
 			catch (err) { return; }
-			if (!text) { return; }
-			cells = paneClipCells(text, paneClipRead(e.clipboardData));
-			if (!cells.length) { return; }
+			if (!text || !libPasteCells(text).length) { return; }
 			if (e.preventDefault) { e.preventDefault(); }
-			panePasteAt(spec, cells, paneTakeAppend(spec) ? { append: true } : undefined);
+			// Decided now: the armed state and the Ctrl+Shift+V mark are read once, at the keystroke (paneTakeAppend()), and the map may arrive a moment later.
+			popts = paneTakeAppend(spec) ? { append: true } : undefined;
+			paneClipCellsThen(text, e.clipboardData, function (cells) { panePasteAt(spec, cells, popts); });
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
@@ -37302,8 +37369,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			try {
 				if (navigator.clipboard && navigator.clipboard.readText) {
 					navigator.clipboard.readText().then(function (text) {
-						var cells = libPasteCells(text);   // by position: the async API cannot read the private column-key type (see PANE_COLS_TYPE)
-						if (cells.length) { panePasteAt(spec, cells); }
+						if (libPasteCells(text).length) { paneClipCellsThen(text, null, function (cells) { panePasteAt(spec, cells); }); }
 					}, function () {});
 				}
 			} catch (e) { /* no clipboard access: nothing this menu item can do about it */ }
@@ -63607,7 +63673,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				v = p.it.v;
 				if (matchSame(v, c.get(dst))) { done[c.key] = true; return; }
-				if (c.refuses && c.refuses(dst, v)) { done[c.key] = true; return; }   // a pattern this project lacks: not written, not counted as changed
+				if (c.refuses && c.refuses(dst, v)) { ctx.skip.pattern++; done[c.key] = true; return; }   // a pattern this project lacks: not written, not counted as changed, said in the report
 				ctx.before();
 				if (!panePresent(v) && !c.bool) { if (!paneWriteCellText(null, c, dst, '')) { return; } }
 				else { c.set(dst, v); }
@@ -63623,7 +63689,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function pastePropertiesRun(targets) {
 		var pc = EngCalcs.pageConfig || {}, els, said, snapped = false, parts = [],
-			ctx = { changed: 0, skip: { breakdown: 0, valve: 0 },
+			ctx = { changed: 0, skip: { breakdown: 0, valve: 0, pattern: 0 },
 				before: function () { if (!snapped) { snapped = true; saveUndoSnapshot(); } } };
 		if (!propClip) { return; }
 		els = pasteTargets(targets).map(matchElOf);
@@ -63636,7 +63702,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			: String(pc.lpn_paste_done_many || 'Pasted properties of {id} to {m} elements. Values changed: {n}.').replace('{m}', String(els.length));
 		parts.push(said.replace('{id}', propClip.id).replace('{n}', String(ctx.changed)));
 		[['breakdown', 'lpn_paste_skip_breakdown', 'Not pasted: {n} (demand is a list of categories).'],
-			['valve', 'lpn_paste_skip_valve', 'Not pasted: {n} (the valve types differ).']].forEach(function (r) {
+			['valve', 'lpn_paste_skip_valve', 'Not pasted: {n} (the valve types differ).'],
+			['pattern', 'lpn_paste_skip_pattern', 'Not pasted: {n} (the pattern is not in this project).']].forEach(function (r) {
 			if (ctx.skip[r[0]]) { parts.push(String(pc[r[1]] || r[2]).replace('{n}', String(ctx.skip[r[0]]))); }
 		});
 		// A paste in a scenario is an ordinary edit there; an alternative it had to create is named.
@@ -75746,16 +75813,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE COPY BOX IS NOT A FALLBACK NOBODY NEEDS.** navigator.clipboard is absent on a page served
 	// over plain http and refused where the gesture is not trusted, and a Copy button that silently
 	// does nothing is worse than no button. The question box hands over the same text, selected.
-	function libCopyOut(text) {
-		var pc = EngCalcs.pageConfig || {};
+	// `done` is called once the text IS on the clipboard (writeText resolved), never before; where it cannot be written the copy box opens instead.
+	function libCopyOut(text, done) {
+		var pc = EngCalcs.pageConfig || {},
+			box = function () { askDialog({ kind: 'copy', text: pc.lpn_library_curve_copy_manual || 'Copy these points', value: text }); };
 		try {
 			if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-				navigator.clipboard.writeText(text).catch(function () { askDialog({ kind: 'copy', text: pc.lpn_library_curve_copy_manual || 'Copy these points', value: text }); });
-				return true;
+				navigator.clipboard.writeText(text).then(function () { if (done) { done(); } }, box);
+				return;
 			}
 		} catch (e) { /* fall through to the prompt */ }
-		askDialog({ kind: 'copy', text: pc.lpn_library_curve_copy_manual || 'Copy these points', value: text });
-		return false;
+		box();
 	}
 	/**
 	 * The grid itself. One row per point, two columns, a remove control per row, and one blank row
@@ -81488,10 +81556,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// close would set a shared value onto elements the user never meant to change.
 			if (v === was) { return; }
 			if (!paneParseCellText(c, v).ok) { input.value = was; return; }
+			// A column that refuses the value for some elements (a pattern this project lacks) writes to the others only, and says which was refused;
+			// where it refuses all there is no snapshot and nothing changes.
+			var refusedHere = c.refuses ? els.filter(function (el) { return c.refuses(el, String(v).trim()); }) : [], target = els.filter(function (el) { return refusedHere.indexOf(el) < 0; });
+			if (!target.length) { input.value = was; setNotice(paneRefsSentence([String(v).trim()])); return; }
 			// ONE SNAPSHOT FOR THE WHOLE ROW, so undo takes back the act the user performed
 			// rather than the last of forty writes it was made of.
 			saveUndoSnapshot();
-			els.forEach(function (el) { if (paneWriteCellText(null, c, el, v)) { n++; } });
+			target.forEach(function (el) { if (paneWriteCellText(null, c, el, v)) { n++; } });
 			was = v;
 			if (c.bool) { input.indeterminate = false; }
 			// A property the element is DRAWN from (presence, the words) redraws each element, as
@@ -81501,7 +81573,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// edit whose reach is invisible is the one gesture on this page that can quietly be
 			// wrong about four hundred elements.
 			setNotice(String(pc.lpn_multi_applied || 'Set {prop} on {n}.')
-				.replace('{prop}', paneHeadingText(c)).replace(/\{n\}/g, String(n)));
+				.replace('{prop}', paneHeadingText(c)).replace(/\{n\}/g, String(n)) + (refusedHere.length ? ' ' + paneRefsSentence([String(v).trim()]) : ''));
 			refreshPaneIfOpen();
 			refreshSelection();
 		});

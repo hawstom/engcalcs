@@ -56,6 +56,12 @@ const L = loadLoopedNetwork(
 	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0],\n" +
 	"\t\t\tinput = { value: text, type: 'text', _lpnCell: { c: c, el: el }, setAttribute: function () {}, removeAttribute: function () {}, classList: { add: function () {}, remove: function () {} }, style: {}, readOnly: true };\n" +
 	"\t\t\treturn paneCommitCell(input); },\n" +
+	"\t\tcopyProps: function (kind, id) { return copyProperties({ kind: kind, id: id }); },\n" +
+	"\t\tpasteProps: function (targets) { return pasteProperties(targets); },\n" +
+	"\t\tctrlEnter: function (id, r0, r1, c0, c1, ar, ac, pending) { var s = paneTableById(id); return paneCtrlEnterFill(s, { r0: r0, r1: r1, c0: c0, c1: c1, ar: ar, ac: ac }, pending || null); },\n" +
+	"\t\tfakeInput: function (id, elId, key, text) { var s = paneTableById(id), c = paneColByKey(s, key),\n" +
+	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0];\n" +
+	"\t\t\treturn { value: text, type: 'text', _lpnCell: { c: c, el: el }, setAttribute: function () {}, removeAttribute: function () {}, classList: { add: function () {}, remove: function () {} }, style: {}, readOnly: true }; },\n" +
 	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
@@ -713,7 +719,47 @@ console.log('\n--- 15. Copy with column headings maps by heading; a refused patt
 	// a paste of several refused patterns: ONE report, naming each ID once
 	const line = (id, pat) => keys.map((k) => (k === 'id' ? id : k === 'axis1' ? '50' : k === 'axis2' ? '60' : k === 'active' ? '1' : k === 'demandPattern' ? pat : '')).join('\t');
 	L.pasteAppend('junctions', line('Q1', '7') + '\n' + line('Q2', '7') + '\n' + line('Q3', '8') + '\n' + line('Q4', '1'));
-	report(/Pasted rows \(4\)/.test(L.notice()) && /has the ID 7, 8\./.test(L.notice()) && /Cells not changed \(3\)/.test(L.notice()), 'one report names the refused IDs once and counts the cells', L.notice());
+	report(/Pasted rows \(4\)/.test(L.notice()) && /Patterns not in this project: 7, 8\./.test(L.notice()) && /Cells not changed \(3\)/.test(L.notice()), 'one report names the refused IDs once and counts the cells', L.notice());
+}
+
+console.log('\n--- 16. headings with another unit are taken as typed and said; dropped columns are counted; Ctrl+Enter and Paste properties refuse an unknown pattern ---');
+{
+	L.reset();
+	L.addNode('junction', 10, 10, 'JA');
+	const hs = L.headings('junctions');
+	const hOf = (k) => hs.find((h) => h.key === k).h;
+	const bareH = (k) => hOf(k).replace(/\s*\([^()]*\)\s*$/, '');
+	// "Elevation (zz)": the unit is not this project's; the name is. Exact heading for ID and demand; an extra unknown column is dropped.
+	const heads = [hOf('id'), hOf('axis1'), hOf('axis2'), bareH('elev') + ' (zz)', 'Nonesuch'].join('\t');
+	L.pasteAppend('junctions', heads + '\nU1\t5\t6\t321\tx\nU2\t7\t8\t322\ty');
+	const n = L.notice();
+	report(L.cellText('junctions', 'U1', 'elev') === '321', 'a heading of another unit still maps by name, the number as typed', n);
+	report(/Headings with other units: .*\(zz\)\. The numbers were taken as typed/.test(n), 'and the report says which headings carried another unit', n);
+	report(/Cells not changed \(2\)/.test(n), 'the dropped column\'s cells (2 rows) are counted among the cells not changed', n);
+	// an exact heading text is preferred over a bare-name match (no note when the unit matches)
+	L.pasteAppend('junctions', [hOf('id'), hOf('axis1'), hOf('axis2'), hOf('elev')].join('\t') + '\nU3\t5\t6\t9');
+	report(L.cellText('junctions', 'U3', 'elev') === '9' && !/other units/.test(L.notice()), 'a heading with this table\'s own unit gives no unit note', L.notice());
+
+	// Ctrl+Enter: a pending pattern the project lacks fills nothing, takes no undo step, and says which
+	L.reset();
+	L.addNode('junction', 10, 10, 'JA'); L.addNode('junction', 20, 10, 'JB');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	const keysJ = L.headings('junctions').map((h) => h.key), ip = keysJ.indexOf('demandPattern');
+	const d0 = L.undoDepth();
+	const fi = L.fakeInput('junctions', 'JA', 'demandPattern', '9');
+	L.ctrlEnter('junctions', 0, 1, ip, ip, 0, ip, fi);
+	report(L.undoDepth() === d0 && /Patterns not in this project: 9\./.test(L.notice()), 'Ctrl+Enter with a pattern the project lacks: no undo step, the notice names it', 'depth ' + d0 + '->' + L.undoDepth() + ' ' + L.notice());
+
+	// Paste properties: a pattern the target project lacks is counted and said, not "Values changed: 0" alone
+	L.reset();
+	L.addNode('junction', 10, 10, 'SA'); L.addNode('junction', 20, 10, 'SB');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	L.setCell('junctions', 'SA', 'demandPattern', '1');
+	L.copyProps('node', 'SA');
+	L.getDoc().patterns = [];
+	L.pasteProps([{ kind: 'node', id: 'SB' }]);
+	report(/Not pasted: 1 \(the pattern is not in this project\)\./.test(L.notice()), 'Paste properties says a pattern was not pasted because the project lacks it', L.notice());
+	report(L.cellText('junctions', 'SB', 'demandPattern') === '', '...and wrote none');
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);
