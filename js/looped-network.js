@@ -35183,7 +35183,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * position, and so is the right-click Paste, which reads the clipboard through navigator.clipboard.readText(): the async API cannot see a type set on a
 	 * copy event. The route that carries the map is therefore the armed one (right-click "Paste as new rows at end of table", then Ctrl+V) or a plain Ctrl+V.
 	 * A paste that finds the map, from the same kind of table, starting at the ID column, puts each cell in the column of its own key (paneRemapByKeys());
-	 * anything else, a spreadsheet's cells included, pastes by position as it always did. No clipboard read permission is asked anywhere.
+	 * anything else, a spreadsheet's cells included, pastes by position as it always did. The keyboard paste doors read nothing through the async API; the right-click
+	 * Paste reads navigator.clipboard.readText(), as it always did, and Chrome asks its permission on first use.
 	 */
 	var PANE_COLS_TYPE = 'application/x-engcalcs-cols';
 	function paneClipMeta(spec, cols, box) {
@@ -35891,6 +35892,26 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		setNotice(String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs));
 		return { refused: true, errors: errors, wrote: 0, created: 0 };
 	}
+	/**
+	 * **A WHOLE-ROW PASTE BY POSITION INTO A TABLE OF ANOTHER WIDTH ASKS FIRST** (Perry, 2026-12-19: Net3's rows by position into a new project added 92 rows with Base demand
+	 * in the wrong column and no refusal, because no cell happened to fail). Without a column map or a heading line the columns are read by position, and where the paste
+	 * looks like a whole row (wider than the table, or within three quarters of its width) of another width, the position is a guess; it is put to the clerk in the overflow
+	 * question's own shape. A short paste (ID, X, Y of a spreadsheet) is never asked: that is the ordinary use of paste as new rows. The answer is kept on the pasted cells.
+	 */
+	function paneAskWidth(spec, raw, n, m, append) {
+		var pc = EngCalcs.pageConfig || {},
+			text = String(pc.lpn_pane_paste_width || 'Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.').split('{n}').join(String(n)).split('{m}').join(String(m));
+		openDialog(function (body) {
+			var p = document.createElement('p');
+			p.style.margin = '0';
+			p.textContent = text;
+			body.appendChild(p);
+		}, [
+			{ label: pc.points_data_paste || 'Paste', fn: function () { raw.ecWidthOk = true; panePasteAt(spec, raw, append ? { raw: raw, append: true } : { raw: raw }); } },
+			{ label: pc.lpn_cancel || 'Cancel', fn: function () {} }
+		]);
+		return { asked: true, widthDiffers: true };
+	}
 	function paneAskIdChanges(spec, raw, n) {
 		var pc = EngCalcs.pageConfig || {},
 			text = String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace(/\{n\}/g, String(n));
@@ -35989,7 +36010,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		cells.forEach(function (line2) { srcCols = Math.max(srcCols, line2.length); });
 		if (!srcCols) { return null; }
 		gap = paneRemapByKeys(spec, cols, box, cells, clip) || { skips: {} };
-		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }   // the copy's columns this table has none for are counted, not lost
+		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
+		// By position, no map, no heading line, from the ID column, looking like whole rows of another width: ask before writing.
+		if (!clip && !lineOffset && !opts.raw.ecWidthOk && overflow !== 'check' && box.c0 === 0 && srcCols > 1 && srcCols !== cols.length && (srcCols > cols.length || srcCols * 4 >= cols.length * 3)) {
+			return paneAskWidth(spec, opts.raw, srcCols, cols.length, !!opts.append);
+		}   // the copy's columns this table has none for are counted, not lost
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
 		extra = Math.max(0, box.r0 + nRows - rows.length);
@@ -36036,6 +36061,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (overflow === 'check') { return { check: true, errors: [] }; }
 		saveUndoSnapshot();
+		var pasteSnap = undoStack[undoStack.length - 1];
 		for (r = 0; r < nRows; r++) {
 			if (box.r0 + r >= rows.length) {
 				if (!canCreate) { dropped += nCols; }
@@ -36067,6 +36093,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 			} finally { endMapBoxHold(); }
 		}
+		// A paste in which every cell was refused changed nothing: it leaves no Undo step behind (as the Clear-overrides path does when it did nothing).
+		if (!wrote && !created.length && undoStack[undoStack.length - 1] === pasteSnap) { undoStack.pop(); }
 		completeEdit(null);
 		refreshScenarioStatus();   // the override count follows a bulk write
 		refreshPopupIfOpen();

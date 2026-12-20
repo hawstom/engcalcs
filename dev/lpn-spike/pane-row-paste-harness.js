@@ -136,6 +136,8 @@ function dlgButtons() { return byId.lpn_dialog_buttons.children; }
 function dlgButton(label) { return dlgButtons().filter((c) => c.textContent === label)[0]; }
 function dlgText() { return byId.lpn_dialog_body.children.map((c) => c.textContent).join(' '); }
 function links() { return L.getDoc().links; }
+// A paste by position of another width asks first (paneAskWidth()); answer Paste, as a clerk who meant it would.
+function answerWidth(r) { if (r && r.asked && r.widthDiffers) { fire(dlgButton(PC.points_data_paste), 'click'); } return r; }
 
 console.log('\n--- 1. 400 junction rows into an empty table: 400 junctions, one undo step ---');
 {
@@ -660,7 +662,7 @@ console.log('\n--- 13. Follow DEM is not on every project: the copy carries its 
 	const row = (id, over) => keysP.map((k) => (over[k] !== undefined ? over[k] : L.cellText('junctions', id, k))).join('\t');
 	// one column WIDER (a spreadsheet with a notes column at the end), Base demand all 0: nothing is dropped or shifted
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteAt('junctions', row('JA', { elev: '61', demFollow: '1', demand: '0' }) + '\tnotes here\n' + row('JB', { elev: '62', demFollow: '0', demand: '0' }) + '\tmore notes');
+	answerWidth(L.pasteAt('junctions', row('JA', { elev: '61', demFollow: '1', demand: '0' }) + '\tnotes here\n' + row('JB', { elev: '62', demFollow: '0', demand: '0' }) + '\tmore notes'));
 	report(L.cellText('junctions', 'JA', 'elev') === '61' && L.cellText('junctions', 'JB', 'elev') === '62' && L.cellText('junctions', 'JA', 'demand') === '0' && L.cellText('junctions', 'JB', 'demand') === '0',
 		'a spreadsheet paste one column wider, Demand all 0: lands by position, the Demand column kept', L.cellText('junctions', 'JA', 'elev') + '/' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
 	report(L.nodeById('JA').demFollow === true && !L.nodeById('JB').demFollow, '...and the Follow DEM cells are the ones in the Follow DEM column');
@@ -668,18 +670,18 @@ console.log('\n--- 13. Follow DEM is not on every project: the copy carries its 
 	const narrowKeys = keysP.filter((k) => k !== 'demFollow');
 	const narrow = narrowKeys.map((k) => (k === 'elev' ? '70' : k === 'demand' ? '5' : L.cellText('junctions', 'JA', k))).join('\t');
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteAt('junctions', narrow);
+	answerWidth(L.pasteAt('junctions', narrow));
 	report(L.cellText('junctions', 'JA', 'elev') === '70' && L.cellText('junctions', 'JA', 'demand') !== '5', 'a spreadsheet paste one column narrower: by position, no cell is inserted', 'elev ' + L.cellText('junctions', 'JA', 'elev') + ' demand ' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
 	// the same, into a project WITHOUT the column, text whose cell after Elevation is 0 (a zero Base demand): nothing is read as a Follow DEM cell and dropped
 	build();
 	const gk = L.headings('junctions').map((h) => h.key);
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteAt('junctions', gk.map((k) => (k === 'elev' ? '81' : k === 'demand' ? '0' : L.cellText('junctions', 'JA', k))).join('\t') + '\tnotes');
+	answerWidth(L.pasteAt('junctions', gk.map((k) => (k === 'elev' ? '81' : k === 'demand' ? '0' : L.cellText('junctions', 'JA', k))).join('\t') + '\tnotes'));
 	report(L.cellText('junctions', 'JA', 'elev') === '81' && L.cellText('junctions', 'JA', 'demand') === '0' && L.cellText('junctions', 'JA', 'demandPattern') === '', 'into a project without the column, a sheet one column wider with Demand 0 lands by position, Demand kept', L.notice());
 	// two columns short: by position, as before
 	const narrow2 = L.tableOrder('junctions').slice(0, 2).map((eid) => same2.text.split('\n')[0].split('\t').slice(0, -2).join('\t').replace(/^[^\t]*/, eid)).join('\n');
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteAt('junctions', narrow2);
+	answerWidth(L.pasteAt('junctions', narrow2));
 	report(L.notice().indexOf('Pasted cells') === 0, 'a paste two columns short is read by position (no insertion)', L.notice());
 }
 
@@ -799,7 +801,7 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 	L.addNode('junction', 10, 10, 'GA');
 	const same = copied.split('\n').map((l) => l.replace(/^[^\t]*/, 'Z' + Math.random().toString(36).slice(2, 5))).join('\n');
 	// ids differ, so the record (exact text) does not match: by position, which refuses (a Follow DEM column the grid lacks)
-	L.pasteNoType('junctions', same, true);
+	answerWidth(L.pasteNoType('junctions', same, true));
 	const posRows = L.getDoc().nodes.filter((n) => n.id !== 'GA');
 	report(posRows.length === 2 && posRows.every((n) => L.cellText('junctions', n.id, 'demand') !== '7.25' && L.cellText('junctions', n.id, 'demand') !== '3'), 'a paste that is not exactly the last copy (IDs changed) has no map: by position, so Base demand does not reach the Demand column', L.notice());
 	// exactly the last copy, into a project where those IDs are free: the map applies. (Rows keep their IDs: JA and JB are free after the reset.)
@@ -839,6 +841,54 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 	L.spec('junctions').sel = { aId: 'FA', aKey: 'demandPattern', fId: 'FB', fKey: 'demandPattern' };
 	L.fillDown('junctions');
 	report(/Patterns not in this project: 1\./.test(L.notice()) && L.cellText('junctions', 'FB', 'demandPattern') === '', 'fill down names the pattern the project lacks, in its one notice', L.notice());
+}
+
+console.log('\n--- 19. a whole-row paste by position of another width asks first; a short paste, equal width and a paste at a Demand cell ask nothing; an all-refused paste leaves no Undo step ---');
+{
+	L.reset();
+	L.addNode('junction', 10, 10, 'WA'); L.addNode('junction', 20, 10, 'WB');
+	const ks = L.headings('junctions').map((h) => h.key), n = ks.length;
+	const row = (id, k) => Array.from({ length: k }, (_, i) => (i === 0 ? id : i === 1 ? '5' : i === 2 ? '6' : '')).join('\t');
+	const d0 = L.undoDepth(), before = JSON.stringify(nodes());
+	// wider by one: asks, with both counts; Cancel writes nothing
+	let r = L.pasteAppend('junctions', row('X1', n + 1));
+	report(r && r.asked && dlgText() === say('lpn_pane_paste_width', { n: n + 1, m: n }), 'whole rows one column wider ask, with both counts', dlgText());
+	report(dlgButtons().map((b) => b.textContent).join('|') === [PC.points_data_paste, PC.lpn_cancel].join('|'), '...offering Paste and Cancel');
+	fire(dlgButton(PC.lpn_cancel), 'click');
+	report(JSON.stringify(nodes()) === before && L.undoDepth() === d0, 'Cancel writes nothing');
+	L.pasteAppend('junctions', row('X1', n + 1));
+	fire(dlgButton(PC.points_data_paste), 'click');
+	report(!!L.nodeById('X1') && nodes().length === 3, 'Paste writes by position', L.notice());
+	// narrower but whole-row-looking (3/4 of the width or more): asks
+	r = L.pasteAppend('junctions', row('X2', n - 1));
+	report(r && r.asked, 'rows one column narrower ask too');
+	fire(dlgButton(PC.lpn_cancel), 'click');
+	// equal width: nothing asked
+	r = L.pasteAppend('junctions', row('X3', n));
+	report(r && !r.asked && !!L.nodeById('X3'), 'equal width asks nothing');
+	// a short paste (ID, X, Y): nothing asked
+	r = L.pasteAppend('junctions', 'X4\t1\t2\nX5\t3\t4');
+	report(r && !r.asked && !!L.nodeById('X4') && !!L.nodeById('X5'), 'ID, X and Y rows ask nothing');
+	// one column: nothing asked
+	L.selectCell('junctions', 'WA', 'desc');
+	r = L.pasteAt('junctions', 'hello');
+	report(r && !r.asked, 'a one-column paste asks nothing');
+	// spreadsheet values at a Demand cell (not the ID column): nothing asked
+	L.selectCell('junctions', 'WA', 'demand');
+	r = L.pasteAt('junctions', Array.from({ length: n - 3 }, (_, i) => String(i)).join('\t'));
+	report(r && !r.asked, 'a wide paste starting at a Demand cell asks nothing');
+
+	// an all-refused paste: no Undo step left behind
+	L.reset();
+	L.addNode('junction', 10, 10, 'PA');
+	L.getDoc().patterns = [];
+	const d1 = L.undoDepth();
+	L.selectCell('junctions', 'PA', 'demandPattern');
+	L.pasteAt('junctions', '7');
+	report(/Patterns not in this project: 7/.test(L.notice()) && L.undoDepth() === d1, 'a paste in which every cell was refused takes no Undo step', 'depth ' + d1 + '->' + L.undoDepth() + ' ' + L.notice());
+	L.selectCell('junctions', 'PA', 'elev');
+	L.pasteAt('junctions', '31');
+	report(L.undoDepth() === d1 + 1, '...and one that writes still takes exactly one');
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);

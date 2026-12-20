@@ -6,11 +6,13 @@
 //   (a) the armed route, right-click "Paste as new rows at end of table" then a real Ctrl+V, lands by column key: junction 10 is in both
 //       examples, so the first paste is refused by name (renumbering is Tom's call); with the IDs changed, on the clipboard the way the
 //       copy event writes both types, every row lands with its elevation, both ways; a pattern ID the target lacks is named in the report;
-//   (b) a real Ctrl+Shift+V does NOT carry the map (Chromium strips custom types from a plain-text paste): it is read by position, and
-//       what it cannot read refuses the whole paste by name, writing nothing. This documents the limit rather than hiding it;
+//   (b) a real Ctrl+Shift+V does NOT carry the map (Chromium strips custom types from a plain-text paste): it is read by position, so the page
+//       asks first ("Columns in this paste (n). Columns in this table (m). The cells are read by position."); Cancel writes nothing, Paste reads by
+//       position. Net3's rows into a new project ask the same way. This documents the limit rather than hiding it;
 //   (e) the SAME page: Ctrl+C in Net1, then Open example > Net3 in that page (a fetch, no reload: a page marker survives), then a real Ctrl+Shift+V
 //       lands by key, because the page remembers its own last copy (paneLastCopy) and the pasted text is exactly it;
-//   (c) the page never reads the clipboard through the async API (no permission prompt): navigator.clipboard.read() is called zero times;
+//   (c) the keyboard paste doors never read the clipboard through the async API: navigator.clipboard.read() and readText() are called zero times
+//       (the right-click Paste uses readText, as it always did, and is not exercised here);
 //   (d) the copy writes text/plain and the private type and never text/html (a spreadsheet prefers html).
 //   node dev/lpn-spike/paste-new-rows-across-projects-browser-harness.js   (takes the browser lock itself)
 //
@@ -159,17 +161,57 @@ async function main() {
 			const n1 = (await junctions(P)).length;
 			await putClipEvent(B, renamed('S'), map);
 			await shiftPaste(B);
-			const shiftNote = await B.notice();
+			// The page asks before reading whole rows by position into a table of another width.
+			const askText = (await B.dialog() || {}).text || '';
+			ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: the page asks before reading the cells by position', /Columns in this paste \(\d+\)\. Columns in this table \(\d+\)\. The cells are read by position\./.test(askText) && (await junctions(P)).length === n1, askText);
+			await B.dialogClick(await B.lang('lpn_cancel')); await B.settle(500);
+			ok(label + ': (b) Cancel writes nothing', (await junctions(P)).length === n1);
+			await shiftPaste(B);
+			await B.dialogClick(await B.lang('points_data_paste')); await B.settle(1200);
+			const posNote = await B.notice();
 			if (from === 'net1') {
-				ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: read by position, and what it cannot read refuses the whole paste', /not a valid/.test(shiftNote) && (await junctions(P)).length === n1, shiftNote);
+				ok(label + ': (b) Paste reads it by position, and what it cannot read refuses the whole paste', /not a valid/.test(posNote) && (await junctions(P)).length === n1, posNote);
 			} else {
-				ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: read by position (the document is what position makes of it)', (await junctions(P)).length >= n1, shiftNote);
+				ok(label + ': (b) Paste reads it by position (the document is what position makes of it)', (await junctions(P)).length >= n1, posNote);
 			}
-			// (c) no clipboard read through the async API, so no permission prompt.
+			// (c) the keyboard paste doors made no async clipboard read.
 			ok(label + ': (c) the page called navigator.clipboard.read and readText zero times', (await P.evaluate(() => window.__reads)) === 0, String(await P.evaluate(() => window.__reads)));
 			ok(label + ': no uncaught page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 			await B.close();
 			await A.close();
+		}
+		// A new grid project: Net3's rows (no map: another tab) by Ctrl+Shift+V into its empty table ask, Cancel writes nothing, Paste writes by position.
+		console.log('\n--- Net3 rows into a new project (no column map) ---');
+		{
+			const A = await openSide('net3');
+			const rec = await realCopy(A);
+			const text = rec['text/plain'] || '', rows = text.split('\n').filter((l) => l.length).length;
+			const G = await Session.open(browser, NAME + '-grid', { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 } }), P = G.page;
+			P.on('pageerror', (e) => errors.push(String(e && e.message)));
+			await P.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
+			await G.goto('Looped-Network.php?ec_nolog=1');
+			await G.answerTrainingPanel().catch(() => {});
+			await P.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } delete window.lpnDialogAnswerer; });
+			await G.settle(1500);
+			await G.dismissGallery();
+			await G.newProject('us');
+			await G.toolbarClick(await G.lang('lpn_pane_toggle')); await G.settle(700);
+			await P.evaluate(() => document.getElementById('lpn_pane_tab_junctions').click()); await G.settle(900);
+			await putClipEvent(G, text, '');
+			const note = P.locator('#lpn_pane_junctions .lpn-pane-paste-target').first();
+			await note.click();
+			await P.keyboard.press('Control+Shift+V');
+			await G.settle(1500);
+			const ask = ((await G.dialog()) || {}).text || '';
+			ok('grid project: Ctrl+Shift+V of Net3 rows with no map asks before writing', /Columns in this paste \(\d+\)\. Columns in this table \(\d+\)/.test(ask) && (await junctions(P)).length === 0, ask);
+			await G.dialogClick(await G.lang('lpn_cancel')); await G.settle(500);
+			ok('grid project: Cancel writes nothing', (await junctions(P)).length === 0);
+			await note.click();
+			await P.keyboard.press('Control+Shift+V'); await G.settle(1500);
+			await G.dialogClick(await G.lang('points_data_paste')); await G.settle(1500);
+			const wrote = await junctionsAt(P, 1);
+			ok('grid project: Paste writes the rows by position', wrote.length > 0, wrote.length + ' of ' + rows + '; ' + await G.notice());
+			await G.close(); await A.close();
 		}
 		// (e) one page throughout: copy rows 2..last of Net1 (no ID in common with Net3), open Net3 from the gallery in the same page, Ctrl+Shift+V.
 		console.log('\n--- the same page: Net1 rows 2..last, then Open example > Net3, Ctrl+Shift+V ---');
