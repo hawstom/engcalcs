@@ -51,6 +51,7 @@ const L = loadLoopedNetwork(EXAMPLE_EXPORTS +
 	"\t\tcreateScenario: createScenario, setProp: setProp, effective: effective, activeScenario: activeScenario,\n" +
 	"\t\tswitchScenario: switchScenario, baseScenarioId: function () { return baseScenario().id; },\n" +
 	"\t\tsetScenarioSetting: setScenarioSetting, scnSetting: scnSetting,\n" +
+	"\t\tremember: rememberUnitSelections,\n" +
 	"\t\tonUnitPreset: onUnitPreset, onUnitChange: onUnitChange, unitKey: unitKey, serializeProject: serializeProject,\n" +
 	"\t\tsettings: function () { return settings; }, unitServes: unitServes,\n" +
 	"\t\texportInp: function () { return EngCalcs.lpnExportInp(inpExportDocument(), inpExportOptions()); },\n" +
@@ -98,6 +99,21 @@ function preset(system, answer, decimals) {
 	}
 	press(answer || (global.EngCalcs.pageConfig.lpn_convas_ok || 'Convert'));
 	return true;
+}
+
+// One unit at a time, the way a visitor changes the selectors one by one; each asks its own question and Convert is answered.
+function convertEach(system) {
+	let asked = 0;
+	Object.keys(unitSelects).forEach((name) => {
+		const sel = unitSelects[name], to = (EC.unitSets[system] || {})[sel.dataset.family], i = sel.options.findIndex((o) => o.value === to);
+		L.remember();
+		if (!to || i < 0 || sel.options[sel.selectedIndex].value === to) { return; }
+		byId.lpn_dialog_body.children.length = 0; byId.lpn_dialog_buttons.children.length = 0;
+		sel.selectedIndex = i;
+		L.onUnitChange(sel, name);
+		if (byId.lpn_dialog_buttons.children.length) { asked++; press(global.EngCalcs.pageConfig.lpn_convas_ok || 'Convert'); }
+	});
+	return asked;
 }
 
 // ---- the scenarios ------------------------------------------------------------------------------------------
@@ -225,6 +241,9 @@ function typedValues() {
 			});
 		});
 	});
+	// the starting values a new asset is drawn with (Settings, New assets) go with the network's (Tom, 2026-10-16)
+	const dfl = L.settings().defaults || {}, DU = { nodeElev: 'lpn_u_elevhead', tankLevel: 'lpn_u_elevhead', tankMinLevel: 'lpn_u_elevhead', tankMaxLevel: 'lpn_u_elevhead', demand: 'lpn_u_flow', diameter: 'lpn_u_diameter', tankDiameter: 'lpn_u_length' };
+	Object.keys(DU).forEach((key) => { if (typeof dfl[key] === 'number' && dfl[key] !== 0) { out['settings|defaults.' + key] = { v: dfl[key], un: DU[key], loose: true }; } });
 	L.switchScenario(L.baseScenarioId());
 	return { vals: out, units: unitsNow };
 }
@@ -233,7 +252,7 @@ function factorCheck(t0, t1, label) {
 	Object.keys(t0.vals).forEach((k) => {
 		const a = t0.vals[k], b = t1.vals[k], f = EC.unitFactors[t1.units[a.un]] / EC.unitFactors[t0.units[a.un]];
 		if (!b) { bad.push(k + ' lost'); return; }
-		if (Math.abs(b.v - a.v * f) > 1e-9 + 1e-6 * Math.abs(a.v * f)) { bad.push(k + ' ' + a.v + ' -> ' + b.v + ' (expected ' + a.v * f + ')'); }
+		if (Math.abs(b.v - a.v * f) > 1e-9 + (a.loose ? 1e-5 : 1e-6) * Math.abs(a.v * f)) { bad.push(k + ' ' + a.v + ' -> ' + b.v + ' (expected ' + a.v * f + ')'); }
 	});
 	return bad;
 }
@@ -375,6 +394,10 @@ const SOURCES = {
 	'mixed-dw': { file: 'dev/lpn-spike/fixtures/unit-convert/mixed-dw.inp', inp: true },
 	'pbvgpv-us': { file: 'dev/lpn-spike/fixtures/eps-audit/pbvgpv-us.inp', inp: true },
 	usovr: { file: 'dev/lpn-spike/fixtures/eps-audit/usovr.inp', inp: true },
+	'Community-well-tank': { file: 'examples/Community-well-tank.lwn', inp: false },
+	'Fire-flow-extension-SI': { file: 'examples/Fire-flow-extension-SI.lwn', inp: false, si: true },
+	Valves: { file: 'examples/Valves.lwn', inp: false },
+	'Net3-Novato-CA-World': { file: 'examples/Net3-Novato-CA-World.lwn', inp: false },
 	'Net1-Scenarios-SI': { file: 'examples/Net1-Scenarios-SI.lwn', inp: false, si: true },
 	'Net1-Scenarios': { file: 'examples/Net1-Scenarios.lwn', inp: false }
 };
@@ -473,6 +496,24 @@ async function runSource(name) {
 		const xd = framesDiff(rec0[s.id].raw, rec2[s.id].raw);
 		judge('exported .inp run', lab, xd.missing ? ['no run'] : (xd.frames ? ['frame count ' + xd.frames] : (Object.keys(xd.w).length ? [fmtW(xd.w)] : [])));
 	}
+	// ---- the same journey one unit at a time, and Decimals ----
+	{
+		const typedA = typedValues();
+		const asked1 = convertEach(toSystem);
+		ok(name + ': one unit at a time, the selectors ask', asked1 > 0, String(asked1));
+		const recA = {}; for (const s of ids) { recA[s.id] = await record(s.id); }
+		const badA = factorCheck(typedA, typedValues());
+		judge('typed values moved by their unit factor', name + ' one unit at a time ' + toSystem, badA);
+		for (const s of ids) {
+			const lab = name + ' [' + s.name + '] one unit at a time ' + toSystem;
+			judge('model', lab, modelDiff(rec0[s.id].model, recA[s.id].model));
+			const fd = framesDiff(rec0[s.id].frames, recA[s.id].frames);
+			judge('EPANET frames', lab, fd.missing ? ['no frames'] : (fd.frames ? ['frame count ' + fd.frames] : (Object.keys(fd.w).length ? [fmtW(fd.w)] : [])));
+		}
+		convertEach(backSystem);
+		const recB = {}; for (const s of ids) { recB[s.id] = await record(s.id); }
+		for (const s of ids) { judge('model', name + ' [' + s.name + '] one unit at a time back', modelDiff(rec0[s.id].model, recB[s.id].model)); }
+	}
 	const snap2 = JSON.parse(JSON.stringify([L.getDoc(), L.getScenarios(), L.settings()], strip));
 	const stored = [];
 	numDiff(snap0[0].nodes, snap2[0].nodes, 'doc.nodes', stored, RT_REL);
@@ -480,6 +521,19 @@ async function runSource(name) {
 	numDiff(snap0[1], snap2[1], 'scenarios', stored, SET_REL);
 	numDiff(snap0[2], snap2[2], 'settings', stored, SET_REL);
 	judge('stored numbers after the round trip', name, stored);
+	// Decimals: every converted input is rounded to the places the question was answered with, and to no other
+	{
+		const t0 = typedValues();
+		preset(toSystem, undefined, 2);
+		const t1 = typedValues(), bad = [];
+		Object.keys(t0.vals).forEach((k) => {
+			const a = t0.vals[k], b = t1.vals[k];
+			if (!b || a.loose) { return; }
+			const exact = a.v * EC.unitFactors[t1.units[a.un]] / EC.unitFactors[t0.units[a.un]];
+			if (Math.abs(b.v - exact) > 0.005 + 1e-9) { bad.push(k + ' ' + b.v + ' vs ' + exact); }
+		});
+		judge('Decimals 2 rounds to two places and no further', name, bad);
+	}
 	return fails;
 }
 
@@ -488,12 +542,25 @@ async function runSource(name) {
 	MOD = await EC.lpnEpanetLoad('file://' + path.join(ROOT, 'js', 'vendor', 'epanet-js.js'));
 	const argv = process.argv.slice(2), one = (argv.find((a) => /^--one=/.test(a)) || '').slice(6);
 	if (!one) {
-		let bad = 0;
-		for (const n of Object.keys(SOURCES)) {
-			const r = cp.spawnSync(process.execPath, [__filename, '--one=' + n], { encoding: 'utf8', maxBuffer: 1 << 26 });
-			process.stdout.write(r.stdout || ''); if (r.stderr) { process.stderr.write(r.stderr); }
-			if (r.status !== 0) { bad++; }
+		// The suite's own list: a US file of each kind and the shipped SI example back to US. `--all` adds the gallery files and the audit fixtures.
+		const DEFAULT = ['Net1', 'Net2', 'Net3', 'mixed', 'mixed-dw', 'usovr', 'Net1-Scenarios-SI'];
+		const names = argv.indexOf('--all') >= 0 ? Object.keys(SOURCES) : DEFAULT, outs = {};
+		let bad = 0, next = 0;
+		// two sources at a time; the output is printed in list order so a run reads the same whenever it finishes
+		async function lane() {
+			while (next < names.length) {
+				const n = names[next++];
+				await new Promise((resolve) => {
+					const c = cp.spawn(process.execPath, [__filename, '--one=' + n], { stdio: ['ignore', 'pipe', 'pipe'] });
+					let o = '';
+					c.stdout.on('data', (d) => { o += d; });
+					c.stderr.on('data', () => { });
+					c.on('close', (code) => { outs[n] = o; if (code !== 0) { bad++; } resolve(); });
+				});
+			}
 		}
+		await Promise.all([lane(), lane()]);
+		names.forEach((n) => process.stdout.write(outs[n] || ''));
 		console.log(bad ? '\n' + bad + ' source(s) FAILED' : '\nunit-convert-scenarios-vs-epanet: ALL PASS');
 		process.exit(bad ? 1 : 0);
 	}
