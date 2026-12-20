@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "fa",
-        "expected_key_count": 3513,
-        "delta_key_count": 266,
+        "expected_key_count": 3515,
+        "delta_key_count": 268,
         "english_changed_key_count": 123,
         "exempt_key_count": 34,
         "exempt_keys": [
@@ -187,6 +187,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -279,6 +280,7 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
@@ -455,6 +457,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -547,6 +550,7 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
@@ -2633,6 +2637,22 @@
                 }
             }
         },
+        "lpn_paste_skip_pattern": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_paste_skip_valve",
+                    "value": "چسبانده نشد: {n} (نوع شیرها فرق دارد).",
+                    "english": "Not pasted: {n} (the valve types differ)."
+                },
+                "next_translated": {
+                    "key": "lpn_find_title",
+                    "value": "یافتن و جایگزینی",
+                    "english": "Find and replace"
+                }
+            }
+        },
         "lpn_replace_selected_only": {
             "reason": "english_changed",
             "current_value": "فقط المان‌های انتخاب‌شده",
@@ -4127,6 +4147,22 @@
                     "key": "lpn_scnres_time_note",
                     "value": "سناریویی که کل مدت اجرا دارد در گام زمانی روی صفحه، {time}، خوانده می‌شود، یا در آخرین گام زمانی‌اش اگر اجرایش زودتر تمام شود. هر عنوان زمان خوانده‌شده را نشان می‌دهد.",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
+                }
+            }
+        },
+        "lpn_pane_paste_units_asis": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "هیچ الگویی در این پروژه شناسهٔ {id} ندارد، پس گره همان‌طور که بود ماند.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "هیچ (ثابت)",
+                    "english": "None (constant)"
                 }
             }
         },
