@@ -34281,7 +34281,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					catch (err) { return; }
 					if (!text || !libPasteCells(text).length) { return; }
 					if (e.preventDefault) { e.preventDefault(); }
-					paneClipCellsThen(text, e.clipboardData, function (cells) { panePasteAt(spec, cells, { append: true }); });
+					paneClipCellsThen(spec, text, e.clipboardData, true, function (cells) { panePasteAt(spec, cells, { append: true }); });
 				});
 			}
 			// **FOCUSABLE EVEN WITH NOTHING TO PASTE INTO, AND EVEN UNDER A FILTER** (Task 690,
@@ -35257,9 +35257,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		cb(null);
 	}
 	// A paste's cells with the column map attached from wherever it can be had: the paste event's own private type, else the async read; then `go(cells)`.
-	function paneClipCellsThen(text, dt, go) {
+	// The clipboard is read (and the browser may ask permission for it) only where a map could change the outcome: a paste at the ID column (paneRemapByKeys()'s
+	// one case; any paste as new rows starts there) of more than one column. A single cell, a column of values, a paste into a Demand column never read it.
+	function paneMapCouldMatter(spec, cells, append) {
+		var box = append ? { c0: 0 } : paneSelBox(spec, paneTableRowsInOrder(spec), paneCols(spec));
+		return !!box && box.c0 === 0 && cells.some(function (l) { return l.length > 1; });
+	}
+	function paneClipCellsThen(spec, text, dt, append, go) {
 		var cells = paneClipCells(text, paneClipRead(dt));
-		if (cells.ecClip || !cells.length) { go(cells); return; }
+		if (cells.ecClip || !cells.length || !paneMapCouldMatter(spec, cells, append)) { go(cells); return; }
 		paneClipMapAsync(text, function (clip) { if (clip) { cells.ecClip = clip; } go(cells); });
 	}
 	/**
@@ -36955,7 +36961,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (e.preventDefault) { e.preventDefault(); }
 			// Decided now: the armed state and the Ctrl+Shift+V mark are read once, at the keystroke (paneTakeAppend()), and the map may arrive a moment later.
 			popts = paneTakeAppend(spec) ? { append: true } : undefined;
-			paneClipCellsThen(text, e.clipboardData, function (cells) { panePasteAt(spec, cells, popts); });
+			paneClipCellsThen(spec, text, e.clipboardData, !!(popts && popts.append), function (cells) { panePasteAt(spec, cells, popts); });
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
@@ -37369,7 +37375,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			try {
 				if (navigator.clipboard && navigator.clipboard.readText) {
 					navigator.clipboard.readText().then(function (text) {
-						if (libPasteCells(text).length) { paneClipCellsThen(text, null, function (cells) { panePasteAt(spec, cells); }); }
+						if (libPasteCells(text).length) { paneClipCellsThen(spec, text, null, false, function (cells) { panePasteAt(spec, cells); }); }
 					}, function () {});
 				}
 			} catch (e) { /* no clipboard access: nothing this menu item can do about it */ }

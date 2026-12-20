@@ -92,9 +92,12 @@ async function main() {
 		await B.page.keyboard.press('Control+Shift+V');
 		await B.settle(1500);
 	}
+	async function clearDialogs(B) {
+		for (let k = 0; k < 3; k++) { const d = await B.dialog(); if (!d) { break; } const b = (d.buttons || [])[d.buttons.length - 1]; if (b) { await B.dialogClick(b); } await B.settle(500); }
+	}
 	// The armed route: right-click, "Paste as new rows at end of table", then a real Ctrl+V.
 	async function armedPaste(B) {
-		for (let k = 0; k < 3; k++) { const d = await B.dialog(); if (!d) { break; } const b = (d.buttons || [])[d.buttons.length - 1]; if (b) { await B.dialogClick(b); } await B.settle(500); }
+		await clearDialogs(B);
 		const first = (await cellHandle(B.page, 'first')).asElement();
 		await first.click({ button: 'right' });
 		await B.settle(300);
@@ -160,6 +163,22 @@ async function main() {
 			await armedPaste(B);
 			const after2 = await junctionsAt(P, after.length + lines.length);
 			ok(label + ': the armed route (menu, then Ctrl+V) pastes by column too', after2.length === after.length + lines.length && lines.every((c) => { const r = after2.find((j) => j.id === 'M' + c[0]); return r && near(r.elev, +c[iElev]); }), after.length + ' -> ' + after2.length + '; ' + await B.notice());
+			// The clipboard is read (and the browser asks permission) only where a map could matter: at the ID column, more than one column wide.
+			await P.evaluate(() => { window.__reads = 0; const o = navigator.clipboard.read.bind(navigator.clipboard); navigator.clipboard.read = function () { window.__reads++; return o.apply(null, arguments); }; });
+			const reads = () => P.evaluate(() => window.__reads);
+			const descCell = async () => (await P.evaluateHandle(() => Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr:first-child td')).find((x) => x._lpnPaneKey === 'desc'))).asElement();
+			await clearDialogs(B);
+			await putClip(P, 'hello', '');
+			await (await descCell()).click();
+			await P.keyboard.press('Control+v'); await B.settle(600);
+			ok(label + ': a one-column paste reads the clipboard zero times', (await reads()) === 0, String(await reads()));
+			await putClip(P, '5\t6', '');
+			await (await descCell()).click();
+			await P.keyboard.press('Control+v'); await B.settle(600);
+			ok(label + ': a two-column paste that does not start at the ID column reads it zero times', (await reads()) === 0, String(await reads()));
+			await putClip(P, renamed('R'), clip.map);
+			await realPasteNew(B);
+			ok(label + ': a whole-row paste at the ID column reads it once', (await reads()) === 1, String(await reads()));
 			ok(label + ': no uncaught page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 			await B.close();
 			await A.close();

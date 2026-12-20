@@ -62,6 +62,10 @@ const L = loadLoopedNetwork(
 	"\t\tfakeInput: function (id, elId, key, text) { var s = paneTableById(id), c = paneColByKey(s, key),\n" +
 	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0];\n" +
 	"\t\t\treturn { value: text, type: 'text', _lpnCell: { c: c, el: el }, setAttribute: function () {}, removeAttribute: function () {}, classList: { add: function () {}, remove: function () {} }, style: {}, readOnly: true }; },\n" +
+	"\t\tmultiProbe: function (id, key, value) { var s = paneTableById(id), c = paneColByKey(s, key), host = document.createElement('div'), found = null;\n" +
+	"\t\t\tmultiRow(host, c, doc.nodes.filter(function (n) { return n.type === 'junction'; }));\n" +
+	"\t\t\t(function walk(e) { if (e && e.setAttribute && e._listeners && e._listeners.change && !found) { found = e; } (e && e.children || []).forEach(walk); })(host);\n" +
+	"\t\t\tif (!found) { return null; } found.value = value; found._listeners.change.forEach(function (f) { f(); }); return true; },\n" +
 	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
@@ -760,6 +764,19 @@ console.log('\n--- 16. headings with another unit are taken as typed and said; d
 	L.pasteProps([{ kind: 'node', id: 'SB' }]);
 	report(/Not pasted: 1 \(the pattern is not in this project\)\./.test(L.notice()), 'Paste properties says a pattern was not pasted because the project lacks it', L.notice());
 	report(L.cellText('junctions', 'SB', 'demandPattern') === '', '...and wrote none');
+}
+
+console.log('\n--- 17. the multi-element box refuses a pattern the project lacks: no undo step, one notice ---');
+{
+	L.reset();
+	L.addNode('junction', 10, 10, 'MA'); L.addNode('junction', 20, 10, 'MB');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	const d0 = L.undoDepth();
+	const r = L.multiProbe('junctions', 'demandPattern', '99');
+	report(r === true, 'the Properties box on two junctions has a Demand pattern row');
+	report(L.undoDepth() === d0 && L.cellText('junctions', 'MA', 'demandPattern') === '' && /Patterns not in this project: 99\./.test(L.notice()), 'an unknown pattern writes nothing, takes no undo step, and the notice names it', 'depth ' + d0 + '->' + L.undoDepth() + ' ' + L.notice());
+	L.multiProbe('junctions', 'demandPattern', '1');
+	report(L.undoDepth() === d0 + 1 && L.cellText('junctions', 'MA', 'demandPattern') === '1' && L.cellText('junctions', 'MB', 'demandPattern') === '1', 'a known pattern is written to both in one undo step', L.notice());
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);
