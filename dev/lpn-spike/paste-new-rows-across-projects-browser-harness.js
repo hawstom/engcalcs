@@ -1,14 +1,15 @@
 // PASTE AS NEW ROWS BETWEEN TWO GALLERY EXAMPLES, IN A REAL CHROME (Task 867, Tom 2026-12-19: "I can't get paste
 // as new rows from Net1 to Net3 to work"). Copies every Junctions row of one example the way the Tables' own copy
-// does (a real copy event, so the page writes text/plain AND the keyed text/html), then opens the other example in a
+// does (a real copy event, so the page writes text/plain AND the private column map), then opens the other example in a
 // SECOND browser context (a different page: no memory shared with the first, as another tab or a reload) and pastes with
-// Ctrl+Shift+V, a paste event carrying both flavours exactly as the copy wrote them (the browser's own clipboard is not
+// Ctrl+Shift+V, a paste event carrying both types exactly as the copy wrote them (the browser's own clipboard is not
 // used: headless Chromium gives a page no clipboard permission to rely on). Net1 and Net3 differ in columns (Follow DEM
 // on one, quality columns on the other), and a whole-row copy lands by column key, not position (paneRemapByKeys()):
 //   - Net1 and Net3 share junction 10, so the whole paste is refused by name until the ID is changed;
 //   - with new IDs every row arrives with its elevation, both ways;
 //   - a pattern ID the target lacks (Net3's 2, 3, 4, 5 in Net1) is not written and is counted in "Cells not changed";
-//   - the same text with no html flavour (another program's copy) is read by position and refuses, writing nothing.
+//   - the same text with no column map (another program's copy) is read by position and refuses, writing nothing;
+//   - a copy writes text/plain and the private application/x-engcalcs-cols and never text/html (a spreadsheet prefers html).
 //   node dev/lpn-spike/paste-new-rows-across-projects-browser-harness.js   (takes the browser lock itself)
 //
 // Copyright 2009 Thomas Gail Haws
@@ -67,7 +68,7 @@ async function main() {
 		last.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, detail: 1, shiftKey: true }));
 		const dt = new DataTransfer();
 		last.closest('table').dispatchEvent(new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true }));
-		return { text: dt.getData('text/plain'), html: dt.getData('text/html') };
+		return { text: dt.getData('text/plain'), cols: dt.getData('application/x-engcalcs-cols'), types: Array.from(dt.types) };
 	});
 	// Ctrl+Shift+V on a cell, then the paste event carrying what the clipboard holds.
 	const pasteNew = (P, clip) => P.evaluate((c) => {
@@ -75,7 +76,7 @@ async function main() {
 		td.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, detail: 1 }));
 		td.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, detail: 1 }));
 		td.dispatchEvent(new KeyboardEvent('keydown', { key: 'V', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }));
-		const dt = new DataTransfer(); dt.setData('text/plain', c.text); if (c.html) { dt.setData('text/html', c.html); }
+		const dt = new DataTransfer(); dt.setData('text/plain', c.text); if (c.cols) { dt.setData('application/x-engcalcs-cols', c.cols); }
 		td.closest('table').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
 	}, clip);
 	const junctions = (P) => P.evaluate(() => { const d = JSON.parse(localStorage.getItem('lpn_project_' + ((JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover')) || localStorage.getItem('lpn_project_hover')); return (d.nodes || []).filter((n) => n.type === 'junction').map((n) => ({ id: n.id, elev: n.elev, demFollow: n.demFollow === true })); });
@@ -87,10 +88,17 @@ async function main() {
 			const A = await openSide(from);
 			const keysFrom = await keysOf(A.page);
 			const clip = await copyAll(A.page);
+			// The keyboard's own copy (a real Ctrl+C, so the browser lets execCommand copy run): the types the page writes.
+			const spied = await A.page.evaluate(() => { window.__set = []; const o = DataTransfer.prototype.setData; DataTransfer.prototype.setData = function (t, v) { window.__set.push(t); return o.call(this, t, v); }; return true; });
+			await A.page.keyboard.press('Control+c');
+			await A.settle(400);
+			const typesKey = await A.page.evaluate(() => window.__set);
+			ok(label + ': the keyboard copy writes the plain text and the private column map only, never text/html', spied && typesKey.indexOf('application/x-engcalcs-cols') >= 0 && typesKey.indexOf('text/html') < 0, JSON.stringify(typesKey));
 			await A.close();
 			const lines = clip.text.split('\n').filter((l) => l.length).map((l) => l.split('\t'));
 			ok(label + ': the copy holds the source rows', lines.length > 1, lines.length + ' lines');
-			ok(label + ': the plain text carries no markup, the html names the columns', !/[<]/.test(clip.text) && /data-ec-keys="id,/.test(clip.html), clip.html.slice(0, 80));
+			ok(label + ': the copy writes the plain text and the private column map, and no text/html', clip.types.join() === 'text/plain,application/x-engcalcs-cols' && !/[<]/.test(clip.text), clip.types.join());
+			ok(label + ': the column map names the keys, the group and the type', JSON.parse(clip.cols).keys[0] === 'id' && JSON.parse(clip.cols).group === 'node' && JSON.parse(clip.cols).type === 'junction', clip.cols.slice(0, 80));
 			const iElev = keysFrom.indexOf('elev');
 			const B = await openSide(to), P = B.page;
 			const keysTo = await keysOf(P);
@@ -104,11 +112,11 @@ async function main() {
 			// Text with no keys (another program's copy) is read by position: the columns differ, and nothing is half-written.
 			const renamed = lines.map((c) => ['N' + c[0]].concat(c.slice(1)).join('\t')).join('\n');
 			if (from === 'net1') {
-				await pasteNew(P, { text: renamed, html: '' });
+				await pasteNew(P, { text: renamed, cols: '' });
 				await B.settle(800);
-				ok(label + ': without the keyed flavour it is read by position, and what it cannot read refuses the whole paste', (await junctions(P)).length === before.length, await B.notice());
+				ok(label + ': without the column map it is read by position, and what it cannot read refuses the whole paste', (await junctions(P)).length === before.length, await B.notice());
 			}
-			await pasteNew(P, { text: renamed, html: clip.html });
+			await pasteNew(P, { text: renamed, cols: clip.cols });
 			await B.settle(1000);
 			const after = await junctions(P), note = await B.notice();
 			ok(label + ': with new IDs every row arrives', after.length === before.length + lines.length, before.length + ' -> ' + after.length + '; ' + note);

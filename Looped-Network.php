@@ -2933,6 +2933,7 @@ EngCalcs.pageConfig = {
 	lpn_library_pattern_default_deleted_also: <?=json_encode($ec_lang['lpn_library_pattern_default_deleted_also'])?>,
 	lpn_library_pattern_default_deleted_in: <?=json_encode($ec_lang['lpn_library_pattern_default_deleted_in'])?>,
 	lpn_junction_pattern_unknown: <?=json_encode($ec_lang['lpn_junction_pattern_unknown'])?>,
+	lpn_pane_paste_refs_unknown: <?=json_encode($ec_lang['lpn_pane_paste_refs_unknown'])?>,
 	lpn_library_control_add: <?=json_encode($ec_lang['lpn_library_control_add'])?>,
 	lpn_library_control_tip: <?=json_encode($ec_lang['lpn_library_control_tip'])?>,
 	lpn_library_control_ok: <?=json_encode($ec_lang['lpn_library_control_ok'])?>,

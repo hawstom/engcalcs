@@ -47,11 +47,15 @@ const L = loadLoopedNetwork(
 	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
 	"\t\tcopyClip: function (id) { var s = paneTableById(id), rows = paneTableRowsInOrder(s), cols = paneCols(s),\n" +
 	"\t\t\tbox = { r0: 0, r1: rows.length - 1, c0: 0, c1: cols.length - 1 };\n" +
-	"\t\t\treturn { text: paneCopyTsv(s, rows, cols, box), html: paneClipHtml(s, rows, cols, box) }; },\n" +
-	"\t\tpasteClip: function (id, text, html, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); }\n" +
-	"\t\t\treturn panePasteAt(s, paneClipCells(text, html), append ? { append: true } : undefined); },\n" +
-	"\t\tremapProbe: function (id, text, html) { var s = paneTableById(id), cells = paneClipCells(text, html);\n" +
+	"\t\t\treturn { text: paneCopyTsv(s, rows, cols, box), cols: paneClipMeta(s, cols, box) }; },\n" +
+	"\t\tpasteClip: function (id, text, colsMeta, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); }\n" +
+	"\t\t\treturn panePasteAt(s, paneClipCells(text, colsMeta), append ? { append: true } : undefined); },\n" +
+	"\t\tremapProbe: function (id, text, colsMeta) { var s = paneTableById(id), cells = paneClipCells(text, colsMeta);\n" +
 	"\t\t\treturn paneRemapByKeys(s, paneCols(s), { c0: 0 }, cells, cells.ecClip); },\n" +
+	"\t\tcommitCell: function (id, elId, key, text) { var s = paneTableById(id), c = paneColByKey(s, key),\n" +
+	"\t\t\tel = (s.group === 'link' ? doc.links : doc.nodes).filter(function (x) { return x.id === elId; })[0],\n" +
+	"\t\t\tinput = { value: text, type: 'text', _lpnCell: { c: c, el: el }, setAttribute: function () {}, removeAttribute: function () {}, classList: { add: function () {}, remove: function () {} }, style: {}, readOnly: true };\n" +
+	"\t\t\treturn paneCommitCell(input); },\n" +
 	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
@@ -593,20 +597,21 @@ console.log('\n--- 13. Follow DEM is not on every project: the copy carries its 
 	const ie = pj.keys.indexOf('elev');
 	report(pj.keys[ie + 1] === 'demFollow' && pt.keys[pt.keys.indexOf('elev') + 1] === 'demFollow', 'the placed tables carry Follow DEM right after Elevation', pj.keys.join(','));
 	const cj = L.copyClip('junctions'), ct = L.copyClip('tanks');
-	report(cj.text === pj.text && !/<|data-ec/.test(cj.text), 'the plain-text flavour of a copy is the cells and nothing else (a spreadsheet sees no difference)');
-	report(/^<table data-ec-keys="id,[^"]*demFollow[^"]*" data-ec-group="node" data-ec-type="junction">/.test(cj.html), 'the html flavour names the columns, the group and the type', cj.html.slice(0, 120));
+	report(cj.text === pj.text && !/<|data-ec/.test(cj.text), 'the plain text of a copy is the cells and nothing else (a spreadsheet sees what it saw before)');
+	const cm = JSON.parse(cj.cols);
+	report(cm.keys.join() === pj.keys.join() && cm.group === 'node' && cm.type === 'junction', 'the private type names the columns, the group and the type', cj.cols.slice(0, 100));
 	// grid: same ids, nothing follows
 	build();
 	const gj0 = copyTsv('junctions');
 	report(gj0.keys.indexOf('demFollow') < 0, 'a grid project shows no Follow DEM column', gj0.keys.join(','));
 	// paste the placed junctions and tank as new rows into the grid project, IDs changed as a clerk must (keys from the clipboard, not the content)
 	const rename = (t, f) => t.split('\n').map((l, i) => l.replace(/^[^\t]*/, f(i))).join('\n');
-	L.pasteClip('junctions', rename(cj.text, (i) => 'N' + i), cj.html, true);
+	L.pasteClip('junctions', rename(cj.text, (i) => 'N' + i), cj.cols, true);
 	const nj = L.getDoc().nodes.filter((n) => /^N\d/.test(n.id));
 	const vJ = nj.map((n) => L.cellText('junctions', n.id, 'elev') + '/' + L.cellText('junctions', n.id, 'demand'));
 	report(nj.length === 2 && vJ.join('|') === '123.5/7.25|88/3', 'placed Junctions pasted into a grid project: Elevation and demand land right', vJ.join('|') + ' ' + L.notice());
 	report(nj.every((n) => !n.demFollow), '...and nothing follows the DEM there');
-	L.pasteClip('tanks', rename(ct.text, () => 'NT'), ct.html, true);
+	L.pasteClip('tanks', rename(ct.text, () => 'NT'), ct.cols, true);
 	const nt = L.nodeById('NT');
 	const tk = pt.keys.filter((k) => k !== 'demFollow');
 	const same = nt && tk.every((k) => k === 'id' || L.cellText('tanks', 'NT', k) === pt.text.split('\n')[0].split('\t')[pt.keys.indexOf(k)]);
@@ -618,22 +623,22 @@ console.log('\n--- 13. Follow DEM is not on every project: the copy carries its 
 	fill();
 	L.addNode('junction', 40, 10, 'JC'); L.nodeById('JC').demFollow = true; L.nodeById('JA').demFollow = true;   // the door stays open; JA follows
 	const gtext = gclip.text.split('\n').map((l, i) => l.replace(/^[^\t]*/, i ? 'JB' : 'JA')).join('\n');
-	const gkeys = /data-ec-keys="([^"]*)"/.exec(gclip.html)[1].split(',');
+	const gkeys = JSON.parse(gclip.cols).keys;
 	const gset = (t, k, v) => t.split('\n').map((l) => { const c = l.split('\t'); c[gkeys.indexOf(k)] = v; return c.join('\t'); }).join('\n');
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteClip('junctions', gset(gset(gtext, 'elev', '55'), 'demand', '9'), gclip.html);
+	L.pasteClip('junctions', gset(gset(gtext, 'elev', '55'), 'demand', '9'), gclip.cols);
 	report(L.cellText('junctions', 'JA', 'elev') === '55' && L.cellText('junctions', 'JA', 'demand') === '9',
 		'a grid project\'s Junctions pasted into a placed project land right', L.cellText('junctions', 'JA', 'elev') + ' ' + L.cellText('junctions', 'JA', 'demand') + ' ' + L.notice());
 	report(L.nodeById('JC').demFollow === true, '...and a node outside the paste still follows');
 	// the remap leaves unmatched cells undefined, never an empty text a validator would read
-	const probe = L.remapProbe('junctions', gtext, gclip.html);
+	const probe = L.remapProbe('junctions', gtext, gclip.cols);
 	report(!!probe && probe.cells.every((l) => l.length === probe.width) && probe.cells[0][L.headings('junctions').findIndex((h) => h.key === 'demFollow')] === undefined && Object.keys(probe.skips).length > 0,
 		'a column the copy lacks is left undefined in the mapped block, and skipped', JSON.stringify(Object.keys(probe.skips)));
 	// same layout, placed to placed, with keys: unchanged
 	const same2 = L.copyClip('junctions');
 	const valsBefore = JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.elev, n.demFollow === true, n.demand]));
 	L.selectCell('junctions', 'JA', 'id');
-	L.pasteClip('junctions', same2.text, same2.html);
+	L.pasteClip('junctions', same2.text, same2.cols);
 	const vals = () => JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.elev, n.demFollow === true, n.demand]));
 	report(vals() === valsBefore, 'a same-layout paste of the page\'s own copy changes nothing', L.notice());
 	// text from OUTSIDE (no keys) is by position, as before Follow DEM existed
@@ -680,6 +685,35 @@ console.log('\n--- 14. a pasted demand pattern this project lacks is counted amo
 	L.selectCell('junctions', 'NP', 'demandPattern');
 	L.pasteAt('junctions', '3');
 	report(/Cells not changed \(1\)/.test(L.notice()) && L.getDoc().nodes.length === lonely, 'the same refusal on an ordinary paste is counted too', L.notice());
+}
+
+console.log('\n--- 15. Copy with column headings maps by heading; a refused pattern is no edit; one report names the refused IDs ---');
+{
+	L.reset();
+	L.addNode('junction', 10, 10, 'JA');
+	L.setCell('junctions', 'JA', 'elev', '40'); L.setCell('junctions', 'JA', 'demand', '2');
+	L.getDoc().patterns = [{ id: '1', multipliers: [1, 1] }];
+	const hs = L.headings('junctions'), keys = hs.map((h) => h.key);
+	// a heading line from a table with an extra column ("Nonesuch") and the columns in another order: by heading, the extra column dropped
+	const order = ['id', 'axis1', 'axis2', 'demand', 'elev'];
+	const heads = order.map((k) => hs.find((h) => h.key === k).h).concat(['Nonesuch']).join('\t');
+	const rowOf = (id, vals) => order.map((k) => (k === 'id' ? id : vals[k])).concat(['zzz']).join('\t');
+	L.pasteAppend('junctions', heads + '\n' + rowOf('H1', { axis1: '5', axis2: '6', demand: '9', elev: '77' }) + '\n' + rowOf('H2', { axis1: '7', axis2: '8', demand: '4', elev: '66' }));
+	report(!!L.nodeById('H1') && L.cellText('junctions', 'H1', 'elev') === '77' && L.cellText('junctions', 'H1', 'demand') === '9' && L.cellText('junctions', 'H2', 'elev') === '66' && L.cellText('junctions', 'H2', 'demand') === '4',
+		'a heading line maps the columns by name, in any order, and drops one this table lacks', L.notice());
+	// no heading line, no keys: by position, as before Follow DEM existed
+	L.pasteAppend('junctions', 'P1\t1\t2\t\t\t1\t55');
+	report(L.cellText('junctions', 'P1', 'elev') === '55', 'text with neither keys nor headings pastes by position');
+	// a typed cell that refuses a pattern: no undo step, no change
+	const d0 = L.undoDepth();
+	const r = L.commitCell('junctions', 'JA', 'demandPattern', '9');
+	report(r === false && L.undoDepth() === d0 && L.cellText('junctions', 'JA', 'demandPattern') === '', 'a typed pattern the project lacks writes nothing and takes no undo step', 'depth ' + d0 + ' -> ' + L.undoDepth());
+	const r2 = L.commitCell('junctions', 'JA', 'demandPattern', '1');
+	report(r2 === true && L.cellText('junctions', 'JA', 'demandPattern') === '1' && L.undoDepth() === d0 + 1, 'a typed pattern the project has is written, one undo step');
+	// a paste of several refused patterns: ONE report, naming each ID once
+	const line = (id, pat) => keys.map((k) => (k === 'id' ? id : k === 'axis1' ? '50' : k === 'axis2' ? '60' : k === 'active' ? '1' : k === 'demandPattern' ? pat : '')).join('\t');
+	L.pasteAppend('junctions', line('Q1', '7') + '\n' + line('Q2', '7') + '\n' + line('Q3', '8') + '\n' + line('Q4', '1'));
+	report(/Pasted rows \(4\)/.test(L.notice()) && /has the ID 7, 8\./.test(L.notice()) && /Cells not changed \(3\)/.test(L.notice()), 'one report names the refused IDs once and counts the cells', L.notice());
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);
