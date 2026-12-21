@@ -242,18 +242,25 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			});
 		}
 
-		// **THE JUNCTION HOLDS ITS RESIDUAL ONLY IF IT IS ALSO GIVEN THE WHOLE FIRE FLOW.** Under a
+		// **THE JUNCTION HOLDS ITS RESIDUAL ONLY IF THE FIRE FLOW IS DELIVERED IN FULL.** Under a
 		// pressure-driven demand model a junction below its required pressure receives LESS than it
 		// asks for, and its pressure then sits at the residual while the hydrant delivers a fraction
 		// of what was drawn: a flow no pumper could take, reported as available (measured, Net3 with
-		// a 40 psi required pressure: 5,463 gpm more than EPANET with the fire taken in full). What
-		// the junction already could not receive with no fire (`restDeficit`) is not the fire's.
-		// Under a demand-driven model `deficit` is 0 and this is the pressure test alone.
-		var restDeficit = 0;
-		function holds(p) {
-			return p.pressure >= residual &&
-				p.deficit - restDeficit <= 1e-9 + 1e-6 * Math.abs(base + p.q);
-		}
+		// a 40 psi required pressure: 5,463 gpm more than EPANET with the fire taken in full). Under
+		// a demand-driven model `deficit` is 0 and this is the pressure test alone.
+		//
+		// **THE TOLERANCE IS THE SOLVE'S OWN.** Both engines settle to a relative flow accuracy of
+		// 1e-3 and report the shortfall in L/s, so a shortfall under that fraction of what was asked
+		// is not a shortfall (the harness holds it at the required pressure plus 0.01 m).
+		//
+		// **A JUNCTION ALREADY SHORT OF ITS OWN DEMAND WITH NO FIRE HAS NO ANSWER.** One and the same
+		// pressure scales every demand at the node, so the fire flow is delivered in the same
+		// fraction as the base demand: with the base short, no added flow is delivered in full,
+		// and EPANET agrees (its pressure at any small flow gives the fire the same fraction). That
+		// is a fail with no number, the code stating why, not an available flow of nearly zero.
+		var deficitTol = (typeof ctx.deficitTol === 'number' && ctx.deficitTol > 0) ? ctx.deficitTol : 1e-3;
+		function short(p) { return p.deficit > 1e-9 + deficitTol * Math.abs(base + p.q); }
+		function holds(p) { return p.pressure >= residual && !short(p); }
 
 		// A trial that did not produce a trustworthy pressure is NAMED, never folded into the
 		// search as though it meant "cannot deliver". A non-converged solve is not a small flow; it
@@ -279,15 +286,15 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			var problem = bad(rest);
 			if (problem) { return errorOut(problem, 0); }
 			rec.staticPressure = rest.pressure;
-			restDeficit = rest.deficit;
 
 			// Available fire flow is the flow at which this junction still holds the residual. If
 			// the residual is already unmet with nothing drawn, NO SUCH FLOW EXISTS -- the network
 			// fails the criterion before a hydrant is opened. That is a FAIL with no number, not an
 			// available flow of zero, and the record carries no `available` field to say so.
-			if (rest.pressure < residual) {
+			if (rest.pressure < residual || short(rest)) {
 				rec.state = STATES.FAIL;
 				rec.code = CODES.BELOW_AT_REST;
+				if (rest.pressure >= residual) { rec.reason = 'demand-short'; }   // holds the residual, yet is not given its own demand
 				// **THE DESIGN QUESTION IS STILL WORTH ASKING HERE, AND TOM ASKED FOR IT** (2026-09-02):
 				// *"What if I want a full system report, and node 99 doesn't need fire flow or barely
 				// fails, but some other nearby demand draws 99 down unless a PRV or PSV is installed.
@@ -399,11 +406,16 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					// audit's seed 9: a PSV at 0.288 m3/s, every neighbouring flow converged). The probe
 					// is moved a few percent of the bracket and tried again, twice at most; the flows at
 					// the ends (rest, required, ceiling) are fixed by the question and are never moved.
-					function midProbe(k) {
+					function midProbe(k, first) {
 						var q = (lo + hi) / 2 + (hi - lo) * [0, 0.03, -0.045][k];
 						return probe(q).then(function (p) {
 							var b = bad(p);
-							if (b && b.code === CODES.NO_CONVERGENCE && k < 2) { return midProbe(k + 1); }
+							// not settling, or an engine refusal that names no input fault (EPANET's unbalanced
+							// stop at one flow), is the cycling this retries; a refusal that names one is not
+							if (b && k < 2 && (b.code === CODES.NO_CONVERGENCE || (b.code === CODES.SOLVE_FAILED && !(b.issues && b.issues.length)))) {
+								return midProbe(k + 1, first === undefined ? q : first);
+							}
+							if (b && first !== undefined) { p.firstQ = first; }
 							return p;
 						});
 					}
@@ -419,7 +431,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						}
 						return midProbe(0).then(function (p) {
 							var b = bad(p);
-							if (b) { aborted = b; return errorOut(aborted, p.q); }
+							if (b) { aborted = b; rec.firstFlow = p.firstQ; return errorOut(aborted, p.q); }
 							if (holds(p)) { lo = p.q; loPressure = p.pressure; }
 							else { hi = p.q; }
 							return step();
@@ -473,7 +485,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *                taken are returned, and `stopped` says so -- a stopped sweep is a partial
 	 *                answer, never a discarded one.
 	 *   yield        function() -> Promise, called between junctions. See defaultYield().
- *   unsupplied   true: an id the model does not hold is a junction with no water (see next()), not an error.
+	 *   unsupplied   true: an id on the model's `omitted` list (no open pipe reaches it) is a junction with no water, not an error.
+	 *   deficitTol   relative tolerance on a pressure-driven junction's demand shortfall; omit for 1e-3, the engines' own accuracy.
 	 *
 	 * The result set carries { ok, results, byId, counts, order, solves, stopped, residual,
 	 * lossAccounting, isoCap }.
@@ -521,6 +534,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			residual: residual,
 			maxFlow: maxFlow,
 			flowTol: flowTol,
+			deficitTol: opts.deficitTol,
+			omitted: (function () { var o = {}; (m.omitted || []).forEach(function (id) { o[id] = true; }); return o; }()),
 			design: design,
 			floorFor: typeof opts.floorFor === 'function' ? opts.floorFor : null,
 			requiredFor: typeof opts.required === 'function'
@@ -590,7 +605,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// head. That is a junction below the residual with nothing drawn, which is a FAIL with no
 				// number, not an unknown node. A bare call, with ids the caller never owned, still gets the
 				// error.
-				if (opts.unsupplied) {
+				if (opts.unsupplied && ctx.omitted[ids[k]]) {
 					record({ id: ids[k], required: ctx.requiredFor(ids[k]), residual: residual, state: STATES.FAIL,
 						code: CODES.BELOW_AT_REST, unsupplied: true, solves: 0 });
 				} else {
@@ -699,8 +714,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				designRec[r.id] = r;
 			}
 			w = worst[r.id];
+			// a junction no open pipe reaches this step says nothing about the next: it is tested in full there
 			floors[r.id] = w.available !== undefined ? w.available
-				: (w.code === CODES.BELOW_AT_REST ? 0 : undefined);
+				: (w.code === CODES.BELOW_AT_REST && !w.unsupplied ? 0 : undefined);
 		}
 
 		function runStep(si) {

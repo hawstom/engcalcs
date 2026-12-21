@@ -2,8 +2,8 @@
 // Copyright 2009 Thomas Gail Haws
 // Licensed under GNU GPL v3.0 or later
 'use strict';
-// A seeded random network written as an EPANET .inp (SI: LPS, m, mm; US: gpm, ft, in). Branches, loops, a tank, a pump, valves, and no emitters, check
-// valves or pressure-driven demand (those are audit 8's; here the question is which junctions an outage cuts off and what the rest of the network does).
+// A seeded random network written as an EPANET .inp (SI: LPS, m, mm; US: gpm, ft, in). Branches, loops, a tank, a pump, valves, one pipe in ten a check valve, no emitters
+// or pressure-driven demand (those are audit 8's; here the question is which junctions an outage cuts off and what the rest of the network does).
 function rng(seed) { let x = (Math.imul(seed, 2654435761) ^ 0x9e3779b9) >>> 0 || 1; for (let i = 0; i < 8; i++) { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; } return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
 function randomInp(seed, us, prv, eps) {
 	const r = rng(seed), pick = (a) => a[Math.floor(r() * a.length)], range = (lo, hi) => lo + r() * (hi - lo);

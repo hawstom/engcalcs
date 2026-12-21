@@ -312,7 +312,7 @@ function loadInpText(text, us) { setUnitSet(us ? 'us' : 'si'); L.importInp({ nam
 
 const GALLERY = [['Net1', 'Net1-SI'], ['Net2-Branford-CT', 'Net2-Branford-CT-SI'], ['Net3-Novato-CA-World', 'Net3-Novato-CA-World-SI']];
 
-const { rng, randomInp } = require('./random-inp.js');   // the seeded random networks, shared with fireflow-vs-epanet-harness.js
+const { randomInp } = require('./random-inp.js');   // the seeded random networks, shared with fireflow-vs-epanet-harness.js
 
 function show(r) {
 	if (r.skipped) { console.log('  --   ' + r.label + ' [' + r.kind + ']: ' + r.skipped); return; }

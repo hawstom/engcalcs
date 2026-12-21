@@ -276,7 +276,8 @@ function starveModel() {
 		set.counts.error === 3);
 
 	// A junction the model left out (no open pipe reaches it) is a junction with no water when the caller says so: a fail with no number.
-	set = await EC.lpnFireFlowSweep(starveModel(), {
+	const starved = starveModel(); starved.omitted = ['nowhere'];
+	set = await EC.lpnFireFlowSweep(starved, {
 		solve: nativeSolve, junctions: ['nowhere', 'A'], required: gpm(30), residual: residual, unsupplied: true, yield: noYield
 	});
 	ok('a junction no open pipe reaches fails below the residual at rest, not as an unknown node',
@@ -291,7 +292,32 @@ function starveModel() {
 		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: short, junctions: ['J'], required: 0.01, residual: 1, yield: noYield });
 		rec = set.byId['J'];
 		ok('available flow stops where the junction is no longer given the fire flow (about 40 L/s, not the ceiling)',
-			!rec.atLeast && Math.abs(rec.available - (0.04 - baseJ)) < 1e-4 * EC.lpnFireFlowDefaults.maxFlow * 1.01 + 1e-9, rec.available);
+			!rec.atLeast && Math.abs(rec.available - (0.04 - baseJ)) < 1e-4 * EC.lpnFireFlowDefaults.maxFlow * 1.01 + 1e-3 * 0.04 + 1e-9, rec.available);
+		// the shortfall tolerance is the solve's accuracy (1e-3 of the demand): 5e-4 short is delivered, 5e-3 short is not
+		const rel = (f) => (m) => { const r = nativeSolve(m), n = m.nodes.filter((x) => x.id === 'J')[0]; r.demandDeficits = { J: f * n.demand }; return r; };
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: rel(5e-4), junctions: ['J'], required: 0.01, residual: 1, yield: noYield });
+		ok('a shortfall of 5e-4 of the demand is inside the solve\'s accuracy: the junction holds', set.byId['J'].holdsAtRequired === true && set.byId['J'].code !== C.BELOW_AT_REST, set.byId['J'].code);
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: rel(5e-3), junctions: ['J'], required: 0.01, residual: 1, yield: noYield });
+		rec = set.byId['J'];
+		ok('a junction short of its own demand with no fire fails with no number, and says why (pressure-driven)',
+			rec.state === S.FAIL && rec.code === C.BELOW_AT_REST && rec.reason === 'demand-short' && rec.available === undefined && rec.staticPressure >= 1, rec.code + ' ' + rec.reason);
+	}
+	// `unsupplied` applies only to ids the model lists as omitted; any other missing id is still an unknown node (audit 14).
+	{
+		const om = anchorModel(); om.omitted = ['gone'];
+		set = await EC.lpnFireFlowSweep(om, { solve: nativeSolve, junctions: ['gone', 'nowhere'], required: 0.01, residual: 1, unsupplied: true, yield: noYield });
+		ok('an omitted id fails below the residual at rest; an id the model never held is still an unknown node',
+			set.byId['gone'].code === C.BELOW_AT_REST && set.byId['gone'].unsupplied === true && set.byId['nowhere'].code === C.UNKNOWN_NODE, set.byId['gone'].code + ' / ' + set.byId['nowhere'].code);
+	}
+	// A whole run: a step that finds a junction unsupplied does not floor the steps after it; there it is tested in full.
+	{
+		const omitted = anchorModel(); omitted.omitted = ['J'];
+		omitted.nodes = omitted.nodes.filter((x) => x.id !== 'J'); omitted.links = [];
+		const steps = [{ t: 0, build: () => omitted }, { t: 3600, build: () => anchorModel() }];
+		const seen = [];
+		const set2 = await EC.lpnFireFlowSweepSteps({ steps, solve: nativeSolve, junctions: ['J'], required: gpm(500), residual: residual, unsupplied: true, yield: noYield, onProgress: (p) => seen.push(p.result) });
+		ok('a junction with no water at step 1 is tested in full at step 2 (not skipped by a floor of 0)', seen.length === 2 && seen[1].solves >= 3 && !seen[1].floorHeld, JSON.stringify(seen.map((r) => [r.code, r.solves, !!r.floorHeld])));
+		ok('and the whole-run answer is still no water', set2.byId['J'].code === C.BELOW_AT_REST && set2.byId['J'].unsupplied === true);
 	}
 	// A midpoint at which the solver will not settle is moved, not the junction's answer (audit 14).
 	{
@@ -305,7 +331,15 @@ function starveModel() {
 			set.byId['J'].code + ' ' + set.byId['J'].available + ' vs ' + base.byId['J'].available + ' (stuck probes ' + stuck + ')');
 		calls = 0;
 		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: flakyFrom(4, 6), junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
-		ok('and a junction that will not settle at three flows in a row is still an error, named', set.byId['J'].state === S.ERROR && set.byId['J'].code === C.NO_CONVERGENCE, set.byId['J'].code);
+		ok('and a junction that will not settle at three flows in a row is still an error, named, with the flow first tried', set.byId['J'].state === S.ERROR && set.byId['J'].code === C.NO_CONVERGENCE && typeof set.byId['J'].firstFlow === 'number' && set.byId['J'].firstFlow !== set.byId['J'].flowAtFailure, set.byId['J'].code + ' ' + set.byId['J'].firstFlow + ' ' + set.byId['J'].flowAtFailure);
+		// an engine stop that names no input fault is retried as well; one that names a fault is not
+		calls = 0;
+		const refuse = (named) => (m) => { const r = nativeSolve(m); calls++; if (calls === 4) { r.ok = false; r.issues = named ? [{ code: 'x', ids: [] }] : []; } return r; };
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: refuse(false), junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
+		ok('an unnamed engine stop at one flow is retried', set.byId['J'].state !== S.ERROR, set.byId['J'].code);
+		calls = 0;
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: refuse(true), junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
+		ok('a refusal that names an input fault is not retried', set.byId['J'].state === S.ERROR && set.byId['J'].code === C.SOLVE_FAILED, set.byId['J'].code);
 	}
 
 	// A network with no head loss to speak of: the residual still holds at the search ceiling, so

@@ -129,7 +129,7 @@ async function compare(label, file, dir, engineName, asks, opts) {
 	}
 	const model = opts.model ? opts.model() : L.fireFlowModel();
 	const ref = (opts.ref || reference)(model), ceiling = EC.lpnFireFlowDefaults.maxFlow;
-	const W = { stat: 0, req: 0, avail: 0, resAt: 0, dFlow: 0, nBelow: 0, nAtLeast: 0, nFail: 0, nPass: 0, nDesign: 0, nLimited: 0, nErr: 0, nNC: 0, nStranded: 0, nUnsupplied: 0, nPlain: 0, nParted: 0, nodeMis: 0, linkMis: 0, minusMax: 0 };
+	const W = { stat: 0, req: 0, avail: 0, resAt: 0, dFlow: 0, nBelow: 0, nAtLeast: 0, nFail: 0, nPass: 0, nDesign: 0, nLimited: 0, nErr: 0, nNC: 0, nStranded: 0, nShort: 0, nUnsupplied: 0, nPlain: 0, nParted: 0, nodeMis: 0, linkMis: 0, minusMax: 0 };
 	const bad = [], activeValve = model.links.some((l) => l.type === 'valve' && /^(PRV|PSV|FCV)$/i.test(l.valveType || ''));
 	for (const rec of set.results) {
 		const id = rec.id, minP = set.design ? set.design.minPressure : 0, maxV = set.design ? set.design.maxVelocity : Infinity;
@@ -164,15 +164,22 @@ async function compare(label, file, dir, engineName, asks, opts) {
 			}
 		}
 		// a junction holds the residual AND receives the whole fire flow: under pressure-driven demand EPANET gives it less when the pressure is low
-		const restShort = r0.asked - r0.delivered[id];   // what the junction was already not receiving with no fire
-		const okSelf = (r) => r.pressures[id] >= resid && (r.asked - r.delivered[id]) - restShort <= Math.max(1e-9, 1e-6 * Math.abs(r.asked));
+		// pressure-driven: the shortfall is read against the solve's own accuracy (1e-3 of what was asked), as the page reads it
+		const shortTol = (r) => 1e-9 + 1e-3 * Math.abs(r.asked);
+		const okSelf = (r) => r.pressures[id] >= resid && (r.asked - r.delivered[id]) <= shortTol(r);
 		// at rest
 		if (r0.pressures[id] < resid - PTOL) {
 			if (rec.code !== 'below-residual-at-rest' || rec.state !== 'fail') { bad.push(id + ': EPANET has ' + r0.pressures[id].toFixed(3) + ' m at rest, under the residual ' + resid.toFixed(3) + '; page code ' + rec.code); }
 			W.nBelow++; continue;
 		}
 		if (r0.pressures[id] < resid) { W.nNC++; continue; }   // inside the tolerance of the residual at rest
-		if (rec.code === 'below-residual-at-rest') { bad.push(id + ': page says below residual at rest (' + rec.staticPressure.toFixed(4) + '), EPANET ' + r0.pressures[id].toFixed(4)); continue; }
+		if (rec.code === 'below-residual-at-rest' && rec.reason !== 'demand-short') { bad.push(id + ': page says below residual at rest (' + rec.staticPressure.toFixed(4) + '), EPANET ' + r0.pressures[id].toFixed(4)); continue; }
+		if (r0.asked - r0.delivered[id] > shortTol(r0)) {
+			// holds the residual yet is not given its own demand: one pressure scales every demand at the node, so no added flow is delivered in full
+			W.nShort++;
+			if (rec.state !== 'fail' || rec.code !== 'below-residual-at-rest' || rec.reason !== 'demand-short' || rec.available !== undefined) { bad.push(id + ': EPANET gives it ' + (r0.delivered[id] / GPM).toFixed(2) + ' of ' + (r0.asked / GPM).toFixed(2) + ' gpm with no fire; page ' + rec.state + ' ' + rec.code + ' ' + rec.reason + ' ' + rec.available); }
+			continue;
+		}
 		const rq = ref.solve(id, req);
 		if (!rq) { W.nNC++; continue; }
 		{
@@ -199,7 +206,7 @@ async function compare(label, file, dir, engineName, asks, opts) {
 				if (at) { W.avail = Math.max(W.avail, Math.max(0, resid - at.pressures[id])); }
 				if (rec.residualAt !== undefined && at) { const dA = Math.abs(rec.residualAt - at.pressures[id]); if (!stranded(at)) { W.resAt = Math.max(W.resAt, dA); } if (dA > tolOf(at) && !stranded(at)) { bad.push(id + ': pressure at the available ' + (rec.available / GPM).toFixed(1) + ' gpm: page ' + rec.residualAt.toFixed(4) + ', EPANET ' + at.pressures[id].toFixed(4)); } }
 				if (at && !stranded(at) && at.pressures[id] < resid - tolOf(at)) { bad.push(id + ': at the page\'s ' + (rec.available / GPM).toFixed(1) + ' gpm EPANET holds ' + at.pressures[id].toFixed(4) + ' m, under the residual ' + resid.toFixed(4)); }
-				if (at && !stranded(at) && (at.asked - at.delivered[id]) - restShort > 1e-5 * Math.abs(at.asked) + 1e-9) { bad.push(id + ': at the page\'s ' + (rec.available / GPM).toFixed(1) + ' gpm EPANET gives the junction ' + (at.delivered[id] / GPM).toFixed(1) + ' of the ' + (at.asked / GPM).toFixed(1) + ' gpm asked'); }
+				if (at && !stranded(at) && (at.asked - at.delivered[id]) > 2e-3 * Math.abs(at.asked) + 1e-9) { bad.push(id + ': at the page\'s ' + (rec.available / GPM).toFixed(1) + ' gpm EPANET gives the junction ' + (at.delivered[id] / GPM).toFixed(1) + ' of the ' + (at.asked / GPM).toFixed(1) + ' gpm asked'); }
 				if (over && !stranded(over) && !stranded(at || over) && okSelf(over) && over.pressures[id] > resid + PTOL) { bad.push(id + ': ' + (FLOW_TOL / GPM * 1.01).toFixed(2) + ' gpm above the page\'s ' + (rec.available / GPM).toFixed(1) + ' EPANET still holds ' + over.pressures[id].toFixed(4) + ' m'); }
 				if (d < -FLOW_TOL * 0.01 && at && at.pressures[id] >= resid - PTOL) { W.minusMax = Math.max(W.minusMax, -d); }   // over by less than the solver tolerance is not a defect; counted
 			}
@@ -240,7 +247,7 @@ async function compare(label, file, dir, engineName, asks, opts) {
 	ref.close();
 	const sec = ((Date.now() - t0) / 1000).toFixed(0);
 	ok(label + ' [' + engineName + ']: ' + set.results.length + ' junctions (pass ' + W.nPass + ', fail ' + W.nFail + ', design ' + W.nDesign + ', at least ' + W.nAtLeast + ', under at rest ' + W.nBelow + (W.nLimited ? ', limited by another junction ' + W.nLimited : '') +
-		(W.nUnsupplied ? ', no open pipe reaches ' + W.nUnsupplied : '') + (W.nErr ? ', page error ' + W.nErr : '') + (W.nNC ? ', not comparable ' + W.nNC + (W.nPlain ? ' (' + W.nPlain + ' the built-in solver does not settle with no fire)' : '') + (W.nParted ? ' (' + W.nParted + ' the engines part with no fire, a valve in its own state)' : '') : '') + (W.nStranded ? ', ' + W.nStranded + ' strand a junction at the required flow (not compared)' : '') + ')  static ' + W.stat.toExponential(1) + ' m, at required ' + W.req.toExponential(1) + ' m, residual at available ' + W.resAt.toExponential(1) +
+		(W.nShort ? ', short of its own demand at rest ' + W.nShort : '') + (W.nUnsupplied ? ', no open pipe reaches ' + W.nUnsupplied : '') + (W.nErr ? ', page error ' + W.nErr : '') + (W.nNC ? ', not comparable ' + W.nNC + (W.nPlain ? ' (' + W.nPlain + ' the built-in solver does not settle with no fire)' : '') + (W.nParted ? ' (' + W.nParted + ' the engines part with no fire, a valve in its own state)' : '') : '') + (W.nStranded ? ', ' + W.nStranded + ' strand a junction at the required flow (not compared)' : '') + ')  static ' + W.stat.toExponential(1) + ' m, at required ' + W.req.toExponential(1) + ' m, residual at available ' + W.resAt.toExponential(1) +
 		' m, flow below true max ' + (W.dFlow / GPM).toFixed(2) + ' gpm, ' + sec + ' s', bad.length === 0 && W.nErr === 0);
 	bad.slice(0, 8).forEach((b) => console.log('       ' + b));
 	if (bad.length > 8) { console.log('       ... and ' + (bad.length - 8) + ' more'); }
@@ -379,6 +386,10 @@ function limitedInp(us) {
 	for (const n of [NETS[0], NETS[1], NETS[4], NETS[6]]) {
 		const us = /US/.test(n[0]);
 		for (const eng of ['native', 'epanet']) { await compare(n[0] + ', pressure-driven, required pressure ' + (us ? 40 : 28), n[1], n[2], eng, n[3], { setup: pdaSetup(us ? 40 : 28) }); }
+		// the required pressure a hair (0.01 m) above the residual: the shortfall is inside the solve's accuracy until the pressure falls well under it
+		for (const eng of ['native', 'epanet']) { const pr = us ? n[3].residual + 0.01 * 0.4333 / 0.3048 : n[3].residual + 0.01; await compare(n[0] + ', pressure-driven, required pressure residual + 0.01 m', n[1], n[2], eng, n[3], { setup: pdaSetup(pr) }); }
+		// a required pressure above the pressure at rest of several junctions (Net3 pump shut, Net1 at its lowest): short of their own demand with no fire
+		for (const eng of ['native', 'epanet']) { await compare(n[0] + ', pressure-driven, required pressure ' + (us ? 90 : 63), n[1], n[2], eng, n[3], { setup: pdaSetup(us ? 90 : 63) }); }
 	}
 	if (EPS) { await epsSection(); }   // last: it leaves a run on the clock that the one-instant sections above would inherit
 	console.log(fails ? '\n' + fails + ' FAILED' : '\nall ok');
