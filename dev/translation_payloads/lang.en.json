@@ -2842,6 +2842,7 @@
         "lpn_junction_pattern_unknown": "No pattern in this project has the ID {id}, so the junction was left as it was.",
         "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
         "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
+        "lpn_pane_paste_by_column_tip": "Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.",
         "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
         "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
@@ -3520,7 +3521,7 @@
         "lpn_field_auto_length_tip": "Auto length: when checked, the slope length is calculated along the drawn line, and follows the drawing when a node is moved or an end elevation changes. Clear the box to type a length of your own.",
         "lpn_prop_label_symbol": "{label}, {symbol}"
     },
-    "count": 3518,
+    "count": 3519,
     "active_prefixes": [
         "about",
         "bpn",

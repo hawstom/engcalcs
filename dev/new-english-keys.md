@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**140 still to read on master**, of 148 untranslated keys, of 3518 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**141 still to read on master**, of 149 untranslated keys, of 3519 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (144, 136 to read @@ NEEDS RULING)
+## lpn_  (145, 137 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -290,6 +290,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_morph_exploded`**
   > Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.
   @@ NEEDS RULING
+- **`lpn_pane_paste_by_column_tip`**
+  > Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.
+  @@ NEEDS RULING
 - **`lpn_pane_paste_check_undo`**
   > Check what was pasted. Ctrl+Z undoes the paste.
   @@ NEEDS RULING
@@ -510,7 +513,7 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`b24e2ac8c`) — adds no English strings
+### feat/dem-ground (`05503e450`) — adds no English strings
 
 ### feat/graph-signed-flow (`74aac1245`) — adds no English strings
 

@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "my",
-        "expected_key_count": 3518,
-        "delta_key_count": 271,
+        "expected_key_count": 3519,
+        "delta_key_count": 272,
         "english_changed_key_count": 123,
         "exempt_key_count": 52,
         "exempt_keys": [
@@ -300,6 +300,7 @@
         "lpn_scnres_empty": "This project has none of these elements.",
         "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
         "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
+        "lpn_pane_paste_by_column_tip": "Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.",
         "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
         "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
@@ -573,6 +574,7 @@
         "lpn_scnres_empty": "This project has none of these elements.",
         "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
         "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
+        "lpn_pane_paste_by_column_tip": "Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.",
         "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
         "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
@@ -4191,6 +4193,22 @@
             }
         },
         "lpn_pane_paste_width_first": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "ဤပရောဂျက်တွင် ID {id} ပါသော ပုံစံ မရှိသဖြင့် ဆက်စပ်နေရာကို ယခင်အတိုင်း ထားခဲ့သည်။",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "မရှိ (ကိန်းသေ)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_pane_paste_by_column_tip": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
