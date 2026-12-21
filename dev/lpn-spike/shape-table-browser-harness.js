@@ -180,7 +180,7 @@ async function main() {
 			await P.evaluate(() => { const n = document.querySelector('#lpn_pane_shapes [tabindex], #lpn_pane_shapes .lpn-pane-empty, #lpn_pane_shapes'); if (n && n.focus) { n.focus(); } });
 			await P.keyboard.press('Control+Shift+V');
 			await h.settle(600);
-			// Four columns into a table of five (Active, Task 831, was put last), with no column map: read by position without asking (paneSansActiveSheet()).
+			// Four columns into a table of five (Active, Task 831, was put last), with no column map: read by position, never asked first.
 			ok('the four-column sheet is not asked about', !(await a.dialog()), JSON.stringify(await a.dialog()));
 			let S = await h.shapes();
 			if (S.length === 0) {

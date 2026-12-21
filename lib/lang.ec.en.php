@@ -4702,9 +4702,12 @@ $ec_lang['lpn_choice_default']='Default';
 $ec_lang['lpn_settings_default_pattern']='Default demand pattern';
 $ec_lang['lpn_settings_default_pattern_tip']='Every junction with no pattern uses this one.';
 $ec_lang['lpn_junction_pattern_unknown']='No pattern in this project has the ID {id}, so the junction was left as it was.';
-$ec_lang['lpn_pane_paste_width']='Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.';
-$ec_lang['lpn_pane_paste_units_asis']='Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.';
-$ec_lang['lpn_pane_paste_refs_unknown']='Patterns not in this project: {ids}. Those cells were left as they were.';
+// After a paste into a Tables pane that was read column by column in order: {n} is how many columns the
+// pasted rows have, {m} how many columns the table has from where the paste starts. A warning, said after the paste.
+$ec_lang['lpn_pane_paste_width_differs']='Columns in this paste ({n}) differ from this table ({m}).';
+$ec_lang['lpn_pane_paste_check_undo']='Check what was pasted. Ctrl+Z undoes the paste.';
+$ec_lang['lpn_pane_paste_units_asis']='Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.';
+$ec_lang['lpn_pane_paste_refs_unknown']='Patterns not in this project: {ids}. Those cells were left unchanged.';
 $ec_lang['lpn_settings_control_set']='Control set';
 $ec_lang['lpn_settings_control_set_tip']='The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.';
 $ec_lang['lpn_ctlset_new']='New set';
