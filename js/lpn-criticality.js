@@ -370,7 +370,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return cutList.filter(function (nid) { return !isInflow[nid]; }).length;
 		}
 
-		// AT ONE INSTANT, what the loss leaves without a supply: a junction with demand, or a tank, that the intact
+		// AT ONE INSTANT, what the loss leaves without a supply: a junction with demand that the intact
 		// network supplied and that no reservoir or supply junction now reaches (a tank-fed zone included), and any
 		// supply junction cut off. Over a whole run a tank does supply, for as long as it holds water, and
 		// `run.emptyAt` is that account, so the rule is not applied there (`baseFrames` is set for a run).
@@ -380,7 +380,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			reachS = reachable(model.nodes, links, isSource);
 			model.nodes.forEach(function (n) {
 				if (!src0[n.id] || reachS[n.id] || cut.indexOf(n.id) >= 0) { return; }
-				if (n.type === 'tank' || demandOf[n.id] > 0) { out.push(n.id); }
+				if (demandOf[n.id] > 0) { out.push(n.id); }
 			});
 			cut.forEach(function (nid) { if (isInflow[nid]) { out.push(nid); } });
 			return out;

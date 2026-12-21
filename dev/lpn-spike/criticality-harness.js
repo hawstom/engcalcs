@@ -167,17 +167,17 @@ function openNet1() {
 		row111 && text(row111[3]));
 	ok('the note says how many were already below', text(byId.lpn_crit_report).indexOf(
 		PC.lpn_crit_baseline_below.replace('{n}', '1')) >= 0);
-	ok('the summary counts the five links that lose something (9, 10 and 110 leave only the tank)',
-		text(byId.lpn_crit_report).indexOf(PC.lpn_crit_summary.replace('{n}', '5').replace('{total}', '13')
+	ok('the summary counts the four links that lose something (9 and 10 leave only the tank)',
+		text(byId.lpn_crit_report).indexOf(PC.lpn_crit_summary.replace('{n}', '4').replace('{total}', '13')
 			.replace('{pressure}', '113 psi')) >= 0);
 	let trEls = trs(byId.lpn_crit_report);
 	const tints = trEls.map((t) => rowId(t) + ':' + rowTint(t));
 	ok('8. below-minimum rows wear the design tint and follow the fail rows, most junctions first',
-		tints.slice(0, 5).sort().join() === '10:fail,110:fail,111:design,121:design,9:fail' &&
-		tints.slice(3, 5).join() === '111:design,121:design' &&
+		tints.slice(0, 4).sort().join() === '10:fail,111:design,121:design,9:fail' &&
+		tints.slice(2, 4).join() === '111:design,121:design' &&
 		set.byId['111'].below.length === 2 && set.byId['9'].below.length === 2 && set.byId['121'].below.length === 1,
 		tints.join());
-	ok('8. the rest are untinted', tints.slice(5).every((x) => /:none$/.test(x)), tints.slice(5).join());
+	ok('8. the rest are untinted', tints.slice(4).every((x) => /:none$/.test(x)), tints.slice(4).join());
 	L.setMin('20');
 
 	console.log('\n--- 2. With 122 out, 31 and 121 isolate junctions ---');
@@ -209,8 +209,8 @@ function openNet1() {
 	trEls = trs(byId.lpn_crit_report);
 	ok('8. rows that leave demand unserved wear fire flow\'s fail tint', trEls.slice(0, 2).every((t) => rowTint(t) === 'fail'),
 		trEls.slice(0, 3).map((t) => rowId(t) + ':' + rowTint(t)).join());
-	ok('8. the three rows that leave only the tank to supply wear fail, then the rest are untinted',
-		trEls.slice(2, 5).every((t) => rowTint(t) === 'fail') && trEls.slice(5).every((t) => rowTint(t) === 'none'),
+	ok('8. the two rows that leave only the tank to supply wear fail, then the rest are untinted',
+		trEls.slice(2, 4).every((t) => rowTint(t) === 'fail') && trEls.slice(4).every((t) => rowTint(t) === 'none'),
 		trEls.slice(2).map((t) => rowId(t) + ':' + rowTint(t)).join());
 	const ths = [];
 	(function walk(x) { if (!x) { return; } if (isTag(x, 'th')) { ths.push(x); return; } kids(x).forEach(walk); })(byId.lpn_crit_report);
@@ -370,16 +370,16 @@ function openNet1() {
 		const r = await E.lpnCriticalitySweep({ nodes, links }, { solve: solveAll, links: links.map((l) => l.id), minPressure: 0 });
 		const t = (id) => E.lpnCriticalitySeverity(r.byId[id]);
 		ok('a pipe in a loop still rates by pressure (none here)', t('AB') === 'none' && !r.byId.AB.noSupply, t('AB'));
-		ok('a pipe that feeds only a tank-fed zone fails at the snapshot, though the tank still holds a head (AT)',
-			t('AT') === 'fail' && r.byId.AT.noSupply.slice().sort().join() === 'E,T' && r.byId.AT.cutOff.length === 0, JSON.stringify(r.byId.AT.noSupply));
+		ok('a pipe that feeds only a tank-fed zone fails at the snapshot, though the tank still holds a head (AT); only the consumer is named, never the tank',
+			t('AT') === 'fail' && r.byId.AT.noSupply.join() === 'E' && r.byId.AT.cutOff.length === 0, JSON.stringify(r.byId.AT.noSupply));
 		ok('...and its demand is not counted unserved (the tank still pushes water at the instant)', r.byId.AT.unserved === 0);
 		ok('a pipe cut beyond the tank (TE) is the tank-fed junctions cut off, as before, no supply line', t('TE') === 'fail' && r.byId.TE.noSupply === undefined && r.byId.TE.cutOff.slice().sort().join() === 'E,F');
 		// Net2's shape: the supply is a junction with a negative demand, one pipe, and a tank elsewhere.
 		const nodes2 = [node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4), node('T', 'tank')];
 		const links2 = [lk('SA', 'S', 'A'), lk('AB', 'A', 'B'), lk('BT', 'B', 'T'), lk('AT', 'A', 'T')];
 		const r2 = await E.lpnCriticalitySweep({ nodes: nodes2, links: links2 }, { solve: solveAll, links: links2.map((l) => l.id), minPressure: 0 });
-		ok('the supply junction\'s only pipe fails, with the supply reason, and names the supply, the consumers and the tank',
-			E.lpnCriticalitySeverity(r2.byId.SA) === 'fail' && r2.byId.SA.noSupply.slice().sort().join() === 'A,B,S,T' && r2.byId.SA.unserved === 0,
+		ok('the supply junction\'s only pipe fails, with the supply reason, and names the supply and the consumers, not the tank',
+			E.lpnCriticalitySeverity(r2.byId.SA) === 'fail' && r2.byId.SA.noSupply.slice().sort().join() === 'A,B,S' && r2.byId.SA.unserved === 0,
 			JSON.stringify(r2.byId.SA.noSupply));
 		ok('a loop leg of the same network (AT) still rates by pressure: A and B keep the supply', E.lpnCriticalitySeverity(r2.byId.AT) === 'none');
 		// With no reservoir or supply junction at all, nothing was supplied intact and nobody's loss is blamed.
@@ -396,9 +396,9 @@ function openNet1() {
 	console.log('\n--- 9b. Every shipped example: how many pipes change rating (a tank is not a source) ---');
 	{
 		const manifest = JSON.parse(fs.readFileSync(ROOT + 'examples/manifest.json', 'utf8')).examples;
-		const EXPECT = { 'Fire-flow-extension-SI.lwn': [0, 7], 'Fire-flow-extension.lwn': [0, 7], 'Community-well-tank-SI.lwn': [2, 9], 'Community-well-tank.lwn': [2, 9],
-			'Net3-Novato-CA-World-SI.lwn': [14, 119], 'Net3-Novato-CA-World.lwn': [14, 119], 'Net2-Branford-CT-SI.lwn': [1, 40], 'Net2-Branford-CT.lwn': [1, 40],
-			'Elm-Street-Center.lwn': [0, 19], 'Valves.lwn': [2, 13], 'Net1-Scenarios-SI.lwn': [3, 13], 'Net1-Scenarios.lwn': [3, 13] };
+		const EXPECT = { 'Fire-flow-extension-SI.lwn': [0, 7], 'Fire-flow-extension.lwn': [0, 7], 'Community-well-tank-SI.lwn': [1, 9], 'Community-well-tank.lwn': [1, 9],
+			'Net3-Novato-CA-World-SI.lwn': [8, 119], 'Net3-Novato-CA-World.lwn': [8, 119], 'Net2-Branford-CT-SI.lwn': [1, 40], 'Net2-Branford-CT.lwn': [1, 40],
+			'Elm-Street-Center.lwn': [0, 19], 'Valves.lwn': [0, 13], 'Net1-Scenarios-SI.lwn': [2, 13], 'Net1-Scenarios.lwn': [2, 13] };
 		for (const ex of manifest) {
 			setUnitSet(ex.system === 'si' ? 'si' : 'us');
 			L.reset();
