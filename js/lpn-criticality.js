@@ -74,7 +74,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	// its start node to its end node only, so a junction whose only way out of the network is the
 	// suction side of a pump has no source (random network 1 of the audit: pipe 5 broken left J5 with
 	// the pump's suction as its one link, and EPANET reports it disconnected at -3.2e6 m).
-	function reachable(nodes, links) {
+	// `isSeed` (optional) says which nodes water starts from: every reservoir and tank when omitted.
+	function reachable(nodes, links, isSeed) {
 		var adj = {}, seen = {}, queue = [], i, id, l;
 		for (i = 0; i < nodes.length; i++) { adj[nodes[i].id] = []; }
 		for (i = 0; i < links.length; i++) {
@@ -84,7 +85,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			if (!oneWay(l)) { adj[l.to].push(l.from); }
 		}
 		for (i = 0; i < nodes.length; i++) {
-			if (isFixed(nodes[i])) { seen[nodes[i].id] = true; queue.push(nodes[i].id); }
+			if ((isSeed || isFixed)(nodes[i])) { seen[nodes[i].id] = true; queue.push(nodes[i].id); }
 		}
 		while (queue.length) {
 			id = queue.shift();
@@ -93,6 +94,14 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			}
 		}
 		return seen;
+	}
+
+	// A SOURCE is a reservoir or a supply junction (a negative demand, Net2's junction 1). A TANK IS NOT ONE
+	// (Tom, 2026-12-21: "a tank cannot be considered a source"): it holds water, and only for a while. At
+	// one instant a zone fed by a tank alone has no supply. The walk above still seeds from tanks to decide
+	// what to remove before the solve, because a tank is a fixed head the solve needs.
+	function isSource(n) {
+		return n.type === 'reservoir' || (n.type === 'junction' && typeof n.demand === 'number' && n.demand < 0);
 	}
 
 	// The case model: the caller's model with `links` in place of its own, and without the nodes in
@@ -237,6 +246,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			isInflow = {},
 			isJunction = {},
 			reach0,
+			src0,
 			drop0 = {},
 			baseBelow = {},
 			baseEmpty = {},
@@ -262,6 +272,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// THE INTACT NETWORK, ONCE. Its unreachable junctions are nobody's fault in this report, and
 		// its low-pressure junctions are said once above the table rather than on every row.
 		reach0 = reachable(model.nodes, model.links);
+		src0 = reachable(model.nodes, model.links, isSource);
 		model.nodes.forEach(function (n) {
 			if (!reach0[n.id]) { drop0[n.id] = true; if (isJunction[n.id]) { baseCut++; } }
 		});
@@ -359,8 +370,27 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return cutList.filter(function (nid) { return !isInflow[nid]; }).length;
 		}
 
+		// AT ONE INSTANT, what the loss leaves without a supply: a junction with demand that the intact
+		// network supplied and that no reservoir or supply junction now reaches (a tank-fed zone included), and any
+		// supply junction cut off. Over a whole run a tank does supply, for as long as it holds water, and
+		// `run.emptyAt` is that account, so the consumers part is not applied there (`baseFrames` is set for a
+		// run); a supply junction cut off still is. A junction with no water in the intact network (`drop0`,
+		// `baseNoSource`) is nobody's fault. Called again once the solve has added its own cut-off junctions.
+		function noSupplyIn(links, cut) {
+			var reachS, out = [];
+			if (!baseFrames) {
+				reachS = reachable(model.nodes, links, isSource);
+				model.nodes.forEach(function (n) {
+					if (!src0[n.id] || reachS[n.id] || drop0[n.id] || baseNoSource[n.id] || cut.indexOf(n.id) >= 0) { return; }
+					if (demandOf[n.id] > 0) { out.push(n.id); }
+				});
+			}
+			cut.forEach(function (nid) { if (isInflow[nid] && out.indexOf(nid) < 0) { out.push(nid); } });
+			return out;
+		}
+
 		function breakOne(id) {
-			var links, reach, drop = {}, cut = [], unserved = 0, m, rec;
+			var links, reach, drop = {}, cut = [], unserved = 0, noSupply, rec;
 			rec = { id: id };
 			if (!linkById[id]) {
 				rec.state = STATES.ERROR;
@@ -382,15 +412,17 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			rec.cutOff = cut;
 			rec.unserved = unserved;
 			rec.starved = starvedIn(cut);
+			noSupply = noSupplyIn(links, cut);
 			// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
 			// cut-off junctions' demands in the intact run, and the step it occurs at.
 			unservedOver(rec, cut);
+			if (noSupply.length) { rec.noSupply = noSupply; }
 			Object.keys(baseNoSource).forEach(function (nid) { drop[nid] = true; });
 			return solveDropping(links, drop, false).then(function (o) {
 				var r = o.r, m = o.m, bad;
 				if (!r) {
 					rec.below = [];
-					rec.state = cut.length ? STATES.IMPACT : STATES.NONE;
+					rec.state = (cut.length || noSupply.length) ? STATES.IMPACT : STATES.NONE;
 					rec.code = CODES.OK;
 					return rec;
 				}
@@ -399,7 +431,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// frames have their own account of a tank that emptied (`run.emptyAt`).
 				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
 				if (o.extra.length) { unservedOver(rec, cut); rec.starved = starvedIn(cut); }
-				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
+				if (o.extra.length) {
+					rec.noSource = o.extra.slice();
+					noSupply = noSupplyIn(links, cut);   // a supply junction the solve found cut off is a lost supply too
+					if (noSupply.length) { rec.noSupply = noSupply; } else { delete rec.noSupply; }
+				}   // found by the solve, not by the walk of the drawing
 				bad = badResult(r);
 				if (bad) {
 					rec.state = STATES.ERROR;
@@ -410,7 +446,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				rec.below = belowIn(r, m).filter(function (b) { return !baseBelow[b.id]; });
 				if (r.frames) { rec.run = runDigest(r, m); }
 				rec.code = CODES.OK;
-				rec.state = (cut.length || rec.below.length || (rec.run && (rec.run.emptyAt || rec.run.stoppedAt))) ? STATES.IMPACT : STATES.NONE;
+				rec.state = (cut.length || noSupply.length || rec.below.length || (rec.run && (rec.run.emptyAt || rec.run.stoppedAt))) ? STATES.IMPACT : STATES.NONE;
 				return rec;
 			}, function (err) {
 				rec.state = STATES.ERROR;
@@ -487,7 +523,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	//   'none'    nothing was lost.
 	var TIERS = ['fail', 'design', 'error', 'none'];
 	function severity(r) {
-		if (r.unserved > 0 || r.starved > 0 || (r.run && (r.run.emptyAt || r.run.stoppedAt))) { return 'fail'; }
+		if (r.unserved > 0 || r.starved > 0 || (r.noSupply && r.noSupply.length > 0) || (r.run && (r.run.emptyAt || r.run.stoppedAt))) { return 'fail'; }
 		if (r.state === STATES.ERROR) { return 'error'; }
 		if (r.state === STATES.IMPACT) { return 'design'; }
 		return 'none';

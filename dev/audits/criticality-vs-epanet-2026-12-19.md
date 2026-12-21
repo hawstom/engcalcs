@@ -53,8 +53,8 @@ The unfixed read of the old module (master) fails 16 checks of this harness.
 
 ## Remains / not checked
 
-- A cut-off inflow (negative demand) is listed as a cut-off junction but has no tier or column: losing the only source rates "design" (orange), below a lost consumer's "fail". Needs his call on wording and tier.
-- Rule changed on Tom's call 2026-12-19: any junction left with no source (a zero-demand one too) rates "fail", whatever the minimum; a cut-off inflow alone stays "design" (still his call).
+- Rule changed on Tom's call 2026-12-21 ("a tank cannot be considered a source"): at one instant a source is a reservoir or a supply junction (negative demand). A pipe whose loss leaves a junction with demand with no path to a source, or cuts off a supply junction, rates "fail" (`rec.noSupply`, report text "Left without a supply"), whatever the pressures. Over a whole run the rule is not applied: a tank does supply until it empties, and `run.emptyAt` is that account. A junction with no demand reached only through a tank is not named. A tank cut off from supply is not itself a failure (no one is left without water at the instant), so a tank's own pipe rates by pressure.
+- Rule changed on Tom's call 2026-12-19: any junction left with no source (a zero-demand one too) rates "fail", whatever the minimum.
 - Over a run the no-source rule reads only the first step; a junction starved by a valve only later in the run is not removed (it is covered by the tank-empty account, or by nothing).
 - A tank that is full and has no outlet leaves +1e7 m heads at later steps; only the empty tank has a row field (`emptyAt`).
 - Networks are Net1 to Net3 and 7 to 13-junction random networks; nothing larger. No emitters, pressure-driven demand, check valves on a closed-by-control path, GPV curves with reverse flow or valves in series were set up beside the criticality cases (audit 8 holds the solvers there).

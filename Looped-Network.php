@@ -3868,6 +3868,7 @@ EngCalcs.pageConfig = {
 	lpn_crit_col_below: <?=json_encode($ec_lang['lpn_crit_col_below'])?>,
 	lpn_crit_summary: <?=json_encode($ec_lang['lpn_crit_summary'])?>,
 	lpn_crit_baseline_below: <?=json_encode($ec_lang['lpn_crit_baseline_below'])?>,
+	lpn_crit_nosupply: <?=json_encode($ec_lang['lpn_crit_nosupply'])?>,
 	lpn_crit_working: <?=json_encode($ec_lang['lpn_crit_working'])?>,
 	lpn_crit_stopped: <?=json_encode($ec_lang['lpn_crit_stopped'])?>,
 	lpn_crit_no_selection: <?=json_encode($ec_lang['lpn_crit_no_selection'])?>,

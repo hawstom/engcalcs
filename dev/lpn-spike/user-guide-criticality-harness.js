@@ -71,7 +71,7 @@ async function main() {
 		ok('four links drop junctions: L9, L10, L111, and L112 with the junctions the chapter names', below.length === 4 && r1.rows.slice(0, 4).map((r) => r[0]).join() === 'L9,L10,L111,L112' && r1.rows[0][3] === '3: N10, N11, N21' && r1.rows[1][3] === '2: N11, N21' && r1.rows[2][3] === '2: N21, N22' && r1.rows[3][3] === '2: N21, N22', JSON.stringify(r1.rows.slice(0, 4)));
 		ok('...and the chapter names each of them', ['L9', 'L10', 'L111', 'L112', 'N10', 'N11', 'N21', 'N22'].every((w) => ex.indexOf(w) >= 0));
 		ok('two junctions are already below, and not counted', r1.text.indexOf(enString('lpn_crit_baseline_below').replace('{n}', '2')) >= 0 && ex.indexOf('Two junctions are already below') >= 0, r1.text.slice(0, 220));
-		ok('no link cuts a junction off: Junctions cut off is 0 in every row', r1.rows.every((r) => r[2] === '0'));
+		ok('no link cuts a junction off: Junctions cut off is 0 in every row, and L9 and L10 say they leave the junctions without a supply (Left without a supply)', r1.rows.every((r) => /^0/.test(r[2])) && r1.rows.slice(0, 2).every((r) => r[2].indexOf(enString('lpn_crit_nosupply')) > 0) && r1.rows.slice(2).every((r) => r[2] === '0'), JSON.stringify(r1.rows.map((r) => r[2])));
 		const shared = await P.evaluate(() => 0);
 		await P.evaluate(() => document.getElementById('lpn_crit_close').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
 		await settle(300);
@@ -95,7 +95,7 @@ async function main() {
 		await open();
 		const r2 = await run('20');
 		const skipped = enString('lpn_crit_skipped_dead').split('{n}');
-		const cut = r2.rows.filter((r) => r[2] !== '0');
+		const cut = r2.rows.filter((r) => /^[1-9]/.test(r[2]));
 		ok('with Skip dead ends cleared, the links at the end of the network are solved and cut junctions off', r2.text.indexOf(skipped[0]) < 0 && cut.length >= 1, JSON.stringify(cut.slice(0, 3)));
 		ok('...the cut-off junctions are listed by ID, as the chapter says', cut.every((r) => /^\d+: N\d+/.test(r[2])) && cut.length >= 1);
 		await P.evaluate(() => { const c = document.querySelector('#lpn_crit_box input[type=checkbox]'); c.click(); });
