@@ -15092,7 +15092,22 @@ var EngCalcs = EngCalcs || {};
 	// is why the extrema badges read these functions too.
 	// The SOLVE keeps the sign: it is the model's truth and EPANET reports it the same way. This is
 	// a display rule and lives only here.
-	function shownFlow(q) { return typeof q === 'number' ? Math.abs(q) : q; }
+	function shownFlow(q) { return typeof q === 'number' && !graphSignedFlow ? Math.abs(q) : q; }
+	// **THE TIME SERIES GRAPHS KEEP FLOW'S SIGN** (Tom, 2026-12-20: "Mau asked that the Time Series graphs for Q show
+	// negative values (direction changes). I guess this is how EPANET does it. This sounds like a pretty easy change, and I
+	// am not opposed."). The scenario results table is the other signed reader (it compares scenarios, Tom 2026-10-19).
+	// A reversal is the event a flow-against-time chart exists to show, and EPANET's own report and
+	// its Graph window plot link flow signed (negative = from the end node to the start node, EPANET
+	// 2.2 Users Manual, "Link Flow"; velocity is |Q|/area and a pipe's head loss a magnitude there, so
+	// those two stay as they are). Set only around a graph read by graphValueOf(); the map, Tables,
+	// Properties and every statistic keep the magnitude and the arrow.
+	var graphSignedFlow = false;
+	function graphValueOf(frame, group, e, field) {
+		var was = graphSignedFlow;
+		graphSignedFlow = group === 'link' && field === 'flow';
+		try { return tsAsOfFrame(frame, function () { return colorValueOf(group, e, field); }); }
+		finally { graphSignedFlow = was; }
+	}
 	// Head loss is a LOSS, so it is a magnitude on a pipe or a valve for the same reason. A PUMP's is
 	// the head it ADDS, and it is shown as one, POSITIVE, under the name "Head" (Tom, 2026-10-02:
 	// "the industry term is pump 'Head', not 'Head gain'"; the negative number is only the solver's
@@ -39539,7 +39554,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				id: id,
 				color: LPN_TS_COLORS[k % LPN_TS_COLORS.length],
 				points: frames.map(function (f) {
-					var v = tsAsOfFrame(f, function () { return colorValueOf(group, e, field); });
+					var v = graphValueOf(f, group, e, field);
 					return { t: f.t, y: (typeof v === 'number' && isFinite(v)) ? v : undefined };
 				})
 			};
@@ -39957,6 +39972,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			nMeasured += s.measured.length;
 		});
+		// A measured flow file holds magnitudes and the flow line is signed, so a ring takes the sign the computed flow has
+		// at its time (interpolated between reporting steps); the Calibration box compares magnitudes and is unchanged.
+		if (group === 'link' && field === 'flow' && EngCalcs.lpnCalib && EngCalcs.lpnCalib.interp) {
+			series.forEach(function (s) {
+				var ts = s.points.map(function (p) { return p.t; }), ys = s.points.map(function (p) { return p.y; });
+				s.measured = s.measured.map(function (m) {
+					var c = EngCalcs.lpnCalib.interp(ts, ys, m.t);
+					return (typeof c === 'number' && c < 0) ? Object.assign({}, m, { v: -Math.abs(m.v) }) : m;
+				});
+			});
+		}
 		// **SAID BEFORE THE CHART IS MEASURED**, which is load-bearing and is Task 527's lesson
 		// restated: this line shares the panel with the chart and wraps on a narrow one, so writing
 		// it afterwards would take height off the host the chart had just been laid out for, and the
@@ -40027,6 +40053,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// zero would then spend its left half on hours the engine never reported.
 		xB = EngCalcs.lpnProfile.axisBounds(
 			frames.map(function (f) { return tsHours(f.t); }), { ticks: 5, maxTicks: 8, minSpan: 1 });
+		// A signed flow that crosses zero has zero inside its bounds already (they run from the lowest value to the highest);
+		// nothing is forced onto an axis, so a negative head or an all-negative series keeps its tight axis.
 		yB = EngCalcs.lpnProfile.seriesBounds(values, lay.y);
 		svg = el('svg', { viewBox: '0 0 ' + lay.w + ' ' + lay.h, class: 'lpn-profile-svg' }, host);
 		// **THE MARGINS FOLLOW THE INK** (Tom, 2026-10-19, on the Rounded theme's graph bubble: no margin
@@ -40061,6 +40089,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			tsText(svg, box.left - 5, Y(v) + 3, String(plainRound(v, 2)),
 				{ class: 'lpn-profile-tick', 'text-anchor': 'end' });
 		});
+		if (yB.min < 0 && yB.max >= 0) {
+			el('line', { x1: box.left, y1: Y(0), x2: box.left + box.width, y2: Y(0),
+				class: 'lpn-ts-zero' }, svg);
+		}
 		// The tick is drawn; its number may not be. labelStride() answers on the DRAWN positions,
 		// so the axis keeps its structure at every width and loses only ink that would have landed
 		// on its neighbour.
@@ -40285,7 +40317,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var any = false, pts;
 			if (skip[f]) { return; }
 			pts = frames.map(function (fr) {
-				var v = tsAsOfFrame(fr, function () { return colorValueOf(group, e, f); });
+				var v = graphValueOf(fr, group, e, f);
 				var ok = typeof v === 'number' && isFinite(v);
 				if (ok) { any = true; }
 				return { t: fr.t, y: ok ? v : undefined };
@@ -89622,7 +89654,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 							var one = got[e.id] = {};
 							qs.forEach(function (q) {
 								one[q[0]] = kind.group === 'node' ? colorNodeValue(e, q[0]) : colorLinkValue(e, q[0]);
-								// Flow is shown as a magnitude everywhere else; here it keeps the solver's sign,
+								// Flow is shown as a magnitude except here and in the Time series graphs (graphValueOf()); here it keeps the solver's sign,
 								// which is the only way to see a reversal between scenarios (Tom, 2026-10-19).
 								if (q[0] === 'flow' && kind.group === 'link' && typeof one[q[0]] === 'number' &&
 									lastSolveResult && lastSolveResult.flows && lastSolveResult.flows[e.id] < 0) {
