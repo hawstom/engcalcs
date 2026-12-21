@@ -245,7 +245,7 @@ console.log('\n--- 6a. the Valve+ button tip ---');
 {
 	const lang = require('fs').readFileSync(ROOT + 'lib/lang.ec.en.php', 'utf8');
 	ok('the Valve+ tip opens with Tom\'s sentence, then the second sentence unchanged',
-		lang.indexOf("$ec_lang['lpn_tool_add_valveplus_tip']='Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.';") >= 0);
+		lang.indexOf("$ec_lang['lpn_tool_add_valveplus_tip']='Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.';") >= 0);
 }
 
 console.log('\n--- 6. the ID prefixes ---');

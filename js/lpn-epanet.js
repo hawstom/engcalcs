@@ -598,17 +598,17 @@
 				} else {
 					// A pump with NO curve is our own concept: a lossless connection, the state
 					// every freshly drawn pump is in. EPANET has no such element, so it becomes a
-					// short, very wide, very smooth pipe -- head loss below solver tolerance.
+					// short, very smooth pipe twice the project's widest ordinary pipe (as a virtual pipe's stand-in) -- head loss below solver tolerance.
 					// This is an APPROXIMATION and the only one in this file; it is reported so
 					// the UI can say so rather than quietly diverging from the native solver.
 					pipes.push(' ' + link.id + '  ' + link.from + '  ' + link.to +
-						'  0.01  1000  ' + (method === 'dw' ? '0.0000015' : (method === 'manning' ? '0.008' : '150')) +
+						'  0.01  ' + Number((virtualStandInDiameter(model) * 1000).toPrecision(12)) + '  ' + (method === 'dw' ? '0.0000015' : (method === 'manning' ? '0.008' : '150')) +
 						'  0  ' + (link.status === 'closed' ? 'Closed' : 'Open'));
 					warnings.push({ code: 'pump-no-curve-as-pipe', ids: [link.id] });
 				}
 			} else if (link.virtual) {
 				// A VIRTUAL PIPE (Task 822) is the same stand-in a curveless pump uses: EPANET refuses
-				// a pipe of length 0, so it gets 0.01 m of pipe as wide as the project's widest ordinary pipe, at the smoothest roughness,
+				// a pipe of length 0, so it gets 0.01 m of pipe twice as wide as the project's widest ordinary pipe, at the smoothest roughness,
 				// whose head loss is below solver tolerance. Not reported: it is exactly what was asked for.
 				pipes.push(' ' + link.id + '  ' + link.from + '  ' + link.to +
 					'  0.01  ' + Number((virtualStandInDiameter(model) * 1000).toPrecision(12)) + '  ' + (method === 'dw' ? '0.0000015' : (method === 'manning' ? '0.008' : '150')) +
@@ -1277,15 +1277,16 @@
 		}).join('');
 	}
 	// THE STAND-IN WIDTH OF A VIRTUAL PIPE (Tom, 2026-11-09: "1000mm isn't good enough ... use the
-	// project maximum"): the largest diameter, in metres, among the model's ordinary pipes (not
-	// virtual, not length 0) in the network being run. A project with no other pipe falls back to 1 m.
+	// project maximum"; 2026-12-21: "at least twice the largest ordinary pipe in the project"): twice the largest
+	// diameter, in metres, among the model's ordinary pipes (not virtual, not length 0) in the network being run.
+	// A project with no other pipe falls back to 1 m.
 	// The model is already the scenario's, so this is the scenario's maximum.
 	function virtualStandInDiameter(model) {
 		var d = 0;
 		(model.links || []).forEach(function (l) {
 			if (l.type === 'pipe' && !l.virtual && l.length > 0 && l.diameter > d) { d = l.diameter; }
 		});
-		return d > 0 ? d : 1;
+		return d > 0 ? 2 * d : 1;
 	}
 	// THE HOLD ITSELF (see pinFullTanks() in the run loop for why). `p` is an engine project in the middle of a
 	// run (after nextH()), `nodeIdx` the model's node ids to engine indexes, `pinned` a record the caller keeps

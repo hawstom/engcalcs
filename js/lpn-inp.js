@@ -1492,6 +1492,9 @@
 			var vp = linkIndex[mv.id], tk = mv.tok;
 			if (!vp || vp.type !== 'pipe') { return; }
 			vp.virtual = true;
+			// The stand-in row's own diameter, as the file wrote it: an UNEDITED import writes it back as it came (import to export is
+			// byte-identical); only a pipe made or edited here gets the computed twice-the-widest stand-in. Dropped when the box is changed.
+			vp.standDia = (vp.tok && vp.tok.diameter) || String(vp.diameter);
 			// The typed numbers the stand-in row replaced, put back as the characters they were written with.
 			if (tk) {
 				[['length', 0], ['diameter', 1], ['roughness', 2], ['k', 3]].forEach(function (f) {
@@ -3497,15 +3500,17 @@
 
 		// ---- links ----
 		// A VIRTUAL PIPE IS ONE MARKED VIRTUAL OR OF LENGTH 0 (Tom, 2026-11-09): length 0 is what the word
-		// means, and EPANET refuses it. Its stand-in is 0.01 m of the project's widest ordinary pipe (the
-		// scenario's own diameters), written with that pipe's own characters; 1000 mm only when there is none.
+		// means, and EPANET refuses it. Its stand-in is 0.01 m of TWICE the project's widest ordinary pipe (Tom,
+		// 2026-12-21: EPANET should get a stand-in at least twice the largest ordinary pipe), the scenario's own diameters, in the file's
+		// diameter unit; 1000 mm only when there is no ordinary pipe.
 		function isVirtualPipe(l) { return l.type === 'pipe' && (l.virtual === true || eff(l, 'length') === 0); }
 		var widest = null;
 		for (i = 0; i < (doc.links || []).length; i++) {
 			lk = doc.links[i];
 			if (lk.type === 'pipe' && isActive(lk) && !isVirtualPipe(lk) && (eff(lk, 'diameter') || 0) > (widest ? eff(widest, 'diameter') : 0)) { widest = lk; }
 		}
-		var standInDia = widest ? n(cDia, widest, '_diameter', eff(widest, 'diameter')) : (sys === 'us' ? '40' : '1000');
+		function standInFor(lk) { return (lk && lk.standDia && cDia.same) ? lk.standDia : standInDia; }
+		var standInDia = widest ? String(Number((2 * eff(widest, 'diameter') * (cDia.same ? 1 : cDia.mul)).toPrecision(12))) : (sys === 'us' ? '40' : '1000');
 		for (i = 0; i < (doc.links || []).length; i++) {
 			lk = doc.links[i];
 			linkById[lk.id] = lk;
@@ -3594,7 +3599,7 @@
 					// in -- and EPANET has no such element, so it goes out as a short, very wide, very
 					// smooth pipe whose head loss is below solver tolerance, and it is reported.
 					// Reading that file back gives a pipe, not a pump.
-					pipes.push(row([lk.id, lk.from, lk.to, '0.01', sys === 'us' ? '40' : '1000',
+					pipes.push(row([lk.id, lk.from, lk.to, '0.01', standInDia,
 						roughStandIn(settings.method), '0', status]) + descOf(lk));
 					diff('pump-no-curve-as-pipe', [lk.id]);
 				}
@@ -3612,7 +3617,7 @@
 					// solver tolerance. The `;VIRTUAL:` line below is what lets it come back as virtual.
 					// The typed length, diameter, roughness and minor loss ride on the `;VIRTUAL:` line, as the characters an ordinary row would carry, so they survive a round trip.
 					virtualIds.push(lk.id + '=' + [n(cLen, lk, '_length', eff(lk, 'length') || 0), dia, n(cRough, lk, '_roughness', eff(lk, 'roughness') || 0), minorLossText(lk)].join('|'));
-					pipes.push(row([lk.id, lk.from, lk.to, '0.01', standInDia,
+					pipes.push(row([lk.id, lk.from, lk.to, '0.01', standInFor(lk),
 						roughStandIn(settings.method), '0', pipeStatus]) + descOf(lk));
 				} else {
 					pipes.push(row([lk.id, lk.from, lk.to,

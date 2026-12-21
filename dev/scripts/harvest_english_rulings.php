@@ -155,7 +155,7 @@ $was  = ecParseRulingsMd($committed);
 /* A mark is HUMAN when it is neither the flag nor a rendered ruling line. */
 $isGenerated = function (string $mark): bool {
     if ($mark === '' || $mark === '@@ NEEDS RULING') { return true; }
-    return (bool) preg_match('/^_Ruled\b.*_$/s', $mark);
+    return (bool) preg_match('/^_(?:Ruled|Answered)\b.*_$/s', $mark);
 };
 
 $rulingsFile = $root . '/dev/english-key-rulings.json';

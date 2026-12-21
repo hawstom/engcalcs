@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "ar",
-        "expected_key_count": 3519,
-        "delta_key_count": 272,
-        "english_changed_key_count": 123,
+        "expected_key_count": 3511,
+        "delta_key_count": 267,
+        "english_changed_key_count": 126,
         "exempt_key_count": 38,
         "exempt_keys": [
             "calc_units_us",
@@ -78,20 +78,20 @@
         "u_megaliter": "ML",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
-        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.",
-        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
+        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_valveplus": "Valve+",
-        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.",
-        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.",
+        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_well": "Well",
-        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltank": "Well with tank",
         "lpn_tool_add_welltank_tip": "Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltankp": "Well with pressure tank",
         "lpn_tool_add_welltankp_tip": "Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.",
-        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_welltankp_tank_prompt": "Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.",
         "lpn_welltankp_tank_refused": "A pressure tank is made new. Specify a point on the map, not an existing tank.",
         "lpn_welltank_tee_prompt": "Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.",
@@ -115,15 +115,13 @@
         "lpn_assembly_explode_valve_tip": "Separate this into its two nodes and its valve, which stay in the network as ordinary elements.",
         "lpn_tool_add_virtual_tip": "Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.",
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
-        "lpn_field_virtual_tip": "A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
+        "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
-        "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -150,8 +148,8 @@
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
         "lpn_guide_prop_multi_def": "<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables<\/strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.<\/p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo<\/strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.<\/p>",
-        "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
-        "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
+        "lpn_guide_prop_virtual_term": "Virtual pipes",
+        "lpn_guide_prop_virtual_def": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0. <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_where_def": "<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology<\/strong> (<strong>Node labels<\/strong>, <strong>Node colors<\/strong>, <strong>Link labels<\/strong>, <strong>Link colors<\/strong>, <strong>Customer<\/strong>, and <strong>All<\/strong>), <strong>Map<\/strong>, <strong>Page<\/strong>, <strong>Elements<\/strong> (<strong>ID prefixes<\/strong>, <strong>Values<\/strong>, and <strong>Custom properties<\/strong>), <strong>Calculation<\/strong> (<strong>Solver<\/strong>, <strong>Units<\/strong>, <strong>Time<\/strong>, <strong>Hydraulics<\/strong>, <strong>Energy<\/strong>, and <strong>Quality<\/strong>), and <strong>Credits<\/strong>. Each sub-heading states whether its settings are <strong>Saved with the project<\/strong> or <strong>Saved in this browser<\/strong>. Everything is saved with the project except the settings under <strong>Page<\/strong> and one row in <strong>Solver<\/strong>, <strong>Show the run progress box<\/strong>, which states <strong>Saved in this browser<\/strong> itself.<\/p><p>The <strong>Settings<\/strong> tab in <strong>Tables<\/strong> lists the same settings as rows, with their <strong>Category<\/strong> and <strong>Value<\/strong>, so a setting can also be found and audited there.<\/p>",
         "lpn_guide_set_scn_def": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager<\/strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -160,6 +158,8 @@
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
@@ -167,6 +167,10 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+        "lpn_units_convert_drawn": "Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.",
+        "lpn_units_length_stayed": "The Length unit stayed {unit}.",
+        "lpn_field_pump_power": "Pump power",
+        "lpn_units_scn_settings": "Scenario settings",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
         "lpn_tool_zoom_selection_tip": "Fit the selected elements to the map window. Select one or more elements first.",
         "lpn_georef_confirm": "Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.",
@@ -191,7 +195,6 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
-        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -224,13 +227,13 @@
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
-        "lpn_inp_drop_assembly": "The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.",
-        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.",
-        "lpn_inp_drop_assembly_kind": "These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
+        "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
+        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
+        "lpn_inp_drop_assembly_kind": "These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
-        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
+        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
         "lpn_inpup_how": "In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.",
@@ -274,22 +277,12 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
-        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
-        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
-        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
-        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
-        "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
-        "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
-        "lpn_pane_paste_by_column_tip": "Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.",
-        "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
-        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
-        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -299,7 +292,7 @@
         "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
         "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
         "lpn_ctlset_rename": "Rename set",
-        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that use it follow the new name.",
         "lpn_ctlset_rename_prompt": "New name for control set {name}.",
         "lpn_ctlset_delete": "Delete set",
         "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
@@ -310,16 +303,18 @@
         "lpn_ctlset_name_taken": "A control set named {name} already exists.",
         "lpn_ctlset_import": "Other control sets",
         "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
-        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_runs_note": "The open scenario uses {name}, not the set shown.",
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
-        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.",
         "lpn_field_pump_power_kw": "Power (kW)",
         "lpn_field_pump_power_hp": "Power (hp)",
-        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.",
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
+        "lpn_crit_nosupply": "Left without a supply",
+        "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -333,17 +328,17 @@
         "lpn_field_well_pump_on_tip": "Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.",
         "lpn_field_well_pump_off": "Pump off above",
         "lpn_field_well_pump_off_tip": "Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.",
-        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank's level, in a pump control shown in the Libraries box under Controls.",
+        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.",
         "lpn_field_well_pt_off_tip": "Gauge pressure above which the pump stops. It must be greater than the pump on pressure.",
         "lpn_field_well_pt_empty": "Empty pressure",
         "lpn_field_well_pt_empty_tip": "Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.",
         "lpn_field_well_pt_volume": "Total tank volume",
-        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
+        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
         "lpn_field_well_pt_on_head": "Pump on pressure head",
         "lpn_field_well_pt_off_head": "Pump off pressure head",
-        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which the pump controls compare.",
+        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
     },
     "keys": {
         "u_gal": "gal",
@@ -352,20 +347,20 @@
         "u_megaliter": "ML",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
-        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.",
-        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
+        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_valveplus": "Valve+",
-        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.",
-        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.",
+        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_well": "Well",
-        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltank": "Well with tank",
         "lpn_tool_add_welltank_tip": "Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltankp": "Well with pressure tank",
         "lpn_tool_add_welltankp_tip": "Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.",
-        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_welltankp_tank_prompt": "Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.",
         "lpn_welltankp_tank_refused": "A pressure tank is made new. Specify a point on the map, not an existing tank.",
         "lpn_welltank_tee_prompt": "Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.",
@@ -389,15 +384,13 @@
         "lpn_assembly_explode_valve_tip": "Separate this into its two nodes and its valve, which stay in the network as ordinary elements.",
         "lpn_tool_add_virtual_tip": "Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.",
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
-        "lpn_field_virtual_tip": "A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
+        "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
-        "lpn_field_dem_follow": "Follow DEM",
-        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -424,8 +417,8 @@
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
         "lpn_guide_prop_multi_def": "<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables<\/strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.<\/p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo<\/strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.<\/p>",
-        "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
-        "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
+        "lpn_guide_prop_virtual_term": "Virtual pipes",
+        "lpn_guide_prop_virtual_def": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0. <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_where_def": "<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology<\/strong> (<strong>Node labels<\/strong>, <strong>Node colors<\/strong>, <strong>Link labels<\/strong>, <strong>Link colors<\/strong>, <strong>Customer<\/strong>, and <strong>All<\/strong>), <strong>Map<\/strong>, <strong>Page<\/strong>, <strong>Elements<\/strong> (<strong>ID prefixes<\/strong>, <strong>Values<\/strong>, and <strong>Custom properties<\/strong>), <strong>Calculation<\/strong> (<strong>Solver<\/strong>, <strong>Units<\/strong>, <strong>Time<\/strong>, <strong>Hydraulics<\/strong>, <strong>Energy<\/strong>, and <strong>Quality<\/strong>), and <strong>Credits<\/strong>. Each sub-heading states whether its settings are <strong>Saved with the project<\/strong> or <strong>Saved in this browser<\/strong>. Everything is saved with the project except the settings under <strong>Page<\/strong> and one row in <strong>Solver<\/strong>, <strong>Show the run progress box<\/strong>, which states <strong>Saved in this browser<\/strong> itself.<\/p><p>The <strong>Settings<\/strong> tab in <strong>Tables<\/strong> lists the same settings as rows, with their <strong>Category<\/strong> and <strong>Value<\/strong>, so a setting can also be found and audited there.<\/p>",
         "lpn_guide_set_scn_def": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager<\/strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -434,6 +427,8 @@
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
@@ -441,6 +436,10 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+        "lpn_units_convert_drawn": "Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.",
+        "lpn_units_length_stayed": "The Length unit stayed {unit}.",
+        "lpn_field_pump_power": "Pump power",
+        "lpn_units_scn_settings": "Scenario settings",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
         "lpn_tool_zoom_selection_tip": "Fit the selected elements to the map window. Select one or more elements first.",
         "lpn_georef_confirm": "Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.",
@@ -465,7 +464,6 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
-        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -498,13 +496,13 @@
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
-        "lpn_inp_drop_assembly": "The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.",
-        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.",
-        "lpn_inp_drop_assembly_kind": "These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
+        "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
+        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
+        "lpn_inp_drop_assembly_kind": "These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
-        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
+        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
         "lpn_inpup_how": "In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.",
@@ -548,22 +546,12 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
-        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
-        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
-        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
-        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
-        "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
-        "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
-        "lpn_pane_paste_by_column_tip": "Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.",
-        "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
-        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
-        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -573,7 +561,7 @@
         "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
         "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
         "lpn_ctlset_rename": "Rename set",
-        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that use it follow the new name.",
         "lpn_ctlset_rename_prompt": "New name for control set {name}.",
         "lpn_ctlset_delete": "Delete set",
         "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
@@ -584,16 +572,18 @@
         "lpn_ctlset_name_taken": "A control set named {name} already exists.",
         "lpn_ctlset_import": "Other control sets",
         "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
-        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_runs_note": "The open scenario uses {name}, not the set shown.",
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
-        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.",
         "lpn_field_pump_power_kw": "Power (kW)",
         "lpn_field_pump_power_hp": "Power (hp)",
-        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.",
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
+        "lpn_crit_nosupply": "Left without a supply",
+        "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -607,17 +597,17 @@
         "lpn_field_well_pump_on_tip": "Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.",
         "lpn_field_well_pump_off": "Pump off above",
         "lpn_field_well_pump_off_tip": "Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.",
-        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank's level, in a pump control shown in the Libraries box under Controls.",
+        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.",
         "lpn_field_well_pt_off_tip": "Gauge pressure above which the pump stops. It must be greater than the pump on pressure.",
         "lpn_field_well_pt_empty": "Empty pressure",
         "lpn_field_well_pt_empty_tip": "Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.",
         "lpn_field_well_pt_volume": "Total tank volume",
-        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
+        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
         "lpn_field_well_pt_on_head": "Pump on pressure head",
         "lpn_field_well_pt_off_head": "Pump off pressure head",
-        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which the pump controls compare.",
+        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
     },
     "key_context": {
         "u_gal": {
@@ -721,7 +711,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_pumpplus_tip",
-                "english": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it."
+                "english": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break."
             }
         },
         "lpn_tool_add_pumpplus_tip": {
@@ -777,7 +767,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_valveplus_tip",
-                "english": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it."
+                "english": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break."
             }
         },
         "lpn_tool_add_valveplus_tip": {
@@ -833,7 +823,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_well_tip",
-                "english": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID."
+                "english": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID."
             }
         },
         "lpn_tool_add_well_tip": {
@@ -1512,46 +1502,6 @@
                 "value": "العنصر المرفق"
             }
         },
-        "lpn_field_dem_follow": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_field_elev",
-                    "value": "المنسوب",
-                    "english": "Elevation"
-                },
-                "next_translated": {
-                    "key": "lpn_field_head",
-                    "value": "العلو",
-                    "english": "Head"
-                }
-            },
-            "tip": {
-                "key": "lpn_field_dem_follow_tip",
-                "english": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM."
-            }
-        },
-        "lpn_field_dem_follow_tip": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_field_elev",
-                    "value": "المنسوب",
-                    "english": "Elevation"
-                },
-                "next_translated": {
-                    "key": "lpn_field_head",
-                    "value": "العلو",
-                    "english": "Head"
-                }
-            },
-            "label": {
-                "key": "lpn_field_dem_follow",
-                "english": "Follow DEM"
-            }
-        },
         "lpn_field_tank_level": {
             "reason": "english_changed",
             "current_value": "عمق الماء",
@@ -2138,6 +2088,38 @@
                 }
             }
         },
+        "lpn_guide_cr_case_def": {
+            "reason": "english_changed",
+            "current_value": "<p>لكل رابط في النطاق، يُجعل الرابط غير فعّال في نسخة من الشبكة، وتُحل النسخة عند الخطوة الزمنية الظاهرة في السيناريو المفتوح. والتشغيل حل واحد لكل رابط وحل إضافي واحد دون كسر شيء. والملتقى الذي لا يبقى له مسار مفتوح إلى خزان أو صهريج مقطوع: يُزال قبل الحل، ويُعدّ طلبه <strong>الطلب غير المخدوم<\/strong>. ومن الملتقيات التي ما زالت متصلة، تدرج <strong>الملتقيات دون الحد الأدنى<\/strong> تلك التي ينخفض ضغطها دون <strong>أدنى ضغط مسموح به<\/strong>. ولا يُحسب ضد أي رابط الملتقى الذي هو دونه أصلاً دون كسر شيء، ويذكر الملخص كم عددها. و<strong>أدنى ضغط مسموح به<\/strong> هو الإعداد نفسه الوارد في مربع <strong>أدنى ضغط مسموح به في النظام<\/strong> في <strong>تحليل تدفق الحريق<\/strong>.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cr_case_term",
+                    "value": "ما تفعله كل حالة",
+                    "english": "What each case does"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_cr_dead_term",
+                    "value": "النهايات المسدودة والقائمة",
+                    "english": "Dead ends, and the list"
+                }
+            }
+        },
+        "lpn_guide_cr_example_def": {
+            "reason": "english_changed",
+            "current_value": "<p>افتح المثال Net1، واختر <strong>المياه<\/strong>، <strong>تحليل<\/strong>، <strong>تحليل الأهمية الحرجة…<\/strong>، وأدخل 116 في <strong>أدنى ضغط مسموح به<\/strong>، وانقر <strong>تشغيل<\/strong>. الخطوة الزمنية 0:00، ويحل التشغيل الشبكة كلها 14 مرة. أربعة من 13 رابطاً يُنزل ملتقى دون 116 psi حين يخرج: L9 (N10 وN11 وN21)، وL10 (N11 وN21)، وL111 (N21 وN22)، وL112 (N21 وN22). وملتقيان دون 116 psi أصلاً دون كسر شيء ولا يُعدّان. ولأن Net1 مغلقة الحلقات، فإن فقد رابط واحد لا يترك ملتقى دون إمداد أبداً.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cr_dead_def",
+                    "value": "<p>الرابط ذو النهاية المسدودة هو الذي تقطع إزالته ملتقيات لا يمكن الوصول إليها إلا عبره. وكل ما بعده خسارته، فمع تعليم <strong>تخطي النهايات المسدودة<\/strong> لا يُحل الرابط، ويذكر الملخص كم تُخطّي. وتعرض القائمة، لكل رابط، <strong>الطلب غير المخدوم<\/strong> و<strong>الملتقيات المقطوعة<\/strong> و<strong>الملتقيات دون الحد الأدنى<\/strong>، كل منها بالعدد وأول خمسة معرّفات، وينقل النقر على معرّف إليه على الخريطة. وتُدرج الروابط التي تكلّف النظام شيئاً أولاً إلى أن يُنقر عنوان عمود للترتيب، ويعدّها الملخص قياساً إلى عدد الروابط المختبَرة. اختر <strong>الروابط المحددة<\/strong> لكسر الروابط المحددة على الخريطة وحدها.<\/p>",
+                    "english": "<p>A dead-end link is one whose removal cuts off junctions that can be reached only through it. Everything beyond it is its loss, so with <strong>Skip dead ends<\/strong> checked the link is not solved, and the summary states how many were skipped. The list shows, for each link, the <strong>Demand not served<\/strong>, the <strong>Junctions cut off<\/strong>, and the <strong>Junctions below minimum<\/strong>, each with the number and the first five IDs, and a click on an ID goes to it on the map. Links that cost the system something are listed first until a column heading is clicked to sort, and the summary counts them against the number of links tested. Choose <strong>Selected links<\/strong> to break only the links selected on the map.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_ds_run_def",
+                    "value": "<p>يضرب <strong>تشغيل<\/strong> الطلبات عند الملتقيات المختارة في <strong>معامل تحجيم الطلب<\/strong>، على نسخة من الشبكة عند الخطوة الزمنية الظاهرة وفي السيناريو المفتوح. ويجري حلّين، أحدهما بالطلبات كما هي والآخر محجَّم. وتدرج النتيجة <strong>أدنى الضغوط<\/strong> و<strong>أعلى السرعات<\/strong>، كلاً منها بقيمة <strong>محجَّم<\/strong> بجانب قيمة <strong>غير محجَّم<\/strong>، وهذه الأخيرة هي القيمة التي تعرضها الخريطة. وتحوي كل قائمة عشرة صفوف، ويذكر المربع كم رابط لا يعرضها. ويُطبَّق <strong>معامل تحجيم الطلب<\/strong> إضافة إلى مضاعف الطلب في السيناريو المفتوح، ولا يُحفظ أبداً في المشروع.<\/p>",
+                    "english": "<p><strong>Run<\/strong> multiplies the demands at the chosen junctions by the <strong>Demand scale<\/strong>, on a copy of the network at the time step on screen and in the open scenario. It makes two solves, one with the demands as they are and one scaled. The result lists the <strong>Lowest pressures<\/strong> and the <strong>Highest velocities<\/strong>, each with the <strong>Scaled<\/strong> value beside the <strong>Unscaled<\/strong> one, which is the value the map shows. Each list holds ten rows, and the box states how many links it does not show. The <strong>Demand scale<\/strong> is applied in addition to the demand multiplier of the open scenario, and it is never saved in the project.<\/p>"
+                }
+            }
+        },
         "lpn_guide_fr_what_def": {
             "reason": "english_changed",
             "current_value": "<p>اختر <strong>المياه<\/strong>، <strong>التقارير<\/strong>، <strong>الكامل<\/strong>. في الجدول صف لكل عقدة ورابط عند كل خطوة زمنية للتقرير، بوحدات لوحة <strong>الجداول<\/strong>. وأعمدته هي <strong>النوع<\/strong> و<strong>المعرّف<\/strong> و<strong>الطلب<\/strong> و<strong>العلو<\/strong> و<strong>الضغط<\/strong> و<strong>تركيز الكلور<\/strong> و<strong>التدفق<\/strong> و<strong>السرعة<\/strong> و<strong>فقدان الضغط<\/strong> و<strong>علو المضخة<\/strong> و<strong>الحالة<\/strong>، وتكون الخلية فارغة حيث لا يكون للعنصر تلك الكمية. وتختار قائمة <strong>خطوة الزمن<\/strong> الخطوة المعروضة، ويحمل <strong>تنزيل CSV<\/strong> و<strong>نسخ HTML<\/strong> و<strong>طباعة التقرير<\/strong> كل الخطوات. وبدون محاكاة ممتدة الفترة يعرض الجدول الحل الحالي عند لحظة واحدة.<\/p>",
@@ -2235,6 +2217,74 @@
             }
         },
         "lpn_units_convert_note": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "التدفق المسحوب من الشبكة عند هذه العقدة. أدخل رقماً سالباً للتدفق المضاف إلى الشبكة هنا.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "القيم ({n}) تعني الآن {unit}. لم يُعَد كتابة أي شيء.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_units_convert_drawn": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "التدفق المسحوب من الشبكة عند هذه العقدة. أدخل رقماً سالباً للتدفق المضاف إلى الشبكة هنا.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "القيم ({n}) تعني الآن {unit}. لم يُعَد كتابة أي شيء.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_units_length_stayed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "التدفق المسحوب من الشبكة عند هذه العقدة. أدخل رقماً سالباً للتدفق المضاف إلى الشبكة هنا.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "القيم ({n}) تعني الآن {unit}. لم يُعَد كتابة أي شيء.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_field_pump_power": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "التدفق المسحوب من الشبكة عند هذه العقدة. أدخل رقماً سالباً للتدفق المضاف إلى الشبكة هنا.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "القيم ({n}) تعني الآن {unit}. لم يُعَد كتابة أي شيء.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            },
+            "tip": {
+                "key": "lpn_field_pump_power_tip",
+                "english": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other."
+            }
+        },
+        "lpn_units_scn_settings": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
@@ -2646,22 +2696,6 @@
                     "key": "lpn_paste_skip_breakdown",
                     "value": "لم يُلصق: {n} (الطلب قائمة فئات).",
                     "english": "Not pasted: {n} (demand is a list of categories)."
-                }
-            }
-        },
-        "lpn_paste_skip_pattern": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_paste_skip_valve",
-                    "value": "لم يُلصق: {n} (أنواع الصمامات مختلفة).",
-                    "english": "Not pasted: {n} (the valve types differ)."
-                },
-                "next_translated": {
-                    "key": "lpn_find_title",
-                    "value": "البحث والاستبدال",
-                    "english": "Find and replace"
                 }
             }
         },
@@ -4002,70 +4036,6 @@
                 "value": "نشط؟"
             }
         },
-        "lpn_settings_elev_source_follow": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "نموذج Mapbox الرقمي (DEM)",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "الدقة",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_kept": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "نموذج Mapbox الرقمي (DEM)",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "الدقة",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_unavailable": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "نموذج Mapbox الرقمي (DEM)",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "الدقة",
-                    "english": "Accuracy"
-                }
-            }
-        },
-        "lpn_follow_opened": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_settings_elev_source_dem",
-                    "value": "نموذج Mapbox الرقمي (DEM)",
-                    "english": "Mapbox DEM"
-                },
-                "next_translated": {
-                    "key": "lpn_settings_accuracy",
-                    "value": "الدقة",
-                    "english": "Accuracy"
-                }
-            }
-        },
         "lpn_control_inactive_note": {
             "reason": "english_changed",
             "current_value": "هذه الضوابط تشير إلى عنصر غير فعّال في هذا السيناريو، فتُتجاهل في تشغيله: {ids}",
@@ -4159,102 +4129,6 @@
                     "key": "lpn_scnres_time_note",
                     "value": "يُقرأ السيناريو الذي له مدة تشغيل كلية عند الخطوة الزمنية الظاهرة، {time}، أو عند آخر خطوة زمنية له إن انتهى تشغيله أبكر. ويبيّن كل عنوان الوقت المقروء.",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
-                }
-            }
-        },
-        "lpn_pane_paste_width_differs": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
-                }
-            }
-        },
-        "lpn_pane_paste_width_first": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
-                }
-            }
-        },
-        "lpn_pane_paste_by_column_tip": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
-                }
-            }
-        },
-        "lpn_pane_paste_check_undo": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
-                }
-            }
-        },
-        "lpn_pane_paste_units_asis": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
-                }
-            }
-        },
-        "lpn_pane_paste_refs_unknown": {
-            "reason": "missing",
-            "current_value": null,
-            "neighbors": {
-                "previous_translated": {
-                    "key": "lpn_junction_pattern_unknown",
-                    "value": "لا يوجد نمط في هذا المشروع بالمعرّف {id}، فبقي الملتقى كما كان.",
-                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
-                },
-                "next_translated": {
-                    "key": "lpn_settings_default_pattern_none",
-                    "value": "بلا (ثابت)",
-                    "english": "None (constant)"
                 }
             }
         },
@@ -4427,7 +4301,7 @@
             },
             "tip": {
                 "key": "lpn_ctlset_rename_tip",
-                "english": "Change the name of the control set shown. Scenarios that state it follow the new name."
+                "english": "Change the name of the control set shown. Scenarios that use it follow the new name."
             }
         },
         "lpn_ctlset_rename_tip": {
@@ -4728,6 +4602,10 @@
                     "value": "نسبةً إلى سرعة الدوران المستخدمة لتوليد منحنى أداء المضخة المنشور. تُتجاهل (دون تحجيم) إذا وُجد نمط سرعة.",
                     "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
                 }
+            },
+            "label": {
+                "key": "lpn_field_pump_power",
+                "english": "Pump power"
             }
         },
         "lpn_inp_drop_pump_power_invalid": {
@@ -4775,6 +4653,38 @@
                     "key": "lpn_field_pump_speed_tip",
                     "value": "نسبةً إلى سرعة الدوران المستخدمة لتوليد منحنى أداء المضخة المنشور. تُتجاهل (دون تحجيم) إذا وُجد نمط سرعة.",
                     "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_crit_nosupply": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_col_below",
+                    "value": "الملتقيات دون الحد الأدنى",
+                    "english": "Junctions below minimum"
+                },
+                "next_translated": {
+                    "key": "lpn_crit_summary",
+                    "value": "العناصر التي تترك طلباً غير مخدوم أو تُنزل ملتقى دون {pressure} ({n} من {total}).",
+                    "english": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total})."
+                }
+            }
+        },
+        "lpn_crit_summary": {
+            "reason": "english_changed",
+            "current_value": "العناصر التي تترك طلباً غير مخدوم أو تُنزل ملتقى دون {pressure} ({n} من {total}).",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_col_below",
+                    "value": "الملتقيات دون الحد الأدنى",
+                    "english": "Junctions below minimum"
+                },
+                "next_translated": {
+                    "key": "lpn_crit_baseline_below",
+                    "value": "الملتقيات التي دونه أصلاً دون كسر أي شيء: {n}. ولا تُحتسب.",
+                    "english": "Junctions already below it with nothing broken: {n}. They are not counted."
                 }
             }
         },
@@ -5101,7 +5011,7 @@
             },
             "tip": {
                 "key": "lpn_field_well_pt_volume_tip",
-                "english": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi."
+                "english": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi."
             }
         },
         "lpn_field_well_pt_volume_tip": {

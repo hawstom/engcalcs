@@ -167,13 +167,14 @@ function openNet1() {
 		row111 && text(row111[3]));
 	ok('the note says how many were already below', text(byId.lpn_crit_report).indexOf(
 		PC.lpn_crit_baseline_below.replace('{n}', '1')) >= 0);
-	ok('the summary counts the four links that lose something',
+	ok('the summary counts the four links that lose something (9 and 10 leave only the tank)',
 		text(byId.lpn_crit_report).indexOf(PC.lpn_crit_summary.replace('{n}', '4').replace('{total}', '13')
 			.replace('{pressure}', '113 psi')) >= 0);
 	let trEls = trs(byId.lpn_crit_report);
 	const tints = trEls.map((t) => rowId(t) + ':' + rowTint(t));
-	ok('8. below-minimum rows wear the design tint and lead the table, most junctions first',
-		tints.slice(0, 4).join() === '111:design,9:design,10:design,121:design' &&
+	ok('8. below-minimum rows wear the design tint and follow the fail rows, most junctions first',
+		tints.slice(0, 4).sort().join() === '10:fail,111:design,121:design,9:fail' &&
+		tints.slice(2, 4).join() === '111:design,121:design' &&
 		set.byId['111'].below.length === 2 && set.byId['9'].below.length === 2 && set.byId['121'].below.length === 1,
 		tints.join());
 	ok('8. the rest are untinted', tints.slice(4).every((x) => /:none$/.test(x)), tints.slice(4).join());
@@ -202,13 +203,14 @@ function openNet1() {
 	ok('sorted by severity: 121 first, then 31', !!first && bareText('link', first) === '121' &&
 		bareText('link', gotoIn(tr[1][0])[0]) === '31', tr.slice(0, 3).map((r) => text(r[0])).join());
 	ok('the asset ID is a go-to link', !!first && first.title === PC.lpn_goto_on_map);
-	ok('the cut-off cell names the junctions as links', gotoIn(tr[0][2]).map((b) => bareText('node', b)).sort().join() === '31,32',
-		text(tr[0][2]));
+	ok('the cut-off cell names the junctions as links (and no supply line: both are already cut off)', gotoIn(tr[0][2]).map((b) => bareText('node', b)).sort().join() === '31,32' &&
+		text(tr[0][2]).indexOf(PC.lpn_crit_nosupply) < 0, text(tr[0][2]));
 	ok('the demand cell reads in gpm', /^200 gpm$/.test(text(tr[0][1])), text(tr[0][1]));
 	trEls = trs(byId.lpn_crit_report);
 	ok('8. rows that leave demand unserved wear fire flow\'s fail tint', trEls.slice(0, 2).every((t) => rowTint(t) === 'fail'),
 		trEls.slice(0, 3).map((t) => rowId(t) + ':' + rowTint(t)).join());
-	ok('8. a row that loses nothing wears the untinted class', trEls.slice(2).every((t) => rowTint(t) === 'none'),
+	ok('8. the two rows that leave only the tank to supply wear fail, then the rest are untinted',
+		trEls.slice(2, 4).every((t) => rowTint(t) === 'fail') && trEls.slice(4).every((t) => rowTint(t) === 'none'),
 		trEls.slice(2).map((t) => rowId(t) + ':' + rowTint(t)).join());
 	const ths = [];
 	(function walk(x) { if (!x) { return; } if (isTag(x, 'th')) { ths.push(x); return; } kids(x).forEach(walk); })(byId.lpn_crit_report);
@@ -340,7 +342,7 @@ function openNet1() {
 			const t = (id) => E.lpnCriticalitySeverity(r.byId[id]);
 			ok('min ' + minP + ': zero-demand dead end cut off (AB) is fail, nothing unserved', t('AB') === 'fail' && r.byId.AB.unserved === 0, t('AB'));
 			ok('min ' + minP + ': consumer cut off (AD) is fail, as before', t('AD') === 'fail' && r.byId.AD.unserved === 3, t('AD'));
-			ok('min ' + minP + ': inflow-only cut-off (AC) is unchanged, design', t('AC') === 'design' && r.byId.AC.cutOff.join() === 'C', t('AC'));
+			ok('min ' + minP + ': a supply junction cut off (AC) is fail, though nothing else is lost', t('AC') === 'fail' && r.byId.AC.noSupply.join() === 'C' && r.byId.AC.cutOff.join() === 'C', t('AC'));
 			ok('min ' + minP + ': a loop leg breaks nothing, none', t('FG') === 'none', t('FG'));
 		}
 		// A junction in a cut-off group that has the inflow AND a zero-demand junction: the zero-demand one has no source.
@@ -353,6 +355,87 @@ function openNet1() {
 		let calls = 0;
 		const r4 = await E.lpnCriticalitySweep({ nodes, links }, { solve: (m) => { calls++; return { ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (calls > 1 && n.id === 'G') ? 10 : 30 }))) }; }, links: ['FG'], minPressure: 20 });
 		ok('nothing cut off, G pushed below minimum is design, not fail', r4.byId.FG.cutOff.length === 0 && E.lpnCriticalitySeverity(r4.byId.FG) === 'design', E.lpnCriticalitySeverity(r4.byId.FG) + ' ' + JSON.stringify(r4.byId.FG.below));
+	}
+
+
+	console.log('\n--- 9. A tank is not a source: a loss that leaves only a tank to supply rates fail (Tom, 2026-12-21) ---');
+	{
+		const node = (id, type, demand) => ({ id, type, demand });
+		const lk = (id, from, to) => ({ id, from, to, type: 'pipe' });
+		const solveAll = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))) });
+		// R - A - B loop (R-A, A-B, B-R), A - T (tank dead end), B - C - D (C, D consumers hanging off B), and a tank-fed zone: T - E - F.
+		const nodes = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank'),
+			node('E', 'junction', 2), node('F', 'junction', 0)];
+		const links = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AT', 'A', 'T'), lk('TE', 'T', 'E'), lk('EF', 'E', 'F')];
+		const r = await E.lpnCriticalitySweep({ nodes, links }, { solve: solveAll, links: links.map((l) => l.id), minPressure: 0 });
+		const t = (id) => E.lpnCriticalitySeverity(r.byId[id]);
+		ok('a pipe in a loop still rates by pressure (none here)', t('AB') === 'none' && !r.byId.AB.noSupply, t('AB'));
+		ok('a pipe that feeds only a tank-fed zone fails at the snapshot, though the tank still holds a head (AT); only the consumer is named, never the tank',
+			t('AT') === 'fail' && r.byId.AT.noSupply.join() === 'E' && r.byId.AT.cutOff.length === 0, JSON.stringify(r.byId.AT.noSupply));
+		ok('...and its demand is not counted unserved (the tank still pushes water at the instant)', r.byId.AT.unserved === 0);
+		ok('a pipe cut beyond the tank (TE) is the tank-fed junctions cut off, as before, no supply line', t('TE') === 'fail' && r.byId.TE.noSupply === undefined && r.byId.TE.cutOff.slice().sort().join() === 'E,F');
+		// Net2's shape: the supply is a junction with a negative demand, one pipe, and a tank elsewhere.
+		const nodes2 = [node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4), node('T', 'tank')];
+		const links2 = [lk('SA', 'S', 'A'), lk('AB', 'A', 'B'), lk('BT', 'B', 'T'), lk('AT', 'A', 'T')];
+		const r2 = await E.lpnCriticalitySweep({ nodes: nodes2, links: links2 }, { solve: solveAll, links: links2.map((l) => l.id), minPressure: 0 });
+		ok('the supply junction\'s only pipe fails, with the supply reason, and names the supply and the consumers, not the tank',
+			E.lpnCriticalitySeverity(r2.byId.SA) === 'fail' && r2.byId.SA.noSupply.slice().sort().join() === 'A,B,S' && r2.byId.SA.unserved === 0,
+			JSON.stringify(r2.byId.SA.noSupply));
+		ok('a loop leg of the same network (AT) still rates by pressure: A and B keep the supply', E.lpnCriticalitySeverity(r2.byId.AT) === 'none');
+		// With no reservoir or supply junction at all, nothing was supplied intact and nobody's loss is blamed.
+		const r3 = await E.lpnCriticalitySweep({ nodes: [node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank')], links: [lk('AB', 'A', 'B'), lk('BT', 'B', 'T')] },
+			{ solve: solveAll, links: ['AB'], minPressure: 0 });
+		ok('a network with a tank and no reservoir or supply junction blames no pipe for the missing supply', !r3.byId.AB.noSupply, JSON.stringify(r3.byId.AB));
+		// An island with a supply junction and consumers but no reservoir or tank had no water intact: a break inside it blames nothing.
+		const nodesI = [node('R', 'reservoir'), node('C1', 'junction', 1), node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4)];
+		const linksI = [lk('RC', 'R', 'C1'), lk('SA', 'S', 'A'), lk('AB', 'A', 'B')];
+		const rI = await E.lpnCriticalitySweep({ nodes: nodesI, links: linksI }, { solve: solveAll, links: ['AB', 'SA'], minPressure: 0 });
+		ok('a break inside an island with no reservoir or tank blames nothing for the supply', !rI.byId.AB.noSupply && !rI.byId.SA.noSupply && E.lpnCriticalitySeverity(rI.byId.AB) !== 'fail',
+			JSON.stringify([rI.byId.AB.noSupply, rI.byId.SA.noSupply]));
+		// A supply junction found cut off only by the solve (no water there) is a lost supply, listed once.
+		const nodesX = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('C', 'junction', -5)];
+		const linksX = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AC', 'A', 'C')];
+		const solveX = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (n.id === 'C' && !m.links.some((l) => l.id === 'BR')) ? -2e4 : 30 }))) });
+		const rX = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: solveX, links: ['BR'], minPressure: 0 });
+		ok('a supply junction the solve finds with no water rates fail, and is listed once', E.lpnCriticalitySeverity(rX.byId.BR) === 'fail' &&
+			rX.byId.BR.noSupply.join() === 'C' && rX.byId.BR.noSource.join() === 'C', JSON.stringify(rX.byId.BR));
+		// Over a whole run a supply junction cut off still fails; the tank-fed part is still not applied.
+		const framesW = [{ t: 0, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }, { t: 3600, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }];
+		const rW = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: () => ({ ok: true, converged: true, frames: framesW, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AC', 'BR'], minPressure: 0 });
+		ok('over a whole run, cutting off a supply junction (AC) still rates fail, with the supply listed', E.lpnCriticalitySeverity(rW.byId.AC) === 'fail' && rW.byId.AC.noSupply.join() === 'C', JSON.stringify(rW.byId.AC.noSupply));
+		ok('...and a loop leg over a run is not blamed', !rW.byId.BR.noSupply);
+		// A run: a tank does supply for a while, the account is `run.emptyAt`, and the rule is not applied.
+		const frames = [{ t: 0, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} },
+			{ t: 3600, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} }];
+		const rr = await E.lpnCriticalitySweep({ nodes, links }, { solve: () => ({ ok: true, converged: true, frames, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AT'], minPressure: 0 });
+		ok('over a whole run the rule is not applied: no supply reason, rated as before', !rr.byId.AT.noSupply && E.lpnCriticalitySeverity(rr.byId.AT) !== 'fail', JSON.stringify(rr.byId.AT.noSupply));
+	}
+
+	console.log('\n--- 9b. Every shipped example: how many pipes change rating (a tank is not a source) ---');
+	{
+		const manifest = JSON.parse(fs.readFileSync(ROOT + 'examples/manifest.json', 'utf8')).examples;
+		const EXPECT = { 'Fire-flow-extension-SI.lwn': [0, 7], 'Fire-flow-extension.lwn': [0, 7], 'Community-well-tank-SI.lwn': [1, 9], 'Community-well-tank.lwn': [1, 9],
+			'Net3-Novato-CA-World-SI.lwn': [8, 119], 'Net3-Novato-CA-World.lwn': [8, 119], 'Net2-Branford-CT-SI.lwn': [1, 40], 'Net2-Branford-CT.lwn': [1, 40],
+			'Elm-Street-Center.lwn': [0, 19], 'Valves.lwn': [0, 13], 'Net1-Scenarios-SI.lwn': [2, 13], 'Net1-Scenarios.lwn': [2, 13] };
+		for (const ex of manifest) {
+			setUnitSet(ex.system === 'si' ? 'si' : 'us');
+			L.reset();
+			const saved = L.acceptImportedText(fs.readFileSync(ROOT + 'examples/' + ex.file, 'utf8'));
+			if (!saved) { ok(ex.file + ' opens', false); continue; }
+			L.applySaved(saved); L.buildDom(); L.applyMethodUI(); L.wireBox(); L.runSolve(); L.openBox();
+			L.setScope('all'); L.setSkipDead(false);
+			await L.runCrit();
+			const st = L.run();
+			if (!st) { ok(ex.file + ' runs', false); continue; }
+			// The old rating: the same record without the supply rule (an unsolved row stays unsolved).
+			const old = (rec) => E.lpnCriticalitySeverity(Object.assign({}, rec, { noSupply: undefined,
+				state: rec.state === S.ERROR ? S.ERROR : ((rec.cutOff && rec.cutOff.length) || (rec.below && rec.below.length) ? S.IMPACT : S.NONE) }));
+			const changed = st.results.filter((rec) => old(rec) !== E.lpnCriticalitySeverity(rec));
+			const failNow = st.results.filter((rec) => E.lpnCriticalitySeverity(rec) === 'fail').length;
+			const line = ex.file + ': ' + st.results.length + ' pipes/pumps/valves, ' + changed.length + ' change (' + changed.map((r) => r.id + ' ' + old(r) + '->fail').join('; ') + '), ' + failNow + ' rate fail';
+			console.log('  ' + line);
+			if (EXPECT[ex.file] !== undefined) { ok(ex.file + ': ' + changed.length + ' of ' + st.results.length + ' change to fail', changed.length === EXPECT[ex.file][0] && st.results.length === EXPECT[ex.file][1], line); }
+		}
 	}
 
 	// **{n} AFTER A COLON, AND THE RIGHT NOUN** (Tom's 2026-10-02 pass: "1 more junctions are not

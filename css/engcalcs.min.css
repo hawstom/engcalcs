@@ -3571,6 +3571,7 @@ html[dir="rtl"] .lpn-lib-entry-sel { box-shadow: inset -3px 0 0 var(--ec-select)
 .lpn-profile-chip:hover, .lpn-profile-chip:focus { background: var(--ec-gray-eaeaea); border-color: var(--ec-gray-888); }
 .lpn-ts-line { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
 .lpn-ts-dot { stroke: none; }
+.lpn-ts-zero { stroke: var(--ec-ink); stroke-width: 1.5; }
 .lpn-ts-now { stroke: var(--ec-accent); stroke-width: 1.5; pointer-events: none; }
 .lpn-ts-now-halo { stroke: var(--ec-bg); stroke-width: 4; pointer-events: none; }
 .lpn-ts-scrub { cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; }

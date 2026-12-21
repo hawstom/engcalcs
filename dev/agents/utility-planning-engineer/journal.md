@@ -3090,3 +3090,11 @@ Tom's idea, quoted by the caller: a box so a user's own AI agent can ask for, an
 - **SPECULATION:** Whole-set choice buys: a regime validated as a unit, a name that matches an operating mode, a reviewable list for a submittal. Per-control override buys: small diffs; costs: half-changed regime, parent-change surprises, order/priority interactions. Recommendation given: named control sets as a scenario-overridable reference (like curves), per-control override not now.
 - **SPECULATION:** the project's other overrides are scalar properties of one element; a control is a statement about several elements and an order, so the property-override pattern does not transfer cleanly.
 
+
+## 2026-12-21 — Tanks in criticality (Tom's question after Net2 pipe 1)
+- CITED: Chu-Ketterer et al., PMC10394753 (https://pmc.ncbi.nlm.nih.gov/articles/PMC10394753): each pipe closed for 48 h in an EPS; junction "impacted" if pressure < 20 psi; tank-outage and source-loss run as separate scenarios (72 h). Tank is simulated, not assumed a source or non-source.
+- CITED: Bentley wiki "Running a Criticality Analysis" (communities.bentley.com .../4615/running-a-criticality-analysis, now behind a login/redirect): with hydraulic engine off, "if a node is connected back to a source, it is assumed the demand is met"; on, shortfall comes from a full hydraulic run. I could NOT read what it says about tanks; do not claim WaterGEMS counts tanks either way.
+- CITED: WNTR docs/search (usepa.github.io/WNTR; repo has a pipe-criticality script, pressure-dependent demand, closure as break). Nothing found on tank volume vs closure duration.
+- CITED: tank cycling targets (waterworld.com "The Water Storage Trio"; EPA tank spreadsheet protocol): 20-33% of volume daily, turnover every 2.5-5 days (WRF 2.5 days); Ohio EPA 20% required, Georgia 30-50%.
+- NOT FOUND: any source that folds tank emergency-storage duration into a pipe-failure rating. Not found: InfoWater, KYPipe, AWWA M32 treatment of tanks in criticality (not read).
+- SPECULATION: practitioners treat a tank as a time-limited source; outage duration is the missing parameter. Several tanks low at once is plausible in late-afternoon peaks and in a pump-station-out; unsourced.
