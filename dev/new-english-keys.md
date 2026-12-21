@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**133 still to read on master**, of 136 untranslated keys, of 3506 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**137 still to read on master**, of 140 untranslated keys, of 3510 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   @@ NEEDS RULING
 
-## lpn_  (132, 129 to read @@ NEEDS RULING)
+## lpn_  (136, 133 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -154,6 +154,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_edit_reverse`**
   > Reverse direction
+  @@ NEEDS RULING
+- **`lpn_field_pump_power`**
+  > Pump power
   @@ NEEDS RULING
 - **`lpn_field_pump_power_hp`**
   > Power (hp)
@@ -347,6 +350,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_tool_cycle_to`**
   > Press again to cycle to {forms}.
   _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
+- **`lpn_units_convert_drawn`**
+  > Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit; to convert them together with the drawing, use File, Convert as.
+  @@ NEEDS RULING
 - **`lpn_units_convert_note`**
   > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
   _Ruled OK 2026-11-20._
@@ -355,6 +361,12 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   @@ NEEDS RULING
 - **`lpn_units_keep`**
   > Keep
+  @@ NEEDS RULING
+- **`lpn_units_length_stayed`**
+  > The Length unit stayed {unit}.
+  @@ NEEDS RULING
+- **`lpn_units_scn_settings`**
+  > Scenario settings
   @@ NEEDS RULING
 - **`lpn_units_zero_warn`**
   > ⚠ There are values ({n}) that would be converted to 0.
@@ -463,7 +475,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**6 still to read**, of 6 new keys across 4 unmerged branch(es).
+**10 still to read**, of 10 new keys across 3 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -474,9 +486,7 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1219b (`d3739eb8d`) — adds no English strings
-
-### feat/dem-ground (`9e06d192a`) — 6 new, 6 to read @@ NEEDS RULING
+### feat/dem-ground (`570936b00`) — 10 new, 10 to read @@ NEEDS RULING
 
 - **`lpn_field_dem_follow`**
   > Follow DEM
@@ -493,10 +503,22 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_follow_unavailable`**
   > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
   @@ NEEDS RULING
+- **`lpn_pane_paste_refs_unknown`**
+  > Patterns not in this project: {ids}. Those cells were left as they were.
+  @@ NEEDS RULING
+- **`lpn_pane_paste_units_asis`**
+  > Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.
+  @@ NEEDS RULING
+- **`lpn_pane_paste_width`**
+  > Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.
+  @@ NEEDS RULING
+- **`lpn_paste_skip_pattern`**
+  > Not pasted: {n} (the pattern is not in this project).
+  @@ NEEDS RULING
 - **`lpn_settings_elev_source_follow`**
   > Mapbox DEM, with Follow DEM
   @@ NEEDS RULING
 
-### fix/audit-criticality (`7e5533f1f`) — already merged into chore/batch-1219b; its strings are listed there
+### feat/graph-signed-flow (`74aac1245`) — adds no English strings
 
-### fix/tank-initial-depth (`0fa76a2c9`) — already merged into chore/batch-1219b; its strings are listed there
+### fix/convert-drawn-length (`71c76d984`) — adds no English strings

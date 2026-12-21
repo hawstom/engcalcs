@@ -1046,6 +1046,10 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+        "lpn_units_convert_drawn": "Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit; to convert them together with the drawing, use File, Convert as.",
+        "lpn_units_length_stayed": "The Length unit stayed {unit}.",
+        "lpn_field_pump_power": "Pump power",
+        "lpn_units_scn_settings": "Scenario settings",
         "lpn_status_reinterpreted": "Values ({n}) now mean {unit}. Nothing was rewritten.",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
         "lpn_status_converted": "Values ({n}) were rewritten into {unit}.",
@@ -3508,7 +3512,7 @@
         "lpn_field_auto_length_tip": "Auto length: when checked, the slope length is calculated along the drawn line, and follows the drawing when a node is moved or an end elevation changes. Clear the box to type a length of your own.",
         "lpn_prop_label_symbol": "{label}, {symbol}"
     },
-    "count": 3506,
+    "count": 3510,
     "active_prefixes": [
         "about",
         "bpn",
