@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Diverse';
 $ec_lang['lpn_multi_applied']='S-a setat {prop} pe {n}.';
 $ec_lang['lpn_multi_no_fields']='Acestea nu au nimic ce poate fi setat împreună aici.';
 $ec_lang['lpn_pane_pasted']='Celule lipite ({n}). Celule nemodificate ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Rânduri lipite ({n}). Rânduri adăugate în rețea ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Rânduri lipite ({n}). Rânduri adăugate în rețea ({created}). Celule nemodificate ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Selectați această zonă și lipiți rânduri dintr-un tabel de calcul pentru a le adăuga.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Lipește ca rânduri noi la sfârșitul tabelului';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Apăsați Ctrl+V pentru a adăuga rândurile copiate la sfârșitul acestui tabel. Apăsați Esc pentru a anula.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Rânduri în această lipire ({n}). Rânduri care încap în tabel ({fit}). Adăugați celelalte rânduri ({extra}) ca rânduri noi la sfârșit?';
-$ec_lang['lpn_pane_paste_overflow_add']='Adaugă rânduri ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Lipește doar rândurile care încap ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Rânduri în această lipire ({n}). Rânduri care încap în tabel ({fit}). Celelalte rânduri ({extra}) nu pot fi adăugate ca rânduri noi: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='ID-uri care nu se potrivesc ({n}). Lipiți oricum?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='O curbă de pompă se introduce în <strong>Apă</s
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Ajutor pentru coloanele tabelului';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Clic pe antet</td><td>Selectare coloană</td></tr><tr><td>Ctrl+clic sau Shift+clic pe alt antet</td><td>Adaugă sau extinde selecția de coloane</td></tr><tr><td>Trageți sau folosiți <strong>Gestionare coloane…</strong> din meniul clic-dreapta sau ⋮</td><td>Mută (reordonează) coloana (coloanele) selectată(e)</td></tr><tr><td>Treceți cu indicatorul peste colțul de sus al unui antet, sau selectați ori navigați cu Tab într-un antet</td><td>Meniul ⋮ și săgeata de sortare.</td></tr><tr><td>Clic-dreapta pe antet sau meniul ⋮ din colțul din dreapta sus al antetului</td><td>Ascunde, <strong>Afișează tot</strong>, sau Gestionează vizibilitatea și ordinea</td></tr><tr><td>Pictograma săgeată din colțul din dreapta sus al antetului</td><td>Sortare după coloană</td></tr><tr><td>Clic-dreapta, meniul ⋮ din colțul din dreapta sus al antetului, sau Ctrl+Shift+V</td><td><strong>Lipește ca rânduri noi la sfârșitul tabelului</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Clic pe antet</td><td>Selectare coloană</td></tr><tr><td>Ctrl+clic sau Shift+clic pe alt antet</td><td>Adaugă sau extinde selecția de coloane</td></tr><tr><td>Trageți sau folosiți <strong>Gestionare coloane…</strong> din meniul clic-dreapta sau ⋮</td><td>Mută (reordonează) coloana (coloanele) selectată(e)</td></tr><tr><td>Treceți cu indicatorul peste colțul de sus al unui antet, sau selectați ori navigați cu Tab într-un antet</td><td>Meniul ⋮ și săgeata de sortare.</td></tr><tr><td>Clic-dreapta pe antet sau meniul ⋮ din colțul din dreapta sus al antetului</td><td>Ascunde, <strong>Afișează tot</strong>, sau Gestionează vizibilitatea și ordinea</td></tr><tr><td>Pictograma săgeată din colțul din dreapta sus al antetului</td><td>Sortare după coloană</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Comenzi rapide de la tastatură pentru tabel';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tastele săgeți</td><td>Navigare.</td></tr><tr><td>Tab, Enter</td><td>Finalizează introducerea și trece o celulă la dreapta (Tab) sau în jos (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Trece o celulă înapoi (Shift+Tab) sau în sus (Shift+Enter).</td></tr><tr><td>Shift+tastele săgeți</td><td>Extinde selecția.</td></tr><tr><td>Ctrl+C</td><td>Copiază selecția.</td></tr><tr><td>Ctrl+D</td><td>Completează selecția în jos, de la rândul de sus.</td></tr><tr><td>Ctrl+Enter</td><td>Completează selecția cu valoarea celulei active.</td></tr><tr><td>Ctrl+A</td><td>Selectează întregul tabel.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Lipește ca rânduri noi la sfârșitul tabelului</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Comută la fila următoare sau la cea precedentă, fie tabel, fie grafic.</td></tr><tr><td><strong>Delete</strong></td><td>Golește celula activă. Pentru a goli un interval selectat, faceți clic dreapta și alegeți <strong>Ștergere</strong>.</td></tr><tr><td>F2</td><td>Deschide o celulă pentru editare.</td></tr><tr><td>Esc</td><td><strong>Anulează</strong> o editare.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tastele săgeți</td><td>Navigare.</td></tr><tr><td>Tab, Enter</td><td>Finalizează introducerea și trece o celulă la dreapta (Tab) sau în jos (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Trece o celulă înapoi (Shift+Tab) sau în sus (Shift+Enter).</td></tr><tr><td>Shift+tastele săgeți</td><td>Extinde selecția.</td></tr><tr><td>Ctrl+C</td><td>Copiază selecția.</td></tr><tr><td>Ctrl+D</td><td>Completează selecția în jos, de la rândul de sus.</td></tr><tr><td>Ctrl+Enter</td><td>Completează selecția cu valoarea celulei active.</td></tr><tr><td>Ctrl+A</td><td>Selectează întregul tabel.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Comută la fila următoare sau la cea precedentă, fie tabel, fie grafic.</td></tr><tr><td><strong>Delete</strong></td><td>Golește celula activă. Pentru a goli un interval selectat, faceți clic dreapta și alegeți <strong>Ștergere</strong>.</td></tr><tr><td>F2</td><td>Deschide o celulă pentru editare.</td></tr><tr><td>Esc</td><td><strong>Anulează</strong> o editare.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

@@ -16,8 +16,8 @@
 //      kept exactly through a save on a geographic project.
 //   6. A scenario: a pasted element is born as a drawn one is (inactive in Base, active here), its
 //      position is its construction, and its property cells are this scenario's overrides.
-//   9. Paste as new rows at end of table is its own action (cell and heading menus arm it, Ctrl+Shift+V does it),
-//      it leaves existing rows byte-identical, and an ordinary paste never creates an element.
+//  22. One Paste, the ID decides (Tom, 2026-12-21): rows with an ID already in the table update those rows, rows with a
+//      new ID are added, a mix is asked once; anything else is by position; Ctrl+Shift+V is plain text and the one rename.
 //   7. A real exported network, tab-separated with a heading row (EPANET's Net1, in this page's own
 //      column order), pasted table by table into an empty project.
 //
@@ -43,13 +43,14 @@ const L = loadLoopedNetwork(
 	"\t\tpaneTableById: paneTableById, openPane: openPane,\n" +
 	"\t\trenderTable: function (id) { renderPaneTable(paneTableById(id)); },\n" +
 	"\t\tpasteAt: function (id, text) { return panePasteAt(paneTableById(id), libPasteCells(text)); },\n" +
+	"\t\tpastePlain: function (id, text) { return panePasteAt(paneTableById(id), libPasteCells(text), { plain: true }); },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\tcopyClip: function (id) { var s = paneTableById(id), rows = paneTableRowsInOrder(s), cols = paneCols(s),\n" +
 	"\t\t\tbox = { r0: 0, r1: rows.length - 1, c0: 0, c1: cols.length - 1 };\n" +
 	"\t\t\treturn { text: paneCopyTsv(s, rows, cols, box), cols: paneClipMeta(s, cols, box) }; },\n" +
 	"\t\tpasteClip: function (id, text, colsMeta, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); }\n" +
-	"\t\t\treturn panePasteAt(s, paneClipCells(text, colsMeta), append ? { append: true } : undefined); },\n" +
+	"\t\t\treturn panePasteAt(s, paneClipCells(text, colsMeta), append ? { allNew: true } : undefined); },\n" +
 	"\t\tremapProbe: function (id, text, colsMeta) { var s = paneTableById(id), cells = paneClipCells(text, colsMeta);\n" +
 	"\t\t\treturn paneRemapByKeys(s, paneCols(s), { c0: 0 }, cells, cells.ecClip); },\n" +
 	"\t\tcommitCell: function (id, elId, key, text) { var s = paneTableById(id), c = paneColByKey(s, key),\n" +
@@ -69,8 +70,8 @@ const L = loadLoopedNetwork(
 	"\t\tfillDown: function (id) { return paneFillDown(paneTableById(id)); },\n" +
 	"\t\tsetLastCopy: function (id) { var s = paneTableById(id), rows = paneTableRowsInOrder(s), cols = paneCols(s), box = { r0: 0, r1: rows.length - 1, c0: 0, c1: cols.length - 1 };\n" +
 	"\t\t\tpaneLastCopy = { text: paneCopyTsv(s, rows, cols, box), meta: paneClipMeta(s, cols, box) }; return paneLastCopy.text; },\n" +
-	"\t\tpasteNoType: function (id, text, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); } return panePasteAt(s, paneClipCells(text, ''), append ? { append: true } : undefined); },\n" +
-	"\t\tspec: paneTableById, armed: function (id) { return !!paneTableById(id).appendArmed; },\n" +
+	"\t\tpasteNoType: function (id, text, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); } return panePasteAt(s, paneClipCells(text, ''), append ? { allNew: true } : undefined); },\n" +
+	"\t\tspec: paneTableById,\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
 	"\t\theadings: function (id) { return paneCols(paneTableById(id)).map(function (c) { return { key: c.key, h: paneHeadingText(c) }; }); },\n" +
@@ -158,7 +159,7 @@ console.log('\n--- 1. 400 junction rows into an empty table: 400 junctions, one 
 	report(j7 && j7.elev === 0 && j7._demand === 0, 'a blank elevation and demand take the new-asset defaults',
 		j7 && JSON.stringify({ elev: j7.elev, demand: j7._demand }));
 	report(L.undoDepth() === d0 + 1, 'the whole paste is ONE undo snapshot', d0 + ' -> ' + L.undoDepth());
-	report(has(L.notice(), 'lpn_pane_pasted_rows', { n: 400, created: 400 }), 'the notice counts rows added, not cells', L.notice());
+	report(has(L.notice(), 'lpn_pane_pasted_by_id', { updated: 0, created: 400 }), 'the notice counts rows added, not cells', L.notice());
 	report(ms < 5000, '400 rows paste in reasonable time headlessly', ms + ' ms');
 	const s = L.sel('junctions');
 	report(s && s.aId === 'J-1' && s.fId === 'J-400', 'the new rows are left selected, first to last', JSON.stringify(s));
@@ -166,7 +167,7 @@ console.log('\n--- 1. 400 junction rows into an empty table: 400 junctions, one 
 	report(nodes().length === 0, 'ONE Ctrl+Z removes all 400', String(nodes().length));
 }
 
-console.log('\n--- 2. a duplicate ID refuses the WHOLE paste ---');
+console.log('\n--- 2. a new row that cannot be added refuses the WHOLE paste ---');
 {
 	L.reset();
 	pasteIntoEmpty('junctions', 'A\t0\t0\nB\t10\t0\nC\t20\t0');
@@ -174,19 +175,13 @@ console.log('\n--- 2. a duplicate ID refuses the WHOLE paste ---');
 	L.openPane('junctions'); L.renderTable('junctions');
 	const d0 = L.undoDepth();
 	const before = JSON.stringify(nodes());
-	let r = L.pasteAppend('junctions', 'D\t30\t0\nA\t40\t0');
-	report(r && r.refused === true, 'an ID already in the network refuses the paste', r && JSON.stringify(r.errors));
-	report(r && r.errors.length === 1 && r.errors[0] === say('lpn_pane_paste_id_taken', { row: 2, id: 'A' }),
-		'...naming the row of the pasted block and the reason', r && r.errors[0]);
-	report(nodes().length === 3 && !L.nodeById('D'), 'nothing was created, not even the good row D');
+	let r = L.pasteAppend('junctions', 'D\t30\t0\nE\t40\t0\nD\t50\t0');
+	report(r && r.refused === true && r.errors.length === 1 && r.errors[0] === say('lpn_pane_paste_id_twice', { row: 3, id: 'D' }),
+		'a new ID used twice WITHIN the pasted block refuses it', r && r.errors[0]);
+	report(nodes().length === 3 && !L.nodeById('D'), 'nothing was created, not even the good row E');
 	report(JSON.stringify(nodes()) === before, 'and the existing rows are exactly as they were');
 	report(L.undoDepth() === d0, 'a refused paste takes no undo snapshot');
-	report(L.notice().indexOf(REFUSED) === 0, 'the notice says nothing was pasted', L.notice());
-
-	r = L.pasteAppend('junctions', 'D\t30\t0\nE\t40\t0\nD\t50\t0');
-	report(r && r.refused === true && r.errors.length === 1 && r.errors[0] === say('lpn_pane_paste_id_twice', { row: 3, id: 'D' }),
-		'an ID used twice WITHIN the pasted block refuses it too', r && r.errors[0]);
-	report(nodes().length === 3, '...and creates nothing', String(nodes().length));
+	report(L.notice().indexOf(REFUSED) >= 0, 'the notice says nothing was pasted', L.notice());
 
 	r = L.pasteAppend('junctions', '\t30\t0\nE F\t40\t0');
 	report(r && r.errors.length === 2 && r.errors[0] === say('lpn_pane_paste_no_id', { row: 1 }) && r.errors[1] === say('lpn_pane_paste_bad_id', { row: 2, id: 'E F' }),
@@ -194,29 +189,26 @@ console.log('\n--- 2. a duplicate ID refuses the WHOLE paste ---');
 
 	// Many bad rows: five named, the rest counted.
 	const many = [];
-	for (let i = 0; i < 12; i++) { many.push('A\t' + i + '\t0'); }
+	for (let i = 0; i < 12; i++) { many.push('W' + i + '\tabc\t0'); }
 	r = L.pasteAppend('junctions', many.join('\n'));
-	report(L.notice().indexOf(REFUSED) === 0 && has(L.notice(), 'lpn_pane_paste_more', { n: 7 }),
+	report(L.notice().indexOf(REFUSED) >= 0 && has(L.notice(), 'lpn_pane_paste_more', { n: 7 }),
 		'twelve failing rows: five are named and seven counted', L.notice());
 
-	// A clean block on the new row appends, and the rows above it are byte-identical after.
+	// A clean block of new IDs adds every row at the bottom, and the rows above it are byte-identical after.
 	r = L.pasteAppend('junctions', 'D\t30\t0\t\t\t1\t560\nE\t40\t0');
-	report(r && r.created === 2 && L.nodeById('D') && L.nodeById('E'), 'Paste as new rows at end of table adds every line',
-		r && JSON.stringify(r));
-	report(JSON.stringify(nodes().slice(0, 3)) === before, 'APPEND TOUCHES NO EXISTING ROW: A, B and C are byte-identical after');
+	report(r && r.created === 2 && L.nodeById('D') && L.nodeById('E'), 'rows with new IDs are all added', r && JSON.stringify(r));
+	report(JSON.stringify(nodes().slice(0, 3)) === before, 'ADDING TOUCHES NO EXISTING ROW: A, B and C are byte-identical after');
 	report(L.tableOrder('junctions').join(',') === 'A,B,C,D,E', 'the table reads A, B, C, D, E', L.tableOrder('junctions').join(','));
 	report(L.cellText('junctions', 'D', 'elev') === '560', '...with the new row\'s cells written', L.cellText('junctions', 'D', 'elev'));
-	report(has(L.notice(), 'lpn_pane_pasted_rows', { n: 2, created: 2 }), 'the notice says 2 rows, 2 added', L.notice());
+	report(has(L.notice(), 'lpn_pane_pasted_by_id', { updated: 0, created: 2 }), 'the notice says 0 updated, 2 added', L.notice());
 
-	// An ORDINARY paste on the last row is a spreadsheet paste: that row is written (a DIFFERENT
-	// value, so the overwrite is visible) and what runs past the bottom is dropped and counted. It
-	// never creates an element and never deletes one.
-	const n5 = nodes().length, e0 = L.cellText('junctions', 'E', 'elev');
-	L.selectCell('junctions', 'E', 'id');
-	r = L.pasteAt('junctions', 'E\t45\t0\t\t\t1\t777\nF\t50\t0');
-	report(r && r.asked === true && nodes().length === n5 && !L.nodeById('F') && L.cellText('junctions', 'E', 'elev') === e0,
-		'an ordinary paste running past the last row writes nothing and creates nothing until it is answered', r && JSON.stringify(r));
-	fire(dlgButton(PC.lpn_cancel), 'click');
+	// A paste by position (from an Elevation cell, not the ID column) on the last row writes that row; what runs past the bottom is counted,
+	// never added, and nothing is asked.
+	const n5 = nodes().length;
+	L.selectCell('junctions', 'E', 'elev');
+	r = L.pasteAt('junctions', '777\n888');
+	report(r && !r.asked && !r.byId && nodes().length === n5 && L.cellText('junctions', 'E', 'elev') === '777' && r.dropped === 1,
+		'a paste by position past the last row writes what lands on a row, adds nothing, asks nothing, and counts the rest', r && JSON.stringify(r) + ' ' + L.notice());
 }
 
 console.log('\n--- 3. a new node with no position refuses the paste ---');
@@ -258,9 +250,10 @@ console.log('\n--- 4. pipe rows join existing nodes; a missing node refuses the 
 	r = L.pasteAppend('pipes', pipeRow({ id: 'P3', from: 'N3', to: 'N3' }));
 	report(r && r.refused === true && r.errors[0] === say('lpn_pane_paste_same_ends', { row: 1 }),
 		'a pipe from a node to itself refuses the paste', r && r.errors[0]);
-	r = L.pasteAppend('pipes', pipeRow({ id: 'P1', from: 'N3', to: 'N1' }));
-	report(r && r.refused === true && r.errors[0] === say('lpn_pane_paste_id_taken', { row: 1, id: 'P1' }),
-		'a pipe ID another PIPE already has is taken', r && r.errors[0]);
+	const pp1 = links().filter((l) => l.id === 'P1')[0];
+	r = L.pasteAppend('pipes', pipeRow({ id: 'P1', from: pp1.from, to: pp1.to }));
+	report(r && r.refused !== true && r.byId && r.updated === 1 && r.created === 0,
+		'a pipe ID already in the table updates that pipe (the ID decides), it is not refused', r && JSON.stringify(r));
 	report(links().length === 2, 'none of those created anything', String(links().length));
 	// **NODES AND LINKS ARE SEPARATE NAMESPACES** (Tom, 2026-09-26: "Junctions and pipes can use
 	// same ID."). A pipe may be called N1 while junction N1 exists.
@@ -414,180 +407,6 @@ console.log('\n--- 8. a real exported network: Net1, tab-separated, with a headi
 	report(t2 && t2.minLevel === 100 && t2.maxLevel === 150 && t2.tankDiameter === 50.5, 'the tank carries its levels and diameter');
 }
 
-console.log('\n--- 9. Paste as new rows at end of table: the menu arms it, Ctrl+Shift+V does it, an ordinary paste never does ---');
-{
-	L.reset();
-	pasteIntoEmpty('junctions', 'K1\t0\t0\nK2\t10\t0\nK3\t20\t0');
-	L.openPane('junctions'); L.renderTable('junctions');
-	const spec = L.spec('junctions');
-	const table = () => tableEl('junctions');
-	function menuEl() { return global.document.body.children.filter((c) => c['class'] === 'lpn-pane-ctxmenu' || c.className === 'lpn-pane-ctxmenu').slice(-1)[0]; }
-	function item(menu) { return menu && menu.children.filter((b) => (b.textContent || '').indexOf(PC.lpn_pane_paste_append) === 0)[0]; }
-	function paste(text) { fire(table(), 'paste', { clipboardData: { getData: () => text }, preventDefault: () => {} }); }
-	function key(name, mod) {
-		fire(table(), 'keydown', Object.assign({ key: name, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false,
-			preventDefault: function () {} }, mod || {}));
-	}
-	const before = JSON.stringify(nodes());
-	L.selectCell('junctions', 'K3', 'elev');
-	L.ctxMenu('junctions', 'K3', 'elev');
-	const it = item(menuEl());
-	report(!!it && (it.textContent || '').indexOf('Ctrl+Shift+V') > 0, 'the cell menu offers Paste as new rows at end of table, with its shortcut', it && it.textContent);
-	fire(it, 'click');
-	report(L.armed('junctions') && byId.lpn_pane_junctions.classList.contains('lpn-pane-appending'),
-		'choosing it arms the table, visibly');
-	report(L.notice() === PC.lpn_pane_paste_armed, '...and says to press Ctrl+V', L.notice());
-	paste('K4\t30\t0\nK5\t40\t0');
-	report(nodes().length === 5 && JSON.stringify(nodes().slice(0, 3)) === before,
-		'the paste appends K4 and K5 and leaves K1..K3 byte-identical', L.tableOrder('junctions').join(','));
-	report(!L.armed('junctions') && !byId.lpn_pane_junctions.classList.contains('lpn-pane-appending'), 'and the table is disarmed after it');
-	// Esc cancels an armed table.
-	L.colMenu('junctions', 'elev');
-	const it2 = item(menuEl());
-	report(!!it2, 'the heading menu offers it too');
-	fire(it2, 'click');
-	report(L.armed('junctions'), '...and arms the table the same way');
-	key('Escape');
-	report(!L.armed('junctions'), 'Esc cancels it');
-	const before5 = JSON.stringify(nodes());
-	L.selectCell('junctions', 'K5', 'id');
-	paste('K6\t50\t0');
-	report(nodes().length === 5 && dlgText().endsWith(say('lpn_pane_paste_ids_differ', { n: 1 })),
-		'after Esc, a paste is ordinary again: standing on K5 it would rename K5, so it asks', dlgText());
-	fire(dlgButton(PC.lpn_cancel), 'click');
-	report(JSON.stringify(nodes()) === before5, '...and Cancel leaves K5 as it was');
-	// Ctrl+Shift+V: the keydown marks the paste the browser then raises.
-	L.selectCell('junctions', 'K5', 'elev');
-	key('V', { ctrlKey: true, shiftKey: true });
-	paste('K6\t50\t0\nK7\t60\t0');
-	report(nodes().length === 7 && L.nodeById('K6') && L.nodeById('K7') && JSON.stringify(nodes().slice(0, 5)) === before5,
-		'Ctrl+Shift+V appends K6 and K7 without touching K1..K5', L.tableOrder('junctions').join(','));
-	L.selectCell('junctions', 'K7', 'elev');
-	paste('70');
-	report(nodes().length === 7 && L.nodeById('K7').elev === 70, 'the next plain Ctrl+V is ordinary again');
-	// Text and Customers create rows by paste too (Tom, 2026-09-28: "Nothing about text is harder
-	// to put in a table than a junction is"), so the action is offered there as well.
-	pasteIntoEmpty('text', 'X1\t\t\tK1\t\tWords');
-	L.openPane('text'); L.renderTable('text');
-	L.ctxMenu('text', 'X1', 'sizeMult');
-	const itText = item(menuEl());
-	report(!!itText, 'the Text table\'s cell menu offers Paste as new rows at end of table too', itText && itText.textContent);
-}
-
-console.log('\n--- 10. 100 rows pasted on the first of 50: the paste asks ---');
-{
-	function setup() {
-		L.reset();
-		const l = [];
-		for (let i = 1; i <= 50; i++) { l.push(['R' + i, String(i), '0', '', '', '1', String(100 + i)].join('\t')); }
-		pasteIntoEmpty('junctions', l.join('\n'));
-		L.openPane('junctions'); L.renderTable('junctions');
-		L.selectCell('junctions', 'R1', 'id');
-		return JSON.stringify(nodes());
-	}
-	const hundred = [];
-	for (let i = 1; i <= 100; i++) { hundred.push(['R' + i, String(i), '0', '', '', '1', String(500 + i)].join('\t')); }
-	const text = hundred.join('\n');
-	const say3 = (k) => say(k, { n: 100, fit: 50, extra: 50 });
-
-	let orig = setup(), d0 = L.undoDepth();
-	let r = L.pasteAt('junctions', text);
-	report(r && r.asked === true && r.fit === 50 && r.extra === 50, 'it asks rather than dropping the other 50', r && JSON.stringify(r));
-	report(dlgText().endsWith(say3('lpn_pane_paste_overflow')), 'the question names 100, 50 and 50', dlgText());
-	report(dlgText().indexOf(say('lpn_pane_paste_width_first', { cols: L.headings('junctions').slice(0, 7).map((h) => h.h).join(', ') }).split('{n}').join('7')) === 0, '...after the paste\'s width sentence, which leads the question', dlgText());
-	report(dlgButtons().map((b) => b.textContent).join(' | ') === [say3('lpn_pane_paste_overflow_add'), say3('lpn_pane_paste_overflow_fit'), PC.lpn_cancel].join(' | '),
-		'three answers: add, fit only, cancel', dlgButtons().map((b) => b.textContent).join(' | '));
-	report(JSON.stringify(nodes()) === orig && L.undoDepth() === d0, 'nothing is written while it asks');
-	fire(dlgButton(say3('lpn_pane_paste_overflow_add')), 'click');
-	report(nodes().length === 100 && L.nodeById('R100') && L.nodeById('R1').elev === 501 && L.nodeById('R100').elev === 600,
-		'Add: 100 rows, the 50 overwritten and 50 added', String(nodes().length));
-	report(L.undoDepth() === d0 + 1, '...as ONE undo step', d0 + ' -> ' + L.undoDepth());
-	L.undo();
-	report(JSON.stringify(nodes()) === orig, 'one Ctrl+Z restores the original 50 exactly');
-
-	orig = setup(); d0 = L.undoDepth();
-	L.pasteAt('junctions', text);
-	fire(dlgButton(say3('lpn_pane_paste_overflow_fit')), 'click');
-	report(nodes().length === 50 && L.nodeById('R1').elev === 501 && L.nodeById('R50').elev === 550 && !L.nodeById('R51'),
-		'Fit only: the 50 are changed and none added', String(nodes().length));
-
-	orig = setup(); d0 = L.undoDepth();
-	L.pasteAt('junctions', text);
-	fire(dlgButton(PC.lpn_cancel), 'click');
-	report(JSON.stringify(nodes()) === orig && L.undoDepth() === d0, 'Cancel: nothing changed');
-
-	// A left-over row that would be refused: the dialog says why and withholds Add.
-	orig = setup();
-	const bad = hundred.slice(); bad[79] = 'R3\t80\t0';
-	r = L.pasteAt('junctions', bad.join('\n'));
-	report(r && r.errors.length === 1 && dlgText().indexOf(say('lpn_pane_paste_id_taken', { row: 80, id: 'R3' })) >= 0,
-		'a left-over row that fails is named in the question', dlgText());
-	report(!dlgButton(say3('lpn_pane_paste_overflow_add')) && !!dlgButton(say3('lpn_pane_paste_overflow_fit')) && !!dlgButton(PC.lpn_cancel),
-		'...and only Fit only and Cancel are offered');
-	fire(dlgButton(PC.lpn_cancel), 'click');
-	report(JSON.stringify(nodes()) === orig, '...and Cancel leaves the table as it was');
-}
-
-console.log('\n--- 11. a paste that would change IDs asks first, in Tom\'s words ---');
-{
-	L.reset();
-	pasteIntoEmpty('junctions', 'M1\t0\t0\t\t\t1\t1\nM2\t10\t0\t\t\t1\t2\nM3\t20\t0\t\t\t1\t3\nM4\t30\t0\t\t\t1\t4');
-	L.openPane('junctions'); L.renderTable('junctions');
-	const orig = JSON.stringify(nodes()), d0 = L.undoDepth();
-	L.selectCell('junctions', 'M1', 'id');
-	let r = L.pasteAt('junctions', 'M1\t0\t0\t\t\t1\t11\nM2\t10\t0\t\t\t1\t12');
-	report(r && !r.asked && L.nodeById('M1').elev === 11 && L.nodeById('M2').elev === 12, 'matching IDs ask nothing', r && JSON.stringify(r));
-	L.undo();
-	L.selectCell('junctions', 'M1', 'id');
-	r = L.pasteAt('junctions', 'X1\t0\t0\nM2\t10\t0\nX3\t20\t0\nX4\t30\t0');
-	report(r && r.asked && r.idChanges === 3 && dlgText().endsWith(say('lpn_pane_paste_ids_differ', { n: 3 })) && dlgText().indexOf('Columns in this paste (3) were read as the first columns of this table') === 0,
-		'three differing IDs ask, with n = 3', dlgText());
-	report(dlgButtons().map((b) => b.textContent).join('|') === [PC.points_data_paste, PC.lpn_cancel].join('|'), '...offering Paste and Cancel');
-	fire(dlgButton(PC.lpn_cancel), 'click');
-	report(JSON.stringify(nodes()) === orig && L.undoDepth() === d0, 'Cancel changes nothing');
-	L.pasteAt('junctions', 'X1\t0\t0\nM2\t10\t0\nX3\t20\t0\nX4\t30\t0');
-	fire(dlgButton(PC.points_data_paste), 'click');
-	report(L.nodeById('X1') && L.nodeById('X3') && L.nodeById('X4') && !L.nodeById('M1') && nodes().length === 4,
-		'Paste renames the three', nodes().map((n) => n.id).join(','));
-	report(L.undoDepth() === d0 + 1, '...as one undo step', d0 + ' -> ' + L.undoDepth());
-	L.undo();
-	report(JSON.stringify(nodes()) === orig, 'and one Ctrl+Z puts the four IDs back');
-	// Both questions: the IDs first, then the overflow.
-	L.selectCell('junctions', 'M3', 'id');
-	r = L.pasteAt('junctions', 'Y3\t20\t0\nM4\t30\t0\nM5\t40\t0');
-	report(r && r.idChanges === 1, 'a paste that renames AND overflows asks about the IDs first');
-	fire(dlgButton(PC.points_data_paste), 'click');
-	report(dlgText().endsWith(say('lpn_pane_paste_overflow', { n: 3, fit: 2, extra: 1 })), '...then about the row left over', dlgText());
-	fire(dlgButton(say('lpn_pane_paste_overflow_add', { extra: 1 })), 'click');
-	report(L.nodeById('Y3') && L.nodeById('M5') && nodes().length === 5 && L.undoDepth() === d0 + 1,
-		'...and both land as one undo step', nodes().map((n) => n.id).join(','));
-}
-
-console.log('\n--- 12. twenty bad IDs in one paste: ONE message, not twenty alerts ---');
-{
-	L.reset();
-	const l = [];
-	for (let i = 1; i <= 25; i++) { l.push(['Z' + i, String(i), '0'].join('\t')); }
-	pasteIntoEmpty('junctions', l.join('\n'));
-	L.openPane('junctions'); L.renderTable('junctions');
-	const orig = JSON.stringify(nodes()), d0 = L.undoDepth();
-	let alerts = 0, notices = 0;
-	const oldAlert = global.window.alert, oldGAlert = global.alert;
-	global.window.alert = global.alert = () => { alerts++; };
-	const box = byId.lpn_map_notice, last = box.textContent;
-	const bad = [];
-	for (let i = 1; i <= 20; i++) { bad.push('Z' + (i + 1) + '\t' + i + '\t0'); }   // each names its neighbour: taken
-	L.selectCell('junctions', 'Z1', 'id');
-	const r = L.pasteAt('junctions', bad.join('\n'));
-	if (box.textContent !== last) { notices++; }
-	global.window.alert = oldAlert; global.alert = oldGAlert;
-	report(alerts === 0, 'no alert at all', String(alerts));
-	report(notices === 1 && r && r.refused === true && r.errors.length === 20, 'exactly one notice, refusing the paste with 20 reasons', r && String(r.errors.length));
-	report(L.notice().indexOf(REFUSED) === 0 && has(L.notice(), 'lpn_pane_paste_more', { n: 15 }) &&
-		has(L.notice(), 'lpn_pane_paste_id_taken', { row: 1, id: 'Z2' }), '...naming five rows and counting fifteen', L.notice());
-	report(JSON.stringify(nodes()) === orig && L.undoDepth() === d0, 'and nothing was written');
-}
-
 console.log('\n--- 13. Follow DEM is not on every project: the copy carries its columns\' keys, so a paste lands by column; text from outside lands by position ---');
 {
 	// placed: one node follows, so the column is shown (demFollowDoor()). grid: nothing follows, no door.
@@ -679,11 +498,11 @@ console.log('\n--- 13. Follow DEM is not on every project: the copy carries its 
 	L.selectCell('junctions', 'JA', 'id');
 	(L.pasteAt('junctions', gk.map((k) => (k === 'elev' ? '81' : k === 'demand' ? '0' : L.cellText('junctions', 'JA', k))).join('\t') + '\tnotes'));
 	report(L.cellText('junctions', 'JA', 'elev') === '81' && L.cellText('junctions', 'JA', 'demand') === '0' && L.cellText('junctions', 'JA', 'demandPattern') === '', 'into a project without the column, a sheet one column wider with Demand 0 lands by position, Demand kept', L.notice());
-	// two columns short: by position, as before
+	// two columns short, standing on the ID column: by ID (each row updates the row of its ID), no insertion
 	const narrow2 = L.tableOrder('junctions').slice(0, 2).map((eid) => same2.text.split('\n')[0].split('\t').slice(0, -2).join('\t').replace(/^[^\t]*/, eid)).join('\n');
 	L.selectCell('junctions', 'JA', 'id');
 	(L.pasteAt('junctions', narrow2));
-	report(L.notice().indexOf('Pasted cells') === 0, 'a paste two columns short is read by position (no insertion)', L.notice());
+	report(L.notice().indexOf(say('lpn_pane_pasted_by_id_skipped', { updated: 2, created: 0 }).split(' Cells')[0]) === 0, 'a paste two columns short on the ID column updates the rows of its IDs (no insertion)', L.notice());
 }
 
 console.log('\n--- 14. a pasted demand pattern this project lacks is counted among the cells not changed, never dropped silently ---');
@@ -730,7 +549,7 @@ console.log('\n--- 15. Copy with column headings maps by heading; a refused patt
 	// a paste of several refused patterns: ONE report, naming each ID once
 	const line = (id, pat) => keys.map((k) => (k === 'id' ? id : k === 'axis1' ? '50' : k === 'axis2' ? '60' : k === 'active' ? '1' : k === 'demandPattern' ? pat : '')).join('\t');
 	L.pasteAppend('junctions', line('Q1', '7') + '\n' + line('Q2', '7') + '\n' + line('Q3', '8') + '\n' + line('Q4', '1'));
-	report(/Pasted rows \(4\)/.test(L.notice()) && /Patterns not in this project: 7, 8\./.test(L.notice()) && /Cells not changed \(3\)/.test(L.notice()), 'one report names the refused IDs once and counts the cells', L.notice());
+	report(/Rows added to the network \(4\)/.test(L.notice()) && /Patterns not in this project: 7, 8\./.test(L.notice()) && /Cells not changed \(3\)/.test(L.notice()), 'one report names the refused IDs once and counts the cells', L.notice());
 }
 
 console.log('\n--- 16. headings with another unit are taken as typed and said; dropped columns are counted; Ctrl+Enter and Paste properties refuse an unknown pattern ---');
@@ -819,7 +638,7 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 	report(!!L.nodeById('R1') && !!L.nodeById('R2') && L.cellText('junctions', 'R1', 'elev') === '50' && L.cellText('junctions', 'R1', 'demand') === '4' && L.cellText('junctions', 'R2', 'elev') === '60', 'a heading line with a short data row maps each row by its headings as far as it goes', L.notice());
 	report(/Headings with different units: .*\(zz\)/.test(L.notice()), '...and the units note belongs to that mapping', L.notice());
 
-	// a narrow copy at the ID column tiles across a wider selection as it does by position (master): keyed and unkeyed give the same document
+	// a narrow copy at the ID column, keyed or by position: both read by ID, the same document
 	function tileRun(keyed) {
 		L.reset();
 		L.addNode('junction', 10, 10, 'TA'); L.addNode('junction', 20, 10, 'TB'); L.addNode('junction', 30, 10, 'TC');
@@ -830,12 +649,10 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 		L.pasteClip('junctions', text, keyed ? meta : '');
 		return { doc: JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.x, n.y, n.elev, n.demand, n.demands && n.demands.map((d) => d.pattern)])), notice: L.notice() };
 	}
-	const tk = tileRun(true), tu = tileRun(false), widthSaid = 'Columns in this paste (7) were read as the first columns of this table: ' + L.headings('junctions').slice(0, 7).map((h) => h.h).join(', ') + '.';
-	report(tk.doc === tu.doc && /"TC",[^\]]*,77/.test(tk.doc), 'a keyed copy that is the table\'s first columns tiles across a wider selection exactly as by position', tk.doc.slice(0, 200));
-	report(tu.notice.indexOf(widthSaid) > 0 && tk.notice.indexOf(widthSaid) < 0 && tu.notice.split(' Patterns not')[0].split(' Not pasted')[0].replace(' ' + widthSaid, '') === tk.notice.split(' Patterns not')[0],
-		'...the same counts, but by position it also says which columns the cells were read as (a keyed copy lands by column and says nothing)', tu.notice);
-	report(/Patterns not in this project: 1, 3, 5\./.test(tk.notice) && tu.notice.indexOf(say('lpn_paste_skip_pattern', { n: 3 })) > 0 && !/Patterns not in this project/.test(tu.notice),
-		'...keyed, the refused patterns are named; by position at another width, only counted (they may be numbers from the next column)', tk.notice + ' | ' + tu.notice);
+	const tk = tileRun(true), tu = tileRun(false), widthSaid = say('lpn_pane_paste_width_differs', { n: 7, m: L.headings('junctions').length });
+	report(tk.doc === tu.doc && /"TC",[^\]]*,77/.test(tk.doc), 'a keyed copy of the table\'s first columns and the same text by position give the same document', tk.doc.slice(0, 200));
+	report(tu.notice.indexOf(widthSaid) > 0 && tk.notice.indexOf(widthSaid) < 0 && tu.notice.indexOf(tk.notice) === 0,
+		'...the same counts, but by position it also says the widths (a keyed copy lands by column and says nothing)', tk.notice + ' | ' + tu.notice);
 
 	// Ctrl+D (fill down) names a pattern the project lacks
 	L.reset();
@@ -847,89 +664,6 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 	L.fillDown('junctions');
 	report(/Patterns not in this project: 1\./.test(L.notice()) && L.cellText('junctions', 'FB', 'demandPattern') === '', 'fill down names the pattern the project lacks, in its one notice', L.notice());
 }
-
-console.log('\n--- 19. a paste by position of another width is pasted, then warned about (never asked first); equal width, one column and a paste inside the table are not warned about; one undo step ---');
-{
-	L.reset();
-	L.addNode('junction', 10, 10, 'WA'); L.addNode('junction', 20, 10, 'WB');
-	const ks = L.headings('junctions').map((h) => h.key), n = ks.length;
-	const row = (id, k) => Array.from({ length: k }, (_, i) => (i === 0 ? id : i === 1 ? '5' : i === 2 ? '6' : '')).join('\t');
-	const warnOf = (p, m) => say('lpn_pane_paste_width_differs', { n: p, m: m }) + ' ' + say('lpn_pane_paste_check_undo') + ' ' + say('lpn_pane_paste_by_column_tip');
-	const noteOf = (p, table) => say('lpn_pane_paste_width_first', { cols: L.headings(table || 'junctions').slice(0, p).map((h) => h.h).join(', ') }).split('{n}').join(String(p));
-	const noDialog = () => !byId.lpn_dialog || byId.lpn_dialog.style.display === 'none' || !dlgText();
-	// wider by one: pasted at once, then warned about with both counts, after the report's counts; one undo takes it all back
-	let d0 = L.undoDepth();
-	let r = L.pasteAppend('junctions', row('X1', n + 1) + '\n' + row('X1b', n + 1));
-	report(r && !r.asked && noDialog() && !!L.nodeById('X1') && !!L.nodeById('X1b'), 'whole rows one column wider are pasted, nothing asked first', JSON.stringify(r));
-	report(r && r.widthDiffers && L.notice().indexOf(warnOf(n + 1, n)) > 0 && L.notice().indexOf('Pasted rows (2)') === 0,
-		'...and the report, after its counts, says the two widths and the way back', L.notice());
-	report(L.undoDepth() === d0 + 1, '...in one undo step', d0 + ' -> ' + L.undoDepth());
-	L.undo();
-	report(!L.nodeById('X1') && !L.nodeById('X1b') && nodes().length === 2, 'one undo removes the whole paste', String(nodes().length));
-	report(L.notice() === '', '...and takes the paste\'s report down with it', L.notice());
-	// narrower whole rows: pasted, warned
-	d0 = L.undoDepth();
-	r = L.pasteAppend('junctions', row('X2', n - 1));
-	report(r && !r.asked && noDialog() && !!L.nodeById('X2') && L.notice().indexOf(noteOf(n - 1)) > 0 && !r.widthDiffers && L.undoDepth() === d0 + 1, 'rows one column narrower from the first column: pasted, and said which columns they were read as, one undo step', L.notice());
-	// a short paste (ID, X, Y): pasted; its width differs too, and that is said
-	r = L.pasteAppend('junctions', 'X4\t1\t2\nX5\t3\t4');
-	report(r && !r.asked && !!L.nodeById('X4') && !!L.nodeById('X5') && L.notice().indexOf(noteOf(3)) > 0 && L.notice().indexOf(say('lpn_pane_paste_check_undo')) < 0, 'ID, X and Y rows: pasted, and said as information (read as ID, X, Y), no warning', L.notice());
-	// a Shapes sheet less Active: pasted by position, each cell in its column, and warned about like any other (no exception)
-	{
-		const sk = L.headings('shapes').map((h) => h.key), sRow = (id, k) => sk.slice(0, k).map((key) => (key === 'id' ? id : key === 'desc' ? 'Pond' : key === 'closed' ? '0' : key === 'verts' ? '1/2|3/4' : '')).join('\t');
-		r = L.pasteAppend('shapes', sRow('SN1', sk.length - 1));
-		report(r && !r.asked && L.tableOrder('shapes').indexOf('SN1') >= 0 && L.cellText('shapes', 'SN1', 'desc') === 'Pond' && L.cellText('shapes', 'SN1', 'verts') === '1/2|3/4' && r.widthNoted && !r.widthDiffers && L.notice().indexOf(noteOf(sk.length - 1, 'shapes')) > 0,
-			'a Shapes sheet without Active lands by position, said as information like any narrower sheet', L.notice());
-	}
-	// equal width: not warned
-	r = L.pasteAppend('junctions', row('X3', n));
-	report(r && !r.asked && !!L.nodeById('X3') && !r.widthDiffers && L.notice().indexOf(say('lpn_pane_paste_check_undo')) < 0, 'equal width: pasted, no warning', L.notice());
-	// one column: not warned
-	L.selectCell('junctions', 'WA', 'desc');
-	r = L.pasteAt('junctions', 'hello');
-	report(r && !r.asked && !r.widthDiffers, 'a one-column paste: no warning', L.notice());
-	// two cells inside the table (from a Demand cell, not past the last column): not warned
-	L.selectCell('junctions', 'WA', 'demand');
-	r = L.pasteAt('junctions', '1\t2');
-	report(r && !r.asked && !r.widthDiffers, 'a two-cell paste inside the table: no warning', L.notice());
-	// running past the last column from inside the table: warned, with the columns left from where it starts
-	const iDem = ks.indexOf('demand');
-	L.selectCell('junctions', 'WA', 'demand');
-	r = L.pasteAt('junctions', Array.from({ length: n - iDem + 2 }, () => '').join('\t'));
-	report(r && r.widthDiffers && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: n - iDem + 2, m: n - iDem })) > 0, 'a paste that runs past the last column is warned about, counting the columns from where it starts', L.notice());
-	// a refused paste by position says the widths too, after the reasons, without the Ctrl+Z advice (nothing was written)
-	r = L.pasteAppend('junctions', row('WA', n + 1));
-	report(r && r.refused && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: n + 1, m: n }) + ' ' + say('lpn_pane_paste_by_column_tip') + ' ' + REFUSED) === 0 && L.notice().indexOf(say('lpn_pane_paste_check_undo')) < 0,
-		'a refused paste of another width leads with the widths and the suggestion, then its reasons; no Ctrl+Z advice', L.notice());
-
-	// an all-refused paste: no Undo step left behind
-	L.reset();
-	L.addNode('junction', 10, 10, 'PA');
-	L.getDoc().patterns = [];
-	const d1 = L.undoDepth();
-	L.selectCell('junctions', 'PA', 'demandPattern');
-	L.pasteAt('junctions', '7');
-	report(/Patterns not in this project: 7/.test(L.notice()) && L.undoDepth() === d1, 'a paste in which every cell was refused takes no Undo step', 'depth ' + d1 + '->' + L.undoDepth() + ' ' + L.notice());
-	L.selectCell('junctions', 'PA', 'elev');
-	L.pasteAt('junctions', '31');
-	report(L.undoDepth() === d1 + 1, '...and one that writes still takes exactly one');
-}
-
-console.log('\n--- 20. a paste over existing rows keeps a renamed row where it was, and leaves the rows it wrote selected ---');
-{
-	L.reset();
-	['RA', 'RB', 'RC', 'RD'].forEach((id, i) => L.addNode('junction', 10 * (i + 1), 10, id));
-	L.openPane('junctions'); L.renderTable('junctions');
-	const before = L.tableOrder('junctions');
-	L.selectCell('junctions', 'RB', 'id');
-	const r = L.pasteAt('junctions', 'RB2\nRC2');
-	if (r && r.asked && r.idChanges) { fire(dlgButton(PC.points_data_paste), 'click'); }
-	const after = L.tableOrder('junctions');
-	report(JSON.stringify(after) === JSON.stringify(before.map((id) => (id === 'RB' ? 'RB2' : id === 'RC' ? 'RC2' : id))), 'renamed rows keep their places in the table', before.join() + ' -> ' + after.join());
-	const sel = L.spec('junctions').sel || {};
-	report(sel.aId === 'RB2' && sel.fId === 'RC2' && sel.aKey === 'id', 'the rows the paste wrote stay selected', JSON.stringify(sel));
-}
-
 
 console.log('\n--- 21. Show scenarios: a rename keeps every scenario row of the element in place and Undo/Redo put it back; a paste there selects the rows it wrote and steps over the Scenario column; an unrecognised heading line is still said ---');
 {
@@ -956,8 +690,7 @@ console.log('\n--- 21. Show scenarios: a rename keeps every scenario row of the 
 	const r = L.pasteAt('junctions', elOf(first) + '\t77\t88');
 	const el = L.nodeById(elOf(first));
 	report(r && L.cellText('junctions', first, 'axis1') === '77' && L.cellText('junctions', first, 'axis2') === '88', 'X and Y land in X and Y, past the Scenario column', L.notice());
-	const noteHs = hs.filter((h) => h.key !== 'scn_name').slice(0, 3).map((h) => h.h).join(', ');
-	report(L.notice().indexOf('Columns in this paste (3) were read as the first columns of this table: ' + noteHs + '.') > 0, '...and the note names the columns read, the Scenario column left out', L.notice());
+	report(L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: 3, m: hs.filter((h) => h.key !== 'scn_name').length })) > 0, '...and the widths are counted without the Scenario column', L.notice());
 	const sel = L.spec('junctions').sel || {};
 	report(L.tableOrder('junctions').indexOf(sel.aId) >= 0 && L.tableOrder('junctions').indexOf(sel.fId) >= 0, 'the selection after the paste uses the rows\' keys as they are now', JSON.stringify(sel));
 	L.scnToggle('junctions');
@@ -971,6 +704,70 @@ console.log('\n--- 21. Show scenarios: a rename keeps every scenario row of the 
 	const head = hk.slice(iDem).map((h) => h.h).join('\t'), data = Array.from({ length: room + 1 }, () => '').join('\t');
 	const rh = L.pasteAt('junctions', head + '\n' + data);
 	report(rh && rh.widthDiffers && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: room + 1, m: room })) > 0, 'a heading line read by position, rows wider than the table: warned', L.notice());
+}
+
+
+console.log('\n--- 22. ONE Paste, the ID decides (Tom, 2026-12-21; Declan\'s test) ---');
+{
+	L.reset();
+	pasteIntoEmpty('junctions', 'A\t0\t0\nB\t10\t0\nC\t20\t0');
+	L.openPane('junctions'); L.renderTable('junctions');
+	const keys = L.headings('junctions').map((h) => h.key);
+	const full = (id, over) => keys.map((k) => (over[k] !== undefined ? over[k] : (L.nodeById(id) ? L.cellText('junctions', id, k) : ''))).join('\t');
+	const noDialog = () => !byId.lpn_dialog || byId.lpn_dialog.style.display === 'none' || !dlgText();
+	// (1) three new junctions from text, Ctrl+V on an ID cell: added at the bottom, nothing asked
+	L.selectCell('junctions', 'B', 'id');
+	let r = L.pasteAt('junctions', 'N1\t1\t2\nN2\t3\t4\nN3\t5\t6');
+	report(r && !r.asked && noDialog() && r.created === 3 && L.tableOrder('junctions').join() === 'A,B,C,N1,N2,N3' && has(L.notice(), 'lpn_pane_pasted_by_id', { updated: 0, created: 3 }),
+		'(1) three new IDs on an ID cell: added at the bottom, nothing asked', L.tableOrder('junctions').join() + ' ' + L.notice());
+	// (2) three existing IDs with new demands, on another row's ID cell: those rows update where they are
+	const order2 = L.tableOrder('junctions').join();
+	L.selectCell('junctions', 'N3', 'id');
+	r = L.pasteAt('junctions', ['C', 'A', 'B'].map((id) => full(id, { demand: id === 'A' ? '11' : id === 'B' ? '12' : '13' })).join('\n'));
+	report(r && !r.asked && r.updated === 3 && r.created === 0 && L.tableOrder('junctions').join() === order2 &&
+		L.cellText('junctions', 'A', 'demand') === '11' && L.cellText('junctions', 'B', 'demand') === '12' && L.cellText('junctions', 'C', 'demand') === '13' && L.cellText('junctions', 'N3', 'demand') !== '11',
+		'(2) existing IDs update their own rows, wherever the paste was aimed; nothing moves; nothing asked', L.notice());
+	report(L.notice().indexOf(say('lpn_pane_pasted_by_id', { updated: 3, created: 0 })) === 0, '...and the report counts the updated rows', L.notice());
+	// (3) two existing and two new: one question, with the right numbers
+	const before3 = JSON.stringify(nodes()), d3 = L.undoDepth();
+	const mix = ['A', 'B'].map((id) => full(id, { demand: '21' })).concat(['M1', 'M2'].map((id, i) => full(id, { id: id, axis1: String(40 + i), axis2: '0', active: '1' }))).join('\n');
+	L.selectCell('junctions', 'A', 'id');
+	r = L.pasteAt('junctions', mix);
+	report(r && r.asked && r.mix && dlgText() === say('lpn_pane_paste_mix', { n: 4, old: 2, new: 2 }), '(3) a mix asks once, with the right numbers', dlgText());
+	report(dlgButtons().map((b) => b.textContent).join('|') === [PC.points_data_paste, PC.lpn_cancel].join('|'), '...offering Paste and Cancel');
+	// (4) Cancel changes nothing
+	fire(dlgButton(PC.lpn_cancel), 'click');
+	report(JSON.stringify(nodes()) === before3 && L.undoDepth() === d3, '(4) Cancel changes nothing');
+	// (5) Paste does both, in one undo step; one Ctrl+Z undoes it all
+	L.selectCell('junctions', 'A', 'id');
+	L.pasteAt('junctions', mix);
+	fire(dlgButton(PC.points_data_paste), 'click');
+	report(L.cellText('junctions', 'A', 'demand') === '21' && L.cellText('junctions', 'B', 'demand') === '21' && !!L.nodeById('M1') && !!L.nodeById('M2') && L.undoDepth() === d3 + 1 &&
+		L.notice().indexOf(say('lpn_pane_pasted_by_id', { updated: 2, created: 2 })) === 0, '(5) Paste updates two and adds two, in one undo step', L.notice());
+	L.undo();
+	report(JSON.stringify(nodes()) === before3 && L.notice() === '', '(5) ...and one undo takes all of it back, and its report', L.notice());
+	// (6) a demand column pasted on a Demand cell: by position, nothing asked, no ID read
+	L.selectCell('junctions', 'A', 'demand');
+	r = L.pasteAt('junctions', '5\n6');
+	const ord = L.tableOrder('junctions');
+	report(r && !r.asked && !r.byId && L.cellText('junctions', ord[0], 'demand') === '5' && L.cellText('junctions', ord[1], 'demand') === '6', '(6) a column on a Demand cell goes by position, nothing asked', L.notice());
+	// (7) Ctrl+Shift+V: plain text by position, never by ID, even on the ID column with rows that would match
+	L.selectCell('junctions', 'A', 'elev');
+	r = L.pastePlain('junctions', '71\n72');
+	report(r && !r.byId && L.cellText('junctions', ord[0], 'elev') === '71' && L.cellText('junctions', ord[1], 'elev') === '72', '(7) Ctrl+Shift+V pastes by position', L.notice());
+	L.selectCell('junctions', 'C', 'id');
+	r = L.pastePlain('junctions', 'C2\nN1b');
+	report(r && r.asked && r.idChanges === 2 && dlgText() === say('lpn_pane_paste_ids_differ', { n: 2 }), '(8) with an ID column by position, Ctrl+Shift+V asks before it renames, in words that say what Paste will do', dlgText());
+	fire(dlgButton(PC.lpn_cancel), 'click');
+	r = L.pastePlain('junctions', 'CC\nN1x');
+	fire(dlgButton(PC.points_data_paste), 'click');
+	const ord8 = L.tableOrder('junctions');
+	report(!!L.nodeById('CC') && !L.nodeById('C') && ord8.indexOf('CC') === ord.indexOf('C'), '(8) ...Paste renames them, and each row keeps its place', ord8.join());
+	// Ctrl+V of a new ID on the ID column never renames: it adds
+	const n9 = nodes().length;
+	L.selectCell('junctions', 'CC', 'id');
+	r = L.pasteAt('junctions', 'Z9\t7\t8');
+	report(r && r.created === 1 && !!L.nodeById('CC') && nodes().length === n9 + 1, 'Ctrl+V never renames: a new ID is a new row', L.notice());
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);

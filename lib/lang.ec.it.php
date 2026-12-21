@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Vari';
 $ec_lang['lpn_multi_applied']='Impostato {prop} su {n}.';
 $ec_lang['lpn_multi_no_fields']='Questi elementi non hanno nulla che possa essere impostato insieme qui.';
 $ec_lang['lpn_pane_pasted']='Celle incollate ({n}). Celle non modificate ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Righe incollate ({n}). Righe aggiunte alla rete ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Righe incollate ({n}). Righe aggiunte alla rete ({created}). Celle non modificate ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Seleziona quest\'area e incolla righe da un foglio di calcolo per aggiungerle.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Incolla come nuove righe in fondo alla tabella';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Premi Ctrl+V per aggiungere le righe copiate in fondo a questa tabella. Premi Esc per annullare.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Righe in questo incollaggio ({n}). Righe che entrano nella tabella ({fit}). Aggiungere le altre righe ({extra}) come nuove righe in fondo?';
-$ec_lang['lpn_pane_paste_overflow_add']='Aggiungi righe ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Incolla solo le righe che entrano ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Righe in questo incollaggio ({n}). Righe che entrano nella tabella ({fit}). Le altre righe ({extra}) non possono essere aggiunte come nuove righe: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='ID che non corrispondono ({n}). Incollare comunque?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='Una curva della pompa si inserisce in <strong>Acqua
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Guida alle colonne della tabella';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Fai clic sull\'intestazione</td><td>Seleziona colonna</td></tr><tr><td>Ctrl+clic o Shift+clic su un\'altra intestazione</td><td>Aggiungi o estendi la selezione delle colonne</td></tr><tr><td>Trascina oppure usa <strong>Gestisci colonne…</strong> nel menu del clic destro o ⋮</td><td>Sposta (riordina) le colonne selezionate</td></tr><tr><td>Passa il puntatore sull\'angolo superiore di un\'intestazione, oppure selezionala o raggiungila con Tab</td><td>Menu ⋮ e freccia di ordinamento.</td></tr><tr><td>Clic destro sull\'intestazione o menu ⋮ nell\'angolo superiore destro dell\'intestazione</td><td>Nascondi, <strong>Mostra tutto</strong>, o Gestisci visibilità e ordine</td></tr><tr><td>Icona a freccia nell\'angolo superiore destro dell\'intestazione</td><td>Ordina per colonna</td></tr><tr><td>Clic destro, menu ⋮ nell\'angolo superiore destro dell\'intestazione, oppure Ctrl+Shift+V</td><td><strong>Incolla come nuove righe in fondo alla tabella</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Fai clic sull\'intestazione</td><td>Seleziona colonna</td></tr><tr><td>Ctrl+clic o Shift+clic su un\'altra intestazione</td><td>Aggiungi o estendi la selezione delle colonne</td></tr><tr><td>Trascina oppure usa <strong>Gestisci colonne…</strong> nel menu del clic destro o ⋮</td><td>Sposta (riordina) le colonne selezionate</td></tr><tr><td>Passa il puntatore sull\'angolo superiore di un\'intestazione, oppure selezionala o raggiungila con Tab</td><td>Menu ⋮ e freccia di ordinamento.</td></tr><tr><td>Clic destro sull\'intestazione o menu ⋮ nell\'angolo superiore destro dell\'intestazione</td><td>Nascondi, <strong>Mostra tutto</strong>, o Gestisci visibilità e ordine</td></tr><tr><td>Icona a freccia nell\'angolo superiore destro dell\'intestazione</td><td>Ordina per colonna</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Scorciatoie da tastiera della tabella';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tasti freccia</td><td>Naviga.</td></tr><tr><td>Tab, Enter</td><td>Completa l\'inserimento e sposta di una cella a destra (Tab) o in basso (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Sposta di una cella indietro (Shift+Tab) o in alto (Shift+Enter).</td></tr><tr><td>Shift+tasti freccia</td><td>Estende la selezione.</td></tr><tr><td>Ctrl+C</td><td>Copia la selezione.</td></tr><tr><td>Ctrl+D</td><td>Riempie la selezione verso il basso a partire dalla riga superiore.</td></tr><tr><td>Ctrl+Enter</td><td>Riempie la selezione con il valore della cella attiva.</td></tr><tr><td>Ctrl+A</td><td>Seleziona l\'intera tabella.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Incolla come nuove righe in fondo alla tabella</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Passa alla scheda successiva o precedente, che sia una tabella o un grafico.</td></tr><tr><td><strong>Delete</strong></td><td>Cancella la cella attiva. Per cancellare un intervallo selezionato, fai clic con il tasto destro e scegli <strong>Elimina</strong>.</td></tr><tr><td>F2</td><td>Apre una cella per modificarla.</td></tr><tr><td>Esc</td><td><strong>Annulla</strong> una modifica.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tasti freccia</td><td>Naviga.</td></tr><tr><td>Tab, Enter</td><td>Completa l\'inserimento e sposta di una cella a destra (Tab) o in basso (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Sposta di una cella indietro (Shift+Tab) o in alto (Shift+Enter).</td></tr><tr><td>Shift+tasti freccia</td><td>Estende la selezione.</td></tr><tr><td>Ctrl+C</td><td>Copia la selezione.</td></tr><tr><td>Ctrl+D</td><td>Riempie la selezione verso il basso a partire dalla riga superiore.</td></tr><tr><td>Ctrl+Enter</td><td>Riempie la selezione con il valore della cella attiva.</td></tr><tr><td>Ctrl+A</td><td>Seleziona l\'intera tabella.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Passa alla scheda successiva o precedente, che sia una tabella o un grafico.</td></tr><tr><td><strong>Delete</strong></td><td>Cancella la cella attiva. Per cancellare un intervallo selezionato, fai clic con il tasto destro e scegli <strong>Elimina</strong>.</td></tr><tr><td>F2</td><td>Apre una cella per modificarla.</td></tr><tr><td>Esc</td><td><strong>Annulla</strong> una modifica.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

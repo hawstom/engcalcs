@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='不一致';
 $ec_lang['lpn_multi_applied']='已对 {n} 个元件设置 {prop}。';
 $ec_lang['lpn_multi_no_fields']='这些元件没有可在此处一起设置的属性。';
 $ec_lang['lpn_pane_pasted']='已粘贴单元格（{n}）。未更改的单元格（{skipped}）。';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='已粘贴行（{n}）。已添加到管网的行（{created}）。';
-$ec_lang['lpn_pane_pasted_rows_skipped']='已粘贴行（{n}）。已添加到管网的行（{created}）。未更改的单元格（{skipped}）。';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='选择此区域并粘贴电子表格中的行，即可添加它们。';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='粘贴为表格末尾的新行';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='按 Ctrl+V 将复制的行添加到此表格底部。按 Esc 取消。';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='此次粘贴的行（{n}）。可放入表格的行（{fit}）。是否将其余行（{extra}）作为新行添加到底部？';
-$ec_lang['lpn_pane_paste_overflow_add']='添加行（{extra}）';
-$ec_lang['lpn_pane_paste_overflow_fit']='只粘贴可放入的行（{fit}）';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='此次粘贴的行（{n}）。可放入表格的行（{fit}）。其余行（{extra}）无法作为新行添加：{reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='不匹配的 ID（{n}）。仍要粘贴吗？';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='水泵曲线在“<strong>水务</strong>”、“<
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='表格列帮助';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>点击表头</td><td>选择列</td></tr><tr><td>Ctrl+click 或 Shift+click 另一个表头</td><td>添加或扩展列选择</td></tr><tr><td>拖动，或在右键菜单或 ⋮ 菜单中使用“<strong>管理列…</strong>”</td><td>移动（重新排列）所选的列</td></tr><tr><td>将指针悬停在表头的右上角，或选中表头或按 Tab 键移入表头</td><td>⋮ 菜单和排序箭头。</td></tr><tr><td>右键点击表头，或点击表头右上角的 ⋮ 菜单</td><td>隐藏、<strong>显示全部</strong>或管理可见性与顺序</td></tr><tr><td>表头右上角的箭头图标</td><td>按列排序</td></tr><tr><td>右键点击、表头右上角的 ⋮ 菜单，或 Ctrl+Shift+V</td><td><strong>粘贴为表格末尾的新行</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>点击表头</td><td>选择列</td></tr><tr><td>Ctrl+click 或 Shift+click 另一个表头</td><td>添加或扩展列选择</td></tr><tr><td>拖动，或在右键菜单或 ⋮ 菜单中使用“<strong>管理列…</strong>”</td><td>移动（重新排列）所选的列</td></tr><tr><td>将指针悬停在表头的右上角，或选中表头或按 Tab 键移入表头</td><td>⋮ 菜单和排序箭头。</td></tr><tr><td>右键点击表头，或点击表头右上角的 ⋮ 菜单</td><td>隐藏、<strong>显示全部</strong>或管理可见性与顺序</td></tr><tr><td>表头右上角的箭头图标</td><td>按列排序</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='表格键盘快捷键';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>方向键</td><td>移动。</td></tr><tr><td>Tab、Enter</td><td>完成输入并向右（Tab）或向下（Enter）移动一个单元格。</td></tr><tr><td>Shift+Tab、Shift+Enter</td><td>向后（Shift+Tab）或向上（Shift+Enter）移动一个单元格。</td></tr><tr><td>Shift+方向键</td><td>扩展选区。</td></tr><tr><td>Ctrl+C</td><td>复制所选内容。</td></tr><tr><td>Ctrl+D</td><td>用选区顶行的内容向下填充选区。</td></tr><tr><td>Ctrl+Enter</td><td>用活动单元格的数值填充选区。</td></tr><tr><td>Ctrl+A</td><td>选中整个表格。</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>粘贴为表格末尾的新行</strong>。</td></tr><tr><td>Ctrl+Shift+PageDown、Ctrl+Shift+PageUp</td><td>切换到下一个或上一个标签页，无论是表格还是图形。</td></tr><tr><td><strong>Delete</strong></td><td>清空活动单元格。要清空所选区域，请右键单击并选择“<strong>删除</strong>”。</td></tr><tr><td>F2</td><td>打开单元格进行编辑。</td></tr><tr><td>Esc</td><td><strong>取消</strong>编辑。</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>方向键</td><td>移动。</td></tr><tr><td>Tab、Enter</td><td>完成输入并向右（Tab）或向下（Enter）移动一个单元格。</td></tr><tr><td>Shift+Tab、Shift+Enter</td><td>向后（Shift+Tab）或向上（Shift+Enter）移动一个单元格。</td></tr><tr><td>Shift+方向键</td><td>扩展选区。</td></tr><tr><td>Ctrl+C</td><td>复制所选内容。</td></tr><tr><td>Ctrl+D</td><td>用选区顶行的内容向下填充选区。</td></tr><tr><td>Ctrl+Enter</td><td>用活动单元格的数值填充选区。</td></tr><tr><td>Ctrl+A</td><td>选中整个表格。</td></tr><tr><td>Ctrl+Shift+PageDown、Ctrl+Shift+PageUp</td><td>切换到下一个或上一个标签页，无论是表格还是图形。</td></tr><tr><td><strong>Delete</strong></td><td>清空活动单元格。要清空所选区域，请右键单击并选择“<strong>删除</strong>”。</td></tr><tr><td>F2</td><td>打开单元格进行编辑。</td></tr><tr><td>Esc</td><td><strong>取消</strong>编辑。</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

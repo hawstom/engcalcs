@@ -366,23 +366,23 @@ console.log('\n--- right-click menu: Copy, Paste, Select in map, Delete ---');
 	let menu = openMenuOn(ids[1], 'elev');
 	report(!!menu, 'a right press on a cell opens a menu');
 	const labels = (menu.children || []).map((b) => labelText(b));
-	// Paste as new rows at end of table (Task 610) sits after Paste on a table that can create rows.
 	// Tom, 2026-09-28: Select on map / Unselect on map join it, each offered only when it would do
 	// something. Nothing is selected yet, so this cell's menu has Select on map and not Unselect.
 	// Tom, 2026-10-06: adds Copy with headings after Copy, and Export table as CSV and as ODS after Print.
-	report(labels.length === 12, 'exactly twelve rows', labels.join(' | '));
+	// Tom, 2026-12-21: one Paste; the ID decides (Paste as new rows at end of table is gone).
+	report(labels.length === 11, 'exactly eleven rows', labels.join(' | '));
 	report(labels[0] === (PC.points_data_copy || 'Copy'), 'Copy is the row-table grid’s own word', labels[0]);
 	report(labels[1] === PC.lpn_pane_copy_heads, 'Copy with headings follows Copy', labels[1]);
-	report(labels[2] === (PC.points_data_paste || 'Paste'), 'Paste is the row-table grid’s own word', labels[2]);
-	report(labels[3] === PC.lpn_pane_paste_append, 'Paste as new rows at end of table follows Paste', labels[3]);
-	report(labels[4] === PC.lpn_pane_select_on_map, 'Select on map follows the paste rows', labels[4]);
-	report(labels[5] === PC.lpn_pane_goto_tip,
-		'Zoom & select keeps its ruled words (R-115)', labels[5]);
-	report(labels[6] === PC.lpn_pane_print, 'Print table follows Zoom & select (the button left the pane head)', labels[6]);
-	report(labels[7] === PC.lpn_export_table_title.replace('{format}', 'CSV') && labels[8] === PC.lpn_export_table_title.replace('{format}', 'ODS') && labels[9] === PC.lpn_export_table_title.replace('{format}', 'XLSX'),
-		'Export to CSV, ODS and XLSX follow Print table', labels[7] + ' | ' + labels[8] + ' | ' + labels[9]);
-	report(labels[10] === (PC.lpn_tool_delete || 'Delete'), 'Delete reuses the Delete tool’s word', labels[10]);
-	report(labels[11] === PC.lpn_pane_delete_element, 'Delete element follows Delete', labels[11]);
+	report(labels[2] === (PC.points_data_paste || 'Paste'), 'Paste is the row-table grid’s own word, and the only paste row', labels[2]);
+	report(labels.filter((l) => /paste/i.test(l)).length === 1, '...no other row pastes', labels.join(' | '));
+	report(labels[3] === PC.lpn_pane_select_on_map, 'Select on map follows Paste', labels[3]);
+	report(labels[4] === PC.lpn_pane_goto_tip,
+		'Zoom & select keeps its ruled words (R-115)', labels[4]);
+	report(labels[5] === PC.lpn_pane_print, 'Print table follows Zoom & select (the button left the pane head)', labels[5]);
+	report(labels[6] === PC.lpn_export_table_title.replace('{format}', 'CSV') && labels[7] === PC.lpn_export_table_title.replace('{format}', 'ODS') && labels[8] === PC.lpn_export_table_title.replace('{format}', 'XLSX'),
+		'Export to CSV, ODS and XLSX follow Print table', labels[6] + ' | ' + labels[7] + ' | ' + labels[8]);
+	report(labels[9] === (PC.lpn_tool_delete || 'Delete'), 'Delete reuses the Delete tool’s word', labels[9]);
+	report(labels[10] === PC.lpn_pane_delete_element, 'Delete element follows Delete', labels[10]);
 
 	// Copy: writes the cell to the clipboard, the same as Ctrl+C.
 	clipboard = null;
@@ -393,7 +393,7 @@ console.log('\n--- right-click menu: Copy, Paste, Select in map, Delete ---');
 	// Select in map: the same door the pin uses -- setSelection() through findGoTo().
 	openMenuOn(ids[2], 'elev');
 	menu = menuEl();
-	fire(menu.children[5], 'click', {});
+	fire(menu.children[4], 'click', {});
 	const refs = L.selectedRefs();
 	report(refs.length === 1 && refs[0].kind === 'node' && refs[0].id === ids[2],
 		'Zoom & select selects the element the row is about', JSON.stringify(refs));
@@ -505,7 +505,9 @@ console.log('\n--- CRASH 2: Delete on a selection spanning the ID column ---');
 			preventDefault: function () {} });
 		const menu = menuEl2();
 		report(!!menu, 'the right-click menu opens on an ID-spanning selection');
-		if (menu) { fire(menu.children[3], 'click', {}); }
+		const del = menu && (menu.children || []).filter((b) => (((b.children && b.children[0] && b.children[0].textContent !== undefined) ? b.children[0].textContent : b.textContent)) === (PC.lpn_tool_delete || 'Delete'))[0];
+		report(!!del, '...offering Delete');
+		if (del) { fire(del, 'click', {}); }
 		report(alerts === 0, 'Delete on a selection spanning the ID column raises no alert', String(alerts));
 		const idsAfter = [ids[0], ids[1], ids[2]].map((id) => L.cellText('junctions', id, 'id'));
 		report(JSON.stringify(idsAfter) === JSON.stringify(idsBefore),

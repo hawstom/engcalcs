@@ -3385,7 +3385,7 @@
                 "key": "lpn_field_text_align_right",
                 "bold": 0,
                 "plain": {
-                    "noun": 2
+                    "noun": 1
                 }
             },
             {
@@ -3394,10 +3394,6 @@
             },
             {
                 "key": "lpn_pane_filter_clear",
-                "bold": 1
-            },
-            {
-                "key": "lpn_pane_paste_append",
                 "bold": 1
             }
         ],
@@ -3436,10 +3432,6 @@
                 "plain": {
                     "noun": 1
                 }
-            },
-            {
-                "key": "lpn_pane_paste_append",
-                "bold": 1
             },
             {
                 "key": "lpn_tool_delete",

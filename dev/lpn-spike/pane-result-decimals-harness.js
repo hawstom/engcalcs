@@ -23,7 +23,7 @@ const L = loadLoopedNetwork(
 	"\t\tpaneTableById: paneTableById,\n" +
 	"\t\theadings: function (id) { return paneCols(paneTableById(id)).map(function (c) { return c.key; }); },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\twidthEm: function (id, key) { var s = paneTableById(id); s.initEmCache = null; return paneColWidthEm(s, paneColByKey(s, key)); },\n" +
 	"\t\tresultText: function (group, key, v) { var c = group === 'link' ? paneColLinkResult(key, 'x', null) : paneColNodeResult(key, 'x', null);\n" +
 	"\t\t\tc.get = function () { return v; }; return paneCellText(c, {}); },\n" +

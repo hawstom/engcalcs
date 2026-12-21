@@ -2351,7 +2351,6 @@ html[dir="rtl"] .lpn-pane-table tbody td.lpn-pane-first { box-shadow: inset 1px 
 	outline: var(--ec-focus-w) solid var(--ec-accent); outline-offset: -2px;
 }
 .lpn-pane-table tbody td input:focus { outline: 0; }
-.lpn-pane-appending .lpn-pane-table { outline: 2px dashed var(--ec-accent); outline-offset: 2px; }
 .lpn-pane-table tbody td.lpn-pane-ovcell.lpn-pane-ovcell.lpn-pane-ovcell { position: relative; padding-inline-start: var(--lpn-pane-ovm-w); }
 .lpn-pane-table { --lpn-pane-ovm-w: 1em; }
 .lpn-pane-table tbody td .lpn-pane-ovm { position: absolute; margin: 0; top: 0; bottom: 0; height: auto; width: var(--lpn-pane-ovm-w); inset-inline-start: 0; flex-direction: column; align-items: stretch; }

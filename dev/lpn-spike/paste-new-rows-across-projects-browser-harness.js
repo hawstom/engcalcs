@@ -1,23 +1,20 @@
-// PASTE AS NEW ROWS BETWEEN TWO GALLERY EXAMPLES, IN A REAL CHROME WITH REAL KEYPRESSES (Task 867, Tom 2026-12-19: "I can't get
-// paste as new rows from Net1 to Net3 to work"). Page A (one browser context) opens one example, selects every Junctions row with
-// real clicks and presses a real Ctrl+C: the page's copy event writes text/plain and the private application/x-engcalcs-cols (the
-// harness records both as the page sets them). Page B (a second context, so no page memory is shared) opens the other example.
-// Net1 and Net3 differ in columns (Follow DEM on one, quality columns on the other):
-//   (a) the armed route, right-click "Paste as new rows at end of table" then a real Ctrl+V, lands by column key: junction 10 is in both
-//       examples, so the first paste is refused by name (renumbering is Tom's call); with the IDs changed, on the clipboard the way the
-//       copy event writes both types, every row lands with its elevation, both ways; a pattern ID the target lacks is named in the report;
-//   (b) a real Ctrl+Shift+V does NOT carry the map (Chromium strips custom types from a plain-text paste): it is read by position at once, never
-//       asked about first, and the report says the two widths ("Columns in this paste (n) differ from this table (m)."). Net3's rows into a new
-//       project are pasted by position, warned about after, and one real Ctrl+Z takes the whole paste back. This documents the limit rather than hiding it;
-//   (e) the SAME page: Ctrl+C in Net1, then Open example > Net3 in that page (a fetch, no reload: a page marker survives), then a real Ctrl+Shift+V
-//       lands by key, because the page remembers its own last copy (paneLastCopy) and the pasted text is exactly it;
-//   (c) the keyboard paste doors never read the clipboard through the async API: navigator.clipboard.read() and readText() are called zero times
-//       (the right-click Paste uses readText, as it always did, and is not exercised here);
-//   (d) the copy writes text/plain, the private type, and an HTML table of the same cells carrying the map (the right-click Paste reads that);
-//   (f) Tom's four sequences of 2026-12-20, one browser, two tabs, the real clipboard: each ends with a message on screen and the right outcome
-//       (ZZ9 on a Demand pattern cell names the pattern; Paste as new rows of Net1's junctions into Net3 refuses junction 10 by name; the right-click
-//       Paste over Net3's rows keeps them in their places, selected and in view; Ctrl+Shift+V says why nothing was pasted), and Net1's rows 2..last
-//       pasted as new rows across tabs land by key and show in Net3's table.
+// ONE PASTE, THE ID DECIDES, BETWEEN TWO GALLERY EXAMPLES, IN A REAL CHROME WITH REAL KEYPRESSES (Task 867; Tom 2026-12-21: one Paste,
+// Declan's design). Page A opens one example, selects every Junctions row with real clicks and presses a real Ctrl+C: the page's copy event
+// writes text/plain, the private application/x-engcalcs-cols and an HTML table carrying the same map. Page B (a second context) opens the other.
+// Net1 and Net3 differ in columns (Follow DEM on one, quality columns on the other), and share junction 10:
+//   (a) a real Ctrl+V on an ID cell reads the rows by ID and by column key: the copy as it stands is a mix (junction 10 updates, the rest are new),
+//       so it asks once with the right numbers, and Cancel changes nothing; with every ID changed, every row is added with its elevation, nothing
+//       asked, and a pattern the target lacks is named;
+//   (b) a real Ctrl+Shift+V is plain text by position (Chromium strips the map from it too): with the ID column in the block it is the one paste
+//       that can rename, so it asks, the widths leading the question; Cancel changes nothing;
+//   (c) the keyboard paste doors never read the clipboard through the async API;
+//   (d) the copy writes text/plain, the private type, and the HTML table carrying the map (the right-click Paste reads that);
+//   new project: Net3's rows by Ctrl+Shift+V into another tab's empty table are added by position, warned about after, one Ctrl+Z undoes; in ONE
+//       tab the same lands by key with no warning (the page's own last copy);
+//   (e) the SAME page: Ctrl+C in Net1, Open example > Net3 in that page, the right-click Paste on an ID cell adds the rows by key;
+//   (f) one browser, two tabs, the real clipboard: ZZ9 on a Demand pattern cell names the pattern (Tom, 2026-12-20); Net1's whole Junctions table
+//       pasted into Net3 by Ctrl+V and by the right-click Paste both match by ID (the mix question, then 1 updated and 8 added); Ctrl+Shift+V says
+//       why nothing was pasted; the cell menu has one paste row; rows 2..last of Net1 are added by Ctrl+V and shown.
 //   node dev/lpn-spike/paste-new-rows-across-projects-browser-harness.js   (takes the browser lock itself)
 //
 // Copyright 2009 Thomas Gail Haws
@@ -49,7 +46,7 @@ async function main() {
 	const errors = [];
 	// A fresh page (its own context) with one gallery example open and its Junctions table showing.
 	async function openSide(key) {
-		const a = await Session.open(browser, NAME + '-' + key, { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 } });
+		const a = await Session.open(browser, NAME + '-' + key, { serviceWorkers: 'block', viewport: { width: 1600, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
 		const P = a.page;
 		P.on('pageerror', (e) => errors.push(String(e && e.message)));
 		await P.route(/tile\.openstreetmap\.org|api\.mapbox\.com/, (route) => route.abort());
@@ -97,14 +94,11 @@ async function main() {
 	async function clearDialogs(B) {
 		for (let k = 0; k < 3; k++) { const d = await B.dialog(); if (!d) { break; } const b = (d.buttons || [])[d.buttons.length - 1]; if (b) { await B.dialogClick(b); } await B.settle(500); }
 	}
-	// The armed route: right-click, "Paste as new rows at end of table", then a real Ctrl+V.
-	async function armedPaste(B) {
+	// A real click on the first row's ID cell, then a real Ctrl+V.
+	async function idPaste(B) {
 		await clearDialogs(B);
 		const first = (await cellHandle(B.page, 'first')).asElement();
-		await first.click({ button: 'right' });
-		await B.settle(300);
-		await B.page.locator('button', { hasText: await B.lang('lpn_pane_paste_append') }).first().click();
-		await B.settle(300);
+		await first.click();
 		await B.page.keyboard.press('Control+v');
 		await B.settle(1500);
 	}
@@ -143,16 +137,23 @@ async function main() {
 			ok(label + ': the two tables have different columns (the point of the test)', keysFrom.join() !== keysTo.join(), keysFrom.length + ' and ' + keysTo.length);
 			const before = await junctions(P);
 			const renamed = (pre) => lines.map((c) => [pre + c[0]].concat(c.slice(1)).join('\t')).join('\n');
-			// (a) the copy as it stands, into the other example, by the armed route: junction 10 is in both.
+			// (a) the copy as it stands, into the other example, by Ctrl+V on an ID cell: a mix (junction 10 is in both), asked once.
+			const haveTo = before.map((j) => j.id), old = lines.filter((c) => haveTo.indexOf(c[0]) >= 0).length;
 			await putClipEvent(B, text, map);
-			await armedPaste(B);
-			const refusal = await B.notice();
-			ok(label + ': (a) the armed route of a colliding ID refuses the whole paste by name, and only for the ID', /already in use/.test(refusal) && !/not a valid/.test(refusal) && (await junctions(P)).length === before.length, refusal);
-			// (a) new IDs: every row lands by column.
+			await idPaste(B);
+			const mixQ = ((await B.dialog()) || {}).text || '';
+			ok(label + ': (a) Ctrl+V of the copy as it stands is a mix (' + old + ' of ' + lines.length + ' IDs already in the table): asked once, with those numbers',
+				old > 0 && mixQ === (await B.lang('lpn_pane_paste_mix')).replace('{n}', String(lines.length)).replace('{old}', String(old)).replace('{new}', String(lines.length - old)), mixQ);
+			await B.dialogClick(await B.lang('lpn_cancel')); await B.settle(500);
+			ok(label + ': (a) Cancel changes nothing', (await junctions(P)).length === before.length);
+			// (a) new IDs: every row lands by column, nothing asked.
 			await putClipEvent(B, renamed('N'), map);
-			await armedPaste(B);
+			await idPaste(B);
 			const after = await junctionsAt(P, before.length + lines.length), note = await B.notice();
-			ok(label + ': (a) the armed route with new IDs: every row arrives', after.length === before.length + lines.length, before.length + ' -> ' + after.length + '; ' + note);
+			// (A new node in Net3 may raise the elevation-service consent; that is not the paste's question.)
+			const dlgA = await B.dialog(), pasteAsked = !!dlgA && dlgA.text.indexOf((await B.lang('lpn_pane_paste_mix')).split(' (')[0]) === 0;
+			await clearDialogs(B);
+			ok(label + ': (a) Ctrl+V of rows with new IDs: every row is added, nothing asked', !pasteAsked && after.length === before.length + lines.length, before.length + ' -> ' + after.length + '; ' + note + ' ' + JSON.stringify(dlgA));
 			const byId = {}; after.forEach((j) => { byId[j.id] = j; });
 			const bad = lines.filter((c) => !byId['N' + c[0]] || !near(byId['N' + c[0]].elev, +c[iElev])).map((c) => c[0]);
 			ok(label + ': (a) each new row has the elevation it was copied with', bad.length === 0, bad.slice(0, 5).join());
@@ -161,23 +162,22 @@ async function main() {
 			const targetPats = await P.evaluate(() => (JSON.parse(localStorage.getItem('lpn_project_' + ((JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover')) || localStorage.getItem('lpn_project_hover')).patterns || []).map((x) => x.id));
 			const lacking = Array.from(new Set(lines.filter((c) => c[iPat] && targetPats.indexOf(c[iPat]) < 0).map((c) => c[iPat])));
 			ok(label + ': (a) the pattern IDs the target lacks (' + (lacking.join(', ') || 'none') + ') are named in the report', lacking.every((id) => new RegExp('Patterns not in this project:[^.]*\\b' + id + '\\b').test(note)) && (lacking.length > 0 || !/Patterns not in this project/.test(note)), note);
-			// (b) Ctrl+Shift+V: the map does not arrive; by position, nothing asked first, the widths said in the report.
+			// (b) Ctrl+Shift+V: plain text by position; the ID column is in the block, so it is a rename, asked first, the widths leading the question.
 			const n1 = (await junctions(P)).length;
 			await putClipEvent(B, renamed('S'), map);
 			await shiftPaste(B);
-			// Wider: a warning with both counts. Narrower (from the first column): information, naming the columns the cells were read as.
-			const posNote = await B.notice(), widthSaid = keysFrom.length > keysTo.length
-				? (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', String(keysFrom.length)).replace('{m}', String(keysTo.length))
-				: (await B.lang('lpn_pane_paste_width_first')).split('{n}').join(String(keysFrom.length)).split(': {cols}')[0] + ': ';
-			ok(label + ': (b) a real Ctrl+Shift+V does not carry the map: read by position with nothing asked first', !(await B.dialog()), JSON.stringify(await B.dialog()));
-			ok(label + ': (b) ...what position cannot read refuses the whole paste; wider, the widths and the suggestion lead the reasons; narrower, the columns read follow them', /not a valid/.test(posNote) && (keysFrom.length > keysTo.length ? posNote.indexOf(widthSaid + ' ' + await B.lang('lpn_pane_paste_by_column_tip') + ' Nothing was pasted.') === 0 : posNote.indexOf(widthSaid) > 0) && (await junctions(P)).length === n1, posNote);
+			const q = ((await B.dialog()) || {}).text || '', widthSaid = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', String(keysFrom.length)).replace('{m}', String(keysTo.length));
+			ok(label + ': (b) a real Ctrl+Shift+V reads by position (no map) and, renaming, asks first, the widths leading the question',
+				q.indexOf(widthSaid) === 0 && q.indexOf((await B.lang('lpn_pane_paste_ids_differ')).replace('{n}', String(Math.min(lines.length, n1)))) > 0, q);
+			await B.dialogClick(await B.lang('lpn_cancel')); await B.settle(500);
+			ok(label + ': (b) Cancel changes nothing', (await junctions(P)).length === n1);
 			// (c) the keyboard paste doors made no async clipboard read.
 			ok(label + ': (c) the page called navigator.clipboard.read and readText zero times', (await P.evaluate(() => window.__reads)) === 0, String(await P.evaluate(() => window.__reads)));
 			ok(label + ': no uncaught page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 			await B.close();
 			await A.close();
 		}
-		// A new grid project: Net3's rows (no map: another tab) by Ctrl+Shift+V into its empty table ask, Cancel writes nothing, Paste writes by position.
+		// A new grid project: Net3's rows (no map: another tab) by Ctrl+Shift+V into its empty table: added by position, warned about after.
 		console.log('\n--- Net3 rows into a new project (no column map) ---');
 		{
 			const A = await openSide('net3');
@@ -214,8 +214,8 @@ async function main() {
 			ok('grid project: one Ctrl+Z undoes the whole paste', back.length === 0, String(back.length));
 			await G.close(); await A.close();
 		}
-		// (e) one page throughout: copy rows 2..last of Net1 (no ID in common with Net3), open Net3 from the gallery in the same page, Ctrl+Shift+V.
-		console.log('\n--- the same page: Net1 rows 2..last, then Open example > Net3, Ctrl+Shift+V ---');
+		// (e) one page throughout: copy rows 2..last of Net1 (no ID in common with Net3), open Net3 from the gallery in the same page, right-click Paste.
+		console.log('\n--- the same page: Net1 rows 2..last, then Open example > Net3, the right-click Paste ---');
 		{
 			const C = await openSide('net1'), P = C.page;
 			await P.evaluate(() => { window.__marker = 'alive'; });
@@ -240,13 +240,13 @@ async function main() {
 			const before = await junctions(P);
 			await P.evaluate(() => { window.__set = {}; });
 			const first = (await cellHandle(P, 'first')).asElement();
-			await first.click();
-			await P.keyboard.press('Control+Shift+V');
+			await first.click({ button: 'right' }); await C.settle(300);
+			await P.locator('.lpn-pane-ctxmenu button').filter({ hasText: new RegExp('^' + (await C.lang('points_data_paste')) + '$') }).first().click();
 			await C.settle(1500);
 			const after = await junctionsAt(P, before.length + lines.length), note = await C.notice();
 			const iElev = keysFrom.indexOf('elev'), byId = {}; after.forEach((j) => { byId[j.id] = j; });
 			ok('same page: the tables differ in columns (the point)', keysFrom.join() !== keysTo.join(), keysFrom.length + ' and ' + keysTo.length);
-			ok('same page: a real Ctrl+Shift+V of the last copy lands by key, every row with its elevation', after.length === before.length + lines.length && lines.every((c) => byId[c[0]] && near(byId[c[0]].elev, +c[iElev])), before.length + ' -> ' + after.length + '; ' + note);
+			ok('same page: the right-click Paste on an ID cell adds the rows by key, every row with its elevation', after.length === before.length + lines.length && lines.every((c) => byId[c[0]] && near(byId[c[0]].elev, +c[iElev])), before.length + ' -> ' + after.length + '; ' + note);
 			await C.close();
 		}
 		// One tab: Net3's Junctions copied, a new Local US project made in the same page, Ctrl+Shift+V on its empty table: the page's own last copy, by key.
@@ -333,56 +333,55 @@ async function main() {
 			const B = new Session(T.context, await T.context.newPage(), NAME + '-tabB'), Q = B.page;
 			await prep(B); await openEx(B, 'net3');
 			const n3 = (await ids(Q)).length;
-			// 1: right-click an ID cell, Paste as new rows at end of table, Ctrl+V.
-			await (await td(Q, 3, 'id')).asElement().click({ button: 'right' }); await B.settle(300);
-			await Q.locator('.lpn-pane-ctxmenu button', { hasText: await B.lang('lpn_pane_paste_append') }).first().click(); await B.settle(300);
-			await Q.keyboard.press('Control+v'); await B.settle(1200);
-			const n1note = await B.notice();
-			ok('(f) 1: Paste as new rows, Ctrl+V: refused by name, nothing added', n1note.indexOf((await B.lang('lpn_pane_paste_id_taken')).replace('{row}', '1').replace('{id}', '10')) >= 0 && (await ids(Q)).length === n3, n1note);
-			// 3: Ctrl+Shift+V on an ID cell (Chromium strips the column map from a plain-text paste: by position, so the report says the widths).
+			// (9) Net1's whole Junctions table into Net3 by Ctrl+V on an ID cell: matched by ID, so a mix (junction 10 is in both) is asked once.
+			const before9 = await ids(Q), old9 = net1Ids.filter((id) => before9.indexOf(id) >= 0).length;
+			const mixText = (await B.lang('lpn_pane_paste_mix')).replace('{n}', String(net1Ids.length)).replace('{old}', String(old9)).replace('{new}', String(net1Ids.length - old9));
+			const elev10 = async () => Q.evaluate(() => { const tr = Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr')).filter((t) => { const i = t.querySelector('td input'); return i && i.value === '10'; })[0]; const t = tr && Array.from(tr.querySelectorAll('td')).filter((x) => x._lpnPaneKey === 'elev')[0]; const i = t && t.querySelector('input'); return i ? i.value : ''; });
+			const elev10Before = await elev10();
+			await (await td(Q, 5, 'id')).asElement().click(); await B.settle(200);
+			await Q.keyboard.press('Control+v'); await B.settle(1500);
+			const q9 = ((await B.dialog()) || {}).text || '';
+			ok('(f) 9: Ctrl+V of Net1\'s junctions on a Net3 ID cell asks once, with the right numbers (' + old9 + ' already in Net3)', old9 === 1 && q9 === mixText, q9);
+			await B.dialogClick(await B.lang('points_data_paste')); await B.settle(1500);
+			const after9 = await ids(Q), n9note = await B.notice();
+			await clearDialogs(B);   // new nodes in Net3 may raise the elevation-service consent: not the paste's question
+			const want9 = (await B.lang('lpn_pane_pasted_by_id')).replace('{updated}', String(old9)).replace('{created}', String(net1Ids.length - old9));
+			ok('(f) 9: ...Paste updates junction 10 where it is and adds the other eight at the bottom',
+				after9.length === before9.length + net1Ids.length - old9 && after9.slice(0, before9.length).join() === before9.join() &&
+				after9.slice(before9.length).join() === net1Ids.filter((id) => before9.indexOf(id) < 0).join() && n9note.indexOf(want9.replace(/\.$/, '')) === 0, after9.slice(-9).join() + '; ' + n9note);
+			ok('(f) 9: ...by column: junction 10 took Net1\'s elevation', Number(await elev10()) === Number(net1Text.split(/\r?\n/)[0].split('\t')[(await keysOf(A.page)).indexOf('elev')]), elev10Before + ' -> ' + await elev10());
+			await (await td(Q, 0, 'id')).asElement().click(); await Q.keyboard.press('Control+z'); await B.settle(1200);
+			ok('(f) 9: one Ctrl+Z puts Net3 back and takes the report down', (await ids(Q)).join() === before9.join() && !/Updated rows/.test(await B.notice()), (await ids(Q)).length + ' ' + await B.notice());
+			// (9) the right-click Paste reads the same rows by ID (this page's HTML map, from the other tab): the same question.
+			await (await td(Q, 5, 'id')).asElement().click({ button: 'right' }); await B.settle(300);
+			await Q.locator('.lpn-pane-ctxmenu button').filter({ hasText: new RegExp('^' + (await B.lang('points_data_paste')) + '$') }).first().click(); await B.settle(1500);
+			const q9m = ((await B.dialog()) || {}).text || '';
+			ok('(f) 9: the right-click Paste matches by ID too: the same question', q9m === mixText, q9m);
+			if (q9m) { await B.dialogClick(await B.lang('lpn_cancel')); await B.settle(500); }
+			ok('(f) 9: ...Cancel changes nothing', (await ids(Q)).join() === before9.join());
+			// (10) the cell menu has one row that pastes.
+			await (await td(Q, 2, 'id')).asElement().click({ button: 'right' }); await B.settle(300);
+			const menuRows = await Q.evaluate(() => Array.from(document.querySelectorAll('.lpn-pane-ctxmenu button')).map((b) => b.textContent));
+			ok('(f) 10: the right-click menu shows only Paste for pasting', menuRows.filter((t) => /paste/i.test(t)).length === 1, menuRows.join(' | '));
+			await Q.keyboard.press('Escape'); await B.settle(200);
+			// 3: Ctrl+Shift+V on an ID cell: plain text by position, a rename that clashes (junction 10), so refused, the widths leading.
 			await (await td(Q, 3, 'id')).asElement().click(); await B.settle(200);
 			await fresh(B);
 			await Q.keyboard.press('Control+Shift+V'); await B.settle(1200);
 			const n3note = await B.notice();
-			const lead3 = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', '19').replace('{m}', '16') + ' ' + await B.lang('lpn_pane_paste_by_column_tip') + ' Nothing was pasted. Row 1: the ID 10 is already in use. Row 2: 150 is not a valid Follow DEM.';
-			ok('(f) 3: Ctrl+Shift+V leads with the widths and the suggestion, then says why nothing was pasted', !(await B.dialog()) && n3note.indexOf(lead3) === 0 && (await ids(Q)).length === n3, n3note);
-			// 2: right-click the first ID cell, Paste: over the existing rows (renaming them asks first); the rows stay in place, selected and in view.
-			const before2 = await ids(Q), top = before2.slice(0, net1Ids.length);
-			const emit3 = await Q.evaluate((n) => Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr')).slice(0, n).map((tr) => { const t = Array.from(tr.querySelectorAll('td')).filter((x) => x._lpnPaneKey === 'emitter')[0]; const i = t && t.querySelector('input'); return i ? i.value : (t ? t.textContent : ''); }), net1Ids.length);
-			await (await td(Q, 0, 'id')).asElement().click({ button: 'right' }); await B.settle(300);
-			await Q.locator('.lpn-pane-ctxmenu button').filter({ hasText: new RegExp('^' + (await B.lang('points_data_paste')) + '$') }).first().click(); await B.settle(1500);
-			const q2 = await B.dialog();
-			// The right-click Paste reads this page's HTML map from the other tab: by column, so no width sentence.
-			ok('(f) 2: the right-click Paste over rows with other IDs asks first, in Tom\'s words, and (by column) says nothing about widths', !!q2 && q2.text === (await B.lang('lpn_pane_paste_ids_differ')).replace('{n}', String(net1Ids.filter((id, i) => id !== top[i]).length)), q2 && q2.text);
-			if (q2) { await B.dialogClick(await B.lang('points_data_paste')); await B.settle(1500); }
-			const after2 = await ids(Q), n2note = await B.notice();
-			ok('(f) 2: the pasted rows are where the paste landed, in the order pasted', after2.slice(0, net1Ids.length).join() === net1Ids.join() && after2.length === n3, after2.slice(0, 12).join() + '; ' + n2note);
-			const sel2 = await Q.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr')).map((tr, i) => (tr.querySelector('td.lpn-pane-sel') ? i : -1)).filter((i) => i >= 0));
-			ok('(f) 2: ...selected', sel2.length === net1Ids.length && sel2[0] === 0, JSON.stringify(sel2));
-			const vis2 = await Q.evaluate(() => { const p = document.getElementById('lpn_pane_junctions'), tr = p.querySelector('table tbody tr'), a = p.getBoundingClientRect(), b = tr.getBoundingClientRect(); return b.bottom > a.top && b.top < a.bottom; });
-			ok('(f) 2: ...in view, and the report says what was pasted, no width warning', vis2 && /^Pasted cells \(\d+\)/.test(n2note) && !/differ from this table/.test(n2note), n2note);
-			// By column: each Net1 elevation is in Net3's Elevation column, and Net3's Emitter coefficient is untouched (by position it took Net1's Head).
-			const colVals = (Q2, key) => Q2.evaluate((key) => Array.from(document.querySelectorAll('#lpn_pane_junctions table tbody tr')).map((tr) => { const t = Array.from(tr.querySelectorAll('td')).filter((x) => x._lpnPaneKey === key)[0]; const i = t && (t.querySelector('input') || t.querySelector('select')); return i ? i.value : (t ? t.textContent : ''); }), key);
-			const iElevA = (await keysOf(A.page)).indexOf('elev');
-			const net1Elev = net1Text.split(/\r?\n/).filter((l) => l).map((l) => l.split('\t')[iElevA]);
-			const elev3 = (await colVals(Q, 'elev')).slice(0, net1Ids.length);
-			ok('(f) 2: ...by column: Net1\'s elevations are in the Elevation column', elev3.every((v, i) => Number(v) === Number(net1Elev[i])), elev3.join() + ' vs ' + net1Elev.join());
-			ok('(f) 2: ...and the Emitter coefficient column is as it was', JSON.stringify((await colVals(Q, 'emitter')).slice(0, net1Ids.length)) === JSON.stringify(emit3), (await colVals(Q, 'emitter')).slice(0, 9).join());
-			// Ctrl+Z puts Net3 back before the next paste.
-			await (await td(Q, 0, 'id')).asElement().click(); await Q.keyboard.press('Control+z'); await B.settle(1200);
-			ok('(f) 2: one Ctrl+Z puts Net3\'s rows back, in their places', (await ids(Q)).join() === before2.join(), (await ids(Q)).slice(0, 10).join());
-			ok('(f) 2: ...and takes the paste\'s report down', (await B.notice()) === '', await B.notice());
-			// Rows 2..last of Net1 (no ID in common with Net3) copied in tab A, pasted as new rows in tab B with a plain Ctrl+V: by key, and shown in the table.
+			const lead3 = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', '19').replace('{m}', '16') + ' ' + await B.lang('lpn_pane_paste_by_column_tip') + ' Nothing was pasted.';
+			ok('(f) 3: Ctrl+Shift+V is plain text by position: the widths and the suggestion lead, then why nothing was pasted', !(await B.dialog()) && n3note.indexOf(lead3) === 0 && /the ID 10 is already in use/.test(n3note) && (await ids(Q)).length === before9.length, n3note);
+			// Rows 2..last of Net1 (no ID in common with Net3) copied in tab A, Ctrl+V on an ID cell in tab B: all new, added by key, shown, nothing asked.
 			await A.page.bringToFront();
 			await (await td(A.page, 1, 'id')).asElement().click();
 			await (await cellHandle(A.page, 'last')).asElement().click({ modifiers: ['Shift'] });
 			await A.page.keyboard.press('Control+c'); await A.settle(300);
 			await B.page.bringToFront();
-			await (await td(Q, 3, 'id')).asElement().click({ button: 'right' }); await B.settle(300);
-			await Q.locator('.lpn-pane-ctxmenu button', { hasText: await B.lang('lpn_pane_paste_append') }).first().click(); await B.settle(300);
+			await (await td(Q, 3, 'id')).asElement().click(); await B.settle(200);
 			await Q.keyboard.press('Control+v'); await B.settle(1500);
-			const nKeyed = await B.notice(), afterK = await ids(Q), want = net1Ids.slice(1);
-			ok('(f) across tabs, Paste as new rows then Ctrl+V lands by key: the rows are in Net3\'s table, with no width warning', afterK.length === n3 + want.length && want.every((id) => afterK.indexOf(id) >= 0) && !/differ from this table/.test(nKeyed), afterK.length + '; ' + nKeyed);
+			const nKeyed = await B.notice(), afterK = await ids(Q), want = net1Ids.slice(1), dK = await B.dialog();
+			await clearDialogs(B);
+			ok('(f) across tabs, Ctrl+V of rows with new IDs adds them by key, nothing asked, no width warning', !(dK && dK.text.indexOf(mixText.split(' (')[0]) === 0) && afterK.length === n3 + want.length && want.every((id) => afterK.indexOf(id) >= 0) && !/differ from this table/.test(nKeyed), afterK.length + '; ' + nKeyed);
 			const visK = await Q.evaluate((id) => { const p = document.getElementById('lpn_pane_junctions'), tr = Array.from(p.querySelectorAll('table tbody tr')).filter((t) => { const i = t.querySelector('td input'); return i && i.value === id; })[0]; if (!tr) { return false; } const a = p.getBoundingClientRect(), b = tr.getBoundingClientRect(); return b.bottom > a.top && b.top < a.bottom; }, want[0]);
 			ok('(f) ...and the first new row is in view', visK);
 			// 2 again, with Show scenarios on (Net1 has scenarios): the rows a paste writes are selected and in view, their keys read after the write.

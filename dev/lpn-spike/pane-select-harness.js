@@ -447,17 +447,15 @@ console.log("\n--- pasting, and the fractional repeat ---");
 		'three rows into one selected cell all land',
 		ids2.slice(0, 3).map((id) => L.cellText('junctions', id, 'demand')).join(','));
 
-	// AN ORDINARY PASTE DOES NOT QUIETLY GROW THE TABLE. A row is an element on the map; a paste
-	// that runs off the bottom ASKS first (Task 610; pane-row-paste-harness.js has the answers), and
-	// writes nothing until it is answered. These rows carry no ID, so adding them is not offered.
-	const before = doc.nodes.length, was3 = L.cellText('junctions', ids2[3], 'demand');
+	// A PASTE BY POSITION DOES NOT GROW THE TABLE (Tom, 2026-12-21: one Paste, the ID decides). Rows that carry no ID and run off
+	// the bottom have no row to land on: the rows that exist are written, the rest are counted, nothing is asked and nothing added.
+	const before = doc.nodes.length;
 	clickCell(ids2[3], 'demand');
 	const off = L.pasteAt('junctions', [['5'], ['6'], ['7']]);
-	report(doc.nodes.length === before && L.cellText('junctions', ids2[3], 'demand') === was3,
-		'a paste past the last row invents no elements and writes nothing before it is answered');
-	report(off && off.asked === true && off.extra === 2 && off.errors.length === 2,
-		'...it asks, and with no IDs it cannot offer to add the two left over',
-		off && JSON.stringify(off));
+	report(doc.nodes.length === before && L.cellText('junctions', ids2[3], 'demand') === '5',
+		'a paste past the last row writes the row it lands on and invents no elements');
+	report(off && !off.asked && off.dropped === 2 && off.created === 0,
+		'...nothing is asked, and the two left over are counted', off && JSON.stringify(off));
 
 	// A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.
 	clickCell(ids2[0], 'head');

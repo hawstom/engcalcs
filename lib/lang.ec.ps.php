@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='مختلف';
 $ec_lang['lpn_multi_applied']='{prop} پر {n} کې تنظیم شو.';
 $ec_lang['lpn_multi_no_fields']='دا دلته هیڅ داسې شی نلري چې یوځای تنظیم شي.';
 $ec_lang['lpn_pane_pasted']='پیسټ شوې حجرې ({n}). نه بدلې شوې حجرې ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='پیسټ شوي قطارونه ({n}). شبکې ته اضافه شوي قطارونه ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='پیسټ شوي قطارونه ({n}). شبکې ته اضافه شوي قطارونه ({created}). نه بدلې شوې حجرې ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='دا ساحه وټاکئ او له سپریډشیټ نه قطارونه پیسټ کړئ ترڅو یې اضافه کړئ.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='د جدول په پای کې د نویو قطارونو په توګه پیسټ کول';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='د دې جدول لاندې د کاپي شویو قطارونو اضافه کولو لپاره Ctrl+V فشار کړئ. د لغوه کولو لپاره Esc فشار کړئ.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='په دې پیسټ کې قطارونه ({n}). هغه قطارونه چې جدول کې ځای کیږي ({fit}). نور قطارونه ({extra}) د نویو قطارونو په توګه لاندې اضافه کړم؟';
-$ec_lang['lpn_pane_paste_overflow_add']='قطارونه اضافه کړئ ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='یوازې هغه قطارونه پیسټ کړئ چې ځای کیږي ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='په دې پیسټ کې قطارونه ({n}). هغه قطارونه چې جدول کې ځای کیږي ({fit}). نور قطارونه ({extra}) د نویو قطارونو په توګه نشي اضافه کیدی: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='IDs چې سمون نه خوري ({n}). بیا هم پیسټ کړم؟';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='د پمپ منحنۍ په <strong>اوبه</strong>
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='د جدول کالمونو مرسته';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>سرلیک کلیک کړئ</td><td>کالم ټاکل</td></tr><tr><td>بل سرلیک Ctrl+click یا Shift+click کړئ</td><td>د کالم ټاکنه اضافه یا غزول</td></tr><tr><td>راکاږئ یا ښي کلیک یا ⋮ مینو کې <strong>کالمونه اداره کول…</strong> وکاروئ</td><td>ټاکل شوي کالم(ونه) لیږدول (بیا ترتیبول)</td></tr><tr><td>د سرلیک پورتنی کونج ونیسئ، یا سرلیک ته Tab یا یې وټاکئ</td><td>مینو ⋮ او د ترتیب غشی.</td></tr><tr><td>سرلیک ښي کلیک کړئ یا د سرلیک پورتنی ښی کونج کې ⋮ مینو</td><td>پټول، <strong>ټول وښایاست</strong>، یا د ښکاره والي او ترتیب اداره کول</td></tr><tr><td>د سرلیک پورتنی ښی کونج کې د غشي نښه</td><td>د کالم له مخې ترتیب کول</td></tr><tr><td>ښي کلیک، د سرلیک پورتنی ښی کونج کې ⋮ مینو، یا Ctrl+Shift+V</td><td><strong>د جدول په پای کې د نویو قطارونو په توګه پیسټ کول</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>سرلیک کلیک کړئ</td><td>کالم ټاکل</td></tr><tr><td>بل سرلیک Ctrl+click یا Shift+click کړئ</td><td>د کالم ټاکنه اضافه یا غزول</td></tr><tr><td>راکاږئ یا ښي کلیک یا ⋮ مینو کې <strong>کالمونه اداره کول…</strong> وکاروئ</td><td>ټاکل شوي کالم(ونه) لیږدول (بیا ترتیبول)</td></tr><tr><td>د سرلیک پورتنی کونج ونیسئ، یا سرلیک ته Tab یا یې وټاکئ</td><td>مینو ⋮ او د ترتیب غشی.</td></tr><tr><td>سرلیک ښي کلیک کړئ یا د سرلیک پورتنی ښی کونج کې ⋮ مینو</td><td>پټول، <strong>ټول وښایاست</strong>، یا د ښکاره والي او ترتیب اداره کول</td></tr><tr><td>د سرلیک پورتنی ښی کونج کې د غشي نښه</td><td>د کالم له مخې ترتیب کول</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='د جدول کیبورډ لنډلارې';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>د غشي تڼۍ</td><td>حرکت کول.</td></tr><tr><td>Tab, Enter</td><td>ننوتنه بشپړول او یوه حجره ښي لوري (Tab) یا ښکته (Enter) ته حرکت کول.</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>یوه حجره شاته (Shift+Tab) یا پورته (Shift+Enter) حرکت کول.</td></tr><tr><td>Shift+د غشي تڼۍ</td><td>ټاکنه غزول.</td></tr><tr><td>Ctrl+C</td><td>ټاکنه کاپي کول.</td></tr><tr><td>Ctrl+D</td><td>ټاکنه د خپل پورتني قطار نه ښکته ډکول.</td></tr><tr><td>Ctrl+Enter</td><td>ټاکنه د فعالې حجرې ارزښت سره ډکول.</td></tr><tr><td>Ctrl+A</td><td>ټول جدول ټاکل.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>د جدول په پای کې د نویو قطارونو په توګه پیسټ کول</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>بل یا پخواني ټب ته تلل، که جدول وي یا ګراف.</td></tr><tr><td><strong>ړنګول</strong></td><td>فعاله حجره پاکول. د ټاکل شوې سلسلې پاکولو لپاره، ښي کلیک وکړئ او <strong>ړنګول</strong> وټاکئ.</td></tr><tr><td>F2</td><td>د سمون لپاره یوه حجره پرانیستل.</td></tr><tr><td>Esc</td><td>یو سمون <strong>لغوه کول</strong>.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>د غشي تڼۍ</td><td>حرکت کول.</td></tr><tr><td>Tab, Enter</td><td>ننوتنه بشپړول او یوه حجره ښي لوري (Tab) یا ښکته (Enter) ته حرکت کول.</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>یوه حجره شاته (Shift+Tab) یا پورته (Shift+Enter) حرکت کول.</td></tr><tr><td>Shift+د غشي تڼۍ</td><td>ټاکنه غزول.</td></tr><tr><td>Ctrl+C</td><td>ټاکنه کاپي کول.</td></tr><tr><td>Ctrl+D</td><td>ټاکنه د خپل پورتني قطار نه ښکته ډکول.</td></tr><tr><td>Ctrl+Enter</td><td>ټاکنه د فعالې حجرې ارزښت سره ډکول.</td></tr><tr><td>Ctrl+A</td><td>ټول جدول ټاکل.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>بل یا پخواني ټب ته تلل، که جدول وي یا ګراف.</td></tr><tr><td><strong>ړنګول</strong></td><td>فعاله حجره پاکول. د ټاکل شوې سلسلې پاکولو لپاره، ښي کلیک وکړئ او <strong>ړنګول</strong> وټاکئ.</td></tr><tr><td>F2</td><td>د سمون لپاره یوه حجره پرانیستل.</td></tr><tr><td>Esc</td><td>یو سمون <strong>لغوه کول</strong>.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

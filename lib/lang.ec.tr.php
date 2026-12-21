@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Değişken';
 $ec_lang['lpn_multi_applied']='{prop}, {n} öğede ayarlandı.';
 $ec_lang['lpn_multi_no_fields']='Bunların burada birlikte ayarlanabilecek hiçbir özelliği yok.';
 $ec_lang['lpn_pane_pasted']='Yapıştırılan hücreler ({n}). Değiştirilmeyen hücreler ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Yapıştırılan satırlar ({n}). Şebekeye eklenen satırlar ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Yapıştırılan satırlar ({n}). Şebekeye eklenen satırlar ({created}). Değiştirilmeyen hücreler ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Bu alanı seçin ve eklemek için bir elektronik tablodan satırlar yapıştırın.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Tablonun sonuna yeni satır olarak yapıştır';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Kopyalanan satırları bu tablonun altına eklemek için Ctrl+V\'ye basın. İptal etmek için Esc\'e basın.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Bu yapıştırmadaki satırlar ({n}). Tabloya sığan satırlar ({fit}). Diğer satırlar ({extra}) tablonun altına yeni satır olarak eklensin mi?';
-$ec_lang['lpn_pane_paste_overflow_add']='Satırları ekle ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Yalnızca sığan satırları yapıştır ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Bu yapıştırmadaki satırlar ({n}). Tabloya sığan satırlar ({fit}). Diğer satırlar ({extra}) yeni satır olarak eklenemez: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='Uyuşmayan kimlikler ({n}). Yine de yapıştırılsın mı?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='Bir pompa eğrisi <strong>Su</strong>, <strong>Kita
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Tablo sütunları yardımı';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Başlığa tıklayın</td><td>Sütun seç</td></tr><tr><td>Başka bir başlığa Ctrl+tıklama veya Shift+tıklama yapın</td><td>Sütun seçimini ekle veya genişlet</td></tr><tr><td>Sürükleyin ya da sağ tık veya ⋮ menüsünde <strong>Sütunları yönet…</strong>\'i kullanın</td><td>Seçili sütun(lar)ı taşı (yeniden sırala)</td></tr><tr><td>Bir başlığın üst köşesinin üzerine gelin, ya da bir başlığı seçin veya Tab ile içine girin</td><td>⋮ menüsü ve sıralama oku.</td></tr><tr><td>Başlığa sağ tıklayın ya da başlığın sağ üst köşesindeki ⋮ menüsü</td><td>Gizle, <strong>Hepsini göster</strong>, ya da görünürlüğü ve sırayı yönet</td></tr><tr><td>Başlığın sağ üst köşesindeki ok simgesi</td><td>Sütuna göre sırala</td></tr><tr><td>Sağ tık, başlığın sağ üst köşesindeki ⋮ menüsü, ya da Ctrl+Shift+V</td><td><strong>Tablonun sonuna yeni satır olarak yapıştır</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Başlığa tıklayın</td><td>Sütun seç</td></tr><tr><td>Başka bir başlığa Ctrl+tıklama veya Shift+tıklama yapın</td><td>Sütun seçimini ekle veya genişlet</td></tr><tr><td>Sürükleyin ya da sağ tık veya ⋮ menüsünde <strong>Sütunları yönet…</strong>\'i kullanın</td><td>Seçili sütun(lar)ı taşı (yeniden sırala)</td></tr><tr><td>Bir başlığın üst köşesinin üzerine gelin, ya da bir başlığı seçin veya Tab ile içine girin</td><td>⋮ menüsü ve sıralama oku.</td></tr><tr><td>Başlığa sağ tıklayın ya da başlığın sağ üst köşesindeki ⋮ menüsü</td><td>Gizle, <strong>Hepsini göster</strong>, ya da görünürlüğü ve sırayı yönet</td></tr><tr><td>Başlığın sağ üst köşesindeki ok simgesi</td><td>Sütuna göre sırala</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Tablo klavye kısayolları';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Ok tuşları</td><td>Gezinin.</td></tr><tr><td>Tab, Enter</td><td>Girişi tamamlayın ve bir hücre yana (Tab) veya aşağı (Enter) geçin.</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Bir hücre geri (Shift+Tab) veya yukarı (Shift+Enter) geçin.</td></tr><tr><td>Shift+ok tuşları</td><td>Seçimi genişletin.</td></tr><tr><td>Ctrl+C</td><td>Seçimi kopyalayın.</td></tr><tr><td>Ctrl+D</td><td>Seçimi en üst satırından aşağı doldurun.</td></tr><tr><td>Ctrl+Enter</td><td>Seçimi etkin hücrenin değeriyle doldurun.</td></tr><tr><td>Ctrl+A</td><td>Tüm tabloyu seçin.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Tablonun sonuna yeni satır olarak yapıştır</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Sonraki veya önceki sekmeye geçin; tablo da olsa grafik de olsa.</td></tr><tr><td><strong>Delete</strong></td><td>Etkin hücreyi temizleyin. Seçili bir aralığı temizlemek için sağ tıklayıp <strong>Sil</strong>\'i seçin.</td></tr><tr><td>F2</td><td>Bir hücreyi düzenlemek için açın.</td></tr><tr><td>Esc</td><td>Bir düzenlemeyi <strong>İptal</strong> edin.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Ok tuşları</td><td>Gezinin.</td></tr><tr><td>Tab, Enter</td><td>Girişi tamamlayın ve bir hücre yana (Tab) veya aşağı (Enter) geçin.</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Bir hücre geri (Shift+Tab) veya yukarı (Shift+Enter) geçin.</td></tr><tr><td>Shift+ok tuşları</td><td>Seçimi genişletin.</td></tr><tr><td>Ctrl+C</td><td>Seçimi kopyalayın.</td></tr><tr><td>Ctrl+D</td><td>Seçimi en üst satırından aşağı doldurun.</td></tr><tr><td>Ctrl+Enter</td><td>Seçimi etkin hücrenin değeriyle doldurun.</td></tr><tr><td>Ctrl+A</td><td>Tüm tabloyu seçin.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Sonraki veya önceki sekmeye geçin; tablo da olsa grafik de olsa.</td></tr><tr><td><strong>Delete</strong></td><td>Etkin hücreyi temizleyin. Seçili bir aralığı temizlemek için sağ tıklayıp <strong>Sil</strong>\'i seçin.</td></tr><tr><td>F2</td><td>Bir hücreyi düzenlemek için açın.</td></tr><tr><td>Esc</td><td>Bir düzenlemeyi <strong>İptal</strong> edin.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

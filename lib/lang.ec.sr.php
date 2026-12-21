@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Разноврсно';
 $ec_lang['lpn_multi_applied']='Постављено {prop} на {n}.';
 $ec_lang['lpn_multi_no_fields']='Ово нема ништа што може заједно да се подеси овде.';
 $ec_lang['lpn_pane_pasted']='Налепљене ћелије ({n}). Ћелије које нису промењене ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Налепљени редови ({n}). Редови додати у мрежу ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Налепљени редови ({n}). Редови додати у мрежу ({created}). Ћелије које нису промењене ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Изаберите ову област и налепите редове из табеларног прорачуна да их додате.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Налепи као нове редове на крају табеле';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Притисните Ctrl+V да додате копиране редове на дно ове табеле. Притисните Esc да откажете.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Редови у овом лепљењу ({n}). Редови који стају у табелу ({fit}). Додати остале редове ({extra}) као нове редове на дну?';
-$ec_lang['lpn_pane_paste_overflow_add']='Додај редове ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Налепи само редове који стају ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Редови у овом лепљењу ({n}). Редови који стају у табелу ({fit}). Остали редови ({extra}) не могу бити додати као нови редови: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='ID-јеви који се не поклапају ({n}). Ипак налепити?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='Крива пумпе уноси се у <strong>В
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Помоћ за колоне табеле';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Кликните заглавље</td><td>Изабери колону</td></tr><tr><td>Ctrl+клик или Shift+клик на друго заглавље</td><td>Додај или прошири избор колона</td></tr><tr><td>Превуците или користите <strong>Управљај колонама…</strong> у менију десног клика или ⋮</td><td>Помери (промени редослед) изабране колоне</td></tr><tr><td>Лебдите изнад горњег угла заглавља, или изаберите или уђите у заглавље тастером Tab</td><td>Мени ⋮ и стрелица за сортирање.</td></tr><tr><td>Десни клик на заглавље или мени ⋮ у горњем десном углу заглавља</td><td>Сакриј, <strong>Прикажи све</strong>, или управљај видљивошћу и редоследом</td></tr><tr><td>Иконица стрелице у горњем десном углу заглавља</td><td>Сортирај по колони</td></tr><tr><td>Десни клик, мени ⋮ у горњем десном углу заглавља, или Ctrl+Shift+V</td><td><strong>Налепи као нове редове на крају табеле</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Кликните заглавље</td><td>Изабери колону</td></tr><tr><td>Ctrl+клик или Shift+клик на друго заглавље</td><td>Додај или прошири избор колона</td></tr><tr><td>Превуците или користите <strong>Управљај колонама…</strong> у менију десног клика или ⋮</td><td>Помери (промени редослед) изабране колоне</td></tr><tr><td>Лебдите изнад горњег угла заглавља, или изаберите или уђите у заглавље тастером Tab</td><td>Мени ⋮ и стрелица за сортирање.</td></tr><tr><td>Десни клик на заглавље или мени ⋮ у горњем десном углу заглавља</td><td>Сакриј, <strong>Прикажи све</strong>, или управљај видљивошћу и редоследом</td></tr><tr><td>Иконица стрелице у горњем десном углу заглавља</td><td>Сортирај по колони</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Пречице на тастатури за табелу';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Тастери стрелица</td><td>Кретање.</td></tr><tr><td>Tab, Enter</td><td>Завршава унос и прелази једну ћелију удесно (Tab) или надоле (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Прелази једну ћелију уназад (Shift+Tab) или нагоре (Shift+Enter).</td></tr><tr><td>Shift+тастери стрелица</td><td>Проширује избор.</td></tr><tr><td>Ctrl+C</td><td>Копира избор.</td></tr><tr><td>Ctrl+D</td><td>Попуњава избор надоле од његовог горњег реда.</td></tr><tr><td>Ctrl+Enter</td><td>Попуњава избор вредношћу активне ћелије.</td></tr><tr><td>Ctrl+A</td><td>Бира целу табелу.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Налепи као нове редове на крају табеле</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Прелази на следећи или претходни језичак, било да је табела или график.</td></tr><tr><td><strong>Delete</strong></td><td>Брише активну ћелију. Да обришете изабрани опсег, кликните десним тастером и изаберите <strong>Обриши</strong>.</td></tr><tr><td>F2</td><td>Отвара ћелију за уређивање.</td></tr><tr><td>Esc</td><td><strong>Откажи</strong> уређивање.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Тастери стрелица</td><td>Кретање.</td></tr><tr><td>Tab, Enter</td><td>Завршава унос и прелази једну ћелију удесно (Tab) или надоле (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Прелази једну ћелију уназад (Shift+Tab) или нагоре (Shift+Enter).</td></tr><tr><td>Shift+тастери стрелица</td><td>Проширује избор.</td></tr><tr><td>Ctrl+C</td><td>Копира избор.</td></tr><tr><td>Ctrl+D</td><td>Попуњава избор надоле од његовог горњег реда.</td></tr><tr><td>Ctrl+Enter</td><td>Попуњава избор вредношћу активне ћелије.</td></tr><tr><td>Ctrl+A</td><td>Бира целу табелу.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Прелази на следећи или претходни језичак, било да је табела или график.</td></tr><tr><td><strong>Delete</strong></td><td>Брише активну ћелију. Да обришете изабрани опсег, кликните десним тастером и изаберите <strong>Обриши</strong>.</td></tr><tr><td>F2</td><td>Отвара ћелију за уређивање.</td></tr><tr><td>Esc</td><td><strong>Откажи</strong> уређивање.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

@@ -99,8 +99,8 @@ report(keys.indexOf('id') === 0 &&
 	'one column, Scenario, sits right after ID', keys.slice(0, 4).join(','));
 menu = openMenu('junctions', J[0].id + SEP + L.baseId(), 'demand');
 report(!!menuItem(menu, '\u2713 ' + PC().lpn_pane_scn_show), 'the menu row is ticked while it is on');
-report(!menuItem(menu, PC().lpn_pane_paste_append) && !menuItem(menu, PC().lpn_pane_delete_element),
-	'no Paste as new rows and no Delete element while scenarios are shown');
+report(!menuItem(menu, PC().lpn_pane_delete_element),
+	'no Delete element while scenarios are shown');
 
 console.log('\n--- 2. one row per asset per scenario, ID first and Base first ---');
 let rows = L.rows('junctions');

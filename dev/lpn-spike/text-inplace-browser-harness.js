@@ -544,7 +544,7 @@ async function main() {
 		});
 		await m.P.mouse.click(idCell.x, idCell.y);
 		await m.settle(200);
-		await m.P.keyboard.press('Control+Shift+V');
+		await m.P.keyboard.press('Control+V');   // new IDs on an ID cell: new rows (one Paste, the ID decides)
 		await m.settle(700);
 		let pt = await m.storedTexts();
 		ok('the paste is refused as every paste with an unmakeable row is: no wordless Text is made', pt.length === 1 && pt[0]._text === 'Seed', JSON.stringify(pt) + ' ' + JSON.stringify(heads));

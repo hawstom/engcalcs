@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='مختلف';
 $ec_lang['lpn_multi_applied']='{n} پر {prop} مقرر کیا۔';
 $ec_lang['lpn_multi_no_fields']='ان میں کچھ ایسا نہیں جو یہاں مل کر مقرر کیا جا سکے۔';
 $ec_lang['lpn_pane_pasted']='پیسٹ کیے گئے سیل ({n})۔ تبدیل نہ کیے گئے سیل ({skipped})۔';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='پیسٹ کی گئی قطاریں ({n})۔ نیٹ ورک میں شامل کی گئی قطاریں ({created})۔';
-$ec_lang['lpn_pane_pasted_rows_skipped']='پیسٹ کی گئی قطاریں ({n})۔ نیٹ ورک میں شامل کی گئی قطاریں ({created})۔ تبدیل نہ کیے گئے سیل ({skipped})۔';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='اس علاقے کو منتخب کریں اور سپریڈ شیٹ سے قطاریں پیسٹ کر کے انہیں شامل کریں۔';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='جدول کے آخر میں نئی قطاروں کے طور پر پیسٹ کریں';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='اس جدول کے نیچے کاپی کی گئی قطاریں شامل کرنے کے لیے Ctrl+V دبائیں۔ منسوخ کرنے کے لیے Esc دبائیں۔';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='اس پیسٹ میں قطاریں ({n})۔ جدول میں سمانے والی قطاریں ({fit})۔ باقی قطاریں ({extra}) نیچے نئی قطاروں کے طور پر شامل کریں؟';
-$ec_lang['lpn_pane_paste_overflow_add']='قطاریں شامل کریں ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='صرف سمانے والی قطاریں پیسٹ کریں ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='اس پیسٹ میں قطاریں ({n})۔ جدول میں سمانے والی قطاریں ({fit})۔ باقی قطاریں ({extra}) نئی قطاروں کے طور پر شامل نہیں کی جا سکتیں: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='مماثل نہ ہونے والی IDs ({n})۔ پھر بھی پیسٹ کریں؟';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='پمپ کا وکر <strong>پانی</strong>، <str
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='جدول کے کالمز کی مدد';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>عنوان پر کلک کریں</td><td>کالم منتخب کریں</td></tr><tr><td>کسی دوسرے عنوان پر Ctrl+کلک یا Shift+کلک کریں</td><td>کالم کا انتخاب شامل یا بڑھائیں</td></tr><tr><td>گھسیٹیں یا رائٹ کلک یا ⋮ مینو میں <strong>کالمز کا انتظام کریں…</strong> استعمال کریں</td><td>منتخب کالم(ز) منتقل کریں (ترتیب بدلیں)</td></tr><tr><td>عنوان کے اوپری کونے پر ہوور کریں، یا کسی عنوان کو منتخب کریں یا Tab سے اس میں جائیں</td><td>مینو ⋮ اور ترتیب کا تیر۔</td></tr><tr><td>عنوان پر رائٹ کلک کریں یا عنوان کے اوپری دائیں کونے میں ⋮ مینو</td><td>چھپائیں، <strong>سب دکھائیں</strong>، یا نمائش اور ترتیب کا انتظام کریں</td></tr><tr><td>عنوان کے اوپری دائیں کونے میں تیر کی علامت</td><td>کالم کے مطابق ترتیب دیں</td></tr><tr><td>رائٹ کلک، عنوان کے اوپری دائیں کونے میں ⋮ مینو، یا Ctrl+Shift+V</td><td><strong>جدول کے آخر میں نئی قطاروں کے طور پر پیسٹ کریں</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>عنوان پر کلک کریں</td><td>کالم منتخب کریں</td></tr><tr><td>کسی دوسرے عنوان پر Ctrl+کلک یا Shift+کلک کریں</td><td>کالم کا انتخاب شامل یا بڑھائیں</td></tr><tr><td>گھسیٹیں یا رائٹ کلک یا ⋮ مینو میں <strong>کالمز کا انتظام کریں…</strong> استعمال کریں</td><td>منتخب کالم(ز) منتقل کریں (ترتیب بدلیں)</td></tr><tr><td>عنوان کے اوپری کونے پر ہوور کریں، یا کسی عنوان کو منتخب کریں یا Tab سے اس میں جائیں</td><td>مینو ⋮ اور ترتیب کا تیر۔</td></tr><tr><td>عنوان پر رائٹ کلک کریں یا عنوان کے اوپری دائیں کونے میں ⋮ مینو</td><td>چھپائیں، <strong>سب دکھائیں</strong>، یا نمائش اور ترتیب کا انتظام کریں</td></tr><tr><td>عنوان کے اوپری دائیں کونے میں تیر کی علامت</td><td>کالم کے مطابق ترتیب دیں</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='جدول کیبورڈ شارٹ کٹس';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>نیویگیٹ کریں۔</td></tr><tr><td>Tab, Enter</td><td>اندراج مکمل کریں اور ایک سیل دائیں (Tab) یا نیچے (Enter) جائیں۔</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>ایک سیل پیچھے (Shift+Tab) یا اوپر (Shift+Enter) جائیں۔</td></tr><tr><td>Shift+arrow keys</td><td>انتخاب کو بڑھائیں۔</td></tr><tr><td>Ctrl+C</td><td>انتخاب کاپی کریں۔</td></tr><tr><td>Ctrl+D</td><td>انتخاب کو اس کی سب سے اوپر والی قطار سے نیچے بھریں۔</td></tr><tr><td>Ctrl+Enter</td><td>انتخاب کو فعال سیل کی قدر سے بھریں۔</td></tr><tr><td>Ctrl+A</td><td>پورا جدول منتخب کریں۔</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>جدول کے آخر میں نئی قطاروں کے طور پر پیسٹ کریں</strong>۔</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>اگلے یا پچھلے ٹیب پر جائیں، چاہے وہ جدول ہو یا گراف۔</td></tr><tr><td><strong>Delete</strong></td><td>فعال سیل صاف کریں۔ منتخب دائرہ صاف کرنے کے لیے رائٹ کلک کریں اور <strong>حذف کریں</strong> چنیں۔</td></tr><tr><td>F2</td><td>ترمیم کے لیے سیل کھولیں۔</td></tr><tr><td>Esc</td><td>ترمیم <strong>منسوخ کریں</strong>۔</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>نیویگیٹ کریں۔</td></tr><tr><td>Tab, Enter</td><td>اندراج مکمل کریں اور ایک سیل دائیں (Tab) یا نیچے (Enter) جائیں۔</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>ایک سیل پیچھے (Shift+Tab) یا اوپر (Shift+Enter) جائیں۔</td></tr><tr><td>Shift+arrow keys</td><td>انتخاب کو بڑھائیں۔</td></tr><tr><td>Ctrl+C</td><td>انتخاب کاپی کریں۔</td></tr><tr><td>Ctrl+D</td><td>انتخاب کو اس کی سب سے اوپر والی قطار سے نیچے بھریں۔</td></tr><tr><td>Ctrl+Enter</td><td>انتخاب کو فعال سیل کی قدر سے بھریں۔</td></tr><tr><td>Ctrl+A</td><td>پورا جدول منتخب کریں۔</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>اگلے یا پچھلے ٹیب پر جائیں، چاہے وہ جدول ہو یا گراف۔</td></tr><tr><td><strong>Delete</strong></td><td>فعال سیل صاف کریں۔ منتخب دائرہ صاف کرنے کے لیے رائٹ کلک کریں اور <strong>حذف کریں</strong> چنیں۔</td></tr><tr><td>F2</td><td>ترمیم کے لیے سیل کھولیں۔</td></tr><tr><td>Esc</td><td>ترمیم <strong>منسوخ کریں</strong>۔</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

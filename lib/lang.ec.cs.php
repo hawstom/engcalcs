@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Různé';
 $ec_lang['lpn_multi_applied']='Nastaveno {prop} u {n}.';
 $ec_lang['lpn_multi_no_fields']='Tyto položky nemají nic, co by šlo nastavit společně zde.';
 $ec_lang['lpn_pane_pasted']='Vložené buňky ({n}). Buňky beze změny ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Vložené řádky ({n}). Řádky přidané do sítě ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Vložené řádky ({n}). Řádky přidané do sítě ({created}). Buňky beze změny ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Vyberte tuto oblast a vložte řádky z tabulkového procesoru, aby se přidaly.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Vložit jako nové řádky na konec tabulky';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Stiskněte Ctrl+V a zkopírované řádky se přidají na konec této tabulky. Akci zrušíte klávesou Esc.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Řádky ve vložených datech ({n}). Řádky, které se vejdou do tabulky ({fit}). Přidat ostatní řádky ({extra}) jako nové řádky na konec?';
-$ec_lang['lpn_pane_paste_overflow_add']='Přidat řádky ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Vložit jen řádky, které se vejdou ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Řádky ve vložených datech ({n}). Řádky, které se vejdou do tabulky ({fit}). Ostatní řádky ({extra}) nelze přidat jako nové řádky: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='ID, která se neshodují ({n}). Přesto vložit?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='Křivka čerpadla se zadává ve <strong>Voda</stro
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Nápověda ke sloupcům tabulky';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Klikněte na záhlaví</td><td>Vybrat sloupec</td></tr><tr><td>Ctrl+klik nebo Shift+klik na jiné záhlaví</td><td>Přidat do výběru sloupců nebo jej rozšířit</td></tr><tr><td>Přetáhněte, nebo v nabídce po kliknutí pravým tlačítkem či v nabídce ⋮ použijte <strong>Spravovat sloupce…</strong></td><td>Přesunout (změnit pořadí) vybraných sloupců</td></tr><tr><td>Najeďte na horní roh záhlaví, nebo jej vyberte či na něj přejděte klávesou Tab</td><td>Nabídka ⋮ a šipka řazení.</td></tr><tr><td>Klikněte pravým tlačítkem na záhlaví, nebo použijte nabídku ⋮ v pravém horním rohu záhlaví</td><td>Skrýt, <strong>Zobrazit vše</strong> nebo Spravovat viditelnost a pořadí</td></tr><tr><td>Ikona šipky v pravém horním rohu záhlaví</td><td>Seřadit podle sloupce</td></tr><tr><td>Klikněte pravým tlačítkem, použijte nabídku ⋮ v pravém horním rohu záhlaví, nebo Ctrl+Shift+V</td><td><strong>Vložit jako nové řádky na konec tabulky</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Klikněte na záhlaví</td><td>Vybrat sloupec</td></tr><tr><td>Ctrl+klik nebo Shift+klik na jiné záhlaví</td><td>Přidat do výběru sloupců nebo jej rozšířit</td></tr><tr><td>Přetáhněte, nebo v nabídce po kliknutí pravým tlačítkem či v nabídce ⋮ použijte <strong>Spravovat sloupce…</strong></td><td>Přesunout (změnit pořadí) vybraných sloupců</td></tr><tr><td>Najeďte na horní roh záhlaví, nebo jej vyberte či na něj přejděte klávesou Tab</td><td>Nabídka ⋮ a šipka řazení.</td></tr><tr><td>Klikněte pravým tlačítkem na záhlaví, nebo použijte nabídku ⋮ v pravém horním rohu záhlaví</td><td>Skrýt, <strong>Zobrazit vše</strong> nebo Spravovat viditelnost a pořadí</td></tr><tr><td>Ikona šipky v pravém horním rohu záhlaví</td><td>Seřadit podle sloupce</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Klávesové zkratky tabulky';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Šipky</td><td>Pohyb po tabulce.</td></tr><tr><td>Tab, Enter</td><td>Dokončí zadání a přesune o jednu buňku vpravo (Tab) nebo dolů (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Přesun o jednu buňku zpět (Shift+Tab) nebo nahoru (Shift+Enter).</td></tr><tr><td>Shift+šipky</td><td>Rozšíří výběr.</td></tr><tr><td>Ctrl+C</td><td>Zkopíruje výběr.</td></tr><tr><td>Ctrl+D</td><td>Vyplní výběr dolů z jeho horního řádku.</td></tr><tr><td>Ctrl+Enter</td><td>Vyplní výběr hodnotou aktivní buňky.</td></tr><tr><td>Ctrl+A</td><td>Vybere celou tabulku.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Vložit jako nové řádky na konec tabulky</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Přepne na další nebo předchozí kartu, ať už tabulku, nebo graf.</td></tr><tr><td><strong>Delete</strong></td><td>Vymaže aktivní buňku. Chcete-li vymazat vybranou oblast, klikněte pravým tlačítkem a zvolte <strong>Smazat</strong>.</td></tr><tr><td>F2</td><td>Otevře buňku k úpravě.</td></tr><tr><td>Esc</td><td><strong>Zruší</strong> úpravu.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Šipky</td><td>Pohyb po tabulce.</td></tr><tr><td>Tab, Enter</td><td>Dokončí zadání a přesune o jednu buňku vpravo (Tab) nebo dolů (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Přesun o jednu buňku zpět (Shift+Tab) nebo nahoru (Shift+Enter).</td></tr><tr><td>Shift+šipky</td><td>Rozšíří výběr.</td></tr><tr><td>Ctrl+C</td><td>Zkopíruje výběr.</td></tr><tr><td>Ctrl+D</td><td>Vyplní výběr dolů z jeho horního řádku.</td></tr><tr><td>Ctrl+Enter</td><td>Vyplní výběr hodnotou aktivní buňky.</td></tr><tr><td>Ctrl+A</td><td>Vybere celou tabulku.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Přepne na další nebo předchozí kartu, ať už tabulku, nebo graf.</td></tr><tr><td><strong>Delete</strong></td><td>Vymaže aktivní buňku. Chcete-li vymazat vybranou oblast, klikněte pravým tlačítkem a zvolte <strong>Smazat</strong>.</td></tr><tr><td>F2</td><td>Otevře buňku k úpravě.</td></tr><tr><td>Esc</td><td><strong>Zruší</strong> úpravu.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

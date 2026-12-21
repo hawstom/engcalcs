@@ -784,30 +784,19 @@ $ec_lang['lpn_multi_varies']='Various';
 $ec_lang['lpn_multi_applied']='Set {prop} on {n}.';
 $ec_lang['lpn_multi_no_fields']='These have nothing that can be set together here.';
 $ec_lang['lpn_pane_pasted']='Pasted cells ({n}). Cells not changed ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
+// ONE PASTE, THE ID DECIDES (Tom, 2026-12-21). After a paste of whole rows read by their ID: {updated} is how many rows of
+// the table had an ID in the paste and took its values, {created} how many rows had a new ID and were added at the bottom,
 // {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Pasted rows ({n}). Rows added to the network ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Pasted rows ({n}). Rows added to the network ({created}). Cells not changed ({skipped}).';
+$ec_lang['lpn_pane_pasted_by_id']='Updated rows ({updated}). Rows added to the network ({created}).';
+$ec_lang['lpn_pane_pasted_by_id_skipped']='Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Select this area and paste rows from a spreadsheet to add them.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Paste as new rows at end of table';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Press Ctrl+V to add the copied rows at the bottom of this table. Press Esc to cancel.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Rows in this paste ({n}). Rows that fit in the table ({fit}). Add the other rows ({extra}) as new rows at the bottom?';
-$ec_lang['lpn_pane_paste_overflow_add']='Add rows ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Paste only the rows that fit ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Rows in this paste ({n}). Rows that fit in the table ({fit}). The other rows ({extra}) cannot be added as new rows: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
-$ec_lang['lpn_pane_paste_ids_differ']='IDs that do not match ({n}). Paste anyway?';
+// Asked before a paste of whole rows of which some have an ID already in the table and some a new one. {n} is how many rows
+// were pasted, {old} how many have an ID already in the table, {new} how many have a new ID. The buttons are Paste and Cancel.
+$ec_lang['lpn_pane_paste_mix']='Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.';
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
+$ec_lang['lpn_pane_paste_ids_differ']='IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
 $ec_lang['lpn_pane_paste_refused']='Nothing was pasted. {reasons}';
@@ -2916,16 +2905,14 @@ $ec_lang['lpn_notes_5_def']='A pump curve is entered in <strong>Water</strong>, 
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Table columns help';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Click heading</td><td>Select column</td></tr><tr><td>Ctrl+click or Shift+click another heading</td><td>Add or extend column selection</td></tr><tr><td>Drag or use <strong>Manage columns…</strong> in right-click or ⋮ menu</td><td>Move (reorder) selected column(s)</td></tr><tr><td>Hover a heading\'s top corner, or select or Tab into a heading</td><td>Menu ⋮ and sort arrow.</td></tr><tr><td>Right-click heading or ⋮ menu in heading top right corner</td><td>Hide, <strong>Show all</strong>, or Manage visibility and order</td></tr><tr><td>Arrow icon in heading top right corner</td><td>Sort by column</td></tr><tr><td>Right-click, ⋮ menu in heading top right corner, or Ctrl+Shift+V</td><td><strong>Paste as new rows at end of table</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Click heading</td><td>Select column</td></tr><tr><td>Ctrl+click or Shift+click another heading</td><td>Add or extend column selection</td></tr><tr><td>Drag or use <strong>Manage columns…</strong> in right-click or ⋮ menu</td><td>Move (reorder) selected column(s)</td></tr><tr><td>Hover a heading\'s top corner, or select or Tab into a heading</td><td>Menu ⋮ and sort arrow.</td></tr><tr><td>Right-click heading or ⋮ menu in heading top right corner</td><td>Hide, <strong>Show all</strong>, or Manage visibility and order</td></tr><tr><td>Arrow icon in heading top right corner</td><td>Sort by column</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Table keyboard shortcuts';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>Navigate.</td></tr><tr><td>Tab, Enter</td><td>Finish the entry and move one cell across (Tab) or down (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).</td></tr><tr><td>Shift+arrow keys</td><td>Extend the selection.</td></tr><tr><td>Ctrl+C</td><td>Copy the selection.</td></tr><tr><td>Ctrl+D</td><td>Fill the selection down from its top row.</td></tr><tr><td>Ctrl+Enter</td><td>Fill the selection with the active cell\'s value.</td></tr><tr><td>Ctrl+A</td><td>Select the whole table.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Paste as new rows at end of table</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Switch to the next or previous tab, whether a table or a graph.</td></tr><tr><td><strong>Delete</strong></td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete</strong>.</td></tr><tr><td>F2</td><td>Open a cell to edit it.</td></tr><tr><td>Esc</td><td><strong>Cancel</strong> an edit.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>Navigate.</td></tr><tr><td>Tab, Enter</td><td>Finish the entry and move one cell across (Tab) or down (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).</td></tr><tr><td>Shift+arrow keys</td><td>Extend the selection.</td></tr><tr><td>Ctrl+C</td><td>Copy the selection.</td></tr><tr><td>Ctrl+D</td><td>Fill the selection down from its top row.</td></tr><tr><td>Ctrl+Enter</td><td>Fill the selection with the active cell\'s value.</td></tr><tr><td>Ctrl+A</td><td>Select the whole table.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Switch to the next or previous tab, whether a table or a graph.</td></tr><tr><td><strong>Delete</strong></td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete</strong>.</td></tr><tr><td>F2</td><td>Open a cell to edit it.</td></tr><tr><td>Esc</td><td><strong>Cancel</strong> an edit.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is
@@ -4705,9 +4692,6 @@ $ec_lang['lpn_junction_pattern_unknown']='No pattern in this project has the ID 
 // After a paste into a Tables pane that was read column by column in order: {n} is how many columns the
 // pasted rows have, {m} how many columns the table has from where the paste starts. A warning, said after the paste.
 $ec_lang['lpn_pane_paste_width_differs']='Columns in this paste ({n}) differ from this table ({m}).';
-// Information after a paste whose rows start in the first column and have fewer columns than the table: {n} is how many
-// columns the pasted rows have, {cols} the headings of the table's first columns the cells went to, as the table shows them.
-$ec_lang['lpn_pane_paste_width_first']='Columns in this paste ({n}) were read as the first columns of this table: {cols}.';
 // The suggestion after the warning that a paste's columns differ from the table's: a copy made in one of this page's own tables
 // carries its column names, so pasted with Ctrl+V or with Paste on the right-click menu its cells go to the columns of the same name.
 $ec_lang['lpn_pane_paste_by_column_tip']='Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.';

@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='Beragam';
 $ec_lang['lpn_multi_applied']='Menetapkan {prop} pada {n}.';
 $ec_lang['lpn_multi_no_fields']='Elemen-elemen ini tidak memiliki apa pun yang dapat ditetapkan bersama di sini.';
 $ec_lang['lpn_pane_pasted']='Sel yang ditempel ({n}). Sel yang tidak diubah ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Baris yang ditempel ({n}). Baris yang ditambahkan ke jaringan ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Baris yang ditempel ({n}). Baris yang ditambahkan ke jaringan ({created}). Sel yang tidak diubah ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Pilih area ini dan tempel baris dari lembar kerja untuk menambahkannya.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Tempel sebagai baris baru di akhir tabel';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Tekan Ctrl+V untuk menambahkan baris yang disalin di bagian bawah tabel ini. Tekan Esc untuk membatalkan.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Baris dalam tempelan ini ({n}). Baris yang muat dalam tabel ({fit}). Tambahkan baris sisanya ({extra}) sebagai baris baru di bagian bawah?';
-$ec_lang['lpn_pane_paste_overflow_add']='Tambahkan baris ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Tempel hanya baris yang muat ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Baris dalam tempelan ini ({n}). Baris yang muat dalam tabel ({fit}). Baris sisanya ({extra}) tidak dapat ditambahkan sebagai baris baru: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='ID yang tidak cocok ({n}). Tetap tempel?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='Kurva pompa dimasukkan di <strong>Air</strong>, <st
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Bantuan kolom tabel';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Klik judul kolom</td><td>Pilih kolom</td></tr><tr><td>Ctrl+klik atau Shift+klik judul kolom lain</td><td>Tambah atau perluas pilihan kolom</td></tr><tr><td>Seret, atau gunakan <strong>Kelola kolom…</strong> pada menu klik-kanan atau menu ⋮</td><td>Pindahkan (urutkan ulang) kolom yang dipilih</td></tr><tr><td>Arahkan kursor ke sudut atas judul kolom, atau pilih atau Tab ke judul kolom</td><td>Menu ⋮ dan panah urutan.</td></tr><tr><td>Klik-kanan judul kolom atau menu ⋮ di sudut kanan atas judul kolom</td><td>Sembunyikan, <strong>Tampilkan semua</strong>, atau Kelola visibilitas dan urutan</td></tr><tr><td>Ikon panah di sudut kanan atas judul kolom</td><td>Urutkan berdasarkan kolom</td></tr><tr><td>Klik-kanan, menu ⋮ di sudut kanan atas judul kolom, atau Ctrl+Shift+V</td><td><strong>Tempel sebagai baris baru di akhir tabel</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Klik judul kolom</td><td>Pilih kolom</td></tr><tr><td>Ctrl+klik atau Shift+klik judul kolom lain</td><td>Tambah atau perluas pilihan kolom</td></tr><tr><td>Seret, atau gunakan <strong>Kelola kolom…</strong> pada menu klik-kanan atau menu ⋮</td><td>Pindahkan (urutkan ulang) kolom yang dipilih</td></tr><tr><td>Arahkan kursor ke sudut atas judul kolom, atau pilih atau Tab ke judul kolom</td><td>Menu ⋮ dan panah urutan.</td></tr><tr><td>Klik-kanan judul kolom atau menu ⋮ di sudut kanan atas judul kolom</td><td>Sembunyikan, <strong>Tampilkan semua</strong>, atau Kelola visibilitas dan urutan</td></tr><tr><td>Ikon panah di sudut kanan atas judul kolom</td><td>Urutkan berdasarkan kolom</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Pintasan keyboard tabel';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tombol panah</td><td>Navigasi.</td></tr><tr><td>Tab, Enter</td><td>Selesaikan entri dan pindah satu sel ke samping (Tab) atau ke bawah (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Pindah satu sel mundur (Shift+Tab) atau ke atas (Shift+Enter).</td></tr><tr><td>Shift+tombol panah</td><td>Perluas pilihan.</td></tr><tr><td>Ctrl+C</td><td>Salin pilihan.</td></tr><tr><td>Ctrl+D</td><td>Isi pilihan ke bawah mulai dari baris paling atas.</td></tr><tr><td>Ctrl+Enter</td><td>Isi pilihan dengan nilai sel aktif.</td></tr><tr><td>Ctrl+A</td><td>Pilih seluruh tabel.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Tempel sebagai baris baru di akhir tabel</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Beralih ke tab berikutnya atau sebelumnya, baik tabel maupun grafik.</td></tr><tr><td><strong>Delete</strong></td><td>Kosongkan sel aktif. Untuk mengosongkan rentang yang dipilih, klik kanan dan pilih <strong>Hapus</strong>.</td></tr><tr><td>F2</td><td>Buka sel untuk menyuntingnya.</td></tr><tr><td>Esc</td><td><strong>Batal</strong> untuk penyuntingan.</td></tr></tbody></table>';
+// The Ctrl+Shift+V | Paste as new rows row (R-311) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Tombol panah</td><td>Navigasi.</td></tr><tr><td>Tab, Enter</td><td>Selesaikan entri dan pindah satu sel ke samping (Tab) atau ke bawah (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Pindah satu sel mundur (Shift+Tab) atau ke atas (Shift+Enter).</td></tr><tr><td>Shift+tombol panah</td><td>Perluas pilihan.</td></tr><tr><td>Ctrl+C</td><td>Salin pilihan.</td></tr><tr><td>Ctrl+D</td><td>Isi pilihan ke bawah mulai dari baris paling atas.</td></tr><tr><td>Ctrl+Enter</td><td>Isi pilihan dengan nilai sel aktif.</td></tr><tr><td>Ctrl+A</td><td>Pilih seluruh tabel.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Beralih ke tab berikutnya atau sebelumnya, baik tabel maupun grafik.</td></tr><tr><td><strong>Delete</strong></td><td>Kosongkan sel aktif. Untuk mengosongkan rentang yang dipilih, klik kanan dan pilih <strong>Hapus</strong>.</td></tr><tr><td>F2</td><td>Buka sel untuk menyuntingnya.</td></tr><tr><td>Esc</td><td><strong>Batal</strong> untuk penyuntingan.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

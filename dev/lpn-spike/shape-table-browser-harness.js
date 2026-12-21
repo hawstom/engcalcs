@@ -251,13 +251,13 @@ async function main() {
 			ok('one Undo puts every row back', JSON.stringify(before.map((s) => [s.id, s.desc, s.closed, s.pts])) === JSON.stringify(back.map((s) => [s.id, s.desc, s.closed, s.pts])));
 			await P.keyboard.press('Control+y'); await h.settle(500);
 
-			// New rows: Ctrl+Shift+V on a cell adds them at the bottom, and touches nothing above.
+			// New rows: Ctrl+V on an ID cell adds a row with a new ID at the bottom, and touches nothing above (one Paste, the ID decides).
 			const mid = await h.shapes();
 			await h.setClip(tsv([['C4', 'Lot line', '0', ptsCell([['512000', '3456000'], ['512100', '3456000'], ['512100', '3456100']])]]));
-			await h.clickCell('A1', 'desc');
-			await P.keyboard.press('Control+Shift+V'); await h.settle(600);
+			await h.clickCell('A1', 'id');
+			await P.keyboard.press('Control+V'); await h.settle(600);
 			const S4 = await h.shapes();
-			ok('Ctrl+Shift+V adds C4', S4.length === 4 && S4.some((s) => s.id === 'C4' && s.pts.length === 3), JSON.stringify(S4.map((s) => s.id)) + ' / ' + await a.notice());
+			ok('Ctrl+V of a new ID adds C4', S4.length === 4 && S4.some((s) => s.id === 'C4' && s.pts.length === 3), JSON.stringify(S4.map((s) => s.id)) + ' / ' + await a.notice());
 			ok('...and leaves the others exactly as they were', mid.every((s) => JSON.stringify(s) === JSON.stringify(S4.find((x) => x.id === s.id))));
 			await P.keyboard.press('Control+z'); await h.settle(500);
 			ok('one Undo takes C4 away', (await h.shapes()).length === 3);
@@ -268,13 +268,13 @@ async function main() {
 			const before = JSON.stringify(await h.shapes());
 			await h.setClip(tsv([['D5', '', '0', ptsCell([['512000', '3456000']])], ['E6', '', '0', 'abc/def']]));
 			await h.clickCell('A1', 'id');
-			await P.keyboard.press('Control+Shift+V'); await h.settle(600);
+			await P.keyboard.press('Control+V'); await h.settle(600);
 			const note = await a.notice();
 			ok('no Shape was made', JSON.stringify(await h.shapes()) === before, note);
 			ok('...and the notice names row 2', /2/.test(note), note);
 			await h.setClip(tsv([['F7', 'no points', '0', '']]));
 			await h.clickCell('A1', 'id');
-			await P.keyboard.press('Control+Shift+V'); await h.settle(600);
+			await P.keyboard.press('Control+V'); await h.settle(600);
 			const note2 = await a.notice();
 			ok('a new row with no Points is refused, in its own words', note2.indexOf((await a.lang('lpn_pane_paste_shape_no_points')).replace('{row}', '1')) >= 0, note2);
 			// Perry's review: a refused Points cell says what it wanted, and Closed needs three points.
@@ -283,7 +283,7 @@ async function main() {
 				const was = JSON.stringify(await h.shapes());
 				await h.setClip(tsv([['G8', '', '0', bad]]));
 				await h.clickCell('A1', 'id');
-				await P.keyboard.press('Control+Shift+V'); await h.settle(600);
+				await P.keyboard.press('Control+V'); await h.settle(600);
 				const n = await a.notice();
 				ok('"' + bad + '" is refused, naming the X/Y format and the decimal point',
 					JSON.stringify(await h.shapes()) === was && n.indexOf(badPts.replace('{row}', '1').replace('{text}', bad).replace('{pair}', 'X/Y')) >= 0, n);
@@ -293,7 +293,7 @@ async function main() {
 				const was = JSON.stringify(await h.shapes());
 				await h.setClip(tsv([['H9', '', '1', ptsCell(B2)]]));
 				await h.clickCell('A1', 'id');
-				await P.keyboard.press('Control+Shift+V'); await h.settle(600);
+				await P.keyboard.press('Control+V'); await h.settle(600);
 				const n = await a.notice();
 				ok('a new closed row of two points is refused, with its reason', JSON.stringify(await h.shapes()) === was && n.indexOf(few) >= 0, n);
 			}
