@@ -591,3 +591,7 @@ The items under "For my wish list" in `assemblies-2026-10-23.md` (this folder), 
 
 - (2026-11-14) **Slim the transport to a clock plus Back, Play, Forward; Restart, End and speed go into a popover on the clock.** Small. Measured: gets the 1366 and 1280 laptop toolbar back to one row (canvas top 151 to 118 px) and halves the phone row. See `time-controls-2026-11-14.md`. Tag: OBSERVED on the numbers, SPECULATION on the popover's discoverability.
 - (2026-11-14) **Click or drag the `now` line on the Time series graph to seek.** Small to medium; a second door to the clock, zero toolbar cost. Tag: OBSERVED that the line exists, SPECULATION that people will try it.
+
+
+- Desktop Dark (SPECULATION): Desktop has no dark palette; a dark variant is the precondition for folding Desktop's shape into the default. Cost: one theme block plus contrast harness runs.
+- Measure (OBSERVED gap, Task 824 logging): once theme-of-the-day data exists, compare Desktop's cell against System's on calculate rate before choosing a default.
