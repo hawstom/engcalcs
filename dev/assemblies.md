@@ -111,10 +111,10 @@ link that reads back as a pipe; the group still restores.
   A pipe of length 0 already has resistance 0 (`lpnResistance`), so no solver change was needed beyond
   reporting velocity 0 and head loss 0.
 - **EPANET:** refuses a pipe of length 0 (error 211), so the model's pipe goes out as the stand-in a curveless
-  pump already uses: 0.01 m of twice the project's largest ordinary pipe's width (1000 mm when there is none) at C 150 (0.0000015 for Darcy-Weisbach, 0.008 for Manning). Its head loss
+  pump uses too (one helper, twice the widest ordinary pipe): 0.01 m of twice the project's largest ordinary pipe's width (1000 mm when there is none) at C 150 (0.0000015 for Darcy-Weisbach, 0.008 for Manning). Its head loss
   is about 1e-7 m at 100 L/s. Velocity and head loss are reported as 0 from the engine too. Not reported as a
   difference: it is exactly what was asked for.
-- **`.inp` export** writes the same stand-in row (0.01, then twice the widest ordinary pipe's diameter in the file's unit (40 in or 1000 mm if none), then C 150 and so on) and one
+- **`.inp` export** writes the same stand-in row (0.01, then twice the widest ordinary pipe's diameter in the file's unit (40 in or 1000 mm if none), then C 150 and so on; an imported virtual pipe not since edited writes its own stand-in diameter back as the file spelled it, `standDia`) and one
   `;VIRTUAL: id id ...` line next to the assembly lines. Import reads the line and marks those pipes virtual;
   the row's numbers are taken as written, so a second export is byte-identical. Plain EPANET sees a short, wide
   pipe: the loss is negligible but the 0.01 m of volume is not exactly zero, and says so here.

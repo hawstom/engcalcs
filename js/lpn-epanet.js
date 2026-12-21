@@ -598,11 +598,11 @@
 				} else {
 					// A pump with NO curve is our own concept: a lossless connection, the state
 					// every freshly drawn pump is in. EPANET has no such element, so it becomes a
-					// short, very wide, very smooth pipe -- head loss below solver tolerance.
+					// short, very smooth pipe twice the project's widest ordinary pipe (as a virtual pipe's stand-in) -- head loss below solver tolerance.
 					// This is an APPROXIMATION and the only one in this file; it is reported so
 					// the UI can say so rather than quietly diverging from the native solver.
 					pipes.push(' ' + link.id + '  ' + link.from + '  ' + link.to +
-						'  0.01  1000  ' + (method === 'dw' ? '0.0000015' : (method === 'manning' ? '0.008' : '150')) +
+						'  0.01  ' + Number((virtualStandInDiameter(model) * 1000).toPrecision(12)) + '  ' + (method === 'dw' ? '0.0000015' : (method === 'manning' ? '0.008' : '150')) +
 						'  0  ' + (link.status === 'closed' ? 'Closed' : 'Open'));
 					warnings.push({ code: 'pump-no-curve-as-pipe', ids: [link.id] });
 				}

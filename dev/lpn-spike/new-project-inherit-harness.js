@@ -164,6 +164,13 @@ console.log('== 5. the wizard opens on the Volume its US and SI buttons give =='
 	ok('an SI project opens the wizard on m3', vol() === 'm3', vol());
 	L.applyNewBoxPreset('us');
 	ok('the US button then gives gal', vol() === 'gal', vol());
+	setUnitSet('us');
+	L.applyUnitSelections({ lpn_u_length: 'ft', lpn_u_diameter: 'in', lpn_u_volume: 'acft' });
+	L.buildNewBoxUnits();
+	ok('a deliberate Volume (ac-ft) is kept by the wizard', vol() === 'acft', vol());
+	L.applyUnitSelections({ lpn_u_length: 'ft', lpn_u_diameter: 'in', lpn_u_volume: 'l' });
+	L.buildNewBoxUnits();
+	ok('a deliberate Volume (L) is kept by the wizard', vol() === 'l', vol());
 }
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall ok');

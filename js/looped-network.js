@@ -49956,7 +49956,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				_k: l.k || 0
 			};
 			if (l.desc) { out.desc = l.desc; }   // base-write: see the reservoir above
-			if (l.virtual === true) { out.virtual = true; }   // base-write: import builds Base; a `;VIRTUAL:` comment (Task 822)
+			if (l.virtual === true) { out.virtual = true; if (l.standDia) { out.standDia = l.standDia; } }   // base-write: import builds Base; a `;VIRTUAL:` comment (Task 822)
 			if (l.type === 'valve') {
 				// A PRV/PSV setting is a pressure and an FCV's a flow (js/lpn-inp.js's
 				// valveSettingUnit names which); a throttle's is dimensionless. The pressure is psi
@@ -56715,7 +56715,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// being cloned can hold the cubed Length unit instead of the preset's Volume: a project saved before the Volume selector
 	// existed, or imported from an .inp file, takes ft3 (applyUnitSelections()) so no typed MinVol changes meaning. That is
 	// right for that project and wrong as the starting point of a NEW one, which holds no typed volume to protect (a unit the
-	// wizard changes carries none across). So when the cloned Length unit is a preset's, the Volume row starts on that
+	// wizard changes carries none across). So when the cloned Volume is only that cubed-Length fallback and the Length unit is a preset's, the Volume row starts on that
 	// preset's Volume: what pressing its button gives, from the one preset table (EngCalcs.unitSets) the buttons use.
 	function seedNewBoxVolume(list) {
 		var len = null, vol = null, sets = EngCalcs.unitSets || {}, sys;
@@ -56724,6 +56724,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (u.name === 'lpn_u_volume') { vol = u; }
 		});
 		if (!len || !vol) { return; }
+		// Only a Volume the open project never chose: the cubed Length unit a legacy or imported project takes. A deliberate pick (acft, L, ft3 beside metres) is kept.
+		if (vol.sel.value !== EngCalcs.lpnCubedVolumeKey(len.sel.value, Array.prototype.map.call(vol.sel.options || [], function (o) { return o.value; }))) { return; }
 		function famOf(u) { return (u.sel.dataset && u.sel.dataset.family) || (u.sel.getAttribute && u.sel.getAttribute('data-family')) || ''; }
 		for (sys in sets) {
 			if (Object.prototype.hasOwnProperty.call(sets, sys) && sets[sys][famOf(len)] === len.sel.value && sets[sys][famOf(vol)] !== undefined) {
@@ -82179,7 +82181,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		input.disabled = !inBaseScenario();
 		input.addEventListener('change', function () {
 			saveUndoSnapshot();
-			if (input.checked) { l.virtual = true; } else { delete l.virtual; }   // base-write: the box is disabled outside Base
+			delete l.standDia; if (input.checked) { l.virtual = true; } else { delete l.virtual; }   // base-write: the box is disabled outside Base
 			paintLinkStatus(l);
 			scheduleSolve();
 			refreshPopupIfOpen();
