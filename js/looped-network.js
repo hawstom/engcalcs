@@ -88397,6 +88397,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				required: fireFlowRequiredFor(required),
 				residual: residual,
 				design: design,
+				// the model leaves out a junction no open pipe reaches; the document still draws it
+				unsupplied: true,
 				shouldStop: function () { return fireFlowStop; }
 			};
 		}
