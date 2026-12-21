@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "he",
-        "expected_key_count": 3506,
-        "delta_key_count": 260,
+        "expected_key_count": 3510,
+        "delta_key_count": 264,
         "english_changed_key_count": 123,
         "exempt_key_count": 40,
         "exempt_keys": [
@@ -167,6 +167,10 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+        "lpn_units_convert_drawn": "Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.",
+        "lpn_units_length_stayed": "The Length unit stayed {unit}.",
+        "lpn_field_pump_power": "Pump power",
+        "lpn_units_scn_settings": "Scenario settings",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
         "lpn_tool_zoom_selection_tip": "Fit the selected elements to the map window. Select one or more elements first.",
         "lpn_georef_confirm": "Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.",
@@ -429,6 +433,10 @@
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
         "lpn_units_convert_note": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+        "lpn_units_convert_drawn": "Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.",
+        "lpn_units_length_stayed": "The Length unit stayed {unit}.",
+        "lpn_field_pump_power": "Pump power",
+        "lpn_units_scn_settings": "Scenario settings",
         "lpn_units_zero_warn": "⚠ There are values ({n}) that would be converted to 0.",
         "lpn_tool_zoom_selection_tip": "Fit the selected elements to the map window. Select one or more elements first.",
         "lpn_georef_confirm": "Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.",
@@ -2173,6 +2181,74 @@
             }
         },
         "lpn_units_convert_note": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "ספיקה הנלקחת מהרשת בצומת זה. הזינו מספר שלילי עבור ספיקה המוזנת לרשת כאן.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "ערכים ({n}) משמעותם כעת {unit}. שום דבר לא נכתב מחדש.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_units_convert_drawn": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "ספיקה הנלקחת מהרשת בצומת זה. הזינו מספר שלילי עבור ספיקה המוזנת לרשת כאן.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "ערכים ({n}) משמעותם כעת {unit}. שום דבר לא נכתב מחדש.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_units_length_stayed": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "ספיקה הנלקחת מהרשת בצומת זה. הזינו מספר שלילי עבור ספיקה המוזנת לרשת כאן.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "ערכים ({n}) משמעותם כעת {unit}. שום דבר לא נכתב מחדש.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            }
+        },
+        "lpn_field_pump_power": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_demand_tip",
+                    "value": "ספיקה הנלקחת מהרשת בצומת זה. הזינו מספר שלילי עבור ספיקה המוזנת לרשת כאן.",
+                    "english": "Flows taken out of the network at this node. Enter a negative number for flow put into the network here."
+                },
+                "next_translated": {
+                    "key": "lpn_status_reinterpreted",
+                    "value": "ערכים ({n}) משמעותם כעת {unit}. שום דבר לא נכתב מחדש.",
+                    "english": "Values ({n}) now mean {unit}. Nothing was rewritten."
+                }
+            },
+            "tip": {
+                "key": "lpn_field_pump_power_tip",
+                "english": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other."
+            }
+        },
+        "lpn_units_scn_settings": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
@@ -4506,6 +4582,10 @@
                     "value": "יחסית למהירות הסיבוב ששימשה ליצירת עקומת הביצועים המפורסמת של המשאבה. מתעלמים ממנו (לא מוכפל) אם יש תבנית מהירות.",
                     "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
                 }
+            },
+            "label": {
+                "key": "lpn_field_pump_power",
+                "english": "Pump power"
             }
         },
         "lpn_inp_drop_pump_power_invalid": {
