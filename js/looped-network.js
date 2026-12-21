@@ -64753,7 +64753,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				warn = document.createElement('div');
 			q.style.fontWeight = 'bold';
 			if (unitConvertRefused(u.name)) {
-				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit; to convert them together with the drawing, use File, Convert as.');
+				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.');
 				body.appendChild(q);
 				return;
 			}

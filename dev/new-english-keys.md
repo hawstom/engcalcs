@@ -351,7 +351,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Press again to cycle to {forms}.
   _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
 - **`lpn_units_convert_drawn`**
-  > Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit; to convert them together with the drawing, use File, Convert as.
+  > Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.
   @@ NEEDS RULING
 - **`lpn_units_convert_note`**
   > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
@@ -475,7 +475,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**10 still to read**, of 10 new keys across 3 unmerged branch(es).
+**13 still to read**, of 13 new keys across 4 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -486,7 +486,9 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`570936b00`) — 10 new, 10 to read @@ NEEDS RULING
+### chore/batch-1221 (`9d69606ca`) — adds no English strings
+
+### feat/dem-ground (`26140f290`) — 13 new, 13 to read @@ NEEDS RULING
 
 - **`lpn_field_dem_follow`**
   > Follow DEM
@@ -503,14 +505,23 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_follow_unavailable`**
   > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
   @@ NEEDS RULING
+- **`lpn_pane_paste_by_column_tip`**
+  > Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.
+  @@ NEEDS RULING
+- **`lpn_pane_paste_check_undo`**
+  > Check what was pasted. Ctrl+Z undoes the paste.
+  @@ NEEDS RULING
 - **`lpn_pane_paste_refs_unknown`**
-  > Patterns not in this project: {ids}. Those cells were left as they were.
+  > Patterns not in this project: {ids}. Those cells were left unchanged.
   @@ NEEDS RULING
 - **`lpn_pane_paste_units_asis`**
-  > Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.
+  > Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.
   @@ NEEDS RULING
-- **`lpn_pane_paste_width`**
-  > Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.
+- **`lpn_pane_paste_width_differs`**
+  > Columns in this paste ({n}) differ from this table ({m}).
+  @@ NEEDS RULING
+- **`lpn_pane_paste_width_first`**
+  > Columns in this paste ({n}) were read as the first columns of this table: {cols}.
   @@ NEEDS RULING
 - **`lpn_paste_skip_pattern`**
   > Not pasted: {n} (the pattern is not in this project).
@@ -521,4 +532,4 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### feat/graph-signed-flow (`74aac1245`) — adds no English strings
 
-### fix/convert-drawn-length (`71c76d984`) — adds no English strings
+### fix/convert-drawn-length (`927d324c7`) — adds no English strings
