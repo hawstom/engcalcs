@@ -15093,7 +15093,9 @@ var EngCalcs = EngCalcs || {};
 	// The SOLVE keeps the sign: it is the model's truth and EPANET reports it the same way. This is
 	// a display rule and lives only here.
 	function shownFlow(q) { return typeof q === 'number' && !graphSignedFlow ? Math.abs(q) : q; }
-	// **THE TIME SERIES GRAPHS ARE THE ONE PLACE FLOW KEEPS ITS SIGN** (Tom, 2026-12-20, a user's request).
+	// **THE TIME SERIES GRAPHS KEEP FLOW'S SIGN** (Tom, 2026-12-20: "Mau asked that the Time Series graphs for Q show
+	// negative values (direction changes). I guess this is how EPANET does it. This sounds like a pretty easy change, and I
+	// am not opposed."). The scenario results table is the other signed reader (it compares scenarios, Tom 2026-10-19).
 	// A reversal is the event a flow-against-time chart exists to show, and EPANET's own report and
 	// its Graph window plot link flow signed (negative = from the end node to the start node, EPANET
 	// 2.2 Users Manual, "Link Flow"; velocity is |Q|/area and a pipe's head loss a magnitude there, so
@@ -15101,9 +15103,10 @@ var EngCalcs = EngCalcs || {};
 	// Properties and every statistic keep the magnitude and the arrow.
 	var graphSignedFlow = false;
 	function graphValueOf(frame, group, e, field) {
+		var was = graphSignedFlow;
 		graphSignedFlow = group === 'link' && field === 'flow';
 		try { return tsAsOfFrame(frame, function () { return colorValueOf(group, e, field); }); }
-		finally { graphSignedFlow = false; }
+		finally { graphSignedFlow = was; }
 	}
 	// Head loss is a LOSS, so it is a magnitude on a pipe or a valve for the same reason. A PUMP's is
 	// the head it ADDS, and it is shown as one, POSITIVE, under the name "Head" (Tom, 2026-10-02:
@@ -39969,6 +39972,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			nMeasured += s.measured.length;
 		});
+		// A measured flow file holds magnitudes and the flow line is signed, so a ring takes the sign the computed flow has
+		// at its time (interpolated between reporting steps); the Calibration box compares magnitudes and is unchanged.
+		if (group === 'link' && field === 'flow' && EngCalcs.lpnCalib && EngCalcs.lpnCalib.interp) {
+			series.forEach(function (s) {
+				var ts = s.points.map(function (p) { return p.t; }), ys = s.points.map(function (p) { return p.y; });
+				s.measured = s.measured.map(function (m) {
+					var c = EngCalcs.lpnCalib.interp(ts, ys, m.t);
+					return (typeof c === 'number' && c < 0) ? Object.assign({}, m, { v: -Math.abs(m.v) }) : m;
+				});
+			});
+		}
 		// **SAID BEFORE THE CHART IS MEASURED**, which is load-bearing and is Task 527's lesson
 		// restated: this line shares the panel with the chart and wraps on a narrow one, so writing
 		// it afterwards would take height off the host the chart had just been laid out for, and the
@@ -40039,8 +40053,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// zero would then spend its left half on hours the engine never reported.
 		xB = EngCalcs.lpnProfile.axisBounds(
 			frames.map(function (f) { return tsHours(f.t); }), { ticks: 5, maxTicks: 8, minSpan: 1 });
-		// A series that goes below zero (a reversing flow) keeps zero on the axis, so the reversal reads against it.
-		if (values.some(function (v) { return v < 0; })) { values.push(0); }
+		// A signed flow that crosses zero has zero inside its bounds already (they run from the lowest value to the highest);
+		// nothing is forced onto an axis, so a negative head or an all-negative series keeps its tight axis.
 		yB = EngCalcs.lpnProfile.seriesBounds(values, lay.y);
 		svg = el('svg', { viewBox: '0 0 ' + lay.w + ' ' + lay.h, class: 'lpn-profile-svg' }, host);
 		// **THE MARGINS FOLLOW THE INK** (Tom, 2026-10-19, on the Rounded theme's graph bubble: no margin
@@ -89640,7 +89654,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 							var one = got[e.id] = {};
 							qs.forEach(function (q) {
 								one[q[0]] = kind.group === 'node' ? colorNodeValue(e, q[0]) : colorLinkValue(e, q[0]);
-								// Flow is shown as a magnitude everywhere else; here it keeps the solver's sign,
+								// Flow is shown as a magnitude except here and in the Time series graphs (graphValueOf()); here it keeps the solver's sign,
 								// which is the only way to see a reversal between scenarios (Tom, 2026-10-19).
 								if (q[0] === 'flow' && kind.group === 'link' && typeof one[q[0]] === 'number' &&
 									lastSolveResult && lastSolveResult.flows && lastSolveResult.flows[e.id] < 0) {

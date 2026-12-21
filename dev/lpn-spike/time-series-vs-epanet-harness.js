@@ -17,6 +17,7 @@
 const fs = require('fs');
 const { ROOT, byId, setUnitSet, loadLoopedNetwork, warmEpanet } = require('./lpn-dom-stub.js');
 ['lpn-inp', 'lpn-patterns', 'lpn-epanet', 'lpn-time', 'lpn-native-msx', 'lpn-native-run', 'lpn-profile'].forEach((f) => require(ROOT + 'js/' + f + '.js'));
+Object.assign(global.EngCalcs, require(ROOT + 'js/lpn-calib.js'));
 const L = loadLoopedNetwork(
 	"\t\tdocFromInp: docFromInp, applyUnitSelections: applyUnitSelections,\n" +
 	"\t\tseedDefaultInputs: seedDefaultInputs, getDoc: function () { return doc; },\n" +
@@ -25,7 +26,7 @@ const L = loadLoopedNetwork(
 	"\t\ttsState: function () { return tsState; }, tsSeries: tsSeries, tsPicks: tsPicks, tsAsOfFrame: tsAsOfFrame,\n" +
 	"\t\tpgAvailable: pgAvailable, renderTimeSeries: renderTimeSeries,\n" +
 	"\t\tcolorValueOf: colorValueOf, unitFactor: unitFactor, linkById: linkById, nodeById: nodeById,\n" +
-	"\t\tsetSelectionList: setSelectionList, wirePane: wirePane, openPane: openPane,\n" +
+	"\t\tsetSelectionList: setSelectionList, wirePane: wirePane, openPane: openPane, calibFilesNow: calibFilesNow,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -160,6 +161,25 @@ async function chartChecks(frames, reversing) {
 	S.fields.link = 'velocity';
 	L.renderTimeSeries();
 	ok('velocity of the same link stays a magnitude with no zero line', L.tsSeries(frames)[0].points.every((p) => p.y === undefined || p.y >= 0) && chartEls('lpn-ts-zero').length === 0);
+	// An all-negative flow series is not forced to zero: the axis stays tight and no zero line is drawn.
+	const allNeg = reversing.filter((k) => { const y = series0(k); return y.length > 1 && y.every((v) => v < 0); })[0];
+	function series0(k) { S.fields.link = 'flow'; S.picks.link = [k]; return L.tsSeries(frames)[0].points.map((p) => p.y).filter((y) => y !== undefined); }
+	if (allNeg) {
+		const ys = series0(allNeg), yb = EC.lpnProfile.seriesBounds(ys, {});
+		L.renderTimeSeries();
+		ok('link ' + allNeg + ' flows backwards all run: its axis stops at zero and is not stretched up past it', yb.max <= 0 && yb.min < Math.min.apply(null, ys) + 1e-9, 'axis ' + yb.min + ' to ' + yb.max);
+	} else { console.log('  (no link flows backwards for the whole run here)'); }
+	// A measured flow file is unsigned: its ring takes the computed flow's sign, and the Calibration box keeps comparing magnitudes.
+	S.fields.link = 'flow'; S.picks.link = [id]; series0(id);
+	const neg = series[0].points.filter((p) => p.y < 0)[0];
+	L.calibFilesNow().flow = { name: 'f.csv', parsed: { order: [id], obs: [{ id: id, t: neg.t, v: Math.abs(neg.y) }] } };
+	L.renderTimeSeries();
+	const rings = chartEls('lpn-calib-ring');
+	ok('a measured flow ring sits on the reversed line, not on its mirror image', rings.length === 1, 'rings drawn: ' + rings.length);
+	const sv = []; (function w(e) { if (e && e.class === 'lpn-calib-ring') { sv.push(e); } (e && e.children || []).forEach(w); }(byId.lpn_ts_chart));
+	const lineYs = chartEls('lpn-ts-dot').filter((c) => String(c['data-reading'] || '').indexOf(String(neg.t === 0 ? '0:00' : '')) >= 0);
+	ok('and its drawn height is the line\'s own at that time (same y as the dot)', sv.length === 1 && chartEls('lpn-ts-dot').some((c) => Math.abs(+c.cy - +sv[0].cy) < 0.01), 'ring cy ' + (sv[0] && sv[0].cy));
+	delete L.calibFilesNow().flow;
 	// The signed read must not leak: the map's, Tables' and Properties' flow is the magnitude in every frame.
 	let mags = true;
 	frames.forEach((f) => { const v = L.tsAsOfFrame(f, () => L.colorValueOf('link', e, 'flow')); if (typeof v === 'number' && v < 0) { mags = false; } });
