@@ -237,8 +237,22 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			node.demand = base + q;
 			solves++;
 			return solveOnce(ctx.solve, ctx.model).then(function (r) {
-				return { q: q, result: r, pressure: r && r.pressures ? r.pressures[node.id] : undefined };
+				return { q: q, result: r, pressure: r && r.pressures ? r.pressures[node.id] : undefined,
+					deficit: r && r.demandDeficits && typeof r.demandDeficits[node.id] === 'number' ? r.demandDeficits[node.id] : 0 };
 			});
+		}
+
+		// **THE JUNCTION HOLDS ITS RESIDUAL ONLY IF IT IS ALSO GIVEN THE WHOLE FIRE FLOW.** Under a
+		// pressure-driven demand model a junction below its required pressure receives LESS than it
+		// asks for, and its pressure then sits at the residual while the hydrant delivers a fraction
+		// of what was drawn: a flow no pumper could take, reported as available (measured, Net3 with
+		// a 40 psi required pressure: 5,463 gpm more than EPANET with the fire taken in full). What
+		// the junction already could not receive with no fire (`restDeficit`) is not the fire's.
+		// Under a demand-driven model `deficit` is 0 and this is the pressure test alone.
+		var restDeficit = 0;
+		function holds(p) {
+			return p.pressure >= residual &&
+				p.deficit - restDeficit <= 1e-9 + 1e-6 * Math.abs(base + p.q);
 		}
 
 		// A trial that did not produce a trustworthy pressure is NAMED, never folded into the
@@ -265,6 +279,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			var problem = bad(rest);
 			if (problem) { return errorOut(problem, 0); }
 			rec.staticPressure = rest.pressure;
+			restDeficit = rest.deficit;
 
 			// Available fire flow is the flow at which this junction still holds the residual. If
 			// the residual is already unmet with nothing drawn, NO SUCH FLOW EXISTS -- the network
@@ -305,7 +320,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				if (problem2) { return errorOut(problem2, required); }
 				// THE COMPLIANCE VERDICT, from this one solve. Everything after it is arithmetic
 				// about how much MORE (or less) than the requirement is there.
-				rec.holdsAtRequired = (atReq.pressure >= residual);
+				rec.holdsAtRequired = holds(atReq);
 				rec.pressureAtRequired = atReq.pressure;
 				// **AND THE DESIGN READINGS, TAKEN AT THE REQUIRED FLOW, WHICH IS THE FLOW THE
 				// DESIGN QUESTION IS ASKED AT.** Taken whether or not the junction passes, and no
@@ -352,7 +367,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 
 					// The residual still holds at a flow past any real hydrant. Report AT LEAST the
 					// ceiling; never report the ceiling as though the search had found it.
-					if (top && top.pressure >= residual) {
+					if (top && holds(top)) {
 						rec.available = topQ;
 						if (topQ === maxFlow) {
 							rec.atLeast = true;
@@ -378,6 +393,20 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						lo = 0; loPressure = rest.pressure; hi = (topQ < required) ? topQ : required;
 					}
 
+					// **A BRACKET'S MIDPOINT IS ARBITRARY, SO A MIDPOINT THAT WILL NOT SETTLE IS NOT THE
+					// JUNCTION'S ANSWER.** A valve sitting on the edge of changing state can leave the
+					// built-in solver cycling at one exact flow while the flows either side settle (the
+					// audit's seed 9: a PSV at 0.288 m3/s, every neighbouring flow converged). The probe
+					// is moved a few percent of the bracket and tried again, twice at most; the flows at
+					// the ends (rest, required, ceiling) are fixed by the question and are never moved.
+					function midProbe(k) {
+						var q = (lo + hi) / 2 + (hi - lo) * [0, 0.03, -0.045][k];
+						return probe(q).then(function (p) {
+							var b = bad(p);
+							if (b && b.code === CODES.NO_CONVERGENCE && k < 2) { return midProbe(k + 1); }
+							return p;
+						});
+					}
 					function step() {
 						var aborted = null;
 						if (hi - lo <= ctx.flowTol * maxFlow) {
@@ -388,10 +417,10 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 							rec.solves = solves;
 							return finish(rec);
 						}
-						return probe((lo + hi) / 2).then(function (p) {
+						return midProbe(0).then(function (p) {
 							var b = bad(p);
 							if (b) { aborted = b; return errorOut(aborted, p.q); }
-							if (p.pressure >= residual) { lo = p.q; loPressure = p.pressure; }
+							if (holds(p)) { lo = p.q; loPressure = p.pressure; }
 							else { hi = p.q; }
 							return step();
 						});
@@ -444,6 +473,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *                taken are returned, and `stopped` says so -- a stopped sweep is a partial
 	 *                answer, never a discarded one.
 	 *   yield        function() -> Promise, called between junctions. See defaultYield().
+ *   unsupplied   true: an id the model does not hold is a junction with no water (see next()), not an error.
 	 *
 	 * The result set carries { ok, results, byId, counts, order, solves, stopped, residual,
 	 * lossAccounting, isoCap }.
@@ -554,7 +584,18 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// skipped. A sweep that silently tested fewer junctions than it was asked to would
 			// report a clean system by leaving out the part that is not.
 			if (!node) {
-				record({ id: ids[k], state: STATES.ERROR, code: CODES.UNKNOWN_NODE, solves: 0 });
+				// **A JUNCTION THE CALLER SAYS IS IN THE PROJECT BUT THE MODEL LEFT OUT HAS NO WATER TO
+				// GIVE** (`options.unsupplied`): the model drops a junction no open pipe reaches, one behind
+				// a closed pipe or on no pipe at all, and EPANET prints such a junction at about -1e7 m of
+				// head. That is a junction below the residual with nothing drawn, which is a FAIL with no
+				// number, not an unknown node. A bare call, with ids the caller never owned, still gets the
+				// error.
+				if (opts.unsupplied) {
+					record({ id: ids[k], required: ctx.requiredFor(ids[k]), residual: residual, state: STATES.FAIL,
+						code: CODES.BELOW_AT_REST, unsupplied: true, solves: 0 });
+				} else {
+					record({ id: ids[k], state: STATES.ERROR, code: CODES.UNKNOWN_NODE, solves: 0 });
+				}
 				return next(k + 1);
 			}
 			if (node.type !== 'junction') {

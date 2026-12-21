@@ -275,6 +275,39 @@ function starveModel() {
 	ok('the counts still add up', set.counts.pass + set.counts.fail + set.counts.design +
 		set.counts.error === 3);
 
+	// A junction the model left out (no open pipe reaches it) is a junction with no water when the caller says so: a fail with no number.
+	set = await EC.lpnFireFlowSweep(starveModel(), {
+		solve: nativeSolve, junctions: ['nowhere', 'A'], required: gpm(30), residual: residual, unsupplied: true, yield: noYield
+	});
+	ok('a junction no open pipe reaches fails below the residual at rest, not as an unknown node',
+		set.byId['nowhere'].state === S.FAIL && set.byId['nowhere'].code === C.BELOW_AT_REST && set.byId['nowhere'].available === undefined &&
+		set.counts.error === 0, set.byId['nowhere'].code);
+
+	// A pressure-driven junction that holds the residual but is given less than it asks for does not hold it (audit 14): a stand-in solver
+	// whose pressure is fine at every flow and whose demand is short once the fire draws more than 40 L/s.
+	{
+		const short = (m) => { const r = nativeSolve(m), n = m.nodes.filter((x) => x.id === 'J')[0], q = n.demand; r.demandDeficits = { J: Math.max(0, q - 0.04) }; return r; };
+		const baseJ = anchorModel().nodes.filter((x) => x.id === 'J')[0].demand || 0;
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: short, junctions: ['J'], required: 0.01, residual: 1, yield: noYield });
+		rec = set.byId['J'];
+		ok('available flow stops where the junction is no longer given the fire flow (about 40 L/s, not the ceiling)',
+			!rec.atLeast && Math.abs(rec.available - (0.04 - baseJ)) < 1e-4 * EC.lpnFireFlowDefaults.maxFlow * 1.01 + 1e-9, rec.available);
+	}
+	// A midpoint at which the solver will not settle is moved, not the junction's answer (audit 14).
+	{
+		let stuck = 0, calls = 0;
+		const flakyFrom = (firstBad, lastBad) => (m) => { const r = nativeSolve(m); calls++; if (calls >= firstBad && calls <= lastBad) { stuck++; r.converged = false; } return r; };
+		const flaky = flakyFrom(4, 5);   // calls 1 to 3 are rest, required and ceiling; 4 is the first midpoint and 5 its first retry
+		const base = await EC.lpnFireFlowSweep(anchorModel(), { solve: nativeSolve, junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: flaky, junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
+		ok('a probe that does not converge is retried a little off, and the answer stays', set.byId['J'].state !== S.ERROR &&
+			Math.abs(set.byId['J'].available - base.byId['J'].available) <= EC.lpnFireFlowDefaults.flowTol * EC.lpnFireFlowDefaults.maxFlow * 1.01,
+			set.byId['J'].code + ' ' + set.byId['J'].available + ' vs ' + base.byId['J'].available + ' (stuck probes ' + stuck + ')');
+		calls = 0;
+		set = await EC.lpnFireFlowSweep(anchorModel(), { solve: flakyFrom(4, 6), junctions: ['J'], required: gpm(500), residual: residual, yield: noYield });
+		ok('and a junction that will not settle at three flows in a row is still an error, named', set.byId['J'].state === S.ERROR && set.byId['J'].code === C.NO_CONVERGENCE, set.byId['J'].code);
+	}
+
 	// A network with no head loss to speak of: the residual still holds at the search ceiling, so
 	// the ceiling is reported as a floor under the answer and never as the answer.
 	const fat = anchorModel();
