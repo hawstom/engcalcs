@@ -2521,6 +2521,7 @@ EngCalcs.pageConfig = {
 	lpn_paste_skip_valve: <?=json_encode($ec_lang['lpn_paste_skip_valve'])?>,
 	lpn_paste_skip_pattern: <?=json_encode($ec_lang['lpn_paste_skip_pattern'])?>,
 	lpn_pane_paste_width_differs: <?=json_encode($ec_lang['lpn_pane_paste_width_differs'])?>,
+	lpn_pane_paste_width_first: <?=json_encode($ec_lang['lpn_pane_paste_width_first'])?>,
 	lpn_pane_paste_check_undo: <?=json_encode($ec_lang['lpn_pane_paste_check_undo'])?>,
 	lpn_pane_paste_units_asis: <?=json_encode($ec_lang['lpn_pane_paste_units_asis'])?>,
 	lpn_find_scope: <?=json_encode($ec_lang['lpn_find_scope'])?>,

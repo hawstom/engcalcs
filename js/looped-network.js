@@ -31482,15 +31482,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	// A renamed element keeps its row where it was (Tom, 2026-12-20, pasting Net1's junctions over Net3's: "I can't see any evidence in the table of a paste"):
-	// the remembered order is by ID, so without this a renamed row fell to the bottom of the table, away from where the paste or the typing put it.
+	// the remembered order is by ID, so without this a renamed row fell to the bottom of the table, away from where the paste or the typing put it. A Show
+	// scenarios row is keyed element ID + scenario (paneScnRowKey()), so each of its rows is re-keyed; the selection follows the element too.
 	function paneOrderRenamed(group, oldId, newId) {
+		function rekey(k) {
+			var i = String(k).indexOf(PANE_SCN_SEP);
+			if (paneRowElId(k) !== oldId) { return k; }
+			return i < 0 ? newId : paneScnRowKey(newId, String(k).slice(i + 1));
+		}
 		paneTables().forEach(function (s) {
 			if (s.group !== group) { return; }
 			['orderIds', 'lastOrderIds'].forEach(function (k) {
-				var a = s[k], i = a ? a.indexOf(oldId) : -1;
-				if (i >= 0) { a = a.slice(); a[i] = newId; s[k] = a; }
+				var a = s[k];
+				if (a && a.some(function (x) { return paneRowElId(x) === oldId; })) { s[k] = a.map(rekey); }
 			});
+			if (s.sel) { s.sel.aId = rekey(s.sel.aId); s.sel.fId = rekey(s.sel.fId); }
 		});
+		undoNoteRename(group, oldId, newId);
 	}
 	function paneFilterQuery(spec) {
 		return (spec && paneFilters[spec.id]) ? paneFilters[spec.id] : '';
@@ -35905,18 +35913,39 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return { refused: true, errors: errors, wrote: 0, created: 0 };
 	}
 	/**
-	 * **A PASTE BY POSITION OF ANOTHER WIDTH IS PASTED, THEN WARNED ABOUT** (Tom, 2026-12-20: *"Could and should we limit our responsibility to nothing more
-	 * than warnings and suggestions?"*). A copy that carries this page's column keys, or a heading line, lands by column; anything else is read by position, as a
-	 * spreadsheet reads it, and nothing is asked first. Where its rows start in the first column, or run past the last one, and its width is not the table's
-	 * from where it starts, the paste's own report says the two counts and the way back (one Ctrl+Z, the paste being one undo step).
+	 * **A PASTE BY POSITION OF ANOTHER WIDTH IS PASTED, THEN SAID** (Tom, 2026-12-20: *"Could and should we limit our responsibility to nothing more
+	 * than warnings and suggestions?"*). Where a column map is produced (this page's column keys, or a heading line it recognises by name) a paste lands
+	 * by column and nothing is said; anything else, an unrecognised heading line included, is read by position, as a spreadsheet reads it, and nothing is
+	 * asked first. Its width is compared with the table's columns from where it starts (the Show scenarios column left out): narrower from the first
+	 * column is said as information (which columns it was read as: the ordinary ID, X, Y sheet); wider, or another width from the first column that
+	 * is not narrower, is warned about with the way back (one Ctrl+Z, the paste being one undo step). The same sentence leads any question the paste
+	 * asks before writing, and follows the reasons of a refusal.
 	 */
+	// A narrower paste from the first column, as information: which of the table's columns its cells went to, named as the headings name them.
+	function paneWidthFirstSentence(n, readCols) {
+		var pc = EngCalcs.pageConfig || {};
+		return String(pc.lpn_pane_paste_width_first || 'Columns in this paste ({n}) were read as the first columns of this table: {cols}.').split('{n}').join(String(n))
+			.split('{cols}').join(readCols.map(function (c) { return paneHeadingText(c); }).join(', '));
+	}
+	// The cells of a paste by position laid over the table's columns from `box.c0` with the Show scenarios column stepped over, in paneRemapByKeys()'s
+	// shape (that column a skip); null where no such column lies inside the block. Cells past the last column stay past it, and are counted as dropped.
+	function panePositionSansScn(cols, box, cells, srcCols) {
+		var map = [], skips = {}, i = box.c0, k = 0, any = false;
+		while (k < srcCols) {
+			if (i < cols.length && cols[i].key === 'scn_name') { skips[i - box.c0] = true; map.push(-1); any = true; i++; continue; }
+			map.push(k++); i++;
+		}
+		if (!any) { return null; }
+		return { skips: skips, width: map.length, cells: cells.map(function (l) { return map.map(function (j) { return j < 0 ? undefined : l[j]; }); }) };
+	}
 	function paneWidthSentence(n, m) {
 		var pc = EngCalcs.pageConfig || {};
 		return String(pc.lpn_pane_paste_width_differs || 'Columns in this paste ({n}) differ from this table ({m}).').split('{n}').join(String(n)).split('{m}').join(String(m));
 	}
-	function paneAskIdChanges(spec, raw, n) {
+	// `widthSay`, the paste's width sentence, leads each question, so the clerk knows it before answering.
+	function paneAskIdChanges(spec, raw, n, widthSay) {
 		var pc = EngCalcs.pageConfig || {},
-			text = String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace(/\{n\}/g, String(n));
+			text = (widthSay ? widthSay + ' ' : '') + String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace(/\{n\}/g, String(n));
 		openDialog(function (body) {
 			var p = document.createElement('p');
 			p.style.margin = '0';
@@ -35928,7 +35957,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		]);
 		return { asked: true, idChanges: n };
 	}
-	function paneAskOverflow(spec, raw, n, extra) {
+	function paneAskOverflow(spec, raw, n, extra, widthSay) {
 		var pc = EngCalcs.pageConfig || {}, fit = n - extra,
 			check = panePasteAt(spec, raw, { overflow: 'check', raw: raw }), errs = (check && check.errors) || [],
 			say = function (t) {
@@ -35943,6 +35972,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			text = say(pc.lpn_pane_paste_overflow ||
 				'Rows in this paste ({n}). Rows that fit in the table ({fit}). Add the other rows ({extra}) as new rows at the bottom?');
 		}
+		if (widthSay) { text = widthSay + ' ' + text; }
 		buttons = [];
 		if (!errs.length) {
 			buttons.push({ label: say(pc.lpn_pane_paste_overflow_add || 'Add rows ({extra})'),
@@ -36013,9 +36043,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!srcCols) { return null; }
 		gap = paneRemapByKeys(spec, cols, box, cells, clip) || { skips: {} };
 		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
-		// By position (no map, no heading line), rows starting in the first column or running past the last, of another width: pasted, and warned about after.
-		var room = cols.length - box.c0,
-			widthWarn = (!clip && !lineOffset && srcCols > 1 && srcCols !== room && (box.c0 === 0 || srcCols > room)) ? paneWidthSentence(srcCols, room) : '';
+		// A column map was produced (the copy's keys or a heading line remapped it, or its keys are this table's own columns from here, in order): by column,
+		// nothing to say. Anything else is by position, and its width is compared with the table's columns from where it starts, the Show scenarios column left out.
+		var mapped = !!(gap.cells || (clip && clip.keys.every(function (k, i) { return cols[box.c0 + i] && cols[box.c0 + i].key === k; }))),
+			readCols = cols.slice(box.c0).filter(function (c) { return c.key !== 'scn_name'; }),
+			room = readCols.length, pasteCols = srcCols, widthWarn = '', widthNote = '';
+		if (!mapped && pasteCols > 1 && pasteCols !== room) {
+			if (pasteCols < room && box.c0 === 0) { widthNote = paneWidthFirstSentence(pasteCols, readCols.slice(0, pasteCols)); }
+			else if (box.c0 === 0 || pasteCols > room) { widthWarn = paneWidthSentence(pasteCols, room); }
+		}
+		// By position, the Show scenarios column holds nothing to paste into: the cells step over it.
+		if (!mapped && !gap.cells && spec.scnRows) {
+			var sansScn = panePositionSansScn(cols, box, cells, srcCols);
+			if (sansScn) { gap = sansScn; cells = gap.cells; srcCols = gap.width; }
+		}
+		var widthSay = widthWarn || widthNote;
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
 		extra = Math.max(0, box.r0 + nRows - rows.length);
@@ -36029,14 +36071,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!opts.append && overflow !== 'check') {
 			var renames = paneIdRenames(spec, rows, cols, box, cells, nRows, nCols, srcRows, srcCols),
 				renameErrs = paneRenameErrors(spec, renames, lineOffset);
-			if (renameErrs.length) { return paneRefuse(renameErrs, widthWarn); }
+			if (renameErrs.length) { return paneRefuse(renameErrs, widthSay); }
 			if (spec.group === 'shape') {
 				var shapeErrs = paneShapeUpdateErrors(rows, cols, box, cells, nRows, nCols, srcRows, srcCols, lineOffset);
-				if (shapeErrs.length) { return paneRefuse(shapeErrs, widthWarn); }
+				if (shapeErrs.length) { return paneRefuse(shapeErrs, widthSay); }
 			}
-			if (!overflow && !opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length); }
+			if (!overflow && !opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length, widthSay); }
 		}
-		if (mayAsk && extra) { return paneAskOverflow(spec, opts.raw, nRows, extra); }
+		if (mayAsk && extra) { return paneAskOverflow(spec, opts.raw, nRows, extra, widthSay); }
 		// The new rows, read and judged before anything is written.
 		if (canCreate) {
 			for (r = 0; r < nRows; r++) {
@@ -36057,7 +36099,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (overflow === 'check') { return { check: true, errors: plan.errors }; }
 				// **NOTHING WAS WRITTEN, AND IT SAYS WHICH ROWS AND WHY.** The first five, and a count
 				// of the rest: a notice line holding four hundred reasons helps nobody.
-				if (plan.errors.length) { return paneRefuse(plan.errors, widthWarn); }
+				if (plan.errors.length) { return paneRefuse(plan.errors, widthSay); }
 			}
 		}
 		if (overflow === 'check') { return { check: true, errors: [] }; }
@@ -36102,13 +36144,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// **THE NEW ROWS STAY SELECTED**, from where the paste began to the last one made, so the
 		// clerk is looking at what they just added rather than at the row above it.
 		// **AND SO DO THE ROWS IT WROTE OVER** (Tom, 2026-12-20: *"I can't see any evidence in the table of a paste"*), brought into view: a paste is seen where it landed.
+		// The keys are read back AFTER the write: a rename re-keyed its rows (and a Show scenarios row's key carries the element ID), in the same places.
+		var rowsNow = paneTableRowsInOrder(spec);
 		if (created.length) {
-			firstId = box.r0 < rows.length ? rows[box.r0].id : created[0];
+			firstId = box.r0 < rows.length && rowsNow[box.r0] ? rowsNow[box.r0].id : created[0];
 			spec.sel = { aId: firstId, aKey: cols[box.c0].key,
 				fId: created[created.length - 1], fKey: cols[Math.min(cols.length - 1, box.c0 + nCols - 1)].key };
-		} else if (wrote) {
-			spec.sel = { aId: rows[box.r0].id, aKey: cols[box.c0].key,
-				fId: rows[Math.min(rows.length - 1, box.r0 + nRows - 1)].id, fKey: cols[Math.min(cols.length - 1, box.c0 + nCols - 1)].key };
+		} else if (wrote && rowsNow[box.r0]) {
+			spec.sel = { aId: rowsNow[box.r0].id, aKey: cols[box.c0].key,
+				fId: rowsNow[Math.min(rowsNow.length - 1, box.r0 + nRows - 1)].id, fKey: cols[Math.min(cols.length - 1, box.c0 + nCols - 1)].key };
 		}
 		renderPaneTable(spec);
 		if ((created.length || wrote) && spec.tds && spec.tds[spec.sel.aId] && spec.tds[spec.sel.aId][spec.sel.aKey]) {
@@ -36129,11 +36173,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (clip && clip.unitNotes && clip.unitNotes.length) {
 			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.').split('{cols}').join(clip.unitNotes.join(', '));
 		}
-		// The width warning follows the counts, with the way back where something was written.
+		// The width sentence follows the counts: a warning carries the way back where something was written; the narrower-from-the-first-column note is information.
 		if (widthWarn && (wrote || created.length)) {
 			widthWarn += ' ' + kbdWords(String(pc.lpn_pane_paste_check_undo || 'Check what was pasted. Ctrl+Z undoes the paste.'));
 		}
-		if (widthWarn) { pasteTail = ' ' + widthWarn + pasteTail; }
+		if (widthWarn || widthNote) { pasteTail = ' ' + (widthWarn || widthNote) + pasteTail; }
 		if (created.length) {
 			setNotice(String(refused + dropped
 				? (pc.lpn_pane_pasted_rows_skipped || 'Pasted rows ({n}). Rows added to the network ({created}). Cells not changed ({skipped}).')
@@ -36146,7 +36190,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', String(wrote))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		}
-		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, widthDiffers: !!widthWarn };
+		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, widthDiffers: !!widthWarn, widthNoted: !!widthNote };
 	}
 	/**
 	 * **CTRL+D FILLS DOWN THE TOP ROW OF A MULTI-ROW SELECTION**, the spreadsheet convention Excel
@@ -36910,9 +36954,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				/*
 				 * **BUT A PULL-DOWN OPENS ON THE SECOND PRESS, NOT THE FIRST** (Tom, 2026-12-20: ZZ9 copied, a Demand pattern cell clicked, Ctrl+V: "No message
 				 * and no paste"). An open list holds the keyboard, so the Ctrl+V went to the list and the page never saw it. The first press selects the cell, as
-				 * in a spreadsheet; a press on the pull-down that is already the current cell opens its list, as before.
+				 * in a spreadsheet; a press on the pull-down that is already the current cell (the selection, which outlives a redraw) opens its list, as before.
 				 */
-				if (focusable && focusable.tagName === 'SELECT' && focusable !== activeElementSafe()) {
+				if (focusable && focusable.tagName === 'SELECT' && !(spec.sel && spec.sel.aId === td._lpnPaneId && spec.sel.aKey === td._lpnPaneKey &&
+						spec.sel.fId === spec.sel.aId && spec.sel.fKey === spec.sel.aKey)) {
 					e.preventDefault();
 					if (focusable.focus) { focusable.focus(); }
 					return;
@@ -82900,6 +82945,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function counterSnapshot(snap) {
 		var back = makeUndoSnapshot();
 		if (snap.reversedLinks) { back.reversedLinks = snap.reversedLinks; }
+		if (snap.restoreRenames) { back.restoreRenames = snap.restoreRenames.slice().reverse().map(function (r) { return [r[0], r[2], r[1]]; }); }
 		if (snap.project) { back.project = JSON.parse(JSON.stringify(project)); }
 		if (snap.settingPaths) {
 			back.settingPaths = snap.settingPaths.map(function (e) { return { path: e.path, value: settingProjectGet(e.path) }; });
@@ -82939,18 +82985,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	// Puts the page back to one snapshot, for undo() and redo() alike.
-	// **AN UNDONE RENAME PUTS THE ROW BACK WHERE IT WAS**, as the rename kept it (paneOrderRenamed()). A rename leaves an element at its index in
-	// doc.nodes/doc.links, so an index whose ID differs on the two sides, with neither ID found on the other side, is that element renamed; an
-	// element added or deleted shifts the rest, and those IDs are found on both sides and left alone.
-	function undoKeepRenamedRows(idsWere) {
-		[['node', doc.nodes], ['link', doc.links]].forEach(function (g) {
-			var was = idsWere[g[0]], now = g[1].map(function (e) { return e.id; }), wasSet = {}, nowSet = {}, i;
-			was.forEach(function (id) { wasSet[id] = 1; });
-			now.forEach(function (id) { nowSet[id] = 1; });
-			for (i = 0; i < Math.min(was.length, now.length); i++) {
-				if (was[i] !== now[i] && !nowSet[was[i]] && !wasSet[now[i]]) { paneOrderRenamed(g[0], was[i], now[i]); }
-			}
-		});
+	// **AN UNDONE RENAME PUTS THE ROW BACK WHERE IT WAS**, as the rename kept it (paneOrderRenamed()). Each rename is written on the undo step it belongs
+	// to (the one its edit just took) as the re-keying that restoring that step needs, last rename first; the Redo step gets the same list turned round.
+	var undoReplaying = false;
+	function undoNoteRename(group, oldId, newId) {
+		var top = undoStack[undoStack.length - 1];
+		if (undoReplaying || !top) { return; }
+		(top.restoreRenames = top.restoreRenames || []).unshift([group, newId, oldId]);
+	}
+	function undoReplayRenames(list) {
+		undoReplaying = true;
+		try { (list || []).forEach(function (r) { paneOrderRenamed(r[0], r[1], r[2]); }); } finally { undoReplaying = false; }
 	}
 	function restoreUndoSnapshot(snap) {
 		undoRestoreGen++;   // a refill still on its way was for a state that is gone
@@ -82963,10 +83008,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var wasAt = {}, scnSettingsWere = scenarioSettingsSignature(), scnSettingsChanged,
 			heldViewWas = heldView(activeScenario()), heldViewNow;
 		doc.nodes.forEach(function (n) { wasAt[n.id] = nodeDrawX(n) + ',' + nodeDrawY(n); });
-		var idsWere = { node: doc.nodes.map(function (n) { return n.id; }), link: doc.links.map(function (l) { return l.id; }) };
 		doc = snap.state.doc;
 		scenarios = snap.state.scenarios;
-		undoKeepRenamedRows(idsWere);
+		undoReplayRenames(snap.restoreRenames);
 		// A step that put back a scenario's own setting (a Clear override in the Settings box or
 		// table, a held view) redraws what a setting edit redraws, as a project setting's step does.
 		scnSettingsChanged = scenarioSettingsSignature() !== scnSettingsWere;
