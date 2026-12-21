@@ -91,7 +91,7 @@ setUnitSet('us');
 	// anywhere saying so -- unitChangeNeedsDialog() finds nothing to count. Velocity decides one: the
 	// velocity warning limit (Task 864), a Settings number typed in it.
 	ok('lpn_u_gradient decides no typed field -- it was never an input', L.unitServes('lpn_u_gradient').length === 0);
-	ok('lpn_u_velocity decides exactly one typed field: the velocity warning limit', L.unitServes('lpn_u_velocity').join() === 'Velocity warning limit', L.unitServes('lpn_u_velocity').join());
+	ok('lpn_u_velocity decides the velocity warning limit, and a scenario\'s own', L.unitServes('lpn_u_velocity').join() === 'Velocity warning limit,' + global.EngCalcs.pageConfig.lpn_units_scn_settings, L.unitServes('lpn_u_velocity').join());
 	['lpn_u_length', 'lpn_u_diameter', 'lpn_u_roughness', 'lpn_u_elevhead', 'lpn_u_pressure',
 		'lpn_u_flow', 'lpn_u_volume'].forEach(n =>
 		ok(n + ' names the fields it decides', L.unitServes(n).length > 0,

@@ -15092,7 +15092,22 @@ var EngCalcs = EngCalcs || {};
 	// is why the extrema badges read these functions too.
 	// The SOLVE keeps the sign: it is the model's truth and EPANET reports it the same way. This is
 	// a display rule and lives only here.
-	function shownFlow(q) { return typeof q === 'number' ? Math.abs(q) : q; }
+	function shownFlow(q) { return typeof q === 'number' && !graphSignedFlow ? Math.abs(q) : q; }
+	// **THE TIME SERIES GRAPHS KEEP FLOW'S SIGN** (Tom, 2026-12-20: "Mau asked that the Time Series graphs for Q show
+	// negative values (direction changes). I guess this is how EPANET does it. This sounds like a pretty easy change, and I
+	// am not opposed."). The scenario results table is the other signed reader (it compares scenarios, Tom 2026-10-19).
+	// A reversal is the event a flow-against-time chart exists to show, and EPANET's own report and
+	// its Graph window plot link flow signed (negative = from the end node to the start node, EPANET
+	// 2.2 Users Manual, "Link Flow"; velocity is |Q|/area and a pipe's head loss a magnitude there, so
+	// those two stay as they are). Set only around a graph read by graphValueOf(); the map, Tables,
+	// Properties and every statistic keep the magnitude and the arrow.
+	var graphSignedFlow = false;
+	function graphValueOf(frame, group, e, field) {
+		var was = graphSignedFlow;
+		graphSignedFlow = group === 'link' && field === 'flow';
+		try { return tsAsOfFrame(frame, function () { return colorValueOf(group, e, field); }); }
+		finally { graphSignedFlow = was; }
+	}
 	// Head loss is a LOSS, so it is a magnitude on a pipe or a valve for the same reason. A PUMP's is
 	// the head it ADDS, and it is shown as one, POSITIVE, under the name "Head" (Tom, 2026-10-02:
 	// "the industry term is pump 'Head', not 'Head gain'"; the negative number is only the solver's
@@ -39539,7 +39554,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				id: id,
 				color: LPN_TS_COLORS[k % LPN_TS_COLORS.length],
 				points: frames.map(function (f) {
-					var v = tsAsOfFrame(f, function () { return colorValueOf(group, e, field); });
+					var v = graphValueOf(f, group, e, field);
 					return { t: f.t, y: (typeof v === 'number' && isFinite(v)) ? v : undefined };
 				})
 			};
@@ -39957,6 +39972,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			nMeasured += s.measured.length;
 		});
+		// A measured flow file holds magnitudes and the flow line is signed, so a ring takes the sign the computed flow has
+		// at its time (interpolated between reporting steps); the Calibration box compares magnitudes and is unchanged.
+		if (group === 'link' && field === 'flow' && EngCalcs.lpnCalib && EngCalcs.lpnCalib.interp) {
+			series.forEach(function (s) {
+				var ts = s.points.map(function (p) { return p.t; }), ys = s.points.map(function (p) { return p.y; });
+				s.measured = s.measured.map(function (m) {
+					var c = EngCalcs.lpnCalib.interp(ts, ys, m.t);
+					return (typeof c === 'number' && c < 0) ? Object.assign({}, m, { v: -Math.abs(m.v) }) : m;
+				});
+			});
+		}
 		// **SAID BEFORE THE CHART IS MEASURED**, which is load-bearing and is Task 527's lesson
 		// restated: this line shares the panel with the chart and wraps on a narrow one, so writing
 		// it afterwards would take height off the host the chart had just been laid out for, and the
@@ -40027,6 +40053,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// zero would then spend its left half on hours the engine never reported.
 		xB = EngCalcs.lpnProfile.axisBounds(
 			frames.map(function (f) { return tsHours(f.t); }), { ticks: 5, maxTicks: 8, minSpan: 1 });
+		// A signed flow that crosses zero has zero inside its bounds already (they run from the lowest value to the highest);
+		// nothing is forced onto an axis, so a negative head or an all-negative series keeps its tight axis.
 		yB = EngCalcs.lpnProfile.seriesBounds(values, lay.y);
 		svg = el('svg', { viewBox: '0 0 ' + lay.w + ' ' + lay.h, class: 'lpn-profile-svg' }, host);
 		// **THE MARGINS FOLLOW THE INK** (Tom, 2026-10-19, on the Rounded theme's graph bubble: no margin
@@ -40061,6 +40089,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			tsText(svg, box.left - 5, Y(v) + 3, String(plainRound(v, 2)),
 				{ class: 'lpn-profile-tick', 'text-anchor': 'end' });
 		});
+		if (yB.min < 0 && yB.max >= 0) {
+			el('line', { x1: box.left, y1: Y(0), x2: box.left + box.width, y2: Y(0),
+				class: 'lpn-ts-zero' }, svg);
+		}
 		// The tick is drawn; its number may not be. labelStride() answers on the DRAWN positions,
 		// so the axis keeps its structure at every width and loses only ink that would have landed
 		// on its neighbour.
@@ -40285,7 +40317,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var any = false, pts;
 			if (skip[f]) { return; }
 			pts = frames.map(function (fr) {
-				var v = tsAsOfFrame(fr, function () { return colorValueOf(group, e, f); });
+				var v = graphValueOf(fr, group, e, f);
 				var ok = typeof v === 'number' && isFinite(v);
 				if (ok) { any = true; }
 				return { t: fr.t, y: ok ? v : undefined };
@@ -46714,10 +46746,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		openDocVersion = (typeof saved.v === 'number') ? saved.v : LPN_STORAGE_VERSION;
 		pendingV2Restore = openDocVersion < LPN_DECLARATIVE_VERSION;
 		if (groupIdClashed.length && !oldWellTanks.length) {
-			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.') + ' ' + groupIdClashed.join(', '));
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.') + ' ' + groupIdClashed.join(', '));
 		}
 		if (assemblyWrongKind.length) {
-			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.') + ' ' + assemblyWrongKind.join(', '));
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_kind || 'These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.') + ' ' + assemblyWrongKind.join(', '));
 		}
 		if (ctlSetLoadRenamed.length) {
 			setNotice(String((EngCalcs.pageConfig || {}).lpn_ctlset_load_renamed || 'These control sets shared a name with another set, so they were renamed: {names}.').replace('{names}', function () { return ctlSetLoadRenamed.join(', '); }));
@@ -49924,7 +49956,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				_k: l.k || 0
 			};
 			if (l.desc) { out.desc = l.desc; }   // base-write: see the reservoir above
-			if (l.virtual === true) { out.virtual = true; }   // base-write: import builds Base; a `;VIRTUAL:` comment (Task 822)
+			if (l.virtual === true) { out.virtual = true; if (l.standDia) { out.standDia = l.standDia; } }   // base-write: import builds Base; a `;VIRTUAL:` comment (Task 822)
 			if (l.type === 'valve') {
 				// A PRV/PSV setting is a pressure and an FCV's a flow (js/lpn-inp.js's
 				// valveSettingUnit names which); a throttle's is dimensionless. The pressure is psi
@@ -50384,7 +50416,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'control-comments': return pc.lpn_inp_drop_control_comments || 'These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was.';
 			case 'comments': return pc.lpn_inp_drop_comments || 'These comment lines in the patterns of this file were not imported, because this page has no place to keep them (for example, between the rows of one pattern). Every pattern was imported in full.';
 			case 'duplicate-pattern-id': return pc.lpn_inp_drop_dup_pattern || 'These pattern IDs are defined in more than one place in this file. EPANET appends the later multipliers to the first, so each is one pattern, and this page reads it the same way. Each entry gives the lines where its multipliers start.';
-			case 'missing-default-pattern': return pc.lpn_inp_drop_missing_default_pattern || 'The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.';
+			case 'missing-default-pattern': return pc.lpn_inp_drop_missing_default_pattern || 'The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.';
 			case 'duplicate-curve-id': return pc.lpn_inp_drop_dup_curve || 'These curve IDs are defined in more than one place in this file. EPANET appends the later points to the first, so each is one curve, and this page reads it the same way. Each entry gives the lines where its points start.';
 			case 'other-sections': return pc.lpn_inp_drop_sections || 'This file holds a section that this page does not read at all. Nothing here uses it. It is kept whole, and it is written back if you save an EPANET file.';
 			// Kept AND reported, the same pairing [RULES] has: the three lines survive the round
@@ -50403,10 +50435,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// sentence names the Text and never the other word.
 			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.';
 			case 'assembly-well-tank': return pc.lpn_inp_drop_well_tank || 'These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
-			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
+			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
 			case 'assembly-malformed': return pc.lpn_inp_drop_assembly_malformed || 'These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
-			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.';
-			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.';
+			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.';
+			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.';
 			case 'unknown-flow-units': return pc.lpn_inp_drop_units || 'The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
 			default: return code;
 		}
@@ -56676,6 +56708,31 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function buildNewBoxUnits() {
 		newBoxUnits = cloneUnitStrip('lpn_new_units_fields', true);
+		seedNewBoxVolume(newBoxUnits);
+	}
+	// **THE WIZARD OPENS ON A VOLUME THAT MATCHES ITS US / SI BUTTON** (Tom, 2026-12-21: "initial Volume is ft^3. But the US
+	// button changes that to gal. We should put the one we want as the initial value that matches the button."). The strip
+	// being cloned can hold the cubed Length unit instead of the preset's Volume: a project saved before the Volume selector
+	// existed, or imported from an .inp file, takes ft3 (applyUnitSelections()) so no typed MinVol changes meaning. That is
+	// right for that project and wrong as the starting point of a NEW one, which holds no typed volume to protect (a unit the
+	// wizard changes carries none across). So when the cloned Volume is only that cubed-Length fallback and the Length unit is a preset's, the Volume row starts on that
+	// preset's Volume: what pressing its button gives, from the one preset table (EngCalcs.unitSets) the buttons use.
+	function seedNewBoxVolume(list) {
+		var len = null, vol = null, sets = EngCalcs.unitSets || {}, sys;
+		list.forEach(function (u) {
+			if (u.name === 'lpn_u_length') { len = u; }
+			if (u.name === 'lpn_u_volume') { vol = u; }
+		});
+		if (!len || !vol) { return; }
+		// Only a Volume the open project never chose: the cubed Length unit a legacy or imported project takes. A deliberate pick (acft, L, ft3 beside metres) is kept.
+		if (vol.sel.value !== EngCalcs.lpnCubedVolumeKey(len.sel.value, Array.prototype.map.call(vol.sel.options || [], function (o) { return o.value; }))) { return; }
+		function famOf(u) { return (u.sel.dataset && u.sel.dataset.family) || (u.sel.getAttribute && u.sel.getAttribute('data-family')) || ''; }
+		for (sys in sets) {
+			if (Object.prototype.hasOwnProperty.call(sets, sys) && sets[sys][famOf(len)] === len.sel.value && sets[sys][famOf(vol)] !== undefined) {
+				vol.sel.value = sets[sys][famOf(vol)];
+				return;
+			}
+		}
 	}
 	// Roughness is a LENGTH under Darcy-Weisbach and dimensionless under the other two, so its unit
 	// row is shown by the method -- the same rule applyMethodUI() applies to the real strip, applied
@@ -64336,6 +64393,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (k) { unitPrev[n] = k; }
 		});
 	}
+	// **A DRAWN PROJECT'S DRAWING IS IN ITS LENGTH UNIT** (Tom, 2026-12-20: "I think that the right
+	// behavior is to refuse to convert lengths and to suggest the Convert as... menu command."). Convert would rewrite each Length and leave the drawing at the old numbers, so the
+	// next node drag would measure an Auto length from the unchanged drawing in the new unit. The
+	// Length unit's Convert is therefore refused where no coordinate system states the drawing's
+	// scale (the plain grid, xyMapAttachable()) AND a pipe follows the drawing (lenAuto): a project whose
+	// pipes all state their own length, any .inp, has nothing the drawing decides. Geographic and
+	// projected projects never meet it.
+	function unitConvertRefused(name) {
+		return name === 'lpn_u_length' && xyMapAttachable() && doc.links.some(function (l) { return l.type === 'pipe' && l.lenAuto; });
+	}
 	// Which typed fields an input unit decides the meaning of. Named rather than described, because
 	// the question names them to the user -- and because this list IS the conversion's scope.
 	function unitServes(name) {
@@ -64355,18 +64422,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (name === 'lpn_u_elevhead') {
 			return [pc.lpn_field_elev || 'Elevation', pc.lpn_field_head || 'Head',
 				pc.lpn_field_tank_level_short || 'Initial depth', pc.lpn_settings_head_error || 'Head error limit',
-				(pc.lpn_field_head || 'Head') + ' (pump curve)', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
+				(pc.lpn_field_head || 'Head') + ' (pump curve)', (pc.lpn_curve_kind_volume || 'Tank volume') + ' (curve)',
+				pc.lpn_units_scn_settings || 'Scenario settings', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_pressure') {
 			return [pc.lpn_field_valve_setting_pressure || 'Pressure setting',
 				pc.lpn_settings_min_pressure || 'Minimum pressure',
-				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
+				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_units_scn_settings || 'Scenario settings',
+				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
-		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit']; }
+		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit', pc.lpn_units_scn_settings || 'Scenario settings']; }
 		if (name === 'lpn_u_flow') {
 			return [pc.lpn_field_base_demand || 'Base demand', pc.lpn_field_valve_setting_flow || 'Flow setting',
 				(pc.lpn_result_flow || 'Flow') + ' (pump curve)',
 				pc.lpn_settings_flow_change || 'Flow change limit', pc.lpn_ff_required || 'Required fire flow',
+				pc.lpn_field_pump_power || 'Pump power', pc.lpn_settings_viscosity || 'Viscosity',
+				pc.lpn_quality_diffusivity || 'Diffusivity', pc.lpn_units_scn_settings || 'Scenario settings',
 				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		return [];
@@ -64732,12 +64803,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// `units` is [{sel, name, from, to}], one block each: the question, the fields that unit decides
 	// one per line, and the Decimals field the Convert answer rounds to. Returns each unit's field.
 	function buildUnitDialogBody(body, units) {
-		var pc = EngCalcs.pageConfig || {}, fields = [], note = document.createElement('div');
+		var pc = EngCalcs.pageConfig || {}, fields = [], note = document.createElement('div'), hasConvertible = false;
 		units.forEach(function (u) {
 			var q = document.createElement('div'), list = document.createElement('div'),
 				row = document.createElement('label'), inp = document.createElement('input'),
 				warn = document.createElement('div');
 			q.style.fontWeight = 'bold';
+			if (unitConvertRefused(u.name)) {
+				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.');
+				body.appendChild(q);
+				return;
+			}
+			hasConvertible = true;
 			q.textContent = String(pc.lpn_units_convert_q || 'Convert inputs from {old} to {new}?')
 				.replace('{old}', unitLabelFor(u.sel, u.from)).replace('{new}', unitLabelFor(u.sel, u.to));
 			body.appendChild(q);
@@ -64768,8 +64845,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			inp.addEventListener('input', function () { refreshUnitZeroWarn(warn, u, unitDecimalsOf([{ name: u.name, input: inp }], u.name)); });
 			fields.push({ name: u.name, input: inp });
 		});
-		note.textContent = pc.lpn_units_convert_note;
-		body.appendChild(note);
+		if (hasConvertible) {
+			note.textContent = pc.lpn_units_convert_note;
+			body.appendChild(note);
+		}
 		return fields;
 	}
 	// The nonzero stored numbers that Convert at `dec` Decimals would turn into 0, for one unit change.
@@ -64812,7 +64891,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Put it back until the question is answered. Nothing acts on the new unit before then --
 		// which is also what makes Cancel free: the select never left the unit it was on.
 		applyOneUnit(name, from);
-		var fields = [];
+		var fields = [], refused = unitConvertRefused(name);
 		openDialog(function (body) { fields = buildUnitDialogBody(body, [{ sel: sel, name: name, from: from, to: to }]); }, [
 			// **THE UNDO SNAPSHOT IS THE BACKUP, AND NO SECOND COPY IS OFFERED** (Task 425). Convert is
 			// a user-initiated edit of the document, so it gets one snapshot, taken before anything
@@ -64820,7 +64899,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// unit selections). Switching projects clears the stack, so after that the original
 			// inputs live only in the file on disk, which is untouched until the user saves.
 			// Converting happens only on this button: only the user touches a file's numbers.
-			{ label: pc.lpn_convas_ok || 'Convert', fn: function () {
+			refused ? null : { label: pc.lpn_convas_ok || 'Convert', fn: function () {
 				var fOld = EngCalcs.unitFactors[from], fNew = EngCalcs.unitFactors[to], n,
 					dec = unitDecimalsOf(fields, name);
 				saveUndoSnapshot();
@@ -64848,7 +64927,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Cancel does nothing on purpose: the select was put back before the dialog opened, no
 			// snapshot was taken, and no number was read.
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () { } }
-		]);
+		].filter(Boolean));
 	}
 	function applyOneUnit(name, key) {
 		var sel = unitEl(name), i;
@@ -64949,16 +65028,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		function finish() { rememberUnitSelections(); afterUnitChange(fromMap); }
 		function names() { return asked.map(function (c) { return unitLabel(c.name); }).join(', '); }
 		if (!asked.length) { applyAll(); finish(); return; }
-		var fields = [];
+		var fields = [], convertible = asked.filter(function (c) { return !unitConvertRefused(c.name); });
 		openDialog(function (body) {
 			fields = buildUnitDialogBody(body, asked.map(function (c) { return { sel: c.sel, name: c.name, from: c.from, to: c.to }; }));
 		}, [
-			{ label: pc.lpn_convas_ok || 'Convert', fn: function () {
+			convertible.length ? { label: pc.lpn_convas_ok || 'Convert', fn: function () {
 				var n = 0;
 				saveUndoSnapshot();
 				changes.forEach(function (c) {
 					var fOld = EngCalcs.unitFactors[c.from], fNew = EngCalcs.unitFactors[c.to];
 					applyOneUnit(c.name, c.to);
+					if (asked.indexOf(c) >= 0 && unitConvertRefused(c.name)) { applyOneUnit(c.name, c.from); return; }   // the drawing stays in the old Length unit
 					if (fOld && fNew) {
 						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name), undefined, c.from);
 						convertDefaultInputs(c.name, fNew / fOld);
@@ -64966,8 +65046,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 				finish();
 				setNotice(String(pc.lpn_status_converted || 'Values ({n}) were rewritten into {unit}.')
-					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
-			} },
+					.replace(/\{n\}/g, String(n)).replace('{unit}', convertible.map(function (c) { return unitLabel(c.name); }).join(', '))
+					+ (asked.some(function (c) { return unitConvertRefused(c.name); })
+						? ' ' + String(pc.lpn_units_length_stayed || 'The Length unit stayed {unit}.').replace('{unit}', unitLabel('lpn_u_length')) : ''));
+			} } : null,
 			{ label: pc.lpn_units_keep || 'Keep', isDefault: true, fn: function () {
 				var n = 0;
 				asked.forEach(function (c) { n += countUnitValues(c.name); });
@@ -64977,7 +65059,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
 			} },
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () { } }
-		]);
+		].filter(Boolean));
 	}
 	function wireUnitSelects() {
 		rememberUnitSelections();
@@ -73159,7 +73241,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			}
 			if (firstNew && !madeSaid && (p.kind === 'controls' || p.kind === 'rules')) {
 				madeSaid = true;
-				lines.push((pc.lpn_ctlset_import_made || 'The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.')
+				lines.push((pc.lpn_ctlset_import_made || 'The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.')
 					.replace(/\{name\}/g, function () { return firstName; }));
 			}
 			if (p.added.length) {
@@ -75901,7 +75983,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!ctlSetExtra(cur)) { del.disabled = true; }
 		bar.appendChild(del);
 		if (cur !== runs) {
-			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario runs {name}, not the set shown.').replace(/\{name\}/g, function () { return runs; })));
+			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario uses {name}, not the set shown.').replace(/\{name\}/g, function () { return runs; })));
 		}
 		host.appendChild(bar);
 	}
@@ -80324,7 +80406,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				setProp(l, 'power', pw);
 				afterPropertyEdit(l);
 				refreshPopupIfOpen();
-			}, pc.lpn_field_pump_power_tip || 'The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.', { el: l, prop: 'power' });
+			}, pc.lpn_field_pump_power_tip || 'The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.', { el: l, prop: 'power' });
 	}
 	/**
 	 * The chooser itself, shared by the pump's head curve, the pump's efficiency curve and the GPV's
@@ -82099,7 +82181,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		input.disabled = !inBaseScenario();
 		input.addEventListener('change', function () {
 			saveUndoSnapshot();
-			if (input.checked) { l.virtual = true; } else { delete l.virtual; }   // base-write: the box is disabled outside Base
+			delete l.standDia; if (input.checked) { l.virtual = true; } else { delete l.virtual; }   // base-write: the box is disabled outside Base
 			paintLinkStatus(l);
 			scheduleSolve();
 			refreshPopupIfOpen();
@@ -83841,7 +83923,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (issue.code === 'control-refused') { return (pc.lpn_diag_control_refused || 'EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'rule-step-refused') { return pc.lpn_diag_rule_step_refused || 'Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.'; }
 		if (issue.code === 'speed-pattern-refused') { return (pc.lpn_diag_speed_pattern_refused || 'These pumps use a speed pattern that does not exist or that holds a negative value. A speed pattern must exist and hold values of 0 or more:') + ' ' + issue.ids.join(', '); }
-		if (issue.code === 'demand-pattern-refused') { return (pc.lpn_diag_demand_pattern_refused || 'These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'demand-pattern-refused') { return (pc.lpn_diag_demand_pattern_refused || 'These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-curve-refused') { return (pc.lpn_diag_tank_curve_refused || 'The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-levels-refused') { return (pc.lpn_diag_tank_levels_refused || 'The initial level of these tanks is not between the minimum level and the maximum level:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'quality-refused') { return (pc.lpn_diag_quality_refused || 'EPANET does not accept this water quality input: a source type, source pattern or mixing model that does not exist, a quality time step of 0 seconds (a hydraulic time step under 10 seconds with no quality time step stated), or an EPANET-MSX file that cannot be read. Correct these:') + ' ' + issue.ids.join(', '); }
@@ -88188,7 +88270,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'id': return rec.id;
 		case 'unserved': return rec.unserved;
 		case 'unservedT': return rec.unserved > 0 ? rec.unservedAt : undefined;
-		case 'cutoff': return rec.cutOff ? rec.cutOff.length : undefined;
+		case 'cutoff': return rec.cutOff ? rec.cutOff.length + (rec.noSupply ? rec.noSupply.length / 1e6 : 0) : undefined;
 		case 'below': return rec.below ? rec.below.length : undefined;
 		case 'lowJ': return rec.run && rec.run.lowest ? rec.run.lowest.id : undefined;
 		case 'lowP': return rec.run && rec.run.lowest ? rec.run.lowest.pressure : undefined;
@@ -88231,9 +88313,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// the minimum. A link that cuts off only zero-demand junctions shows them in its row, but it
 		// cut off no demand, so it is not counted here.
 		hit = set.results.filter(function (r) {
-			return r.unserved > 0 || (r.below && r.below.length > 0) || (r.run && (r.run.emptyAt || r.run.stoppedAt));
+			return r.unserved > 0 || (r.noSupply && r.noSupply.length > 0) || (r.below && r.below.length > 0) || (r.run && (r.run.emptyAt || r.run.stoppedAt));
 		}).length;
-		ffEl('p', 'lpn-ff-summary', (pc.lpn_crit_summary || 'Assets that leave demand unserved or drop a junction below {pressure} ({n} of {total}).')
+		ffEl('p', 'lpn-ff-summary', (pc.lpn_crit_summary || 'Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).')
 			.replace('{n}', String(hit)).replace('{total}', String(set.results.length))
 			.split('{pressure}').join(ffQty(set.minPressure, 'lpn_u_pressure')), host);
 		dsTimeLines(host, critRunT);
@@ -88296,7 +88378,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (set.wholeRun) {
 				ffCell(tr, typeof rec.unserved === 'number' && rec.unserved > 0 && typeof rec.unservedAt === 'number' ? dsTimeText(rec.unservedAt) : '');
 			}
-			if (rec.cutOff) { critIdsCell(tr, rec.cutOff); } else { ffCell(tr, FF_DASH); }
+			var nsCell = rec.cutOff ? critIdsCell(tr, rec.cutOff) : ffCell(tr, FF_DASH);
+			// A tank is not a source: what a loss leaves with no reservoir or supply junction to reach is said in
+			// the same cell, in the words of the report (one instant only; `rec.noSupply` is absent over a run).
+			if (rec.noSupply && rec.noSupply.length) {
+				nsCell.appendChild(document.createElement('br'));
+				nsCell.appendChild(document.createTextNode((pc.lpn_crit_nosupply || 'Left without a supply') + ' (' + rec.noSupply.length + '): '));
+				rec.noSupply.slice(0, CRIT_MAX_IDS).forEach(function (id, i) {
+					if (i) { nsCell.appendChild(document.createTextNode(', ')); }
+					ffGotoLink(nsCell, 'node', id, labelPrefixFor('node', 'id') + id);
+				});
+				if (rec.noSupply.length > CRIT_MAX_IDS) {
+					nsCell.appendChild(document.createTextNode(' ' + (pc.lpn_ff_more || 'and {n} more affected')
+						.replace('{n}', String(rec.noSupply.length - CRIT_MAX_IDS))));
+				}
+			}
 			// **A CASE THAT DID NOT SOLVE IS A ROW SAYING SO, NEVER AN ABORT.** What was cut off is
 			// known without a solve and is still printed; only the pressures are missing, so the
 			// reason stands in the pressure column.
@@ -89624,7 +89720,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 							var one = got[e.id] = {};
 							qs.forEach(function (q) {
 								one[q[0]] = kind.group === 'node' ? colorNodeValue(e, q[0]) : colorLinkValue(e, q[0]);
-								// Flow is shown as a magnitude everywhere else; here it keeps the solver's sign,
+								// Flow is shown as a magnitude except here and in the Time series graphs (graphValueOf()); here it keeps the solver's sign,
 								// which is the only way to see a reversal between scenarios (Tom, 2026-10-19).
 								if (q[0] === 'flow' && kind.group === 'link' && typeof one[q[0]] === 'number' &&
 									lastSolveResult && lastSolveResult.flows && lastSolveResult.flows[e.id] < 0) {

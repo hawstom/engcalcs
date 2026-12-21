@@ -4045,3 +4045,10 @@ Cost: one new string "Pressure tank", times 27 languages (5 right-to-left). I di
 Rejected: a sub-element title in the Tables or tree. It reaches fewer readers than the box a clicked tank already opens.
 
 If he wants more on the map later, the cheapest step is the label (a "T1" suffix variant), not the glyph. I would not do it now.
+
+
+## 2026-12-21 Desktop vs System/Light/Dark (Tom's question; read only)
+- OBSERVED: rendered at 1280x800, Chromium, screenshots in this folder (desktop.png, light.png, dark.png, system-oslight.png, system-osdark.png). System resolves to the Light or Dark look by the OS setting (lib/HeadersFooters.lib.php:100, function r). Light/Dark use the plain sans-serif face and 5px corners; Desktop uses the computer's own UI face, 7px corners, frosted chrome, one blue (css/engcalcs.css:892).
+- OBSERVED: Desktop has only a light palette; there is no dark Desktop. D rotation list = newspaper, desktop, prairie, system, platinum, rounded, space (HeadersFooters.lib.php:94); a new browser gets the day's theme until it picks.
+- CITED (convention): System/Auto = follow OS light/dark (macOS, Windows, Android, VS Code, GitHub all name it so). Light/Dark = a bright/dim rendering of the product's default look.
+- SPECULATION: restyling all three to Desktop shape is not false advertising by that convention, because the names promise colour scheme, not shape; but it would leave Desktop with no reason to exist and strand people who chose Light for today's look.

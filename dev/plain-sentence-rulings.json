@@ -1,4 +1,17 @@
 {
     "_note": "Tom's answers on stale dev/plain-sentences.md entries, keyed on key + exact English + exact Plain text so an answer lapses when either changes. Written by harvest_english_rulings.php; CC applies them by hand.",
-    "rulings": {}
+    "rulings": {
+        "lpn_reports_epanet": {
+            "on": "Solver (run)",
+            "plain": "Run: the report of the simulation run.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_settings_viscosity": {
+            "on": "Viscosity",
+            "plain": "Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        }
+    }
 }
