@@ -88229,9 +88229,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// the minimum. A link that cuts off only zero-demand junctions shows them in its row, but it
 		// cut off no demand, so it is not counted here.
 		hit = set.results.filter(function (r) {
-			return r.unserved > 0 || (r.below && r.below.length > 0) || (r.run && (r.run.emptyAt || r.run.stoppedAt));
+			return r.unserved > 0 || (r.noSupply && r.noSupply.length > 0) || (r.below && r.below.length > 0) || (r.run && (r.run.emptyAt || r.run.stoppedAt));
 		}).length;
-		ffEl('p', 'lpn-ff-summary', (pc.lpn_crit_summary || 'Assets that leave demand unserved or drop a junction below {pressure} ({n} of {total}).')
+		ffEl('p', 'lpn-ff-summary', (pc.lpn_crit_summary || 'Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).')
 			.replace('{n}', String(hit)).replace('{total}', String(set.results.length))
 			.split('{pressure}').join(ffQty(set.minPressure, 'lpn_u_pressure')), host);
 		dsTimeLines(host, critRunT);
@@ -88294,7 +88294,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (set.wholeRun) {
 				ffCell(tr, typeof rec.unserved === 'number' && rec.unserved > 0 && typeof rec.unservedAt === 'number' ? dsTimeText(rec.unservedAt) : '');
 			}
-			if (rec.cutOff) { critIdsCell(tr, rec.cutOff); } else { ffCell(tr, FF_DASH); }
+			var nsCell = rec.cutOff ? critIdsCell(tr, rec.cutOff) : ffCell(tr, FF_DASH);
+			// A tank is not a source: what a loss leaves with no reservoir or supply junction to reach is said in
+			// the same cell, in the words of the report (one instant only; `rec.noSupply` is absent over a run).
+			if (rec.noSupply && rec.noSupply.length) {
+				nsCell.appendChild(document.createElement('br'));
+				nsCell.appendChild(document.createTextNode((pc.lpn_crit_nosupply || 'Left without a supply') + ' (' + rec.noSupply.length + '): '));
+				rec.noSupply.slice(0, CRIT_MAX_IDS).forEach(function (id, i) {
+					if (i) { nsCell.appendChild(document.createTextNode(', ')); }
+					ffGotoLink(nsCell, 'node', id, labelPrefixFor('node', 'id') + id);
+				});
+				if (rec.noSupply.length > CRIT_MAX_IDS) {
+					nsCell.appendChild(document.createTextNode(' ' + (pc.lpn_ff_more || 'and {n} more affected')
+						.replace('{n}', String(rec.noSupply.length - CRIT_MAX_IDS))));
+				}
+			}
 			// **A CASE THAT DID NOT SOLVE IS A ROW SAYING SO, NEVER AN ABORT.** What was cut off is
 			// known without a solve and is still printed; only the pressures are missing, so the
 			// reason stands in the pressure column.
