@@ -36,314 +36,314 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Why stale:* the English changed after this entry was written
   *Written against:* Run
   *Current plain sentence:* Run: the report of the simulation run.
-  @@ NEEDS RULING
+  OK
 
 - **`lpn_settings_viscosity`**
   > Viscosity
   *Why stale:* the English changed after this entry was written
   *Written against:* Relative viscosity
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
-  @@ NEEDS RULING
+  OK
 
 ## lpn_  (132, 129 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_down_head`**
   > Downstream head
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_explode`**
   > Explode
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_explode_tip`**
   > Separate this into its two nodes and its pump, which stay in the network as ordinary elements.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_explode_valve_tip`**
   > Separate this into its two nodes and its valve, which stay in the network as ordinary elements.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_explode_well_tip`**
   > Separate this into its reservoir, drawdown valve, valve/pump node, pump, and discharge node, which stay in the network as ordinary elements.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_explode_welltank_tip`**
   > Separate this into its reservoir, drawdown valve, valve/pump node, pump, tee/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_exploded`**
   > Separated {id} into ordinary elements. Undo restores it.
-  @@ NEEDS RULING
+  OK
 - **`lpn_assembly_up_head`**
   > Upstream head
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_copy`**
   > Copy set
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_copy_prompt`**
   > Name of the copy of control set {name}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_copy_tip`**
   > Make a copy of the control set shown, to vary it.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_delete`**
   > Delete set
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_delete_confirm`**
   > Delete control set {name} and the lines of controls and rules it holds ({n})?
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_delete_first_tip`**
   > The first control set cannot be deleted. Its name can be changed.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_delete_tip`**
   > Delete the control set shown, with its controls and rules.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_delete_users`**
   > These scenarios state it and will use the set they inherit instead: {list}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_import`**
   > Other control sets
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_import_made`**
-  > The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.
-  @@ NEEDS RULING
+  > The first control set in the file is named {name}. This project has no set of that name, so it were imported as a new set.
+  Edited.
 - **`lpn_ctlset_import_renamed`**
   > Renamed, because this project already has a set of the same name: {names}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_load_renamed`**
   > These control sets shared a name with another set, so they were renamed: {names}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_missing`**
   > ⚠ No control set is named {name}. The set run is {used}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_name_empty`**
   > A control set needs a name.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_name_taken`**
   > A control set named {name} already exists.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_new`**
   > New set
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_new_prompt`**
   > Name of the new control set.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_new_tip`**
   > Make an empty control set.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_rename`**
   > Rename set
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_rename_prompt`**
   > New name for control set {name}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_ctlset_rename_tip`**
-  > Change the name of the control set shown. Scenarios that state it follow the new name.
-  @@ NEEDS RULING
+  > Change the name of the control set shown. Scenarios that use it follow the new name.
+  Edited
 - **`lpn_ctlset_runs_note`**
-  > The open scenario runs {name}, not the set shown.
-  @@ NEEDS RULING
+  > The open scenario uses {name}, not the set shown.
+  Edited
 - **`lpn_diag_demand_pattern_refused`**
-  > These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:
-  @@ NEEDS RULING
+  > These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:
+  Edited
 - **`lpn_diag_pump_power_invalid`**
   > The power of these pumps is not a number above zero. State a power above zero or choose a head curve:
-  @@ NEEDS RULING
+  OK
 - **`lpn_diag_well_levels`**
   > These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:
-  @@ NEEDS RULING
+  OK
 - **`lpn_diag_well_no_curve`**
   > These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:
-  @@ NEEDS RULING
+  OK
 - **`lpn_edit_reverse`**
   > Reverse direction
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_pump_power_hp`**
   > Power (hp)
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_pump_power_kw`**
   > Power (kW)
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_pump_power_tip`**
-  > The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.
-  @@ NEEDS RULING
+  > The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.
+  Edited.
 - **`lpn_field_tank_initvol`**
   > Initial volume
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_virtual_length0`**
   > Virtual pipe (length = 0)
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_virtual_tip`**
-  > A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.
-  @@ NEEDS RULING
+  > A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.
+  Edited.
 - **`lpn_field_well_pt_empty`**
   > Empty pressure
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_empty_tip`**
   > Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_head_tip`**
-  > The pump on or pump off pressure as a head of water. It is the tank's level, which the pump controls compare.
-  @@ NEEDS RULING
+  > The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.
+  Edited.
 - **`lpn_field_well_pt_off_head`**
   > Pump off pressure head
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_off_tip`**
   > Gauge pressure above which the pump stops. It must be greater than the pump on pressure.
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_on_head`**
   > Pump on pressure head
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_on_tip`**
-  > Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank's level, in a pump control shown in the Libraries box under Controls.
-  @@ NEEDS RULING
+  > Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.
+  Edited.
 - **`lpn_field_well_pt_volume`**
   > Total tank volume
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pt_volume_tip`**
-  > Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.
-  @@ NEEDS RULING
+  > Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.
+  Edited.
 - **`lpn_field_well_pump_off`**
   > Pump off above
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pump_off_tip`**
   > Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pump_on`**
   > Pump on below
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_pump_on_tip`**
   > Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_static`**
   > Static water level elevation
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_well_static_tip`**
   > Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.
-  @@ NEEDS RULING
+  OK
 - **`lpn_guide_lib_cset_def`**
   > <p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a <strong>Well</strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>
-  @@ NEEDS RULING
+  OK
 - **`lpn_guide_lib_cset_term`**
   > Control sets
-  @@ NEEDS RULING
+  OK
 - **`lpn_guide_prop_virtual_def`**
-  > <p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>
-  @@ NEEDS RULING
+  > <p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>
+  Logic note: I think that EPANET should be given a stand-in diameter at least twice the largest ordinary pipe in the project.
 - **`lpn_guide_prop_virtual_term`**
   > Virtual pipes and length 0
-  @@ NEEDS RULING
+  I don't understand this "and length 0".
 - **`lpn_inp_drop_assembly`**
-  > The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.
-  @@ NEEDS RULING
+  > The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.
+  Edited.
 - **`lpn_inp_drop_assembly_id`**
-  > These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.
-  @@ NEEDS RULING
+  > These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.
+  Edited.
 - **`lpn_inp_drop_assembly_kind`**
-  > These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.
-  @@ NEEDS RULING
+  > These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.
+  Edited.
 - **`lpn_inp_drop_assembly_malformed`**
   > These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.
-  @@ NEEDS RULING
+  OK
 - **`lpn_inp_drop_missing_default_pattern`**
-  > The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.
-  @@ NEEDS RULING
+  > The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.
+  Edited. See my comment in my prompt message.
 - **`lpn_inp_drop_pump_power_curve`**
   > These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.
-  @@ NEEDS RULING
+  OK
 - **`lpn_inp_drop_pump_power_invalid`**
   > These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.
-  @@ NEEDS RULING
+  OK
 - **`lpn_inp_drop_well_tank`**
   > These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.
-  @@ NEEDS RULING
+  Probably not needed since we didn't release that type. But OK, I guess.
 - **`lpn_mode_add_pumpplus`**
-  > Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.
-  @@ NEEDS RULING
+  > Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.
+  Edited.
 - **`lpn_mode_add_valveplus`**
-  > Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.
-  @@ NEEDS RULING
+  > Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.
+  Edited.
 - **`lpn_mode_add_virtual`**
   > Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.
-  @@ NEEDS RULING
+  OK
 - **`lpn_mode_add_well`**
-  > Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.
-  @@ NEEDS RULING
+  > Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.
+  Edited.
 - **`lpn_mode_add_welltank`**
-  > Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.
-  @@ NEEDS RULING
+  > Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.
+  Edited. Audit that "in it" is changed to "at the break" or "in the gap" everywhere.
 - **`lpn_mode_add_welltankp`**
   > Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.
-  @@ NEEDS RULING
+  See above.
 - **`lpn_morph_exploded`**
   > Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.
-  @@ NEEDS RULING
+  OK
 - **`lpn_pgraph_which`**
   > Graph which sub-element?
-  @@ NEEDS RULING
+  OK
 - **`lpn_pick_chooser_label`**
   > Select one of the elements here
-  @@ NEEDS RULING
+  OK
 - **`lpn_popup_pressure_tank`**
   > Pressure tank {id}
-  @@ NEEDS RULING
+  OK
 - **`lpn_reverse_cv`**
   > Check valves now pass flow the other way: {n}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_reverse_done`**
   > Links reversed: {n}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_reverse_none`**
   > Select at least one pipe, pump or valve first.
-  @@ NEEDS RULING
+  OK
 - **`lpn_reverse_off_tip`**
   > Select a pipe, pump or valve first.
-  @@ NEEDS RULING
+  OK
 - **`lpn_reverse_skipped`**
   > Not reversed: {n} (part of a Pump+, Valve+ or Well).
-  @@ NEEDS RULING
+  OK
 - **`lpn_settings_control_set`**
   > Control set
-  @@ NEEDS RULING
+  OK
 - **`lpn_settings_control_set_tip`**
   > The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.
-  @@ NEEDS RULING
+  OK
 - **`lpn_tank_associated`**
   > Associated with Well {id}. Change volume and control properties there.
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_pumpplus`**
   > Pump+
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_pumpplus_tip`**
   > Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.
-  @@ NEEDS RULING
+  See above.
 - **`lpn_tool_add_valveplus`**
   > Valve+
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_valveplus_tip`**
   > Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.
-  @@ NEEDS RULING
+  See above.
 - **`lpn_tool_add_virtual`**
   > Virtual pipe
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_virtual_tip`**
   > Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_well`**
   > Well
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_well_tip`**
   > Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.
-  @@ NEEDS RULING
+  See above.
 - **`lpn_tool_add_welltank`**
   > Well with tank
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_welltank_tip`**
   > Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_welltankp`**
   > Well with pressure tank
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_add_welltankp_tip`**
   > Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.
-  @@ NEEDS RULING
+  OK
 - **`lpn_tool_cycle_to`**
   > Press again to cycle to {forms}.
   _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
@@ -352,112 +352,112 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   _Ruled OK 2026-11-20._
 - **`lpn_units_convert_q`**
   > Convert inputs from {old} to {new}?
-  @@ NEEDS RULING
+  OK
 - **`lpn_units_keep`**
   > Keep
-  @@ NEEDS RULING
+  OK
 - **`lpn_units_zero_warn`**
   > ⚠ There are values ({n}) that would be converted to 0.
   _Ruled 2026-11-22: I love it._
 - **`lpn_well_drawdown_curve`**
   > Drawdown curve
-  @@ NEEDS RULING
+  OK
 - **`lpn_well_drawdown_curve_tip`**
   > The curve in the Libraries box that gives the drawdown below the static water level elevation at each pumping rate. It is a head loss curve and includes the point 0, 0.
-  @@ NEEDS RULING
+  OK
 - **`lpn_well_drawdown_valve`**
   > Drawdown valve
-  @@ NEEDS RULING
+  OK
 - **`lpn_well_identity_tip`**
   > A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.
-  @@ NEEDS RULING
+  OK
 - **`lpn_well_pump_curve_tip`**
   > The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltank_tank_prompt`**
   > Now specify the tank: a tank or a point on the map. Press Escape to stop with the well and its tee.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltank_tank_refused`**
   > The tank must be a tank that is not part of another assembly. Specify the tank again.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltank_tee_prompt`**
   > Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltank_tee_refused`**
   > The tee must be a junction that is not part of another assembly. Specify the tee again.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltankp_tank_prompt`**
   > Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.
-  @@ NEEDS RULING
+  OK
 - **`lpn_welltankp_tank_refused`**
   > A pressure tank is made new. Specify a point on the map, not an existing tank.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_holds_children`**
   > It holds the Base scenario and, as children of Base, scenarios ({n}): {scenarios}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_lost_scenario`**
   > Scenario {ids} is not written: {value}
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_autolength`**
   > it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_layout`**
   > the export template holds no rows to copy for it.
-  @@ NEEDS RULING
+  I don't understand this.
 - **`lpn_wtg_export_scn_name`**
   > its name is already used by a scenario or an alternative in the file.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_nested`**
   > only children of Base are written.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_root`**
   > it is a Base of its own, and only children of Base are written.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_rule`**
   > A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_switching`**
   > its pumps and controls switch at different times than in Base, and the file states Base's switching schedule only.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_unreadable`**
   > its network could not be read.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_unsupported`**
   > it differs from Base in properties this export does not write: {value}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_assets`**
   > Elements added or removed
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_auto_length`**
   > Length of pipes that follow the drawing
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_demand_rows`**
   > The number of demands, or a demand pattern
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_file`**
   > Project settings
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_other`**
   > Other properties
-  @@ NEEDS RULING
+  OK
 - **`lpn_wtg_export_scn_what_pv_elev`**
   > Elevation at a pump or valve
-  @@ NEEDS RULING
+  OK
 
 ## u_  (4, 4 to read @@ NEEDS RULING)
 
 - **`u_gal`**
   > gal
-  @@ NEEDS RULING
+  OK
 - **`u_l`**
   > L
-  @@ NEEDS RULING
+  OK
 - **`u_megaliter`**
   > ML
-  @@ NEEDS RULING
+  OK
 - **`u_mgal`**
   > MG
-  @@ NEEDS RULING
+  OK
 
 ---
 
@@ -480,22 +480,22 @@ build for that would be a gate nobody keeps. Refresh it with
 
 - **`lpn_field_dem_follow`**
   > Follow DEM
-  @@ NEEDS RULING
+  OK
 - **`lpn_field_dem_follow_tip`**
   > When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.
-  @@ NEEDS RULING
+  OK
 - **`lpn_follow_kept`**
   > Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_follow_opened`**
   > Elevations updated from Mapbox DEM by Follow DEM: {n}.
-  @@ NEEDS RULING
+  OK
 - **`lpn_follow_unavailable`**
   > Follow DEM requires a geographic project and Mapbox DEM, which is not available here.
-  @@ NEEDS RULING
+  OK
 - **`lpn_settings_elev_source_follow`**
   > Mapbox DEM, with Follow DEM
-  @@ NEEDS RULING
+  OK
 
 ### fix/audit-criticality (`7e5533f1f`) — already merged into chore/batch-1219b; its strings are listed there
 
