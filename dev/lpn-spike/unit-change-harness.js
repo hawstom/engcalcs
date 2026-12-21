@@ -35,7 +35,7 @@ const L = loadLoopedNetwork(
 	"\t\tonUnitChange: onUnitChange, remember: rememberUnitSelections,\n" +
 	"\t\tapplyUnitSelections: applyUnitSelections, readUnitSelections: readUnitSelections,\n" +
 	"\t\tunitKey: unitKey, undo: undo, undoDepth: function () { return undoStack.length; },\n" +
-	"\t\tgetProject: function () { return project; }, onUnitPreset: onUnitPreset,\n" +
+	"\t\tgetProject: function () { return project; }, lastNotice: function () { return lastNoticeText; }, onUnitPreset: onUnitPreset,\n" +
 	"\t\tINPUTS: LPN_UNIT_SELECTS, getSettings: function () { return settings; },\n" +
 	"\t\treset: function () { doc = { nodes: [], links: [], labels: [] };\n" +
 	"\t\t\tnodeEls = {}; linkEls = {}; labelEls = {}; incidentLinks = {}; labelsByAnchor = {};\n" +
@@ -508,7 +508,7 @@ const snapshot = () => JSON.stringify([L.getDoc(), L.getScenarios()]);
 	press('Keep');
 }
 
-// ---- 7. a drawn project does not convert its lengths (Tom, 2026-12-20) ----------------------------
+// ---- 7. a drawn project does not convert its lengths ----------------------------
 // The drawing is in the Length unit, so Convert would leave the drawing behind and the next drag would
 // re-measure an Auto length 3.28 times too long. File, Convert as... owns that conversion.
 {
@@ -543,7 +543,8 @@ const snapshot = () => JSON.stringify([L.getDoc(), L.getScenarios()]);
 		&& Math.abs(L.getDoc().nodes[1]._demand - 150 * 0.0630902) < 1e-3, L.unitKey('lpn_u_flow') + ' ' + L.getDoc().nodes[1]._demand);
 	ok('...the Length unit stayed feet and the typed length did not move', L.unitKey('lpn_u_length') === 'ft' && L.getDoc().links[0]._length === 710,
 		L.unitKey('lpn_u_length') + ' ' + L.getDoc().links[0]._length);
-	ok('...and the diameter converted', L.getDoc().links[0]._diameter !== 8);
+	ok('...and the diameter converted, 8 in to 203.2 mm', Math.abs(L.getDoc().links[0]._diameter - 8 * 25.4) < 1e-6, String(L.getDoc().links[0]._diameter));
+	ok('...and the notice says the Length unit stayed on ft', L.lastNotice().indexOf(String(PC.lpn_units_length_stayed).replace('{unit}', 'ft')) >= 0, L.lastNotice());
 
 	// A typed (not Auto) length has no drawing to disagree with: Convert is offered, as it always was.
 	n = buildNetwork();

@@ -64336,8 +64336,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (k) { unitPrev[n] = k; }
 		});
 	}
-	// **A DRAWN PROJECT'S DRAWING IS IN ITS LENGTH UNIT** (Tom, 2026-12-20: Convert as... owns that
-	// conversion). Convert would rewrite each Length and leave the drawing at the old numbers, so the
+	// **A DRAWN PROJECT'S DRAWING IS IN ITS LENGTH UNIT** (Tom, 2026-12-20: "I think that the right
+	// behavior is to refuse to convert lengths and to suggest the Convert as... menu command."). Convert would rewrite each Length and leave the drawing at the old numbers, so the
 	// next node drag would measure an Auto length from the unchanged drawing in the new unit. The
 	// Length unit's Convert is therefore refused where no coordinate system states the drawing's
 	// scale (the plain grid, xyMapAttachable()) AND a pipe follows the drawing (lenAuto): a project whose
@@ -64753,7 +64753,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				warn = document.createElement('div');
 			q.style.fontWeight = 'bold';
 			if (unitConvertRefused(u.name)) {
-				q.textContent = String(pc.lpn_units_convert_drawn || 'Lengths are not converted in a project with no coordinate system, because its drawing is in the Length unit and would not follow. To convert the lengths and the drawing together, use File, Convert as…. Keep reads the typed lengths in the new unit and leaves the drawing as it is.');
+				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit; to convert them together with the drawing, use File, Convert as.');
 				body.appendChild(q);
 				return;
 			}
@@ -64989,7 +64989,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 				finish();
 				setNotice(String(pc.lpn_status_converted || 'Values ({n}) were rewritten into {unit}.')
-					.replace(/\{n\}/g, String(n)).replace('{unit}', convertible.map(function (c) { return unitLabel(c.name); }).join(', ')));
+					.replace(/\{n\}/g, String(n)).replace('{unit}', convertible.map(function (c) { return unitLabel(c.name); }).join(', '))
+					+ (asked.some(function (c) { return unitConvertRefused(c.name); })
+						? ' ' + String(pc.lpn_units_length_stayed || 'The Length unit stayed {unit}.').replace('{unit}', unitLabel('lpn_u_length')) : ''));
 			} } : null,
 			{ label: pc.lpn_units_keep || 'Keep', isDefault: true, fn: function () {
 				var n = 0;

@@ -1,4 +1,4 @@
-// CONVERT UNITS ON A DRAWN PROJECT REFUSES THE LENGTH UNIT, IN A REAL CHROME (Tom, 2026-12-20). Run with:
+// CONVERT UNITS ON A DRAWN PROJECT REFUSES THE LENGTH UNIT, IN A REAL CHROME. Run with:
 //   node dev/lpn-spike/unit-convert-drawn-browser-harness.js
 // (it takes /tmp/engcalcs-browser.lock itself; never wrap it in that lock).
 //
@@ -89,6 +89,7 @@ async function main() {
 		console.log('\n--- a drawn project whose pipes follow the drawing ---');
 		await openFile('drawn.lwn', project(true));
 		ok('the page is on feet', await a.page.evaluate(() => document.getElementById('lpn_u_length').value) === 'ft');
+		const before = JSON.stringify(await lens());
 		await setSel('lpn_u_length', 'm');
 		await a.settle(500);
 		ok('the dialog shows the refusal text', (await dialogText()).indexOf(refusal) >= 0, (await dialogText()).slice(0, 120));
@@ -97,8 +98,7 @@ async function main() {
 		await press(cancel);
 		await a.settle(400);
 		ok('Cancel leaves the unit on feet and the lengths as they were', await a.page.evaluate(() => document.getElementById('lpn_u_length').value) === 'ft'
-			&& JSON.stringify(await lens()) !== undefined);
-		const before = JSON.stringify(await lens());
+			&& JSON.stringify(await lens()) === before, JSON.stringify(await lens()));
 		await setSel('lpn_u_flow', 'lps');
 		await a.settle(500);
 		ok('flow still asks the ordinary question, with Convert', (await dialogText()).indexOf(refusal) < 0 && (await buttons()).indexOf(conv) >= 0, JSON.stringify(await buttons()));

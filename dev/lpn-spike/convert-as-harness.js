@@ -179,7 +179,7 @@ const ready = () => new Promise((res) => global.EngCalcs.lpnCrsLoad(res));
 		ok('pipe length converted', near(l(p2.id)._length, 365.76, 1e-9), l(p2.id)._length);
 		ok('unrounded converted numbers carry no binary noise', String(l(p2.id)._length) === '365.76' && String(l(p1.id)._length) === '304.8', l(p1.id)._length + ', ' + l(p2.id)._length);
 		// A local grid's coordinates are in its length unit (Task 693), so they rescale with it.
-		// Tom, 2026-12-20: Convert units refuses lengths on a drawn project and sends it here, so this must keep
+		// Convert units refuses lengths on a drawn project and sends it here, so this must keep
 		// the Auto length and the drawing in step: the copy's A-to-B run is 1000 ft with a 10 ft rise, a slope length of 304.8152 m.
 		ok('an Auto pipe in the copy measures its drawing in the new unit (1000 ft run, 10 ft rise)',
 			near(L.autoLen(l(p2.id)), Math.hypot(304.8, 3.048), 1e-6), String(L.autoLen(l(p2.id))));
