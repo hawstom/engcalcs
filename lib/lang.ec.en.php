@@ -1356,6 +1356,11 @@ $ec_lang['lpn_demand_tip']='Flows taken out of the network at this node. Enter a
 $ec_lang['lpn_units_convert_q']='Convert inputs from {old} to {new}?';
 $ec_lang['lpn_units_keep']='Keep';
 $ec_lang['lpn_units_convert_note']='Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.';
+// Shown in place of the Convert question for the Length unit of a project with no coordinate system, where the drawing is in the Length unit and Convert would leave it behind.
+$ec_lang['lpn_units_convert_drawn']='Lengths are not converted in a project with no coordinate system, because its drawing is in the Length unit and would not follow. To convert the lengths and the drawing together, use File, Convert as…. Keep reads the typed lengths in the new unit and leaves the drawing as it is.';
+// A line in the list of what a unit change converts (the Convert question names each field one per line).
+$ec_lang['lpn_field_pump_power']='Pump power';
+$ec_lang['lpn_units_scn_settings']='Scenario settings';
 // {n} is a whole number.
 $ec_lang['lpn_status_reinterpreted']='Values ({n}) now mean {unit}. Nothing was rewritten.';
 // {n} is a whole number: the stored values that are not 0 now and would be 0 after the Decimals given.

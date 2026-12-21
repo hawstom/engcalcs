@@ -35,6 +35,7 @@ const L = loadLoopedNetwork(
 	"\t\tonUnitChange: onUnitChange, remember: rememberUnitSelections,\n" +
 	"\t\tapplyUnitSelections: applyUnitSelections, readUnitSelections: readUnitSelections,\n" +
 	"\t\tunitKey: unitKey, undo: undo, undoDepth: function () { return undoStack.length; },\n" +
+	"\t\tgetProject: function () { return project; }, onUnitPreset: onUnitPreset,\n" +
 	"\t\tINPUTS: LPN_UNIT_SELECTS, getSettings: function () { return settings; },\n" +
 	"\t\treset: function () { doc = { nodes: [], links: [], labels: [] };\n" +
 	"\t\t\tnodeEls = {}; linkEls = {}; labelEls = {}; incidentLinks = {}; labelsByAnchor = {};\n" +
@@ -505,6 +506,59 @@ const snapshot = () => JSON.stringify([L.getDoc(), L.getScenarios()]);
 	typeDecimals(0);
 	ok('Volume: a 0.0004 ft3 minimum at Decimals 0 is counted', shown() === want(1), shown());
 	press('Keep');
+}
+
+// ---- 7. a drawn project does not convert its lengths (Tom, 2026-12-20) ----------------------------
+// The drawing is in the Length unit, so Convert would leave the drawing behind and the next drag would
+// re-measure an Auto length 3.28 times too long. File, Convert as... owns that conversion.
+{
+	console.log('\n--- a drawn project with Auto lengths: Convert does not rewrite lengths ---');
+	const refusal = String(PC.lpn_units_convert_drawn);
+	function autoNetwork(geo) {
+		const n = buildNetwork();
+		n.pipe.lenAuto = true;
+		if (geo) { L.getProject().coords = 'geo'; }
+		return n;
+	}
+	let n = autoNetwork(false);
+	pickUnit('lpn_u_length', 'm');
+	ok('the dialog states the refusal, from the page\'s own string', dialogLines().indexOf(refusal) >= 0, JSON.stringify(dialogLines()));
+	ok('...and it points to File, Convert as', /Convert as/.test(refusal));
+	ok('...with no Convert button, only Keep and Cancel', JSON.stringify(buttonLabels()) === JSON.stringify([PC.lpn_units_keep, PC.lpn_cancel]), JSON.stringify(buttonLabels()));
+	ok('...and no Decimals field or Convert note for a question that cannot be answered', decimalFields().length === 0
+		&& dialogLines().indexOf(String(PC.lpn_units_convert_note)) < 0);
+	const before = snapshot();
+	press(PC.lpn_cancel);
+	ok('Cancel leaves the document and the unit as they were', snapshot() === before && L.unitKey('lpn_u_length') === 'ft');
+
+	// The SI button: flow and diameter still convert; the Length unit and every length stay.
+	byId.lpn_dialog_body.children.length = 0; byId.lpn_dialog_buttons.children.length = 0;
+	// the stub's getAttribute does not read dataset, and the page reads data-family through it
+	Object.keys(unitSelects).forEach((k) => unitSelects[k].setAttribute('data-family', unitSelects[k].dataset.family));
+	L.onUnitPreset('si');
+	ok('the SI button also states the refusal', dialogLines().indexOf(refusal) >= 0, JSON.stringify(dialogLines()));
+	ok('...and still offers Convert for the other units', buttonLabels().indexOf(PC.lpn_convas_ok) >= 0, JSON.stringify(buttonLabels()));
+	press(PC.lpn_convas_ok);
+	ok('Convert on the SI button changed the flow unit and converted the demand', L.unitKey('lpn_u_flow') !== 'gpm'
+		&& Math.abs(L.getDoc().nodes[1]._demand - 150 * 0.0630902) < 1e-3, L.unitKey('lpn_u_flow') + ' ' + L.getDoc().nodes[1]._demand);
+	ok('...the Length unit stayed feet and the typed length did not move', L.unitKey('lpn_u_length') === 'ft' && L.getDoc().links[0]._length === 710,
+		L.unitKey('lpn_u_length') + ' ' + L.getDoc().links[0]._length);
+	ok('...and the diameter converted', L.getDoc().links[0]._diameter !== 8);
+
+	// A typed (not Auto) length has no drawing to disagree with: Convert is offered, as it always was.
+	n = buildNetwork();
+	pickUnit('lpn_u_length', 'm');
+	ok('typed lengths (no Auto pipe): the question is the ordinary one, with Convert',
+		dialogLines().indexOf(refusal) < 0 && buttonLabels().indexOf(PC.lpn_convas_ok) >= 0);
+	press(PC.lpn_cancel);
+
+	// A geographic project measures an Auto length on the ground, so it converts as before.
+	autoNetwork(true);
+	pickUnit('lpn_u_length', 'm');
+	ok('a geographic project with Auto lengths is asked the ordinary question, with Convert',
+		dialogLines().indexOf(refusal) < 0 && buttonLabels().indexOf(PC.lpn_convas_ok) >= 0, JSON.stringify(dialogLines()));
+	press(PC.lpn_convas_ok);
+	ok('...and its lengths convert', Math.abs(L.getDoc().links[0]._length - 710 * 0.3048) < 1e-6 && L.unitKey('lpn_u_length') === 'm', String(L.getDoc().links[0]._length));
 }
 
 console.log(fails === 0 ? '\nALL PASS' : '\n' + fails + ' FAILED');

@@ -64336,6 +64336,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (k) { unitPrev[n] = k; }
 		});
 	}
+	// **A DRAWN PROJECT'S DRAWING IS IN ITS LENGTH UNIT** (Tom, 2026-12-20: Convert as... owns that
+	// conversion). Convert would rewrite each Length and leave the drawing at the old numbers, so the
+	// next node drag would measure an Auto length from the unchanged drawing in the new unit. The
+	// Length unit's Convert is therefore refused where no coordinate system states the drawing's
+	// scale (the plain grid, xyMapAttachable()) AND a pipe follows the drawing (lenAuto): a project whose
+	// pipes all state their own length, any .inp, has nothing the drawing decides. Geographic and
+	// projected projects never meet it.
+	function unitConvertRefused(name) {
+		return name === 'lpn_u_length' && xyMapAttachable() && doc.links.some(function (l) { return l.type === 'pipe' && l.lenAuto; });
+	}
 	// Which typed fields an input unit decides the meaning of. Named rather than described, because
 	// the question names them to the user -- and because this list IS the conversion's scope.
 	function unitServes(name) {
@@ -64355,18 +64365,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (name === 'lpn_u_elevhead') {
 			return [pc.lpn_field_elev || 'Elevation', pc.lpn_field_head || 'Head',
 				pc.lpn_field_tank_level_short || 'Initial depth', pc.lpn_settings_head_error || 'Head error limit',
-				(pc.lpn_field_head || 'Head') + ' (pump curve)', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
+				(pc.lpn_field_head || 'Head') + ' (pump curve)', (pc.lpn_curve_kind_volume || 'Tank volume') + ' (curve)',
+				pc.lpn_units_scn_settings || 'Scenario settings', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_pressure') {
 			return [pc.lpn_field_valve_setting_pressure || 'Pressure setting',
 				pc.lpn_settings_min_pressure || 'Minimum pressure',
-				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
+				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_units_scn_settings || 'Scenario settings',
+				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
-		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit']; }
+		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit', pc.lpn_units_scn_settings || 'Scenario settings']; }
 		if (name === 'lpn_u_flow') {
 			return [pc.lpn_field_base_demand || 'Base demand', pc.lpn_field_valve_setting_flow || 'Flow setting',
 				(pc.lpn_result_flow || 'Flow') + ' (pump curve)',
 				pc.lpn_settings_flow_change || 'Flow change limit', pc.lpn_ff_required || 'Required fire flow',
+				pc.lpn_field_pump_power || 'Pump power', pc.lpn_settings_viscosity || 'Viscosity',
+				pc.lpn_quality_diffusivity || 'Diffusivity', pc.lpn_units_scn_settings || 'Scenario settings',
 				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		return [];
@@ -64732,12 +64746,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// `units` is [{sel, name, from, to}], one block each: the question, the fields that unit decides
 	// one per line, and the Decimals field the Convert answer rounds to. Returns each unit's field.
 	function buildUnitDialogBody(body, units) {
-		var pc = EngCalcs.pageConfig || {}, fields = [], note = document.createElement('div');
+		var pc = EngCalcs.pageConfig || {}, fields = [], note = document.createElement('div'), hasConvertible = false;
 		units.forEach(function (u) {
 			var q = document.createElement('div'), list = document.createElement('div'),
 				row = document.createElement('label'), inp = document.createElement('input'),
 				warn = document.createElement('div');
 			q.style.fontWeight = 'bold';
+			if (unitConvertRefused(u.name)) {
+				q.textContent = String(pc.lpn_units_convert_drawn || 'Lengths are not converted in a project with no coordinate system, because its drawing is in the Length unit and would not follow. To convert the lengths and the drawing together, use File, Convert as…. Keep reads the typed lengths in the new unit and leaves the drawing as it is.');
+				body.appendChild(q);
+				return;
+			}
+			hasConvertible = true;
 			q.textContent = String(pc.lpn_units_convert_q || 'Convert inputs from {old} to {new}?')
 				.replace('{old}', unitLabelFor(u.sel, u.from)).replace('{new}', unitLabelFor(u.sel, u.to));
 			body.appendChild(q);
@@ -64768,8 +64788,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			inp.addEventListener('input', function () { refreshUnitZeroWarn(warn, u, unitDecimalsOf([{ name: u.name, input: inp }], u.name)); });
 			fields.push({ name: u.name, input: inp });
 		});
-		note.textContent = pc.lpn_units_convert_note;
-		body.appendChild(note);
+		if (hasConvertible) {
+			note.textContent = pc.lpn_units_convert_note;
+			body.appendChild(note);
+		}
 		return fields;
 	}
 	// The nonzero stored numbers that Convert at `dec` Decimals would turn into 0, for one unit change.
@@ -64812,7 +64834,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Put it back until the question is answered. Nothing acts on the new unit before then --
 		// which is also what makes Cancel free: the select never left the unit it was on.
 		applyOneUnit(name, from);
-		var fields = [];
+		var fields = [], refused = unitConvertRefused(name);
 		openDialog(function (body) { fields = buildUnitDialogBody(body, [{ sel: sel, name: name, from: from, to: to }]); }, [
 			// **THE UNDO SNAPSHOT IS THE BACKUP, AND NO SECOND COPY IS OFFERED** (Task 425). Convert is
 			// a user-initiated edit of the document, so it gets one snapshot, taken before anything
@@ -64820,7 +64842,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// unit selections). Switching projects clears the stack, so after that the original
 			// inputs live only in the file on disk, which is untouched until the user saves.
 			// Converting happens only on this button: only the user touches a file's numbers.
-			{ label: pc.lpn_convas_ok || 'Convert', fn: function () {
+			refused ? null : { label: pc.lpn_convas_ok || 'Convert', fn: function () {
 				var fOld = EngCalcs.unitFactors[from], fNew = EngCalcs.unitFactors[to], n,
 					dec = unitDecimalsOf(fields, name);
 				saveUndoSnapshot();
@@ -64848,7 +64870,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Cancel does nothing on purpose: the select was put back before the dialog opened, no
 			// snapshot was taken, and no number was read.
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () { } }
-		]);
+		].filter(Boolean));
 	}
 	function applyOneUnit(name, key) {
 		var sel = unitEl(name), i;
@@ -64949,16 +64971,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		function finish() { rememberUnitSelections(); afterUnitChange(fromMap); }
 		function names() { return asked.map(function (c) { return unitLabel(c.name); }).join(', '); }
 		if (!asked.length) { applyAll(); finish(); return; }
-		var fields = [];
+		var fields = [], convertible = asked.filter(function (c) { return !unitConvertRefused(c.name); });
 		openDialog(function (body) {
 			fields = buildUnitDialogBody(body, asked.map(function (c) { return { sel: c.sel, name: c.name, from: c.from, to: c.to }; }));
 		}, [
-			{ label: pc.lpn_convas_ok || 'Convert', fn: function () {
+			convertible.length ? { label: pc.lpn_convas_ok || 'Convert', fn: function () {
 				var n = 0;
 				saveUndoSnapshot();
 				changes.forEach(function (c) {
 					var fOld = EngCalcs.unitFactors[c.from], fNew = EngCalcs.unitFactors[c.to];
 					applyOneUnit(c.name, c.to);
+					if (asked.indexOf(c) >= 0 && unitConvertRefused(c.name)) { applyOneUnit(c.name, c.from); return; }   // the drawing stays in the old Length unit
 					if (fOld && fNew) {
 						n += convertUnitValues(c.name, fNew / fOld, unitDecimalsOf(fields, c.name), undefined, c.from);
 						convertDefaultInputs(c.name, fNew / fOld);
@@ -64966,8 +64989,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 				finish();
 				setNotice(String(pc.lpn_status_converted || 'Values ({n}) were rewritten into {unit}.')
-					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
-			} },
+					.replace(/\{n\}/g, String(n)).replace('{unit}', convertible.map(function (c) { return unitLabel(c.name); }).join(', ')));
+			} } : null,
 			{ label: pc.lpn_units_keep || 'Keep', isDefault: true, fn: function () {
 				var n = 0;
 				asked.forEach(function (c) { n += countUnitValues(c.name); });
@@ -64977,7 +65000,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					.replace(/\{n\}/g, String(n)).replace('{unit}', names()));
 			} },
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () { } }
-		]);
+		].filter(Boolean));
 	}
 	function wireUnitSelects() {
 		rememberUnitSelections();
