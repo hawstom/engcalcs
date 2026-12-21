@@ -797,10 +797,10 @@ $ec_lang['lpn_pane_paste_mix']='Rows in this paste ({n}). Rows whose ID is alrea
 // Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
 // that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.';
+// After a paste by position wider than the room to the right of where it starts: {n} is how many columns had no column to land in.
+$ec_lang['lpn_pane_paste_cols_past']='Columns past the end of the table ({n}) were not pasted.';
 // After a paste by position whose rows run past the last row of the table: {n} is how many rows had no row to land on.
 $ec_lang['lpn_pane_paste_rows_past']='Rows past the end of the table ({n}) were not pasted.';
-// After a paste with Ctrl+V by position over the ID column, where a pasted ID differed from the row's own: the IDs stay.
-$ec_lang['lpn_pane_paste_ids_kept']='IDs are not changed by Ctrl+V. To rename rows, paste with Ctrl+Shift+V.';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
 $ec_lang['lpn_pane_paste_refused']='Nothing was pasted. {reasons}';
@@ -4693,13 +4693,6 @@ $ec_lang['lpn_choice_default']='Default';
 $ec_lang['lpn_settings_default_pattern']='Default demand pattern';
 $ec_lang['lpn_settings_default_pattern_tip']='Every junction with no pattern uses this one.';
 $ec_lang['lpn_junction_pattern_unknown']='No pattern in this project has the ID {id}, so the junction was left as it was.';
-// After a paste into a Tables pane that was read column by column in order: {n} is how many columns the
-// pasted rows have, {m} how many columns the table has from where the paste starts. A warning, said after the paste.
-$ec_lang['lpn_pane_paste_width_differs']='Columns in this paste ({n}) differ from this table ({m}).';
-// The suggestion after the warning that a paste's columns differ from the table's: a copy made in one of this page's own tables
-// carries its column names, so pasted with Ctrl+V or with Paste on the right-click menu its cells go to the columns of the same name.
-$ec_lang['lpn_pane_paste_by_column_tip']='Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.';
-$ec_lang['lpn_pane_paste_check_undo']='Check what was pasted. Ctrl+Z undoes the paste.';
 $ec_lang['lpn_pane_paste_units_asis']='Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.';
 $ec_lang['lpn_pane_paste_refs_unknown']='Patterns not in this project: {ids}. Those cells were left unchanged.';
 $ec_lang['lpn_settings_control_set']='Control set';

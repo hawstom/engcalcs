@@ -162,13 +162,13 @@ async function main() {
 			const targetPats = await P.evaluate(() => (JSON.parse(localStorage.getItem('lpn_project_' + ((JSON.parse(localStorage.getItem('lpn_index') || '{}').openId) || 'hover')) || localStorage.getItem('lpn_project_hover')).patterns || []).map((x) => x.id));
 			const lacking = Array.from(new Set(lines.filter((c) => c[iPat] && targetPats.indexOf(c[iPat]) < 0).map((c) => c[iPat])));
 			ok(label + ': (a) the pattern IDs the target lacks (' + (lacking.join(', ') || 'none') + ') are named in the report', lacking.every((id) => new RegExp('Patterns not in this project:[^.]*\\b' + id + '\\b').test(note)) && (lacking.length > 0 || !/Patterns not in this project/.test(note)), note);
-			// (b) Ctrl+Shift+V: plain text by position; the ID column is in the block, so it is a rename, asked first, the widths leading the question.
+			// (b) Ctrl+Shift+V: plain text by position; the ID column is in the block, so it is a rename, asked first; no width sentence in a question.
 			const n1 = (await junctions(P)).length;
 			await putClipEvent(B, renamed('S'), map);
 			await shiftPaste(B);
-			const q = ((await B.dialog()) || {}).text || '', widthSaid = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', String(keysFrom.length)).replace('{m}', String(keysTo.length));
-			ok(label + ': (b) a real Ctrl+Shift+V reads by position (no map) and, renaming, asks first, the widths leading the question',
-				q.indexOf(widthSaid) === 0 && q.indexOf((await B.lang('lpn_pane_paste_ids_differ')).replace('{n}', String(Math.min(lines.length, n1)))) > 0, q);
+			const q = ((await B.dialog()) || {}).text || '';
+			ok(label + ': (b) a real Ctrl+Shift+V reads by position (no map) and, renaming, asks first, the question alone',
+				q === (await B.lang('lpn_pane_paste_ids_differ')).replace('{n}', String(Math.min(lines.length, n1))), q);
 			await B.dialogClick(await B.lang('lpn_cancel')); await B.settle(500);
 			ok(label + ': (b) Cancel changes nothing', (await junctions(P)).length === n1);
 			// (c) the keyboard paste doors made no async clipboard read.
@@ -201,8 +201,8 @@ async function main() {
 			await G.settle(1500);
 			const gNote = await G.notice(), gCols = await keysOf(P), wide = text.split('\n')[0].split('\t').length;
 			ok('grid project: Ctrl+Shift+V of Net3 rows with no map writes them by position, nothing asked first', !(await G.dialog()) && (await junctionsAt(P, rows)).length === rows, gNote);
-			ok('grid project: ...then warns, after the counts, with both widths and the way back',
-				gNote.indexOf((await G.lang('lpn_pane_paste_width_differs')).replace('{n}', String(wide)).replace('{m}', String(gCols.length)) + ' ' + await G.lang('lpn_pane_paste_check_undo')) > 0, gNote);
+			ok('grid project: ...the result first, then the columns that had no column to land in',
+				gNote.indexOf('Updated rows (0). Rows added to the network (' + rows + ')') === 0 && gNote.indexOf((await G.lang('lpn_pane_paste_cols_past')).replace('{n}', String(wide - gCols.length))) > 0, gNote);
 			ok('grid project: the table shows the pasted rows', (await P.evaluate(() => document.querySelectorAll('#lpn_pane_junctions table tbody tr').length)) === rows);
 			// One real Ctrl+Z takes the whole paste back (the paste is one undo step).
 			const first = (await cellHandle(P, 'first')).asElement();
@@ -369,14 +369,13 @@ async function main() {
 			await fresh(B);
 			await Q.keyboard.press('Control+Shift+V'); await B.settle(1200);
 			const n3note = await B.notice();
-			const lead3 = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', '19').replace('{m}', '16') + ' ' + await B.lang('lpn_pane_paste_by_column_tip') + ' Nothing was pasted.';
-			ok('(f) 3: Ctrl+Shift+V is plain text by position: the widths and the suggestion lead, then why nothing was pasted', !(await B.dialog()) && n3note.indexOf(lead3) === 0 && /the ID 10 is already in use/.test(n3note) && (await ids(Q)).length === before9.length, n3note);
-			// One column of other IDs by Ctrl+V on the ID column: by position, no ID written, said once; values past the last row: said as rows.
-			await Q.evaluate(() => navigator.clipboard.writeText('Q1\nQ2'));
+			ok('(f) 3: Ctrl+Shift+V is plain text by position: it says why nothing was pasted, and nothing about widths', !(await B.dialog()) && n3note.indexOf('Nothing was pasted. Row 1: the ID 10 is already in use.') === 0 && !/Columns/.test(n3note) && (await ids(Q)).length === before9.length, n3note);
+			// One column of new IDs by Ctrl+V on the ID column: read by ID, so new rows, refused with their reason (a node needs its position); no ID changes.
+			await Q.evaluate(() => navigator.clipboard.writeText('ZZ1\nZZ2'));
 			await (await td(Q, 0, 'id')).asElement().click(); await B.settle(200);
 			await Q.keyboard.press('Control+v'); await B.settle(1000);
-			const qNote = await B.notice(), kept = await B.lang('lpn_pane_paste_ids_kept');
-			ok('(f) Ctrl+V of one column of other IDs on the ID column changes no ID and says so once', (await ids(Q)).join() === before9.join() && qNote.split(kept).length === 2, qNote);
+			const qNote = await B.notice();
+			ok('(f) Ctrl+V of one column of new IDs on the ID column: new rows, refused with their reason; no ID changes', (await ids(Q)).join() === before9.join() && /^Nothing was pasted\. Row 1: a new node needs both/.test(qNote), qNote);
 			await Q.evaluate(() => navigator.clipboard.writeText('1\n2\n3'));
 			await (await td(Q, -1, 'elev')).asElement().click(); await B.settle(200);
 			await Q.keyboard.press('Control+v'); await B.settle(1000);
@@ -391,11 +390,17 @@ async function main() {
 			await B.page.bringToFront();
 			await (await td(Q, 3, 'id')).asElement().click(); await B.settle(200);
 			await Q.keyboard.press('Control+v'); await B.settle(1500);
-			const nKeyed = await B.notice(), afterK = await ids(Q), want = net1Ids.slice(1), dK = await B.dialog();
-			await clearDialogs(B);
-			ok('(f) across tabs, Ctrl+V of rows with new IDs adds them by key, nothing asked, no width warning', !(dK && dK.text.indexOf(mixText.split(' (')[0]) === 0) && afterK.length === n3 + want.length && want.every((id) => afterK.indexOf(id) >= 0) && !/differ from this table/.test(nKeyed), afterK.length + '; ' + nKeyed);
+			const nKeyed = await B.notice(), afterK = await ids(Q), want = net1Ids.slice(1);
+			// New nodes in Net3 ask for the elevation service; answered (Cancel here), the paste's line is still there, the outcome after it.
+			const dK = await B.waitDialog(3000);
+			await clearDialogs(B); await B.settle(500);
+			const kNote = await B.notice(), resK = (await B.lang('lpn_pane_pasted_by_id')).replace('{updated}', '0').replace('{created}', String(want.length));
+			ok('(f) across tabs, Ctrl+V of rows with new IDs adds them by key, nothing asked, no width sentence', !(dK && dK.text.indexOf(mixText.split(' (')[0]) === 0) && afterK.length === n3 + want.length && want.every((id) => afterK.indexOf(id) >= 0) && !/Columns/.test(nKeyed), afterK.length + '; ' + nKeyed);
+			ok('(f) ...after the elevation question, the paste\'s line is on screen with the elevation outcome after it', !dK || (kNote.indexOf(resK.replace(/\.$/, '')) === 0 && kNote.length > resK.length), (dK ? 'asked; ' : 'not asked; ') + kNote);
 			const visK = await Q.evaluate((id) => { const p = document.getElementById('lpn_pane_junctions'), tr = Array.from(p.querySelectorAll('table tbody tr')).filter((t) => { const i = t.querySelector('td input'); return i && i.value === id; })[0]; if (!tr) { return false; } const a = p.getBoundingClientRect(), b = tr.getBoundingClientRect(); return b.bottom > a.top && b.top < a.bottom; }, want[0]);
 			ok('(f) ...and the first new row is in view', visK);
+			await (await td(Q, 0, 'id')).asElement().click(); await Q.keyboard.press('Control+z'); await B.settle(1000);
+			ok('(f) ...one Ctrl+Z takes the rows away and the line with them', (await ids(Q)).length === n3 && !/Rows added/.test(await B.notice()), (await ids(Q)).length + ' ' + await B.notice());
 			// 2 again, with Show scenarios on (Net1 has scenarios): the rows a paste writes are selected and in view, their keys read after the write.
 			await A.page.bringToFront();
 			await (await td(A.page, 0, 'id')).asElement().click({ button: 'right' }); await A.settle(300);

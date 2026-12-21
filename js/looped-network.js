@@ -21661,6 +21661,7 @@ var EngCalcs = EngCalcs || {};
 		// The narrow "only this exact number" form stays for the menu row's second question, where
 		// the user agreed to replace ONE named value and not anything else.
 		var replaceAny = (replaceValue === true), rt = null;
+		terrainSeamFilled();
 		if (replaceAny && replaceFollowTicket) { rt = replaceFollowTicket; replaceFollowTicket = null; }
 		// 'follow' (Task 867): the refill of moved followers. It replaces what is there, but only on a node that still follows.
 		var following = (replaceValue === 'follow'), ticket = terrainFollowTicket, ownStep = false;
@@ -35897,25 +35898,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return errs;
 	}
 	// ONE notice for a refused paste: up to five reasons, and a count of the rest.
-	// `widthSay`: the width sentence. A warning (`widthWarn` set) leads the reasons, which are often its consequence; the information about which columns
-	// a narrower paste was read as follows them.
-	function paneRefuse(errors, widthSay, lead) {
+	function paneRefuse(errors) {
 		var pc = EngCalcs.pageConfig || {}, shown = errors.slice(0, 5), errs = shown.join(' ');
 		if (errors.length > shown.length) {
 			errs += ' ' + String(pc.lpn_pane_paste_more || 'Rows with problems not shown here: {n}.')
 				.replace('{n}', String(errors.length - shown.length));
 		}
 		errs = String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs);
-		setNotice(!widthSay ? errs : lead ? widthSay + ' ' + errs : errs + ' ' + widthSay);
+		setNotice(errs);
 		return { refused: true, errors: errors, wrote: 0, created: 0 };
 	}
 	/**
-	 * **A PASTE BY POSITION OF ANOTHER WIDTH IS PASTED, THEN SAID** (Tom, 2026-12-20: *"Could and should we limit our responsibility to nothing more
-	 * than warnings and suggestions?"*; 2026-12-21, of a separate note for a narrower sheet: *"Why isn't this covered by that case?"*). Where a column map
-	 * is produced (this page's column keys, or a heading line it recognises by name) a paste lands by column and nothing is said; anything else is read by
-	 * position, and nothing is asked first. Where its rows start in the first column (or in the ID column), or run past the last one, and its width is not
-	 * the table's from where it starts (the Show scenarios column left out), one sentence says the two counts, with the way back (one Ctrl+Z) and the
-	 * suggestion. It leads any question the paste asks before writing, and the reasons of a refusal.
+	 * **WIDTH IS SAID ONLY WHERE CELLS WERE LOST** (Tom, 2026-12-20, *"warnings and suggestions"*; Perry, 2026-12-21: quieter messages). A paste wider
+	 * than the room to the right of where it starts (the Show scenarios column left out) drops its last columns, and the report says how many, as it says
+	 * rows past the end; a narrower paste, or one a column map placed, says nothing about width, and no question carries a width sentence.
 	 */
 	// The cells of a paste by position laid over the table's columns from `box.c0` with the Show scenarios column stepped over, in paneRemapByKeys()'s
 	// shape (that column a skip); null where no such column lies inside the block. Cells past the last column stay past it, and are counted as dropped.
@@ -35928,35 +35924,31 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!any) { return null; }
 		return { skips: skips, width: map.length, cells: cells.map(function (l) { return map.map(function (j) { return j < 0 ? undefined : l[j]; }); }) };
 	}
-	function paneWidthSentence(n, m) {
-		var pc = EngCalcs.pageConfig || {};
-		return String(pc.lpn_pane_paste_width_differs || 'Columns in this paste ({n}) differ from this table ({m}).').split('{n}').join(String(n)).split('{m}').join(String(m));
-	}
-	// `widthSay`, the paste's width sentence, leads each question, so the clerk knows it before answering. Each question re-runs the same paste with its answer.
-	function paneAskPaste(text, widthSay, fn) {
+	// Each question re-runs the same paste with its answer.
+	function paneAskPaste(text, fn) {
 		var pc = EngCalcs.pageConfig || {};
 		openDialog(function (body) {
 			var p = document.createElement('p');
 			p.style.margin = '0';
-			p.textContent = (widthSay ? widthSay + ' ' : '') + text;
+			p.textContent = text;
 			body.appendChild(p);
 		}, [
 			{ label: pc.points_data_paste || 'Paste', fn: fn },
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () {} }
 		]);
 	}
-	function paneAskIdChanges(spec, raw, n, widthSay, opts) {
+	function paneAskIdChanges(spec, raw, n, opts) {
 		var pc = EngCalcs.pageConfig || {};
 		paneAskPaste(String(pc.lpn_pane_paste_ids_differ || 'IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.').replace(/\{n\}/g, String(n)),
-			widthSay, function () { panePasteAt(spec, raw, { raw: raw, idsOk: true, plain: !!opts.plain }); });
+			function () { panePasteAt(spec, raw, { raw: raw, idsOk: true, plain: !!opts.plain }); });
 		return { asked: true, idChanges: n };
 	}
 	// Rows that update and rows that are added, in one paste: said once, before anything is written.
-	function paneAskMix(spec, raw, n, old, fresh, widthSay, opts) {
+	function paneAskMix(spec, raw, n, old, fresh, opts) {
 		var pc = EngCalcs.pageConfig || {};
 		paneAskPaste(String(pc.lpn_pane_paste_mix || 'Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.')
 			.split('{n}').join(String(n)).split('{old}').join(String(old)).split('{new}').join(String(fresh)),
-			widthSay, function () { panePasteAt(spec, raw, { raw: raw, mixOk: true, allNew: !!opts.allNew }); });
+			function () { panePasteAt(spec, raw, { raw: raw, mixOk: true, allNew: !!opts.allNew }); });
 		return { asked: true, mix: true, updates: old, creates: fresh };
 	}
 	// A paste carries a node's Follow DEM tick as it carries its other cells: the tick is stored even where the DEM cannot be read (no refill then,
@@ -35978,6 +35970,26 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// A paste's report, remembered so that Undo takes it down with the paste (there is no undo notice to put in its place).
 	var panePastedNotice = null;
 	function paneSayPasted(text) { panePastedNotice = text; setNotice(text); }
+	/**
+	 * **A PASTE THAT ADDS NODES KEEPS ITS REPORT THROUGH THE ELEVATION QUESTION** (Perry, 2026-12-21). New nodes may ask for the Mapbox DEM (the consent
+	 * question), and whatever the service then says replaced the paste's own line, or the line timed out behind the question. So a paste that added
+	 * rows is remembered (project and undo state) until the elevation fill speaks or writes: then the paste's line is said again, the elevation outcome
+	 * after it, as one line, and that line is the paste's (Ctrl+Z of the paste takes it down). Anything that moves undo, or another project, forgets it.
+	 */
+	var panePasteTerrain = null;
+	function panePasteTerrainLive() {
+		var t = panePasteTerrain;
+		return !!(t && panePastedNotice && t.proj === project && t.gen === undoRestoreGen && Date.now() - t.at < 300000);
+	}
+	// The terrain service's notice seam (EngCalcs.lpnTerrainInit): after a paste that added nodes, the outcome follows the paste's line.
+	function terrainSeamNotice(text) {
+		if (text && panePasteTerrainLive()) { panePasteTerrain = null; paneSayPasted(panePastedNotice + ' ' + text); return; }
+		setNotice(text);
+	}
+	// The fill writing quietly (no outcome sentence): the paste's line comes back as it was.
+	function terrainSeamFilled() {
+		if (panePasteTerrainLive()) { panePasteTerrain = null; paneSayPasted(panePastedNotice); }
+	}
 	function panePasteAt(spec, cells, opts) {
 		demFollowPasting++;
 		try { return paneCollectRefs(function () { return panePasteAtRun(spec, cells, opts); }); } finally { demFollowPasting--; }
@@ -35998,7 +36010,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			srcRows, srcCols = 0, nRows, nCols, r, j, cIdx, line, txt, lineOffset = 0,
 			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec), gap, clip,
 			creates = [], updates = [], plan, made, created = [], updated = [],
-			plain = !!opts.plain, allNew = !!opts.allNew, idCol = paneIndexOfKey(cols, 'id'), rowsPast = 0, idsKept = 0,
+			plain = !!opts.plain, allNew = !!opts.allNew, idCol = paneIndexOfKey(cols, 'id'), rowsPast = 0,
 			ovBefore = overrideCount(activeScenario());
 		if (allNew) {
 			if (!canCreate || !cols.length) { return null; }
@@ -36018,24 +36030,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!srcCols) { return null; }
 		// By ID: rows that carry the ID column, from a paste that is not plain text, into a table that makes rows.
 		var keyedRows = !!(clip && clip.keys[0] === 'id' && clip.group === (spec.group || '') && clip.type === (spec.type || '')),
-			byId = !plain && canCreate && idCol >= 0 && (allNew || keyedRows || (box.c0 === idCol && srcCols > 1)),
+			byId = !plain && canCreate && idCol >= 0 && (allNew || keyedRows || box.c0 === idCol),
 			base = byId && (allNew || keyedRows) ? 0 : box.c0;
 		gap = paneRemapByKeys(spec, cols, { c0: base }, cells, clip) || { skips: {} };
 		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
-		// A column map was produced (the copy's keys or a heading line remapped it, or its keys are this table's own columns from here, in order): by column,
-		// nothing to say. Anything else is by position, and its width is compared with the table's columns from where it starts, the Show scenarios column left out.
+		// A column map was produced (the copy's keys or a heading line remapped it, or its keys are this table's own columns from here, in order): by column.
+		// Anything else is by position: columns past the room to the right of the start (the Show scenarios column left out) are lost, and said.
 		var mapped = !!(gap.cells || (clip && clip.keys.every(function (k, i) { return cols[base + i] && cols[base + i].key === k; }))),
 			room = cols.slice(base).filter(function (c) { return c.key !== 'scn_name'; }).length,
-			pasteCols = srcCols, widthWarn = '';
-		if (!mapped && pasteCols > 1 && pasteCols !== room && (byId || base === 0 || pasteCols > room)) { widthWarn = paneWidthSentence(pasteCols, room); }
+			pasteCols = srcCols, colsPast = !mapped ? Math.max(0, pasteCols - room) : 0, misfit = !mapped && pasteCols > 1 && pasteCols !== room;
 		// By position, the Show scenarios column holds nothing to paste into: the cells step over it.
 		if (!byId && !mapped && !gap.cells && spec.scnRows) {
 			var sansScn = panePositionSansScn(cols, box, cells, srcCols);
 			if (sansScn) { gap = sansScn; cells = gap.cells; srcCols = gap.width; }
 		}
-		// A warning carries its suggestion: this page's own copy pastes by column.
-		var widthTip = widthWarn ? kbdWords(String(pc.lpn_pane_paste_by_column_tip || 'Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.')) : '',
-			widthSay = widthWarn ? widthWarn + ' ' + widthTip : '';
 		nRows = byId ? srcRows : Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = byId ? srcCols : Math.max(box.c1 - box.c0 + 1, srcCols);
 		if (byId) {
@@ -36066,19 +36074,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			}
 			if (creates.length) { plan = panePlanCreates(spec, creates); upErrs = upErrs.concat(plan.errors); }
 			// **NOTHING WAS WRITTEN, AND IT SAYS WHICH ROWS AND WHY.** The first five, and a count of the rest.
-			if (upErrs.length) { return paneRefuse(upErrs, widthSay, true); }
-			if (updates.length && creates.length && !opts.mixOk) { return paneAskMix(spec, opts.raw, srcRows, updates.length, creates.length, widthSay, opts); }
+			if (upErrs.length) { return paneRefuse(upErrs); }
+			// A row whose only cell is its ID has nothing to replace: it is no update, and puts no question.
+			var upWrites = false;
+			for (j = 0; j < srcCols; j++) { if (j !== idJ && base + j < cols.length && !gap.skips[j]) { upWrites = true; } }
+			if (!upWrites) { updates = []; }
+			if (updates.length && creates.length && !opts.mixOk) { return paneAskMix(spec, opts.raw, srcRows, updates.length, creates.length, opts); }
 		} else if (plain) {
 			// **CTRL+SHIFT+V IS THE ONE PASTE THAT CAN CHANGE IDS, AND IT ASKS FIRST** (Tom, 2026-09-26: *"it is a big change to make silently"*; reworded
 			// 2026-12-21 to say what Paste will do). Every rename in the block is judged before any is made: one notice, up to five rows named.
 			var renames = paneIdRenames(spec, rows, cols, box, cells, nRows, nCols, srcRows, srcCols),
 				renameErrs = paneRenameErrors(spec, renames, lineOffset);
-			if (renameErrs.length) { return paneRefuse(renameErrs, widthSay, true); }
-			if (!opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length, widthSay, opts); }
+			if (renameErrs.length) { return paneRefuse(renameErrs); }
+			if (!opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length, opts); }
 		}
 		if (!byId && spec.group === 'shape') {
 			var shapeErrs = paneShapeUpdateErrors(rows, cols, box, cells, nRows, nCols, srcRows, srcCols, lineOffset);
-			if (shapeErrs.length) { return paneRefuse(shapeErrs, widthSay, true); }
+			if (shapeErrs.length) { return paneRefuse(shapeErrs); }
 		}
 		saveUndoSnapshot();
 		var pasteSnap = undoStack[undoStack.length - 1];
@@ -36086,7 +36098,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			updates.forEach(function (u) {
 				var wroteRow = false;
 				for (j = 0; j < srcCols; j++) {
-					if (base + j >= cols.length) { dropped++; continue; }
+					if (base + j >= cols.length) { continue; }   // a column past the end: said once, as columns
 					if (gap.skips[j] || base + j === idCol) { continue; }   // the ID is what matched; a column the copy did not have is left as it is
 					txt = u.line[j];
 					if (txt === undefined) { continue; }
@@ -36100,16 +36112,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (box.r0 + r >= rows.length) { rowsPast++; continue; }   // no row to land on: said once, as rows
 				line = cells[r % srcRows];
 				for (cIdx = 0; cIdx < nCols; cIdx++) {
-					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
+					if (box.c0 + cIdx >= cols.length) { continue; }   // a column past the end: said once, as columns
 					if (gap.skips[cIdx % srcCols]) { continue; }   // a column the copy did not have: left as it is, and not a cell that failed
 					el = rows[box.r0 + r];
 					col = cols[box.c0 + cIdx];
 					txt = line[cIdx % srcCols];
 					if (txt === undefined) { dropped++; continue; }
-					// Only Ctrl+Shift+V writes an ID. Under Ctrl+V a paste by position leaves every ID as it is: the row's own ID is no change at all, and
-					// any other is said once in the report (paneIdsKeptSentence), not counted among the cells.
+					// Only Ctrl+Shift+V writes an ID. Under Ctrl+V a paste by position reaches the ID column only where it starts left of it (a moved column) or
+					// the table reads nothing by ID (Show scenarios): the row's own ID is no change, any other is a cell not changed.
 					if (col.key === 'id' && !plain) {
-						if (String(txt).trim() !== paneRowElId(el.id)) { idsKept++; }
+						if (String(txt).trim() !== paneRowElId(el.id)) { refused++; }
 						continue;
 					}
 					// **A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.**
@@ -36156,7 +36168,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
 		// By position at another width, a refused "pattern" is most likely a number from the column beside it: counted, not named as if it were a pattern ID.
 		if (paneRefusedRefs && paneRefusedRefs.length) {
-			pasteTail += ' ' + (widthWarn ? String(pc.lpn_paste_skip_pattern || 'Not pasted: {n} (the pattern is not in this project).').replace('{n}', String(paneRefusedRefs.length))
+			pasteTail += ' ' + (misfit ? String(pc.lpn_paste_skip_pattern || 'Not pasted: {n} (the pattern is not in this project).').replace('{n}', String(paneRefusedRefs.length))
 				: paneRefsSentence(paneRefusedRefs));
 		}
 		if (clip && clip.unitNotes && clip.unitNotes.length) {
@@ -36165,12 +36177,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (rowsPast) {
 			pasteTail += ' ' + String(pc.lpn_pane_paste_rows_past || 'Rows past the end of the table ({n}) were not pasted.').replace('{n}', String(rowsPast));
 		}
-		if (idsKept) {
-			pasteTail += ' ' + kbdWords(String(pc.lpn_pane_paste_ids_kept || 'IDs are not changed by Ctrl+V. To rename rows, paste with Ctrl+Shift+V.'));
-		}
-		// The width warning follows the counts, with the way back where something was written, and its suggestion.
-		if (widthWarn) {
-			pasteTail = ' ' + widthWarn + ((wrote || created.length) ? ' ' + kbdWords(String(pc.lpn_pane_paste_check_undo || 'Check what was pasted. Ctrl+Z undoes the paste.')) : '') + ' ' + widthTip + pasteTail;
+		if (colsPast) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_cols_past || 'Columns past the end of the table ({n}) were not pasted.').replace('{n}', String(colsPast));
 		}
 		if (byId) {
 			paneSayPasted(String(refused + dropped
@@ -36184,7 +36192,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', String(wrote))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		}
-		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, updated: updated.length, byId: byId, widthDiffers: !!widthWarn, rowsPast: rowsPast, idsKept: idsKept };
+		panePasteTerrain = created.length ? { proj: project, gen: undoRestoreGen, at: Date.now() } : null;
+		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, updated: updated.length, byId: byId, rowsPast: rowsPast, colsPast: colsPast };
 	}
 	/**
 	 * **CTRL+D FILLS DOWN THE TOP ROW OF A MULTI-ROW SELECTION**, the spreadsheet convention Excel
@@ -82911,6 +82920,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// The report of a paste is no longer true once the paste is undone.
 		if (panePastedNotice && lastNoticeText === panePastedNotice) { setNotice(''); }
 		panePastedNotice = null;
+		panePasteTerrain = null;
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
 		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
@@ -94244,7 +94254,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// string live in that file.
 	if (EngCalcs.lpnTerrainInit) {
 		EngCalcs.lpnTerrainInit({
-			locatable: projectLocatable, token: mapboxToken, notice: setNotice,
+			locatable: projectLocatable, token: mapboxToken, notice: terrainSeamNotice,
 			fill: terrainFillElevations,
 			scenarioSentence: demScenarioSentence,
 			receipt: tellNotice,

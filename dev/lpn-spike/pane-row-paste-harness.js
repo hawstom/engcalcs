@@ -654,10 +654,10 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 		L.pasteClip('junctions', text, keyed ? meta : '');
 		return { doc: JSON.stringify(L.getDoc().nodes.map((n) => [n.id, n.x, n.y, n.elev, n.demand, n.demands && n.demands.map((d) => d.pattern)])), notice: L.notice() };
 	}
-	const tk = tileRun(true), tu = tileRun(false), widthSaid = say('lpn_pane_paste_width_differs', { n: 7, m: L.headings('junctions').length });
+	const tk = tileRun(true), tu = tileRun(false);
 	report(tk.doc === tu.doc && /"TC",[^\]]*,77/.test(tk.doc), 'a keyed copy of the table\'s first columns and the same text by position give the same document', tk.doc.slice(0, 200));
-	report(tu.notice.indexOf(widthSaid) > 0 && tk.notice.indexOf(widthSaid) < 0 && tu.notice.indexOf(tk.notice) === 0,
-		'...the same counts, but by position it also says the widths (a keyed copy lands by column and says nothing)', tk.notice + ' | ' + tu.notice);
+	report(tu.notice === tk.notice && !/Columns/.test(tu.notice),
+		'...and the same report: a narrower paste says nothing about width', tk.notice + ' | ' + tu.notice);
 
 	// Ctrl+D (fill down) names a pattern the project lacks
 	L.reset();
@@ -695,12 +695,12 @@ console.log('\n--- 21. Show scenarios: a rename keeps every scenario row of the 
 	const r = L.pasteAt('junctions', elOf(first) + '\t77\t88');
 	const el = L.nodeById(elOf(first));
 	report(r && L.cellText('junctions', first, 'axis1') === '77' && L.cellText('junctions', first, 'axis2') === '88', 'X and Y land in X and Y, past the Scenario column', L.notice());
-	report(L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: 3, m: hs.filter((h) => h.key !== 'scn_name').length })) > 0, '...and the widths are counted without the Scenario column', L.notice());
+	report(!/Columns/.test(L.notice()), '...and, narrower than the table, nothing is said about width', L.notice());
 	const sel = L.spec('junctions').sel || {};
 	report(L.tableOrder('junctions').indexOf(sel.aId) >= 0 && L.tableOrder('junctions').indexOf(sel.fId) >= 0, 'the selection after the paste uses the rows\' keys as they are now', JSON.stringify(sel));
 	L.scnToggle('junctions');
 
-	// A heading line read by position (it is this table's headings in place, but not a map): the width is still said.
+	// A heading line read by position (it is this table's headings in place, but not a map): columns past the end are still said.
 	L.reset();
 	L.addNode('junction', 10, 10, 'HA');
 	L.openPane('junctions'); L.renderTable('junctions');
@@ -708,7 +708,7 @@ console.log('\n--- 21. Show scenarios: a rename keeps every scenario row of the 
 	L.selectCell('junctions', 'HA', 'demand');
 	const head = hk.slice(iDem).map((h) => h.h).join('\t'), data = Array.from({ length: room + 1 }, () => '').join('\t');
 	const rh = L.pasteAt('junctions', head + '\n' + data);
-	report(rh && rh.widthDiffers && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: room + 1, m: room })) > 0, 'a heading line read by position, rows wider than the table: warned', L.notice());
+	report(rh && rh.colsPast === 1 && L.notice().indexOf(say('lpn_pane_paste_cols_past', { n: 1 })) > 0, 'a heading line read by position, rows wider than the room: the column past the end is said', L.notice());
 }
 
 
@@ -796,20 +796,32 @@ console.log('\n--- 23. review round: filtered tables, IDs under Ctrl+V, rows pas
 	report(r && r.updated === 2 && r.created === 0 && !r.asked && L.getDoc().nodes.filter((n) => n.id === 'A').length === 1,
 		'(1) under a filter, a hidden row\'s ID still updates that row (no question, nothing added)', JSON.stringify(r) + ' ' + L.notice());
 	L.setFilter('junctions', ''); L.renderTable('junctions');
-	// (2) Ctrl+V by position over the ID column: the row's own ID is silent; another ID is not written, and said once
+	// One column starting in the ID column is read by ID, as every paste there is (Perry, 2026-12-21: one rule, no column-count convention):
+	// existing IDs have nothing to replace and are no change; new IDs are new rows, refused here with their reasons (a node needs its position).
 	const ord = L.tableOrder('junctions');
 	L.selectCell('junctions', ord[0], 'id');
 	r = L.pasteAt('junctions', ord[0] + '\n' + ord[1]);
-	report(r && !r.byId && r.idsKept === 0 && L.notice().indexOf(say('lpn_pane_paste_ids_kept')) < 0, '(2) a one-column paste of the rows\' own IDs changes nothing and says nothing about IDs', L.notice());
+	report(r && r.byId && r.updated === 0 && r.created === 0 && !r.asked && L.tableOrder('junctions').join() === ord.join(), 'one column of the table\'s own IDs: read by ID, nothing to change, nothing asked', JSON.stringify(r) + ' ' + L.notice());
 	r = L.pasteAt('junctions', 'Q1\nQ2');
-	report(r && !r.byId && r.idsKept === 2 && L.tableOrder('junctions').join() === ord.join() && L.notice().indexOf(say('lpn_pane_paste_ids_kept')) > 0 && L.notice().split(say('lpn_pane_paste_ids_kept')).length === 2,
-		'(2) other IDs by position under Ctrl+V: none written, said once', L.notice());
-	// (4) one column in the ID column is NOT read by ID (it would add Q1 and Q2); the two-column paste is
-	report(!L.nodeById('Q1'), '(4) a single column on the ID column keeps the positional rule (nothing added)');
+	report(r && r.refused === true && r.errors[0] === say('lpn_pane_paste_no_position', { row: 1, first: PC.lpn_field_x, second: PC.lpn_field_y }) && !L.nodeById('Q1'),
+		'one column of new IDs: new rows, refused with their reason (no position)', r && JSON.stringify(r.errors));
+	r = L.pasteAt('junctions', ord[0] + '\nQ3');
+	report(r && r.refused === true && !r.asked, 'existing and new IDs in one column: no mix question (the existing rows have nothing to replace); the new row is refused with its reason', JSON.stringify(r));
 	// (3) rows past the end, by position: counted as rows
 	L.selectCell('junctions', ord[2], 'elev');
 	r = L.pasteAt('junctions', '1\n2\n3\n4');
 	report(r && r.rowsPast === 3 && L.notice().indexOf(say('lpn_pane_paste_rows_past', { n: 3 })) > 0, '(3) rows past the end of the table are said as rows', L.notice());
+	// Quieter messages: the result first, the lost columns after; a question and a refusal carry no width sentence.
+	const wide = keys.length + 2;
+	L.selectCell('junctions', ord[0], 'elev');
+	r = L.pasteAt('junctions', Array.from({ length: wide }, () => '5').join('\t'));
+	const past = wide - (keys.length - keys.indexOf('elev'));
+	report(r && r.colsPast === past && L.notice().indexOf('Pasted cells') === 0 && L.notice().indexOf(say('lpn_pane_paste_cols_past', { n: past })) > 0, 'a wider paste: the result first, then the columns past the end', L.notice());
+	L.undo();
+	L.selectCell('junctions', ord[0], 'id');
+	r = L.pasteAt('junctions', [ord[0], 'NEWW'].map((id) => [id, '1', '2'].concat(Array.from({ length: keys.length }, () => '')).join('\t')).join('\n'));
+	report(r && r.mix && dlgText() === say('lpn_pane_paste_mix', { n: 2, old: 1, new: 1 }), 'the mix question of a wider paste carries no width sentence', dlgText());
+	fire(dlgButton(PC.lpn_cancel), 'click');
 	// (6) Ctrl+Shift+V never applies a column map: a keyed copy by plain text is by position
 	const meta = JSON.stringify({ keys: ['id', 'elev'], group: 'node', type: 'junction' });
 	L.selectCell('junctions', ord[0], 'id');
