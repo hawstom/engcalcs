@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "km",
-        "expected_key_count": 3516,
-        "delta_key_count": 270,
+        "expected_key_count": 3518,
+        "delta_key_count": 272,
         "english_changed_key_count": 123,
         "exempt_key_count": 39,
         "exempt_keys": [
@@ -286,9 +286,11 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
-        "lpn_pane_paste_width": "Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.",
-        "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
-        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
+        "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
+        "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
+        "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -558,9 +560,11 @@
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
-        "lpn_pane_paste_width": "Columns in this paste ({n}). Columns in this table ({m}). The cells are read by position.",
-        "lpn_pane_paste_units_asis": "Headings with other units: {cols}. The numbers were taken as typed, in the units of this project.",
-        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left as they were.",
+        "lpn_pane_paste_width_differs": "Columns in this paste ({n}) differ from this table ({m}).",
+        "lpn_pane_paste_width_first": "Columns in this paste ({n}) were read as the first columns of this table: {cols}.",
+        "lpn_pane_paste_check_undo": "Check what was pasted. Ctrl+Z undoes the paste.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -4175,7 +4179,39 @@
                 }
             }
         },
-        "lpn_pane_paste_width": {
+        "lpn_pane_paste_width_differs": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "គ្មានលំនាំណាក្នុងគម្រោងនេះមានលេខសម្គាល់ {id} ទេ ដូច្នេះថ្នាំងត្រូវបានទុកដូចដើម។",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "គ្មាន (ថេរ)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_pane_paste_width_first": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "គ្មានលំនាំណាក្នុងគម្រោងនេះមានលេខសម្គាល់ {id} ទេ ដូច្នេះថ្នាំងត្រូវបានទុកដូចដើម។",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "គ្មាន (ថេរ)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_pane_paste_check_undo": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
