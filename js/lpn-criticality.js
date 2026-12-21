@@ -373,16 +373,19 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// AT ONE INSTANT, what the loss leaves without a supply: a junction with demand that the intact
 		// network supplied and that no reservoir or supply junction now reaches (a tank-fed zone included), and any
 		// supply junction cut off. Over a whole run a tank does supply, for as long as it holds water, and
-		// `run.emptyAt` is that account, so the rule is not applied there (`baseFrames` is set for a run).
+		// `run.emptyAt` is that account, so the consumers part is not applied there (`baseFrames` is set for a
+		// run); a supply junction cut off still is. A junction with no water in the intact network (`drop0`,
+		// `baseNoSource`) is nobody's fault. Called again once the solve has added its own cut-off junctions.
 		function noSupplyIn(links, cut) {
 			var reachS, out = [];
-			if (baseFrames) { return out; }
-			reachS = reachable(model.nodes, links, isSource);
-			model.nodes.forEach(function (n) {
-				if (!src0[n.id] || reachS[n.id] || cut.indexOf(n.id) >= 0) { return; }
-				if (demandOf[n.id] > 0) { out.push(n.id); }
-			});
-			cut.forEach(function (nid) { if (isInflow[nid]) { out.push(nid); } });
+			if (!baseFrames) {
+				reachS = reachable(model.nodes, links, isSource);
+				model.nodes.forEach(function (n) {
+					if (!src0[n.id] || reachS[n.id] || drop0[n.id] || baseNoSource[n.id] || cut.indexOf(n.id) >= 0) { return; }
+					if (demandOf[n.id] > 0) { out.push(n.id); }
+				});
+			}
+			cut.forEach(function (nid) { if (isInflow[nid] && out.indexOf(nid) < 0) { out.push(nid); } });
 			return out;
 		}
 
@@ -428,7 +431,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// frames have their own account of a tank that emptied (`run.emptyAt`).
 				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
 				if (o.extra.length) { unservedOver(rec, cut); rec.starved = starvedIn(cut); }
-				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
+				if (o.extra.length) {
+					rec.noSource = o.extra.slice();
+					noSupply = noSupplyIn(links, cut);   // a supply junction the solve found cut off is a lost supply too
+					if (noSupply.length) { rec.noSupply = noSupply; } else { delete rec.noSupply; }
+				}   // found by the solve, not by the walk of the drawing
 				bad = badResult(r);
 				if (bad) {
 					rec.state = STATES.ERROR;

@@ -88186,7 +88186,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'id': return rec.id;
 		case 'unserved': return rec.unserved;
 		case 'unservedT': return rec.unserved > 0 ? rec.unservedAt : undefined;
-		case 'cutoff': return rec.cutOff ? rec.cutOff.length : undefined;
+		case 'cutoff': return rec.cutOff ? rec.cutOff.length + (rec.noSupply ? rec.noSupply.length / 1e6 : 0) : undefined;
 		case 'below': return rec.below ? rec.below.length : undefined;
 		case 'lowJ': return rec.run && rec.run.lowest ? rec.run.lowest.id : undefined;
 		case 'lowP': return rec.run && rec.run.lowest ? rec.run.lowest.pressure : undefined;

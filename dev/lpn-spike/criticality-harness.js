@@ -386,6 +386,24 @@ function openNet1() {
 		const r3 = await E.lpnCriticalitySweep({ nodes: [node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank')], links: [lk('AB', 'A', 'B'), lk('BT', 'B', 'T')] },
 			{ solve: solveAll, links: ['AB'], minPressure: 0 });
 		ok('a network with a tank and no reservoir or supply junction blames no pipe for the missing supply', !r3.byId.AB.noSupply, JSON.stringify(r3.byId.AB));
+		// An island with a supply junction and consumers but no reservoir or tank had no water intact: a break inside it blames nothing.
+		const nodesI = [node('R', 'reservoir'), node('C1', 'junction', 1), node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4)];
+		const linksI = [lk('RC', 'R', 'C1'), lk('SA', 'S', 'A'), lk('AB', 'A', 'B')];
+		const rI = await E.lpnCriticalitySweep({ nodes: nodesI, links: linksI }, { solve: solveAll, links: ['AB', 'SA'], minPressure: 0 });
+		ok('a break inside an island with no reservoir or tank blames nothing for the supply', !rI.byId.AB.noSupply && !rI.byId.SA.noSupply && E.lpnCriticalitySeverity(rI.byId.AB) !== 'fail',
+			JSON.stringify([rI.byId.AB.noSupply, rI.byId.SA.noSupply]));
+		// A supply junction found cut off only by the solve (no water there) is a lost supply, listed once.
+		const nodesX = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('C', 'junction', -5)];
+		const linksX = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AC', 'A', 'C')];
+		const solveX = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (n.id === 'C' && !m.links.some((l) => l.id === 'BR')) ? -2e4 : 30 }))) });
+		const rX = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: solveX, links: ['BR'], minPressure: 0 });
+		ok('a supply junction the solve finds with no water rates fail, and is listed once', E.lpnCriticalitySeverity(rX.byId.BR) === 'fail' &&
+			rX.byId.BR.noSupply.join() === 'C' && rX.byId.BR.noSource.join() === 'C', JSON.stringify(rX.byId.BR));
+		// Over a whole run a supply junction cut off still fails; the tank-fed part is still not applied.
+		const framesW = [{ t: 0, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }, { t: 3600, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }];
+		const rW = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: () => ({ ok: true, converged: true, frames: framesW, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AC', 'BR'], minPressure: 0 });
+		ok('over a whole run, cutting off a supply junction (AC) still rates fail, with the supply listed', E.lpnCriticalitySeverity(rW.byId.AC) === 'fail' && rW.byId.AC.noSupply.join() === 'C', JSON.stringify(rW.byId.AC.noSupply));
+		ok('...and a loop leg over a run is not blamed', !rW.byId.BR.noSupply);
 		// A run: a tank does supply for a while, the account is `run.emptyAt`, and the rule is not applied.
 		const frames = [{ t: 0, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} },
 			{ t: 3600, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} }];
