@@ -4708,6 +4708,9 @@ $ec_lang['lpn_pane_paste_width_differs']='Columns in this paste ({n}) differ fro
 // Information after a paste whose rows start in the first column and have fewer columns than the table: {n} is how many
 // columns the pasted rows have, {cols} the headings of the table's first columns the cells went to, as the table shows them.
 $ec_lang['lpn_pane_paste_width_first']='Columns in this paste ({n}) were read as the first columns of this table: {cols}.';
+// The suggestion after the warning that a paste's columns differ from the table's: a copy made in one of this page's own tables
+// carries its column names, so pasted with Ctrl+V or with Paste on the right-click menu its cells go to the columns of the same name.
+$ec_lang['lpn_pane_paste_by_column_tip']='Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.';
 $ec_lang['lpn_pane_paste_check_undo']='Check what was pasted. Ctrl+Z undoes the paste.';
 $ec_lang['lpn_pane_paste_units_asis']='Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.';
 $ec_lang['lpn_pane_paste_refs_unknown']='Patterns not in this project: {ids}. Those cells were left unchanged.';

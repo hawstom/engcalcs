@@ -832,8 +832,10 @@ console.log('\n--- 18. same-page paste without the private type uses this page\'
 	}
 	const tk = tileRun(true), tu = tileRun(false), widthSaid = 'Columns in this paste (7) were read as the first columns of this table: ' + L.headings('junctions').slice(0, 7).map((h) => h.h).join(', ') + '.';
 	report(tk.doc === tu.doc && /"TC",[^\]]*,77/.test(tk.doc), 'a keyed copy that is the table\'s first columns tiles across a wider selection exactly as by position', tk.doc.slice(0, 200));
-	report(tu.notice.indexOf(widthSaid) > 0 && tk.notice.indexOf(widthSaid) < 0 && tu.notice.replace(' ' + widthSaid, '') === tk.notice,
-		'...the same report, but by position it also says which columns the cells were read as (a keyed copy lands by column and says nothing)', tu.notice);
+	report(tu.notice.indexOf(widthSaid) > 0 && tk.notice.indexOf(widthSaid) < 0 && tu.notice.split(' Patterns not')[0].split(' Not pasted')[0].replace(' ' + widthSaid, '') === tk.notice.split(' Patterns not')[0],
+		'...the same counts, but by position it also says which columns the cells were read as (a keyed copy lands by column and says nothing)', tu.notice);
+	report(/Patterns not in this project: 1, 3, 5\./.test(tk.notice) && tu.notice.indexOf(say('lpn_paste_skip_pattern', { n: 3 })) > 0 && !/Patterns not in this project/.test(tu.notice),
+		'...keyed, the refused patterns are named; by position at another width, only counted (they may be numbers from the next column)', tk.notice + ' | ' + tu.notice);
 
 	// Ctrl+D (fill down) names a pattern the project lacks
 	L.reset();
@@ -852,7 +854,7 @@ console.log('\n--- 19. a paste by position of another width is pasted, then warn
 	L.addNode('junction', 10, 10, 'WA'); L.addNode('junction', 20, 10, 'WB');
 	const ks = L.headings('junctions').map((h) => h.key), n = ks.length;
 	const row = (id, k) => Array.from({ length: k }, (_, i) => (i === 0 ? id : i === 1 ? '5' : i === 2 ? '6' : '')).join('\t');
-	const warnOf = (p, m) => say('lpn_pane_paste_width_differs', { n: p, m: m }) + ' ' + say('lpn_pane_paste_check_undo');
+	const warnOf = (p, m) => say('lpn_pane_paste_width_differs', { n: p, m: m }) + ' ' + say('lpn_pane_paste_check_undo') + ' ' + say('lpn_pane_paste_by_column_tip');
 	const noteOf = (p, table) => say('lpn_pane_paste_width_first', { cols: L.headings(table || 'junctions').slice(0, p).map((h) => h.h).join(', ') }).split('{n}').join(String(p));
 	const noDialog = () => !byId.lpn_dialog || byId.lpn_dialog.style.display === 'none' || !dlgText();
 	// wider by one: pasted at once, then warned about with both counts, after the report's counts; one undo takes it all back
@@ -864,6 +866,7 @@ console.log('\n--- 19. a paste by position of another width is pasted, then warn
 	report(L.undoDepth() === d0 + 1, '...in one undo step', d0 + ' -> ' + L.undoDepth());
 	L.undo();
 	report(!L.nodeById('X1') && !L.nodeById('X1b') && nodes().length === 2, 'one undo removes the whole paste', String(nodes().length));
+	report(L.notice() === '', '...and takes the paste\'s report down with it', L.notice());
 	// narrower whole rows: pasted, warned
 	d0 = L.undoDepth();
 	r = L.pasteAppend('junctions', row('X2', n - 1));
@@ -896,8 +899,8 @@ console.log('\n--- 19. a paste by position of another width is pasted, then warn
 	report(r && r.widthDiffers && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: n - iDem + 2, m: n - iDem })) > 0, 'a paste that runs past the last column is warned about, counting the columns from where it starts', L.notice());
 	// a refused paste by position says the widths too, after the reasons, without the Ctrl+Z advice (nothing was written)
 	r = L.pasteAppend('junctions', row('WA', n + 1));
-	report(r && r.refused && L.notice().indexOf(REFUSED) === 0 && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: n + 1, m: n })) > 0 && L.notice().indexOf(say('lpn_pane_paste_check_undo')) < 0,
-		'a refused paste of another width says the widths after its reasons, and no Ctrl+Z advice', L.notice());
+	report(r && r.refused && L.notice().indexOf(say('lpn_pane_paste_width_differs', { n: n + 1, m: n }) + ' ' + say('lpn_pane_paste_by_column_tip') + ' ' + REFUSED) === 0 && L.notice().indexOf(say('lpn_pane_paste_check_undo')) < 0,
+		'a refused paste of another width leads with the widths and the suggestion, then its reasons; no Ctrl+Z advice', L.notice());
 
 	// an all-refused paste: no Undo step left behind
 	L.reset();

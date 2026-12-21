@@ -35190,20 +35190,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return out.join('\n');
 	}
 	/**
-	 * **THE COPY CARRIES ITS COLUMNS' KEYS, BESIDE THE PLAIN TEXT, IN A TYPE NO SPREADSHEET READS** (Task 867, Tom 2026-12-19: Net1's Junctions would not
-	 * paste as new rows into Net3's). Which columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality
-	 * columns where there is quality data), and a copy has no heading line, so a paste by position put Base demand in Follow DEM. This page's own copy
-	 * therefore also writes a private column map, JSON `{keys, group, type}`, on the copy event, and **nothing else beside the plain text**: a spreadsheet
-	 * prefers text/html when it finds one and would re-read the values (spaces, tabs, numbers), so no html is ever written, and the plain text is exactly
-	 * what it always was.
+	 * **THE COPY CARRIES ITS COLUMNS' KEYS BESIDE THE PLAIN TEXT** (Task 867, Tom 2026-12-19: Net1's Junctions would not paste as new rows into Net3's). Which
+	 * columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality columns where there is quality data), and a copy
+	 * has no heading line, so a paste by position put Base demand in Follow DEM. This page's own copy therefore also writes a column map, JSON `{keys, group,
+	 * type}`, twice: as a private type, and on an HTML table of the same cells (`data-engcalcs-cols`). The plain text is exactly what it always was.
 	 *
-	 * **WHERE THE MAP REACHES, MEASURED IN CHROMIUM 151.** A custom type set on a copy event's clipboardData reaches a plain Ctrl+V paste event, in another
-	 * tab or after a reload as well. Chromium strips custom types from a Ctrl+Shift+V paste event (paste as plain text), so a Ctrl+Shift+V paste is by
-	 * position, and so is the right-click Paste, which reads the clipboard through navigator.clipboard.readText(): the async API cannot see a type set on a
-	 * copy event. The route that carries the map is therefore the armed one (right-click "Paste as new rows at end of table", then Ctrl+V) or a plain Ctrl+V.
-	 * A paste that finds the map, from the same kind of table, starting at the ID column, puts each cell in the column of its own key (paneRemapByKeys());
-	 * anything else, a spreadsheet's cells included, pastes by position as it always did. The keyboard paste doors read nothing through the async API; the right-click
-	 * Paste reads navigator.clipboard.readText(), as it always did, and Chrome asks its permission on first use.
+	 * **WHERE THE MAP REACHES, MEASURED IN CHROMIUM 151.** The private type reaches a plain Ctrl+V paste event, in another tab or after a reload as well.
+	 * Chromium strips custom types and HTML from a Ctrl+Shift+V paste (paste as plain text), so that one is by position unless this page's own last copy is
+	 * its text (paneLastCopy). The right-click Paste reads the clipboard through navigator.clipboard.read(), which cannot see a type set on a copy event but
+	 * does return the HTML with its attribute (Perry's pre-review, 2026-12-20: by position it put Net1's Head in Net3's Emitter coefficient), so it lands by
+	 * column too, from another tab as well; it falls back to readText() and the last copy. Chrome asks its clipboard permission once, as it always did.
+	 * **THE HTML IS A TRADE**, made on that review: a spreadsheet or word processor now pastes the cells as a table, the same text in each cell, and may read
+	 * a number or a run of spaces in a cell its own way, as it does from the plain text. A paste that finds the map, from the same kind of table, starting at
+	 * the ID column, puts each cell in the column of its own key (paneRemapByKeys()); anything else, a spreadsheet's cells included, pastes by position.
 	 */
 	var PANE_COLS_TYPE = 'application/x-engcalcs-cols';
 	function paneClipMeta(spec, cols, box) {
@@ -35227,7 +35226,46 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return cells;
 	}
 	function paneClipRead(dt) {
-		try { return dt && dt.getData ? dt.getData(PANE_COLS_TYPE) : ''; } catch (err) { return ''; }
+		var m = '';
+		try { m = dt && dt.getData ? dt.getData(PANE_COLS_TYPE) : ''; } catch (err) { m = ''; }
+		if (!m) { try { m = paneClipHtmlMeta(dt && dt.getData ? dt.getData('text/html') : ''); } catch (err2) { m = ''; } }
+		return m;
+	}
+	// The copied cells as an HTML table carrying the column map (see above).
+	function paneCopyHtml(spec, rows, cols, box, meta) {
+		var esc = function (t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+			out = ['<table data-engcalcs-cols="' + esc(meta) + '">'], r, c, line;
+		for (r = box.r0; r <= box.r1; r++) {
+			line = [];
+			for (c = box.c0; c <= box.c1; c++) { line.push('<td>' + esc(paneCellInputText(cols[c], rows[r])) + '</td>'); }
+			out.push('<tr>' + line.join('') + '</tr>');
+		}
+		return out.join('') + '</table>';
+	}
+	// The map from an HTML flavour this page wrote, or ''.
+	function paneClipHtmlMeta(html) {
+		var d, el;
+		if (!html || String(html).indexOf('data-engcalcs-cols') < 0 || typeof DOMParser === 'undefined') { return ''; }
+		try { d = new DOMParser().parseFromString(String(html), 'text/html'); } catch (e) { return ''; }
+		el = d && d.querySelector ? d.querySelector('[data-engcalcs-cols]') : null;
+		return el ? (el.getAttribute('data-engcalcs-cols') || '') : '';
+	}
+	// The right-click Paste: navigator.clipboard.read() for the text and this page's HTML map, else readText(); `done(cells)` with the cells (and the map, or
+	// the last copy's where the text is exactly it). Nothing at all where the browser refuses: its own permission prompt has said why.
+	function paneReadClipboard(done) {
+		var c = navigator.clipboard;
+		function plain() {
+			if (!c || !c.readText) { return; }
+			c.readText().then(function (text) { done(paneClipCells(text, '')); }, function () {});
+		}
+		if (!c || !c.read) { plain(); return; }
+		c.read().then(function (items) {
+			var it = (items || [])[0], types = (it && it.types) || [];
+			if (!it || types.indexOf('text/plain') < 0) { plain(); return; }
+			Promise.all([it.getType('text/plain').then(function (b) { return b.text(); }),
+				types.indexOf('text/html') >= 0 ? it.getType('text/html').then(function (b) { return b.text(); }, function () { return ''; }) : Promise.resolve('')])
+				.then(function (v) { done(paneClipCells(v[0], paneClipHtmlMeta(v[1]))); }, plain);
+		}, plain);
 	}
 	// Copy from a menu or a key: the page's own copy event, raised inside the gesture with document.execCommand('copy'), writes the plain text and the private type
 	// in one handler, so it is the same bytes a native copy writes. Where the browser refuses, the plain text goes through libCopyOut() and its manual copy box.
@@ -35242,6 +35280,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				e.preventDefault(); e.stopImmediatePropagation(); done = true;
 			} catch (err) { return; }
 			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			try { e.clipboardData.setData('text/html', paneCopyHtml(spec, rows, cols, box, meta)); } catch (err3) { /* the plain text stands */ }
 			paneLastCopy = { text: text, meta: meta };
 		}
 		document.addEventListener('copy', h, true);
@@ -35902,14 +35941,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return errs;
 	}
 	// ONE notice for a refused paste: up to five reasons, and a count of the rest.
-	// `widthSay`: the width sentence, said after the reasons.
-	function paneRefuse(errors, widthSay) {
+	// `widthSay`: the width sentence. A warning (`widthWarn` set) leads the reasons, which are often its consequence; the information about which columns
+	// a narrower paste was read as follows them.
+	function paneRefuse(errors, widthSay, lead) {
 		var pc = EngCalcs.pageConfig || {}, shown = errors.slice(0, 5), errs = shown.join(' ');
 		if (errors.length > shown.length) {
 			errs += ' ' + String(pc.lpn_pane_paste_more || 'Rows with problems not shown here: {n}.')
 				.replace('{n}', String(errors.length - shown.length));
 		}
-		setNotice(String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs) + (widthSay ? ' ' + widthSay : ''));
+		errs = String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs);
+		setNotice(!widthSay ? errs : lead ? widthSay + ' ' + errs : errs + ' ' + widthSay);
 		return { refused: true, errors: errors, wrote: 0, created: 0 };
 	}
 	/**
@@ -36005,6 +36046,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!outer) { paneRefusedRefs = []; }
 		try { return fn(); } finally { paneRefusedRefs = outer; }
 	}
+	// A paste's report, remembered so that Undo takes it down with the paste (there is no undo notice to put in its place).
+	var panePastedNotice = null;
+	function paneSayPasted(text) { panePastedNotice = text; setNotice(text); }
 	function panePasteAt(spec, cells, opts) {
 		demFollowPasting++;
 		try { return paneCollectRefs(function () { return panePasteAtRun(spec, cells, opts); }); } finally { demFollowPasting--; }
@@ -36057,7 +36101,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var sansScn = panePositionSansScn(cols, box, cells, srcCols);
 			if (sansScn) { gap = sansScn; cells = gap.cells; srcCols = gap.width; }
 		}
-		var widthSay = widthWarn || widthNote;
+		// A warning carries its suggestion: this page's own copy pastes by column.
+		var widthTip = widthWarn ? kbdWords(String(pc.lpn_pane_paste_by_column_tip || 'Rows copied from a table on this page land by column when pasted with Ctrl+V or the right-click Paste.')) : '',
+			widthSay = widthWarn ? widthWarn + ' ' + widthTip : widthNote;
 		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
 		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
 		extra = Math.max(0, box.r0 + nRows - rows.length);
@@ -36071,10 +36117,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!opts.append && overflow !== 'check') {
 			var renames = paneIdRenames(spec, rows, cols, box, cells, nRows, nCols, srcRows, srcCols),
 				renameErrs = paneRenameErrors(spec, renames, lineOffset);
-			if (renameErrs.length) { return paneRefuse(renameErrs, widthSay); }
+			if (renameErrs.length) { return paneRefuse(renameErrs, widthSay, !!widthWarn); }
 			if (spec.group === 'shape') {
 				var shapeErrs = paneShapeUpdateErrors(rows, cols, box, cells, nRows, nCols, srcRows, srcCols, lineOffset);
-				if (shapeErrs.length) { return paneRefuse(shapeErrs, widthSay); }
+				if (shapeErrs.length) { return paneRefuse(shapeErrs, widthSay, !!widthWarn); }
 			}
 			if (!overflow && !opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length, widthSay); }
 		}
@@ -36099,7 +36145,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (overflow === 'check') { return { check: true, errors: plan.errors }; }
 				// **NOTHING WAS WRITTEN, AND IT SAYS WHICH ROWS AND WHY.** The first five, and a count
 				// of the rest: a notice line holding four hundred reasons helps nobody.
-				if (plan.errors.length) { return paneRefuse(plan.errors, widthSay); }
+				if (plan.errors.length) { return paneRefuse(plan.errors, widthSay, !!widthWarn); }
 			}
 		}
 		if (overflow === 'check') { return { check: true, errors: [] }; }
@@ -36169,7 +36215,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pasteTail = (pasteScn && !pasteScn.isBase && (wrote || created.length))
 			? ' ' + String(pc.lpn_pane_pasted_scenario || 'These values are overrides in the scenario {scenario}.').split('{scenario}').join(scenarioDisplayName(pasteScn))
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
-		if (paneRefusedRefs && paneRefusedRefs.length) { pasteTail += ' ' + paneRefsSentence(paneRefusedRefs); }
+		// By position at another width, a refused "pattern" is most likely a number from the column beside it: counted, not named as if it were a pattern ID.
+		if (paneRefusedRefs && paneRefusedRefs.length) {
+			pasteTail += ' ' + ((widthWarn || widthNote) ? String(pc.lpn_paste_skip_pattern || 'Not pasted: {n} (the pattern is not in this project).').replace('{n}', String(paneRefusedRefs.length))
+				: paneRefsSentence(paneRefusedRefs));
+		}
 		if (clip && clip.unitNotes && clip.unitNotes.length) {
 			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.').split('{cols}').join(clip.unitNotes.join(', '));
 		}
@@ -36177,16 +36227,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (widthWarn && (wrote || created.length)) {
 			widthWarn += ' ' + kbdWords(String(pc.lpn_pane_paste_check_undo || 'Check what was pasted. Ctrl+Z undoes the paste.'));
 		}
+		if (widthWarn) { widthWarn += ' ' + widthTip; }
 		if (widthWarn || widthNote) { pasteTail = ' ' + (widthWarn || widthNote) + pasteTail; }
 		if (created.length) {
-			setNotice(String(refused + dropped
+			paneSayPasted(String(refused + dropped
 				? (pc.lpn_pane_pasted_rows_skipped || 'Pasted rows ({n}). Rows added to the network ({created}). Cells not changed ({skipped}).')
 				: (pc.lpn_pane_pasted_rows || 'Pasted rows ({n}). Rows added to the network ({created}).'))
 				.replace('{n}', String(nRows))
 				.replace('{created}', String(created.length))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		} else {
-			setNotice(String(pc.lpn_pane_pasted || 'Pasted cells ({n}). Cells not changed ({skipped}).')
+			paneSayPasted(String(pc.lpn_pane_pasted || 'Pasted cells ({n}). Cells not changed ({skipped}).')
 				.replace('{n}', String(wrote))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		}
@@ -37052,6 +37103,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			} catch (err) { return; /* no clipboardData: the browser's own copy stands */ }
 			meta = paneClipMeta(spec, cols, box);
 			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			try { e.clipboardData.setData('text/html', paneCopyHtml(spec, rows, cols, box, meta)); } catch (err3) { /* the plain text stands */ }
 			paneLastCopy = { text: tsv, meta: meta };
 		});
 		// **A RIGHT-CLICK OFFERS THE FOUR THINGS A SPREADSHEET'S OWN MENU DOES** (Tom, 2026-09-21:
@@ -37444,14 +37496,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// A synthetic 'paste' event cannot be raised, so this is the one place the page reads
 			// the clipboard directly -- and the one place it can be denied permission to. Silence
 			// on denial is correct: the browser's own permission prompt already said why.
-			try {
-				if (navigator.clipboard && navigator.clipboard.readText) {
-					navigator.clipboard.readText().then(function (text) {
-						var cells = paneClipCells(text, '');   // the map only from this page's own last copy: the async API cannot read a type set on a copy event (see PANE_COLS_TYPE)
-						if (cells.length) { panePasteAt(spec, cells); }
-					}, function () {});
-				}
-			} catch (e) { /* no clipboard access: nothing this menu item can do about it */ }
+			// The map from this page's HTML flavour, or its own last copy (see PANE_COLS_TYPE).
+			try { paneReadClipboard(function (cells) { if (cells.length) { panePasteAt(spec, cells); } }); }
+			catch (e) { /* no clipboard access: nothing this menu item can do about it */ }
 		});
 		if (paneCanCreate(spec)) {
 			mk(pc.lpn_pane_paste_append || 'Paste as new rows at end of table', function () { paneArmAppend(spec); }, 'Ctrl+Shift+V');
@@ -82923,6 +82970,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function undo() {
 		if (undoStack.length === 0) { return; }
 		var snap = undoStack.pop();
+		// The report of a paste is no longer true once the paste is undone.
+		if (panePastedNotice && lastNoticeText === panePastedNotice) { setNotice(''); }
+		panePastedNotice = null;
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
 		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
