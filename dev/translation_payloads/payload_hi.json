@@ -91,20 +91,20 @@
         "u_megaliter": "ML",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
-        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.",
-        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
+        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_valveplus": "Valve+",
-        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.",
-        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.",
+        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_well": "Well",
-        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltank": "Well with tank",
         "lpn_tool_add_welltank_tip": "Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltankp": "Well with pressure tank",
         "lpn_tool_add_welltankp_tip": "Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.",
-        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_welltankp_tank_prompt": "Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.",
         "lpn_welltankp_tank_refused": "A pressure tank is made new. Specify a point on the map, not an existing tank.",
         "lpn_welltank_tee_prompt": "Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.",
@@ -128,7 +128,7 @@
         "lpn_assembly_explode_valve_tip": "Separate this into its two nodes and its valve, which stay in the network as ordinary elements.",
         "lpn_tool_add_virtual_tip": "Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.",
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
-        "lpn_field_virtual_tip": "A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
+        "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
@@ -161,8 +161,8 @@
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
         "lpn_guide_prop_multi_def": "<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables<\/strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.<\/p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo<\/strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.<\/p>",
-        "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
-        "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
+        "lpn_guide_prop_virtual_term": "Virtual pipes",
+        "lpn_guide_prop_virtual_def": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0. <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_where_def": "<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology<\/strong> (<strong>Node labels<\/strong>, <strong>Node colors<\/strong>, <strong>Link labels<\/strong>, <strong>Link colors<\/strong>, <strong>Customer<\/strong>, and <strong>All<\/strong>), <strong>Map<\/strong>, <strong>Page<\/strong>, <strong>Elements<\/strong> (<strong>ID prefixes<\/strong>, <strong>Values<\/strong>, and <strong>Custom properties<\/strong>), <strong>Calculation<\/strong> (<strong>Solver<\/strong>, <strong>Units<\/strong>, <strong>Time<\/strong>, <strong>Hydraulics<\/strong>, <strong>Energy<\/strong>, and <strong>Quality<\/strong>), and <strong>Credits<\/strong>. Each sub-heading states whether its settings are <strong>Saved with the project<\/strong> or <strong>Saved in this browser<\/strong>. Everything is saved with the project except the settings under <strong>Page<\/strong> and one row in <strong>Solver<\/strong>, <strong>Show the run progress box<\/strong>, which states <strong>Saved in this browser<\/strong> itself.<\/p><p>The <strong>Settings<\/strong> tab in <strong>Tables<\/strong> lists the same settings as rows, with their <strong>Category<\/strong> and <strong>Value<\/strong>, so a setting can also be found and audited there.<\/p>",
         "lpn_guide_set_scn_def": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager<\/strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -238,13 +238,13 @@
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
-        "lpn_inp_drop_assembly": "The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.",
-        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.",
-        "lpn_inp_drop_assembly_kind": "These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
+        "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
+        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
+        "lpn_inp_drop_assembly_kind": "These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
-        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
+        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_dup_comma": ", ",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
@@ -304,7 +304,7 @@
         "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
         "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
         "lpn_ctlset_rename": "Rename set",
-        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that use it follow the new name.",
         "lpn_ctlset_rename_prompt": "New name for control set {name}.",
         "lpn_ctlset_delete": "Delete set",
         "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
@@ -315,13 +315,13 @@
         "lpn_ctlset_name_taken": "A control set named {name} already exists.",
         "lpn_ctlset_import": "Other control sets",
         "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
-        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_runs_note": "The open scenario uses {name}, not the set shown.",
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
-        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.",
         "lpn_field_pump_power_kw": "Power (kW)",
         "lpn_field_pump_power_hp": "Power (hp)",
-        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.",
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
@@ -338,17 +338,17 @@
         "lpn_field_well_pump_on_tip": "Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.",
         "lpn_field_well_pump_off": "Pump off above",
         "lpn_field_well_pump_off_tip": "Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.",
-        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank's level, in a pump control shown in the Libraries box under Controls.",
+        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.",
         "lpn_field_well_pt_off_tip": "Gauge pressure above which the pump stops. It must be greater than the pump on pressure.",
         "lpn_field_well_pt_empty": "Empty pressure",
         "lpn_field_well_pt_empty_tip": "Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.",
         "lpn_field_well_pt_volume": "Total tank volume",
-        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
+        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
         "lpn_field_well_pt_on_head": "Pump on pressure head",
         "lpn_field_well_pt_off_head": "Pump off pressure head",
-        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which the pump controls compare.",
+        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
     },
     "keys": {
         "u_gal": "gal",
@@ -357,20 +357,20 @@
         "u_megaliter": "ML",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
-        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it.",
-        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
+        "lpn_mode_add_pumpplus": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_valveplus": "Valve+",
-        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it.",
-        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_valveplus_tip": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.",
+        "lpn_mode_add_valveplus": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_well": "Well",
-        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well in it. Press Escape or switch to Select mode to stop.",
+        "lpn_tool_add_well_tip": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+        "lpn_mode_add_well": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltank": "Well with tank",
         "lpn_tool_add_welltank_tip": "Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
-        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltank": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_tool_add_welltankp": "Well with pressure tank",
         "lpn_tool_add_welltankp_tip": "Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.",
-        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well in it. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+        "lpn_mode_add_welltankp": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
         "lpn_welltankp_tank_prompt": "Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.",
         "lpn_welltankp_tank_refused": "A pressure tank is made new. Specify a point on the map, not an existing tank.",
         "lpn_welltank_tee_prompt": "Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.",
@@ -394,7 +394,7 @@
         "lpn_assembly_explode_valve_tip": "Separate this into its two nodes and its valve, which stay in the network as ordinary elements.",
         "lpn_tool_add_virtual_tip": "Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.",
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
-        "lpn_field_virtual_tip": "A virtual pipe joins two nodes with no length, volume, travel time, velocity or head loss. Both solvers treat it as a direct connection, and the diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
+        "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
@@ -427,8 +427,8 @@
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
         "lpn_guide_prop_multi_def": "<p>The title reads, for example, 2 selected. The box has one section for each type of element in the selection, headed by the name of the type and the number of elements of it, as in Pipes (2), and each section can be collapsed. A section lists the properties that <strong>Tables<\/strong> has as columns and that can be set on every element in it. Results and values that a pipe type states are not listed. A row shows the value the elements share, or Various where they differ.<\/p><p>Typing a value into a row sets it on every element of that type in the selection. A row that is not touched writes nothing. A notice states the count, as in Set Diameter (in) on 2., and one <strong>Undo<\/strong> reverses the whole row. In a scenario other than Base the values are stored as overrides.<\/p>",
-        "lpn_guide_prop_virtual_term": "Virtual pipes and length 0",
-        "lpn_guide_prop_virtual_def": "<p>A virtual pipe joins two nodes with no length, volume, velocity or head loss. A pipe is virtual when the <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0, and <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
+        "lpn_guide_prop_virtual_term": "Virtual pipes",
+        "lpn_guide_prop_virtual_def": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe<\/strong> box is ticked or when its <strong>Length<\/strong> is 0. <strong>Properties<\/strong> then shows <strong>Virtual pipe (length = 0)<\/strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.<\/p>",
         "lpn_guide_set_where_def": "<p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology<\/strong> (<strong>Node labels<\/strong>, <strong>Node colors<\/strong>, <strong>Link labels<\/strong>, <strong>Link colors<\/strong>, <strong>Customer<\/strong>, and <strong>All<\/strong>), <strong>Map<\/strong>, <strong>Page<\/strong>, <strong>Elements<\/strong> (<strong>ID prefixes<\/strong>, <strong>Values<\/strong>, and <strong>Custom properties<\/strong>), <strong>Calculation<\/strong> (<strong>Solver<\/strong>, <strong>Units<\/strong>, <strong>Time<\/strong>, <strong>Hydraulics<\/strong>, <strong>Energy<\/strong>, and <strong>Quality<\/strong>), and <strong>Credits<\/strong>. Each sub-heading states whether its settings are <strong>Saved with the project<\/strong> or <strong>Saved in this browser<\/strong>. Everything is saved with the project except the settings under <strong>Page<\/strong> and one row in <strong>Solver<\/strong>, <strong>Show the run progress box<\/strong>, which states <strong>Saved in this browser<\/strong> itself.<\/p><p>The <strong>Settings<\/strong> tab in <strong>Tables<\/strong> lists the same settings as rows, with their <strong>Category<\/strong> and <strong>Value<\/strong>, so a setting can also be found and audited there.<\/p>",
         "lpn_guide_set_scn_def": "<p>In a scenario other than Base, a value typed for a setting that scenarios can override is stored as an override, and the row is marked with a solid dot. A triangle marks a setting that scenarios below the open one override. The <strong>Scenario manager<\/strong> entry lists which settings can be overridden. Units are the same in every scenario. Restore defaults is dimmed outside Base, and Apply these new-element values to every existing element is refused there, because it changes the drawing itself.<\/p>",
         "lpn_guide_set_units_def": "<p>Each quantity has its own unit in <strong>Units<\/strong>. When values in the project are entered in that unit, changing it asks a question first. <strong>Convert<\/strong> rewrites the numbers by conversion, rounded to the <strong>Decimals<\/strong> you give (blank means no rounding), so the network stays physically the same; one <strong>Undo<\/strong> restores the numbers and the unit. <strong>Keep<\/strong> leaves every number as typed and reads it in the new unit. <strong>Cancel<\/strong> leaves everything as it was.<\/p><p>Example on Net1: choose mm for <strong>Diameter<\/strong> in <strong>Units<\/strong>. With the field blank, <strong>Convert<\/strong> rewrites 13 values, and Pipe 10 reads 457.2 mm. <strong>Keep<\/strong> leaves the 13 values alone, and Pipe 10 reads 18 mm.<\/p>",
@@ -504,13 +504,13 @@
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
-        "lpn_inp_drop_assembly": "The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.",
-        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.",
-        "lpn_inp_drop_assembly_kind": "These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
+        "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
+        "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
+        "lpn_inp_drop_assembly_kind": "These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
         "lpn_inp_drop_assembly_malformed": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
         "lpn_inp_drop_well_tank": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
-        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
+        "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_dup_comma": ", ",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
@@ -570,7 +570,7 @@
         "lpn_ctlset_copy_tip": "Make a copy of the control set shown, to vary it.",
         "lpn_ctlset_copy_prompt": "Name of the copy of control set {name}.",
         "lpn_ctlset_rename": "Rename set",
-        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that state it follow the new name.",
+        "lpn_ctlset_rename_tip": "Change the name of the control set shown. Scenarios that use it follow the new name.",
         "lpn_ctlset_rename_prompt": "New name for control set {name}.",
         "lpn_ctlset_delete": "Delete set",
         "lpn_ctlset_delete_tip": "Delete the control set shown, with its controls and rules.",
@@ -581,13 +581,13 @@
         "lpn_ctlset_name_taken": "A control set named {name} already exists.",
         "lpn_ctlset_import": "Other control sets",
         "lpn_ctlset_import_renamed": "Renamed, because this project already has a set of the same name: {names}.",
-        "lpn_ctlset_runs_note": "The open scenario runs {name}, not the set shown.",
+        "lpn_ctlset_runs_note": "The open scenario uses {name}, not the set shown.",
         "lpn_ctlset_load_renamed": "These control sets shared a name with another set, so they were renamed: {names}.",
         "lpn_ctlset_missing": "⚠ No control set is named {name}. The set run is {used}.",
-        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.",
+        "lpn_ctlset_import_made": "The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.",
         "lpn_field_pump_power_kw": "Power (kW)",
         "lpn_field_pump_power_hp": "Power (hp)",
-        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.",
+        "lpn_field_pump_power_tip": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.",
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
@@ -604,17 +604,17 @@
         "lpn_field_well_pump_on_tip": "Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.",
         "lpn_field_well_pump_off": "Pump off above",
         "lpn_field_well_pump_off_tip": "Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.",
-        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. The well writes it as a pressure head, the tank's level, in a pump control shown in the Libraries box under Controls.",
+        "lpn_field_well_pt_on_tip": "Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.",
         "lpn_field_well_pt_off_tip": "Gauge pressure above which the pump stops. It must be greater than the pump on pressure.",
         "lpn_field_well_pt_empty": "Empty pressure",
         "lpn_field_well_pt_empty_tip": "Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.",
         "lpn_field_well_pt_volume": "Total tank volume",
-        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
+        "lpn_field_well_pt_volume_tip": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
         "lpn_field_well_pt_on_head": "Pump on pressure head",
         "lpn_field_well_pt_off_head": "Pump off pressure head",
-        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which the pump controls compare.",
+        "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
     },
     "key_context": {
         "u_gal": {
@@ -718,7 +718,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_pumpplus_tip",
-                "english": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump in it."
+                "english": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break."
             }
         },
         "lpn_tool_add_pumpplus_tip": {
@@ -774,7 +774,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_valveplus_tip",
-                "english": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve in it."
+                "english": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break."
             }
         },
         "lpn_tool_add_valveplus_tip": {
@@ -830,7 +830,7 @@
             },
             "tip": {
                 "key": "lpn_tool_add_well_tip",
-                "english": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well in it. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID."
+                "english": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID."
             }
         },
         "lpn_tool_add_well_tip": {
@@ -2256,7 +2256,7 @@
             },
             "tip": {
                 "key": "lpn_field_pump_power_tip",
-                "english": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other."
+                "english": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other."
             }
         },
         "lpn_units_scn_settings": {
@@ -4292,7 +4292,7 @@
             },
             "tip": {
                 "key": "lpn_ctlset_rename_tip",
-                "english": "Change the name of the control set shown. Scenarios that state it follow the new name."
+                "english": "Change the name of the control set shown. Scenarios that use it follow the new name."
             }
         },
         "lpn_ctlset_rename_tip": {
@@ -4970,7 +4970,7 @@
             },
             "tip": {
                 "key": "lpn_field_well_pt_volume_tip",
-                "english": "Total volume of the tank, water and air together. A new tank is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi."
+                "english": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi."
             }
         },
         "lpn_field_well_pt_volume_tip": {

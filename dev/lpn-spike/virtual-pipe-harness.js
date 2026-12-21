@@ -9,7 +9,7 @@
 //      head by more than 1e-3 m and no flow by more than 1e-5 m3/s, and the virtual pipe itself reports
 //      zero velocity and zero head loss; its STORED diameter, roughness and length change nothing;
 //   2. the page's model hands the solvers length 0 and no minor loss for it, and EPANET's text carries the
-//      stand-in row a curveless pump already uses (0.01 m of 1000 mm), never a length of 0;
+//      stand-in row (0.01 m of twice the widest ordinary pipe; 1000 mm with none), never a length of 0;
 //   3. the .inp round trip: a file without a virtual pipe gets no marker line and exports as before; a file
 //      with one writes the stand-in row and a `;VIRTUAL:` line, reads back virtual, and a second export is
 //      byte-identical to the first;
@@ -123,7 +123,7 @@ function worst(a, b, ids, field) {
 	console.log('-- 2. what EPANET is handed');
 	const text = EC.lpnToInp(inA.model).inp;
 	const row = text.split('\n').find((l) => /^\s*V1\s/.test(l)) || '';
-	ok('V1 is the stand-in pipe row, 0.01 m as wide as the widest ordinary pipe (250 mm) at C 150', /^\s*V1\s+JA\s+J1\s+0\.01\s+250\s+150\s+0\s+Open\s*$/.test(row), JSON.stringify(row));
+	ok('V1 is the stand-in pipe row, 0.01 m twice as wide as the widest ordinary pipe (250 mm, so 500 mm) at C 150', /^\s*V1\s+JA\s+J1\s+0\.01\s+500\s+150\s+0\s+Open\s*$/.test(row), JSON.stringify(row));
 	ok('no pipe of length 0 goes to EPANET', !/\s0\s+\d+\s+\d+\s+0\s+Open/.test(text));
 
 	console.log('-- 3. the .inp round trip');
@@ -135,7 +135,7 @@ function worst(a, b, ids, field) {
 	ok('export succeeds', out1.ok, JSON.stringify(out1.error));
 	ok('it names the virtual pipe on one ;VIRTUAL: line, carrying its own typed numbers', /^;VIRTUAL: V1=\S+$/m.test(out1.inp));
 	const exRow = out1.inp.split('\n').find((l) => /^V1\s/.test(l.trim()) || /^\s*V1\s/.test(l)) || '';
-	ok('and writes V1 as the stand-in row (the widest ordinary pipe, 250 mm)', /^V1\s+JA\s+J1\s+0\.01\s+250\s+150\s+0\s+Open/.test(exRow.trim()), JSON.stringify(exRow));
+	ok('and writes V1 as the stand-in row (twice the widest ordinary pipe, 250 mm, so 500 mm)', /^V1\s+JA\s+J1\s+0\.01\s+500\s+150\s+0\s+Open/.test(exRow.trim()), JSON.stringify(exRow));
 	const back = EC.lpnInpParse(out1.inp);
 	ok('EPANET\'s own reader would see a plain pipe: the line is a comment', !/^\[VIRTUAL\]/m.test(out1.inp));
 	ok('read back, V1 is virtual', back.ok && back.links.find((l) => l.id === 'V1').virtual === true);
@@ -167,19 +167,19 @@ function worst(a, b, ids, field) {
 	const h0 = worst(n0, e0, ids, 'heads');
 	ok('and the two engines agree on it', h0.w <= HEAD_TOL, h0.w.toExponential(2));
 	const t0 = EC.lpnToInp(plain0.model).inp;
-	ok('EPANET\'s text carries P2 as 0.01 m of 250 mm, the widest ordinary pipe', /^\s*P2\s+J1\s+J2\s+0\.01\s+250\s+150\s+0\s+Open/m.test(t0), JSON.stringify(t0.split('\n').find((l) => /^\s*P2\s/.test(l))));
+	ok('EPANET\'s text carries P2 as 0.01 m of 500 mm, twice the widest ordinary pipe (250 mm)', /^\s*P2\s+J1\s+J2\s+0\.01\s+500\s+150\s+0\s+Open/m.test(t0), JSON.stringify(t0.split('\n').find((l) => /^\s*P2\s/.test(l))));
 	const x0 = EC.lpnExportInp(L.serializeProject(), {});
-	ok('export writes the same stand-in row and a ;VIRTUAL: line naming P2', x0.ok && /^;VIRTUAL: P2=\S+$/m.test(x0.inp) && /^P2\s+J1\s+J2\s+0\.01\s+250\s+150/m.test(x0.inp.split('\n').map((l) => l.trim()).join('\n')), JSON.stringify(x0.error));
+	ok('export writes the same stand-in row and a ;VIRTUAL: line naming P2', x0.ok && /^;VIRTUAL: P2=\S+$/m.test(x0.inp) && /^P2\s+J1\s+J2\s+0\.01\s+500\s+150/m.test(x0.inp.split('\n').map((l) => l.trim()).join('\n')), JSON.stringify(x0.error));
 	open(x0.inp);
 	ok('reopened, P2 is virtual again, with length 0 in the model', L.getDoc().links.find((l) => l.id === 'P2').virtual === true && L.currentModel().links.find((l) => l.id === 'P2').length === 0);
 	ok('a second export is byte-identical', EC.lpnExportInp(L.serializeProject(), {}).inp === x0.inp);
 
-	console.log('-- 6. the stand-in width is the project maximum');
+	console.log('-- 6. the stand-in width is twice the project maximum');
 	const wide = open(inp(1).replace(' P4  J2  J3  350  100', ' P4  J2  J3  350  400'));
 	const eW = EC.lpnToInp(wide.model).inp;
-	ok('EPANET\'s text: V1 takes 400 mm when the widest ordinary pipe is 400 mm', /^\s*V1\s+JA\s+J1\s+0\.01\s+400\s+/m.test(eW), JSON.stringify(eW.split('\n').find((l) => /^\s*V1\s/.test(l))));
+	ok('EPANET\'s text: V1 takes 800 mm when the widest ordinary pipe is 400 mm', /^\s*V1\s+JA\s+J1\s+0\.01\s+800\s+/m.test(eW), JSON.stringify(eW.split('\n').find((l) => /^\s*V1\s/.test(l))));
 	const wideOut = EC.lpnExportInp(L.serializeProject(), {});
-	ok('export: V1 takes 400 mm, with the file\'s own characters', wideOut.ok && /^V1\s+JA\s+J1\s+0\.01\s+400\s+/m.test(wideOut.inp.split('\n').map((l) => l.trim()).join('\n')), JSON.stringify(wideOut.error));
+	ok('export: V1 takes 800 mm, with the file\'s own characters', wideOut.ok && /^V1\s+JA\s+J1\s+0\.01\s+800\s+/m.test(wideOut.inp.split('\n').map((l) => l.trim()).join('\n')), JSON.stringify(wideOut.error));
 	const eWr = await EC.lpnSolveEpanet(wide.model, { moduleUrl: NODE_ENGINE_URL });
 	ok('EPANET still converges with the wider stand-in', eWr.ok && eWr.converged && eWr.velocities.V1 === 0);
 	const lone = open(['[TITLE]', 'lone', '', '[JUNCTIONS]', ' J1  10', '', '[RESERVOIRS]', ' R1  70', '', '[PIPES]', ' V1  R1  J1  0  250  130  0  Open', '',

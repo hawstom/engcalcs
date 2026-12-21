@@ -3490,15 +3490,16 @@
 
 		// ---- links ----
 		// A VIRTUAL PIPE IS ONE MARKED VIRTUAL OR OF LENGTH 0 (Tom, 2026-11-09): length 0 is what the word
-		// means, and EPANET refuses it. Its stand-in is 0.01 m of the project's widest ordinary pipe (the
-		// scenario's own diameters), written with that pipe's own characters; 1000 mm only when there is none.
+		// means, and EPANET refuses it. Its stand-in is 0.01 m of TWICE the project's widest ordinary pipe (Tom,
+		// 2026-12-21: EPANET should get a stand-in at least twice the largest ordinary pipe), the scenario's own diameters, in the file's
+		// diameter unit; 1000 mm only when there is no ordinary pipe.
 		function isVirtualPipe(l) { return l.type === 'pipe' && (l.virtual === true || eff(l, 'length') === 0); }
 		var widest = null;
 		for (i = 0; i < (doc.links || []).length; i++) {
 			lk = doc.links[i];
 			if (lk.type === 'pipe' && isActive(lk) && !isVirtualPipe(lk) && (eff(lk, 'diameter') || 0) > (widest ? eff(widest, 'diameter') : 0)) { widest = lk; }
 		}
-		var standInDia = widest ? n(cDia, widest, '_diameter', eff(widest, 'diameter')) : (sys === 'us' ? '40' : '1000');
+		var standInDia = widest ? String(Number((2 * eff(widest, 'diameter') * (cDia.same ? 1 : cDia.mul)).toPrecision(12))) : (sys === 'us' ? '40' : '1000');
 		for (i = 0; i < (doc.links || []).length; i++) {
 			lk = doc.links[i];
 			linkById[lk.id] = lk;

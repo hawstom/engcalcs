@@ -46746,10 +46746,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		openDocVersion = (typeof saved.v === 'number') ? saved.v : LPN_STORAGE_VERSION;
 		pendingV2Restore = openDocVersion < LPN_DECLARATIVE_VERSION;
 		if (groupIdClashed.length && !oldWellTanks.length) {
-			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.') + ' ' + groupIdClashed.join(', '));
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.') + ' ' + groupIdClashed.join(', '));
 		}
 		if (assemblyWrongKind.length) {
-			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.') + ' ' + assemblyWrongKind.join(', '));
+			setNotice(String((EngCalcs.pageConfig || {}).lpn_inp_drop_assembly_kind || 'These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.') + ' ' + assemblyWrongKind.join(', '));
 		}
 		if (ctlSetLoadRenamed.length) {
 			setNotice(String((EngCalcs.pageConfig || {}).lpn_ctlset_load_renamed || 'These control sets shared a name with another set, so they were renamed: {names}.').replace('{names}', function () { return ctlSetLoadRenamed.join(', '); }));
@@ -50416,7 +50416,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'control-comments': return pc.lpn_inp_drop_control_comments || 'These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was.';
 			case 'comments': return pc.lpn_inp_drop_comments || 'These comment lines in the patterns of this file were not imported, because this page has no place to keep them (for example, between the rows of one pattern). Every pattern was imported in full.';
 			case 'duplicate-pattern-id': return pc.lpn_inp_drop_dup_pattern || 'These pattern IDs are defined in more than one place in this file. EPANET appends the later multipliers to the first, so each is one pattern, and this page reads it the same way. Each entry gives the lines where its multipliers start.';
-			case 'missing-default-pattern': return pc.lpn_inp_drop_missing_default_pattern || 'The Pattern option of this file names a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.';
+			case 'missing-default-pattern': return pc.lpn_inp_drop_missing_default_pattern || 'The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.';
 			case 'duplicate-curve-id': return pc.lpn_inp_drop_dup_curve || 'These curve IDs are defined in more than one place in this file. EPANET appends the later points to the first, so each is one curve, and this page reads it the same way. Each entry gives the lines where its points start.';
 			case 'other-sections': return pc.lpn_inp_drop_sections || 'This file holds a section that this page does not read at all. Nothing here uses it. It is kept whole, and it is written back if you save an EPANET file.';
 			// Kept AND reported, the same pairing [RULES] has: the three lines survive the round
@@ -50435,10 +50435,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// sentence names the Text and never the other word.
 			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.';
 			case 'assembly-well-tank': return pc.lpn_inp_drop_well_tank || 'These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.';
-			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups name an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
+			case 'assembly-kind': return pc.lpn_inp_drop_assembly_kind || 'These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.';
 			case 'assembly-malformed': return pc.lpn_inp_drop_assembly_malformed || 'These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
-			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links came in as plain elements.';
-			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with nodes it does not contain, so the group was not restored. The nodes and pumps that are there came in as plain elements.';
+			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.';
+			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.';
 			case 'unknown-flow-units': return pc.lpn_inp_drop_units || 'The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
 			default: return code;
 		}
@@ -56708,6 +56708,29 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function buildNewBoxUnits() {
 		newBoxUnits = cloneUnitStrip('lpn_new_units_fields', true);
+		seedNewBoxVolume(newBoxUnits);
+	}
+	// **THE WIZARD OPENS ON A VOLUME THAT MATCHES ITS US / SI BUTTON** (Tom, 2026-12-21: "initial Volume is ft^3. But the US
+	// button changes that to gal. We should put the one we want as the initial value that matches the button."). The strip
+	// being cloned can hold the cubed Length unit instead of the preset's Volume: a project saved before the Volume selector
+	// existed, or imported from an .inp file, takes ft3 (applyUnitSelections()) so no typed MinVol changes meaning. That is
+	// right for that project and wrong as the starting point of a NEW one, which holds no typed volume to protect (a unit the
+	// wizard changes carries none across). So when the cloned Length unit is a preset's, the Volume row starts on that
+	// preset's Volume: what pressing its button gives, from the one preset table (EngCalcs.unitSets) the buttons use.
+	function seedNewBoxVolume(list) {
+		var len = null, vol = null, sets = EngCalcs.unitSets || {}, sys;
+		list.forEach(function (u) {
+			if (u.name === 'lpn_u_length') { len = u; }
+			if (u.name === 'lpn_u_volume') { vol = u; }
+		});
+		if (!len || !vol) { return; }
+		function famOf(u) { return (u.sel.dataset && u.sel.dataset.family) || (u.sel.getAttribute && u.sel.getAttribute('data-family')) || ''; }
+		for (sys in sets) {
+			if (Object.prototype.hasOwnProperty.call(sets, sys) && sets[sys][famOf(len)] === len.sel.value && sets[sys][famOf(vol)] !== undefined) {
+				vol.sel.value = sets[sys][famOf(vol)];
+				return;
+			}
+		}
 	}
 	// Roughness is a LENGTH under Darcy-Weisbach and dimensionless under the other two, so its unit
 	// row is shown by the method -- the same rule applyMethodUI() applies to the real strip, applied
@@ -73216,7 +73239,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			}
 			if (firstNew && !madeSaid && (p.kind === 'controls' || p.kind === 'rules')) {
 				madeSaid = true;
-				lines.push((pc.lpn_ctlset_import_made || 'The first control set in the file is named {name}. This project has no set of that name, so it came in as a new set.')
+				lines.push((pc.lpn_ctlset_import_made || 'The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.')
 					.replace(/\{name\}/g, function () { return firstName; }));
 			}
 			if (p.added.length) {
@@ -75958,7 +75981,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!ctlSetExtra(cur)) { del.disabled = true; }
 		bar.appendChild(del);
 		if (cur !== runs) {
-			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario runs {name}, not the set shown.').replace(/\{name\}/g, function () { return runs; })));
+			bar.appendChild(libEl('p', 'lpn-lib-ctlset-note', (pc.lpn_ctlset_runs_note || 'The open scenario uses {name}, not the set shown.').replace(/\{name\}/g, function () { return runs; })));
 		}
 		host.appendChild(bar);
 	}
@@ -80381,7 +80404,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				setProp(l, 'power', pw);
 				afterPropertyEdit(l);
 				refreshPopupIfOpen();
-			}, pc.lpn_field_pump_power_tip || 'The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; stating one clears the other.', { el: l, prop: 'power' });
+			}, pc.lpn_field_pump_power_tip || 'The constant power the pump delivers to the water at any flow (EPANET\'s POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.', { el: l, prop: 'power' });
 	}
 	/**
 	 * The chooser itself, shared by the pump's head curve, the pump's efficiency curve and the GPV's
@@ -83898,7 +83921,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (issue.code === 'control-refused') { return (pc.lpn_diag_control_refused || 'EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'rule-step-refused') { return pc.lpn_diag_rule_step_refused || 'Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.'; }
 		if (issue.code === 'speed-pattern-refused') { return (pc.lpn_diag_speed_pattern_refused || 'These pumps use a speed pattern that does not exist or that holds a negative value. A speed pattern must exist and hold values of 0 or more:') + ' ' + issue.ids.join(', '); }
-		if (issue.code === 'demand-pattern-refused') { return (pc.lpn_diag_demand_pattern_refused || 'These junctions name a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:') + ' ' + issue.ids.join(', '); }
+		if (issue.code === 'demand-pattern-refused') { return (pc.lpn_diag_demand_pattern_refused || 'These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-curve-refused') { return (pc.lpn_diag_tank_curve_refused || 'The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'tank-levels-refused') { return (pc.lpn_diag_tank_levels_refused || 'The initial level of these tanks is not between the minimum level and the maximum level:') + ' ' + issue.ids.join(', '); }
 		if (issue.code === 'quality-refused') { return (pc.lpn_diag_quality_refused || 'EPANET does not accept this water quality input: a source type, source pattern or mixing model that does not exist, a quality time step of 0 seconds (a hydraulic time step under 10 seconds with no quality time step stated), or an EPANET-MSX file that cannot be read. Correct these:') + ' ' + issue.ids.join(', '); }

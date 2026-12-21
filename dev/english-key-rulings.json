@@ -6,11 +6,6 @@
             "ruled": "2026-10-07",
             "answer": "Technical-English interview: Use proposed"
         },
-        "lpn_field_tank_level": {
-            "on": "Initial depth",
-            "ruled": "2026-12-19",
-            "answer": "Initial depth. OK."
-        },
         "bpn_demand_mult": {
             "on": "Demand multiplier",
             "ruled": "2026-08-29"
@@ -187,6 +182,51 @@
         "lpn_area_selected": {
             "on": "{n} selected.",
             "ruled": "2026-09-09",
+            "answer": "OK"
+        },
+        "lpn_assembly_deleted": {
+            "on": "Deleted {id} with {parts}. Undo restores it.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_down_head": {
+            "on": "Downstream head",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_explode": {
+            "on": "Explode",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_explode_tip": {
+            "on": "Separate this into its two nodes and its pump, which stay in the network as ordinary elements.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_explode_valve_tip": {
+            "on": "Separate this into its two nodes and its valve, which stay in the network as ordinary elements.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_explode_well_tip": {
+            "on": "Separate this into its reservoir, drawdown valve, valve/pump node, pump, and discharge node, which stay in the network as ordinary elements.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_explode_welltank_tip": {
+            "on": "Separate this into its reservoir, drawdown valve, valve/pump node, pump, tee/connect node, virtual pipe, and tank, which stay in the network as ordinary elements.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_exploded": {
+            "on": "Separated {id} into ordinary elements. Undo restores it.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_assembly_up_head": {
+            "on": "Upstream head",
+            "ruled": "2026-12-21",
             "answer": "OK"
         },
         "lpn_basemap_hide": {
@@ -1279,6 +1319,116 @@
             "ruled": "2026-09-14",
             "answer": "OK"
         },
+        "lpn_ctlset_copy": {
+            "on": "Copy set",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_copy_prompt": {
+            "on": "Name of the copy of control set {name}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_copy_tip": {
+            "on": "Make a copy of the control set shown, to vary it.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_delete": {
+            "on": "Delete set",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_delete_confirm": {
+            "on": "Delete control set {name} and the lines of controls and rules it holds ({n})?",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_delete_first_tip": {
+            "on": "The first control set cannot be deleted. Its name can be changed.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_delete_tip": {
+            "on": "Delete the control set shown, with its controls and rules.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_delete_users": {
+            "on": "These scenarios state it and will use the set they inherit instead: {list}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_import": {
+            "on": "Other control sets",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_import_made": {
+            "on": "The first control set in the file is named {name}. This project has no set of that name, so it was imported as a new set.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_ctlset_import_renamed": {
+            "on": "Renamed, because this project already has a set of the same name: {names}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_load_renamed": {
+            "on": "These control sets shared a name with another set, so they were renamed: {names}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_missing": {
+            "on": "⚠ No control set is named {name}. The set run is {used}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_name_empty": {
+            "on": "A control set needs a name.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_name_taken": {
+            "on": "A control set named {name} already exists.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_new": {
+            "on": "New set",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_new_prompt": {
+            "on": "Name of the new control set.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_new_tip": {
+            "on": "Make an empty control set.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_rename": {
+            "on": "Rename set",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_rename_prompt": {
+            "on": "New name for control set {name}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_ctlset_rename_tip": {
+            "on": "Change the name of the control set shown. Scenarios that use it follow the new name.",
+            "ruled": "2026-12-21",
+            "answer": "Edited"
+        },
+        "lpn_ctlset_runs_note": {
+            "on": "The open scenario uses {name}, not the set shown.",
+            "ruled": "2026-12-21",
+            "answer": "Edited"
+        },
         "lpn_ctx_edit_text": {
             "on": "Edit text",
             "ruled": "2026-10-16",
@@ -1365,6 +1515,26 @@
             "on": "Remove this demand",
             "ruled": "2026-08-29"
         },
+        "lpn_diag_builtin_stopped_at": {
+            "on": "The built-in solver stopped at {time}, so the run has no results. To run this network with the EPANET solver, change the setting under Calculation, Solver in Settings.",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_control_refused": {
+            "on": "EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_demand_pattern_refused": {
+            "on": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:",
+            "ruled": "2026-12-21",
+            "answer": "Edited"
+        },
+        "lpn_diag_energy_refused": {
+            "on": "EPANET does not accept this energy input: a negative price or demand charge, an efficiency of 0 or less, a price pattern that does not exist, or an efficiency curve whose flows do not increase. Correct these:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
         "lpn_diag_gpv_curve_order": {
             "on": "The head loss curves of these general purpose valves cannot be read: each flow must be greater than the one before it, and a curve with one point needs a flow above zero:",
             "ruled": "2026-10-20",
@@ -1387,10 +1557,50 @@
             "ruled": "2026-10-05",
             "answer": "OK."
         },
+        "lpn_diag_pump_power_invalid": {
+            "on": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_diag_quality_refused": {
+            "on": "EPANET does not accept this water quality input: a source type, source pattern or mixing model that does not exist, a quality time step of 0 seconds (a hydraulic time step under 10 seconds with no quality time step stated), or an EPANET-MSX file that cannot be read. Correct these:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_rule_step_refused": {
+            "on": "Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_speed_pattern_refused": {
+            "on": "These pumps use a speed pattern that does not exist or that holds a negative value. A speed pattern must exist and hold values of 0 or more:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_tank_curve_refused": {
+            "on": "The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
+        "lpn_diag_tank_levels_refused": {
+            "on": "The initial level of these tanks is not between the minimum level and the maximum level:",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
         "lpn_diag_valve_conflict": {
             "on": "These control valves are joined to each other in a way EPANET does not allow, such as two pressure reducing valves in series. Insert a short pipe between them:",
             "ruled": "2026-10-20",
             "answer": "OK."
+        },
+        "lpn_diag_well_levels": {
+            "on": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_diag_well_no_curve": {
+            "on": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_dock_autohide": {
             "on": "Auto-hide",
@@ -1767,15 +1977,20 @@
             "ruled": "2026-10-20",
             "answer": "OK."
         },
+        "lpn_dxf_note_blocks": {
+            "on": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
+            "ruled": "2026-12-14",
+            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
+        },
         "lpn_dxf_sections_header": {
             "on": "EPANET sections of this network: patterns, controls, rules, times, options, and other settings the blocks cannot hold. EPANET++ reads this text back when the DXF is imported. You may move this text or freeze its layer; keep it on layer {layer}.",
             "ruled": "2026-10-30",
             "answer": "Tom: \"What page? EPANET++. Also DXF, not drawing.\""
         },
-        "lpn_dxf_note_blocks": {
-            "on": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
-            "ruled": "2026-12-14",
-            "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
+        "lpn_edit_reverse": {
+            "on": "Reverse direction",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_elev_dem_none": {
             "on": "The DEM gave no height for this node.",
@@ -1968,6 +2183,11 @@
             "ruled": "2026-09-06",
             "answer": "Tom's own sentence, written by him in the instruction that commissioned the feature: \"we show a banner 'Loading EPANET solver while you build. Results will be available when completely loaded.' while it fetches\". Recorded because the words are his, not because anybody approved ours."
         },
+        "lpn_engine_unavailable": {
+            "on": "Could not download the EPANET solver, so the built-in solver runs this network. After one connection to the internet, the EPANET solver is stored on this device.",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
         "lpn_engine_wait": {
             "on": "Loading solver. Results delayed momentarily. Continue working.",
             "ruled": "2026-09-23",
@@ -2083,6 +2303,11 @@
         "lpn_ff_col_modes": {
             "on": "Failure modes",
             "ruled": "2026-09-02"
+        },
+        "lpn_ff_col_more": {
+            "on": "How many others",
+            "ruled": "2026-11-01",
+            "answer": "I am the one who change \"And others\" to \"How many others\"."
         },
         "lpn_ff_col_required": {
             "on": "Required flow",
@@ -2401,6 +2626,21 @@
             "ruled": "2026-09-17",
             "answer": "Edited"
         },
+        "lpn_field_cv_tip": {
+            "on": "This pipe passes water only from its start node to its end node, as a check valve does. If the flow would reverse, the pipe closes until it can flow forward again. EPANET calls this status CV.",
+            "ruled": "2026-10-22",
+            "answer": "Approved."
+        },
+        "lpn_field_dem_follow": {
+            "on": "Follow DEM",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_dem_follow_tip": {
+            "on": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_field_desc": {
             "on": "Description",
             "ruled": "2026-09-17",
@@ -2546,6 +2786,21 @@
             "ruled": "2026-09-07",
             "answer": "Edited."
         },
+        "lpn_field_pump_power_hp": {
+            "on": "Power (hp)",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_pump_power_kw": {
+            "on": "Power (kW)",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_pump_power_tip": {
+            "on": "The constant power the pump delivers to the water at any flow (EPANET's POWER setting for a pump). Horsepower under US flow units, kilowatts otherwise. A pump states a power or a head curve; entering one clears the other.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
         "lpn_field_tag": {
             "on": "Tag",
             "ruled": "2026-09-05"
@@ -2554,6 +2809,16 @@
             "on": "A tag can have any meaning you require, such as a pressure zone or a work order. No calculation here or in EPANET reads it. A tag is one word: EPANET stops reading at the first space, so a space is refused as you type it. It is carried into and out of the EPANET file.",
             "ruled": "2026-09-06",
             "answer": "OK."
+        },
+        "lpn_field_tank_initvol": {
+            "on": "Initial volume",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_tank_level": {
+            "on": "Initial depth",
+            "ruled": "2026-12-19",
+            "answer": "Initial depth. OK."
         },
         "lpn_field_text_all_zoom": {
             "on": "Show at all zoom levels",
@@ -2588,6 +2853,91 @@
             "on": "Valve type. A throttle valve (TCV) applies a fixed loss. PRV, PSV, and FCV maintain a pressure or a flow, and open fully, close, or partly close as hydraulic conditions change. A PBV removes a fixed pressure, and a GPV follows a head loss curve. The types control different hydraulic properties, so settings may be lost when the type is changed.",
             "ruled": "2026-10-07",
             "answer": "Technical-English interview: Valve type. A throttle valve (TCV) applies a fixed loss. PRV, PSV, and FCV maintain a pressure or a flow, and open fully, close, or partly close as hydraulic conditions change. A PBV removes a fixed pressure, and a GPV follows a head loss curve. The types control different hydraulic properties, so settings may be lost when the type is changed."
+        },
+        "lpn_field_virtual_length0": {
+            "on": "Virtual pipe (length = 0)",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_virtual_tip": {
+            "on": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_field_well_pt_empty": {
+            "on": "Empty pressure",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_empty_tip": {
+            "on": "Gauge pressure of the air charge when the tank holds no water, the precharge. Leave blank for 2 psi below the pump on pressure.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_head_tip": {
+            "on": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_field_well_pt_off_head": {
+            "on": "Pump off pressure head",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_off_tip": {
+            "on": "Gauge pressure above which the pump stops. It must be greater than the pump on pressure.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_on_head": {
+            "on": "Pump on pressure head",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_on_tip": {
+            "on": "Gauge pressure below which the pump starts. This is stored as a pressure head (the tank's level) in a pump control in the Libraries box under Controls.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_field_well_pt_volume": {
+            "on": "Total tank volume",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pt_volume_tip": {
+            "on": "Total volume of the tank, water and air together. The initial tank size is 20 gallons (2.7 cubic feet) or 76 liters (0.076 cubic meters), a common single-home size. The well writes the tank's volume curve from this volume, the pressures, and Boyle's law, with atmospheric pressure taken as 14.7 psi.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_field_well_pump_off": {
+            "on": "Pump off above",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pump_off_tip": {
+            "on": "Tank depth above which the pump stops. It must be greater than the pump on level, and both must lie between the minimum and maximum depth of the tank.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pump_on": {
+            "on": "Pump on below",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_pump_on_tip": {
+            "on": "Tank depth below which the pump starts. Leave both blank for no automatic control. The well writes this and the pump off level as two controls on the pump, shown in the Libraries box under Controls.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_static": {
+            "on": "Static water level elevation",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_field_well_static_tip": {
+            "on": "Elevation of the static water level, the groundwater surface with the pump off. The groundwater reservoir and the pump node stand at this elevation.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_file_convert_as": {
             "on": "Convert as…",
@@ -2943,6 +3293,21 @@
             "ruled": "2026-09-09",
             "answer": "OK"
         },
+        "lpn_follow_kept": {
+            "on": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_follow_opened": {
+            "on": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_follow_unavailable": {
+            "on": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_freq_axis_percent": {
             "on": "Percent less than",
             "ruled": "2026-09-30",
@@ -3046,6 +3411,11 @@
             "on": "Finish the placement with the \"Keep this placement\" button, or press Cancel, before you save. The project is still being placed, so what is on the screen is not yet what would be written to the file.",
             "ruled": "2026-09-09",
             "answer": "OK"
+        },
+        "lpn_georef_size_prompt": {
+            "on": "Approximate project width east to west?",
+            "ruled": "2026-10-25",
+            "answer": "Tom's own wording."
         },
         "lpn_georef_tab_locked": {
             "on": "Finish the placement with the \"Keep this placement\" button, or press Cancel, before you switch projects. The placement belongs to this project and cannot follow you to another one.",
@@ -3465,6 +3835,11 @@
             "ruled": "2026-10-17",
             "answer": "His own edit of 2026-10-17, applied by CC (steady state hyphenated as a modifier)."
         },
+        "lpn_guide_ct_example_def": {
+            "on": "<p>Open the Net1 example and choose Water, Graphs, Contour. The contour plot shows pressure, and the line under the color key states 9 nodes, 11 pipes, a reach of 2.5 times the median pipe length beside them, and lines every 5 psi. The pump, Link 9, is not one of the 11 pipes. The nodes keep the colors they had, before the plot and after Show plot is cleared.</p>",
+            "ruled": "2026-10-30",
+            "answer": "Good."
+        },
         "lpn_guide_dimmed": {
             "on": "A dimmed name is a button that is currently hidden on the toolbar.",
             "ruled": "2026-10-08",
@@ -3484,6 +3859,16 @@
             "on": "Examples on Net3",
             "ruled": "2026-10-17",
             "answer": "His word of 2026-10-17: \"example\", not \"worked example\"."
+        },
+        "lpn_guide_lib_cset_def": {
+            "on": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls</strong> and of <strong>Rules</strong>, the <strong>Control set</strong> row chooses the set shown and edited. Click <strong>New set</strong> for an empty set, or <strong>Copy set</strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set</strong> and <strong>Delete set</strong> act on the set shown. The first set can be renamed but not deleted.</p><p>A pump on and off control that a <strong>Well</strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set</strong> setting in <strong>Settings</strong>, <strong>Hydraulics</strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager</strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.</p>",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_guide_lib_cset_term": {
+            "on": "Control sets",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_guide_lib_ctl_def": {
             "on": "<p>A control is a single statement, for example LINK 10 OPEN AT TIME 1. A rule is a block of lines that begins with RULE. Whatever the language of the page, type the keywords in English and the numbers in the project's units. <strong>Add a control</strong> inserts a statement built from this network, ready to edit.</p><p>Controls and rules change a result only in an extended-period simulation, that is, when <strong>Total run time</strong> is greater than 0. A steady-state solution is not changed by either. Both are saved with the project and written to an EPANET file.</p>",
@@ -3620,6 +4005,21 @@
             "ruled": "2026-10-17",
             "answer": "OK."
         },
+        "lpn_guide_prop_virtual_def": {
+            "on": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>",
+            "ruled": "2026-12-21",
+            "answer": "Logic note: I think that EPANET should be given a stand-in diameter at least twice the largest ordinary pipe in the project."
+        },
+        "lpn_guide_prop_virtual_term": {
+            "on": "Virtual pipes and length 0",
+            "ruled": "2026-12-21",
+            "answer": "I don't understand this \"and length 0\"."
+        },
+        "lpn_guide_rr_what_def": {
+            "on": "<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Solver (run)</strong>. The <strong>Solver (run) report</strong> is the printed report of a run in the layout and wording of the EPANET report. The row is grey until the network has been run. Either solver writes it, for a single instant or for an extended period simulation, and its header states the solver used. It starts with that header and the name of the network, then counts the junctions, reservoirs, tanks, pipes, pumps, and valves, then states the analysis options, and then lists the hydraulic status of the run with its warnings. The Copy button copies the text.</p>",
+            "ruled": "2026-11-03",
+            "answer": "His edit: \"the printed report of a run in the layout and wording of the EPANET report\"; \"its header states the solver used\"."
+        },
         "lpn_guide_scn_example_def": {
             "on": "<p>Open the Net1 example. Choose Water, Scenarios, New scenario…, type Larger main, and click OK. Select Pipe 10 on the map and enter 24 for Diameter in Properties; Base has 18 in., shown beneath the field as Base scenario: 18. Choose Base in the Scenarios list, choose New scenario… again, type Max day, and enter 1.8 for Demand multiplier in Settings, Calculation, Hydraulics. Then choose Water, Reports, Scenario comparison.</p><table class=\"lpn-notes-table\"><tbody><tr><td>Scenario</td><td>No. of overrides</td><td>Demand multiplier</td><td>Lowest pressure</td><td>Highest velocity</td></tr><tr><td>Base</td><td>0</td><td>1</td><td>108 psi at N32, 14:00</td><td>2.76 ft/sec at L11, 16:00</td></tr><tr><td>Larger main</td><td>1</td><td>1</td><td>109 psi at N32, 14:00</td><td>2.87 ft/sec at L11, 16:00</td></tr><tr><td>Max day</td><td>1</td><td>1.8</td><td>15.77 psi at N32, 9:00</td><td>3.49 ft/sec at L10, 8:00</td></tr></tbody></table><p>The total run time is 24:00 in all three, so each lowest pressure and highest velocity is the extreme over the day, at the time shown. The larger main raises the lowest pressure by about 1 psi. A multiplier of 1.8 lowers it to 15.77 psi at 9:00, and the highest velocity moves to Pipe 10. Each scenario holds one override, and Base keeps its values.</p>",
             "ruled": "2026-10-17",
@@ -3735,21 +4135,6 @@
             "ruled": "2026-11-20",
             "answer": "OK."
         },
-        "lpn_tool_cycle_to": {
-            "on": "Press again to cycle to {forms}.",
-            "ruled": "2026-12-12",
-            "answer": "Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank."
-        },
-        "lpn_units_convert_note": {
-            "on": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
-            "ruled": "2026-11-20",
-            "answer": "OK."
-        },
-        "lpn_units_zero_warn": {
-            "on": "⚠ There are values ({n}) that would be converted to 0.",
-            "ruled": "2026-11-22",
-            "answer": "I love it."
-        },
         "lpn_guide_set_units_term": {
             "on": "Changing a unit",
             "ruled": "2026-10-17",
@@ -3764,6 +4149,11 @@
             "on": "Sections, and where settings are saved",
             "ruled": "2026-10-17",
             "answer": "OK."
+        },
+        "lpn_guide_text_demands_box": {
+            "on": "Lists the demand categories of the selected junction, one row for each, with the base demand and the demand pattern of every category. The plus button adds a category. With more than one category, Base demand in Properties is their total and is read-only. Customers lumped at the junction are listed with their demand. In a scenario, an edit is an override and Base is not changed.",
+            "ruled": "2026-10-30",
+            "answer": "Good."
         },
         "lpn_guide_use_def": {
             "on": "<p>Search ignores capitals and accents and lists the rows and entries that contain the text typed. Choosing a row shows where that control is. It never runs the control. <strong>On a phone</strong>, where the toolbar is folded away, a toolbar row opens the menu row that does the same thing.</p><p>The address of the page follows the entry being read, as in <code>Looped-Network.php#guide</code>, so it can be copied as a link to that entry. Closing the user manual clears it. The user manual remembers in this browser whether it was open, its position and size, and whether its contents list is hidden. <strong>On a phone</strong> the contents list starts hidden.</p>",
@@ -3830,6 +4220,36 @@
             "ruled": "2026-10-01",
             "answer": "OK."
         },
+        "lpn_inp_backdrop_attach_tip": {
+            "on": "A web page cannot automatically open an associated file. Choose the backdrop file to have it placed as specified.",
+            "ruled": "2026-10-25",
+            "answer": "Tom's own wording."
+        },
+        "lpn_inp_drop_assembly": {
+            "on": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_inp_drop_assembly_id": {
+            "on": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_inp_drop_assembly_kind": {
+            "on": "These groups reference an element that is not the kind the group needs, such as a pump that is not a pump or a tank that is not a tank, so they were not restored. Their nodes and links are kept as plain elements.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_inp_drop_assembly_malformed": {
+            "on": "These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_inp_drop_control_comments": {
+            "on": "These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was.",
+            "ruled": "2026-11-18",
+            "answer": "Tom, 2026-11-18: \"Good.\""
+        },
         "lpn_inp_drop_energy": {
             "on": "This EPANET file includes pumping cost modelling data. This page does not work out energy or cost, so nothing here uses those numbers. They are kept, and they are written back if you save an EPANET file.",
             "ruled": "2026-09-01"
@@ -3844,6 +4264,11 @@
             "ruled": "2026-11-14",
             "answer": "Tom, housekeeping item 3: \"Yes.\""
         },
+        "lpn_inp_drop_missing_default_pattern": {
+            "on": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
+            "ruled": "2026-12-21",
+            "answer": "Edited. See my comment in my prompt message."
+        },
         "lpn_inp_drop_net_options": {
             "on": "This EPANET .net file states settings that this page has no control for, so their values are listed here rather than carried across. Everything else came over. If you need them, open the file in EPANET and use File, Export, Network to save it as an .inp file, then import that.",
             "ruled": "2026-09-06",
@@ -3853,6 +4278,16 @@
             "on": "This file states a pressure unit other than the one this page reads for its flow unit, which is psi for US units and meters otherwise. Every pressure in the file is read that way, so check the valve settings, emitters, and pressure driven limits it holds. The line is kept and is written back.",
             "ruled": "2026-10-05",
             "answer": "OK."
+        },
+        "lpn_inp_drop_pump_power_curve": {
+            "on": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_inp_drop_pump_power_invalid": {
+            "on": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_inp_drop_quality_options": {
             "on": "This file states EPANET water quality options: Quality, which names the kind of water quality analysis, and two settings that go with a chemical, Relative diffusivity and Quality tolerance. Water age and source trace are worked out here; a chemical is not, so those two settings are kept without being used. All of them are written back if you save an EPANET file.",
@@ -3883,6 +4318,11 @@
             "on": "The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
             "ruled": "2026-10-07",
             "answer": "Technical-English interview: Use proposed"
+        },
+        "lpn_inp_drop_well_tank": {
+            "on": "These are one-point wells with a tank, a form this page no longer draws. Their reservoir, drawdown valve, pump, tee, virtual pipe, and tank are kept as ordinary elements, and their pump controls as ordinary controls.",
+            "ruled": "2026-12-21",
+            "answer": "Probably not needed since we didn't release that type. But OK, I guess."
         },
         "lpn_inp_export_flat_coords": {
             "on": "An EPANET file holds one position for each node. This scenario places {n} of them somewhere else, and those are the positions in the file. Every other scenario keeps its positions in the project file only.",
@@ -4332,6 +4772,11 @@
             "on": "Choose what to copy from {file}",
             "ruled": "2026-09-23",
             "answer": "OK."
+        },
+        "lpn_library_import_comments_left": {
+            "on": "Comment rows left out because the item below each was skipped, or nothing follows them: {n}",
+            "ruled": "2026-11-18",
+            "answer": "Tom, 2026-11-18: \"Good.\""
         },
         "lpn_library_import_conflict": {
             "on": "Skipped, because this project already has one of the same name: {names}. Nothing here was changed. Rename either one and import again if you want both.",
@@ -4803,6 +5248,11 @@
             "ruled": "2026-12-14",
             "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
+        "lpn_mode_add_pumpplus": {
+            "on": "Mode: Add Pump+. Specify a point on the map to add a pump with its upstream and downstream nodes, or specify a pipe to split it and put the pump at the break. Press Escape or switch to Select mode to stop.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
         "lpn_mode_add_reservoir": {
             "on": "Mode: Add Reservoir. Specify a location on the map to place a reservoir. Switch to Select mode to change or move elements, labels, and Text.",
             "ruled": "2026-12-14",
@@ -4823,6 +5273,31 @@
             "ruled": "2026-12-14",
             "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
         },
+        "lpn_mode_add_valveplus": {
+            "on": "Mode: Add Valve+. Specify a point on the map to add a valve with its upstream and downstream nodes, or specify a pipe to split it and put the valve at the break. Press Escape or switch to Select mode to stop.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_mode_add_virtual": {
+            "on": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_mode_add_well": {
+            "on": "Mode: Add Well. Specify a point on the map to add a well with its groundwater reservoir, drawdown valve, pump node, pump, and discharge node, or specify a pipe to split it and put the well at the break. Press Escape or switch to Select mode to stop.",
+            "ruled": "2026-12-21",
+            "answer": "Edited."
+        },
+        "lpn_mode_add_welltank": {
+            "on": "Mode: Add Well with tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+            "ruled": "2026-12-21",
+            "answer": "Edited. Audit that \"in it\" is changed to \"at the break\" or \"in the gap\" everywhere."
+        },
+        "lpn_mode_add_welltankp": {
+            "on": "Mode: Add Well with pressure tank. Specify a point on the map for the well, or specify a pipe to split it and put the well at the break. Then specify the tee and the tank. Press Escape or switch to Select mode to stop.",
+            "ruled": "2026-12-21",
+            "answer": "See above."
+        },
         "lpn_mode_select": {
             "on": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
             "ruled": "2026-12-14",
@@ -4832,6 +5307,11 @@
             "on": "Mode: Zoom window. Click two opposite corners of a box, or drag one, on the map to zoom in on it.",
             "ruled": "2026-09-25",
             "answer": "OK."
+        },
+        "lpn_morph_exploded": {
+            "on": "Morph separated {ids} into ordinary elements, as Explode does. Undo restores it.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_morph_menu": {
             "on": "Morph",
@@ -5014,6 +5494,11 @@
             "on": "List of customers added at this node (because this was nearest). Customer demands are in addition to other demands listed here. A customer is edited where it sits on the map or in the Customers table.",
             "ruled": "2026-09-23",
             "answer": "Edited."
+        },
+        "lpn_notes_1_def": {
+            "on": "By default the network is solved by the EPANET solver. When a total run time is set, each reporting time step is calculated in sequence: tanks fill and drain, demands follow their patterns, and the toolbar plays back the run. With <strong>Use the built-in solver</strong> selected, the network, including an extended period simulation and an EPANET-MSX analysis, is solved by the built-in solver instead. Input that EPANET does not accept is not accepted by the built-in solver either, and the status bar reports it.",
+            "ruled": "2026-11-03",
+            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
         },
         "lpn_notes_2_def": {
             "on": "Surge and water hammer are not modeled: all results are for steady or slowly varying flow, not for the transient pressure wave caused by rapid valve closure. Multi-species water quality (EPANET-MSX) is not modeled. Water age, source trace, and one reacting chemical are.",
@@ -5550,6 +6035,16 @@
             "ruled": "2026-10-01",
             "answer": "OK."
         },
+        "lpn_pgraph_which": {
+            "on": "Graph which sub-element?",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_pick_chooser_label": {
+            "on": "Select one of the elements here",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_pipetype_detach": {
             "on": "Detach from pipe type",
             "ruled": "2026-09-07",
@@ -5574,6 +6069,11 @@
             "on": "Nothing is selected. Select an element on the map to see its properties.",
             "ruled": "2026-12-14",
             "answer": "Tom, 2026-12-14: \"Merge chore/element-asset\" (Task 865, element for what is on the map)"
+        },
+        "lpn_popup_pressure_tank": {
+            "on": "Pressure tank {id}",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_profile_delete": {
             "on": "Delete path",
@@ -6008,6 +6508,31 @@
             "on": "How long the water reaching this point has been in the system. There is no standard number to compare it against, so read it as a measurement and judge it yourself.",
             "ruled": "2026-09-01"
         },
+        "lpn_reverse_cv": {
+            "on": "Check valves now pass flow the other way: {n}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_reverse_done": {
+            "on": "Links reversed: {n}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_reverse_none": {
+            "on": "Select at least one pipe, pump or valve first.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_reverse_off_tip": {
+            "on": "Select a pipe, pump or valve first.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_reverse_skipped": {
+            "on": "Not reversed: {n} (part of a Pump+, Valve+ or Well).",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_roughness_method_note": {
             "on": "⚠ Pipes with a roughness outside the normal range for {method}: {n}. The values are unchanged and may have been entered for another friction method.",
             "ruled": "2026-10-18",
@@ -6440,6 +6965,16 @@
             "ruled": "2026-10-05",
             "answer": "OK."
         },
+        "lpn_settings_control_set": {
+            "on": "Control set",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_settings_control_set_tip": {
+            "on": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_settings_custom_props": {
             "on": "Custom properties",
             "ruled": "2026-09-14",
@@ -6494,6 +7029,11 @@
             "on": "Mapbox DEM",
             "ruled": "2026-08-29"
         },
+        "lpn_settings_elev_source_follow": {
+            "on": "Mapbox DEM, with Follow DEM",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_settings_elev_source_tip": {
             "on": "Mapbox DEM accuracy in 2026, horizontal then vertical: 1–10 m and under 1 m in the US, 2–10 m and 1–3 m in Europe and Japan, 30 m and 10–16 m globally, and 90 m and over 16 m at the poles.",
             "ruled": "2026-10-08",
@@ -6511,6 +7051,16 @@
         "lpn_settings_energy": {
             "on": "Energy",
             "ruled": "2026-09-04"
+        },
+        "lpn_settings_engine_native": {
+            "on": "Use the built-in solver",
+            "ruled": "2026-11-03",
+            "answer": "OK. Change it."
+        },
+        "lpn_settings_engine_native_tip": {
+            "on": "Select this to use the built-in solver. Otherwise, the EPANET solver from the US EPA is used. The built-in solver runs every network the page builds, including an extended period simulation and an EPANET-MSX analysis, and the status bar states which solver was used. Input that EPANET does not accept is not accepted by the built-in solver either, and the status bar reports it. The first time the EPANET solver is used, about 650 KB is downloaded and then kept on this device. Where a pipe has a minor (local) loss, the two solvers differ in the last digits: EPANET uses a rounded value of gravitational acceleration, so its minor losses are very slightly lower than the exact form.",
+            "ruled": "2026-11-03",
+            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
         },
         "lpn_settings_flow_change": {
             "on": "Flow change limit",
@@ -7773,6 +8323,11 @@
             "ruled": "2026-10-03",
             "answer": "OK."
         },
+        "lpn_tank_associated": {
+            "on": "Associated with Well {id}. Change volume and control properties there.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_terrain_blank_ids": {
             "on": "These nodes are still blank: {ids}",
             "ruled": "2026-08-29"
@@ -7883,6 +8438,11 @@
             "ruled": "2026-09-23",
             "answer": "OK."
         },
+        "lpn_time_epanet_fallback": {
+            "on": "The EPANET solver could not be loaded, so the built-in solver ran this network.",
+            "ruled": "2026-11-03",
+            "answer": "OK."
+        },
         "lpn_time_pause_tip": {
             "on": "Pause animation",
             "ruled": "2026-09-14",
@@ -7912,9 +8472,29 @@
             "on": "Copied",
             "ruled": "2026-09-04"
         },
+        "lpn_time_run_report_tip": {
+            "on": "The text report of the last run: the network counts, the analysis options, whether it converged, the status of each step, and any warnings. Its header states the solver used, and both solvers use the layout and wording of the EPANET report.",
+            "ruled": "2026-11-03",
+            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
+        },
+        "lpn_time_run_see_report": {
+            "on": "See the {report}.",
+            "ruled": "2026-10-22",
+            "answer": "Approved."
+        },
         "lpn_time_run_stopped_kept": {
             "on": "The EPANET run stopped at {time}. Results run to {solved}, the last period it solved, and none are shown after it. Its run report says why.",
             "ruled": "2026-10-15",
+            "answer": "Approved."
+        },
+        "lpn_time_run_unbalanced": {
+            "on": "Time steps not balanced ({n}).",
+            "ruled": "2026-10-22",
+            "answer": "Approved."
+        },
+        "lpn_time_run_warnings": {
+            "on": "Warnings ({n}).",
+            "ruled": "2026-10-22",
             "answer": "Approved."
         },
         "lpn_time_runbox_hide": {
@@ -7987,6 +8567,66 @@
             "ruled": "2026-09-23",
             "answer": "OK."
         },
+        "lpn_tool_add_pumpplus": {
+            "on": "Pump+",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_pumpplus_tip": {
+            "on": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
+            "ruled": "2026-12-21",
+            "answer": "See above."
+        },
+        "lpn_tool_add_valveplus": {
+            "on": "Valve+",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_valveplus_tip": {
+            "on": "Add a valve, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the valve at the break.",
+            "ruled": "2026-12-21",
+            "answer": "See above."
+        },
+        "lpn_tool_add_virtual": {
+            "on": "Virtual pipe",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_virtual_tip": {
+            "on": "Connect two nodes with a virtual pipe, which has no length, volume, velocity or head loss. Select a start node and then an end node.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_well": {
+            "on": "Well",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_well_tip": {
+            "on": "Add a well: its groundwater reservoir, drawdown valve, pump node, pump, and discharge node at one point. Specify a point on the map, or specify a pipe to split it and put the well at the break. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+            "ruled": "2026-12-21",
+            "answer": "See above."
+        },
+        "lpn_tool_add_welltank": {
+            "on": "Well with tank",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_welltank_tip": {
+            "on": "Add a well with a tank: a well, a tee, and a tank, each at a point you specify, joined by pipes. The well's pump can be controlled by the tank level. Specify the well first, on the map or on a pipe to split it, then the tee, then the tank. A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_welltankp": {
+            "on": "Well with pressure tank",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_tool_add_welltankp_tip": {
+            "on": "Add a well with a pressure tank: a well, a tee, and a bladder tank, each at a point you specify, joined by pipes. The tank stands on the ground at the well's elevation. Give the pump on and pump off pressures, the empty pressure and the tank volume. The well writes the tank's volume curve from Boyle's law, and the pump controls from the pressures.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_tool_area_lasso": {
             "on": "Select a lasso",
             "ruled": "2026-09-09",
@@ -8006,6 +8646,11 @@
             "on": "Select a window",
             "ruled": "2026-09-09",
             "answer": "OK."
+        },
+        "lpn_tool_cycle_to": {
+            "on": "Press again to cycle to {forms}.",
+            "ruled": "2026-12-12",
+            "answer": "Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank."
         },
         "lpn_tool_zoom_extent_tip": {
             "on": "Fit the whole network to the map window. For Zoom Window with no fit first, press W or click the small triangle in the corner of the Zoom to fit toolbar button. See also upper right map zoom controls.",
@@ -8117,6 +8762,21 @@
             "ruled": "2026-10-16",
             "answer": "OK."
         },
+        "lpn_units_convert_note": {
+            "on": "Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.",
+            "ruled": "2026-11-20",
+            "answer": "OK."
+        },
+        "lpn_units_convert_q": {
+            "on": "Convert inputs from {old} to {new}?",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_units_keep": {
+            "on": "Keep",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "lpn_units_mapcoords": {
             "on": "Map coordinates",
             "ruled": "2026-09-25",
@@ -8131,6 +8791,66 @@
             "on": "US survey ft",
             "ruled": "2026-09-25",
             "answer": "OK."
+        },
+        "lpn_units_zero_warn": {
+            "on": "⚠ There are values ({n}) that would be converted to 0.",
+            "ruled": "2026-11-22",
+            "answer": "I love it."
+        },
+        "lpn_well_drawdown_curve": {
+            "on": "Drawdown curve",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_well_drawdown_curve_tip": {
+            "on": "The curve in the Libraries box that gives the drawdown below the static water level elevation at each pumping rate. It is a head loss curve and includes the point 0, 0.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_well_drawdown_valve": {
+            "on": "Drawdown valve",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_well_identity_tip": {
+            "on": "A Well's Description and Tag are those of its discharge node, the junction that shares the Well's ID.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_well_pump_curve_tip": {
+            "on": "The curve in the Libraries box that gives the head the pump adds at each flow, lifted from the pumping level (the static water level elevation less the drawdown). Several pumps can use the same curve, and editing it there changes all of them.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltank_tank_prompt": {
+            "on": "Now specify the tank: a tank or a point on the map. Press Escape to stop with the well and its tee.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltank_tank_refused": {
+            "on": "The tank must be a tank that is not part of another assembly. Specify the tank again.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltank_tee_prompt": {
+            "on": "Now specify the tee: a junction, a point on a pipe, or the well's own point. Press Escape to stop with the well alone.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltank_tee_refused": {
+            "on": "The tee must be a junction that is not part of another assembly. Specify the tee again.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltankp_tank_prompt": {
+            "on": "Now specify the pressure tank: a point on the map. Press Escape to stop with the well and its tee.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_welltankp_tank_refused": {
+            "on": "A pressure tank is made new. Specify a point on the map, not an existing tank.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_when": {
             "on": "Reporting step tested",
@@ -8190,6 +8910,91 @@
             "on": "The SQLite reader could not be loaded, so {file} could not be opened. Check the connection and try again.",
             "ruled": "2026-10-20",
             "answer": "OK."
+        },
+        "lpn_wtg_export_holds_children": {
+            "on": "It holds the Base scenario and, as children of Base, scenarios ({n}): {scenarios}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_lost_scenario": {
+            "on": "Scenario {ids} is not written: {value}",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_autolength": {
+            "on": "it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_layout": {
+            "on": "the export template holds no rows to copy for it.",
+            "ruled": "2026-12-21",
+            "answer": "I don't understand this."
+        },
+        "lpn_wtg_export_scn_name": {
+            "on": "its name is already used by a scenario or an alternative in the file.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_nested": {
+            "on": "only children of Base are written.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_root": {
+            "on": "it is a Base of its own, and only children of Base are written.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_rule": {
+            "on": "A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_switching": {
+            "on": "its pumps and controls switch at different times than in Base, and the file states Base's switching schedule only.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_unreadable": {
+            "on": "its network could not be read.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_unsupported": {
+            "on": "it differs from Base in properties this export does not write: {value}.",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_assets": {
+            "on": "Elements added or removed",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_auto_length": {
+            "on": "Length of pipes that follow the drawing",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_demand_rows": {
+            "on": "The number of demands, or a demand pattern",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_file": {
+            "on": "Project settings",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_other": {
+            "on": "Other properties",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
+        "lpn_wtg_export_scn_what_pv_elev": {
+            "on": "Elevation at a pump or valve",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
         "lpn_wtg_need_sqlite": {
             "on": "Choose the model's .wtg.sqlite file. The .wtg file holds only how the model is displayed; it can be chosen with it.",
@@ -8459,139 +9264,29 @@
             "on": "day",
             "ruled": "2026-09-01"
         },
+        "u_gal": {
+            "on": "gal",
+            "ruled": "2026-12-21",
+            "answer": "OK"
+        },
         "u_hr": {
             "on": "hr",
             "ruled": "2026-09-01"
         },
-        "lpn_field_cv_tip": {
-            "on": "This pipe passes water only from its start node to its end node, as a check valve does. If the flow would reverse, the pipe closes until it can flow forward again. EPANET calls this status CV.",
-            "ruled": "2026-10-22",
-            "answer": "Approved."
+        "u_l": {
+            "on": "L",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
-        "lpn_time_run_unbalanced": {
-            "on": "Time steps not balanced ({n}).",
-            "ruled": "2026-10-22",
-            "answer": "Approved."
+        "u_megaliter": {
+            "on": "ML",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         },
-        "lpn_time_run_warnings": {
-            "on": "Warnings ({n}).",
-            "ruled": "2026-10-22",
-            "answer": "Approved."
-        },
-        "lpn_time_run_see_report": {
-            "on": "See the {report}.",
-            "ruled": "2026-10-22",
-            "answer": "Approved."
-        },
-        "lpn_georef_size_prompt": {
-            "on": "Approximate project width east to west?",
-            "ruled": "2026-10-25",
-            "answer": "Tom's own wording."
-        },
-        "lpn_inp_backdrop_attach_tip": {
-            "on": "A web page cannot automatically open an associated file. Choose the backdrop file to have it placed as specified.",
-            "ruled": "2026-10-25",
-            "answer": "Tom's own wording."
-        },
-        "lpn_guide_text_demands_box": {
-            "on": "Lists the demand categories of the selected junction, one row for each, with the base demand and the demand pattern of every category. The plus button adds a category. With more than one category, Base demand in Properties is their total and is read-only. Customers lumped at the junction are listed with their demand. In a scenario, an edit is an override and Base is not changed.",
-            "ruled": "2026-10-30",
-            "answer": "Good."
-        },
-        "lpn_guide_ct_example_def": {
-            "on": "<p>Open the Net1 example and choose Water, Graphs, Contour. The contour plot shows pressure, and the line under the color key states 9 nodes, 11 pipes, a reach of 2.5 times the median pipe length beside them, and lines every 5 psi. The pump, Link 9, is not one of the 11 pipes. The nodes keep the colors they had, before the plot and after Show plot is cleared.</p>",
-            "ruled": "2026-10-30",
-            "answer": "Good."
-        },
-        "lpn_ff_col_more": {
-            "on": "How many others",
-            "ruled": "2026-11-01",
-            "answer": "I am the one who change \"And others\" to \"How many others\"."
-        },
-        "lpn_settings_engine_native": {
-            "on": "Use the built-in solver",
-            "ruled": "2026-11-03",
-            "answer": "OK. Change it."
-        },
-        "lpn_settings_engine_native_tip": {
-            "on": "Select this to use the built-in solver. Otherwise, the EPANET solver from the US EPA is used. The built-in solver runs every network the page builds, including an extended period simulation and an EPANET-MSX analysis, and the status bar states which solver was used. Input that EPANET does not accept is not accepted by the built-in solver either, and the status bar reports it. The first time the EPANET solver is used, about 650 KB is downloaded and then kept on this device. Where a pipe has a minor (local) loss, the two solvers differ in the last digits: EPANET uses a rounded value of gravitational acceleration, so its minor losses are very slightly lower than the exact form.",
-            "ruled": "2026-11-03",
-            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
-        },
-        "lpn_notes_1_def": {
-            "on": "By default the network is solved by the EPANET solver. When a total run time is set, each reporting time step is calculated in sequence: tanks fill and drain, demands follow their patterns, and the toolbar plays back the run. With <strong>Use the built-in solver</strong> selected, the network, including an extended period simulation and an EPANET-MSX analysis, is solved by the built-in solver instead. Input that EPANET does not accept is not accepted by the built-in solver either, and the status bar reports it.",
-            "ruled": "2026-11-03",
-            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
-        },
-        "lpn_time_run_report_tip": {
-            "on": "The text report of the last run: the network counts, the analysis options, whether it converged, the status of each step, and any warnings. Its header states the solver used, and both solvers use the layout and wording of the EPANET report.",
-            "ruled": "2026-11-03",
-            "answer": "Edited. I am continually dismayed by your falling back to the word \"names\". (The string carries his edit.)"
-        },
-        "lpn_guide_rr_what_def": {
-            "on": "<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Solver (run)</strong>. The <strong>Solver (run) report</strong> is the printed report of a run in the layout and wording of the EPANET report. The row is grey until the network has been run. Either solver writes it, for a single instant or for an extended period simulation, and its header states the solver used. It starts with that header and the name of the network, then counts the junctions, reservoirs, tanks, pipes, pumps, and valves, then states the analysis options, and then lists the hydraulic status of the run with its warnings. The Copy button copies the text.</p>",
-            "ruled": "2026-11-03",
-            "answer": "His edit: \"the printed report of a run in the layout and wording of the EPANET report\"; \"its header states the solver used\"."
-        },
-        "lpn_time_epanet_fallback": {
-            "on": "The EPANET solver could not be loaded, so the built-in solver ran this network.",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_engine_unavailable": {
-            "on": "Could not download the EPANET solver, so the built-in solver runs this network. After one connection to the internet, the EPANET solver is stored on this device.",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_builtin_stopped_at": {
-            "on": "The built-in solver stopped at {time}, so the run has no results. To run this network with the EPANET solver, change the setting under Calculation, Solver in Settings.",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_control_refused": {
-            "on": "EPANET does not accept the controls on these links, because a control cannot act on a check valve, a numeric setting cannot control a general purpose valve, and the setting of a pipe or pump cannot be negative. Correct or delete the controls on:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_rule_step_refused": {
-            "on": "Rules need a hydraulic time step of at least 10 seconds. EPANET evaluates rules at one tenth of the hydraulic time step, in whole seconds, and a result of 0 cannot run. Increase the hydraulic time step or delete the rules.",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_speed_pattern_refused": {
-            "on": "These pumps use a speed pattern that does not exist or that holds a negative value. A speed pattern must exist and hold values of 0 or more:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_tank_curve_refused": {
-            "on": "The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_tank_levels_refused": {
-            "on": "The initial level of these tanks is not between the minimum level and the maximum level:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_quality_refused": {
-            "on": "EPANET does not accept this water quality input: a source type, source pattern or mixing model that does not exist, a quality time step of 0 seconds (a hydraulic time step under 10 seconds with no quality time step stated), or an EPANET-MSX file that cannot be read. Correct these:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_diag_energy_refused": {
-            "on": "EPANET does not accept this energy input: a negative price or demand charge, an efficiency of 0 or less, a price pattern that does not exist, or an efficiency curve whose flows do not increase. Correct these:",
-            "ruled": "2026-11-03",
-            "answer": "OK."
-        },
-        "lpn_inp_drop_control_comments": {
-            "on": "These comments at the end of control lines were not imported, because those controls were not imported. Every control that could be imported was.",
-            "ruled": "2026-11-18",
-            "answer": "Tom, 2026-11-18: \"Good.\""
-        },
-        "lpn_library_import_comments_left": {
-            "on": "Comment rows left out because the item below each was skipped, or nothing follows them: {n}",
-            "ruled": "2026-11-18",
-            "answer": "Tom, 2026-11-18: \"Good.\""
+        "u_mgal": {
+            "on": "MG",
+            "ruled": "2026-12-21",
+            "answer": "OK"
         }
     }
 }
