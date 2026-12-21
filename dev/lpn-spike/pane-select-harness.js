@@ -454,7 +454,7 @@ console.log("\n--- pasting, and the fractional repeat ---");
 	const off = L.pasteAt('junctions', [['5'], ['6'], ['7']]);
 	report(doc.nodes.length === before && L.cellText('junctions', ids2[3], 'demand') === '5',
 		'a paste past the last row writes the row it lands on and invents no elements');
-	report(off && !off.asked && off.dropped === 2 && off.created === 0,
+	report(off && !off.asked && off.rowsPast === 2 && off.created === 0,
 		'...nothing is asked, and the two left over are counted', off && JSON.stringify(off));
 
 	// A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.

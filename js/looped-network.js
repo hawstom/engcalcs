@@ -35998,7 +35998,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			srcRows, srcCols = 0, nRows, nCols, r, j, cIdx, line, txt, lineOffset = 0,
 			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec), gap, clip,
 			creates = [], updates = [], plan, made, created = [], updated = [],
-			plain = !!opts.plain, allNew = !!opts.allNew, idCol = paneIndexOfKey(cols, 'id'),
+			plain = !!opts.plain, allNew = !!opts.allNew, idCol = paneIndexOfKey(cols, 'id'), rowsPast = 0, idsKept = 0,
 			ovBefore = overrideCount(activeScenario());
 		if (allNew) {
 			if (!canCreate || !cols.length) { return null; }
@@ -36006,8 +36006,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (!box || !cells.length) { return null; }
 		if (!opts.raw) { opts.raw = cells; }
-		clip = cells.ecClip;
-		if (!clip && cells.length > 1) {
+		// Plain text (Ctrl+Shift+V) is by position, always: no column map from the copy or from a heading line.
+		clip = plain ? null : cells.ecClip;
+		if (!clip && !plain && cells.length > 1) {
 			var hk = paneHeadingKeys(cols, box, cells[0]);
 			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '', unitNotes: hk.unitNotes, fromHeadings: true }; cells = cells.slice(1); lineOffset = 1; }
 		}
@@ -36017,7 +36018,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!srcCols) { return null; }
 		// By ID: rows that carry the ID column, from a paste that is not plain text, into a table that makes rows.
 		var keyedRows = !!(clip && clip.keys[0] === 'id' && clip.group === (spec.group || '') && clip.type === (spec.type || '')),
-			byId = !plain && canCreate && idCol >= 0 && (allNew || keyedRows || box.c0 === idCol),
+			byId = !plain && canCreate && idCol >= 0 && (allNew || keyedRows || (box.c0 === idCol && srcCols > 1)),
 			base = byId && (allNew || keyedRows) ? 0 : box.c0;
 		gap = paneRemapByKeys(spec, cols, { c0: base }, cells, clip) || { skips: {} };
 		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
@@ -36039,11 +36040,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		nCols = byId ? srcCols : Math.max(box.c1 - box.c0 + 1, srcCols);
 		if (byId) {
 			// Each row by its ID: an ID already in this table updates that row; any other is a new row, judged before anything is written.
-			var have = {}, idJ = idCol - base;
-			paneTableElements(spec).forEach(function (x) { have[x.id] = x; });
+			// Every row of the table, not only those a Find filter or Selection only shows: a hidden row is still in the table.
+			var have = {}, idJ = idCol - base, upSeen = {}, upTwice = [];
+			paneTableAllElements(spec).forEach(function (x) { have[x.id] = x; });
 			cells.forEach(function (ln, k) {
 				var id = String(ln[idJ] === undefined ? '' : ln[idJ]).trim(), rowCells = {};
-				if (id && have[id]) { updates.push({ el: have[id], line: ln, no: k + 1 + lineOffset }); return; }
+				if (id && have[id]) {
+					// An existing ID twice in one paste would have its row take whichever came last: refused, as a new ID twice is.
+					if (upSeen[id]) { upTwice.push(panePasteSay('lpn_pane_paste_id_twice', 'Row {row}: the ID {id} is used twice in this paste.', k + 1 + lineOffset, { id: id })); return; }
+					upSeen[id] = 1;
+					updates.push({ el: have[id], line: ln, no: k + 1 + lineOffset });
+					return;
+				}
 				for (j = 0; j < srcCols; j++) {
 					if (base + j >= cols.length || gap.skips[j]) { continue; }
 					txt = ln[j];
@@ -36052,7 +36060,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				creates.push({ no: k + 1 + lineOffset, cells: rowCells });
 			});
-			var upErrs = [];
+			var upErrs = upTwice.slice();
 			if (spec.group === 'shape') {
 				updates.forEach(function (u) { upErrs = upErrs.concat(paneShapeUpdateErrors([u.el], cols, { r0: 0, c0: base }, [u.line], 1, srcCols, 1, srcCols, u.no - 1)); });
 			}
@@ -36076,19 +36084,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pasteSnap = undoStack[undoStack.length - 1];
 		if (byId) {
 			updates.forEach(function (u) {
+				var wroteRow = false;
 				for (j = 0; j < srcCols; j++) {
 					if (base + j >= cols.length) { dropped++; continue; }
 					if (gap.skips[j] || base + j === idCol) { continue; }   // the ID is what matched; a column the copy did not have is left as it is
 					txt = u.line[j];
 					if (txt === undefined) { continue; }
-					if (paneWriteCellText(spec, cols[base + j], u.el, txt)) { wrote++; } else { refused++; }
+					if (paneWriteCellText(spec, cols[base + j], u.el, txt)) { wrote++; wroteRow = true; } else { refused++; }
 				}
-				updated.push(u.el.id);
+				if (wroteRow) { updated.push(u.el.id); }
 			});
 		} else {
 			// By position over the rows that exist; rows past the last one have no row to land on and are counted.
 			for (r = 0; r < nRows; r++) {
-				if (box.r0 + r >= rows.length) { dropped += nCols; continue; }
+				if (box.r0 + r >= rows.length) { rowsPast++; continue; }   // no row to land on: said once, as rows
 				line = cells[r % srcRows];
 				for (cIdx = 0; cIdx < nCols; cIdx++) {
 					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
@@ -36097,8 +36106,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					col = cols[box.c0 + cIdx];
 					txt = line[cIdx % srcCols];
 					if (txt === undefined) { dropped++; continue; }
-					// Only Ctrl+Shift+V writes an ID; under Ctrl+V a paste by position leaves every ID as it is.
-					if (col.key === 'id' && !plain) { refused++; continue; }
+					// Only Ctrl+Shift+V writes an ID. Under Ctrl+V a paste by position leaves every ID as it is: the row's own ID is no change at all, and
+					// any other is said once in the report (paneIdsKeptSentence), not counted among the cells.
+					if (col.key === 'id' && !plain) {
+						if (String(txt).trim() !== paneRowElId(el.id)) { idsKept++; }
+						continue;
+					}
 					// **A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.**
 					if (paneWriteCellText(spec, col, el, txt)) { wrote++; } else { refused++; }
 				}
@@ -36149,6 +36162,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (clip && clip.unitNotes && clip.unitNotes.length) {
 			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.').split('{cols}').join(clip.unitNotes.join(', '));
 		}
+		if (rowsPast) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_rows_past || 'Rows past the end of the table ({n}) were not pasted.').replace('{n}', String(rowsPast));
+		}
+		if (idsKept) {
+			pasteTail += ' ' + kbdWords(String(pc.lpn_pane_paste_ids_kept || 'IDs are not changed by Ctrl+V. To rename rows, paste with Ctrl+Shift+V.'));
+		}
 		// The width warning follows the counts, with the way back where something was written, and its suggestion.
 		if (widthWarn) {
 			pasteTail = ' ' + widthWarn + ((wrote || created.length) ? ' ' + kbdWords(String(pc.lpn_pane_paste_check_undo || 'Check what was pasted. Ctrl+Z undoes the paste.')) : '') + ' ' + widthTip + pasteTail;
@@ -36165,7 +36184,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', String(wrote))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		}
-		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, updated: updated.length, byId: byId, widthDiffers: !!widthWarn };
+		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, updated: updated.length, byId: byId, widthDiffers: !!widthWarn, rowsPast: rowsPast, idsKept: idsKept };
 	}
 	/**
 	 * **CTRL+D FILLS DOWN THE TOP ROW OF A MULTI-ROW SELECTION**, the spreadsheet convention Excel
@@ -36636,10 +36655,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!key || !rows.length || !cols.length) { return false; }
 		if (e.altKey) { return false; }
 		// **CTRL+SHIFT+V IS PASTE AS PLAIN TEXT**, the browser's own meaning of it (Tom, 2026-12-21: *"the soft convention for Ctrl+Shift+V is 'paste as plain
-		// text'"*): by position, nothing read by ID. The keydown only marks the `paste` event the browser raises in the same task; the mark is gone by the next.
+		// text'"*): by position, nothing read by ID. The keydown only marks the `paste` event the browser raises next, which clears the mark; a mark no
+		// paste followed (an empty clipboard) lapses after two seconds.
 		if (jump && e.shiftKey && (key === 'V' || key === 'v') && !editing) {
-			spec._plainPaste = true;
-			setTimeout(function () { spec._plainPaste = false; }, 0);
+			spec._plainPasteAt = Date.now();
 			return false;
 		}
 		// **ESCAPE ABANDONS THE EDIT** (Tom's point 3), and it is the first thing asked, because
@@ -36813,6 +36832,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (box) { paneFocusCell(spec, rows[box.fr].id, cols[box.fc].key); }
 		}
 		return true;
+	}
+	// Whether this paste is the Ctrl+Shift+V marked on its keydown (see paneHandleKey()): read once, and cleared by the reading.
+	function paneTakePlain(spec) {
+		var yes = !!(spec._plainPasteAt && Date.now() - spec._plainPasteAt < 2000);
+		spec._plainPasteAt = 0;
+		return yes;
 	}
 	// One keydown, one focusin, one copy and the two drag halves, all on the TABLE -- so they are
 	// replaced with it on every rebuild and there is nothing to unhook.
@@ -37003,8 +37028,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!text || !libPasteCells(text).length) { return; }
 			if (e.preventDefault) { e.preventDefault(); }
 			// The map comes from the paste event's own private type only (see PANE_COLS_TYPE: Ctrl+Shift+V does not carry it).
-			panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), spec._plainPaste ? { plain: true } : undefined);
-			spec._plainPaste = false;
+			panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), paneTakePlain(spec) ? { plain: true } : undefined);
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),

@@ -3440,6 +3440,13 @@
             {
                 "key": "lpn_cancel",
                 "bold": 1
+            },
+            {
+                "key": "lpn_field_id",
+                "bold": 0,
+                "plain": {
+                    "noun": 1
+                }
             }
         ],
         "lpn_notes_color_def": [

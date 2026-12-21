@@ -371,6 +371,18 @@ async function main() {
 			const n3note = await B.notice();
 			const lead3 = (await B.lang('lpn_pane_paste_width_differs')).replace('{n}', '19').replace('{m}', '16') + ' ' + await B.lang('lpn_pane_paste_by_column_tip') + ' Nothing was pasted.';
 			ok('(f) 3: Ctrl+Shift+V is plain text by position: the widths and the suggestion lead, then why nothing was pasted', !(await B.dialog()) && n3note.indexOf(lead3) === 0 && /the ID 10 is already in use/.test(n3note) && (await ids(Q)).length === before9.length, n3note);
+			// One column of other IDs by Ctrl+V on the ID column: by position, no ID written, said once; values past the last row: said as rows.
+			await Q.evaluate(() => navigator.clipboard.writeText('Q1\nQ2'));
+			await (await td(Q, 0, 'id')).asElement().click(); await B.settle(200);
+			await Q.keyboard.press('Control+v'); await B.settle(1000);
+			const qNote = await B.notice(), kept = await B.lang('lpn_pane_paste_ids_kept');
+			ok('(f) Ctrl+V of one column of other IDs on the ID column changes no ID and says so once', (await ids(Q)).join() === before9.join() && qNote.split(kept).length === 2, qNote);
+			await Q.evaluate(() => navigator.clipboard.writeText('1\n2\n3'));
+			await (await td(Q, -1, 'elev')).asElement().click(); await B.settle(200);
+			await Q.keyboard.press('Control+v'); await B.settle(1000);
+			const pNote = await B.notice();
+			ok('(f) values pasted past the last row are said as rows', pNote.indexOf((await B.lang('lpn_pane_paste_rows_past')).replace('{n}', '2')) > 0 && (await ids(Q)).length === before9.length, pNote);
+			await Q.keyboard.press('Control+z'); await B.settle(800);
 			// Rows 2..last of Net1 (no ID in common with Net3) copied in tab A, Ctrl+V on an ID cell in tab B: all new, added by key, shown, nothing asked.
 			await A.page.bringToFront();
 			await (await td(A.page, 1, 'id')).asElement().click();

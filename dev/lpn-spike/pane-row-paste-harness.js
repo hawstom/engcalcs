@@ -72,6 +72,11 @@ const L = loadLoopedNetwork(
 	"\t\t\tpaneLastCopy = { text: paneCopyTsv(s, rows, cols, box), meta: paneClipMeta(s, cols, box) }; return paneLastCopy.text; },\n" +
 	"\t\tpasteNoType: function (id, text, append) { var s = paneTableById(id); if (append) { renderPaneTable(s); } return panePasteAt(s, paneClipCells(text, ''), append ? { allNew: true } : undefined); },\n" +
 	"\t\tspec: paneTableById,\n" +
+	"\t\tfindState: function () { return findState; }, findScopeDefs: findScopeDefs, findPropDefs: findPropDefs, setFilter: function (id, q) { paneSetFilter(id, q); },\n" +
+	"\t\tvisibleIds: function (id) { return paneTableElements(paneTableById(id)).map(function (e) { return e.id; }); },\n" +
+	"\t\tpasteClipPlain: function (id, text, colsMeta) { return panePasteAt(paneTableById(id), paneClipCells(text, colsMeta), { plain: true }); },\n" +
+	"\t\tplainMark: function (id, how) { var s = paneTableById(id); s._plainPasteAt = how ? Date.now() - (how === 'stale' ? 5000 : 0) : 0;\n" +
+	"\t\t\treturn paneTakePlain(s); },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tcolMenu: function (id, key) { paneOpenColMenu(paneTableById(id), 1, 1, key); },\n" +
 	"\t\theadings: function (id) { return paneCols(paneTableById(id)).map(function (c) { return { key: c.key, h: paneHeadingText(c) }; }); },\n" +
@@ -207,7 +212,7 @@ console.log('\n--- 2. a new row that cannot be added refuses the WHOLE paste ---
 	const n5 = nodes().length;
 	L.selectCell('junctions', 'E', 'elev');
 	r = L.pasteAt('junctions', '777\n888');
-	report(r && !r.asked && !r.byId && nodes().length === n5 && L.cellText('junctions', 'E', 'elev') === '777' && r.dropped === 1,
+	report(r && !r.asked && !r.byId && nodes().length === n5 && L.cellText('junctions', 'E', 'elev') === '777' && r.rowsPast === 1 && L.notice().indexOf(say('lpn_pane_paste_rows_past', { n: 1 })) > 0,
 		'a paste by position past the last row writes what lands on a row, adds nothing, asks nothing, and counts the rest', r && JSON.stringify(r) + ' ' + L.notice());
 }
 
@@ -768,6 +773,58 @@ console.log('\n--- 22. ONE Paste, the ID decides (Tom, 2026-12-21; Declan\'s tes
 	L.selectCell('junctions', 'CC', 'id');
 	r = L.pasteAt('junctions', 'Z9\t7\t8');
 	report(r && r.created === 1 && !!L.nodeById('CC') && nodes().length === n9 + 1, 'Ctrl+V never renames: a new ID is a new row', L.notice());
+}
+
+
+console.log('\n--- 23. review round: filtered tables, IDs under Ctrl+V, rows past the end, one-column ID paste, plain text never mapped, updated rows, duplicates ---');
+{
+	L.reset();
+	pasteIntoEmpty('junctions', 'A\t0\t0\nB\t10\t0\nC\t20\t0');
+	L.openPane('junctions'); L.renderTable('junctions');
+	const keys = L.headings('junctions').map((h) => h.key);
+	const full = (id, over) => keys.map((k) => (over[k] !== undefined ? over[k] : (L.nodeById(id) ? L.cellText('junctions', id, k) : ''))).join('\t');
+	// (1) a Find filter hides A: a paste naming A still updates A (it is in the table), it is not added or refused
+	const textAB = full('A', { demand: '31' }) + '\n' + full('B', { demand: '32' });
+	const label = L.findScopeDefs().filter((d) => d.key === 'node' || d.key === 'junction')[0].label;
+	L.findState().scope = L.findScopeDefs().filter((d) => d.label === label)[0].key;
+	const prop = L.findPropDefs().filter((d) => d[0] === 'id')[0][1];
+	L.setFilter('junctions', label + '.' + prop + ' ' + PC.lpn_find_op_contains + ' "B"');
+	L.renderTable('junctions');
+	report(L.visibleIds('junctions').join() === 'B', 'a filter shows only B', L.visibleIds('junctions').join());
+	L.selectCell('junctions', 'B', 'id');
+	let r = L.pasteAt('junctions', textAB);
+	report(r && r.updated === 2 && r.created === 0 && !r.asked && L.getDoc().nodes.filter((n) => n.id === 'A').length === 1,
+		'(1) under a filter, a hidden row\'s ID still updates that row (no question, nothing added)', JSON.stringify(r) + ' ' + L.notice());
+	L.setFilter('junctions', ''); L.renderTable('junctions');
+	// (2) Ctrl+V by position over the ID column: the row's own ID is silent; another ID is not written, and said once
+	const ord = L.tableOrder('junctions');
+	L.selectCell('junctions', ord[0], 'id');
+	r = L.pasteAt('junctions', ord[0] + '\n' + ord[1]);
+	report(r && !r.byId && r.idsKept === 0 && L.notice().indexOf(say('lpn_pane_paste_ids_kept')) < 0, '(2) a one-column paste of the rows\' own IDs changes nothing and says nothing about IDs', L.notice());
+	r = L.pasteAt('junctions', 'Q1\nQ2');
+	report(r && !r.byId && r.idsKept === 2 && L.tableOrder('junctions').join() === ord.join() && L.notice().indexOf(say('lpn_pane_paste_ids_kept')) > 0 && L.notice().split(say('lpn_pane_paste_ids_kept')).length === 2,
+		'(2) other IDs by position under Ctrl+V: none written, said once', L.notice());
+	// (4) one column in the ID column is NOT read by ID (it would add Q1 and Q2); the two-column paste is
+	report(!L.nodeById('Q1'), '(4) a single column on the ID column keeps the positional rule (nothing added)');
+	// (3) rows past the end, by position: counted as rows
+	L.selectCell('junctions', ord[2], 'elev');
+	r = L.pasteAt('junctions', '1\n2\n3\n4');
+	report(r && r.rowsPast === 3 && L.notice().indexOf(say('lpn_pane_paste_rows_past', { n: 3 })) > 0, '(3) rows past the end of the table are said as rows', L.notice());
+	// (6) Ctrl+Shift+V never applies a column map: a keyed copy by plain text is by position
+	const meta = JSON.stringify({ keys: ['id', 'elev'], group: 'node', type: 'junction' });
+	L.selectCell('junctions', ord[0], 'id');
+	const e1 = L.cellText('junctions', ord[0], 'elev'), x1 = L.cellText('junctions', ord[0], 'axis1');
+	r = L.pasteClipPlain('junctions', ord[0] + '\t555', meta);
+	report(L.cellText('junctions', ord[0], 'axis1') === '555' && L.cellText('junctions', ord[0], 'elev') === e1, '(6) plain text with a column map still lands by position (555 in the second column, X)', x1 + ' -> ' + L.cellText('junctions', ord[0], 'axis1'));
+	L.undo();
+	// (7) updated counts only rows written; an existing ID twice in one paste is refused
+	L.selectCell('junctions', ord[0], 'id');
+	r = L.pasteAt('junctions', ord[0] + '\t' + L.cellText('junctions', ord[0], 'axis1') + '\n' + ord[1] + '\t' + L.cellText('junctions', ord[1], 'axis1'));
+	report(r && r.byId && r.updated === 2, '(7) rows whose cells are written (even unchanged values) are counted', JSON.stringify(r));
+	r = L.pasteAt('junctions', ord[0] + '\t1\n' + ord[0] + '\t2');
+	report(r && r.refused === true && r.errors[0] === say('lpn_pane_paste_id_twice', { row: 2, id: ord[0] }), '(7) an existing ID twice in one paste is refused, with the row', r && JSON.stringify(r.errors));
+	// (5) the Ctrl+Shift+V mark: a fresh mark makes the next paste event plain; a stale one (no paste followed) does not
+	report(L.plainMark('junctions', 'fresh') === true && L.plainMark('junctions', 'stale') === false && L.plainMark('junctions', '') === false, '(5) the plain-text mark is read by the paste and lapses after two seconds');
 }
 
 console.log(`\n${failures ? 'FAILURES' : 'all pass'}: ${checks - failures}/${checks}`);

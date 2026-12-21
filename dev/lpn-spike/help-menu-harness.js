@@ -57,11 +57,11 @@ console.log('\n-- the Notes are still CONTENT, not a JS string --');
 	const colsDefMatch = en.match(/\$ec_lang\['lpn_notes_6_def'\]='([^\n]*)';/);
 	const keysDefMatch = en.match(/\$ec_lang\['lpn_notes_7_def'\]='([^\n]*)';/);
 	// **R-311/R-312's Paste as new rows rows went with the command** (Tom, 2026-12-21: one Paste, the ID decides): the columns table
-	// has six rows, the shortcuts table twelve, neither naming Ctrl+Shift+V.
+	// has six rows; the shortcuts table thirteen, Ctrl+Shift+V now plain text.
 	report(!!colsDefMatch && (colsDefMatch[1].match(/<tr>/g) || []).length === 6 && colsDefMatch[1].indexOf('Ctrl+Shift+V') < 0,
 		'the columns table has six rows, no paste row');
-	report(!!keysDefMatch && (keysDefMatch[1].match(/<tr>/g) || []).length === 12 && keysDefMatch[1].indexOf('Ctrl+Shift+V</td>') < 0,
-		'the keyboard-shortcuts table has twelve rows, table-switch included (Task 690), and no Paste as new rows row');
+	report(!!keysDefMatch && (keysDefMatch[1].match(/<tr>/g) || []).length === 13 && /<tr><td>Ctrl\+Shift\+V<\/td><td>Paste as plain text/.test(keysDefMatch[1]),
+		'the keyboard-shortcuts table has thirteen rows, table-switch included (Task 690), Ctrl+Shift+V as plain text');
 	report(!!colsDefMatch && colsDefMatch[1].indexOf('lpn-notes-table') > 0 &&
 		!!keysDefMatch && keysDefMatch[1].indexOf('lpn-notes-table') > 0,
 		'both are real <table class="lpn-notes-table">, not a styled list');
