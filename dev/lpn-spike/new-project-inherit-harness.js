@@ -33,6 +33,8 @@ const L = loadLoopedNetwork(
 	"\t\tls: function () { return labelSettings; },\n" +
 	"\t\tresetLS: function () { labelSettings = defaultLabelSettings(); },\n" +
 	"\t\tcreateProjectFrom: createProjectFrom,\n" +
+	"\t\tbuildNewBoxUnits: buildNewBoxUnits, applyNewBoxPreset: applyNewBoxPreset,\n" +
+	"\t\tnewBoxUnits: function () { return newBoxUnits; }, applyUnitSelections: applyUnitSelections,\n" +
 	"\t\tchangedUnitSelectors: changedUnitSelectors,\n" +
 	"\t\tunitKey: unitKey, getDoc: function () { return doc; },\n" +
 	"\t\taddTank: function () { var t = addNode('tank', 0, 0); setProp(t, 'minVolume', 1000); return t; },\n" +
@@ -139,6 +141,36 @@ console.log('== 4. the wizard changes the Volume unit: no typed volume is carrie
 	ok('a new project holds none of the old project\'s typed volumes (it is empty, so none can be misread)',
 		L.getDoc().nodes.every(function (n) { return n.minVolume === undefined; }), q(L.getDoc().nodes.length));
 	ok('every other customization survives a Volume-only change', L.getSettings().idPrefixes.J === 'JJ' && L.getSettings().defaults.diameter === 8 && L.ls().customerMaxWidth === 500);
+}
+
+// ---- 5. the wizard opens on the Volume its own US / SI button gives ---------------------------
+console.log('== 5. the wizard opens on the Volume its US and SI buttons give ==');
+{
+	const vol = () => L.newBoxUnits().filter(function (u) { return u.name === 'lpn_u_volume'; })[0].sel.value;
+	// Tom, 2026-12-21: "initial Volume is ft^3. But the US button changes that to gal."
+	// A project with no Volume unit (saved before the selector, or imported from an .inp) takes ft3.
+	setUnitSet('us');
+	L.applyUnitSelections({ lpn_u_length: 'ft', lpn_u_diameter: 'in' });
+	ok('setup: the open US project is on ft3 (a legacy or imported project)', L.unitKey('lpn_u_volume') === 'ft3', L.unitKey('lpn_u_volume'));
+	L.buildNewBoxUnits();
+	ok('the wizard opens a US project on gal, not ft3', vol() === 'gal', vol());
+	L.applyNewBoxPreset('us');
+	ok('and the US button leaves it on gal', vol() === 'gal', vol());
+	L.applyNewBoxPreset('si');
+	ok('the SI button gives m3', vol() === 'm3', vol());
+	setUnitSet('si');
+	L.applyUnitSelections({ lpn_u_length: 'm', lpn_u_diameter: 'mm' });
+	L.buildNewBoxUnits();
+	ok('an SI project opens the wizard on m3', vol() === 'm3', vol());
+	L.applyNewBoxPreset('us');
+	ok('the US button then gives gal', vol() === 'gal', vol());
+	setUnitSet('us');
+	L.applyUnitSelections({ lpn_u_length: 'ft', lpn_u_diameter: 'in', lpn_u_volume: 'acft' });
+	L.buildNewBoxUnits();
+	ok('a deliberate Volume (ac-ft) is kept by the wizard', vol() === 'acft', vol());
+	L.applyUnitSelections({ lpn_u_length: 'ft', lpn_u_diameter: 'in', lpn_u_volume: 'l' });
+	L.buildNewBoxUnits();
+	ok('a deliberate Volume (L) is kept by the wizard', vol() === 'l', vol());
 }
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall ok');

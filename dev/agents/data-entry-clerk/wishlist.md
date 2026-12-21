@@ -600,3 +600,10 @@ Ranked below A; muffle: no confirmation on rename/reparent, undo covers it (doc.
 ## Added 2026-10-23 (pump and valve assemblies, expert levels)
 
 The items under "For my wish list" in `assemblies-2026-10-23.md` (this folder), answering Tom's questions of 2026-10-23. Put to him as the interview "Pump and Valve Assemblies".
+
+## Add: One Paste (ranked above any second paste mode)
+
+**Ask:** Ctrl+V of whole rows (cursor in ID column, or page-own copy) matches rows by ID: known ID updates that row wherever the cursor is, unknown ID appends at the bottom. One dialog, only on a mix. Ctrl+Shift+V means plain text by position and nothing else (the only door that can rename). Remove "Paste as new rows at end of table" and the arming mode.
+**Why (OBSERVED, js/looped-network.js:35877,36718,37504):** today there are three doors to append and one is two-step; 400 new rows cost 3 gestures only for the one who knows the hidden key.
+**Size:** medium: paneTakeAppend/paneArmAppend deleted, paneIdRenames reused as the matcher. Rank: above Find-and-replace extras, below nothing I currently hold.
+**Provenance:** SPECULATION on the design; OBSERVED on the current doors.

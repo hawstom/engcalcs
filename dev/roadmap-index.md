@@ -7,14 +7,13 @@ One line per open task: priority band, ID, marker, actor tag, and the executive-
 title — the first bolded run of the description, 4–12 words. The rule and its rationale
 live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
-**81 open tasks.** Next (100): 5 · Soon (75): 6 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
+**80 open tasks.** Next (100): 4 · Soon (75): 6 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
 
-## 100 — Next (5)
+## 100 — Next (4)
 
 - Task 749 — Bentley interop: read and write the WaterCAD/WaterGEMS `.wtg.sqlite` file.
 - Task 809 — Finish the translation-clarification follow-ups at the next sprint.
 - Task 812 — Port the label bench's proven findings to master, one branch each.
-- Task 822 — Pump and valve assemblies: one point on the map, two nodes underneath.
 - Task 867 — Ground elevation follows the DEM: a Follow DEM state on each node.
 
 ## 75 — Soon (6)
@@ -109,5 +108,5 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
 ---
 
-74 of 81 titles are within 4–12 words. `!` marks the rest;
+73 of 80 titles are within 4–12 words. `!` marks the rest;
 `php dev/scripts/roadmap_id_check.php` lists them with their word counts.

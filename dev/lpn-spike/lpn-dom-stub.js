@@ -715,8 +715,8 @@ function setUnitSet(which) {
 // EngCalcs.unitSets is emitted by echoUnitsRow() in the browser; unitSetName() compares the strip
 // against it, so the harness needs the real mapping, not a placeholder.
 const LPN_UNIT_PRESETS = {
-  us: { distance_site: 'ft', total_head: 'fth2o', partial_head: 'psi', distance_small: 'in', flow_epanet: 'gpm', velocity: 'ftps', gradient: 'gradePercent', roughness: 'ft', elapsed_time: 'hr' },
-  si: { distance_site: 'm', total_head: 'mh2o', partial_head: 'mh2o', distance_small: 'mm', flow_epanet: 'lps', velocity: 'mps', gradient: 'gradePercent', roughness: 'mm', elapsed_time: 'hr' }
+  us: { distance_site: 'ft', total_head: 'fth2o', partial_head: 'psi', distance_small: 'in', flow_epanet: 'gpm', velocity: 'ftps', gradient: 'gradePercent', roughness: 'ft', elapsed_time: 'hr', volume_tank: 'gal' },
+  si: { distance_site: 'm', total_head: 'mh2o', partial_head: 'mh2o', distance_small: 'mm', flow_epanet: 'lps', velocity: 'mps', gradient: 'gradePercent', roughness: 'mm', elapsed_time: 'hr', volume_tank: 'm3' }
 };
 
 // **THE NEW-PROJECT BOX'S COORDINATE-SYSTEM RADIOS** (Task 641 phase 2). The page reads them with
