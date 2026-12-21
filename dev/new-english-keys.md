@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**6 still to read on master**, of 140 untranslated keys, of 3510 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**7 still to read on master**, of 141 untranslated keys, of 3511 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -36,16 +36,16 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Why stale:* the English changed after this entry was written
   *Written against:* Run
   *Current plain sentence:* Run: the report of the simulation run.
-  _Answered 2026-12-21: _Answered 2026-12-21: OK__
+  _Answered 2026-12-21: OK_
 
 - **`lpn_settings_viscosity`**
   > Viscosity
   *Why stale:* the English changed after this entry was written
   *Written against:* Relative viscosity
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
-  _Answered 2026-12-21: _Answered 2026-12-21: OK__
+  _Answered 2026-12-21: OK_
 
-## lpn_  (136, 6 to read @@ NEEDS RULING)
+## lpn_  (137, 7 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -74,6 +74,9 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`lpn_assembly_up_head`**
   > Upstream head
   _Ruled OK 2026-12-21._
+- **`lpn_crit_nosupply`**
+  > Left without a supply
+  @@ NEEDS RULING
 - **`lpn_ctlset_copy`**
   > Copy set
   _Ruled OK 2026-12-21._
@@ -475,7 +478,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**7 still to read**, of 13 new keys across 4 unmerged branch(es).
+**9 still to read**, of 15 new keys across 5 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -486,9 +489,9 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1221 (`b8174f958`) — adds no English strings
+### chore/batch-1221 (`ec7bf00b3`) — adds no English strings
 
-### feat/dem-ground (`26140f290`) — 13 new, 7 to read @@ NEEDS RULING
+### feat/dem-ground (`f6c45a7e3`) — 15 new, 9 to read @@ NEEDS RULING
 
 - **`lpn_field_dem_follow`**
   > Follow DEM
@@ -511,6 +514,9 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_pane_paste_check_undo`**
   > Check what was pasted. Ctrl+Z undoes the paste.
   @@ NEEDS RULING
+- **`lpn_pane_paste_mix`**
+  > Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.
+  @@ NEEDS RULING
 - **`lpn_pane_paste_refs_unknown`**
   > Patterns not in this project: {ids}. Those cells were left unchanged.
   @@ NEEDS RULING
@@ -520,8 +526,11 @@ build for that would be a gate nobody keeps. Refresh it with
 - **`lpn_pane_paste_width_differs`**
   > Columns in this paste ({n}) differ from this table ({m}).
   @@ NEEDS RULING
-- **`lpn_pane_paste_width_first`**
-  > Columns in this paste ({n}) were read as the first columns of this table: {cols}.
+- **`lpn_pane_pasted_by_id`**
+  > Updated rows ({updated}). Rows added to the network ({created}).
+  @@ NEEDS RULING
+- **`lpn_pane_pasted_by_id_skipped`**
+  > Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).
   @@ NEEDS RULING
 - **`lpn_paste_skip_pattern`**
   > Not pasted: {n} (the pattern is not in this project).
@@ -533,3 +542,5 @@ build for that would be a gate nobody keeps. Refresh it with
 ### feat/graph-signed-flow (`74aac1245`) — already merged into chore/batch-1221; its strings are listed there
 
 ### fix/convert-drawn-length (`be00a1ea3`) — already merged into chore/batch-1221; its strings are listed there
+
+### fix/criticality-supply (`657ef5494`) — already merged into chore/batch-1221; its strings are listed there

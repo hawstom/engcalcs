@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "fa",
-        "expected_key_count": 3510,
-        "delta_key_count": 263,
-        "english_changed_key_count": 123,
+        "expected_key_count": 3511,
+        "delta_key_count": 267,
+        "english_changed_key_count": 126,
         "exempt_key_count": 34,
         "exempt_keys": [
             "u_imgd",
@@ -154,6 +154,8 @@
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
@@ -307,6 +309,8 @@
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
+        "lpn_crit_nosupply": "Left without a supply",
+        "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -419,6 +423,8 @@
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
@@ -572,6 +578,8 @@
         "lpn_inp_drop_pump_power_invalid": "These pumps state a power that is not a number above zero. EPANET refuses such a file. The text was kept as it was written, and the pumps are refused when the network is solved until you state a power or a head curve.",
         "lpn_diag_pump_power_invalid": "The power of these pumps is not a number above zero. State a power above zero or choose a head curve:",
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
+        "lpn_crit_nosupply": "Left without a supply",
+        "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
         "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
@@ -2073,6 +2081,38 @@
                     "key": "lpn_guide_bx_dock_term",
                     "value": "لنگر کردن و زبانه‌ها",
                     "english": "Docking and tabs"
+                }
+            }
+        },
+        "lpn_guide_cr_case_def": {
+            "reason": "english_changed",
+            "current_value": "<p>برای هر اتصال در حوزه، اتصال روی یک نسخه از شبکه غیرفعال می‌شود، و نسخه در گام زمانی روی صفحه در سناریوی باز حل می‌شود. یک اجرا یک حل برای هر اتصال است و یک حل دیگر بدون شکستگی. گرهی که بدون مسیر باز به یک مخزن یا تانک بماند قطع‌شده است: پیش از حل برداشته می‌شود، و مصرفش به‌عنوان <strong>مصرف تأمین‌نشده<\/strong> شمرده می‌شود. از گره‌های همچنان متصل، <strong>گره‌های زیر حداقل<\/strong> آن‌هایی را فهرست می‌کند که فشارشان زیر <strong>کمترین فشار مجاز<\/strong> می‌افتد. گرهی که بدون هیچ شکستی از پیش زیر آن است در برابر هیچ اتصالی شمرده نمی‌شود، و خلاصه می‌گوید چند گره چنین‌اند. <strong>کمترین فشار مجاز<\/strong> همان تنظیم جعبهٔ «<strong>کمترین فشار مجاز در سامانه<\/strong>» در <strong>تحلیل جریان آتش‌نشانی<\/strong> است.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cr_case_term",
+                    "value": "هر مورد چه می‌کند",
+                    "english": "What each case does"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_cr_dead_term",
+                    "value": "بن‌بست‌ها، و فهرست",
+                    "english": "Dead ends, and the list"
+                }
+            }
+        },
+        "lpn_guide_cr_example_def": {
+            "reason": "english_changed",
+            "current_value": "<p>مثال Net1 را باز کنید، <strong>آب<\/strong>، <strong>تحلیل<\/strong>، <strong>تحلیل بحرانی بودن…<\/strong> را انتخاب کنید، برای <strong>کمترین فشار مجاز<\/strong> 116 وارد کنید و روی <strong>اجرا<\/strong> کلیک کنید. گام زمانی 0:00 است، و اجرا کل شبکه را 14 بار حل می‌کند. چهار اتصال از 13 اتصال وقتی از کار می‌افتند یک گره را زیر 116 psi می‌برند: L9 (N10، N11 و N21)، L10 (N11 و N21)، L111 (N21 و N22) و L112 (N21 و N22). دو گره بدون هیچ شکستی از پیش زیر 116 psi هستند و شمرده نمی‌شوند. چون Net1 حلقه‌ای است، از دست دادن یک اتصال هرگز گرهی را بدون تأمین نمی‌گذارد.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cr_dead_def",
+                    "value": "<p>اتصال بن‌بست اتصالی است که برداشتنش گره‌هایی را قطع می‌کند که فقط از طریق آن قابل دسترسی‌اند. هرچه آن‌سوی آن است ضرر آن است، پس با <strong>رد کردن بن‌بست‌ها<\/strong> علامت‌دار اتصال حل نمی‌شود، و خلاصه می‌گوید چند مورد رد شد. فهرست برای هر اتصال <strong>مصرف تأمین‌نشده<\/strong>، <strong>گره‌های قطع‌شده<\/strong> و <strong>گره‌های زیر حداقل<\/strong> را نشان می‌دهد، هر کدام با عدد و پنج شناسهٔ نخست، و کلیک روی یک شناسه روی نقشه به آن می‌رود. اتصال‌هایی که برای سامانه هزینه دارند تا وقتی روی عنوان ستونی کلیک شود تا مرتب شود نخست فهرست می‌شوند، و خلاصه آن‌ها را با شمار اتصال‌های آزمایش‌شده می‌سنجد. <strong>اتصال‌های انتخاب‌شده<\/strong> را انتخاب کنید تا فقط اتصال‌های انتخاب‌شده روی نقشه شکسته شوند.<\/p>",
+                    "english": "<p>A dead-end link is one whose removal cuts off junctions that can be reached only through it. Everything beyond it is its loss, so with <strong>Skip dead ends<\/strong> checked the link is not solved, and the summary states how many were skipped. The list shows, for each link, the <strong>Demand not served<\/strong>, the <strong>Junctions cut off<\/strong>, and the <strong>Junctions below minimum<\/strong>, each with the number and the first five IDs, and a click on an ID goes to it on the map. Links that cost the system something are listed first until a column heading is clicked to sort, and the summary counts them against the number of links tested. Choose <strong>Selected links<\/strong> to break only the links selected on the map.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_ds_run_def",
+                    "value": "<p><strong>اجرا<\/strong> مصرف‌ها را در گره‌های انتخاب‌شده در <strong>مقیاس مصرف<\/strong> ضرب می‌کند، روی یک نسخه از شبکه در گام زمانی روی صفحه و در سناریوی باز. دو حل می‌سازد، یکی با مصرف‌ها همان‌طور که هستند و یکی مقیاس‌داده‌شده. نتیجه <strong>کمترین فشارها<\/strong> و <strong>بیشترین سرعت‌ها<\/strong> را فهرست می‌کند، هر کدام با مقدار <strong>مقیاس‌دهی‌شده<\/strong> کنار مقدار <strong>مقیاس‌دهی‌نشده<\/strong>، که مقداری است که نقشه نشان می‌دهد. هر فهرست ده ردیف دارد، و جعبه می‌گوید چند اتصال را نشان نمی‌دهد. <strong>مقیاس مصرف<\/strong> افزون بر ضریب مصرف سناریوی باز اعمال می‌شود، و هرگز در پروژه ذخیره نمی‌شود.<\/p>",
+                    "english": "<p><strong>Run<\/strong> multiplies the demands at the chosen junctions by the <strong>Demand scale<\/strong>, on a copy of the network at the time step on screen and in the open scenario. It makes two solves, one with the demands as they are and one scaled. The result lists the <strong>Lowest pressures<\/strong> and the <strong>Highest velocities<\/strong>, each with the <strong>Scaled<\/strong> value beside the <strong>Unscaled<\/strong> one, which is the value the map shows. Each list holds ten rows, and the box states how many links it does not show. The <strong>Demand scale<\/strong> is applied in addition to the demand multiplier of the open scenario, and it is never saved in the project.<\/p>"
                 }
             }
         },
@@ -4609,6 +4649,38 @@
                     "key": "lpn_field_pump_speed_tip",
                     "value": "نسبت به سرعت دورانی که برای تولید منحنی عملکرد منتشرشدهٔ آن به کار رفته است. اگر الگوی سرعت وجود داشته باشد، نادیده گرفته می‌شود (مقیاس‌دهی نمی‌شود).",
                     "english": "Relative to the rotational speed used to generate its published performance curve. Ignored (not scaled) if there is a speed pattern."
+                }
+            }
+        },
+        "lpn_crit_nosupply": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_col_below",
+                    "value": "گره‌های زیر حداقل",
+                    "english": "Junctions below minimum"
+                },
+                "next_translated": {
+                    "key": "lpn_crit_summary",
+                    "value": "المان‌هایی که مصرف را تأمین‌نشده می‌گذارند یا یک گره را به زیر {pressure} می‌برند ({n} از {total}).",
+                    "english": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total})."
+                }
+            }
+        },
+        "lpn_crit_summary": {
+            "reason": "english_changed",
+            "current_value": "المان‌هایی که مصرف را تأمین‌نشده می‌گذارند یا یک گره را به زیر {pressure} می‌برند ({n} از {total}).",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_col_below",
+                    "value": "گره‌های زیر حداقل",
+                    "english": "Junctions below minimum"
+                },
+                "next_translated": {
+                    "key": "lpn_crit_baseline_below",
+                    "value": "گره‌هایی که بدون هیچ شکستگی هم از پیش زیر آن بودند: {n}. شمرده نمی‌شوند.",
+                    "english": "Junctions already below it with nothing broken: {n}. They are not counted."
                 }
             }
         },
