@@ -87789,11 +87789,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21, after the
 	// audit: "Yes. Good research and initiative."; WaterGEMS's system pressure limit). Filled only
 	// when another junction falls under the design minimum pressure below this junction's available
-	// flow; `rec.limit` comes from js/lpn-fireflow.js. A run with the design check off never asked,
+	// flow; `rec.limit` and `rec.limitChecked` come from js/lpn-fireflow.js. A run with the design check off never asked,
 	// and says so in one cell across the two columns, as the other design columns do.
 	function ffLimitedCells(row, rec) {
 		var pc = EngCalcs.pageConfig || {}, td;
-		if (!rec.effects) { ffCell(row, pc.lpn_ff_not_checked || 'Not checked').colSpan = 2; return; }
+		// a dash says the question was asked and nobody falls below; anything else says it was not asked
+		if (!rec.limitChecked) {
+			ffCell(row, rec.code === 'below-residual-at-rest' ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked')).colSpan = 2;
+			return;
+		}
 		td = ffCell(row, rec.limit ? '' : FF_DASH, 'lpn-rpt-id');
 		if (rec.limit) { ffGotoLink(td, 'node', rec.limit.id, labelPrefixFor('node', 'id') + rec.limit.id); }
 		ffCell(row, rec.limit ? ffQty(rec.limit.flow, 'lpn_u_flow') : FF_DASH);
@@ -88095,8 +88099,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					'With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.', host);
 			}
 			// what no fire is counted against, said once (Tom, 2026-12-21)
-			[['nodes', 'lpn_ff_atrest_nodes', 'Already under the design minimum pressure with no fire drawn, so not counted against any fire ({n}): {ids}.', 'node'],
-				['links', 'lpn_ff_atrest_links', 'Pipes already over the velocity limit with no fire drawn, so not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
+			[['nodes', 'lpn_ff_atrest_nodes', 'Already below the Lowest system pressure allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.', 'node'],
+				['links', 'lpn_ff_atrest_links', 'Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
 				var ids = Object.keys((set.atRest && set.atRest[k[0]]) || {});
 				if (!ids.length) { return; }
 				ffEl('p', 'lpn-ff-note', (pc[k[1]] || k[2]).replace('{n}', String(ids.length))
@@ -88129,7 +88133,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pc.lpn_ff_col_available || 'Available flow',
 			pc.lpn_ff_col_residual || 'Residual held',
 			[pc.lpn_ff_col_junction || 'Junction', null, false, limG],
-			[pc.lpn_result_flow || 'Flow', pc.lpn_ff_col_limited_tip || 'The junction that falls under the design minimum pressure first as the fire flow here is raised, and the flow at which it does. A dash means no other junction gives out before this junction reaches its available flow.', false, limG],
+			[pc.lpn_result_flow || 'Flow', pc.lpn_ff_col_limited_tip || 'The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.', false, limG],
 			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG],
 			[pc.lpn_result_pressure || 'Pressure', null, false, worstG],
 			[pc.lpn_result_velocity || 'Velocity', null, false, worstG]

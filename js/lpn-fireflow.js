@@ -461,9 +461,10 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			} else {
 				r.state = STATES.PASS;
 			}
-			// The limit search costs solves, so a step that only confirmed a floor does not run it.
-			if (!ctx.design || r.floorHeld || !(r.available > 0) || !ctx.design.nodes.length) { return r; }
-			return limitSearch(r).then(function () { return r; });
+			if (!ctx.design || ctx.limitOff || !(r.available > 0) || !ctx.design.nodes.length) { return r; }
+			// a solve that throws or is refused in the limit search leaves the limit out and the junction's own answer as it was
+			return limitSearch(r).then(function () { r.solves = solves; return r; },
+				function () { delete r.limit; delete r.limitChecked; r.solves = solves; return r; });
 		}
 
 		// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21:
@@ -476,7 +477,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// break it. Junction pressure only: a pipe over its velocity limit is not a junction.
 		// Monotone in flow, as the available flow's own search assumes.
 		function limitSearch(r) {
-			var lo = 0, hi = r.available, hiViol = null, tol = ctx.flowTol * maxFlow, w0;
+			var lo = 0, hi = r.available, hiViol = null, tol = ctx.flowTol * maxFlow, w0, cap;
 			function viol(p) {
 				var e = ctx.sideEffects(p.result, node.id, baseline).nodes, w = null;
 				e.forEach(function (x) { if (!w || x.pressure < w.pressure) { w = x; } });
@@ -486,13 +487,15 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// flow's search does; a limit that cannot be found is left out, never guessed
 			function at(q, k) {
 				return probe(q + (hi - lo) * [0, 0.03, -0.045][k]).then(function (p) {
-					if (bad(p) && k < 2) { return at(q, k + 1); }
+					var b = bad(p);
+					if (b && k < 2 && (b.code === CODES.NO_CONVERGENCE || (b.code === CODES.SOLVE_FAILED && !(b.issues && b.issues.length)))) { return at(q, k + 1); }
 					return p;
 				});
 			}
 			function step() {
 				if (hi - lo <= tol) {
 					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure }; }
+					r.limitChecked = true;
 					return Promise.resolve();
 				}
 				return at((lo + hi) / 2, 0).then(function (p) {
@@ -507,7 +510,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				var w;
 				if (!p || bad(p)) { return null; }
 				w = viol(p);
-				if (!w) { return null; }        // nobody gives out before the available flow
+				if (!w) { r.limitChecked = true; return null; }        // nobody falls below it before the flow tested
 				hiViol = w;
 				return step();
 			}
@@ -516,8 +519,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				w0 = viol(reqProbe);
 				if (w0) { hi = reqProbe.q; hiViol = w0; return step(); }
 				lo = reqProbe.q;
-				if (lo >= hi) { return Promise.resolve(); }
+				if (lo >= hi) { r.limitChecked = true; return Promise.resolve(); }
 			}
+			// **IN A WHOLE RUN** only a limit lower than the lowest found in the steps before can matter,
+			// so the question is asked up to that flow and no further: a step that is clean there costs one solve.
+			cap = ctx.limitFloorFor ? ctx.limitFloorFor(node.id) : undefined;
+			if (typeof cap === 'number' && cap < hi) { hi = cap; if (lo >= hi) { r.limitChecked = true; return Promise.resolve(); } }
 			return probe(hi).then(afterHi);
 		}
 	}
@@ -595,6 +602,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			deficitTol: opts.deficitTol,
 			omitted: (function () { var o = {}; (m.omitted || []).forEach(function (id) { o[id] = true; }); return o; }()),
 			design: design,
+			limitOff: opts.limitSearch === false,
 			floorFor: typeof opts.floorFor === 'function' ? opts.floorFor : null,
 			requiredFor: typeof opts.required === 'function'
 				? opts.required
@@ -641,6 +649,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			var eff = ctx.sideEffects(result, testedId), skip = { nodes: {}, links: {} };
 			eff.nodes.forEach(function (e) { skip.nodes[e.id] = true; ctx.atRest.nodes[e.id] = e.pressure; });
 			eff.links.forEach(function (e) { skip.links[e.id] = true; ctx.atRest.links[e.id] = e.velocity; });
+			// the tested junction is never in its own effects, but its own state at rest is still said once
+			var own = result && result.pressures ? result.pressures[testedId] : undefined;
+			if (design.nodes.indexOf(testedId) >= 0 && typeof own === 'number' && isFinite(own) && own < design.minPressure) { ctx.atRest.nodes[testedId] = own; }
 			return skip;
 		};
 
@@ -769,7 +780,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		var opts = options || {},
 			steps = opts.steps || [],
 			nJ = (opts.junctions || []).length,
-			worst = {}, order = [], floors = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0 },
+			worst = {}, order = [], floors = {}, limits = {}, limChecked = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0 },
 			atRest = { nodes: {}, links: {} }, solves = 0, stopped = false, stepsDone = 0, residual, maxFlow, design = null, requested = nJ;
 
 		function bump(rec, sign) {
@@ -793,6 +804,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			if (r.effects && (r.effects.nodes.length || r.effects.links.length) && !designRec[r.id]) {
 				designRec[r.id] = r;
 			}
+			if (r.limitChecked) { limChecked[r.id] = true; }
+			if (r.limit && (!limits[r.id] || r.limit.flow < limits[r.id].flow)) { limits[r.id] = r.limit; }
 			w = worst[r.id];
 			// a junction no open pipe reaches this step says nothing about the next: it is tested in full there
 			floors[r.id] = w.available !== undefined ? w.available
@@ -808,6 +821,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			o = {};
 			for (k in opts) { if (Object.prototype.hasOwnProperty.call(opts, k)) { o[k] = opts[k]; } }
 			o.floorFor = function (id) { return floors[id]; };
+			o.limitFloorFor = function (id) { return limChecked[id] ? (limits[id] ? limits[id].flow : Infinity) : undefined; };
 			o.onProgress = function (p) {
 				p.result.t = st.t;
 				consider(p.result);
@@ -829,7 +843,13 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 
 		return runStep(0).then(function () {
 			var results = order.map(function (id) {
-				var w = worst[id], d = designRec[id], c;
+				var w = worst[id], d = designRec[id], c, lim = limits[id];
+				// the lowest limit over the steps, kept only where it is under the available flow reported
+				if (limChecked[id] && w.available !== undefined) {
+					w = Object.assign({}, w);
+					if (lim && lim.flow < w.available) { w.limit = lim; } else { delete w.limit; }
+					w.limitChecked = true;
+				}
 				if (w.state === STATES.PASS && d && d !== w) {
 					c = {};
 					for (var k in w) { if (Object.prototype.hasOwnProperty.call(w, k)) { c[k] = w[k]; } }

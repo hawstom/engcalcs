@@ -195,6 +195,7 @@ function starveModel() {
 		solve: nativeSolve, junctions: ['A'], required: required, residual: residual,
 		design: { nodes: ['A', 'B'], links: ['A1', 'A2'], minPressure: minPressure,
 			maxVelocity: maxVelocity },
+		limitSearch: false,
 		yield: noYield
 	});
 	rec = designed.byId['A'];
@@ -228,7 +229,7 @@ function starveModel() {
 		rec.effects.links.some(l => l.id === 'A1' && l.velocity > maxVelocity),
 		JSON.stringify(rec.effects.links.map(l => l.id + '=' + l.velocity.toFixed(2))));
 	// The design half is read from a probe the bisection had to make anyway.
-	ok('the design half costs no extra solve', rec.solves === plain.byId['A'].solves,
+	ok('the design half costs no extra solve (the limit search, which does, is off here)', rec.solves === plain.byId['A'].solves,
 		rec.solves + ' with the design half, ' + plain.byId['A'].solves + ' without');
 	ok('the starve model is byte-identical afterwards', JSON.stringify(starve) === starveBefore);
 
@@ -409,6 +410,18 @@ function starveModel() {
 	sh = await sweepShort(designAll, 20);
 	ok('a small required flow: A passes (the junction already short at rest does not make it design)', sh.byId.A.state === S.PASS, sh.byId.A.state);
 	ok('yet B is still named as the first to give out above it', sh.byId.A.limit && sh.byId.A.limit.id === 'B' && sh.byId.A.limit.flow > gpm(20));
+	{
+		let calls = 0;
+		const one = await EC.lpnFireFlowSweep(shortModel, { solve: (x) => { calls++; return nativeSolve(x); }, junctions: ['A'],
+			required: gpm(100), residual: residual, design: designAll, yield: noYield });
+		ok('Runs counts every solve, the limit search included', one.byId.A.solves === calls, one.byId.A.solves + ' reported, ' + calls + ' made');
+		ok('the limit was searched for A, and not for C, which failed at rest', one.byId.A.limitChecked === true && sh.byId.C.limitChecked === undefined);
+		const whole = await EC.lpnFireFlowSweepSteps({ solve: nativeSolve, junctions: ['A', 'B', 'C'], required: gpm(100), residual: residual,
+			design: designAll, yield: noYield, steps: [{ t: 0, build: () => shortModel }, { t: 3600, build: () => shortModel }] });
+		ok('a whole run keeps the lowest limit over its steps, the same B at the same flow',
+			whole.byId.A.limit && whole.byId.A.limit.id === 'B' && Math.abs(whole.byId.A.limit.flow - sh.byId.A.limit.flow) <= gpm(1.5) && whole.byId.A.limitChecked === true,
+			JSON.stringify(whole.byId.A.limit));
+	}
 	sh = await sweepShort(null, 100);
 	ok('with the design check off there is no limit and nothing at rest', sh.byId.A.limit === undefined && sh.byId.A.effects === undefined);
 
