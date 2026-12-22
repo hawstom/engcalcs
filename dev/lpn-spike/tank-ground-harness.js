@@ -35,7 +35,7 @@ const L = loadLoopedNetwork(
 	"\t\t\tel = paneTableAllElements(s).filter(function (x) { return x.id === elId; })[0];\n" +
 	"\t\t\treturn paneCellText(paneColByKey(s, key), el); },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -235,7 +235,8 @@ function tokens(text, section) {
 	openInp('Net1.inp');
 	L.openPane('tanks');
 	const heads = L.headings('tanks'), keys = heads.map((h) => h.key);
-	ok('Base elevation is the column right after Elevation', keys.indexOf('bottomElev') === keys.indexOf('elev') + 1, keys.join(','));
+	// Follow DEM is a column only where the DEM can be used (Net1 is a grid project), so here Base elevation is right after Elevation.
+	ok('Base elevation is the column right after Elevation, with no Follow DEM column on a grid project', keys.indexOf('demFollow') < 0 && keys.indexOf('bottomElev') === keys.indexOf('elev') + 1, keys.join(','));
 	const elevUnit = heads[keys.indexOf('elev')].h.replace(/^Elevation/, '');
 	ok('its heading names it, in the unit the Elevation column is in',
 		heads[keys.indexOf('bottomElev')].h === 'Base elevation' + elevUnit, heads[keys.indexOf('bottomElev')].h + ' / ' + elevUnit);

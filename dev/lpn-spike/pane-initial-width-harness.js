@@ -41,7 +41,7 @@ const L = loadLoopedNetwork(
 	"\t\trenderTable: function (id) { renderPaneTable(paneTableById(id)); },\n" +
 	"\t\tpasteAt: function (id, text) { return panePasteAt(paneTableById(id), libPasteCells(text)); },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\theadings: function (id) { return paneCols(paneTableById(id)).map(function (c) { return { key: c.key, h: paneHeadingText(c) }; }); },\n" +
 	"\t\twidthEm: function (id, key) { var s = paneTableById(id); return paneColWidthEm(s, paneColByKey(s, key)); },\n" +
 	"\t\tcellText: function (id, elId, key) { var s = paneTableById(id),\n" +

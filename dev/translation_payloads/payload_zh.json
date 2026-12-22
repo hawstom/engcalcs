@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "zh",
-        "expected_key_count": 3511,
-        "delta_key_count": 267,
-        "english_changed_key_count": 126,
+        "expected_key_count": 3517,
+        "delta_key_count": 284,
+        "english_changed_key_count": 129,
         "exempt_key_count": 26,
         "exempt_keys": [
             "calc_units_us",
@@ -108,8 +108,16 @@
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
+        "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
+        "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
+        "lpn_pane_paste_ids_differ": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.",
+        "lpn_pane_paste_cols_past": "Columns past the end of the table ({n}) were not pasted.",
+        "lpn_pane_paste_rows_past": "Rows past the end of the table ({n}) were not pasted.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -183,6 +191,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -235,6 +244,8 @@
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
         "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
+        "lpn_notes_6_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Click heading<\/td><td>Select column<\/td><\/tr><tr><td>Ctrl+click or Shift+click another heading<\/td><td>Add or extend column selection<\/td><\/tr><tr><td>Drag or use <strong>Manage columns…<\/strong> in right-click or ⋮ menu<\/td><td>Move (reorder) selected column(s)<\/td><\/tr><tr><td>Hover a heading's top corner, or select or Tab into a heading<\/td><td>Menu ⋮ and sort arrow.<\/td><\/tr><tr><td>Right-click heading or ⋮ menu in heading top right corner<\/td><td>Hide, <strong>Show all<\/strong>, or Manage visibility and order<\/td><\/tr><tr><td>Arrow icon in heading top right corner<\/td><td>Sort by column<\/td><\/tr><\/tbody><\/table>",
+        "lpn_notes_7_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Arrow keys<\/td><td>Navigate.<\/td><\/tr><tr><td>Tab, Enter<\/td><td>Finish the entry and move one cell across (Tab) or down (Enter).<\/td><\/tr><tr><td>Shift+Tab, Shift+Enter<\/td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).<\/td><\/tr><tr><td>Shift+arrow keys<\/td><td>Extend the selection.<\/td><\/tr><tr><td>Ctrl+C<\/td><td>Copy the selection.<\/td><\/tr><tr><td>Ctrl+D<\/td><td>Fill the selection down from its top row.<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>Fill the selection with the active cell's value.<\/td><\/tr><tr><td>Ctrl+A<\/td><td>Select the whole table.<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp<\/td><td>Switch to the next or previous tab, whether a table or a graph.<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete<\/strong>.<\/td><\/tr><tr><td>F2<\/td><td>Open a cell to edit it.<\/td><\/tr><tr><td>Esc<\/td><td><strong>Cancel<\/strong> an edit.<\/td><\/tr><\/tbody><\/table>",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -265,12 +276,18 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -377,8 +394,16 @@
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
+        "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
+        "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
+        "lpn_pane_paste_ids_differ": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.",
+        "lpn_pane_paste_cols_past": "Columns past the end of the table ({n}) were not pasted.",
+        "lpn_pane_paste_rows_past": "Rows past the end of the table ({n}) were not pasted.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -452,6 +477,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -504,6 +530,8 @@
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
         "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
+        "lpn_notes_6_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Click heading<\/td><td>Select column<\/td><\/tr><tr><td>Ctrl+click or Shift+click another heading<\/td><td>Add or extend column selection<\/td><\/tr><tr><td>Drag or use <strong>Manage columns…<\/strong> in right-click or ⋮ menu<\/td><td>Move (reorder) selected column(s)<\/td><\/tr><tr><td>Hover a heading's top corner, or select or Tab into a heading<\/td><td>Menu ⋮ and sort arrow.<\/td><\/tr><tr><td>Right-click heading or ⋮ menu in heading top right corner<\/td><td>Hide, <strong>Show all<\/strong>, or Manage visibility and order<\/td><\/tr><tr><td>Arrow icon in heading top right corner<\/td><td>Sort by column<\/td><\/tr><\/tbody><\/table>",
+        "lpn_notes_7_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Arrow keys<\/td><td>Navigate.<\/td><\/tr><tr><td>Tab, Enter<\/td><td>Finish the entry and move one cell across (Tab) or down (Enter).<\/td><\/tr><tr><td>Shift+Tab, Shift+Enter<\/td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).<\/td><\/tr><tr><td>Shift+arrow keys<\/td><td>Extend the selection.<\/td><\/tr><tr><td>Ctrl+C<\/td><td>Copy the selection.<\/td><\/tr><tr><td>Ctrl+D<\/td><td>Fill the selection down from its top row.<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>Fill the selection with the active cell's value.<\/td><\/tr><tr><td>Ctrl+A<\/td><td>Select the whole table.<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp<\/td><td>Switch to the next or previous tab, whether a table or a graph.<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete<\/strong>.<\/td><\/tr><tr><td>F2<\/td><td>Open a cell to edit it.<\/td><\/tr><tr><td>Esc<\/td><td><strong>Cancel<\/strong> an edit.<\/td><\/tr><\/tbody><\/table>",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -534,12 +562,18 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -1448,6 +1482,102 @@
                 "value": "连接元件"
             }
         },
+        "lpn_pane_pasted_by_id": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_pasted",
+                    "value": "已粘贴单元格（{n}）。未更改的单元格（{skipped}）。",
+                    "english": "Pasted cells ({n}). Cells not changed ({skipped})."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "选择此区域并粘贴电子表格中的行，即可添加它们。",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                }
+            }
+        },
+        "lpn_pane_pasted_by_id_skipped": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_pasted",
+                    "value": "已粘贴单元格（{n}）。未更改的单元格（{skipped}）。",
+                    "english": "Pasted cells ({n}). Cells not changed ({skipped})."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "选择此区域并粘贴电子表格中的行，即可添加它们。",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                }
+            }
+        },
+        "lpn_pane_paste_mix": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "选择此区域并粘贴电子表格中的行，即可添加它们。",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "不匹配的 ID（{n}）。仍要粘贴吗？",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                }
+            }
+        },
+        "lpn_pane_paste_ids_differ": {
+            "reason": "english_changed",
+            "current_value": "不匹配的 ID（{n}）。仍要粘贴吗？",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "选择此区域并粘贴电子表格中的行，即可添加它们。",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "未粘贴任何内容。{reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
+        "lpn_pane_paste_cols_past": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "不匹配的 ID（{n}）。仍要粘贴吗？",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "未粘贴任何内容。{reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
+        "lpn_pane_paste_rows_past": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "不匹配的 ID（{n}）。仍要粘贴吗？",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "未粘贴任何内容。{reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
         "lpn_field_text_attached": {
             "reason": "english_changed",
             "current_value": "附着的元件",
@@ -1488,6 +1618,46 @@
                 "key": "lpn_field_text_attached",
                 "english": "Attached element",
                 "value": "附着的元件"
+            }
+        },
+        "lpn_field_dem_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "高程",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "水头",
+                    "english": "Head"
+                }
+            },
+            "tip": {
+                "key": "lpn_field_dem_follow_tip",
+                "english": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM."
+            }
+        },
+        "lpn_field_dem_follow_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "高程",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "水头",
+                    "english": "Head"
+                }
+            },
+            "label": {
+                "key": "lpn_field_dem_follow",
+                "english": "Follow DEM"
             }
         },
         "lpn_field_tank_level": {
@@ -2687,6 +2857,22 @@
                 }
             }
         },
+        "lpn_paste_skip_pattern": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_paste_skip_valve",
+                    "value": "未粘贴：{n}（阀门类型不同）。",
+                    "english": "Not pasted: {n} (the valve types differ)."
+                },
+                "next_translated": {
+                    "key": "lpn_find_title",
+                    "value": "查找与替换",
+                    "english": "Find and replace"
+                }
+            }
+        },
         "lpn_replace_selected_only": {
             "reason": "english_changed",
             "current_value": "仅所选元件",
@@ -3519,6 +3705,38 @@
                 }
             }
         },
+        "lpn_notes_6_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td>点击表头<\/td><td>选择列<\/td><\/tr><tr><td>Ctrl+click 或 Shift+click 另一个表头<\/td><td>添加或扩展列选择<\/td><\/tr><tr><td>拖动，或在右键菜单或 ⋮ 菜单中使用“<strong>管理列…<\/strong>”<\/td><td>移动（重新排列）所选的列<\/td><\/tr><tr><td>将指针悬停在表头的右上角，或选中表头或按 Tab 键移入表头<\/td><td>⋮ 菜单和排序箭头。<\/td><\/tr><tr><td>右键点击表头，或点击表头右上角的 ⋮ 菜单<\/td><td>隐藏、<strong>显示全部<\/strong>或管理可见性与顺序<\/td><\/tr><tr><td>表头右上角的箭头图标<\/td><td>按列排序<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_notes_6_term",
+                    "value": "表格列帮助",
+                    "english": "Table columns help"
+                },
+                "next_translated": {
+                    "key": "lpn_notes_7_term",
+                    "value": "表格键盘快捷键",
+                    "english": "Table keyboard shortcuts"
+                }
+            }
+        },
+        "lpn_notes_7_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td>方向键<\/td><td>移动。<\/td><\/tr><tr><td>Tab、Enter<\/td><td>完成输入并向右（Tab）或向下（Enter）移动一个单元格。<\/td><\/tr><tr><td>Shift+Tab、Shift+Enter<\/td><td>向后（Shift+Tab）或向上（Shift+Enter）移动一个单元格。<\/td><\/tr><tr><td>Shift+方向键<\/td><td>扩展选区。<\/td><\/tr><tr><td>Ctrl+C<\/td><td>复制所选内容。<\/td><\/tr><tr><td>Ctrl+D<\/td><td>用选区顶行的内容向下填充选区。<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>用活动单元格的数值填充选区。<\/td><\/tr><tr><td>Ctrl+A<\/td><td>选中整个表格。<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown、Ctrl+Shift+PageUp<\/td><td>切换到下一个或上一个标签页，无论是表格还是图形。<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>清空活动单元格。要清空所选区域，请右键单击并选择“<strong>删除<\/strong>”。<\/td><\/tr><tr><td>F2<\/td><td>打开单元格进行编辑。<\/td><\/tr><tr><td>Esc<\/td><td><strong>取消<\/strong>编辑。<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_notes_7_term",
+                    "value": "表格键盘快捷键",
+                    "english": "Table keyboard shortcuts"
+                },
+                "next_translated": {
+                    "key": "lpn_notes_color_term",
+                    "value": "颜色区间的边界值保持不变",
+                    "english": "Color band boundaries stay the same"
+                }
+            }
+        },
         "lpn_mode_select": {
             "reason": "english_changed",
             "current_value": "模式：选择。选择某个元件、标签或文字以查看或更改它。拖动可移动节点、标签或文字。使用“折点”工具可添加或删除管道上的弯折。",
@@ -4024,6 +4242,70 @@
                 "value": "启用？"
             }
         },
+        "lpn_settings_elev_source_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox 高程模型（DEM）",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "精度",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_kept": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox 高程模型（DEM）",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "精度",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_unavailable": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox 高程模型（DEM）",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "精度",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_opened": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "Mapbox 高程模型（DEM）",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "精度",
+                    "english": "Accuracy"
+                }
+            }
+        },
         "lpn_control_inactive_note": {
             "reason": "english_changed",
             "current_value": "这些控制规则引用了在此方案中未启用的元件，因此在其运行中被忽略：{ids}",
@@ -4117,6 +4399,38 @@
                     "key": "lpn_scnres_time_note",
                     "value": "有总运行时长的方案，按屏幕上的时间步 {time} 读取；若其运行提前结束，则按其最后一个时间步读取。每个列标题都会显示所读取的时刻。",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
+                }
+            }
+        },
+        "lpn_pane_paste_units_asis": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "本项目中没有 ID 为 {id} 的时间模式，因此节点保持原样。",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "无（恒定）",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_pane_paste_refs_unknown": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "本项目中没有 ID 为 {id} 的时间模式，因此节点保持原样。",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "无（恒定）",
+                    "english": "None (constant)"
                 }
             }
         },

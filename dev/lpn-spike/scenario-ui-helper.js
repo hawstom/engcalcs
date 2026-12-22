@@ -131,7 +131,7 @@ async function typeProperty(ctx, label, value) {
 	const found = await ctx.P.evaluate(([t, val]) => {
 		const l = Array.from(document.querySelectorAll('#lpn_popup_fields label'))
 			.filter((x) => x.textContent.replace(/­/g, '').trim().indexOf(t) === 0)[0];
-		const i = l && l.querySelector('input');
+		const i = l && (l.querySelector('input:not([type="checkbox"])') || l.querySelector('input'));
 		if (!i) { return false; }
 		i.focus(); i.value = val;
 		i.dispatchEvent(new Event('input', { bubbles: true }));

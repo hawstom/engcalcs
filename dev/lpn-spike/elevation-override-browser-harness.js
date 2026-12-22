@@ -211,7 +211,7 @@ async function runMode(browser, Session, mode) {
 			.filter((x) => x.textContent.replace(/­/g, '').replace(/^\s+/, '').indexOf(t) === 0);
 		const l = ls[0];
 		if (!l) { return null; }
-		const i = l.querySelector('input');
+		const i = (l.querySelector('input:not([type="checkbox"])') || l.querySelector('input'));
 		let dot = !!l.querySelector('.lpn-ovm-dot');
 		if (!dot) {
 			for (let s = l.previousSibling; s && s.nodeName !== 'BR'; s = s.previousSibling) {

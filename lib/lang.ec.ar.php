@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='متفاوتة';
 $ec_lang['lpn_multi_applied']='ضبط {prop} على {n}.';
 $ec_lang['lpn_multi_no_fields']='ليس لدى هذه العناصر ما يمكن ضبطه معاً هنا.';
 $ec_lang['lpn_pane_pasted']='الخلايا الملصوقة ({n}). الخلايا التي لم تتغيّر ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='الصفوف الملصوقة ({n}). الصفوف المضافة إلى الشبكة ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='الصفوف الملصوقة ({n}). الصفوف المضافة إلى الشبكة ({created}). الخلايا التي لم تتغيّر ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='حدّد هذه المنطقة والصق صفوفاً من جدول بيانات لإضافتها.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='لصق كصفوف جديدة في نهاية الجدول';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='اضغط Ctrl+V لإضافة الصفوف المنسوخة في أسفل هذا الجدول. اضغط Esc للإلغاء.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='الصفوف في هذا اللصق ({n}). الصفوف التي تتسع في الجدول ({fit}). هل تريد إضافة الصفوف الأخرى ({extra}) كصفوف جديدة في الأسفل؟';
-$ec_lang['lpn_pane_paste_overflow_add']='إضافة الصفوف ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='لصق الصفوف التي تتسع فقط ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='الصفوف في هذا اللصق ({n}). الصفوف التي تتسع في الجدول ({fit}). لا يمكن إضافة الصفوف الأخرى ({extra}) كصفوف جديدة: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='المعرّفات التي لا تتطابق ({n}). هل تريد اللصق رغم ذلك؟';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='يُدخل منحنى المضخة في <strong>ا�
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='مساعدة أعمدة الجدول';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>انقر العنوان</td><td>تحديد عمود</td></tr><tr><td>Ctrl+click أو Shift+click على عنوان آخر</td><td>إضافة عمود إلى التحديد أو توسيعه</td></tr><tr><td>اسحب أو استخدم <strong>إدارة الأعمدة…</strong> في قائمة النقر بالزر الأيمن أو قائمة ⋮</td><td>نقل (إعادة ترتيب) العمود أو الأعمدة المحدَّدة</td></tr><tr><td>مرّر فوق الزاوية العلوية لعنوان، أو حدده أو انتقل إليه بمفتاح Tab</td><td>قائمة ⋮ وسهم الفرز.</td></tr><tr><td>انقر العنوان بالزر الأيمن أو قائمة ⋮ في الزاوية العلوية اليمنى للعنوان</td><td>إخفاء، أو <strong>إظهار الكل</strong>، أو إدارة الظهور والترتيب</td></tr><tr><td>أيقونة السهم في الزاوية العلوية اليمنى للعنوان</td><td>الفرز حسب العمود</td></tr><tr><td>النقر بالزر الأيمن، قائمة ⋮ في الزاوية العلوية اليمنى للعنوان، أو Ctrl+Shift+V</td><td><strong>لصق كصفوف جديدة في نهاية الجدول</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>انقر العنوان</td><td>تحديد عمود</td></tr><tr><td>Ctrl+click أو Shift+click على عنوان آخر</td><td>إضافة عمود إلى التحديد أو توسيعه</td></tr><tr><td>اسحب أو استخدم <strong>إدارة الأعمدة…</strong> في قائمة النقر بالزر الأيمن أو قائمة ⋮</td><td>نقل (إعادة ترتيب) العمود أو الأعمدة المحدَّدة</td></tr><tr><td>مرّر فوق الزاوية العلوية لعنوان، أو حدده أو انتقل إليه بمفتاح Tab</td><td>قائمة ⋮ وسهم الفرز.</td></tr><tr><td>انقر العنوان بالزر الأيمن أو قائمة ⋮ في الزاوية العلوية اليمنى للعنوان</td><td>إخفاء، أو <strong>إظهار الكل</strong>، أو إدارة الظهور والترتيب</td></tr><tr><td>أيقونة السهم في الزاوية العلوية اليمنى للعنوان</td><td>الفرز حسب العمود</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='اختصارات لوحة المفاتيح للجدول';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>مفاتيح الأسهم</td><td>التنقل.</td></tr><tr><td>Tab، Enter</td><td>إنهاء الإدخال والانتقال خلية واحدة عبر الصف (Tab) أو إلى أسفل (Enter).</td></tr><tr><td>Shift+Tab، Shift+Enter</td><td>الانتقال خلية واحدة إلى الخلف (Shift+Tab) أو إلى أعلى (Shift+Enter).</td></tr><tr><td>Shift+مفاتيح الأسهم</td><td>توسيع التحديد.</td></tr><tr><td>Ctrl+C</td><td>نسخ التحديد.</td></tr><tr><td>Ctrl+D</td><td>تعبئة التحديد إلى الأسفل من صفه العلوي.</td></tr><tr><td>Ctrl+Enter</td><td>تعبئة التحديد بقيمة الخلية النشطة.</td></tr><tr><td>Ctrl+A</td><td>تحديد الجدول كله.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>لصق كصفوف جديدة في نهاية الجدول</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown، Ctrl+Shift+PageUp</td><td>التبديل إلى علامة التبويب التالية أو السابقة، سواء كانت جدولاً أو رسماً بيانياً.</td></tr><tr><td><strong>Delete</strong></td><td>مسح الخلية النشطة. لمسح نطاق محدد، انقر بالزر الأيمن واختر <strong>حذف</strong>.</td></tr><tr><td>F2</td><td>فتح خلية لتحريرها.</td></tr><tr><td>Esc</td><td><strong>إلغاء</strong> التحرير.</td></tr></tbody></table>';
+// Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>مفاتيح الأسهم</td><td>التنقل.</td></tr><tr><td>Tab، Enter</td><td>إنهاء الإدخال والانتقال خلية واحدة عبر الصف (Tab) أو إلى أسفل (Enter).</td></tr><tr><td>Shift+Tab، Shift+Enter</td><td>الانتقال خلية واحدة إلى الخلف (Shift+Tab) أو إلى أعلى (Shift+Enter).</td></tr><tr><td>Shift+مفاتيح الأسهم</td><td>توسيع التحديد.</td></tr><tr><td>Ctrl+C</td><td>نسخ التحديد.</td></tr><tr><td>Ctrl+D</td><td>تعبئة التحديد إلى الأسفل من صفه العلوي.</td></tr><tr><td>Ctrl+Enter</td><td>تعبئة التحديد بقيمة الخلية النشطة.</td></tr><tr><td>Ctrl+A</td><td>تحديد الجدول كله.</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown، Ctrl+Shift+PageUp</td><td>التبديل إلى علامة التبويب التالية أو السابقة، سواء كانت جدولاً أو رسماً بيانياً.</td></tr><tr><td><strong>Delete</strong></td><td>مسح الخلية النشطة. لمسح نطاق محدد، انقر بالزر الأيمن واختر <strong>حذف</strong>.</td></tr><tr><td>F2</td><td>فتح خلية لتحريرها.</td></tr><tr><td>Esc</td><td><strong>إلغاء</strong> التحرير.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

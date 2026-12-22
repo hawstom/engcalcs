@@ -47,7 +47,7 @@ const L = loadLoopedNetwork(
 	"\t\t\tpaneColByKey(s, key).set(el, v); },\n" +
 	"\t\tcell: function (id, elId, key) { return paneTableById(id).cells[elId][key]; },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\tctxMenu: function (id, elId, key) { var s = paneTableById(id); paneOpenContextMenu(s, 1, 1, s.tds[elId][key]); },\n" +
 	"\t\tselectCell: function (id, elId, key) { paneTableById(id).sel = { aId: elId, aKey: key, fId: elId, fKey: key }; },\n" +
 	"\t\tselectBox: function (id, key, r0, r1) { var s = paneTableById(id), rows = paneTableRowsInOrder(s);\n" +

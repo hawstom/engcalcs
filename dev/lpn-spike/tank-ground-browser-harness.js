@@ -130,8 +130,10 @@ async function main() {
 		const heads = await page.evaluate(() => Array.from(document.querySelectorAll('#lpn_pane_tanks table th'))
 			.map((h) => h.textContent.replace(/­/g, '').trim()));
 		const iElev = heads.findIndex((h) => h.indexOf(esElev) === 0);
-		ok(esBase + ' (Base elevation) is the column right after ' + esElev,
-			iElev >= 0 && heads[iElev + 1].indexOf(esBase) === 0, heads.join(' | '));
+		// Net1 is a grid project, where Follow DEM is not a column: Base elevation is the one right after Elevation.
+		const esFollow = await a.lang('lpn_field_dem_follow');
+		ok(esBase + ' (Base elevation) is the column right after ' + esElev + ', with no ' + esFollow + ' column on a grid project',
+			iElev >= 0 && heads[iElev + 1].indexOf(esBase) === 0 && !heads.some((h) => h.indexOf(esFollow) === 0), heads.join(' | '));
 		ok('a Pressure column (' + esPressure + ') is in the tanks table', heads.some((h) => h.indexOf(esPressure) === 0));
 		ok('no heading reads "undefined" or is blank', heads.every((h) => h && h.indexOf('undefined') < 0));
 

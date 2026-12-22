@@ -204,8 +204,9 @@ it. **A core calculator, in scope in all 26 languages. Never call it "preview".*
   export only when the two differ (`dev/unit-rulings.md`).
 - **Basemap and terrain** (`js/lpn-terrain.js`): OSM street tiles; Mapbox satellite and Terrain-RGB,
   gated on `EC_MAPBOX_TOKEN`. Never cached, never precached, attribution required, stored as
-  `project.basemap`. Elevation fill has exactly two doors — `Settings > Elements > Values >
-  Elevation source` and `From Mapbox DEM` in Find and replace. **Do not add a third.**
+  `project.basemap`. Elevation fill has exactly three doors — `Settings > Elements > Values >
+  Elevation source` (for new nodes), `From Mapbox DEM` in Find and replace, and the **Follow DEM** tick on a node
+  (or for many nodes in Find and replace). **Do not add a fourth.**
 - **Five third-party requests, all on this page:** OSM tiles, Mapbox satellite, Nominatim search
   (`js/lpn-search.js`, gate `ec_geosearch`), Terrain-RGB (gate `ec_terrain`), and a GIS background
   layer from a server the visitor names (`js/lpn-gis.js`, Task 720: XYZ, WMS or ArcGIS MapServer,

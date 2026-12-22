@@ -2405,10 +2405,10 @@ var EngCalcs = EngCalcs || {};
 				'background:#0f0;color:#000;border:0;padding:1px 6px;cursor:pointer';
 			copyBtn.addEventListener('click', function () {
 				var txt = perfDebugRowsText(perfDebugEl);
-				if (libCopyOut(txt)) {
+				libCopyOut(txt, function () {
 					copyBtn.textContent = 'copied';
 					setTimeout(function () { copyBtn.textContent = 'copy'; }, 700);
-				}
+				});
 			});
 			document.body.appendChild(perfDebugEl);
 			document.body.appendChild(copyBtn);
@@ -5201,6 +5201,7 @@ var EngCalcs = EngCalcs || {};
 	 */
 	function writeNodeCoord(n, isY, inward, outward) {
 		if (!n) { return; }
+		if (nodeDemFollowing(n)) { queueTerrainForFollower(n.id); }   // a follower is refilled from the DEM once the move settles (Task 867)
 		if (!inBaseFor(categoryOf(isY ? 'y' : 'x', 'node'))) {
 			if (outward === undefined) { outward = isY ? outwardY(inward) : outwardX(inward); }
 			setOverride(n, isY ? 'y' : 'x', outward);
@@ -5427,7 +5428,7 @@ var EngCalcs = EngCalcs || {};
 		// if we raise this tank" or "what if this pump runs at 90 percent" is exactly a scenario's
 		// question. Stored bare, as the file and EPANET name them: see LPN_BARE_PROP.
 			elev: true, bottomElev: true, minLevel: true, maxLevel: true, tankDiameter: true, volCurve: true,
-			minVolume: true, overflow: true,
+			minVolume: true, overflow: true, demFollow: true,
 			mixingModel: true, mixingFraction: true, headPattern: true,
 		// `demands` is a junction's WHOLE DEMAND BREAKDOWN -- every row's base, pattern and
 		// description -- as ONE property (R-369; Tom, 2026-09-28: *"Add a demand category in a
@@ -5504,7 +5505,7 @@ var EngCalcs = EngCalcs || {};
 	// that is not marked `// base-write:`.
 	// A Text's own look is stored bare too, as it always was (`sizeMult`, `align`...).
 	var LPN_BARE_PROP = { x: true, y: true, elev: true, bottomElev: true, minLevel: true, maxLevel: true, tankDiameter: true, volCurve: true,
-		minVolume: true, overflow: true,
+		minVolume: true, overflow: true, demFollow: true,
 		mixingModel: true, mixingFraction: true, headPattern: true, speed: true, speedPattern: true, power: true,
 		sizeMult: true, align: true, valign: true, bold: true, rot: true, allZoom: true };
 	// **WHERE BASE KEEPS A JUNCTION'S `demands`** (R-369): row 0 is `_demand` plus two of these
@@ -6064,6 +6065,8 @@ var EngCalcs = EngCalcs || {};
 		touchTreeKey('clearOverride', (t && t.kind === 'alt' ? 'alt' : 'scn') + '\u0000' + (t ? t.obj.id : scn.id), map, key);
 		if (LPN_MORPH_PROP[prop]) { touchTree('clearOverride'); }
 		if (prop === 'elev' && elGroup(el) === 'node') { wellTankFollowClear(el); }
+		// A follower whose place override is cleared is back at Base's place: it reads the DEM there (the move's own refill does not run, as no write came through writeNodeCoord()).
+		if ((prop === 'x' || prop === 'y') && elGroup(el) === 'node' && nodeDemFollowing(el)) { queueTerrainForFollower(el.id); }
 	}
 	// THE ONE WRITE SEAM every property editor goes through. In Base it writes the element (which
 	// IS the propagation -- there is no push upward in the delta model); in a scenario it records
@@ -6096,6 +6099,9 @@ var EngCalcs = EngCalcs || {};
 	// is that scenario's and not Base's. A follower is written through setProp(), so inside a scenario it is an override too, and clearing the outlet's override
 	// there clears the followers' (wellTankFollowClear()).
 	var wellTankAuto = false;
+	// A value read from the DEM (Use DEM) is not typed: it leaves the Follow DEM tick as it is.
+	var demReadWriting = false;
+	function demReadWrite(fn) { var was = demReadWriting; demReadWriting = true; try { fn(); } finally { demReadWriting = was; } }
 	function wellTeeFollowing(asm) {
 		var off = (asm.followOff || {})[activeScenario().id];
 		return !!asm.teeFollow && !(off && off.tee);
@@ -6141,6 +6147,8 @@ var EngCalcs = EngCalcs || {};
 			else if (prop === 'power' && value > 0 && effective(el, 'curveId')) { pumpEitherOr = true; try { setProp(el, 'curveId', null); } finally { pumpEitherOr = false; } }
 		}
 		if (prop === 'elev' && elGroup(el) === 'node' && !assemblyWriting) { wellTankFollow(assemblyOfAnyMember('node', el.id), el, value); }
+		// Typing an Elevation turns Follow DEM off, in the scenario showing (Base: everywhere). The program's own writes (the DEM refill) do not.
+		if (prop === 'elev' && elGroup(el) === 'node' && !wellTankAuto && !demReadWriting && nodeDemFollowing(el)) { demFollowSet(el, false); }
 		// **THE TWO NODES OF AN ASSEMBLY SHARE ELEVATION AND PLACE** (Task 822): the partner is written
 		// by the same call, whichever door (Properties, Tables, the marker's tick) the edit came by.
 		if ((prop === 'elev' || prop === 'x' || prop === 'y') && elGroup(el) === 'node' && !assemblyWriting) {
@@ -6400,7 +6408,7 @@ var EngCalcs = EngCalcs || {};
 			// mixing model we place with the rest of water quality; a reservoir's head pattern goes
 			// with the head it varies.
 			elev: 'physical', bottomElev: 'physical', minLevel: 'physical', maxLevel: 'physical', tankDiameter: 'physical', volCurve: 'physical',
-			minVolume: 'physical', overflow: 'physical',
+			minVolume: 'physical', overflow: 'physical', demFollow: 'physical',
 			headPattern: 'physical',
 			mixingModel: 'constituent', mixingFraction: 'constituent' },
 		link: { diameter: 'physical', roughness: 'physical', k: 'physical', length: 'physical',
@@ -21563,6 +21571,7 @@ var EngCalcs = EngCalcs || {};
 			var n = nodeById(id), ll = nodeLonLat(n);
 			if (!n || !ll || wellUnderground(id)) { return; }
 			out.push({ id: n.id, lon: ll.lon, lat: ll.lat });
+			terrainAskedAt[n.id] = ll.lon + ',' + ll.lat;   // the place this request is for
 		});
 		return out;
 	}
@@ -21649,6 +21658,8 @@ var EngCalcs = EngCalcs || {};
 	// about the network -- the same standing as a solve result -- and writing it into the project
 	// would put a number nobody typed into a file they save.
 	var terrainLastRead = {};
+	// The place (lon,lat of the request) each node's last reading was taken for, so a Redo can tell a follower whose place is not the one its elevation is for.
+	var terrainReadAt = {}, terrainAskedAt = {};
 	// Which nodes this session has already ASKED about, so opening a popup twice does not send a
 	// second request for an answer we have, and a failed read is not retried on every redraw.
 	var terrainAsked = {};
@@ -21664,7 +21675,23 @@ var EngCalcs = EngCalcs || {};
 		// property, they chose the set, and Replace already owns the undo snapshot and the report.
 		// The narrow "only this exact number" form stays for the menu row's second question, where
 		// the user agreed to replace ONE named value and not anything else.
-		var replaceAny = (replaceValue === true);
+		var replaceAny = (replaceValue === true), rt = null;
+		terrainSeamFilled();
+		if (replaceAny && replaceFollowTicket) { rt = replaceFollowTicket; replaceFollowTicket = null; }
+		// 'follow' (Task 867): the refill of moved followers. It replaces what is there, but only on a node that still follows.
+		var following = (replaceValue === 'follow'), ticket = terrainFollowTicket, ownStep = false;
+		if (following) {
+			terrainFollowTicket = null;
+			// Undone, redone, another project or another scenario open since the request went out: this reading is for a state that is gone.
+			// `project` is reassigned wholesale on new/open/close, so a different document holding the same ids is not written to.
+			if (!ticket || ticket.gen !== undoRestoreGen || ticket.proj !== project) { return []; }
+			if (ticket.scn !== activeScenario().id) {
+				setNotice(String((EngCalcs.pageConfig || {}).lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.')
+					.replace('{ids}', EngCalcs.lpnTerrainNameList((list || []).map(function (e) { return e.id; }))));
+				return [];
+			}
+			ownStep = ticket.serial !== undoPushSerial || !!ticket.open;   // the open-time refresh is never part of a move's step
+		}
 		var mayReplace = (typeof replaceValue === 'number' && isFinite(replaceValue));
 		var pending = [];
 		(list || []).forEach(function (e) {
@@ -21672,14 +21699,16 @@ var EngCalcs = EngCalcs || {};
 			if (!n || wellUnderground(e.id)) { return; }
 			// Recorded BEFORE the write is decided, so a reading is remembered even where the
 			// elevation is left alone -- see terrainLastRead's own note.
-			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; }
-			if (terrainHasElev(n) && !replaceAny && !(mayReplace && effective(n, 'elev') === replaceValue)) { return; }
+			if (typeof e.meters === 'number' && isFinite(e.meters)) { terrainLastRead[e.id] = e.meters; if (terrainAskedAt[e.id] !== undefined) { terrainReadAt[e.id] = terrainAskedAt[e.id]; } }
+			if (following && !nodeDemFollowing(n)) { return; }
+			if (terrainHasElev(n) && !replaceAny && !following && !(mayReplace && effective(n, 'elev') === replaceValue)) { return; }
 			if (typeof e.meters !== 'number' || !isFinite(e.meters)) { return; }
 			// Two decimals in the displayed unit. The raster's own quantum is 0.1 m, so more digits
 			// would be a precision the data does not have, and a person reading 143.7 ft can see at
 			// a glance that it is a contour reading rather than a survey mark.
 			var v = +toDisplay(e.meters, 'lpn_u_elevhead').toFixed(2);
 			if (!isFinite(v)) { return; }
+			if (following && ticket.open && typeof effective(n, 'elev') === 'number' && +effective(n, 'elev').toFixed(2) === v) { return; }   // the open-time refresh writes only what the DEM now says differently
 			pending.push({ n: n, v: v });
 		});
 		// **THE POPUP IS REFRESHED EVEN WHEN NOTHING IS WRITTEN**, and that is not tidiness: a
@@ -21687,19 +21716,34 @@ var EngCalcs = EngCalcs || {};
 		// correctly declined to overwrite is exactly the one whose popup must now show what the DEM
 		// said. Returning early without this left the button looking like it had done nothing.
 		if (!pending.length) { refreshPopupIfOpen(); return []; }
-		saveUndoSnapshot();
+		if (following && ticket.open) { setOpenNotice(String((EngCalcs.pageConfig || {}).lpn_follow_opened || 'Elevations updated from Mapbox DEM by Follow DEM: {n}.').replace('{n}', String(pending.length)), 'count'); }
+		// A follower's refill is a consequence of its move and joins the move's undo step, so no snapshot of its own.
+		if (following && !ownStep) { markEdited(); }
+		else if (rt && rt.gen === undoRestoreGen && rt.proj === project && rt.serial === undoPushSerial) { markEdited(); }   // Replace with Follow DEM: its snapshot already holds the ticks
+		else { saveUndoSnapshot(); }
 		// **THE FILL NEVER MOVES A FOLLOWER AND NEVER ENDS ONE** (reviewer, 2026-11-14: the tee's final elevation depended on whether it came before or after the Well's
 		// outlet in the list): each node takes its own reading, the outlet's included, and a tee that follows is not carried to the outlet's reading, so the
 		// batch's order cannot change an answer.
 		pending.forEach(function (p) {
 			var a = assemblyOfNode(p.n.id), r;
 			wellTankAuto = true;
-			try { setProp(p.n, 'elev', p.v); } finally { wellTankAuto = false; }
+			try {
+				// A tank's blank Base elevation means "at the ground", so moving the ground would move the base and the water surface with it.
+				// The base is fixed at the old ground first, so only the ground Elevation follows.
+				if (following && p.n.type === 'tank' && terrainHasElev(p.n) && typeof effective(p.n, 'bottomElev') !== 'number') { setTankBottom(p.n, effective(p.n, 'elev')); }
+				setProp(p.n, 'elev', p.v);
+			} finally { wellTankAuto = false; }
+			// Find and replace's Mapbox DEM (once) ends Follow DEM, as typing a number does; the snapshot above holds the tick, so one Undo restores both.
+			if (replaceAny && !rt && nodeDemFollowing(p.n)) { demFollowSet(p.n, false); }
 			// A Well born where the ground was not yet known has no static level yet: it takes the ground less the round depth.
 			r = a && a.kind === 'well' && a.nodes.indexOf(p.n.id) >= 2 ? nodeById(a.nodes[0]) : null;
 			if (r && !terrainHasElev(r)) { wellStaticAuto = true; try { setProp(r, 'elev', +(p.v - wellStaticDepth()).toFixed(4)); } finally { wellStaticAuto = false; } }
 		});
-		buildDom();
+		if (following) {
+			// Only these nodes' own labels, never a network-wide pass: Recalculate off leaves every other label where it is.
+			// afterPropertyEdits() also saves and refreshes the Tables, which a solve would otherwise be the only thing to do.
+			afterPropertyEdits(pending.map(function (p) { return p.n; }));
+		} else { buildDom(); refreshPaneIfOpen(); }   // the Tables too: with Recalculate off no solve comes to redraw them
 		refreshPopupIfOpen();
 		scheduleSolve();
 		// **THE IDS ACTUALLY WRITTEN, not the count** (2026-08-25). The list the caller planned and
@@ -24746,6 +24790,8 @@ var EngCalcs = EngCalcs || {};
 		// because every addition was pushed before everything already written.
 		var BAND_NODE = [
 			['elev', 'lpn_field_elev', 'Elevation'],
+			// **FOLLOW DEM** (Task 867): a yes/no choice on a junction or a tank, searched only where the project can read a DEM (demFollowReady()).
+			['demFollow', 'lpn_field_dem_follow', 'Follow DEM'],
 			['demand', 'lpn_field_base_demand', 'Base demand'],
 			['demandCategory', 'lpn_find_prop_demand_desc', 'Demand category description'],
 			['fireFlow', 'lpn_ff_required', 'Required fire flow'],
@@ -24848,6 +24894,8 @@ var EngCalcs = EngCalcs || {};
 					if (d.group !== 'link' || (d.type && d.type !== 'pipe') || !reactionFieldsShown()) { return; }
 				} else if (key === 'emitter') {
 					if (d.group !== 'node' || (d.type && d.type !== 'junction')) { return; }
+				} else if (key === 'demFollow') {
+					if (d.group !== 'node' || (d.type && d.type !== 'junction' && d.type !== 'tank') || !demFollowDoor()) { return; }   // searched where the DEM can be used or a node already follows, as every other Follow DEM door is
 				} else if (key === 'level' || key === 'minLevel' || key === 'maxLevel' || key === 'depth' || key === 'volume'
 						|| key === 'bottomElev' || key === 'tankDiameter' || key === 'minVolume' || key === 'overflow' || key === 'mixingModel' || key === 'mixingFraction') {
 					if (d.group !== 'node' || (d.type && d.type !== 'tank')) { return; }
@@ -25103,7 +25151,7 @@ var EngCalcs = EngCalcs || {};
 		return prop === 'id' || prop === 'text' || prop === 'demandCategory' ||
 			prop === 'tag' || prop === 'desc' ||
 			prop === 'link' || prop === 'atNode' ||
-			prop === 'status' || prop === 'mixingModel' || prop === 'energyPattern' ||
+			prop === 'status' || prop === 'mixingModel' || prop === 'demFollow' || prop === 'energyPattern' ||
 			prop === 'sourceType' || prop === 'sourcePattern';
 	}
 	/**
@@ -25134,6 +25182,7 @@ var EngCalcs = EngCalcs || {};
 				['cv', pc.lpn_result_status_cv || 'CV']];
 		}
 		if (prop === 'mixingModel') { return paneColMixingModel().choices(); }
+		if (prop === 'demFollow') { return [['yes', pc.lpn_settings_table_yes || 'Yes'], ['no', pc.lpn_settings_table_no || 'No']]; }
 		// The four dose types, from the one list the popup and the table draw (called with no node,
 		// which is the form that omits the disabled "None" row: a search is for a type that exists).
 		if (prop === 'sourceType') { return paneColSourceType().choices(); }
@@ -25499,6 +25548,10 @@ var EngCalcs = EngCalcs || {};
 		}
 		if (prop === 'overflow') {
 			return (cand.group === 'node' && cand.el.type === 'tank') ? tankOverflowWord(cand.el) : undefined;
+		}
+		// **FOLLOW DEM, AS ITS CODE** ('yes' or 'no'), read through the same effective() the tick and the column read; undefined where a node cannot follow.
+		if (prop === 'demFollow') {
+			return (cand.group === 'node' && nodeCanDemFollow(cand.el)) ? (nodeDemFollowing(cand.el) ? 'yes' : 'no') : undefined;
 		}
 		// **THE MIXING MODEL, AS THE TOKEN THE DOCUMENT STORES** -- 'MIXED' is the standing
 		// default, exactly as the table's own get() answers it.
@@ -27752,9 +27805,10 @@ var EngCalcs = EngCalcs || {};
 	// Three conditions, all live: the choice, Elevation as the property, and a project the feature
 	// can work on at all.
 	function replaceIsDem() {
-		return replaceState.source === 'dem' && replaceState.prop === 'elev' &&
-			projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+		return (replaceState.source === 'dem' || replaceState.source === 'follow') && replaceState.prop === 'elev' && demFollowReady();
 	}
+	// Mapbox DEM with Follow DEM: the same read, and the nodes are ticked too (through demFollowSet(), the tick's one door).
+	function replaceIsFollow() { return replaceIsDem() && replaceState.source === 'follow'; }
 	// **THE DEM SET IS EVERY NODE THE QUERY FOUND, WHATEVER ELEVATION IT HOLDS** (Task 542). The
 	// typed-value path below skips an element that already holds the target number, because writing
 	// 8 over 8 is not a change; there is no such shortcut here, since what the DEM will say is not
@@ -27766,6 +27820,7 @@ var EngCalcs = EngCalcs || {};
 		if (!spec) { return out; }
 		replaceFoundSet().forEach(function (c) {
 			if (!replaceSpecGroupOk(spec, c.group) || !spec.applies(c.el)) { return; }
+			if (replaceIsFollow() && !nodeCanDemFollow(c.el)) { return; }   // a reservoir or a Well's node never follows
 			out.push({ group: c.group, id: c.el.id });
 		});
 		return out;
@@ -27923,7 +27978,7 @@ var EngCalcs = EngCalcs || {};
 			return;
 		}
 		replacePending = { prop: replaceState.prop, value: replaceValueOf(replaceSpec(replaceState.prop)),
-			refs: refs, dem: replaceIsDem() };
+			refs: refs, dem: replaceIsDem(), follow: replaceIsFollow() };
 		renderReplace(null);
 	}
 	function cancelReplace() { replacePending = null; renderReplace(null); }
@@ -27943,7 +27998,17 @@ var EngCalcs = EngCalcs || {};
 		// a count invented here that would be wrong whenever a pixel failed to decode.
 		if (replacePending.dem) {
 			var demIds = replacePending.refs.map(function (r) { return r.id; });
+			replaceFollowTicket = null;
+			if (replacePending.follow) {
+				// ONE STEP, AND ITS OWN TICKET: the snapshot is taken here, before the first tick, and the fill that follows (the same non-quiet one the
+				// plain Mapbox DEM replace makes, so it reports the same: done line, receipt, still-blank list) adds to it instead of taking another, as
+				// long as nothing else pushed an undo step in between. A moved follower still queued does not matter: nothing here joins that queue.
+				saveUndoSnapshot();
+				demIds.forEach(function (id) { var nd = nodeById(id); if (nd) { demFollowSet(nd, true, true); updateNode(id, true); } });
+				replaceFollowTicket = { serial: undoPushSerial, gen: undoRestoreGen, proj: project };
+			}
 			replacePending = null;
+			if (replaceFollowTicket) { refreshScenarioMarks(); saveToStorage(); refreshPaneIfOpen(); }
 			EngCalcs.lpnTerrainFillFor(terrainPointsForIds(demIds), { replaceAny: true });
 			renderReplace(String(pc.lpn_replace_asked || 'Elevations requested for nodes ({n}). Results appear when they are received.').replace('{n}', String(demIds.length)));
 			return demIds.length;
@@ -28068,12 +28133,14 @@ var EngCalcs = EngCalcs || {};
 		// Elevation is selected to change, From DEM as an option for New value."*). Offered ONLY for
 		// Elevation and only on a project the feature can work on, which is why it is built here
 		// rather than being a permanent row: a source select over Diameter would be nonsense.
-		if (replaceState.prop === 'elev' && projectLocatable() && mapboxToken() && EngCalcs.lpnTerrainFillFor) {
+		// Three sources, in the order Tom named them (2026-12-19): a typed value, the DEM once, the DEM with Follow DEM. The same three as Settings.
+		if (replaceState.prop === 'elev' && demFollowReady()) {
 			findSelect(box, pc.lpn_replace_source || 'New value source',
 				[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
-					['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']],
+					['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+					['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']],
 				replaceState.source, function (v) {
-					replaceState.source = (v === 'dem') ? 'dem' : 'value';
+					replaceState.source = (v === 'dem' || v === 'follow') ? v : 'value';
 					replacePending = null;
 					// Rebuilt rather than patched: choosing the DEM takes the value box away, and a
 					// box still on screen over a value nothing will read is the preview lying.
@@ -29906,6 +29973,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			get: function (n) { return effective(n, 'elev'); },
 			set: function (n, v) { setProp(n, 'elev', v); updateNode(n.id, true); } };
 	}
+	// **FOLLOW DEM, THE POPUP'S TICK AS A COLUMN** (Task 867): the same effective() read and the same door, demFollowSet(). On junctions and tanks
+	// only, and only where the DEM can be read (demFollowReady(): `when`), so elsewhere the column is absent, not greyed. A node a Well owns reads Not used.
+	// Not on reservoirs, which never follow.
+	// A checkbox column that declares disabledFor(el) is greyed where the reason holds.
+	function paneApplyBoolDisabled(input, c, el) {
+		var off = !!(c.disabledFor && c.disabledFor(el));
+		if (input.disabled !== off) { input.disabled = off; }
+	}
+	function paneColDemFollow() {
+		var c = { key: 'demFollow', label: 'lpn_field_dem_follow', bool: true, em: 3.5, prop: 'demFollow',
+			plainFor: function (n) { return !nodeCanDemFollow(n); }, plainWord: paneNotUsedWord,
+			get: function (n) { return nodeDemFollowing(n); },
+			set: function (n, v) { demFollowSet(n, !!v); updateNode(n.id, true); },
+			when: demFollowDoor };
+		return c;
+	}
 	/**
 	 * **A NODE'S POSITION AS TWO COLUMNS** (ROADMAP Task 674), the property popup's own two rows
 	 * in the table, through the same setNodeCoordAxis() seam so the two editors of one position
@@ -30386,19 +30469,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// pattern, written through the demand list's one door so a scenario overrides it whole. Blank
 	// is Default: the project's Default demand pattern, which is what the run applies.
 	function paneColDemandPattern() {
+		var unknown = function (v) { return !!v && !libPatternsRead().some(function (p) { return p.id === v; }); };
 		return { key: 'demandPattern', label: 'lpn_field_demand_pattern', em: 5, lenient: true,
 			choices: function () { return paneChoicesPatterns(lpnBlankIsDemandDefault()); },
 			get: function (n) { return ownDemandPattern(n) || ''; },
 			plainFor: function (n) { return hasDemandBreakdown(n); },
+			// A name nothing answers to is refused: no write, no undo step, not counted as a change (paneCommitCell(), matchWrite(), a paste).
+			refuses: function (n, v) { return unknown(v); },
 			set: function (n, v) {
 				var id = v || null, pc = EngCalcs.pageConfig || {};
 				// A name nothing answers to is not written (a dangling reference is a run that
-				// fails in EPANET), and the reader is told, as the customer table does.
-				if (id && !libPatternsRead().some(function (p) { return p.id === id; })) {
-					setNotice(String(pc.lpn_junction_pattern_unknown ||
-						'No pattern in this project has the ID {id}, so the junction was left as it was.')
-						.split('{id}').join(id));
-					return;
+				// fails in EPANET), and the reader is told, as the customer table does: at once for a typed cell, once in the report for a paste.
+				if (unknown(id)) {
+					if (paneRefusedRefs) { paneRefusedRefs.push(id); }
+					else {
+						setNotice(String(pc.lpn_junction_pattern_unknown ||
+							'No pattern in this project has the ID {id}, so the junction was left as it was.')
+							.split('{id}').join(id));
+					}
+					return false;   // a paste counts it among the cells not changed (paneWriteCellText(), paneCreateFromPlan())
 				}
 				if ((ownDemandPattern(n) || null) === id) { return; }
 				editDemandRows(n, function (rows) { rows[0].pattern = id; });
@@ -31000,7 +31089,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TYPED ONE IS THE EDITABLE ONE, AND IT IS THE ONLY EDITABLE ONE** -- see
 					// resolvedDemand(). The Demand column beside it is a plain cell with no control
 					// in it at all, so there is no path by which the resolved number could be typed
@@ -31074,7 +31163,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// become customizable.
 					paneColId(), paneColCoord(1), paneColCoord(2),
 					paneColDesc(), paneColTag(),
-					paneColActive(), paneColElev(),
+					paneColActive(), paneColElev(), paneColDemFollow(),
 					// **THE TANK BASE, BESIDE ITS GROUND** (Tom, 2026-10-11). Blank means the base is
 					// at the ground -- the popup's rule -- so an empty cell shows the ground as its
 					// placeholder and writes nothing.
@@ -31407,6 +31496,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			kept[group + ':' + oldId] = true;
 			kept[group + ':' + newId] = true;
 		});
+	}
+	// A renamed element keeps its row where it was (Tom, 2026-12-20, pasting Net1's junctions over Net3's: "I can't see any evidence in the table of a paste"):
+	// the remembered order is by ID, so without this a renamed row fell to the bottom of the table, away from where the paste or the typing put it. A Show
+	// scenarios row is keyed element ID + scenario (paneScnRowKey()), so each of its rows is re-keyed; the selection follows the element too.
+	function paneOrderRenamed(group, oldId, newId) {
+		function rekey(k) {
+			var i = String(k).indexOf(PANE_SCN_SEP);
+			if (paneRowElId(k) !== oldId) { return k; }
+			return i < 0 ? newId : paneScnRowKey(newId, String(k).slice(i + 1));
+		}
+		paneTables().forEach(function (s) {
+			if (s.group !== group) { return; }
+			['orderIds', 'lastOrderIds'].forEach(function (k) {
+				var a = s[k];
+				if (a && a.some(function (x) { return paneRowElId(x) === oldId; })) { s[k] = a.map(rekey); }
+			});
+			if (s.sel) { s.sel.aId = rekey(s.sel.aId); s.sel.fId = rekey(s.sel.fId); }
+		});
+		undoNoteRename(group, oldId, newId);
 	}
 	function paneFilterQuery(spec) {
 		return (spec && paneFilters[spec.id]) ? paneFilters[spec.id] : '';
@@ -32987,7 +33095,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				['bands', pc.lpn_contour_fill_bands || 'Bands']];
 		}
 		if (s === 'settings.nodeElevSource' || s === 'settings.defaults.nodeElevSource') {
-			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']];
+			return [['value', pc.lpn_settings_elev_source_typed || 'Typed value'], ['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']];
 		}
 		if (s === 'project.basemap' || s === 'project.basemapLast') {
 			return [['osm', pc.lpn_settings_row_basemap_osm || 'Street map'],
@@ -34202,14 +34311,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				note.textContent += ' ' + (pc.lpn_pane_paste_here || 'Select this area and paste rows from a spreadsheet to add them.');
 				note.className += ' lpn-pane-paste-target';
 				note.addEventListener('paste', function (e) {
-					var text, cells;
+					var text;
 					try { text = e.clipboardData && e.clipboardData.getData('text/plain'); }
 					catch (err) { return; }
-					if (!text) { return; }
-					cells = libPasteCells(text);
-					if (!cells.length) { return; }
+					if (!text || !libPasteCells(text).length) { return; }
 					if (e.preventDefault) { e.preventDefault(); }
-					panePasteAt(spec, cells, { append: true });
+					panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), { allNew: true });
 				});
 			}
 			// **FOCUSABLE EVEN WITH NOTHING TO PASTE INTO, AND EVEN UNDER A FILTER** (Task 690,
@@ -34488,8 +34595,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// the popup refresh are the same three lines. `readOnly` on the checkbox is what
 				// keeps paneInEdit() honest -- a checkbox is never "being typed in".
 				input = document.createElement(c.bool ? 'input' : 'select');
-				if (c.bool) { input.type = 'checkbox'; input.checked = !!c.get(el); input.readOnly = true; }
-				else {
+				if (c.bool) {
+					input.type = 'checkbox'; input.checked = !!c.get(el); input.readOnly = true;
+					paneApplyBoolDisabled(input, c, el);
+				} else {
 					c.choices(el).forEach(function (o) {
 						var opt = document.createElement('option');
 						opt.value = o[0]; opt.textContent = o[1];
@@ -34642,6 +34751,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (target.textContent !== text) { target.textContent = text; }
 				} else if (c.bool && target.type === 'checkbox') {
 					if (target.checked !== !!c.get(el)) { target.checked = !!c.get(el); }
+					paneApplyBoolDisabled(target, c, el);
 				} else if (!(target === activeElementSafe() && paneInEdit(target))) {
 					// The suggestion follows the drawing: move the meter and the pipe it would be
 					// served from changes, so a placeholder written once at build time would be
@@ -35095,6 +35205,164 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		return out.join('\n');
 	}
+	/**
+	 * **THE COPY CARRIES ITS COLUMNS' KEYS BESIDE THE PLAIN TEXT** (Task 867, Tom 2026-12-19: Net1's Junctions would not paste as new rows into Net3's). Which
+	 * columns a Junctions table has depends on the project (Follow DEM where the DEM can be read; the quality columns where there is quality data), and a copy
+	 * has no heading line, so a paste by position put Base demand in Follow DEM. This page's own copy therefore also writes a column map, JSON `{keys, group,
+	 * type}`, twice: as a private type, and on an HTML table of the same cells (`data-engcalcs-cols`). The plain text is exactly what it always was.
+	 *
+	 * **WHERE THE MAP REACHES, MEASURED IN CHROMIUM 151.** The private type reaches a plain Ctrl+V paste event, in another tab or after a reload as well.
+	 * Chromium strips custom types and HTML from a Ctrl+Shift+V paste (paste as plain text), so that one is by position unless this page's own last copy is
+	 * its text (paneLastCopy). The right-click Paste reads the clipboard through navigator.clipboard.read(), which cannot see a type set on a copy event but
+	 * does return the HTML with its attribute (Perry's pre-review, 2026-12-20: by position it put Net1's Head in Net3's Emitter coefficient), so it lands by
+	 * column too, from another tab as well; it falls back to readText() and the last copy. Chrome asks its clipboard permission once, as it always did.
+	 * **THE HTML IS A TRADE**, made on that review: a spreadsheet or word processor now pastes the cells as a table, the same text in each cell, and may read
+	 * a number or a run of spaces in a cell its own way, as it does from the plain text. A paste that finds the map, from the same kind of table, starting at
+	 * the ID column, puts each cell in the column of its own key (paneRemapByKeys()); anything else, a spreadsheet's cells included, pastes by position.
+	 */
+	var PANE_COLS_TYPE = 'application/x-engcalcs-cols';
+	function paneClipMeta(spec, cols, box) {
+		return JSON.stringify({ keys: cols.slice(box.c0, box.c1 + 1).map(function (k) { return k.key; }), group: spec.group || '', type: spec.type || '' });
+	}
+	// `{ keys, group, type }` from the private type's text, or null where it is missing or not what this page wrote.
+	function paneClipKeys(json) {
+		var m;
+		try { m = JSON.parse(String(json || '')); } catch (e) { return null; }
+		if (!m || !Array.isArray(m.keys) || !m.keys.length || !m.keys.every(function (k) { return typeof k === 'string' && k; }) || typeof m.group !== 'string' || typeof m.type !== 'string') { return null; }
+		return m;
+	}
+	// The pasted text as cells, carrying its keys where the clipboard has them.
+	// What this page last copied (text and map), in page memory: a paste that carries no private type (Ctrl+Shift+V, the right-click Paste) in this same page
+	// uses the map when its text is exactly that copy. In another tab or after a reload there is no record, and such a paste is by position.
+	var paneLastCopy = null;
+	function paneClipCells(text, json) {
+		var norm = function (t) { return String(t || '').replace(/\r\n?/g, '\n'); },
+			cells = libPasteCells(text), clip = paneClipKeys(json || ((paneLastCopy && norm(text) === norm(paneLastCopy.text)) ? paneLastCopy.meta : ''));
+		if (clip) { cells.ecClip = clip; }
+		return cells;
+	}
+	function paneClipRead(dt) {
+		var m = '';
+		try { m = dt && dt.getData ? dt.getData(PANE_COLS_TYPE) : ''; } catch (err) { m = ''; }
+		if (!m) { try { m = paneClipHtmlMeta(dt && dt.getData ? dt.getData('text/html') : ''); } catch (err2) { m = ''; } }
+		return m;
+	}
+	// The copied cells as an HTML table carrying the column map (see above).
+	function paneCopyHtml(spec, rows, cols, box, meta) {
+		var esc = function (t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); },
+			out = ['<table data-engcalcs-cols="' + esc(meta) + '">'], r, c, line;
+		for (r = box.r0; r <= box.r1; r++) {
+			line = [];
+			for (c = box.c0; c <= box.c1; c++) { line.push('<td>' + esc(paneCellInputText(cols[c], rows[r])) + '</td>'); }
+			out.push('<tr>' + line.join('') + '</tr>');
+		}
+		return out.join('') + '</table>';
+	}
+	// The map from an HTML flavour this page wrote, or ''.
+	function paneClipHtmlMeta(html) {
+		var d, el;
+		if (!html || String(html).indexOf('data-engcalcs-cols') < 0 || typeof DOMParser === 'undefined') { return ''; }
+		try { d = new DOMParser().parseFromString(String(html), 'text/html'); } catch (e) { return ''; }
+		el = d && d.querySelector ? d.querySelector('[data-engcalcs-cols]') : null;
+		return el ? (el.getAttribute('data-engcalcs-cols') || '') : '';
+	}
+	// The right-click Paste: navigator.clipboard.read() for the text and this page's HTML map, else readText(); `done(cells)` with the cells (and the map, or
+	// the last copy's where the text is exactly it). Nothing at all where the browser refuses: its own permission prompt has said why.
+	function paneReadClipboard(done) {
+		var c = navigator.clipboard;
+		function plain() {
+			if (!c || !c.readText) { return; }
+			c.readText().then(function (text) { done(paneClipCells(text, '')); }, function () {});
+		}
+		if (!c || !c.read) { plain(); return; }
+		c.read().then(function (items) {
+			var it = (items || [])[0], types = (it && it.types) || [];
+			if (!it || types.indexOf('text/plain') < 0) { plain(); return; }
+			Promise.all([it.getType('text/plain').then(function (b) { return b.text(); }),
+				types.indexOf('text/html') >= 0 ? it.getType('text/html').then(function (b) { return b.text(); }, function () { return ''; }) : Promise.resolve('')])
+				.then(function (v) { done(paneClipCells(v[0], paneClipHtmlMeta(v[1]))); }, plain);
+		}, plain);
+	}
+	// Copy from a menu or a key: the page's own copy event, raised inside the gesture with document.execCommand('copy'), writes the plain text and the private type
+	// in one handler, so it is the same bytes a native copy writes. Where the browser refuses, the plain text goes through libCopyOut() and its manual copy box.
+	// True whenever the handler ran, whatever execCommand reported.
+	function paneCopyOut(spec, rows, cols, box) {
+		var text = paneCopyTsv(spec, rows, cols, box), meta = paneClipMeta(spec, cols, box), done = false;
+		function h(e) {
+			document.removeEventListener('copy', h, true);
+			// The plain text first, and the copy is ours the moment it is set; the map in its own try, so a browser that refuses it still copies the text.
+			try {
+				e.clipboardData.setData('text/plain', text);
+				e.preventDefault(); e.stopImmediatePropagation(); done = true;
+			} catch (err) { return; }
+			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			try { e.clipboardData.setData('text/html', paneCopyHtml(spec, rows, cols, box, meta)); } catch (err3) { /* the plain text stands */ }
+			paneLastCopy = { text: text, meta: meta };
+		}
+		document.addEventListener('copy', h, true);
+		try { document.execCommand('copy'); } catch (e) { /* the plain copy below */ }
+		document.removeEventListener('copy', h, true);
+		if (done) { return true; }
+		libCopyOut(text);
+		return false;
+	}
+	/**
+	 * **COPY WITH COLUMN HEADINGS CARRIES ITS COLUMNS' NAMES, AND A PASTE USES THEM** (the same cause as the keys above): a first line whose first cell is the
+	 * ID column's heading and whose other cells are headings of this table's columns (unit and all, or the bare name, any case) maps each column to the column
+	 * of that name; a heading this table has no column for is dropped with its cells. Returns the keys in the copy's order (`null` where dropped), or null where
+	 * the first line is not a heading line of this kind (then paneIsHeadingLine() and position apply as before).
+	 */
+	function paneHeadingKeys(cols, box, line) {
+		var pc = EngCalcs.pageConfig || {}, used = {}, keys = [], hit = 0, named = 0, units = [],
+			bare = function (t) { return String(t).replace(/\s*\([^()]*\)\s*$/, '').trim().toLowerCase(); },
+			labelOf = function (c) { return (typeof c.label === 'function') ? c.label() : (pc[c.label] || c.key); };
+		if (box.c0 !== 0 || !line.length) { return null; }
+		line.forEach(function (t) {
+			var k = null, i, c, exact = false;
+			t = String(t === undefined ? '' : t).trim();
+			if (!t) { keys.push(''); return; }
+			if (t) {
+				named++;
+				// The heading as the table writes it (unit and all) first; only then the name alone, so two columns of one name keep their units apart.
+				for (i = 0; i < cols.length && k === null; i++) {
+					if (!used[cols[i].key] && t.toLowerCase() === paneHeadingText(cols[i]).toLowerCase()) { k = cols[i].key; exact = true; }
+				}
+				for (i = 0; i < cols.length && k === null; i++) {
+					c = cols[i];
+					if (!used[c.key] && (bare(t) === bare(labelOf(c)))) { k = c.key; }
+				}
+				if (k !== null) {
+					used[k] = 1; hit++;
+					// A unit that is not this project's: the numbers are taken as typed (changing a unit reinterprets, never converts), and the report says so.
+					if (!exact && /\([^()]*\)\s*$/.test(t)) { units.push(t); }
+				}
+			}
+			keys.push(k);
+		});
+		if (!(keys[0] === 'id' && hit * 2 > named)) { return null; }
+		keys.unitNotes = units;
+		return keys;
+	}
+	/**
+	 * Where the paste carries keys (paneClipCells()), from the same kind of table and starting at the ID column, each cell goes to the column of its
+	 * own key. A target column with no source cell is left as it was (`skips`, its cells `undefined`, so no validator reads a blank there); a source
+	 * column the target does not have is dropped. The block ends at the last target column that got a cell, so a prefix copy stays a prefix.
+	 * Null where it does not apply, and the paste is by position. The cell content is not compared: the IDs decide only which rows are updated and which added.
+	 */
+	// (`dropped` counts the copy's cells under a named heading this table has no column for; a blank heading, a trailing empty spreadsheet column, is no lost data.)
+	function paneRemapByKeys(spec, cols, box, cells, clip) {
+		var from = {}, skips = {}, last = -1, width;
+		if (!clip || box.c0 !== 0 || clip.group !== (spec.group || '') || clip.type !== (spec.type || '') || clip.keys[0] !== 'id') { return null; }
+		// A copy's map is for rows of exactly its width (edited in a spreadsheet to another width, its columns are no longer the keys'); a heading line names the columns itself, so a short or long row is mapped as far as it goes.
+		if (!clip.fromHeadings && !cells.every(function (l) { return l.length === clip.keys.length; })) { return null; }
+		if (clip.keys.length <= cols.length && clip.keys.every(function (k, i) { return k === cols[i].key; })) { return null; }   // the copy's columns are this table's first ones, in order: position says the same
+		clip.keys.forEach(function (k, i) { if (k) { from[k] = i; } });
+		cols.forEach(function (c, i) { if (from[c.key] !== undefined) { last = i; } });
+		if (last < 0) { return null; }
+		width = last + 1;
+		cols.forEach(function (c, i) { if (i < width && from[c.key] === undefined) { skips[i] = true; } });   // only inside the block: beyond it a wider selection tiles as it always did
+		return { skips: skips, width: width, dropped: cells.length * clip.keys.filter(function (k) { return k !== '' && (k === null || !cols.some(function (c) { return c.key === k; })); }).length, cells: cells.map(function (l) { return cols.slice(0, width).map(function (c) { return from[c.key] === undefined ? undefined : l[from[c.key]]; }); }) };
+	}
 	// ---- FOUR MODES, AND THE PASTE (ROADMAP Task 690; Tom, 2026-09-21, on his own earlier
 	// three-mode spec of 2026-09-18: *"There is another mode, and it is Select. So there are four
 	// modes. Call them what you want: Ready/Navigate, Enter/Entry, Edit, Select."*)
@@ -35281,6 +35549,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			paneLeaveEdit(input);
 			return true;
 		}
+		// A cell that refuses what was typed (a pattern the project lacks) says so, writes nothing and takes no undo step; the box shows what is kept.
+		if (c.refuses && c.refuses(el, p.v)) {
+			c.set(el, p.v);
+			input.value = paneCellInputText(c, el);
+			paneLeaveEdit(input);
+			return false;
+		}
 		if (!(opts && opts.noSnapshot) && !(was.ok && was.v === p.v)) { saveUndoSnapshot(); }
 		c.set(el, p.v);
 		// **A SETTER THAT MAY REFUSE OR NORMALISE WHAT WAS TYPED SAYS SO, AND THE CELL IS RE-READ**
@@ -35338,10 +35613,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * user sit on an existing cell and expect it not to be overwritten. So we need some sort of 'Add
 	 * row' or 'Paste append' action."*
 	 *
-	 * **ADDING ROWS IS ITS OWN, NAMED ACTION** (ROADMAP Task 610, dev/paste-creates-rows-spec.md):
-	 * Paste as new rows at end of table, on the cell and heading menus and on Ctrl+Shift+V, or a paste into an
-	 * empty table's note. Every pasted line is then a NEW junction, pipe, tank... appended below
-	 * the last row, and no existing row is touched (`opts.append`). Tom's conditions are
+	 * **A ROW WITH A NEW ID IS ADDED** (ROADMAP Task 610, dev/paste-creates-rows-spec.md; since Tom, 2026-12-21, one Paste
+	 * whose rows are read by ID, panePasteAtRun()): such a line is a NEW junction, pipe, tank... added below the last row,
+	 * as is every line pasted into an empty table's note (`opts.allNew`). Tom's conditions are
 	 * the whole of the rule, and panePlanCreates() holds them: every new row carries an ID that
 	 * collides with nothing, in the network or in the same paste; a new node states where it is;
 	 * a new link names two nodes that already exist.
@@ -35603,53 +35877,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Asked at write time, per element, as a typed cell asks it: a pipe type written by an
 			// earlier cell of the same row may now own this row's diameter.
 			if (paneCellIsPlain(w.c, el)) { skipped++; return; }
-			w.c.set(el, w.v);
+			if (w.c.set(el, w.v) === false) { skipped++; }   // a cell the table itself refuses (a pattern this project lacks) is counted, not dropped silently
 		});
 		return { el: el, skipped: skipped + plan.ignored };
 	}
-	/**
-	 * **PASTE AS NEW ROWS, FROM A MENU, WAITS FOR CTRL+V** rather than reading the clipboard
-	 * itself. A menu click can only read it through navigator.clipboard.readText(), which Chrome
-	 * puts behind a permission prompt (measured in headless Chromium: refused outright without the
-	 * permission), so the item ARMS the table instead: the table shows it is waiting, the notice
-	 * says to press Ctrl+V, and Escape cancels. The ordinary `paste` event then carries the text,
-	 * which needs no permission at all. Ctrl+Shift+V skips the arming (see paneHandleKey()).
-	 */
-	function paneArmAppend(spec) {
-		var pc = EngCalcs.pageConfig || {}, host = document.getElementById(spec.panel),
-			rows = paneTableRowsInOrder(spec), cols = paneCols(spec), box = paneSelBox(spec, rows, cols);
-		if (!paneCanCreate(spec)) { return false; }
-		spec.appendArmed = true;
-		if (host) { host.classList.add('lpn-pane-appending'); }
-		// The keystroke has to reach this table, so the caret goes back to its current cell.
-		if (box) { paneFocusCell(spec, rows[box.fr].id, cols[box.fc].key); }
-		else if (rows.length && cols.length) { paneFocusCell(spec, rows[0].id, cols[0].key); }
-		setNotice(kbdWords(pc.lpn_pane_paste_armed ||
-			'Press Ctrl+V to add the copied rows at the bottom of this table. Press Esc to cancel.'));
-		return true;
-	}
-	function paneDisarmAppend(spec, said) {
-		var host = document.getElementById(spec.panel);
-		spec.appendArmed = false;
-		if (host) { host.classList.remove('lpn-pane-appending'); }
-		if (said) { setNotice(''); }
-	}
-	// Whether THIS paste appends: an armed table, or a Ctrl+Shift+V pressed a moment ago. Asking
-	// consumes both, so the next ordinary Ctrl+V is ordinary again.
-	function paneTakeAppend(spec) {
-		var yes = !!spec.appendArmed || (spec._appendKeyAt && Date.now() - spec._appendKeyAt < 2000);
-		spec._appendKeyAt = 0;
-		if (spec.appendArmed) { paneDisarmAppend(spec, false); }
-		return !!yes && paneCanCreate(spec);
-	}
-	/**
-	 * **A PASTE THAT RUNS PAST THE LAST ROW ASKS** (Tom, 2026-09-26: *"If a user pastes 100 at the
-	 * top of 50 rows, do we just prompt, 'Add 50 rows?'"*). Three answers: add the overflow as new
-	 * elements, paste only what fits, or paste nothing. The overflow is judged FIRST, by the same
-	 * rules as Paste as new rows at end of table (IDs, positions, From and To), so the question is never offered
-	 * when its answer would be refused: a failing overflow is named in the dialog, and only the
-	 * other two answers remain. Whichever runs, it is one paste and one undo step.
-	 */
 	// The EXISTING rows this paste would give a different ID: the rows it lands on, where the ID
 	// column is inside the pasted block and the pasted text is not the row's own ID.
 	function paneIdRenames(spec, rows, cols, box, cells, nRows, nCols, srcRows, srcCols) {
@@ -35688,147 +35919,233 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			errs += ' ' + String(pc.lpn_pane_paste_more || 'Rows with problems not shown here: {n}.')
 				.replace('{n}', String(errors.length - shown.length));
 		}
-		setNotice(String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs));
+		errs = String(pc.lpn_pane_paste_refused || 'Nothing was pasted. {reasons}').replace('{reasons}', errs);
+		setNotice(errs);
 		return { refused: true, errors: errors, wrote: 0, created: 0 };
 	}
-	function paneAskIdChanges(spec, raw, n) {
-		var pc = EngCalcs.pageConfig || {},
-			text = String(pc.lpn_pane_paste_ids_differ || 'IDs that do not match ({n}). Paste anyway?').replace(/\{n\}/g, String(n));
+	/**
+	 * **WIDTH IS SAID ONLY WHERE CELLS WERE LOST** (Tom, 2026-12-20, *"warnings and suggestions"*; Perry, 2026-12-21: quieter messages). A paste wider
+	 * than the room to the right of where it starts (the Show scenarios column left out) drops its last columns, and the report says how many, as it says
+	 * rows past the end; a narrower paste, or one a column map placed, says nothing about width, and no question carries a width sentence.
+	 */
+	// The cells of a paste by position laid over the table's columns from `box.c0` with the Show scenarios column stepped over, in paneRemapByKeys()'s
+	// shape (that column a skip); null where no such column lies inside the block. Cells past the last column stay past it, and are counted as dropped.
+	function panePositionSansScn(cols, box, cells, srcCols) {
+		var map = [], skips = {}, i = box.c0, k = 0, any = false;
+		while (k < srcCols) {
+			if (i < cols.length && cols[i].key === 'scn_name') { skips[i - box.c0] = true; map.push(-1); any = true; i++; continue; }
+			map.push(k++); i++;
+		}
+		if (!any) { return null; }
+		return { skips: skips, width: map.length, cells: cells.map(function (l) { return map.map(function (j) { return j < 0 ? undefined : l[j]; }); }) };
+	}
+	// Each question re-runs the same paste with its answer.
+	function paneAskPaste(text, fn) {
+		var pc = EngCalcs.pageConfig || {};
 		openDialog(function (body) {
 			var p = document.createElement('p');
 			p.style.margin = '0';
 			p.textContent = text;
 			body.appendChild(p);
 		}, [
-			{ label: pc.points_data_paste || 'Paste', fn: function () { panePasteAt(spec, raw, { raw: raw, idsOk: true }); } },
+			{ label: pc.points_data_paste || 'Paste', fn: fn },
 			{ label: pc.lpn_cancel || 'Cancel', fn: function () {} }
 		]);
+	}
+	function paneAskIdChanges(spec, raw, n, opts) {
+		var pc = EngCalcs.pageConfig || {};
+		paneAskPaste(String(pc.lpn_pane_paste_ids_differ || 'IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.').replace(/\{n\}/g, String(n)),
+			function () { panePasteAt(spec, raw, { raw: raw, idsOk: true, plain: !!opts.plain }); });
 		return { asked: true, idChanges: n };
 	}
-	function paneAskOverflow(spec, raw, n, extra) {
-		var pc = EngCalcs.pageConfig || {}, fit = n - extra,
-			check = panePasteAt(spec, raw, { overflow: 'check', raw: raw }), errs = (check && check.errors) || [],
-			say = function (t) {
-				return String(t).replace(/\{n\}/g, String(n)).replace('{fit}', String(fit)).replace('{extra}', String(extra));
-			}, text, buttons;
-		if (errs.length) {
-			text = say(pc.lpn_pane_paste_overflow_bad ||
-				'Rows in this paste ({n}). Rows that fit in the table ({fit}). The other rows ({extra}) cannot be added as new rows: {reasons}')
-				.replace('{reasons}', errs.slice(0, 5).join(' ') + (errs.length > 5
-					? ' ' + String(pc.lpn_pane_paste_more || 'Rows with problems not shown here: {n}.').replace('{n}', String(errs.length - 5)) : ''));
-		} else {
-			text = say(pc.lpn_pane_paste_overflow ||
-				'Rows in this paste ({n}). Rows that fit in the table ({fit}). Add the other rows ({extra}) as new rows at the bottom?');
-		}
-		buttons = [];
-		if (!errs.length) {
-			buttons.push({ label: say(pc.lpn_pane_paste_overflow_add || 'Add rows ({extra})'),
-				fn: function () { panePasteAt(spec, raw, { overflow: 'add', raw: raw, idsOk: true }); } });
-		}
-		buttons.push({ label: say(pc.lpn_pane_paste_overflow_fit || 'Paste only the rows that fit ({fit})'),
-			fn: function () { panePasteAt(spec, raw, { overflow: 'fit', raw: raw, idsOk: true }); } });
-		buttons.push({ label: pc.lpn_cancel || 'Cancel', fn: function () {} });
-		openDialog(function (body) {
-			var p = document.createElement('p');
-			p.style.margin = '0';
-			p.textContent = text;
-			body.appendChild(p);
-		}, buttons);
-		return { asked: true, extra: extra, fit: fit, errors: errs };
+	// Rows that update and rows that are added, in one paste: said once, before anything is written.
+	function paneAskMix(spec, raw, n, old, fresh, opts) {
+		var pc = EngCalcs.pageConfig || {};
+		paneAskPaste(String(pc.lpn_pane_paste_mix || 'Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.')
+			.split('{n}').join(String(n)).split('{old}').join(String(old)).split('{new}').join(String(fresh)),
+			function () { panePasteAt(spec, raw, { raw: raw, mixOk: true, allNew: !!opts.allNew }); });
+		return { asked: true, mix: true, updates: old, creates: fresh };
+	}
+	// A paste carries a node's Follow DEM tick as it carries its other cells: the tick is stored even where the DEM cannot be read (no refill then,
+	// as for a move), and where it can be read the node's Elevation is refilled at its new place, in the paste's one undo step (Task 867).
+	var demFollowPasting = 0;
+	// The IDs a paste's cells named that the project does not have (a demand pattern): collected, and said once in the paste's own report.
+	var paneRefusedRefs = null;
+	// The sentence for the IDs a bulk write refused (each once), or ''.
+	function paneRefsSentence(ids) {
+		var pc = EngCalcs.pageConfig || {}, u = (ids || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+		return u.length ? String(pc.lpn_pane_paste_refs_unknown || 'Patterns not in this project: {ids}. Those cells were left unchanged.').split('{ids}').join(u.join(', ')) : '';
+	}
+	// Runs `fn` with a collector for refused IDs: the outer one when a bulk write is already collecting (a paste's dialog re-run), else its own.
+	function paneCollectRefs(fn) {
+		var outer = paneRefusedRefs;
+		if (!outer) { paneRefusedRefs = []; }
+		try { return fn(); } finally { paneRefusedRefs = outer; }
+	}
+	// A paste's report, remembered so that Undo takes it down with the paste (there is no undo notice to put in its place).
+	var panePastedNotice = null;
+	function paneSayPasted(text) { panePastedNotice = text; setNotice(text); }
+	/**
+	 * **A PASTE THAT ADDS NODES KEEPS ITS REPORT THROUGH THE ELEVATION QUESTION** (Perry, 2026-12-21). New nodes may ask for the Mapbox DEM (the consent
+	 * question), and whatever the service then says replaced the paste's own line, or the line timed out behind the question. So a paste that added
+	 * rows is remembered (project and undo state) until the elevation fill speaks or writes: then the paste's line is said again, the elevation outcome
+	 * after it, as one line, and that line is the paste's (Ctrl+Z of the paste takes it down). Anything that moves undo, or another project, forgets it.
+	 */
+	var panePasteTerrain = null;
+	function panePasteTerrainLive() {
+		var t = panePasteTerrain;
+		return !!(t && panePastedNotice && t.proj === project && t.gen === undoRestoreGen && Date.now() - t.at < 300000);
+	}
+	// The terrain service's notice seam (EngCalcs.lpnTerrainInit): after a paste that added nodes, the outcome follows the paste's line.
+	function terrainSeamNotice(text) {
+		if (text && panePasteTerrainLive()) { panePasteTerrain = null; paneSayPasted(panePastedNotice + ' ' + text); return; }
+		setNotice(text);
+	}
+	// The fill writing quietly (no outcome sentence): the paste's line comes back as it was.
+	function terrainSeamFilled() {
+		if (panePasteTerrainLive()) { panePasteTerrain = null; paneSayPasted(panePastedNotice); }
 	}
 	function panePasteAt(spec, cells, opts) {
+		demFollowPasting++;
+		try { return paneCollectRefs(function () { return panePasteAtRun(spec, cells, opts); }); } finally { demFollowPasting--; }
+	}
+	/**
+	 * **ONE PASTE; THE ID DECIDES** (Tom, 2026-12-21, of the two-step Paste as new rows: *"this two-step paste is unacceptable"*, and *"Why can't a single
+	 * Paste do everything, with help text and choices as necessary?"*; Declan's design). Ctrl+V and the right-click Paste read whole rows by their ID wherever
+	 * the rows carry one: the page's own copy of whole rows (its column map begins with ID), or text whose first pasted column lands in the ID column. A row
+	 * whose ID is already in the table updates that row, wherever it is; a row with a new ID is added at the bottom, under the rules a new row always had
+	 * (panePlanCreates()). All of one kind, nothing is asked; a mix is put once (paneAskMix()). Anything else is read by position from the cell, over the
+	 * selection, as a spreadsheet reads it, and never touches an ID. Ctrl+Shift+V is plain text by position (`opts.plain`), and the one paste that can change
+	 * IDs, after asking. The empty table's note takes any paste as new rows (`opts.allNew`). Every write is one undo step.
+	 */
+	function panePasteAtRun(spec, cells, opts) {
+		opts = opts || {};
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
 			box = paneSelBox(spec, rows, cols), pc = EngCalcs.pageConfig || {},
-			srcRows, srcCols = 0, nRows, nCols, r, cIdx, line, txt, lineOffset = 0,
-			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec),
-			creates = [], plan, made, created = [], firstId, i,
-			overflow = (opts && opts.overflow) || '', mayAsk = false, extra,
+			srcRows, srcCols = 0, nRows, nCols, r, j, cIdx, line, txt, lineOffset = 0,
+			wrote = 0, refused = 0, dropped = 0, col, el, canCreate = paneCanCreate(spec), gap, clip,
+			creates = [], updates = [], plan, made, created = [], updated = [],
+			plain = !!opts.plain, allNew = !!opts.allNew, idCol = paneIndexOfKey(cols, 'id'), rowsPast = 0,
 			ovBefore = overrideCount(activeScenario());
-		// **APPENDING, EVERY LINE IS A NEW ROW**, read from the table's first column, and the block
-		// begins past the last existing row so not one of them can be written.
-		if (opts && opts.append) {
+		if (allNew) {
 			if (!canCreate || !cols.length) { return null; }
 			box = { r0: rows.length, r1: rows.length, c0: 0, c1: 0 };
-		} else if (overflow !== 'add' && overflow !== 'check') {
-			// An ordinary paste writes cells and never makes an element on its own. When it runs
-			// past the last row of a table that CAN make them, it asks first (paneAskOverflow());
-			// 'fit' is the answer that drops the overflow and counts it.
-			mayAsk = canCreate && !overflow;
-			canCreate = false;
 		}
 		if (!box || !cells.length) { return null; }
-		opts = opts || {};
 		if (!opts.raw) { opts.raw = cells; }
-		if (cells.length > 1 && paneIsHeadingLine(cells[0], cols, box.c0)) { cells = cells.slice(1); lineOffset = 1; }
+		// Plain text (Ctrl+Shift+V) is by position, always: no column map from the copy or from a heading line.
+		clip = plain ? null : cells.ecClip;
+		if (!clip && !plain && cells.length > 1) {
+			var hk = paneHeadingKeys(cols, box, cells[0]);
+			if (hk) { clip = { keys: hk, group: spec.group || '', type: spec.type || '', unitNotes: hk.unitNotes, fromHeadings: true }; cells = cells.slice(1); lineOffset = 1; }
+		}
+		if (!lineOffset && cells.length > 1 && paneIsHeadingLine(cells[0], cols, box.c0)) { cells = cells.slice(1); lineOffset = 1; }
 		srcRows = cells.length;
 		cells.forEach(function (line2) { srcCols = Math.max(srcCols, line2.length); });
 		if (!srcCols) { return null; }
-		nRows = Math.max(box.r1 - box.r0 + 1, srcRows);
-		nCols = Math.max(box.c1 - box.c0 + 1, srcCols);
-		extra = Math.max(0, box.r0 + nRows - rows.length);
-		// **A PASTE THAT WOULD RENAME ROWS ASKS FIRST, IN TOM'S WORDS** (2026-09-26: *"Yes, it is a
-		// big change to make silently. I think we should alert, '{n} IDs don't match. Paste
-		// anyway?'"*). Asked before the overflow question: the two are separate decisions, and the
-		// rename one is about rows that already exist, so it comes first.
-		// **EVERY RENAME IN THE BLOCK IS JUDGED BEFORE ANY IS MADE**, so a paste of forty bad IDs
-		// is one notice rather than forty alerts from the ID cell's own refusal (paneColId()). Same
-		// rule as that cell, same shape as the add refusals: nothing written, up to five rows named.
-		if (!opts.append && overflow !== 'check') {
+		// By ID: rows that carry the ID column, from a paste that is not plain text, into a table that makes rows.
+		var keyedRows = !!(clip && clip.keys[0] === 'id' && clip.group === (spec.group || '') && clip.type === (spec.type || '')),
+			byId = !plain && canCreate && idCol >= 0 && (allNew || keyedRows || box.c0 === idCol),
+			base = byId && (allNew || keyedRows) ? 0 : box.c0;
+		gap = paneRemapByKeys(spec, cols, { c0: base }, cells, clip) || { skips: {} };
+		if (gap.cells) { cells = gap.cells; srcCols = gap.width; dropped += gap.dropped || 0; }
+		// A column map was produced (the copy's keys or a heading line remapped it, or its keys are this table's own columns from here, in order): by column.
+		// Anything else is by position: columns past the room to the right of the start (the Show scenarios column left out) are lost, and said.
+		var mapped = !!(gap.cells || (clip && clip.keys.every(function (k, i) { return cols[base + i] && cols[base + i].key === k; }))),
+			room = cols.slice(base).filter(function (c) { return c.key !== 'scn_name'; }).length,
+			pasteCols = srcCols, colsPast = !mapped ? Math.max(0, pasteCols - room) : 0, misfit = !mapped && pasteCols > 1 && pasteCols !== room;
+		// By position, the Show scenarios column holds nothing to paste into: the cells step over it.
+		if (!byId && !mapped && !gap.cells && spec.scnRows) {
+			var sansScn = panePositionSansScn(cols, box, cells, srcCols);
+			if (sansScn) { gap = sansScn; cells = gap.cells; srcCols = gap.width; }
+		}
+		nRows = byId ? srcRows : Math.max(box.r1 - box.r0 + 1, srcRows);
+		nCols = byId ? srcCols : Math.max(box.c1 - box.c0 + 1, srcCols);
+		if (byId) {
+			// Each row by its ID: an ID already in this table updates that row; any other is a new row, judged before anything is written.
+			// Every row of the table, not only those a Find filter or Selection only shows: a hidden row is still in the table.
+			var have = {}, idJ = idCol - base, upSeen = {}, upTwice = [];
+			paneTableAllElements(spec).forEach(function (x) { have[x.id] = x; });
+			cells.forEach(function (ln, k) {
+				var id = String(ln[idJ] === undefined ? '' : ln[idJ]).trim(), rowCells = {};
+				if (id && have[id]) {
+					// An existing ID twice in one paste would have its row take whichever came last: refused, as a new ID twice is.
+					if (upSeen[id]) { upTwice.push(panePasteSay('lpn_pane_paste_id_twice', 'Row {row}: the ID {id} is used twice in this paste.', k + 1 + lineOffset, { id: id })); return; }
+					upSeen[id] = 1;
+					updates.push({ el: have[id], line: ln, no: k + 1 + lineOffset });
+					return;
+				}
+				for (j = 0; j < srcCols; j++) {
+					if (base + j >= cols.length || gap.skips[j]) { continue; }
+					txt = ln[j];
+					if (txt === undefined) { continue; }
+					rowCells[cols[base + j].key] = { c: cols[base + j], t: String(txt).trim() };
+				}
+				creates.push({ no: k + 1 + lineOffset, cells: rowCells });
+			});
+			var upErrs = upTwice.slice();
+			if (spec.group === 'shape') {
+				updates.forEach(function (u) { upErrs = upErrs.concat(paneShapeUpdateErrors([u.el], cols, { r0: 0, c0: base }, [u.line], 1, srcCols, 1, srcCols, u.no - 1)); });
+			}
+			if (creates.length) { plan = panePlanCreates(spec, creates); upErrs = upErrs.concat(plan.errors); }
+			// **NOTHING WAS WRITTEN, AND IT SAYS WHICH ROWS AND WHY.** The first five, and a count of the rest.
+			if (upErrs.length) { return paneRefuse(upErrs); }
+			// A row whose only cell is its ID has nothing to replace: it is no update, and puts no question.
+			var upWrites = false;
+			for (j = 0; j < srcCols; j++) { if (j !== idJ && base + j < cols.length && !gap.skips[j]) { upWrites = true; } }
+			if (!upWrites) { updates = []; }
+			if (updates.length && creates.length && !opts.mixOk) { return paneAskMix(spec, opts.raw, srcRows, updates.length, creates.length, opts); }
+		} else if (plain) {
+			// **CTRL+SHIFT+V IS THE ONE PASTE THAT CAN CHANGE IDS, AND IT ASKS FIRST** (Tom, 2026-09-26: *"it is a big change to make silently"*; reworded
+			// 2026-12-21 to say what Paste will do). Every rename in the block is judged before any is made: one notice, up to five rows named.
 			var renames = paneIdRenames(spec, rows, cols, box, cells, nRows, nCols, srcRows, srcCols),
 				renameErrs = paneRenameErrors(spec, renames, lineOffset);
 			if (renameErrs.length) { return paneRefuse(renameErrs); }
-			if (spec.group === 'shape') {
-				var shapeErrs = paneShapeUpdateErrors(rows, cols, box, cells, nRows, nCols, srcRows, srcCols, lineOffset);
-				if (shapeErrs.length) { return paneRefuse(shapeErrs); }
-			}
-			if (!overflow && !opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length); }
+			if (!opts.idsOk && renames.length) { return paneAskIdChanges(spec, opts.raw, renames.length, opts); }
 		}
-		if (mayAsk && extra) { return paneAskOverflow(spec, opts.raw, nRows, extra); }
-		// The new rows, read and judged before anything is written.
-		if (canCreate) {
-			for (r = 0; r < nRows; r++) {
-				if (box.r0 + r < rows.length) { continue; }
-				line = cells[r % srcRows];
-				var rowCells = {};
-				for (cIdx = 0; cIdx < nCols; cIdx++) {
-					if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-					txt = line[cIdx % srcCols];
-					if (txt === undefined) { continue; }
-					rowCells[cols[box.c0 + cIdx].key] = { c: cols[box.c0 + cIdx], t: String(txt).trim() };
-				}
-				creates.push({ no: r + 1 + lineOffset, cells: rowCells });
-			}
-			if (creates.length) {
-				plan = panePlanCreates(spec, creates);
-				if (overflow === 'check') { return { check: true, errors: plan.errors }; }
-				// **NOTHING WAS WRITTEN, AND IT SAYS WHICH ROWS AND WHY.** The first five, and a count
-				// of the rest: a notice line holding four hundred reasons helps nobody.
-				if (plan.errors.length) { return paneRefuse(plan.errors); }
-			}
+		if (!byId && spec.group === 'shape') {
+			var shapeErrs = paneShapeUpdateErrors(rows, cols, box, cells, nRows, nCols, srcRows, srcCols, lineOffset);
+			if (shapeErrs.length) { return paneRefuse(shapeErrs); }
 		}
-		if (overflow === 'check') { return { check: true, errors: [] }; }
 		saveUndoSnapshot();
-		for (r = 0; r < nRows; r++) {
-			if (box.r0 + r >= rows.length) {
-				if (!canCreate) { dropped += nCols; }
-				continue;
-			}
-			line = cells[r % srcRows];
-			for (cIdx = 0; cIdx < nCols; cIdx++) {
-				if (box.c0 + cIdx >= cols.length) { dropped++; continue; }
-				el = rows[box.r0 + r];
-				col = cols[box.c0 + cIdx];
-				txt = line[cIdx % srcCols];
-				if (txt === undefined) { dropped++; continue; }
-				// **A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.** There is
-				// no code path by which a computed cell could receive a typed value, and a paste
-				// must hit the same wall rather than quietly finding a way round it.
-				if (paneWriteCellText(spec, col, el, txt)) { wrote++; } else { refused++; }
+		var pasteSnap = undoStack[undoStack.length - 1];
+		if (byId) {
+			updates.forEach(function (u) {
+				var wroteRow = false;
+				for (j = 0; j < srcCols; j++) {
+					if (base + j >= cols.length) { continue; }   // a column past the end: said once, as columns
+					if (gap.skips[j] || base + j === idCol) { continue; }   // the ID is what matched; a column the copy did not have is left as it is
+					txt = u.line[j];
+					if (txt === undefined) { continue; }
+					if (paneWriteCellText(spec, cols[base + j], u.el, txt)) { wrote++; wroteRow = true; } else { refused++; }
+				}
+				if (wroteRow) { updated.push(u.el.id); }
+			});
+		} else {
+			// By position over the rows that exist; rows past the last one have no row to land on and are counted.
+			for (r = 0; r < nRows; r++) {
+				if (box.r0 + r >= rows.length) { rowsPast++; continue; }   // no row to land on: said once, as rows
+				line = cells[r % srcRows];
+				for (cIdx = 0; cIdx < nCols; cIdx++) {
+					if (box.c0 + cIdx >= cols.length) { continue; }   // a column past the end: said once, as columns
+					if (gap.skips[cIdx % srcCols]) { continue; }   // a column the copy did not have: left as it is, and not a cell that failed
+					el = rows[box.r0 + r];
+					col = cols[box.c0 + cIdx];
+					txt = line[cIdx % srcCols];
+					if (txt === undefined) { dropped++; continue; }
+					// Only Ctrl+Shift+V writes an ID. Under Ctrl+V a paste by position reaches the ID column only where it starts left of it (a moved column) or
+					// the table reads nothing by ID (Show scenarios): the row's own ID is no change, any other is a cell not changed.
+					if (col.key === 'id' && !plain) {
+						if (String(txt).trim() !== paneRowElId(el.id)) { refused++; }
+						continue;
+					}
+					// **A RESULT COLUMN REFUSES A PASTE EXACTLY AS IT REFUSES A KEYSTROKE.**
+					if (paneWriteCellText(spec, col, el, txt)) { wrote++; } else { refused++; }
+				}
 			}
 		}
-		if (plan) {
-			// Kept as one hold, as paneCommitCell() does, so four hundred births share the canvas
-			// measurements their redraws need rather than asking for them four hundred times.
+		if (plan && plan.plans.length) {
+			// Kept as one hold, as paneCommitCell() does, so four hundred births share the canvas measurements their redraws need.
 			beginMapBoxHold();
 			try {
 				plan.plans.forEach(function (p) {
@@ -35838,40 +36155,60 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 			} finally { endMapBoxHold(); }
 		}
+		// A paste in which every cell was refused changed nothing: it leaves no Undo step behind.
+		if (!wrote && !created.length && undoStack[undoStack.length - 1] === pasteSnap) { undoStack.pop(); }
 		completeEdit(null);
 		refreshScenarioStatus();   // the override count follows a bulk write
 		refreshPopupIfOpen();
-		// **THE NEW ROWS STAY SELECTED**, from where the paste began to the last one made, so the
-		// clerk is looking at what they just added rather than at the row above it.
+		// **WHAT THE PASTE WROTE STAYS SELECTED AND IN VIEW** (Tom, 2026-12-20: *"I can't see any evidence in the table of a paste"*): the rows it added, else
+		// the first row it updated, else the block it wrote. Keys are read back AFTER the write: a rename re-keyed its rows, in the same places.
+		var rowsNow = paneTableRowsInOrder(spec), lastKey = cols[Math.min(cols.length - 1, (byId ? base : box.c0) + nCols - 1)].key;
 		if (created.length) {
-			firstId = box.r0 < rows.length ? rows[box.r0].id : created[0];
-			spec.sel = { aId: firstId, aKey: cols[box.c0].key,
-				fId: created[created.length - 1], fKey: cols[Math.min(cols.length - 1, box.c0 + nCols - 1)].key };
+			spec.sel = { aId: created[0], aKey: cols[base].key, fId: created[created.length - 1], fKey: lastKey };
+		} else if (byId && updated.length) {
+			spec.sel = { aId: updated[0], aKey: cols[base].key, fId: updated[0], fKey: lastKey };
+		} else if (wrote && rowsNow[box.r0]) {
+			spec.sel = { aId: rowsNow[box.r0].id, aKey: cols[box.c0].key,
+				fId: rowsNow[Math.min(rowsNow.length - 1, box.r0 + nRows - 1)].id, fKey: lastKey };
 		}
 		renderPaneTable(spec);
-		// **IT SAYS WHAT IT DID, INCLUDING WHAT IT DID NOT DO.** A paste that silently skipped
-		// eleven read-only cells is a paste the user believes landed. A paste that made rows says
-		// how many, because a clerk who typed 400 rows needs to know 400 landed, not how many
-		// cells changed.
-		// The count is of NEW overrides only, and is left out at zero: a paste over cells that were
-		// already overrides would otherwise read "Pasted cells (3) ... (0)", a seeming contradiction.
+		if ((created.length || wrote) && spec.sel && spec.tds && spec.tds[spec.sel.aId] && spec.tds[spec.sel.aId][spec.sel.aKey]) {
+			paneSelPaint(spec, paneTableRowsInOrder(spec), paneCols(spec));
+			paneScrollCellIntoView(document.getElementById(spec.panel), spec.tds[spec.sel.aId][spec.sel.aKey]);
+		}
+		// **IT SAYS WHAT IT DID, INCLUDING WHAT IT DID NOT DO.** The count of new overrides is left out at zero.
 		var pasteScn = activeScenario(), pasteNew = pasteScn ? Math.max(0, overrideCount(pasteScn) - ovBefore) : 0,
 			pasteTail = (pasteScn && !pasteScn.isBase && (wrote || created.length))
 			? ' ' + String(pc.lpn_pane_pasted_scenario || 'These values are overrides in the scenario {scenario}.').split('{scenario}').join(scenarioDisplayName(pasteScn))
 			+ (pasteNew ? ' ' + String(pc.lpn_pane_pasted_overrides || 'New overrides ({n}).').replace('{n}', String(pasteNew)) : '') : '';
-		if (created.length) {
-			setNotice(String(refused + dropped
-				? (pc.lpn_pane_pasted_rows_skipped || 'Pasted rows ({n}). Rows added to the network ({created}). Cells not changed ({skipped}).')
-				: (pc.lpn_pane_pasted_rows || 'Pasted rows ({n}). Rows added to the network ({created}).'))
-				.replace('{n}', String(nRows))
+		// By position at another width, a refused "pattern" is most likely a number from the column beside it: counted, not named as if it were a pattern ID.
+		if (paneRefusedRefs && paneRefusedRefs.length) {
+			pasteTail += ' ' + (misfit ? String(pc.lpn_paste_skip_pattern || 'Not pasted: {n} (the pattern is not in this project).').replace('{n}', String(paneRefusedRefs.length))
+				: paneRefsSentence(paneRefusedRefs));
+		}
+		if (clip && clip.unitNotes && clip.unitNotes.length) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_units_asis || 'Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.').split('{cols}').join(clip.unitNotes.join(', '));
+		}
+		if (rowsPast) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_rows_past || 'Rows past the end of the table ({n}) were not pasted.').replace('{n}', String(rowsPast));
+		}
+		if (colsPast) {
+			pasteTail += ' ' + String(pc.lpn_pane_paste_cols_past || 'Columns past the end of the table ({n}) were not pasted.').replace('{n}', String(colsPast));
+		}
+		if (byId) {
+			paneSayPasted(String(refused + dropped
+				? (pc.lpn_pane_pasted_by_id_skipped || 'Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).')
+				: (pc.lpn_pane_pasted_by_id || 'Updated rows ({updated}). Rows added to the network ({created}).'))
+				.replace('{updated}', String(updated.length))
 				.replace('{created}', String(created.length))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		} else {
-			setNotice(String(pc.lpn_pane_pasted || 'Pasted cells ({n}). Cells not changed ({skipped}).')
+			paneSayPasted(String(pc.lpn_pane_pasted || 'Pasted cells ({n}). Cells not changed ({skipped}).')
 				.replace('{n}', String(wrote))
 				.replace('{skipped}', String(refused + dropped)) + pasteTail);
 		}
-		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length };
+		panePasteTerrain = created.length ? { proj: project, gen: undoRestoreGen, at: Date.now() } : null;
+		return { wrote: wrote, refused: refused, dropped: dropped, created: created.length, updated: updated.length, byId: byId, rowsPast: rowsPast, colsPast: colsPast };
 	}
 	/**
 	 * **CTRL+D FILLS DOWN THE TOP ROW OF A MULTI-ROW SELECTION**, the spreadsheet convention Excel
@@ -35892,7 +36229,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function paneFillDown(spec) {
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
 			box = paneSelBox(spec, rows, cols), pc = EngCalcs.pageConfig || {},
-			r, c, el, col, text, wrote = 0, refused = 0, any = false;
+			r, c, el, col, text, wrote = 0, refused = 0, any = false, refs = [];
 		if (!box || box.r1 <= box.r0) { return false; }
 		for (c = box.c0; c <= box.c1; c++) {
 			col = cols[c];
@@ -35901,21 +36238,24 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (!any) { return false; }
 		saveUndoSnapshot();
-		for (c = box.c0; c <= box.c1; c++) {
-			col = cols[c];
-			if (col.key === 'id') { continue; }
-			text = paneCellInputText(col, rows[box.r0]);
-			for (r = box.r0 + 1; r <= box.r1; r++) {
-				el = rows[r];
-				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+		refs = paneCollectRefs(function () {
+			for (c = box.c0; c <= box.c1; c++) {
+				col = cols[c];
+				if (col.key === 'id') { continue; }
+				text = paneCellInputText(col, rows[box.r0]);
+				for (r = box.r0 + 1; r <= box.r1; r++) {
+					el = rows[r];
+					if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+				}
 			}
-		}
+			return paneRefusedRefs.slice();
+		});
 		completeEdit(null);
 		refreshPopupIfOpen();
 		renderPaneTable(spec);
 		setNotice(String(pc.lpn_pane_filled || 'Filled down cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (refs.length ? ' ' + paneRefsSentence(refs) : ''));
 		return true;
 	}
 	/**
@@ -35951,11 +36291,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var rows = paneTableRowsInOrder(spec), cols = paneCols(spec), pc = EngCalcs.pageConfig || {},
 			anchorEl = rows[box.ar], text, r, c, col, el, wrote = 0, refused = 0, any = false;
 		if (!anchorEl || !cols[box.ac]) { return false; }
+		// What would be broadcast: the pending edit's text, else the anchor's cell. A column that refuses it (a pattern this project lacks) is no reason for a snapshot.
+		var sent = pendingCommit ? String(pendingCommit.value).trim() : String(paneCellInputText(cols[box.ac], anchorEl)).trim(), refs = [];   // the pre-commit estimate, for the early out only
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
 				col = cols[c];
 				if (col.key === 'id' || paneCellIsPlain(col, rows[r]) || !col.set) { continue; }
+				if (col.refuses && col.refuses(rows[r], sent)) { refs.push(sent); continue; }
 				any = true;
 			}
 		}
@@ -35963,11 +36306,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Nothing to broadcast, but a pending edit on the anchor is still a real, ordinary
 			// commit -- it takes its own snapshot exactly as leaving the cell any other way would.
 			if (pendingCommit) { paneCommitCell(pendingCommit); }
+			if (refs.length) { setNotice(paneRefsSentence(refs)); }
 			return false;
 		}
 		saveUndoSnapshot();
 		if (pendingCommit) { paneCommitCell(pendingCommit, { noSnapshot: true }); }
 		text = paneCellInputText(cols[box.ac], anchorEl);
+		sent = String(text).trim();   // what the commit actually left in the anchor: the refusal below is judged on it
+		refs = [];
 		for (r = box.r0; r <= box.r1; r++) {
 			for (c = box.c0; c <= box.c1; c++) {
 				if (r === box.ar && c === box.ac) { continue; }
@@ -35977,6 +36323,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// spans the id column still touched N cells the person selected, and {skipped} is
 				// where every one of those "not changed" cells is accounted for, id or read-only alike.
 				if (col.key === 'id') { refused++; continue; }
+				if (col.refuses && col.refuses(el, sent)) { refused++; refs.push(sent); continue; }
 				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
 			}
 		}
@@ -35986,7 +36333,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		paneSelPaint(spec, paneTableRowsInOrder(spec), paneCols(spec));
 		setNotice(String(pc.lpn_pane_ctrlenter_filled || 'Filled cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (refs.length ? ' ' + paneRefsSentence(refs) : ''));
 		return true;
 	}
 	/**
@@ -36147,17 +36494,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		if (!any) { return false; }
 		saveUndoSnapshot();
-		for (r = target.r0; r <= target.r1; r++) {
-			for (c = target.c0; c <= target.c1; c++) {
-				if (inSrc(r, c)) { continue; }
-				col = cols[c]; el = rows[r];
-				if (col.key === 'id') { refused++; continue; }
-				pr = rowExtend ? (((r - srcBox.r0) % srcRowsN) + srcRowsN) % srcRowsN : (r - srcBox.r0);
-				pc2 = rowExtend ? (c - srcBox.c0) : (((c - srcBox.c0) % srcColsN) + srcColsN) % srcColsN;
-				text = paneCellInputText(cols[srcBox.c0 + pc2], rows[srcBox.r0 + pr]);
-				if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+		var fillRefs = paneCollectRefs(function () {
+			for (r = target.r0; r <= target.r1; r++) {
+				for (c = target.c0; c <= target.c1; c++) {
+					if (inSrc(r, c)) { continue; }
+					col = cols[c]; el = rows[r];
+					if (col.key === 'id') { refused++; continue; }
+					pr = rowExtend ? (((r - srcBox.r0) % srcRowsN) + srcRowsN) % srcRowsN : (r - srcBox.r0);
+					pc2 = rowExtend ? (c - srcBox.c0) : (((c - srcBox.c0) % srcColsN) + srcColsN) % srcColsN;
+					text = paneCellInputText(cols[srcBox.c0 + pc2], rows[srcBox.r0 + pr]);
+					if (paneWriteCellText(spec, col, el, text)) { wrote++; } else { refused++; }
+				}
 			}
-		}
+			return paneRefusedRefs.slice();
+		});
 		completeEdit(null);
 		refreshPopupIfOpen();
 		spec.sel = { aId: rows[target.r0].id, aKey: cols[target.c0].key,
@@ -36165,7 +36515,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		renderPaneTable(spec);
 		setNotice(String(pc.lpn_pane_ctrlenter_filled || 'Filled cells ({n}). Cells not changed ({skipped}).')
 			.replace('{n}', String(wrote))
-			.replace('{skipped}', String(refused)));
+			.replace('{skipped}', String(refused)) + (fillRefs.length ? ' ' + paneRefsSentence(fillRefs) : ''));
 		return true;
 	}
 	/**
@@ -36328,16 +36678,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var mode = paneCellMode(active), editing = (mode === 'entry' || mode === 'edit');
 		if (!key || !rows.length || !cols.length) { return false; }
 		if (e.altKey) { return false; }
-		// **CTRL+SHIFT+V IS PASTE AS NEW ROWS** (Task 610). The keydown only marks the paste that
-		// follows; the key is left to the browser, which then raises an ordinary `paste` event with
-		// the clipboard's text -- measured in headless Chromium on a read-only cell, with no
-		// clipboard permission needed. Inside a cell being typed in it stays the browser's own.
-		if (jump && e.shiftKey && (key === 'V' || key === 'v') && !editing && paneCanCreate(spec)) {
-			spec._appendKeyAt = Date.now();
+		// **CTRL+SHIFT+V IS PASTE AS PLAIN TEXT**, the browser's own meaning of it (Tom, 2026-12-21: *"the soft convention for Ctrl+Shift+V is 'paste as plain
+		// text'"*): by position, nothing read by ID. The keydown only marks the `paste` event the browser raises next, which clears the mark; a mark no
+		// paste followed (an empty clipboard) lapses after two seconds.
+		if (jump && e.shiftKey && (key === 'V' || key === 'v') && !editing) {
+			spec._plainPasteAt = Date.now();
 			return false;
 		}
-		// Escape first disarms a waiting Paste as new rows at end of table, which is the thing on screen to cancel.
-		if ((key === 'Escape' || key === 'Esc') && spec.appendArmed) { paneDisarmAppend(spec, true); return true; }
 		// **ESCAPE ABANDONS THE EDIT** (Tom's point 3), and it is the first thing asked, because
 		// it must work whatever else the key handler would have made of the moment.
 		if (key === 'Escape' || key === 'Esc') { return paneCancelEdit(active); }
@@ -36450,7 +36797,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// argument is empty, and "copy the cell I am on" is what he asked for by name.
 		// A cell being TYPED IN keeps its own Ctrl+C: the characters under the caret are the user's.
 		if (jump && !editing && (key === 'c' || key === 'C' || key === 'Insert')) {
-			libCopyOut(paneCopyTsv(spec, rows, cols, box));
+			paneCopyOut(spec, rows, cols, box);
 			return true;
 		}
 		// **CTRL+SPACE WAS REMOVED, NOT REPLACED** (Tom, 2026-09-26, fourth pass: *"The Ctrl+Space
@@ -36509,6 +36856,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (box) { paneFocusCell(spec, rows[box.fr].id, cols[box.fc].key); }
 		}
 		return true;
+	}
+	// Whether this paste is the Ctrl+Shift+V marked on its keydown (see paneHandleKey()): read once, and cleared by the reading.
+	function paneTakePlain(spec) {
+		var yes = !!(spec._plainPasteAt && Date.now() - spec._plainPasteAt < 2000);
+		spec._plainPasteAt = 0;
+		return yes;
 	}
 	// One keydown, one focusin, one copy and the two drag halves, all on the TABLE -- so they are
 	// replaced with it on every rebuild and there is nothing to unhook.
@@ -36619,6 +36972,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				 * that does nothing. The browser's own focus then reaches the focusin listener
 				 * above, which is what makes the press a selection.
 				 */
+				/*
+				 * **BUT A PULL-DOWN OPENS ON THE SECOND PRESS, NOT THE FIRST** (Tom, 2026-12-20: ZZ9 copied, a Demand pattern cell clicked, Ctrl+V: "No message
+				 * and no paste"). An open list holds the keyboard, so the Ctrl+V went to the list and the page never saw it. The first press selects the cell, as
+				 * in a spreadsheet; a press on the pull-down that is already the current cell (the selection, which outlives a redraw) opens its list, as before.
+				 */
+				if (focusable && focusable.tagName === 'SELECT' && !(spec.sel && spec.sel.aId === td._lpnPaneId && spec.sel.aKey === td._lpnPaneKey &&
+						spec.sel.fId === spec.sel.aId && spec.sel.fKey === spec.sel.aKey)) {
+					e.preventDefault();
+					if (focusable.focus) { focusable.focus(); }
+					return;
+				}
 				if (focusable && (focusable.tagName === 'SELECT' ||
 						(focusable.tagName === 'INPUT' && focusable.type === 'checkbox'))) {
 					return;
@@ -36678,22 +37042,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		 * all"*. So there is nothing here but letting it through.
 		 */
 		table.addEventListener('paste', function (e) {
-			var text, cells;
+			var text;
 			// While a cell is being EDITED, a paste is a text paste into that box and nothing else.
 			// Intercepting there would make it impossible to paste a number into half a value.
 			// This is the line that stays: it is about a caret, not about how many cells there are.
 			if (paneInEdit(activeElementSafe())) { return; }
 			try { text = e.clipboardData && e.clipboardData.getData('text/plain'); }
 			catch (err) { return; }
-			if (!text) { return; }
-			cells = libPasteCells(text);
-			if (!cells.length) { return; }
+			if (!text || !libPasteCells(text).length) { return; }
 			if (e.preventDefault) { e.preventDefault(); }
-			panePasteAt(spec, cells, paneTakeAppend(spec) ? { append: true } : undefined);
+			// The map comes from the paste event's own private type only (see PANE_COLS_TYPE: Ctrl+Shift+V does not carry it).
+			panePasteAt(spec, paneClipCells(text, paneClipRead(e.clipboardData)), paneTakePlain(spec) ? { plain: true } : undefined);
 		});
 		table.addEventListener('copy', function (e) {
 			var rows = paneTableRowsInOrder(spec), cols = paneCols(spec),
-				box = paneSelBox(spec, rows, cols), tsv;
+				box = paneSelBox(spec, rows, cols), tsv, meta;
 			if (!box) { return; }
 			// **ONE CELL IS A RANGE OF ONE, AND IT IS COPIED.** This used to hand a single cell
 			// back to the browser, on the argument that its own copy of the characters the caret
@@ -36707,7 +37070,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			try {
 				e.clipboardData.setData('text/plain', tsv);
 				e.preventDefault();
-			} catch (err) { /* no clipboardData: the browser's own copy stands */ }
+			} catch (err) { return; /* no clipboardData: the browser's own copy stands */ }
+			meta = paneClipMeta(spec, cols, box);
+			try { e.clipboardData.setData(PANE_COLS_TYPE, meta); } catch (err2) { /* the plain text stands */ }
+			try { e.clipboardData.setData('text/html', paneCopyHtml(spec, rows, cols, box, meta)); } catch (err3) { /* the plain text stands */ }
+			paneLastCopy = { text: tsv, meta: meta };
 		});
 		// **A RIGHT-CLICK OFFERS THE FOUR THINGS A SPREADSHEET'S OWN MENU DOES** (Tom, 2026-09-21:
 		// *"For a complete spreadsheet experience, right-click should offer Copy, Paste, Select in
@@ -37090,7 +37457,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			return b;
 		};
 		mk(pc.points_data_copy || 'Copy', function () {
-			libCopyOut(paneCopyTsv(spec, rows, cols, box));
+			paneCopyOut(spec, rows, cols, box);
 		}, 'Ctrl+C');
 		mk(pc.lpn_pane_copy_heads || 'Copy with column headings', function () {
 			libCopyOut(paneCopyTsv(spec, rows, cols, box, true));
@@ -37099,18 +37466,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// A synthetic 'paste' event cannot be raised, so this is the one place the page reads
 			// the clipboard directly -- and the one place it can be denied permission to. Silence
 			// on denial is correct: the browser's own permission prompt already said why.
-			try {
-				if (navigator.clipboard && navigator.clipboard.readText) {
-					navigator.clipboard.readText().then(function (text) {
-						var cells = libPasteCells(text);
-						if (cells.length) { panePasteAt(spec, cells); }
-					}, function () {});
-				}
-			} catch (e) { /* no clipboard access: nothing this menu item can do about it */ }
+			// The map from this page's HTML flavour, or its own last copy (see PANE_COLS_TYPE).
+			try { paneReadClipboard(function (cells) { if (cells.length) { panePasteAt(spec, cells); } }); }
+			catch (e) { /* no clipboard access: nothing this menu item can do about it */ }
 		});
-		if (paneCanCreate(spec)) {
-			mk(pc.lpn_pane_paste_append || 'Paste as new rows at end of table', function () { paneArmAppend(spec); }, 'Ctrl+Shift+V');
-		}
 		aim = paneCtxTarget(spec, td, rows, box);
 		// **SELECT ON MAP, UNSELECT ON MAP, AND ZOOM & SELECT** (Tom, 2026-09-28: *"In Table, we
 		// need a right-click option to Select (unselect) on map. Maybe we could just have Select
@@ -37261,11 +37620,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 		}
 		mk(pc.lpn_pane_manage_cols || 'Manage columns…', function () { paneOpenManageColsDialog(spec); });
-		// The table's own action, offered from its headings too, so it is findable without first
-		// standing on a cell.
-		if (paneCanCreate(spec)) {
-			mk(pc.lpn_pane_paste_append || 'Paste as new rows at end of table', function () { paneArmAppend(spec); });
-		}
 		// Show scenarios and its two filters, here too: a filter that leaves no row leaves no cell
 		// to right-click, and the headings are still there.
 		if (spec.scnRows) {
@@ -41401,8 +41755,64 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// or projected with a basemap), the typed number otherwise. Used by newProject() and Restore defaults.
 	function newProjectElevSource() { return projectLocatable() ? 'dem' : 'value'; }
 	function elevSourceIsDem() {
-		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'dem' &&
-			projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+		var m = (scnSetting('defaults') || {}).nodeElevSource || 'value';
+		return (m === 'dem' || m === 'follow') && projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor;
+	}
+	// **FOLLOW DEM** (Task 867; Tom, 2026-12-16). A junction's or a tank's ground Elevation can follow the Mapbox DEM: the node's own
+	// property `demFollow`, ticked in Properties, shown in Tables, set for many nodes in Find and replace, overridable by a scenario
+	// exactly as Elevation is (setProp(), category physical). Ticking it reads the DEM at once; a move refills the Elevation at the new
+	// spot; typing an Elevation turns it off (setProp() below), in the scenario showing or in Base. A reservoir never follows (its blank
+	// head would move too), and neither does a node a Well or another grouping owns. A tank's ground Elevation follows; its Base
+	// elevation and levels never do. The program's own writes (the refill, wellTankAuto) never turn it off.
+	// The third value of Elevation source, 'follow', is the default for NEW nodes: it reads the DEM at placement as 'dem' does and
+	// ticks Follow DEM on the node. An imported, pasted or earlier node is not ticked by it, and the tick stays when the setting changes.
+	function elevSourceFollows() {
+		return ((scnSetting('defaults') || {}).nodeElevSource || 'value') === 'follow' && elevSourceIsDem();
+	}
+	// Whether a node kind and place can follow at all; the DEM being reachable is demFollowReady().
+	function nodeCanDemFollow(n) {
+		return !!n && (n.type === 'junction' || n.type === 'tank') && !assemblyOfNode(n.id);
+	}
+	function demFollowReady() { return projectLocatable() && !!mapboxToken() && !!EngCalcs.lpnTerrainFillFor; }
+	// Whether any node, in Base, a scenario or a stored alternative, holds a Follow DEM tick.
+	function demFollowAnyTicked() {
+		var any = (doc.nodes || []).some(function (n) { return n.type !== 'reservoir' && n.demFollow === true; });
+		if (!any) {
+			eachOverrideMap(function (map) {
+				if (!any && Object.keys(map).some(function (k) { return !!map[k] && map[k].demFollow === true; })) { any = true; }
+			}, undefined, true);
+		}
+		return any;
+	}
+	// **WHERE A FOLLOW DEM DOOR SHOWS** (Properties tick, Tables column, Find, Settings row): where the DEM can be read, and also wherever a node already
+	// follows, so a tick that came in with a file stays visible and can be cleared. Ticking another is refused by demFollowSet() where the DEM cannot be read.
+	function demFollowDoor() { return demFollowReady() || demFollowAnyTicked(); }
+	// The open Tables, Properties, Find and Settings are rebuilt for the doors' new state (the coordinate-system table has just loaded).
+	function refreshDemFollowDoors() {
+		refreshPaneIfOpen();
+		refreshPopupIfOpen();
+		rebuildFindForm();
+		rebuildSettingsBox();
+	}
+	// The mark is put on by the ordinary placing doors only (a click or a pipe's end on open ground), never by addNode(): an import, a paste, a
+	// Find and replace, and a Well's or an assembly's own nodes are built through addNode() too, and none of them is a node the user placed.
+	function markDemFollow(n) {
+		if (n && n.type !== 'reservoir' && n.elev === undefined && elevSourceFollows()) { n.demFollow = true; }   // base-write: the node follows the DEM until an elevation is typed (Task 867)
+		return n;
+	}
+	function nodeDemFollowing(n) {
+		return !!n && n.type !== 'reservoir' && effective(n, 'demFollow') === true;
+	}
+	// The one door for the tick, for Properties, Tables and Find and replace alike. Ticking reads the DEM at once (the refill below, no
+	// 600 ms wait); a refusal says why. Unticking in Base removes the property rather than storing false; in a scenario it is an override.
+	function demFollowSet(n, on, noRead) {
+		var pc = EngCalcs.pageConfig || {};
+		if (!n) { return false; }
+		if (on && !(nodeCanDemFollow(n) && (demFollowReady() || demFollowPasting))) { setNotice(pc.lpn_follow_unavailable || 'Follow DEM requires a geographic project and Mapbox DEM, which is not available here.'); return false; }
+		if (!on && inBaseFor(categoryOf('demFollow', 'node'))) { delete n.demFollow; }   // base-write: Follow DEM off in Base is the property's absence (Task 867)
+		else { setProp(n, 'demFollow', !!on); }
+		if (on && demFollowReady() && !noRead) { queueTerrainForFollower(n.id, true); }
+		return true;
 	}
 	// **ONE BATCH PER BURST OF DRAWING, NOT ONE REQUEST PER NODE** (Task 542). Drawing a run of ten
 	// junctions is ten calls to addNode() inside a few seconds; ten tile requests for ten points
@@ -41438,9 +41848,89 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		terrainNewProject = null;
 		if (!ids.length || !EngCalcs.lpnTerrainFillFor) { return; }
 		if (wasProject !== project) { return; }   // a different document is open now
+		// A follower's refill (Task 867) is on the wire without anyone asking: wait for it rather than be refused with a notice and leave the new node blank.
+		if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) {
+			terrainNewQueue = ids.concat(terrainNewQueue); terrainNewProject = wasProject;
+			terrainNewTimer = setTimeout(flushTerrainForNewNodes, 400);
+			return;
+		}
 		var pts = terrainPointsForIds(ids);
 		if (!pts.length) { return; }
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true });
+	}
+	// **A MOVED FOLLOWER IS REFILLED ONCE THE MOVE SETTLES** (Task 867): the same 600 ms burst batching as a new node, so a drag
+	// is one request after it ends and a multi-select move is one request for all of them. The ids are read at the place they ended.
+	// **WHAT THE REFILL WAITS FOR**: no drag in progress (a pause with the button held is not the end of the move), and no other fill
+	// in flight (the new-node fill, or Find and replace from the DEM: lpnTerrainFillFor() would refuse with a notice and the refill would be lost),
+	// so it keeps the ids and tries again quietly. **WHAT CANCELS IT**: an Undo or Redo (`undoRestoreGen`: the state it was for is gone; Undo and Redo queue nothing, the snapshot holds place and elevation together) and a
+	// change of scenario (the move was that scenario's own). **UNDO**: the refill joins the move's undo step while nothing was pushed
+	// between the move and the refill (`undoPushSerial`); if an edit came between, the refill is a step of its own, so an Undo of that edit can
+	// never swallow the refill and leave the place and the ground of one node from two different steps.
+	var terrainMovedQueue = {}, terrainMovedTimer = null, terrainMovedProject = null, terrainMovedScn = null, terrainMovedSerial = 0;
+	var terrainFollowTicket = null;
+	// Find and replace's "Mapbox DEM, with Follow DEM" (applyReplace()): the snapshot it took before ticking, which the fill joins.
+	var replaceFollowTicket = null;
+	function queueTerrainForFollower(id, atOnce) {
+		if (terrainMovedProject !== project) { terrainMovedQueue = {}; terrainMovedProject = project; }
+		if (!Object.keys(terrainMovedQueue).length) { terrainMovedScn = activeScenario().id; terrainMovedSerial = undoPushSerial; }
+		terrainMovedQueue[id] = true;
+		if (terrainMovedTimer) { clearTimeout(terrainMovedTimer); }
+		terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, atOnce ? 0 : 600);
+	}
+	function flushTerrainForMovedNodes() {
+		var ids = Object.keys(terrainMovedQueue), wasProject = terrainMovedProject, wasScn = terrainMovedScn, keep, pts, plan, off, pc = EngCalcs.pageConfig || {};
+		terrainMovedTimer = null;
+		if (!ids.length) { return; }
+		if (wasProject !== project) { terrainMovedQueue = {}; terrainMovedProject = null; return; }
+		// Wait: a drag still holds the button, or another fill is running. The ids stay queued.
+		if (drag || (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy())) { terrainMovedTimer = setTimeout(flushTerrainForMovedNodes, 400); return; }
+		terrainMovedQueue = {}; terrainMovedProject = null;
+		if (!EngCalcs.lpnTerrainFillFor || !projectLocatable()) { return; }
+		// Still a follower (a typed elevation or a delete may have come first), and not part of a grouping, whose members place together.
+		keep = ids.filter(function (id) { var n = nodeById(id); return n && nodeDemFollowing(n) && !assemblyOfNode(id); });
+		if (!keep.length) { return; }
+		if (wasScn !== activeScenario().id) { setNotice(String(pc.lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(keep))); return; }
+		pts = terrainPointsForIds(keep);
+		// A spot off the terrain map has no reading: the node keeps its old elevation, and says so.
+		plan = EngCalcs.lpnTerrainPlan ? EngCalcs.lpnTerrainPlan(pts) : null;
+		off = plan && plan.unplaced ? plan.unplaced : [];
+		if (off.length) {
+			setNotice(String(pc.lpn_follow_kept || 'Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.').replace('{ids}', EngCalcs.lpnTerrainNameList(off)));
+			pts = pts.filter(function (p) { return off.indexOf(p.id) < 0; });
+		}
+		if (!pts.length) { return; }
+		terrainFollowTicket = { gen: undoRestoreGen, scn: wasScn, serial: terrainMovedSerial, proj: project };
+		EngCalcs.lpnTerrainFillFor(pts, { quiet: true, replacing: 'follow' });
+	}
+	// **FOLLOW DEM ON OPENING A PROJECT** (Task 867; Tom, 2026-12-19). A project opened from a file, the library, an example or the last session
+	// re-reads the Mapbox DEM for the nodes that follow it, and writes the elevations that differ, saying how many. It asks only when the DEM
+	// is already available and the visitor has already said yes to the terrain request (no consent question, no refusal notice, nothing
+	// when there is no follower), so opening a project never nags. Nothing changed means no undo step and no dirty mark.
+	// **IT READS WHERE A PLACED NODE IS READ, AT THE SAME ZOOM** (z=14, `lpnTerrainPolicy().fillZoom`), so a follower's value is the one it was given
+	// when it was placed and the same one on every later opening; the plan is not allowed to step the zoom down to fit a small budget, which
+	// would move every follower of a spread-out project by tenths each time. A set that does not fit the hard tile cap at that zoom is skipped
+	// without a word, as is an unreachable service (`silent`): opening a project never nags. It waits while another fill is on the wire.
+	function refreshFollowersOnOpen() {
+		var proj = project;
+		function go() {
+			var ids, pts, plan, pol, ft = EngCalcs.lpnTerrainPolicy ? EngCalcs.lpnTerrainPolicy() : null;
+			if (proj !== project) { return; }
+			// A projected project is locatable only once its coordinate-system table has loaded, which at boot comes after this (Perry, 2026-12-19:
+			// Novato in EPSG:2227 came back as the last session unread), so wait for it as the other projected-project readers do.
+			if (isProjectedProject() && EngCalcs.lpnCrsLoad && EngCalcs.lpnCrsReady && !EngCalcs.lpnCrsReady()) { EngCalcs.lpnCrsLoad(go); return; }
+			if (!demFollowReady() || !EngCalcs.lpnTerrainConsented || !EngCalcs.lpnTerrainConsented() || !ft || !EngCalcs.lpnTerrainPlan) { return; }
+			if (EngCalcs.lpnTerrainBusy && EngCalcs.lpnTerrainBusy()) { setTimeout(go, 400); return; }
+			ids = (doc.nodes || []).filter(function (n) { return nodeDemFollowing(n) && nodeCanDemFollow(n); }).map(function (n) { return n.id; });
+			if (!ids.length) { return; }
+			pts = terrainPointsForIds(ids);
+			pol = { zoom: ft.fillZoom, minZoom: ft.fillZoom, maxTiles: ft.hardTiles };
+			plan = EngCalcs.lpnTerrainPlan(pts, pol);
+			if (plan.unplaced && plan.unplaced.length) { pts = pts.filter(function (p) { return plan.unplaced.indexOf(p.id) < 0; }); }
+			if (!pts.length || plan.tiles.length > ft.hardTiles) { return; }
+			terrainFollowTicket = { gen: undoRestoreGen, scn: activeScenario().id, serial: undoPushSerial, proj: project, open: true };
+			EngCalcs.lpnTerrainFillFor(pts, { quiet: true, silent: true, fixedZoom: true, replacing: 'follow' });
+		}
+		setTimeout(go, 0);
 	}
 	// `verts`, when given, are the open-space points the user picked while drawing (Task 567), in
 	// world coordinates and in the order they were picked. COPIED rather than adopted: the caller's
@@ -43209,6 +43699,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		if (n.tok && !Object.keys(n.tok).length) { delete n.tok; }
 		n.type = to;
+		if (to === 'reservoir') { delete n.demFollow; }   // base-write: a reservoir never follows, and turning it back does not resume (Task 867)
 		for (k in birth) {
 			if (Object.prototype.hasOwnProperty.call(birth, k) && n[k] === undefined) {
 				n[k] = birth[k];   // base-write: the new type's own values are born in Base, as addNode() writes them
@@ -44530,7 +45021,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				galleryForced = false; // the wall has done its job; get out of the way of the drawing
 				updateEmptyHint();
 				renderTabs();
-				setNotice((pc.lpn_status_example_opened || 'Opened {name} as a copy. Save it with File, Save as.')
+				setOpenNotice((pc.lpn_status_example_opened || 'Opened {name} as a copy. Save it with File, Save as.')
 					.replace(/\{name\}/g, projectDisplayName(project)));
 			})
 			.catch(function () {
@@ -45103,7 +45594,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// inherited the elevation of the J2 in the project being closed, and offered it as "Mapbox
 		// DEM says" for a place nobody had sampled. Same shape as the creation queue's own
 		// project guard; found by `dev/lpn-spike/terrain-harness.js` reusing an id across sections.
-		terrainLastRead = {};
+		terrainLastRead = {}; terrainReadAt = {}; terrainAskedAt = {};
 		terrainAsked = {};
 		// **AND THE INDEXEDDB, WHICH WAS THE LAST THING THIS BUTTON DID NOT KEEP ITS WORD ABOUT.**
 		// `engcalcs-lpn` holds `handles` (a FileSystemFileHandle per open project, Task 212) and
@@ -47203,6 +47694,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		clearUndo();
 		holdLegendsOnPhone();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();
 		return true;
 	}
 	// A new project inherits the CURRENT project's settings and label choices rather than factory
@@ -49626,9 +50118,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		saveToStorage();
 		holdLegendsOnPhone();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();
 		// Says where the user landed, the same way discardProject() does: a project appearing on
 		// screen that was not there a moment ago wants narration.
-		setNotice((pc.lpn_status_imported || 'Opened {name} from a file, and added it to this browser as a new project.')
+		setOpenNotice((pc.lpn_status_imported || 'Opened {name} from a file, and added it to this browser as a new project.')
 			.replace(/\{name\}/g, projectDisplayName(project)));
 		return id;
 	}
@@ -49892,6 +50385,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// edits either; both engines are handed them by assembleModel().
 				if (n.overflow) { tk.overflow = n.overflow; }   // base-write: an imported document is born in Base
 				if (n.volColumn) { tk.volColumn = n.volColumn; }
+				if (n.demFollow) { tk.demFollow = true; }   // base-write: import builds Base; a `;FOLLOWDEM:` comment (Task 867)
 				// The ground starts as the same number in the same characters, so a DXF or GeoJSON
 				// written straight after import states it as the file did.
 				// Rebuilt rather than added to, so the bag reads in the order a migrated v11 project's
@@ -49938,6 +50432,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					return carryInpTokens(d, row, LPN_INP_TOK_DEMAND);
 				});
 			}
+			if (n.demFollow) { j.demFollow = true; }   // base-write: import builds Base; a `;FOLLOWDEM:` comment (Task 867)
 			return withInpNotes(carryInpTokens(n, j, LPN_INP_TOK_JUNCTION), inpNodeNotes[n.id]);
 		});
 		var links = parsed.links.map(function (l) {
@@ -54202,8 +54697,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		setFileChangedElsewhere(false); // we have their version now
 		saveIndex();
 		refreshAllFromDocument();
+		refreshFollowersOnOpen();   // the file's elevations are read again, so its followers are read again too
 		renderTabs();
-		setNotice((pc.lpn_status_reverted || 'Loaded {file} again from the disk.').replace('{file}', entry.fileName));
+		setOpenNotice((pc.lpn_status_reverted || 'Loaded {file} again from the disk.').replace('{file}', entry.fileName));
 	}
 	async function openFromFile() {
 		// The toolbar's Open button reaches here without passing the File menu, so the guard is
@@ -54604,7 +55100,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if ((await handlePermission(handle, true)) === 'granted') { wrote = await writeOpenProjectToFile(); }
 			} catch (err) { wrote = false; }
 		}
-		setNotice(wrote
+		setOpenNotice(wrote
 			? (pc.lpn_copy_opened || 'Opened {file} as a copy and saved it, with a new lock.').replace('{file}', name)
 			: (pc.lpn_copy_opened_unsaved || 'Opened {file} as a copy, with a new lock that will be saved with the next file save.').replace('{file}', name));
 	}
@@ -54625,7 +55121,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			stampFile(id, handle); // just read it, so this IS the file
 		}
 		openProject(id);
-		setNotice(((entry && entry.dirty)
+		setOpenNotice(((entry && entry.dirty)
 			? (pc.lpn_status_already_open_dirty || 'That file is already open here as {name}, with changes you have not saved to it. This switched to it rather than opening a second copy. Use File, Revert if you want the version on disk instead.')
 			: (pc.lpn_status_already_open || 'That file is already open here as {name}, so this switched to it rather than opening a second copy.')
 		).replace(/\{name\}/g, projectDisplayName(entry || project)));
@@ -54657,7 +55153,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				entry.dirty = false;
 			}
 			saveIndex();
-			setNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name));
+			setOpenNotice((pc.lpn_status_file_opened || 'Opened {file}.').replace('{file}', handle.name));   // takes the place of importProject()'s sentence, saying it better
 		}
 		// A read-only open takes NO lock -- that is what makes it read-only, and taking one would
 		// contend with the person who already has the file.
@@ -55353,7 +55849,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				clearUndo();
 				holdLegendsOnPhone();
 				refreshAllFromDocument();
-				setNotice((pc.lpn_status_closed_opened || 'Closed {closed}. Now showing {opened}.')
+				refreshFollowersOnOpen();
+				setOpenNotice((pc.lpn_status_closed_opened || 'Closed {closed}. Now showing {opened}.')
 					.replace('{closed}', goneName)
 					.replace('{opened}', projectDisplayName(landed)));
 			} else {
@@ -61367,6 +61864,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (EngCalcs.lpnTimeArrived) { EngCalcs.lpnTimeArrived(); }
 			scheduleSolve();
 			if (backdrop) { buildBackdropImg(); }
+			refreshFollowersOnOpen();
 		} else if (!indexEntry(library.openId)) {
 			// **`!indexEntry()`, not `!library.openId`**: an id pointing at a project no longer in the
 			// library is not an open project, and treating it as one leaves the page with no tab at
@@ -62744,10 +63242,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					ok: breakPc.lpn_settings_table_yes || 'Yes', cancel: breakPc.lpn_settings_table_no || 'No' }, function (yes) {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					if (yes) { breakPipeAtPoint(breakLink, breakType, px0, py0, breakAt); }
+					if (yes) { markDemFollow(breakPipeAtPoint(breakLink, breakType, px0, py0, breakAt).node); }
 					// No places the node where the press was, unsnapped: a node left on the line and
 					// joined to nothing would look connected (Perry's review).
-					else { addNode(breakType, w.x, w.y); }
+					else { markDemFollow(addNode(breakType, w.x, w.y)); }
 				});
 				return;
 			}
@@ -62777,7 +63275,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (onNode && placeAt && placeAt.kind === 'node' && placeAt.node.type !== newType) {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					var stacked = addNode(newType, px0, py0), stackPc = EngCalcs.pageConfig || {};
+					var stacked = markDemFollow(addNode(newType, px0, py0)), stackPc = EngCalcs.pageConfig || {};
 					copySnapProvenance(placeAt, stacked);
 					setNotice(String(stackPc.lpn_snap_node_on_node ||
 						'{new} placed at the location of {target}. The two nodes are not connected.')
@@ -62795,7 +63293,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				} else {
 					saveUndoSnapshot();
 					logLpnFirstAction('element');
-					copySnapProvenance(placeAt, addNode(newType, px0, py0));
+					copySnapProvenance(placeAt, markDemFollow(addNode(newType, px0, py0)));
 				}
 			}
 			else if (mode === 'add-meter') {
@@ -63133,7 +63631,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!onNode) {
 				saveUndoSnapshot();
 				logLpnFirstAction('element');
-				onNode = addNode('junction', w.x, w.y).id;
+				onNode = markDemFollow(addNode('junction', w.x, w.y)).id;
 			}
 			setPendingLinkFrom(onNode);
 			chainTrail = [{ n: onNode, l: null }];
@@ -63145,7 +63643,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		saveUndoSnapshot();
 		logLpnFirstAction('element');
 		if (onNode) { node = nodeById(onNode); }
-		else { node = addNode('junction', w.x, w.y); }
+		else { node = markDemFollow(addNode('junction', w.x, w.y)); }
 		var made = addLink('pipe', pendingLinkFrom, node.id, []);
 		// A step after an Undo branches from where the chain stands, so the steps Undo took back
 		// (which Redo could still return) are dropped here and only here.
@@ -63305,6 +63803,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				v = p.it.v;
 				if (matchSame(v, c.get(dst))) { done[c.key] = true; return; }
+				if (c.refuses && c.refuses(dst, v)) { ctx.skip.pattern++; done[c.key] = true; return; }   // a pattern this project lacks: not written, not counted as changed, said in the report
 				ctx.before();
 				if (!panePresent(v) && !c.bool) { if (!paneWriteCellText(null, c, dst, '')) { return; } }
 				else { c.set(dst, v); }
@@ -63315,8 +63814,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// Paste the clipboard onto targets, a list of {kind,id}: one undo step, one solve, no question.
 	function pasteProperties(targets) {
+		demFollowPasting++;
+		try { return pastePropertiesRun(targets); } finally { demFollowPasting--; }
+	}
+	function pastePropertiesRun(targets) {
 		var pc = EngCalcs.pageConfig || {}, els, said, snapped = false, parts = [],
-			ctx = { changed: 0, skip: { breakdown: 0, valve: 0 },
+			ctx = { changed: 0, skip: { breakdown: 0, valve: 0, pattern: 0 },
 				before: function () { if (!snapped) { snapped = true; saveUndoSnapshot(); } } };
 		if (!propClip) { return; }
 		els = pasteTargets(targets).map(matchElOf);
@@ -63329,7 +63832,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			: String(pc.lpn_paste_done_many || 'Pasted properties of {id} to {m} elements. Values changed: {n}.').replace('{m}', String(els.length));
 		parts.push(said.replace('{id}', propClip.id).replace('{n}', String(ctx.changed)));
 		[['breakdown', 'lpn_paste_skip_breakdown', 'Not pasted: {n} (demand is a list of categories).'],
-			['valve', 'lpn_paste_skip_valve', 'Not pasted: {n} (the valve types differ).']].forEach(function (r) {
+			['valve', 'lpn_paste_skip_valve', 'Not pasted: {n} (the valve types differ).'],
+			['pattern', 'lpn_paste_skip_pattern', 'Not pasted: {n} (the pattern is not in this project).']].forEach(function (r) {
 			if (ctx.skip[r[0]]) { parts.push(String(pc[r[1]] || r[2]).replace('{n}', String(ctx.skip[r[0]]))); }
 		});
 		// A paste in a scenario is an ordinary edit there; an alternative it had to create is named.
@@ -65413,6 +65917,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		EngCalcs.lpnCrsLoad(function () {
 			refreshBasemap();
 			refreshMapStatus();
+			refreshDemFollowDoors();   // demFollowReady() is true only now: the Tables column, Properties tick, Find and Settings row appear
 		});
 	}
 	// **THE MAP COORDINATES LINE UNDER LENGTH** (Task 693, folded into 696). Derived, never chosen:
@@ -67989,17 +68494,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// it is a choice between two SOURCES and a checkbox beside a number box reads as a modifier
 		// of the number rather than a replacement for it.
 		//
-		// **THE ROW IS ABSENT WHERE THE OPTION CANNOT WORK** -- an XY project, or a deployment with
-		// no `EC_MAPBOX_TOKEN` -- which is the same gate the Map menu's own row used, and the same
-		// argument: a control that is visibly inert teaches nobody anything. rebuildSettingsBox()
-		// runs on a project switch, so the row appears and disappears with the project it is about.
-		if (projectLocatable() && mapboxToken() && EngCalcs.lpnTerrainFillFor) {
+		// **THE ROW IS THERE ONLY WHERE THE DEM CAN BE USED** (demFollowReady(): a project placed on the world map, Mapbox on this server), as Follow DEM's
+		// other doors are, or where the stored source already holds Follow DEM (so it can be changed back; the DEM values then cannot be chosen). Tom,
+		// 2026-12-19: *"I didn't ask for it to be on every project."*
+		if (demFollowReady() || (settings.defaults.nodeElevSource || 'value') === 'follow') {
 			var elevSrc = document.createElement('select');
 			[['value', pc.lpn_settings_elev_source_typed || 'Typed value'],
-				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM']].forEach(function (o) {
+				['dem', pc.lpn_settings_elev_source_dem || 'Mapbox DEM'],
+				['follow', pc.lpn_settings_elev_source_follow || 'Mapbox DEM, with Follow DEM']].forEach(function (o) {
 				var opt = document.createElement('option');
 				opt.value = o[0]; opt.textContent = o[1];
 				if (o[0] === (settings.defaults.nodeElevSource || 'value')) { opt.selected = true; }
+				else if (o[0] !== 'value' && !demFollowReady()) { opt.disabled = true; }
 				elevSrc.appendChild(opt);
 			});
 			// **AND THE NUMBER ABOVE GOES BLANK WHEN IT IS NOT THE SOURCE** (Tom, 2026-08-28: *"It
@@ -68012,14 +68518,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Disabled as well as blank, because an editable box that is ignored is worse than an
 			// empty one: it invites a number and then drops it.
 			function syncElevSource() {
-				var dem = elevSrc.value === 'dem';
+				var dem = elevSrc.value !== 'value';
 				if (elevInput) {
 					elevInput.disabled = dem;
 					elevInput.value = dem ? '' : trimNum(settings.defaults.nodeElev);
 				}
 			}
 			elevSrc.addEventListener('change', function () {
-				settings.defaults.nodeElevSource = elevSrc.value === 'dem' ? 'dem' : 'value';
+				settings.defaults.nodeElevSource = elevSrc.value === 'dem' || elevSrc.value === 'follow' ? elevSrc.value : 'value';
 				saveToStorage();
 				syncElevSource();
 			});
@@ -75617,16 +76123,17 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE COPY BOX IS NOT A FALLBACK NOBODY NEEDS.** navigator.clipboard is absent on a page served
 	// over plain http and refused where the gesture is not trusted, and a Copy button that silently
 	// does nothing is worse than no button. The question box hands over the same text, selected.
-	function libCopyOut(text) {
-		var pc = EngCalcs.pageConfig || {};
+	// `done` is called once the text IS on the clipboard (writeText resolved), never before; where it cannot be written the copy box opens instead.
+	function libCopyOut(text, done) {
+		var pc = EngCalcs.pageConfig || {},
+			box = function () { askDialog({ kind: 'copy', text: pc.lpn_library_curve_copy_manual || 'Copy these points', value: text }); };
 		try {
 			if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-				navigator.clipboard.writeText(text);
-				return true;
+				navigator.clipboard.writeText(text).then(function () { if (done) { done(); } }, box);
+				return;
 			}
 		} catch (e) { /* fall through to the prompt */ }
-		askDialog({ kind: 'copy', text: pc.lpn_library_curve_copy_manual || 'Copy these points', value: text });
-		return false;
+		box();
 	}
 	/**
 	 * The grid itself. One row per point, two columns, a remove control per row, and one blank row
@@ -77000,7 +77507,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			for (i = 0; i < n.childNodes.length; i++) {
 				k = n.childNodes[i];
 				if (k.nodeType === 3) { if (/\S/.test(k.nodeValue)) { leaf = k; } }
-				else if (k.nodeType === 1 && !/(^| )ec-tip( |$)/.test(k.className || '')) { walk(k); }
+				else if (k.nodeType === 1 && !/(^| )(ec-tip|lpn-gtick)( |$)/.test(k.className || '')) { walk(k); }
 			}
 		}(nameEl));
 		if (!leaf) { return; }
@@ -77772,14 +78279,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function propDisplayValue(prop, v) {
 		return (prop === 'emitter' && typeof v === 'number') ? emitterToDisplay(v) : v;
 	}
-	function overrideMarker(fields, el, prop, format) {
+	// `also`: a second property whose override rides on the same mark (Follow DEM beside Elevation: one row, one mark, both held or released).
+	function overrideMarker(fields, el, prop, format, also) {
+		var props = [prop].concat(also && isOverridable(el, also) ? [also] : []);
 		if (!el || !isOverridable(el, prop)) { return; }
 		ovmGutter(fields, {
-			el: el, props: [prop], on: !inBaseFor(categoryOf(prop, elGroup(el))) && hasOverride(el, prop), cats: [categoryOf(prop, elGroup(el))],
+			el: el, props: props, on: !inBaseFor(categoryOf(prop, elGroup(el))) && props.some(function (p) { return hasOverride(el, p); }), cats: [categoryOf(prop, elGroup(el))],
 			// The hollow dot records the value the field is ALREADY showing: a claim about intent, not
 			// an edit, so it changes no number by itself.
-			set: function () { setOverride(el, prop, effective(el, prop)); },
-			clear: function () { clearOverride(el, prop); },
+			set: function () { props.forEach(function (p) { setOverride(el, p, effective(el, p)); }); },
+			clear: function () { props.forEach(function (p) { clearOverride(el, p); }); },
 			line: function () { return inheritedLine(function () { return (format || formatPropValue)(propDisplayValue(prop, effective(el, prop))); }); }
 		});
 	}
@@ -77852,7 +78361,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (ov) { valueWarnPaint(label, valueWarnText(ov.prop, ov.el, v0)); }
 		fields.appendChild(label);
 		fields.appendChild(document.createElement('br'));
-		if (ov) { overrideMarker(fields, ov.el, ov.prop); }   // and see completeEdit() on the setter
+		if (ov) { overrideMarker(fields, ov.el, ov.prop, undefined, ov.also); }   // and see completeEdit() on the setter
 		return label;
 	}
 	// Same as unitNumberField(), but the value may be BLANK, meaning "follow whatever this field
@@ -78027,6 +78536,60 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	/**
+	 * **THE FOLLOW DEM TICK, ON THE ELEVATION ROW'S LABEL LINE** (Task 867; Tom, 2026-12-16: "a tick on the Elevation row"). Box first, then
+	 * words, as closedField(), put inside the Elevation label before its box, so the row reads `Elevation (ft)  [ ] Follow DEM` and the box
+	 * wraps beneath when the line is full (gpRow() sends the tick to the name cell). The row's one override mark covers both properties
+	 * (`also` in unitNumberField()). The Elevation box is never greyed by it: typing a number clears the tick (setProp()). Shown where the
+	 * DEM can be read, or where any node already follows (demFollowDoor()), as the Tables column and Settings row are. Absent for a reservoir and for a node a Well owns, which never follow.
+	 */
+	function demFollowAlso(n) { return (demFollowDoor() && nodeCanDemFollow(n)) ? 'demFollow' : undefined; }
+	var demFollowBoxSeq = 0;
+	// The Elevation label's one `?`: where the row shows the tick it carries the Follow DEM tip (after the row's own tip, a tank's, as a second sentence), so touch can reach it.
+	function demFollowLabelTip(n, own) {
+		var pc = EngCalcs.pageConfig || {}, t;
+		if (!demFollowAlso(n)) { return own; }
+		t = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
+		return own ? own + ' ' + t : t;
+	}
+	function demFollowTick(elevLabel, n, nodeId) {
+		var pc = EngCalcs.pageConfig || {}, wrap, input, text, on, box;
+		if (!elevLabel || !demFollowAlso(n)) { return; }
+		on = nodeDemFollowing(n);
+		wrap = document.createElement('span');
+		wrap.className = 'lpn-gtick';
+		input = document.createElement('input');
+		text = document.createElement('span');
+		input.type = 'checkbox';
+		input.className = 'lpn-dem-follow';
+		input.checked = on;
+		input.addEventListener('change', function () {
+			saveUndoSnapshot();
+			demFollowSet(n, input.checked);
+			afterPropertyEdit(n);   // the save, the override ring, the Custom values count and the Tables, as every other popup commit
+			refreshPopupIfOpen();
+		});
+		// No `?` of its own: the Elevation label carries the one. The tip rides on the box and its words as a name tip.
+		setFieldLabel(text, pc.lpn_field_dem_follow || 'Follow DEM');
+		input.title = text.title = wrap.title = pc.lpn_field_dem_follow_tip || 'When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
+		// The words toggle the tick; the `?` stays a tip.
+		text.addEventListener('click', function (e) {
+			if (e.target && e.target.closest && e.target.closest('.ec-tip')) { return; }
+			e.preventDefault();
+			input.click();
+		});
+		wrap.appendChild(input);
+		wrap.appendChild(document.createTextNode(' '));
+		wrap.appendChild(text);
+		box = elevLabel.querySelector('input[type=number]');
+		// The checkbox comes before the number box inside the same <label>, so without `for` the label's control would be the
+		// checkbox and a click on "Elevation" would toggle Follow DEM (and read the DEM over the elevation).
+		if (box) { if (!box.id) { box.id = 'lpn-elev-box-' + (++demFollowBoxSeq); } elevLabel.htmlFor = box.id; }
+		// Typing an Elevation clears Follow DEM in the model (setProp); the box follows at once. This listener is added after
+		// unitNumberField()'s own, so it runs once the typed number is stored.
+		if (box) { box.addEventListener('change', function () { input.checked = nodeDemFollowing(n); }); }
+		elevLabel.insertBefore(wrap, box || null);
+	}
+	/**
 	 * **TWO BUTTONS UNDER ELEVATION: Sample DEM, and Use DEM** (ROADMAP Task 542).
 	 *
 	 * **THIS IS THE THIRD SHAPE AND TOM SPECIFIED IT** (2026-08-29): *"Since we have (a)
@@ -78057,8 +78620,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * ABSENT WHERE IT CANNOT WORK — an XY project, or no `EC_MAPBOX_TOKEN` — the same gate every
 	 * other door to this feature uses.
 	 */
-	function elevationDemRow(fields, n, nodeId, setElev) {
-		var pc = EngCalcs.pageConfig || {}, wrap, sample, use, said, m, shown;
+	function elevationDemRow(fields, n, nodeId, setElevTyped) {
+		var pc = EngCalcs.pageConfig || {}, wrap, sample, use, said, m, shown,
+			setElev = function (v) { demReadWrite(function () { setElevTyped(v); }); };
 		if (!projectLocatable() || !mapboxToken() || !EngCalcs.lpnTerrainSample) { return; }
 		wrap = document.createElement('div');
 		wrap.className = 'lpn-elev-dem';
@@ -79184,6 +79748,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		renameOverrides('node', oldId, newId);
 		paneFilterRenamed('node', oldId, newId);
+		paneOrderRenamed('node', oldId, newId);
 		nodeEls[newId] = nodeEls[oldId]; delete nodeEls[oldId];
 		incidentLinks[newId] = incidentLinks[oldId]; delete incidentLinks[oldId];
 		labelsByAnchor[newId] = labelsByAnchor[oldId]; delete labelsByAnchor[oldId];
@@ -79232,6 +79797,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		renameOverrides('link', oldId, newId);
 		paneFilterRenamed('link', oldId, newId);
+		paneOrderRenamed('link', oldId, newId);
 		// **NOTHING FOLLOWS A LINK RENAME ANY MORE** (Task 586). It used to: `curveRef` named ANOTHER
 		// PUMP to copy points from, so renaming that pump silently emptied the borrower's curve. A
 		// curve is a document object now and both pumps name IT, so a link's name is nobody else's
@@ -79511,10 +80077,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function tankElevationRows(fields, n, nodeId, own, door) {
 		var pc = EngCalcs.pageConfig || {}, eu = ' (' + unitLabel('lpn_u_elevhead') + ')', W = door ? viaOwnerDoor : function (f) { return f(); }, base;
 		if (!door) {
-			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
 				function () { return effective(n, 'elev'); },
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); refreshPopupIfOpen(); },
-				pc.lpn_tank_ground_elev_tip, { el: n, prop: 'elev' });
+				demFollowLabelTip(n, pc.lpn_tank_ground_elev_tip), { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 		}
 		if (own === false && !door) {
@@ -79751,8 +80317,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// head and no elevation, and a pressure row reading 0 asserts what the file never said.
 			reservoirResultFields(fields, n);
 		} else {
-			unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
-				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, undefined, { el: n, prop: 'elev' });
+			demFollowTick(unitNumberField(fields, pc.lpn_field_elev || 'Elevation', 'lpn_u_elevhead',
+				function () { return effective(n, 'elev'); }, function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); }, demFollowLabelTip(n, undefined), { el: n, prop: 'elev', also: demFollowAlso(n) }), n, nodeId);
 			elevationDemRow(fields, n, nodeId,
 				function (v) { setProp(n, 'elev', v); updateNode(nodeId, true); });
 			// **THERE IS NO PLAIN Base demand / Demand pattern FIELD ANY MORE** (Task 553, Tom
@@ -81244,7 +81810,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		roughness: 'lpn_field_roughness_tip', km: 'lpn_field_km_short_tip', length: 'lpn_field_length_slope_tip', diameter: 'lpn_field_pipetype_tip', typeId: 'lpn_field_pipetype_tip',
 		fittingsId: 'lpn_field_fittings_tip', axis1: 'lpn_field_coord_tip', axis2: 'lpn_field_coord_tip', allZoom: 'lpn_field_text_all_zoom_tip', anchor: 'lpn_field_text_attached_tip',
 		bottomElev: 'lpn_field_tank_base_elev_tip', level: 'lpn_field_tank_level_short_tip', minLevel: 'lpn_field_tank_minlevel_short_tip', maxLevel: 'lpn_field_tank_maxlevel_short_tip',
-		tankDiameter: 'lpn_field_tank_diameter_tip', minVolume: 'lpn_field_tank_minvol_tip', overflow: 'lpn_field_tank_overflow_tip', demand: 'lpn_demand_tip', fireFlow: 'lpn_ff_required_node_tip', initQuality: 'lpn_quality_initial_tip',
+		tankDiameter: 'lpn_field_tank_diameter_tip', minVolume: 'lpn_field_tank_minvol_tip', overflow: 'lpn_field_tank_overflow_tip', demFollow: 'lpn_field_dem_follow_tip', demand: 'lpn_demand_tip', fireFlow: 'lpn_ff_required_node_tip', initQuality: 'lpn_quality_initial_tip',
 		sourceType: 'lpn_source_type_tip', sourceQuality: 'lpn_source_quality_tip', sourcePattern: 'lpn_source_pattern_tip', mixingModel: 'lpn_mixing_model_tip', mixingFraction: 'lpn_mixing_fraction_tip',
 		curveId: 'lpn_pump_curve_source_tip', efficCurveId: 'lpn_pump_effic_curve_tip', energyPrice: 'lpn_energy_price_tip', energyPattern: 'lpn_energy_price_pattern_tip', power: 'lpn_field_pump_power_tip'   // the pump's curves, price and price pattern carry the `?` one pump's Properties gives them
 	};
@@ -81302,10 +81868,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// close would set a shared value onto elements the user never meant to change.
 			if (v === was) { return; }
 			if (!paneParseCellText(c, v).ok) { input.value = was; return; }
+			// A column that refuses the value for some elements (a pattern this project lacks) writes to the others only, and says which was refused;
+			// where it refuses all there is no snapshot and nothing changes.
+			var refusedHere = c.refuses ? els.filter(function (el) { return c.refuses(el, String(v).trim()); }) : [], target = els.filter(function (el) { return refusedHere.indexOf(el) < 0; });
+			if (!target.length) { input.value = was; setNotice(paneRefsSentence([String(v).trim()])); return; }
 			// ONE SNAPSHOT FOR THE WHOLE ROW, so undo takes back the act the user performed
 			// rather than the last of forty writes it was made of.
 			saveUndoSnapshot();
-			els.forEach(function (el) { if (paneWriteCellText(null, c, el, v)) { n++; } });
+			target.forEach(function (el) { if (paneWriteCellText(null, c, el, v)) { n++; } });
 			was = v;
 			if (c.bool) { input.indeterminate = false; }
 			// A property the element is DRAWN from (presence, the words) redraws each element, as
@@ -81315,7 +81885,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// edit whose reach is invisible is the one gesture on this page that can quietly be
 			// wrong about four hundred elements.
 			setNotice(String(pc.lpn_multi_applied || 'Set {prop} on {n}.')
-				.replace('{prop}', paneHeadingText(c)).replace(/\{n\}/g, String(n)));
+				.replace('{prop}', paneHeadingText(c)).replace(/\{n\}/g, String(n)) + (refusedHere.length ? ' ' + paneRefsSentence([String(v).trim()]) : ''));
 			refreshPaneIfOpen();
 			refreshSelection();
 		});
@@ -82398,7 +82968,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// georeferencing wizard's deferred push included) -- a redo after a fresh edit would paste an
 	// abandoned branch of history over it.
 	var redoStack = [];
+	var undoPushSerial = 0, undoRestoreGen = 0;   // Task 867: what a pending follower refill checks to know an edit or an undo came between
 	function pushUndoSnapshot(snap) {
+		undoPushSerial++;
 		redoStack.length = 0;
 		pushBounded(undoStack, snap);
 	}
@@ -82427,6 +82999,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function undo() {
 		if (undoStack.length === 0) { return; }
 		var snap = undoStack.pop();
+		// The report of a paste is no longer true once the paste is undone.
+		if (panePastedNotice && lastNoticeText === panePastedNotice) { setNotice(''); }
+		panePastedNotice = null;
+		panePasteTerrain = null;
 		pushBounded(redoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
 		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
@@ -82437,6 +83013,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		pushBounded(undoStack, counterSnapshot(snap));
 		restoreUndoSnapshot(snap);
 		if (snap.reversedLinks) { negateStoredFlows(snap.reversedLinks); }
+		// A follower redone to a place its elevation was not read for (Undo came before the refill arrived) is refilled. No undo push is made, so the refill joins the redone step.
+		doc.nodes.forEach(function (n) {
+			var at = terrainReadAt[n.id], ll = at !== undefined ? nodeLonLat(n) : null;
+			if (ll && at !== ll.lon + ',' + ll.lat && nodeDemFollowing(n) && !assemblyOfNode(n.id)) { queueTerrainForFollower(n.id); }
+		});
 	}
 	// The state being left, recorded the same way `snap` was: a snapshot carrying the whole
 	// `project` (Delete network's) is answered by one that carries it too, so Redo drops again
@@ -82444,6 +83025,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function counterSnapshot(snap) {
 		var back = makeUndoSnapshot();
 		if (snap.reversedLinks) { back.reversedLinks = snap.reversedLinks; }
+		if (snap.restoreRenames) { back.restoreRenames = snap.restoreRenames.slice().reverse().map(function (r) { return [r[0], r[2], r[1]]; }); }
 		if (snap.project) { back.project = JSON.parse(JSON.stringify(project)); }
 		if (snap.settingPaths) {
 			back.settingPaths = snap.settingPaths.map(function (e) { return { path: e.path, value: settingProjectGet(e.path) }; });
@@ -82483,7 +83065,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 	}
 	// Puts the page back to one snapshot, for undo() and redo() alike.
+	// **AN UNDONE RENAME PUTS THE ROW BACK WHERE IT WAS**, as the rename kept it (paneOrderRenamed()). Each rename is written on the undo step it belongs
+	// to (the one its edit just took) as the re-keying that restoring that step needs, last rename first; the Redo step gets the same list turned round.
+	var undoReplaying = false;
+	function undoNoteRename(group, oldId, newId) {
+		var top = undoStack[undoStack.length - 1];
+		if (undoReplaying || !top) { return; }
+		(top.restoreRenames = top.restoreRenames || []).unshift([group, newId, oldId]);
+	}
+	function undoReplayRenames(list) {
+		undoReplaying = true;
+		try { (list || []).forEach(function (r) { paneOrderRenamed(r[0], r[1], r[2]); }); } finally { undoReplaying = false; }
+	}
 	function restoreUndoSnapshot(snap) {
+		undoRestoreGen++;   // a refill still on its way was for a state that is gone
 		// **UNDOING A MOVE IS ALSO A MOVE THE USER CANNOT SEE**, and it is the one other place a
 		// junction changes position without the pointer being on it -- so it gets the same mark the
 		// drag gets. Read BEFORE the document is replaced, compared AFTER buildDom() has rebuilt the
@@ -82495,6 +83090,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		doc.nodes.forEach(function (n) { wasAt[n.id] = nodeDrawX(n) + ',' + nodeDrawY(n); });
 		doc = snap.state.doc;
 		scenarios = snap.state.scenarios;
+		undoReplayRenames(snap.restoreRenames);
 		// A step that put back a scenario's own setting (a Clear override in the Settings box or
 		// table, a held view) redraws what a setting edit redraws, as a project setting's step does.
 		scnSettingsChanged = scenarioSettingsSignature() !== scnSettingsWere;
@@ -84305,6 +84901,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function setWarning(text) { tellDialog(text, 'warning'); }
 	function tellNotice(text) { tellDialog(text, 'notice'); }
 	var lastNoticeText = '';   // what setNotice() last put up, so a later notice is never taken back by mistake
+	// **TWO NOTICES FROM ONE OPENING BOTH STAY ON SCREEN** (Task 867): opening a file as a copy says so after an await, and the Follow DEM
+	// refresh says how many elevations it updated after its tile read; whichever came second used to wipe the first. Each speaks through
+	// this door, which joins the sentences said for the same open project.
+	// Only while the first is still showing: a later opening of the same project starts afresh.
+	var openNoticeParts = { proj: null, parts: [], t: 0 };
+	// `supersede`: this sentence says what the last one said, better, so it takes its place.
+	// Every sentence but the Follow DEM count (`kind` 'count') says how the project arrived; a later one (Opened {file}. after importProject()'s, the copy's after
+	// both) takes its place rather than repeating the file name, and the Follow DEM count stays wherever it fell.
+	function setOpenNotice(text, kind) {
+		var now = Date.now(), i, opening = kind !== 'count';
+		if (openNoticeParts.proj !== project || now - openNoticeParts.t > STATUS_NOTICE_MS) { openNoticeParts = { proj: project, parts: [], t: now }; }
+		for (i = 0; opening && i < openNoticeParts.parts.length; i++) {
+			if (openNoticeParts.parts[i].opening) { openNoticeParts.parts[i] = { text: text, opening: true }; break; }
+		}
+		if (!opening || i === openNoticeParts.parts.length) { openNoticeParts.parts.push({ text: text, opening: !!opening }); }
+		setNotice(openNoticeParts.parts.map(function (q) { return q.text; }).join(' '));
+	}
 	function setNotice(text) {
 		if (statusNoticeTimer) { clearTimeout(statusNoticeTimer); statusNoticeTimer = null; }
 		// **EVERY NOTICE IS KEPT BEFORE IT IS SHOWN** (Task 704). This is the one door 66 call
@@ -93739,7 +94352,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// string live in that file.
 	if (EngCalcs.lpnTerrainInit) {
 		EngCalcs.lpnTerrainInit({
-			locatable: projectLocatable, token: mapboxToken, notice: setNotice,
+			locatable: projectLocatable, token: mapboxToken, notice: terrainSeamNotice,
 			fill: terrainFillElevations,
 			scenarioSentence: demScenarioSentence,
 			receipt: tellNotice,

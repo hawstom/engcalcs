@@ -278,7 +278,7 @@ function nodeOf(id) { return L.getDoc().nodes.filter(n => n.id === id)[0]; }
 		// `fireFlow` joined them with Task 530 -- a junction's own required fire flow is an INPUT
 		// this tool can set in bulk, which is the whole point of giving a district one number.
 		// `emitter` joined them with Task 708 (gap #3); `axis1`/`axis2` joined them with gap #7,
-		// last because nodeCoordReplaceSpecs() is concatenated after everything else.
+		// Follow DEM is not a property here (Task 867): it is a source of Elevation, offered where the DEM can be used. `axis1`/`axis2` are last because nodeCoordReplaceSpecs() is concatenated after everything else.
 		JSON.stringify(L.specFields('junction')) === JSON.stringify(['elev', 'demand', 'fireFlow', 'emitter', 'desc', 'tag', 'axis1', 'axis2']),
 		JSON.stringify(L.specFields('junction')));
 	// **RESULTS ARE SEARCHABLE AND NOT WRITABLE.** Pressure is printed on the map, so it is a

@@ -271,7 +271,7 @@ A geographic project knows where every node is, so the one number a designer oth
 hand — junction by junction, off a contour map — can be read instead. `js/lpn-terrain.js` holds the
 whole of it.
 
-**IT IS TWO ORDINARY CONTROLS AND NOT A MENU ROW, since Task 542.** It shipped in 2026-08 as a row
+**IT IS ORDINARY CONTROLS, THREE DOORS, AND NOT A MENU ROW, since Task 542.** It shipped in 2026-08 as a row
 under the View menu (which became Map under Task 543), and Tom pressed it and wrote the defect
 himself: *"To be honest, I did not expect nor necessarily welcome what I got. I was just a
 dilettante pushing a cool new button that I found."* One press filled every blank elevation on the
@@ -283,6 +283,10 @@ whole drawing. It is now:
 - **`From Mapbox DEM` as the New-value source in Find and replace**, offered only when the property
   being changed is Elevation. The user has already chosen the set, and Replace already owns the
   preview and the single undo step.
+
+- **The `Follow DEM` tick on a node** (Task 867): in Properties under Elevation, a Tables column, a row in Find and replace.
+  Ticking reads the DEM at once; a move refills a ticked node; typing an Elevation clears the tick. The Elevation source
+  setting's third value only ticks new nodes. `dev/lpn-rulings.md`.
 
 - **`Read DEM` and `Use DEM` under Elevation in the node popup** (Task 542's third shape). One node,
   read before anything is overwritten.

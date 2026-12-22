@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='အမျိုးမျိုး';
 $ec_lang['lpn_multi_applied']='{n} ခုပေါ်တွင် {prop} ကို သတ်မှတ်ခဲ့သည်။';
 $ec_lang['lpn_multi_no_fields']='ဤနေရာတွင် ၎င်းတို့ အတူတကွ သတ်မှတ်နိုင်သော အရာ တစ်ခုမျှ မရှိပါ။';
 $ec_lang['lpn_pane_pasted']='ကူးထည့်ခဲ့သော ဆဲလ်များ ({n})။ မပြောင်းလဲသော ဆဲလ်များ ({skipped})။';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='ကူးထည့်ခဲ့သော အတန်းများ ({n})။ ကွန်ရက်သို့ ထည့်သွင်းသော အတန်းများ ({created})။';
-$ec_lang['lpn_pane_pasted_rows_skipped']='ကူးထည့်ခဲ့သော အတန်းများ ({n})။ ကွန်ရက်သို့ ထည့်သွင်းသော အတန်းများ ({created})။ မပြောင်းလဲသော ဆဲလ်များ ({skipped})။';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='ဤနေရာကို ရွေးချယ်ပြီး spreadsheet မှ အတန်းများကို ကူးထည့်၍ ထည့်ပါ။';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='ဇယားအဆုံးတွင် အတန်းအသစ်များအဖြစ် ကူးထည့်ရန်';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='ကူးယူထားသော အတန်းများကို ဤဇယား၏ အောက်ခြေတွင် ထည့်ရန် Ctrl+V ကို နှိပ်ပါ။ ပယ်ဖျက်ရန် Esc ကို နှိပ်ပါ။';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='ဤကူးထည့်မှုရှိ အတန်းများ ({n})။ ဇယားထဲတွင် ဝင်ဆံ့သော အတန်းများ ({fit})။ ကျန်အတန်းများ ({extra}) ကို အောက်ခြေတွင် အတန်းအသစ်များအဖြစ် ထည့်မလား။';
-$ec_lang['lpn_pane_paste_overflow_add']='အတန်းများ ({extra}) ထည့်ရန်';
-$ec_lang['lpn_pane_paste_overflow_fit']='ဝင်ဆံ့သော အတန်းများ ({fit}) ကိုသာ ကူးထည့်ရန်';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='ဤကူးထည့်မှုရှိ အတန်းများ ({n})။ ဇယားထဲတွင် ဝင်ဆံ့သော အတန်းများ ({fit})။ ကျန်အတန်းများ ({extra}) ကို အတန်းအသစ်များအဖြစ် ထည့်၍မရပါ - {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='မကိုက်ညီသော ID များ ({n})။ မည်သို့ပင်ဖြစ်စေ ကူးထည့်မလား။';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='ရေတင်စက် မျဉ်းကွေ�
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='ဇယား ကော်လံများ အကူအညီ';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>ခေါင်းစီးကို နှိပ်ပါ</td><td>ကော်လံကို ရွေးချယ်ရန်</td></tr><tr><td>အခြားခေါင်းစီးကို Ctrl+click (သို့) Shift+click နှိပ်ပါ</td><td>ကော်လံ ရွေးချယ်မှုကို ထပ်ထည့်ရန် (သို့) ချဲ့ရန်</td></tr><tr><td>ဖိဆွဲပါ (သို့) right-click (သို့) ⋮ မီနူးရှိ <strong>ကော်လံများ စီမံရန်…</strong> ကို သုံးပါ</td><td>ရွေးထားသော ကော်လံ(များ)ကို ရွှေ့ရန် (စီစဉ်ပြန်ရန်)</td></tr><tr><td>ခေါင်းစီး၏ ထောင့်အပေါ်ကို ကာဆာထားပါ၊ (သို့) ခေါင်းစီးထဲသို့ ရွေးချယ် (သို့) Tab ဖြင့် ဝင်ပါ</td><td>မီနူး ⋮ နှင့် စီမြှားညွှန်။</td></tr><tr><td>ခေါင်းစီးကို right-click နှိပ်ပါ (သို့) ခေါင်းစီး၏ ညာဘက်အပေါ်ထောင့်ရှိ ⋮ မီနူး</td><td>ဖျောက်ရန်၊ <strong>အားလုံး ပြရန်</strong>၊ (သို့) မြင်နိုင်မှုနှင့် အစီအစဉ်ကို စီမံရန်</td></tr><tr><td>ခေါင်းစီး၏ ညာဘက်အပေါ်ထောင့်ရှိ မြှားသင်္ကေတ</td><td>ကော်လံအလိုက် စီရန်</td></tr><tr><td>Right-click၊ ခေါင်းစီး၏ ညာဘက်အပေါ်ထောင့်ရှိ ⋮ မီနူး၊ (သို့) Ctrl+Shift+V</td><td><strong>ဇယားအဆုံးတွင် အတန်းအသစ်များအဖြစ် ကူးထည့်ရန်</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>ခေါင်းစီးကို နှိပ်ပါ</td><td>ကော်လံကို ရွေးချယ်ရန်</td></tr><tr><td>အခြားခေါင်းစီးကို Ctrl+click (သို့) Shift+click နှိပ်ပါ</td><td>ကော်လံ ရွေးချယ်မှုကို ထပ်ထည့်ရန် (သို့) ချဲ့ရန်</td></tr><tr><td>ဖိဆွဲပါ (သို့) right-click (သို့) ⋮ မီနူးရှိ <strong>ကော်လံများ စီမံရန်…</strong> ကို သုံးပါ</td><td>ရွေးထားသော ကော်လံ(များ)ကို ရွှေ့ရန် (စီစဉ်ပြန်ရန်)</td></tr><tr><td>ခေါင်းစီး၏ ထောင့်အပေါ်ကို ကာဆာထားပါ၊ (သို့) ခေါင်းစီးထဲသို့ ရွေးချယ် (သို့) Tab ဖြင့် ဝင်ပါ</td><td>မီနူး ⋮ နှင့် စီမြှားညွှန်။</td></tr><tr><td>ခေါင်းစီးကို right-click နှိပ်ပါ (သို့) ခေါင်းစီး၏ ညာဘက်အပေါ်ထောင့်ရှိ ⋮ မီနူး</td><td>ဖျောက်ရန်၊ <strong>အားလုံး ပြရန်</strong>၊ (သို့) မြင်နိုင်မှုနှင့် အစီအစဉ်ကို စီမံရန်</td></tr><tr><td>ခေါင်းစီး၏ ညာဘက်အပေါ်ထောင့်ရှိ မြှားသင်္ကေတ</td><td>ကော်လံအလိုက် စီရန်</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='ဇယား ကီးဘုတ် ဖြတ်လမ်းများ';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>မြှားခလုတ်များ</td><td>ရွှေ့ရန်။</td></tr><tr><td>Tab, Enter</td><td>ထည့်သွင်းမှုကို ပြီးဆုံးပြီး ဆဲလ်တစ်ခု ဘေးသို့ (Tab) သို့မဟုတ် အောက်သို့ (Enter) ရွှေ့ရန်။</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>ဆဲလ်တစ်ခု နောက်သို့ (Shift+Tab) သို့မဟုတ် အပေါ်သို့ (Shift+Enter) ရွှေ့ရန်။</td></tr><tr><td>Shift+မြှားခလုတ်များ</td><td>ရွေးချယ်မှုကို ချဲ့ရန်။</td></tr><tr><td>Ctrl+C</td><td>ရွေးချယ်ထားသည်ကို ကူးယူရန်။</td></tr><tr><td>Ctrl+D</td><td>ရွေးချယ်ထားသည်ကို ၎င်း၏ထိပ်ဆုံးအတန်းမှ အောက်သို့ ဖြည့်ရန်။</td></tr><tr><td>Ctrl+Enter</td><td>ရွေးချယ်ထားသည်ကို လက်ရှိဆဲလ်၏ တန်ဖိုးဖြင့် ဖြည့်ရန်။</td></tr><tr><td>Ctrl+A</td><td>ဇယားတစ်ခုလုံးကို ရွေးချယ်ရန်။</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>ဇယားအဆုံးတွင် အတန်းအသစ်များအဖြစ် ကူးထည့်ရန်</strong>။</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>ဇယား သို့မဟုတ် ဂရပ် ဖြစ်စေ နောက် သို့မဟုတ် ယခင် တဘ်သို့ ပြောင်းရန်။</td></tr><tr><td><strong>Delete</strong></td><td>လက်ရှိဆဲလ်ကို ရှင်းလင်းရန်။ ရွေးထားသော အပိုင်းအခြားကို ရှင်းရန် ညာဘက်ကလစ်နှိပ်ပြီး <strong>ဖျက်ရန်</strong> ကို ရွေးပါ။</td></tr><tr><td>F2</td><td>ဆဲလ်တစ်ခုကို တည်းဖြတ်ရန် ဖွင့်ရန်။</td></tr><tr><td>Esc</td><td>တည်းဖြတ်မှုကို <strong>ပယ်ဖျက်ရန်</strong>။</td></tr></tbody></table>';
+// Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>မြှားခလုတ်များ</td><td>ရွှေ့ရန်။</td></tr><tr><td>Tab, Enter</td><td>ထည့်သွင်းမှုကို ပြီးဆုံးပြီး ဆဲလ်တစ်ခု ဘေးသို့ (Tab) သို့မဟုတ် အောက်သို့ (Enter) ရွှေ့ရန်။</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>ဆဲလ်တစ်ခု နောက်သို့ (Shift+Tab) သို့မဟုတ် အပေါ်သို့ (Shift+Enter) ရွှေ့ရန်။</td></tr><tr><td>Shift+မြှားခလုတ်များ</td><td>ရွေးချယ်မှုကို ချဲ့ရန်။</td></tr><tr><td>Ctrl+C</td><td>ရွေးချယ်ထားသည်ကို ကူးယူရန်။</td></tr><tr><td>Ctrl+D</td><td>ရွေးချယ်ထားသည်ကို ၎င်း၏ထိပ်ဆုံးအတန်းမှ အောက်သို့ ဖြည့်ရန်။</td></tr><tr><td>Ctrl+Enter</td><td>ရွေးချယ်ထားသည်ကို လက်ရှိဆဲလ်၏ တန်ဖိုးဖြင့် ဖြည့်ရန်။</td></tr><tr><td>Ctrl+A</td><td>ဇယားတစ်ခုလုံးကို ရွေးချယ်ရန်။</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>ဇယား သို့မဟုတ် ဂရပ် ဖြစ်စေ နောက် သို့မဟုတ် ယခင် တဘ်သို့ ပြောင်းရန်။</td></tr><tr><td><strong>Delete</strong></td><td>လက်ရှိဆဲလ်ကို ရှင်းလင်းရန်။ ရွေးထားသော အပိုင်းအခြားကို ရှင်းရန် ညာဘက်ကလစ်နှိပ်ပြီး <strong>ဖျက်ရန်</strong> ကို ရွေးပါ။</td></tr><tr><td>F2</td><td>ဆဲလ်တစ်ခုကို တည်းဖြတ်ရန် ဖွင့်ရန်။</td></tr><tr><td>Esc</td><td>တည်းဖြတ်မှုကို <strong>ပယ်ဖျက်ရန်</strong>။</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

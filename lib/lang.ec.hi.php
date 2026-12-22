@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='विभिन्न';
 $ec_lang['lpn_multi_applied']='{n} पर {prop} सेट किया गया।';
 $ec_lang['lpn_multi_no_fields']='इनमें कुछ भी ऐसा नहीं है जिसे यहाँ एक साथ सेट किया जा सके।';
 $ec_lang['lpn_pane_pasted']='पेस्ट किए गए सेल ({n})। न बदले गए सेल ({skipped})।';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='पेस्ट की गई पंक्तियाँ ({n})। नेटवर्क में जोड़ी गई पंक्तियाँ ({created})।';
-$ec_lang['lpn_pane_pasted_rows_skipped']='पेस्ट की गई पंक्तियाँ ({n})। नेटवर्क में जोड़ी गई पंक्तियाँ ({created})। न बदले गए सेल ({skipped})।';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='इस क्षेत्र को चुनें और पंक्तियाँ जोड़ने के लिए स्प्रेडशीट से पेस्ट करें।';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='तालिका के अंत में नई पंक्तियों के रूप में पेस्ट करें';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='कॉपी की गई पंक्तियों को इस तालिका के नीचे जोड़ने के लिए Ctrl+V दबाएँ। रद्द करने के लिए Esc दबाएँ।';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='इस पेस्ट में पंक्तियाँ ({n})। तालिका में समाने वाली पंक्तियाँ ({fit})। बाकी पंक्तियों ({extra}) को नीचे नई पंक्तियों के रूप में जोड़ें?';
-$ec_lang['lpn_pane_paste_overflow_add']='पंक्तियाँ जोड़ें ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='केवल समाने वाली पंक्तियाँ पेस्ट करें ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='इस पेस्ट में पंक्तियाँ ({n})। तालिका में समाने वाली पंक्तियाँ ({fit})। बाकी पंक्तियों ({extra}) को नई पंक्तियों के रूप में नहीं जोड़ा जा सकता: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='मेल न खाने वाली ID ({n})। फिर भी पेस्ट करें?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='पंप कर्व <strong>जल</strong>, <st
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='तालिका कॉलम सहायता';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>शीर्षक पर क्लिक करें</td><td>कॉलम चुनें</td></tr><tr><td>किसी अन्य शीर्षक पर Ctrl+click या Shift+click करें</td><td>कॉलम चयन जोड़ें या बढ़ाएँ</td></tr><tr><td>खींचें या राइट-क्लिक या ⋮ मेनू में <strong>कॉलम प्रबंधित करें…</strong> का उपयोग करें</td><td>चयनित कॉलम को स्थानांतरित करें (क्रम बदलें)</td></tr><tr><td>शीर्षक के ऊपरी कोने पर होवर करें, या किसी शीर्षक को चुनें या उसमें Tab करें</td><td>मेनू ⋮ और क्रमबद्ध तीर।</td></tr><tr><td>शीर्षक पर राइट-क्लिक करें या शीर्षक के ऊपरी दाएँ कोने में ⋮ मेनू</td><td>छिपाएँ, <strong>सभी दिखाएँ</strong>, या दृश्यता और क्रम प्रबंधित करें</td></tr><tr><td>शीर्षक के ऊपरी दाएँ कोने में तीर आइकन</td><td>कॉलम के अनुसार क्रमबद्ध करें</td></tr><tr><td>राइट-क्लिक करें, शीर्षक के ऊपरी दाएँ कोने में ⋮ मेनू, या Ctrl+Shift+V</td><td><strong>तालिका के अंत में नई पंक्तियों के रूप में पेस्ट करें</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>शीर्षक पर क्लिक करें</td><td>कॉलम चुनें</td></tr><tr><td>किसी अन्य शीर्षक पर Ctrl+click या Shift+click करें</td><td>कॉलम चयन जोड़ें या बढ़ाएँ</td></tr><tr><td>खींचें या राइट-क्लिक या ⋮ मेनू में <strong>कॉलम प्रबंधित करें…</strong> का उपयोग करें</td><td>चयनित कॉलम को स्थानांतरित करें (क्रम बदलें)</td></tr><tr><td>शीर्षक के ऊपरी कोने पर होवर करें, या किसी शीर्षक को चुनें या उसमें Tab करें</td><td>मेनू ⋮ और क्रमबद्ध तीर।</td></tr><tr><td>शीर्षक पर राइट-क्लिक करें या शीर्षक के ऊपरी दाएँ कोने में ⋮ मेनू</td><td>छिपाएँ, <strong>सभी दिखाएँ</strong>, या दृश्यता और क्रम प्रबंधित करें</td></tr><tr><td>शीर्षक के ऊपरी दाएँ कोने में तीर आइकन</td><td>कॉलम के अनुसार क्रमबद्ध करें</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='तालिका कीबोर्ड शॉर्टकट';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>नेविगेट करें।</td></tr><tr><td>Tab, Enter</td><td>प्रविष्टि पूर्ण करें और एक सेल दाईं ओर (Tab) या नीचे (Enter) जाएँ।</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>एक सेल पीछे (Shift+Tab) या ऊपर (Shift+Enter) जाएँ।</td></tr><tr><td>Shift+arrow keys</td><td>चयन बढ़ाएँ।</td></tr><tr><td>Ctrl+C</td><td>चयन कॉपी करें।</td></tr><tr><td>Ctrl+D</td><td>चयन को उसकी शीर्ष पंक्ति से नीचे भरें।</td></tr><tr><td>Ctrl+Enter</td><td>चयन को सक्रिय सेल के मान से भरें।</td></tr><tr><td>Ctrl+A</td><td>पूरी तालिका चुनें।</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>तालिका के अंत में नई पंक्तियों के रूप में पेस्ट करें</strong>।</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>अगले या पिछले टैब पर जाएँ, चाहे वह तालिका हो या ग्राफ़।</td></tr><tr><td><strong>Delete</strong></td><td>सक्रिय सेल साफ़ करें। चुनी हुई रेंज साफ़ करने के लिए राइट-क्लिक करें और <strong>हटाएँ</strong> चुनें।</td></tr><tr><td>F2</td><td>किसी सेल को संपादित करने के लिए खोलें।</td></tr><tr><td>Esc</td><td>संपादन <strong>रद्द करें</strong>।</td></tr></tbody></table>';
+// Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>नेविगेट करें।</td></tr><tr><td>Tab, Enter</td><td>प्रविष्टि पूर्ण करें और एक सेल दाईं ओर (Tab) या नीचे (Enter) जाएँ।</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>एक सेल पीछे (Shift+Tab) या ऊपर (Shift+Enter) जाएँ।</td></tr><tr><td>Shift+arrow keys</td><td>चयन बढ़ाएँ।</td></tr><tr><td>Ctrl+C</td><td>चयन कॉपी करें।</td></tr><tr><td>Ctrl+D</td><td>चयन को उसकी शीर्ष पंक्ति से नीचे भरें।</td></tr><tr><td>Ctrl+Enter</td><td>चयन को सक्रिय सेल के मान से भरें।</td></tr><tr><td>Ctrl+A</td><td>पूरी तालिका चुनें।</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>अगले या पिछले टैब पर जाएँ, चाहे वह तालिका हो या ग्राफ़।</td></tr><tr><td><strong>Delete</strong></td><td>सक्रिय सेल साफ़ करें। चुनी हुई रेंज साफ़ करने के लिए राइट-क्लिक करें और <strong>हटाएँ</strong> चुनें।</td></tr><tr><td>F2</td><td>किसी सेल को संपादित करने के लिए खोलें।</td></tr><tr><td>Esc</td><td>संपादन <strong>रद्द करें</strong>।</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is

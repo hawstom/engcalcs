@@ -56,25 +56,12 @@ console.log('\n-- the Notes are still CONTENT, not a JS string --');
 		'lpn_notes_7 is the keyboard-shortcuts table');
 	const colsDefMatch = en.match(/\$ec_lang\['lpn_notes_6_def'\]='([^\n]*)';/);
 	const keysDefMatch = en.match(/\$ec_lang\['lpn_notes_7_def'\]='([^\n]*)';/);
-	// **R-311/R-312: Paste as new rows at end of table joined both tables.** Ctrl+Shift+V in the
-	// shortcuts table (R-311) and the same command paired with its menu gestures in the columns
-	// table (R-312, Tom's verbatim row) -- one row apiece, seven and eleven, before Task 690 added a
-	// twelfth shortcuts row (Ctrl+Enter) and then a thirteenth (Ctrl+Shift+PageUp/PageDown, the
-	// table-switch shortcut, also Task 690). The wording itself is read out of `en`, never spelled
-	// out here (harness_wording_check.php), so a reword of either row is not a red build in this file.
-	const pasteAppendMatch = en.match(/\$ec_lang\['lpn_pane_paste_append'\]='([^\n]*)';/);
-	report(!!colsDefMatch && (colsDefMatch[1].match(/<tr>/g) || []).length === 7,
-		'the columns table has all seven rows, Paste as new rows at end of table included');
-	report(!!keysDefMatch && (keysDefMatch[1].match(/<tr>/g) || []).length === 13,
-		'the keyboard-shortcuts table has all thirteen rows, table-switch included (Task 690)');
-	report(!!colsDefMatch && !!pasteAppendMatch &&
-		colsDefMatch[1].indexOf(pasteAppendMatch[1]) > 0 &&
-		colsDefMatch[1].indexOf('Ctrl+Shift+V') > 0,
-		'R-312: the columns table carries Tom\'s own row, verbatim');
-	report(!!keysDefMatch && !!pasteAppendMatch &&
-		keysDefMatch[1].indexOf('Ctrl+Shift+V') > 0 &&
-		keysDefMatch[1].indexOf(pasteAppendMatch[1]) > 0,
-		'R-311: the shortcuts table carries Ctrl+Shift+V | Paste as new rows at end of table');
+	// **R-311/R-312's Paste as new rows rows went with the command** (Tom, 2026-12-21: one Paste, the ID decides): the columns table
+	// has six rows; the shortcuts table thirteen, Ctrl+Shift+V now plain text.
+	report(!!colsDefMatch && (colsDefMatch[1].match(/<tr>/g) || []).length === 6 && colsDefMatch[1].indexOf('Ctrl+Shift+V') < 0,
+		'the columns table has six rows, no paste row');
+	report(!!keysDefMatch && (keysDefMatch[1].match(/<tr>/g) || []).length === 13 && /<tr><td>Ctrl\+Shift\+V<\/td><td>Paste as plain text/.test(keysDefMatch[1]),
+		'the keyboard-shortcuts table has thirteen rows, table-switch included (Task 690), Ctrl+Shift+V as plain text');
 	report(!!colsDefMatch && colsDefMatch[1].indexOf('lpn-notes-table') > 0 &&
 		!!keysDefMatch && keysDefMatch[1].indexOf('lpn-notes-table') > 0,
 		'both are real <table class="lpn-notes-table">, not a styled list');

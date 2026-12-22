@@ -784,30 +784,23 @@ $ec_lang['lpn_multi_varies']='Various';
 $ec_lang['lpn_multi_applied']='Set {prop} on {n}.';
 $ec_lang['lpn_multi_no_fields']='These have nothing that can be set together here.';
 $ec_lang['lpn_pane_pasted']='Pasted cells ({n}). Cells not changed ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
+// ONE PASTE, THE ID DECIDES (Tom, 2026-12-21). After a paste of whole rows read by their ID: {updated} is how many rows of
+// the table had an ID in the paste and took its values, {created} how many rows had a new ID and were added at the bottom,
 // {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='Pasted rows ({n}). Rows added to the network ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='Pasted rows ({n}). Rows added to the network ({created}). Cells not changed ({skipped}).';
+$ec_lang['lpn_pane_pasted_by_id']='Updated rows ({updated}). Rows added to the network ({created}).';
+$ec_lang['lpn_pane_pasted_by_id_skipped']='Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='Select this area and paste rows from a spreadsheet to add them.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='Paste as new rows at end of table';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='Press Ctrl+V to add the copied rows at the bottom of this table. Press Esc to cancel.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='Rows in this paste ({n}). Rows that fit in the table ({fit}). Add the other rows ({extra}) as new rows at the bottom?';
-$ec_lang['lpn_pane_paste_overflow_add']='Add rows ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='Paste only the rows that fit ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='Rows in this paste ({n}). Rows that fit in the table ({fit}). The other rows ({extra}) cannot be added as new rows: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
-$ec_lang['lpn_pane_paste_ids_differ']='IDs that do not match ({n}). Paste anyway?';
+// Asked before a paste of whole rows of which some have an ID already in the table and some a new one. {n} is how many rows
+// were pasted, {old} how many have an ID already in the table, {new} how many have a new ID. The buttons are Paste and Cancel.
+$ec_lang['lpn_pane_paste_mix']='Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.';
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
+$ec_lang['lpn_pane_paste_ids_differ']='IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.';
+// After a paste by position wider than the room to the right of where it starts: {n} is how many columns had no column to land in.
+$ec_lang['lpn_pane_paste_cols_past']='Columns past the end of the table ({n}) were not pasted.';
+// After a paste by position whose rows run past the last row of the table: {n} is how many rows had no row to land on.
+$ec_lang['lpn_pane_paste_rows_past']='Rows past the end of the table ({n}) were not pasted.';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
 $ec_lang['lpn_pane_paste_refused']='Nothing was pasted. {reasons}';
@@ -909,6 +902,8 @@ $ec_lang['lpn_field_text_attached_tip']='This text was placed close enough to an
 $ec_lang['lpn_field_emitter']='Emitter coefficient';
 $ec_lang['lpn_field_emitter_tip']='An extra outflow that depends on pressure, for a sprinkler, an open outlet, or a modeled leak. The flow it releases is this coefficient times the pressure raised to the emitter exponent, which is set once for the whole network under Settings, Calculation, Hydraulics. Leave it blank on an ordinary junction.';
 $ec_lang['lpn_field_elev']='Elevation';
+$ec_lang['lpn_field_dem_follow']='Follow DEM';
+$ec_lang['lpn_field_dem_follow_tip']='When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.';
 // Task 193 trap-term tips. Every one of these is a DEFINITION the user can read, which is also
 // what anchors the concept for the 26 translators in sprint 146.06 -- per CLAUDE.md's polysemy
 // protocol, a visible tip is the preferred home for a definition, in place of a plain-sentence
@@ -1924,6 +1919,7 @@ $ec_lang['lpn_paste_done_one']='Pasted properties of {id} to {to}. Values change
 $ec_lang['lpn_paste_done_many']='Pasted properties of {id} to {m} elements. Values changed: {n}.';
 $ec_lang['lpn_paste_skip_breakdown']='Not pasted: {n} (demand is a list of categories).';
 $ec_lang['lpn_paste_skip_valve']='Not pasted: {n} (the valve types differ).';
+$ec_lang['lpn_paste_skip_pattern']='Not pasted: {n} (the pattern is not in this project).';
 $ec_lang['lpn_find_title']='Find and replace';
 $ec_lang['lpn_find_scope']='What to search';
 $ec_lang['lpn_find_scope_all']='Everything';
@@ -2919,16 +2915,14 @@ $ec_lang['lpn_notes_5_def']='A pump curve is entered in <strong>Water</strong>, 
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='Table columns help';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Click heading</td><td>Select column</td></tr><tr><td>Ctrl+click or Shift+click another heading</td><td>Add or extend column selection</td></tr><tr><td>Drag or use <strong>Manage columns…</strong> in right-click or ⋮ menu</td><td>Move (reorder) selected column(s)</td></tr><tr><td>Hover a heading\'s top corner, or select or Tab into a heading</td><td>Menu ⋮ and sort arrow.</td></tr><tr><td>Right-click heading or ⋮ menu in heading top right corner</td><td>Hide, <strong>Show all</strong>, or Manage visibility and order</td></tr><tr><td>Arrow icon in heading top right corner</td><td>Sort by column</td></tr><tr><td>Right-click, ⋮ menu in heading top right corner, or Ctrl+Shift+V</td><td><strong>Paste as new rows at end of table</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Click heading</td><td>Select column</td></tr><tr><td>Ctrl+click or Shift+click another heading</td><td>Add or extend column selection</td></tr><tr><td>Drag or use <strong>Manage columns…</strong> in right-click or ⋮ menu</td><td>Move (reorder) selected column(s)</td></tr><tr><td>Hover a heading\'s top corner, or select or Tab into a heading</td><td>Menu ⋮ and sort arrow.</td></tr><tr><td>Right-click heading or ⋮ menu in heading top right corner</td><td>Hide, <strong>Show all</strong>, or Manage visibility and order</td></tr><tr><td>Arrow icon in heading top right corner</td><td>Sort by column</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Table keyboard shortcuts';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>Navigate.</td></tr><tr><td>Tab, Enter</td><td>Finish the entry and move one cell across (Tab) or down (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).</td></tr><tr><td>Shift+arrow keys</td><td>Extend the selection.</td></tr><tr><td>Ctrl+C</td><td>Copy the selection.</td></tr><tr><td>Ctrl+D</td><td>Fill the selection down from its top row.</td></tr><tr><td>Ctrl+Enter</td><td>Fill the selection with the active cell\'s value.</td></tr><tr><td>Ctrl+A</td><td>Select the whole table.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>Paste as new rows at end of table</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Switch to the next or previous tab, whether a table or a graph.</td></tr><tr><td><strong>Delete</strong></td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete</strong>.</td></tr><tr><td>F2</td><td>Open a cell to edit it.</td></tr><tr><td>Esc</td><td><strong>Cancel</strong> an edit.</td></tr></tbody></table>';
+// Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Arrow keys</td><td>Navigate.</td></tr><tr><td>Tab, Enter</td><td>Finish the entry and move one cell across (Tab) or down (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).</td></tr><tr><td>Shift+arrow keys</td><td>Extend the selection.</td></tr><tr><td>Ctrl+C</td><td>Copy the selection.</td></tr><tr><td>Ctrl+D</td><td>Fill the selection down from its top row.</td></tr><tr><td>Ctrl+Enter</td><td>Fill the selection with the active cell\'s value.</td></tr><tr><td>Ctrl+A</td><td>Select the whole table.</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Switch to the next or previous tab, whether a table or a graph.</td></tr><tr><td><strong>Delete</strong></td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete</strong>.</td></tr><tr><td>F2</td><td>Open a cell to edit it.</td></tr><tr><td>Esc</td><td><strong>Cancel</strong> an edit.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is
@@ -3786,6 +3780,10 @@ $ec_lang['lpn_settings_elev_source']='Elevation source';
 $ec_lang['lpn_settings_elev_source_tip']='Mapbox DEM accuracy in 2026, horizontal then vertical: 1–10 m and under 1 m in the US, 2–10 m and 1–3 m in Europe and Japan, 30 m and 10–16 m globally, and 90 m and over 16 m at the poles.';
 $ec_lang['lpn_settings_elev_source_typed']='Typed value';
 $ec_lang['lpn_settings_elev_source_dem']='Mapbox DEM';
+$ec_lang['lpn_settings_elev_source_follow']='Mapbox DEM, with Follow DEM';
+$ec_lang['lpn_follow_kept']='Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.';
+$ec_lang['lpn_follow_unavailable']='Follow DEM requires a geographic project and Mapbox DEM, which is not available here.';
+$ec_lang['lpn_follow_opened']='Elevations updated from Mapbox DEM by Follow DEM: {n}.';
 $ec_lang['lpn_settings_accuracy']='Accuracy';
 // **APPENDED TO EVERY HYDRAULICS TIP, because the box no longer shows the default** (Tom,
 // 2026-09-01: *"There's no value, and the tip states the default."*). A whole sentence with a
@@ -4701,6 +4699,8 @@ $ec_lang['lpn_choice_default']='Default';
 $ec_lang['lpn_settings_default_pattern']='Default demand pattern';
 $ec_lang['lpn_settings_default_pattern_tip']='Every junction with no pattern uses this one.';
 $ec_lang['lpn_junction_pattern_unknown']='No pattern in this project has the ID {id}, so the junction was left as it was.';
+$ec_lang['lpn_pane_paste_units_asis']='Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.';
+$ec_lang['lpn_pane_paste_refs_unknown']='Patterns not in this project: {ids}. Those cells were left unchanged.';
 $ec_lang['lpn_settings_control_set']='Control set';
 $ec_lang['lpn_settings_control_set_tip']='The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.';
 $ec_lang['lpn_ctlset_new']='New set';

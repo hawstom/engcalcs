@@ -74,7 +74,7 @@ const L = loadLoopedNetwork(
 	"\t\tnotice: function () { return document.getElementById('lpn_map_notice').textContent || ''; },\n" +
 	"\t\tundo: undo, undoDepth: function () { return undoStack.length; },\n" +
 	"\t\tpasteAppend: function (id, text) { var s = paneTableById(id); renderPaneTable(s);\n" +
-	"\t\t\treturn panePasteAt(s, libPasteCells(text), { append: true }); },\n" +
+	"\t\t\treturn panePasteAt(s, libPasteCells(text), { allNew: true }); },\n" +
 	"\t\tnodeById: nodeById, linkById: linkById, customerById: customerById, labelById: labelById,\n" +
 	"\t\tsetCurves: function (c) { doc.curves = c; },\n" +
 	"\t\tsetPatterns: function (c) { doc.patterns = c; },\n" +

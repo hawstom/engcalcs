@@ -3385,7 +3385,7 @@
                 "key": "lpn_field_text_align_right",
                 "bold": 0,
                 "plain": {
-                    "noun": 2
+                    "noun": 1
                 }
             },
             {
@@ -3394,10 +3394,6 @@
             },
             {
                 "key": "lpn_pane_filter_clear",
-                "bold": 1
-            },
-            {
-                "key": "lpn_pane_paste_append",
                 "bold": 1
             }
         ],
@@ -3438,16 +3434,19 @@
                 }
             },
             {
-                "key": "lpn_pane_paste_append",
-                "bold": 1
-            },
-            {
                 "key": "lpn_tool_delete",
                 "bold": 2
             },
             {
                 "key": "lpn_cancel",
                 "bold": 1
+            },
+            {
+                "key": "lpn_field_id",
+                "bold": 0,
+                "plain": {
+                    "noun": 1
+                }
             }
         ],
         "lpn_notes_color_def": [

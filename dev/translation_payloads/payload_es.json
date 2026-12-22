@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "es",
-        "expected_key_count": 3511,
-        "delta_key_count": 268,
-        "english_changed_key_count": 126,
+        "expected_key_count": 3517,
+        "delta_key_count": 285,
+        "english_changed_key_count": 129,
         "exempt_key_count": 64,
         "exempt_keys": [
             "calc_units_us",
@@ -146,8 +146,16 @@
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
+        "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
+        "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
+        "lpn_pane_paste_ids_differ": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.",
+        "lpn_pane_paste_cols_past": "Columns past the end of the table ({n}) were not pasted.",
+        "lpn_pane_paste_rows_past": "Rows past the end of the table ({n}) were not pasted.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -221,6 +229,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -274,6 +283,8 @@
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
         "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
+        "lpn_notes_6_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Click heading<\/td><td>Select column<\/td><\/tr><tr><td>Ctrl+click or Shift+click another heading<\/td><td>Add or extend column selection<\/td><\/tr><tr><td>Drag or use <strong>Manage columns…<\/strong> in right-click or ⋮ menu<\/td><td>Move (reorder) selected column(s)<\/td><\/tr><tr><td>Hover a heading's top corner, or select or Tab into a heading<\/td><td>Menu ⋮ and sort arrow.<\/td><\/tr><tr><td>Right-click heading or ⋮ menu in heading top right corner<\/td><td>Hide, <strong>Show all<\/strong>, or Manage visibility and order<\/td><\/tr><tr><td>Arrow icon in heading top right corner<\/td><td>Sort by column<\/td><\/tr><\/tbody><\/table>",
+        "lpn_notes_7_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Arrow keys<\/td><td>Navigate.<\/td><\/tr><tr><td>Tab, Enter<\/td><td>Finish the entry and move one cell across (Tab) or down (Enter).<\/td><\/tr><tr><td>Shift+Tab, Shift+Enter<\/td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).<\/td><\/tr><tr><td>Shift+arrow keys<\/td><td>Extend the selection.<\/td><\/tr><tr><td>Ctrl+C<\/td><td>Copy the selection.<\/td><\/tr><tr><td>Ctrl+D<\/td><td>Fill the selection down from its top row.<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>Fill the selection with the active cell's value.<\/td><\/tr><tr><td>Ctrl+A<\/td><td>Select the whole table.<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp<\/td><td>Switch to the next or previous tab, whether a table or a graph.<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete<\/strong>.<\/td><\/tr><tr><td>F2<\/td><td>Open a cell to edit it.<\/td><\/tr><tr><td>Esc<\/td><td><strong>Cancel<\/strong> an edit.<\/td><\/tr><\/tbody><\/table>",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -304,12 +315,18 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -416,8 +433,16 @@
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
+        "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
+        "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
+        "lpn_pane_paste_ids_differ": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing.",
+        "lpn_pane_paste_cols_past": "Columns past the end of the table ({n}) were not pasted.",
+        "lpn_pane_paste_rows_past": "Rows past the end of the table ({n}) were not pasted.",
         "lpn_field_text_attached": "Attached element",
         "lpn_field_text_attached_tip": "This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.",
+        "lpn_field_dem_follow": "Follow DEM",
+        "lpn_field_dem_follow_tip": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM.",
         "lpn_field_tank_level": "Initial depth",
         "lpn_field_tank_initvol": "Initial volume",
         "lpn_field_tank_minvol_tip": "The volume of water in the tank at its minimum depth, in the Volume unit, for a tank with a sloped or curved bottom; 0 uses the tank diameter and minimum depth, and a volume curve overrides it.",
@@ -491,6 +516,7 @@
         "lpn_paste_props_off_kind": "No selected element can take the copied properties.",
         "lpn_pick_chooser_label": "Select one of the elements here",
         "lpn_paste_done_many": "Pasted properties of {id} to {m} elements. Values changed: {n}.",
+        "lpn_paste_skip_pattern": "Not pasted: {n} (the pattern is not in this project).",
         "lpn_replace_selected_only": "Only the selected elements",
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
@@ -544,6 +570,8 @@
         "lpn_inpup_na_refs": "These added elements refer to a pattern or curve that this project does not have, so the reference was left out: {ids}",
         "lpn_inpup_i_positions": "positions of existing elements",
         "lpn_notes_5_def": "A pump curve is entered in <strong>Water<\/strong>, <strong>Libraries<\/strong>, as a <strong>Pump head<\/strong> curve, and the pump states that curve in <strong>Properties<\/strong>. Both solvers read it as EPANET reads it. One point uses EPANET’s rule: the head at zero flow is 1.33334 times the head entered, and the highest flow is 2 times the flow entered. A curve of one point and a curve of three points that begins at zero flow are fitted as H = H₀ − aQ^b, where H is the head the pump adds and Q is the flow through it, and the <strong>Equation<\/strong> line shows the fit. Any other curve (two points, three points that do not begin at zero flow, or four or more points) is used as straight lines between its points, and the first and last lines are extended beyond the ends of the curve. A pump with neither a curve nor a power stated adds no head. The curve is not truncated where the head reaches zero, so a flow greater than the curve can deliver produces a negative head. The remedy is a larger pump or a smaller demand, not a different curve.",
+        "lpn_notes_6_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Click heading<\/td><td>Select column<\/td><\/tr><tr><td>Ctrl+click or Shift+click another heading<\/td><td>Add or extend column selection<\/td><\/tr><tr><td>Drag or use <strong>Manage columns…<\/strong> in right-click or ⋮ menu<\/td><td>Move (reorder) selected column(s)<\/td><\/tr><tr><td>Hover a heading's top corner, or select or Tab into a heading<\/td><td>Menu ⋮ and sort arrow.<\/td><\/tr><tr><td>Right-click heading or ⋮ menu in heading top right corner<\/td><td>Hide, <strong>Show all<\/strong>, or Manage visibility and order<\/td><\/tr><tr><td>Arrow icon in heading top right corner<\/td><td>Sort by column<\/td><\/tr><\/tbody><\/table>",
+        "lpn_notes_7_def": "<table class=\"lpn-notes-table\"><tbody><tr><td>Arrow keys<\/td><td>Navigate.<\/td><\/tr><tr><td>Tab, Enter<\/td><td>Finish the entry and move one cell across (Tab) or down (Enter).<\/td><\/tr><tr><td>Shift+Tab, Shift+Enter<\/td><td>Move one cell back (Shift+Tab) or up (Shift+Enter).<\/td><\/tr><tr><td>Shift+arrow keys<\/td><td>Extend the selection.<\/td><\/tr><tr><td>Ctrl+C<\/td><td>Copy the selection.<\/td><\/tr><tr><td>Ctrl+D<\/td><td>Fill the selection down from its top row.<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>Fill the selection with the active cell's value.<\/td><\/tr><tr><td>Ctrl+A<\/td><td>Select the whole table.<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp<\/td><td>Switch to the next or previous tab, whether a table or a graph.<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>Clear the active cell. To clear a selected range, right-click and choose <strong>Delete<\/strong>.<\/td><\/tr><tr><td>F2<\/td><td>Open a cell to edit it.<\/td><\/tr><tr><td>Esc<\/td><td><strong>Cancel<\/strong> an edit.<\/td><\/tr><\/tbody><\/table>",
         "lpn_mode_select": "Mode: Select. Select an element, a label, or a Text to see or change it. Drag to move a node, a label, or a Text. Use the Vertices tool to add or remove the bends in a pipe.",
         "lpn_mode_delete": "Mode: Delete. Select an element to remove it.",
         "lpn_select_first": "Nothing is selected. Select an element on the map first, then press Delete.",
@@ -574,12 +602,18 @@
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
         "lpn_field_active_tip": "Clear this box to leave the element on the drawing but out of the network: it is drawn grey and the solver ignores it. In a scenario this is how a pipe is switched on and off.",
+        "lpn_settings_elev_source_follow": "Mapbox DEM, with Follow DEM",
+        "lpn_follow_kept": "Mapbox DEM was not read for these nodes, which keep their elevation: {ids}.",
+        "lpn_follow_unavailable": "Follow DEM requires a geographic project and Mapbox DEM, which is not available here.",
+        "lpn_follow_opened": "Elevations updated from Mapbox DEM by Follow DEM: {n}.",
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
+        "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
         "lpn_settings_control_set_tip": "The controls and rules this scenario runs. Control sets are made in Libraries, under Controls.",
         "lpn_ctlset_new": "New set",
@@ -1488,6 +1522,102 @@
                 "value": "Elemento conectado"
             }
         },
+        "lpn_pane_pasted_by_id": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_pasted",
+                    "value": "Celdas pegadas ({n}). Celdas sin modificar ({skipped}).",
+                    "english": "Pasted cells ({n}). Cells not changed ({skipped})."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "Seleccione esta área y pegue filas de una hoja de cálculo para agregarlas.",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                }
+            }
+        },
+        "lpn_pane_pasted_by_id_skipped": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_pasted",
+                    "value": "Celdas pegadas ({n}). Celdas sin modificar ({skipped}).",
+                    "english": "Pasted cells ({n}). Cells not changed ({skipped})."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "Seleccione esta área y pegue filas de una hoja de cálculo para agregarlas.",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                }
+            }
+        },
+        "lpn_pane_paste_mix": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "Seleccione esta área y pegue filas de una hoja de cálculo para agregarlas.",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "ID que no coinciden ({n}). ¿Pegar de todos modos?",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                }
+            }
+        },
+        "lpn_pane_paste_ids_differ": {
+            "reason": "english_changed",
+            "current_value": "ID que no coinciden ({n}). ¿Pegar de todos modos?",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_here",
+                    "value": "Seleccione esta área y pegue filas de una hoja de cálculo para agregarlas.",
+                    "english": "Select this area and paste rows from a spreadsheet to add them."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "No se pegó nada. {reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
+        "lpn_pane_paste_cols_past": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "ID que no coinciden ({n}). ¿Pegar de todos modos?",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "No se pegó nada. {reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
+        "lpn_pane_paste_rows_past": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_pane_paste_ids_differ",
+                    "value": "ID que no coinciden ({n}). ¿Pegar de todos modos?",
+                    "english": "IDs this paste changes ({n}). Click Paste to rename those rows. Click Cancel to change nothing."
+                },
+                "next_translated": {
+                    "key": "lpn_pane_paste_refused",
+                    "value": "No se pegó nada. {reasons}",
+                    "english": "Nothing was pasted. {reasons}"
+                }
+            }
+        },
         "lpn_field_text_attached": {
             "reason": "english_changed",
             "current_value": "Elemento adjunto",
@@ -1528,6 +1658,46 @@
                 "key": "lpn_field_text_attached",
                 "english": "Attached element",
                 "value": "Elemento adjunto"
+            }
+        },
+        "lpn_field_dem_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "Elevación",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "Carga",
+                    "english": "Head"
+                }
+            },
+            "tip": {
+                "key": "lpn_field_dem_follow_tip",
+                "english": "When selected, the ground Elevation is updated from the Mapbox DEM when the node is placed or moved and each time the project is opened. Typing an Elevation clears Follow DEM."
+            }
+        },
+        "lpn_field_dem_follow_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_elev",
+                    "value": "Elevación",
+                    "english": "Elevation"
+                },
+                "next_translated": {
+                    "key": "lpn_field_head",
+                    "value": "Carga",
+                    "english": "Head"
+                }
+            },
+            "label": {
+                "key": "lpn_field_dem_follow",
+                "english": "Follow DEM"
             }
         },
         "lpn_field_tank_level": {
@@ -2727,6 +2897,22 @@
                 }
             }
         },
+        "lpn_paste_skip_pattern": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_paste_skip_valve",
+                    "value": "No se pegaron: {n} (los tipos de válvula difieren).",
+                    "english": "Not pasted: {n} (the valve types differ)."
+                },
+                "next_translated": {
+                    "key": "lpn_find_title",
+                    "value": "Buscar y reemplazar",
+                    "english": "Find and replace"
+                }
+            }
+        },
         "lpn_replace_selected_only": {
             "reason": "english_changed",
             "current_value": "Solo los elementos seleccionados",
@@ -3575,6 +3761,38 @@
                 }
             }
         },
+        "lpn_notes_6_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td>Haga clic en el encabezado<\/td><td>Seleccionar columna<\/td><\/tr><tr><td>Ctrl+clic o Shift+clic en otro encabezado<\/td><td>Agregar o extender la selección de columnas<\/td><\/tr><tr><td>Arrastre o use <strong>Administrar columnas…<\/strong> en el menú de clic derecho o ⋮<\/td><td>Mover (reordenar) las columnas seleccionadas<\/td><\/tr><tr><td>Pase el puntero por la esquina superior de un encabezado, o selecciónelo o llegue a él con Tab<\/td><td>Menú ⋮ y flecha de orden.<\/td><\/tr><tr><td>Clic derecho en el encabezado o menú ⋮ en la esquina superior derecha del encabezado<\/td><td>Ocultar, <strong>Mostrar todo<\/strong>, o Administrar visibilidad y orden<\/td><\/tr><tr><td>Icono de flecha en la esquina superior derecha del encabezado<\/td><td>Ordenar por columna<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_notes_6_term",
+                    "value": "Ayuda de columnas de tabla",
+                    "english": "Table columns help"
+                },
+                "next_translated": {
+                    "key": "lpn_notes_7_term",
+                    "value": "Atajos de teclado de la tabla",
+                    "english": "Table keyboard shortcuts"
+                }
+            }
+        },
+        "lpn_notes_7_def": {
+            "reason": "english_changed",
+            "current_value": "<table class=\"lpn-notes-table\"><tbody><tr><td>Teclas de flecha<\/td><td>Desplazarse.<\/td><\/tr><tr><td>Tab, Enter<\/td><td>Terminar la entrada y avanzar una celda hacia la derecha (Tab) o hacia abajo (Enter).<\/td><\/tr><tr><td>Shift+Tab, Shift+Enter<\/td><td>Retroceder una celda hacia la izquierda (Shift+Tab) o hacia arriba (Shift+Enter).<\/td><\/tr><tr><td>Shift+teclas de flecha<\/td><td>Ampliar la selección.<\/td><\/tr><tr><td>Ctrl+C<\/td><td>Copiar la selección.<\/td><\/tr><tr><td>Ctrl+D<\/td><td>Rellenar la selección hacia abajo desde su fila superior.<\/td><\/tr><tr><td>Ctrl+Enter<\/td><td>Rellenar la selección con el valor de la celda activa.<\/td><\/tr><tr><td>Ctrl+A<\/td><td>Seleccionar toda la tabla.<\/td><\/tr><tr><td>Ctrl+Shift+V<\/td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.<\/td><\/tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp<\/td><td>Cambiar a la pestaña siguiente o anterior, sea una tabla o un gráfico.<\/td><\/tr><tr><td><strong>Delete<\/strong><\/td><td>Borrar la celda activa. Para borrar un rango seleccionado, haga clic con el botón derecho y elija <strong>Eliminar<\/strong>.<\/td><\/tr><tr><td>F2<\/td><td>Abrir una celda para editarla.<\/td><\/tr><tr><td>Esc<\/td><td><strong>Cancelar<\/strong> una edición.<\/td><\/tr><\/tbody><\/table>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_notes_7_term",
+                    "value": "Atajos de teclado de la tabla",
+                    "english": "Table keyboard shortcuts"
+                },
+                "next_translated": {
+                    "key": "lpn_notes_color_term",
+                    "value": "Los límites de las bandas de color permanecen iguales",
+                    "english": "Color band boundaries stay the same"
+                }
+            }
+        },
         "lpn_mode_select": {
             "reason": "english_changed",
             "current_value": "Modo: Selección. Seleccione un elemento, una etiqueta o un Texto para verlo o cambiarlo. Arrastre para mover un nodo, una etiqueta o un Texto. Use la herramienta Vértices para agregar o quitar las curvas de una tubería.",
@@ -4080,6 +4298,70 @@
                 "value": "¿Activo?"
             }
         },
+        "lpn_settings_elev_source_follow": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "DEM Mapbox",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "Precisión",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_kept": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "DEM Mapbox",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "Precisión",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_unavailable": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "DEM Mapbox",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "Precisión",
+                    "english": "Accuracy"
+                }
+            }
+        },
+        "lpn_follow_opened": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_settings_elev_source_dem",
+                    "value": "DEM Mapbox",
+                    "english": "Mapbox DEM"
+                },
+                "next_translated": {
+                    "key": "lpn_settings_accuracy",
+                    "value": "Precisión",
+                    "english": "Accuracy"
+                }
+            }
+        },
         "lpn_control_inactive_note": {
             "reason": "english_changed",
             "current_value": "Estos controles hacen referencia a un elemento que está inactivo en este escenario, por lo que se ignoran en su ejecución: {ids}",
@@ -4173,6 +4455,38 @@
                     "key": "lpn_scnres_time_note",
                     "value": "Un escenario con un tiempo total de simulación se lee en el paso de tiempo que está en pantalla, {time}, o en su último paso de tiempo si su ejecución termina antes. Cada encabezado muestra la hora leída.",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
+                }
+            }
+        },
+        "lpn_pane_paste_units_asis": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
+                }
+            }
+        },
+        "lpn_pane_paste_refs_unknown": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_junction_pattern_unknown",
+                    "value": "Ningún patrón de este proyecto tiene el ID {id}, así que el nudo se dejó como estaba.",
+                    "english": "No pattern in this project has the ID {id}, so the junction was left as it was."
+                },
+                "next_translated": {
+                    "key": "lpn_settings_default_pattern_none",
+                    "value": "Ninguno (constante)",
+                    "english": "None (constant)"
                 }
             }
         },

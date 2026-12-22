@@ -734,29 +734,10 @@ $ec_lang['lpn_multi_varies']='משתנה';
 $ec_lang['lpn_multi_applied']='הוגדר {prop} עבור {n}.';
 $ec_lang['lpn_multi_no_fields']='לאלה אין דבר שניתן להגדיר יחד כאן.';
 $ec_lang['lpn_pane_pasted']='תאים שהודבקו ({n}). תאים שלא שונו ({skipped}).';
-// PASTE THAT ADDS ROWS (Task 610). A block pasted into a table past its last row adds new
-// junctions, pipes and so on. {n} is how many rows were pasted, {created} how many of them are new,
-// {skipped} how many cells were left as they were.
-$ec_lang['lpn_pane_pasted_rows']='שורות שהודבקו ({n}). שורות שנוספו לרשת ({created}).';
-$ec_lang['lpn_pane_pasted_rows_skipped']='שורות שהודבקו ({n}). שורות שנוספו לרשת ({created}). תאים שלא שונו ({skipped}).';
 // Added after "This network has none of these yet." on an empty table, which is where a paste lands.
 $ec_lang['lpn_pane_paste_here']='בחרו אזור זה והדביקו שורות מגיליון אלקטרוני כדי להוסיף אותן.';
-// The menu action that adds the clipboard's rows as new elements below the last row (an ordinary
-// paste only ever writes cells). Its shortcut, Ctrl+Shift+V, is shown beside it in the menu. Tom's
-// wording, R-309: "Paste as new rows" was "not quite descriptive of 'Paste append'."
-$ec_lang['lpn_pane_paste_append']='הדבקה כשורות חדשות בסוף הטבלה';
-// Shown after choosing Paste as new rows at end of table from a menu: the page waits for the paste
-// keystroke.
-$ec_lang['lpn_pane_paste_armed']='לחצו Ctrl+V כדי להוסיף את השורות שהועתקו בתחתית טבלה זו. לחצו Esc כדי לבטל.';
-// Asked when an ordinary paste runs past the last row of a table. {n} is how many rows were
-// pasted, {fit} how many land on rows that exist, {extra} how many are left over.
-$ec_lang['lpn_pane_paste_overflow']='שורות בהדבקה זו ({n}). שורות שמתאימות לטבלה ({fit}). להוסיף את שאר השורות ({extra}) כשורות חדשות בתחתית?';
-$ec_lang['lpn_pane_paste_overflow_add']='הוספת שורות ({extra})';
-$ec_lang['lpn_pane_paste_overflow_fit']='הדבקת השורות המתאימות בלבד ({fit})';
-// The same question when the left-over rows could not be added; {reasons} names the rows and why.
-$ec_lang['lpn_pane_paste_overflow_bad']='שורות בהדבקה זו ({n}). שורות שמתאימות לטבלה ({fit}). את שאר השורות ({extra}) לא ניתן להוסיף כשורות חדשות: {reasons}';
-// Tom's own wording (2026-09-26). Asked when an ordinary paste would change the ID of {n} rows
-// that already exist; the buttons are Paste and Cancel.
+// Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
+// that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
 $ec_lang['lpn_pane_paste_ids_differ']='מזהים שאינם תואמים ({n}). להדביק בכל זאת?';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
@@ -2600,16 +2581,14 @@ $ec_lang['lpn_notes_5_def']='עקומת משאבה מוזנת ב<strong>מים</
 // user the tool is less capable than it is, so this slot now points at what is here instead.
 // The invitation it used to carry lives in Help > Fix something.
 $ec_lang['lpn_notes_6_term']='עזרה בעמודות הטבלה';
-// R-312, Tom's own row, verbatim: "Paste as new rows at end of table | Right-click, ⋮ menu in
-// heading top right corner, or Ctrl+Shift+V". It rides on this table rather than the shortcuts one
-// because its own wording pairs a command with a GESTURE -- the Hide/Show row beside it names the
-// identical menu. **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
+// The Paste as new rows row (R-312) went with the command (Tom, 2026-12-21: one Paste, the ID decides).
+// **GESTURE FIRST, THEN ACTION, SINCE 2026-10-06** (Ida, User guide): the cells were
 // swapped in all 27 files, by script and unchanged, so this table reads in the same order as the
 // key-then-action tables beside it (lpn_notes_7_def, lpn_hotkeys_map_def).
-$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>לחיצה על הכותרת</td><td>בחירת עמודה</td></tr><tr><td>Ctrl+לחיצה או Shift+לחיצה על כותרת אחרת</td><td>הוספה או הרחבה של בחירת העמודות</td></tr><tr><td>גררו או השתמשו ב<strong>ניהול עמודות…</strong> בתפריט לחיצה ימנית או ⋮</td><td>הזזה (שינוי סדר) של העמודות הנבחרות</td></tr><tr><td>רחפו מעל הפינה העליונה של כותרת, או בחרו או עברו בטאב אל כותרת</td><td>תפריט ⋮ וחץ המיון.</td></tr><tr><td>לחיצה ימנית על הכותרת או תפריט ⋮ בפינה הימנית העליונה של הכותרת</td><td>הסתרה, <strong>הצג הכול</strong>, או ניהול הנראות והסדר</td></tr><tr><td>סמל חץ בפינה הימנית העליונה של הכותרת</td><td>מיון לפי עמודה</td></tr><tr><td>לחיצה ימנית, תפריט ⋮ בפינה הימנית העליונה של הכותרת, או Ctrl+Shift+V</td><td><strong>הדבקה כשורות חדשות בסוף הטבלה</strong></td></tr></tbody></table>';
+$ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>לחיצה על הכותרת</td><td>בחירת עמודה</td></tr><tr><td>Ctrl+לחיצה או Shift+לחיצה על כותרת אחרת</td><td>הוספה או הרחבה של בחירת העמודות</td></tr><tr><td>גררו או השתמשו ב<strong>ניהול עמודות…</strong> בתפריט לחיצה ימנית או ⋮</td><td>הזזה (שינוי סדר) של העמודות הנבחרות</td></tr><tr><td>רחפו מעל הפינה העליונה של כותרת, או בחרו או עברו בטאב אל כותרת</td><td>תפריט ⋮ וחץ המיון.</td></tr><tr><td>לחיצה ימנית על הכותרת או תפריט ⋮ בפינה הימנית העליונה של הכותרת</td><td>הסתרה, <strong>הצג הכול</strong>, או ניהול הנראות והסדר</td></tr><tr><td>סמל חץ בפינה הימנית העליונה של הכותרת</td><td>מיון לפי עמודה</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='קיצורי מקלדת לטבלה';
-// R-311, his own row: "Ctrl+Shift+V | Paste as new rows at end of table".
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>מקשי חצים</td><td>ניווט.</td></tr><tr><td>Tab,‏ Enter</td><td>סיום ההזנה וניווט תא אחד הצידה (Tab) או למטה (Enter).</td></tr><tr><td>Shift+Tab,‏ Shift+Enter</td><td>ניווט תא אחד אחורה (Shift+Tab) או למעלה (Shift+Enter).</td></tr><tr><td>Shift+מקשי חצים</td><td>הרחבת הבחירה.</td></tr><tr><td>Ctrl+C</td><td>העתקת הבחירה.</td></tr><tr><td>Ctrl+D</td><td>מילוי הבחירה למטה משורתה העליונה.</td></tr><tr><td>Ctrl+Enter</td><td>מילוי הבחירה בערך התא הפעיל.</td></tr><tr><td>Ctrl+A</td><td>בחירת הטבלה כולה.</td></tr><tr><td>Ctrl+Shift+V</td><td><strong>הדבקה כשורות חדשות בסוף הטבלה</strong>.</td></tr><tr><td>Ctrl+Shift+PageDown,‏ Ctrl+Shift+PageUp</td><td>מעבר ללשונית הבאה או הקודמת, בין אם טבלה ובין אם גרף.</td></tr><tr><td><strong>Delete</strong></td><td>ניקוי התא הפעיל. כדי לנקות טווח נבחר, לחצו לחיצה ימנית ובחרו <strong>מחיקה</strong>.</td></tr><tr><td>F2</td><td>פתיחת תא לעריכה.</td></tr><tr><td>Esc</td><td><strong>ביטול</strong> עריכה.</td></tr></tbody></table>';
+// Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>מקשי חצים</td><td>ניווט.</td></tr><tr><td>Tab,‏ Enter</td><td>סיום ההזנה וניווט תא אחד הצידה (Tab) או למטה (Enter).</td></tr><tr><td>Shift+Tab,‏ Shift+Enter</td><td>ניווט תא אחד אחורה (Shift+Tab) או למעלה (Shift+Enter).</td></tr><tr><td>Shift+מקשי חצים</td><td>הרחבת הבחירה.</td></tr><tr><td>Ctrl+C</td><td>העתקת הבחירה.</td></tr><tr><td>Ctrl+D</td><td>מילוי הבחירה למטה משורתה העליונה.</td></tr><tr><td>Ctrl+Enter</td><td>מילוי הבחירה בערך התא הפעיל.</td></tr><tr><td>Ctrl+A</td><td>בחירת הטבלה כולה.</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown,‏ Ctrl+Shift+PageUp</td><td>מעבר ללשונית הבאה או הקודמת, בין אם טבלה ובין אם גרף.</td></tr><tr><td><strong>Delete</strong></td><td>ניקוי התא הפעיל. כדי לנקות טווח נבחר, לחצו לחיצה ימנית ובחרו <strong>מחיקה</strong>.</td></tr><tr><td>F2</td><td>פתיחת תא לעריכה.</td></tr><tr><td>Esc</td><td><strong>ביטול</strong> עריכה.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is
