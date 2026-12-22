@@ -3832,6 +3832,7 @@ EngCalcs.pageConfig = {
 	lpn_dur_col_end_nofire: <?=json_encode($ec_lang['lpn_dur_col_end_nofire'])?>,
 	lpn_crit_col_hours: <?=json_encode($ec_lang['lpn_crit_col_hours'])?>,
 	lpn_crit_col_empty: <?=json_encode($ec_lang['lpn_crit_col_empty'])?>,
+	lpn_crit_run_note_clipped: <?=json_encode($ec_lang['lpn_crit_run_note_clipped'])?>,
 	lpn_crit_run_note: <?=json_encode($ec_lang['lpn_crit_run_note'])?>,
 	lpn_ds_run_note: <?=json_encode($ec_lang['lpn_ds_run_note'])?>,
 	lpn_ds_limit_at: <?=json_encode($ec_lang['lpn_ds_limit_at'])?>,

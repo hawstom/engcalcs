@@ -88952,7 +88952,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				: (pc.lpn_crit_outage_snap || 'Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.'))
 				.replace('{n}', String(set.outageHours)), host);
 		if (set.wholeRun) {
-			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note || 'Each outage was run over the whole simulation ({n} reporting steps).')
+			ffEl('p', 'lpn-ff-note', (set.outageHours > 0 ? (pc.lpn_crit_run_note_clipped || 'Each outage was judged over the first {n} reporting steps of the simulation, up to the outage duration.') : (pc.lpn_crit_run_note || 'Each outage was run over the whole simulation ({n} reporting steps).'))
 				.replace('{n}', String(set.wholeRun)), host);
 		}
 		if (set.wholeRun && set.results.some(function (r) { return r.run && r.run.emptyAt; })) {

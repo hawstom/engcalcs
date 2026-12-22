@@ -4994,6 +4994,7 @@ $ec_lang['lpn_ds_run_note']='Judged over the whole run, at every reporting step.
 $ec_lang['lpn_ds_limit_at']='Limiting reporting step: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ At a demand scale of {m}, a tank empties at {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='At a demand scale of {m}, the lowest pressure is {pressure}, at junction {id}, at {time}.';
+$ec_lang['lpn_crit_run_note_clipped']='Each outage was judged over the first {n} reporting steps of the simulation, up to the outage duration.';
 $ec_lang['lpn_crit_run_note']='Each outage was run over the whole simulation ({n} reporting steps).';
 $ec_lang['lpn_ff_working_steps']='Working: reporting step {step} of {steps}, junction {done} of {total}.';
 $ec_lang['lpn_ff_col_hour']='Step of lowest flow';
