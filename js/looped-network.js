@@ -36109,6 +36109,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		saveUndoSnapshot();
 		var pasteSnap = undoStack[undoStack.length - 1];
+		// The Tables are rendered once, below, not once per cell written (each cell's own refresh would rebuild a ~100-row table for every one).
+		paneRenderHeld++;
+		try {
 		if (byId) {
 			updates.forEach(function (u) {
 				var wroteRow = false;
@@ -36155,6 +36158,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				});
 			} finally { endMapBoxHold(); }
 		}
+		} finally { paneRenderHeld--; }
+		paneBoxesRefresh();
 		// A paste in which every cell was refused changed nothing: it leaves no Undo step behind.
 		if (!wrote && !created.length && undoStack[undoStack.length - 1] === pasteSnap) { undoStack.pop(); }
 		completeEdit(null);
@@ -41854,6 +41859,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			terrainNewTimer = setTimeout(flushTerrainForNewNodes, 400);
 			return;
 		}
+		// **ONLY A NODE STILL WITHOUT AN ELEVATION IS ASKED FOR.** A number typed or pasted since the node was born wins (the fill would refuse it, and
+		// "still blank" would then be said of a node that is not): a pasted row that states its Elevation never goes to the DEM.
+		ids = ids.filter(function (id) { var n = nodeById(id); return n && !terrainHasElev(n); });
 		var pts = terrainPointsForIds(ids);
 		if (!pts.length) { return; }
 		EngCalcs.lpnTerrainFillFor(pts, { quiet: true });
