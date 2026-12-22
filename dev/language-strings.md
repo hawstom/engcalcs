@@ -48,6 +48,9 @@ still stands.
 - Software, services, and hydraulic objects do not want, ask, say, know, decide, refuse, or sit.
   Valves and pumps operate; a service returns an error; a file states a value.
 - It states a limitation once, plainly, without apology or hedge.
+- **"Name" is only for what a thing is called** (a scenario name, a place name). For one element pointing
+  at another write "refers to"; for a list, "lists"; for a unit or value given, "states"; for a display,
+  "shows"; for an ID, "has the ID {id}". Never "X names Y".
 
 **AI-isms to avoid, with the technical-English replacement:**
 

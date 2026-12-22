@@ -938,7 +938,7 @@
 		else if (code === 'code-two-nodes') { text = lineNote(code, PC.lpn_survey_note_code_two_nodes || 'More than one node code, the first was used.', ax, line); }
 		else if (code === 'code-unread') { text = lineNote(code, PC.lpn_survey_note_code_unread || 'Not every word is a code this page reads, kept in the description.', ax, line); }
 		else if (code === 'vertex-text') { text = lineNote(code, PC.lpn_survey_note_vertex_text || 'Not every word is a code this page reads, and a vertex keeps no description.', ax, line); }
-		else if (code === 'join-missing') { text = lineNote(code, PC.lpn_survey_note_join_missing || 'JPN or CPN names a point not in this file or project, no pipe drawn for it.', ax, line); }
+		else if (code === 'join-missing') { text = lineNote(code, PC.lpn_survey_note_join_missing || 'JPN or CPN refers to a point not in this file or project, no pipe drawn for it.', ax, line); }
 		else if (code === 'join-no-line') { text = lineNote(code, PC.lpn_survey_note_join_no_line || 'JPN or CPN on a point with no line code, no pipe drawn for it.', ax, line); }
 		else if (code === 'pipe-one-node') { text = lineNote(code, PC.lpn_survey_note_pipe_one_node || 'This line returns to the same node with no other node between, no pipe drawn for it.', ax, line); }
 		else if (code === 'ring-junction') { text = lineNote(code, PC.lpn_survey_note_ring_junction || 'This point became a junction so the ring could close.', ax, line); }
@@ -948,7 +948,7 @@
 		// The rest are about the FILE and not about a line, so they carry no number, no code and
 		// nothing printed underneath them: there is no line to point at.
 		else if (code === 'ambiguous-elev') { text = fill(PC.lpn_survey_note_ambiguous_elev || 'More than one column could be the elevation, so none of them was read.', d, ax, line); }
-		else if (code === 'header-unread') { text = fill(PC.lpn_survey_note_header_unread || 'The first line was skipped: it names no columns this page knows.', d, ax, line); }
+		else if (code === 'header-unread') { text = fill(PC.lpn_survey_note_header_unread || 'The first line was skipped: it contains no column names this page knows.', d, ax, line); }
 		else if (code === 'vertices') { text = fill(PC.lpn_survey_note_vertices || 'Points that became pipe vertices: {detail}. A vertex keeps no name, elevation, or description.', d, ax, line); }
 		else if (code === 'no-desc-column') { text = fill(PC.lpn_survey_note_no_desc || 'Field codes are on, but this file has no description column, so no codes were read.', d, ax, line); }
 		else if (code === 'blank-rows') { text = fill(PC.lpn_survey_note_blank_rows || 'Blank lines skipped: {detail}.', d, ax, line); }
@@ -963,7 +963,7 @@
 		var code = (parsed && parsed.error) || '', d = (parsed && parsed.detail) || '',
 			ax = axisWord(axes, (parsed && parsed.axis) || 'north');
 		if (code === 'empty') { return fill(PC.lpn_survey_err_empty || 'That file has nothing in it.', d, ax); }
-		if (code === 'ambiguous-coord') { return fill(PC.lpn_survey_err_ambiguous_coord || 'More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them named as the {axis} and try again.', d, ax); }
+		if (code === 'ambiguous-coord') { return fill(PC.lpn_survey_err_ambiguous_coord || 'More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.', d, ax); }
 		if (code === 'no-points') { return fill(PC.lpn_survey_err_no_points || 'Not one row of that file could be read as a surveyed point. Rows read: {detail}', d, ax); }
 		return fill(PC.lpn_survey_err_unreadable || 'That file could not be read as a surveyed point list.', d, ax);
 	};
