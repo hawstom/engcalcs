@@ -228,7 +228,8 @@ EngCalcs.bpnSolve = function () {
 	this.var.h_supply = this.bpnSupplyHead(qTotal);
 
 	// Pass 2 -- heads, top->bottom, in parent-before-child order.
-	var sourceEgl = this.var.elev_source + this.var.h_supply;
+	var sourceEgl = this.var.elev_source + this.var.h_supply,
+		hStaticGrade = this.var.elev_source + this.bpnSupplyHead(0);
 	for (i = 0; i < this.solveOrder.length; i += 1) {
 		idx = this.solveOrder[i];
 		line = lines[idx];
@@ -250,6 +251,11 @@ EngCalcs.bpnSolve = function () {
 		line.eglDown = parentEgl - line.hl;
 		// Gauge pressure head at the downstream node (this line's velocity head removed).
 		line.pDown = line.eglDown - line.elevDownEff - fr.v * fr.v / (2 * g);
+		// Shut-in (static) pressure head: every tap closed, the grade is flat at the source
+		// water surface (elevation plus the zero-flow supply head), so the pipe's highest
+		// pressure is that surface minus the pipe's lowest end (Jordan 1980, Handbook of
+		// Gravity-Flow Water Systems: static head).
+		line.pStatic = hStaticGrade - Math.min(parentElev, line.elevDownEff);
 	}
 
 	// Summary: lowest downstream pressure anywhere in the network (the critical point).
@@ -401,6 +407,10 @@ EngCalcs.bpnWriteRows = function (objForm) {
 			lowShort: cfg.bpn_pressure_warn_short, lowTip: cfg.bpn_pressure_warn,
 			highShort: cfg.ip_pressure_high_short, highTip: cfg.ip_pressure_high
 		},
+		// Shut-in (static) pressure against the same rating; no low side.
+		staticLabels = {
+			highShort: cfg.bpn_pressure_static_high_short, highTip: cfg.bpn_pressure_static_high
+		},
 		// Velocity band: suite-standard fixed SI limits (<1 m/s low, >3 m/s high).
 		velocityLabels = {
 			lowShort: cfg.mhp_vel_low_short, lowTip: cfg.mhp_vel_low,
@@ -416,11 +426,14 @@ EngCalcs.bpnWriteRows = function (objForm) {
 			document.getElementsByName('v')[i].innerHTML = (line.v * vu).toFixed(4) + EngCalcs.inlineRangeWarnHtml(line.v, EngCalcs.VELOCITY_OK.min, EngCalcs.VELOCITY_OK.max, velocityLabels);
 			document.getElementsByName('hl')[i].innerHTML = (line.hl * hlu).toFixed(4);
 			document.getElementsByName('p_down')[i].innerHTML = (line.pDown * p_downu).toFixed(4) + EngCalcs.inlineRangeWarnHtml(line.pDown, 0, this.var.hMaxAllow, pressureLabels);
+			// Same unit as DS press. (one selector for both columns).
+			document.getElementsByName('p_static')[i].innerHTML = (line.pStatic * p_downu).toFixed(4) + EngCalcs.inlineRangeWarnHtml(line.pStatic, null, this.var.hMaxAllow, staticLabels);
 		} else {
 			document.getElementsByName('q_line')[i].innerHTML = dash;
 			document.getElementsByName('v')[i].innerHTML = dash;
 			document.getElementsByName('hl')[i].innerHTML = dash;
 			document.getElementsByName('p_down')[i].innerHTML = dash;
+			document.getElementsByName('p_static')[i].innerHTML = dash;
 		}
 	}
 	this.bpnWriteRowProblems();
@@ -660,7 +673,8 @@ EngCalcs.addBranchedNetworkLine = function (id, upstream, length, diameter, roug
 		{ name: 'q_line', value: null, inputType: null },
 		{ name: 'v', value: null, inputType: null },
 		{ name: 'hl', value: null, inputType: null },
-		{ name: 'p_down', value: null, inputType: null }
+		{ name: 'p_down', value: null, inputType: null },
+		{ name: 'p_static', value: null, inputType: null }
 	];
 	this.addCalcRow(arrColumns);
 	// First row: its upstream cell has no input -- label it "Source" (greyed) so the

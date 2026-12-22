@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**15 still to read on master**, of 155 untranslated keys, of 3517 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**17 still to read on master**, of 159 untranslated keys, of 3521 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,7 +45,22 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   _Answered 2026-12-21: OK_
 
-## lpn_  (151, 15 to read @@ NEEDS RULING)
+## bpn_  (4, 4 to read @@ NEEDS RULING)
+
+- **`bpn_p_static`**
+  > Static press.
+  @@ NEEDS RULING
+- **`bpn_p_static_tip`**
+  > Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.
+  @@ NEEDS RULING
+- **`bpn_pressure_static_high`**
+  > Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed
+  @@ NEEDS RULING
+- **`bpn_pressure_static_high_short`**
+  > High, shut-in
+  @@ NEEDS RULING
+
+## lpn_  (151, 13 to read @@ NEEDS RULING)
 
 - **`lpn_assembly_deleted`**
   > Deleted {id} with {parts}. Undo restores it.
@@ -247,10 +262,10 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   _Ruled OK 2026-12-21._
 - **`lpn_guide_prop_virtual_def`**
   > <p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0. <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>
-  @@ NEEDS RULING
+  _Ruled OK 2026-12-21._
 - **`lpn_guide_prop_virtual_term`**
   > Virtual pipes
-  @@ NEEDS RULING
+  _Ruled OK 2026-12-21._
 - **`lpn_inp_drop_assembly`**
   > The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.
   _Ruled OK 2026-12-21._
@@ -459,8 +474,8 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.
   _Ruled OK 2026-12-21._
 - **`lpn_wtg_export_scn_layout`**
-  > the export template holds no rows to copy for it.
-  _Ruled 2026-12-21: I don't understand this._
+  > the template file has no rows for it to copy, so there is nowhere to write it.
+  _Ruled 2026-12-21: OK. (CC proposed: "the template file has no rows for it to copy, so there is nowhere to write it.")_
 - **`lpn_wtg_export_scn_name`**
   > its name is already used by a scenario or an alternative in the file.
   _Ruled OK 2026-12-21._
@@ -520,7 +535,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 2 unmerged branch(es).
+**0 still to read**, of 0 new keys across 6 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -531,6 +546,14 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### feat/dem-ground (`712b95947`) — adds no English strings
+### chore/batch-1221b (`b0f224891`) — already merged into chore/merge-1221c; its strings are listed there
 
-### fix/fireflow-audit (`3df23f1a8`) — adds no English strings
+### chore/merge-1221c (`b8c6a2ed8`) — adds no English strings
+
+### chore/name-wording (`2a8cc021a`) — adds no English strings
+
+### feat/wtg-scenario-more (`503659ef9`) — adds no English strings
+
+### fix/bpn-shutin (`e93a79608`) — already merged into chore/merge-1221c; its strings are listed there
+
+### fix/paste-elev (`24a447d02`) — already merged into chore/merge-1221c; its strings are listed there

@@ -1,7 +1,7 @@
 {
     "meta": {
         "language": "am",
-        "expected_key_count": 3517,
+        "expected_key_count": 3521,
         "delta_key_count": 284,
         "english_changed_key_count": 129,
         "exempt_key_count": 42,
@@ -49,7 +49,7 @@
             "lpn_prop_label_symbol_unit",
             "lpn_prop_label_symbol"
         ],
-        "out_of_scope_key_count": 7,
+        "out_of_scope_key_count": 11,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
             "lpn",
@@ -230,7 +230,7 @@
         "lpn_wtg_export_scn_what_other": "Other properties",
         "lpn_wtg_export_scn_unreadable": "its network could not be read.",
         "lpn_wtg_export_scn_name": "its name is already used by a scenario or an alternative in the file.",
-        "lpn_wtg_export_scn_layout": "the export template holds no rows to copy for it.",
+        "lpn_wtg_export_scn_layout": "the template file has no rows for it to copy, so there is nowhere to write it.",
         "lpn_wtg_export_scn_unsupported": "it differs from Base in properties this export does not write: {value}.",
         "lpn_wtg_export_scn_rule": "A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.",
         "lpn_wtg_export_scn_autolength": "it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.",
@@ -516,7 +516,7 @@
         "lpn_wtg_export_scn_what_other": "Other properties",
         "lpn_wtg_export_scn_unreadable": "its network could not be read.",
         "lpn_wtg_export_scn_name": "its name is already used by a scenario or an alternative in the file.",
-        "lpn_wtg_export_scn_layout": "the export template holds no rows to copy for it.",
+        "lpn_wtg_export_scn_layout": "the template file has no rows for it to copy, so there is nowhere to write it.",
         "lpn_wtg_export_scn_unsupported": "it differs from Base in properties this export does not write: {value}.",
         "lpn_wtg_export_scn_rule": "A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.",
         "lpn_wtg_export_scn_autolength": "it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.",

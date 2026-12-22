@@ -304,6 +304,8 @@ const L = loadLoopedNetwork(
 	"\t\tsnapshot: saveUndoSnapshot,\n" +
 	"\t\tflushMoved: flushTerrainForMovedNodes,\n" +
 	"\t\tmovedQueued: function () { return Object.keys(terrainMovedQueue).length; },\n" +
+	// Stops the 600 ms timer and keeps the queue, so a check that needs a follower still queued does not race it under load.
+	"\t\tholdMoved: function () { if (terrainMovedTimer) { clearTimeout(terrainMovedTimer); terrainMovedTimer = null; } },\n" +
 	"\t\tmovedIds: function () { return Object.keys(terrainMovedQueue).join(); },\n" +
 	"\t\tnode: nodeById,\n" +
 	"\t\tserialize: function () { return JSON.parse(JSON.stringify(serializeProject())); },\n" +
@@ -1262,6 +1264,10 @@ function runFill(answers) {
 		L.type('J1', 5);
 		ok('867: typing still clears the tick', L.following('J1') === false);
 
+		// The tank placed above queued its own new-node fill, which the page fires on a 600 ms timer. Left to that timer it fires
+		// whenever the wall clock gets there (on a loaded machine, in the middle of this block) and pushes an undo step that
+		// empties the redo stack. Fire it now, deterministically, and let its answer land before the steps below.
+		L.flushNewNodes(); await settle();
 		// Redo of a move whose refill was dropped by the Undo: the follower is refilled at the redone place.
 		const e2 = L.elev('J2');
 		L.snapshot();
@@ -1622,7 +1628,7 @@ function runFill(answers) {
 		L.reset(L.GEO); L.setElevSource('value');
 		['J1', 'J2', 'J3'].forEach((id, i) => { L.addNode('junction', 0, 0); L.place(id, -122.4, 37.8 + i * 0.001); L.setElev(id, 11 * (i + 1)); });
 		L.snapshot(); L.tick('J1', true); await wait();
-		L.move('J1', -122.39, 37.8);
+		L.move('J1', -122.39, 37.8); L.holdMoved();
 		ok('867 replace: a follower is queued by its move', L.movedQueued() === 1);
 		L.replaceFollow('junction', 'yes'); await wait();
 		ok('867 replace: the others follow now', L.following('J2') && L.following('J3'));
