@@ -547,7 +547,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**8 still to read**, of 8 new keys across 10 unmerged branch(es).
+**8 still to read**, of 8 new keys across 5 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -558,13 +558,9 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1221b (`b0f224891`) — already merged into chore/merge-1221c; its strings are listed there
+### chore/name-wording (`1313300bd`) — adds no English strings
 
-### chore/merge-1221c (`182f71c64`) — already merged into chore/name-wording; its strings are listed there
-
-### chore/name-wording (`8f3c4323d`) — adds no English strings
-
-### feat/criticality-outage (`bb02dfdd5`) — 8 new, 8 to read @@ NEEDS RULING
+### feat/criticality-outage (`10ff473b8`) — 8 new, 8 to read @@ NEEDS RULING
 
 - **`lpn_crit_baseline_nosupply`**
   > Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.
@@ -591,14 +587,8 @@ build for that would be a gate nobody keeps. Refresh it with
   > Each outage was judged over the first {n} reporting steps of the simulation, up to the outage duration.
   @@ NEEDS RULING
 
-### feat/fireflow-design (`2bf99ad25`) — adds no English strings
+### feat/fireflow-design (`c36d2a285`) — adds no English strings
 
-### feat/theme-arcade (`8ce13b2d3`) — adds no English strings
+### feat/theme-arcade (`086e2c247`) — adds no English strings
 
-### feat/wtg-scenario-more (`704e3b35e`) — adds no English strings
-
-### fix/bpn-shutin (`e93a79608`) — already merged into chore/name-wording; its strings are listed there
-
-### fix/paste-elev (`24a447d02`) — already merged into chore/name-wording; its strings are listed there
-
-### fix/terrain-flake (`11f5f4721`) — already merged into chore/name-wording; its strings are listed there
+### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
