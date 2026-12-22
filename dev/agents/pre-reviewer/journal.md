@@ -5302,3 +5302,22 @@ OBSERVED (real Chromium, branch served from the worktree, master served alongsid
 OBSERVED: independent reachability from Net3.inp (own script, closed links and pump direction honoured, pump 10 and pipe 330 are Closed in the file): pipes 125, 238, 240, 241, 243, 273, 329, 335 are each the only path from a reservoir to 58, 16, 16, 16, 15, 6, 59, 59 consumers. Believable. Pump 335 and pipe 60/329 lie in series on the River line.
 OBSERVED: criticality-harness passes on the branch; the same harness against master's code FAILS the new sections (mutation holds). user-guide-criticality-harness ALL PASS (20). TRAP: that harness takes the browser lock itself; wrapping it in flock deadlocks 280 s.
 Not checked: how the two-line cell looks at phone width, scenarios with demand patterns/zero-demand steps, other languages (key absent from non-English; falls back to English).
+
+## 2026-12-21 Perry, review of feat/fireflow-design (ef9710f82)
+- OBSERVED: Net3 gpm card, fire flow at 0:00, defaults (1000 gpm, 20 psi, 10 ft/s, design All): 85 pass, 5 "failed" (4 are the at-rest-short junctions + N15), 3 affected (N15, N143, N60). Note lists N10, N20, N40, N50. Limited by columns (Junction, Flow) present, links go to the map, CSV carries "Limited by: Junction/Flow (gpm)", Copy HTML carries them, phone 390 px: no page overflow, table scrolls inside box.
+- OBSERVED: dev/lpn-spike/fireflow-vs-epanet-harness.js passes ("all ok", 71 s) incl. independent EPANET bisection of the limit.
+- OBSERVED: velocity limit 5 gives a second note for pipes L60, L125, L329 and 12 junctions affected; a pipe already over the limit is excluded even if the fire makes it worse (pipes extension, not asked).
+- OBSERVED: the Limited by heading tip is title-only (shown=false): invisible on touch, and only on the Flow subheading.
+- NOT CHECKED: every-step run (25 steps, too slow), design check None, scenarios, EPANET engine setting, other languages, print report.
+- Decays: re-verify against current tree before citing.
+
+## 2026-12-21 Perry, feat/criticality-outage (Outage duration box)
+
+OBSERVED (real Chromium, worktree server, Playwright via perry-drive.js in this scratchpad):
+- Net2, one step: pipe L1 red, "Left without a supply (33)" at 24 and 2000; only N1 at 0 and at blank. 0 and blank give identical tables and the same note ("Outage duration: no limit. A tank counts as a source.").
+- Net1 at 116 psi, 24 h: "(4 of 13)", L110 all zeros, "Junctions already below it ... 2".
+- Munday gpm, one step: CV-1 clean at 24, 0, blank, 1.5; at 100 h CV-1 and WP-1 fail with "Left without a supply (5): C-2..FH-1". Whole run: 24, 0, blank identical (run is exactly 24 h); at 2 h the note says "whole simulation (3 reporting steps)".
+- "abc" and "-3" refused with the stated message; "1,5" read as 1.5.
+- Phone 390 px: box fits, label and field on one row, ? is tap-armed, nothing hover-only seen.
+- criticality-harness, user-guide-criticality-harness, eps-analysis-harness all pass (ran them).
+NOT CHECKED: mutation test of the new harness checks; the baseline-no-supply note in a browser (no example card triggers it: tanks fill in the intact solve); tip popup rendering at 390 px; other 26 languages (English fallback shown on de).
