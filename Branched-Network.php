@@ -50,7 +50,7 @@ function echoCalculatorFormAppend() {
 	<table id="CalcsTable" style="float: left;">
 		<thead>
 			<tr>
-				<th colspan="12">
+				<th colspan="13">
 					<?=$ec_lang['bpn_line_table_heading']?>
 					<a href="javascript:EngCalcs.addSingleCalcRow()">+</a>/<a href="javascript:EngCalcs.deleteSingleCalcRow()">-</a> <?=$ec_lang['points_data_note']?>
 				</th>
@@ -97,6 +97,7 @@ function echoCalculatorFormAppend() {
 					<?=ecTipLabel($ec_lang['bpn_p_down'], $ec_lang['bpn_p_down_tip'])?><br />
 					<?php echoUnitSelect($name = 'p_downu', $units = 'partial_head', $indent_string, $ec_lang['bpn_p_down']); ?>
 				</th>
+				<th><?=ecTipLabel($ec_lang['bpn_p_static'], $ec_lang['bpn_p_static_tip'])?></th>
 			</tr>
 		</thead>
 		<tbody id="CalcsBody">
@@ -140,6 +141,8 @@ EngCalcs.pageConfig = {
 	bpn_not_connected_short: <?=json_encode($ec_lang['bpn_not_connected_short'])?>,
 	bpn_dup_id_short: <?=json_encode($ec_lang['bpn_dup_id_short'])?>,
 	bpn_pressure_warn: <?=json_encode($ec_lang['bpn_pressure_warn'])?>,
+	bpn_pressure_static_high: <?=json_encode($ec_lang['bpn_pressure_static_high'])?>,
+	bpn_pressure_static_high_short: <?=json_encode($ec_lang['bpn_pressure_static_high_short'])?>,
 	bpn_pressure_warn_short: <?=json_encode($ec_lang['bpn_pressure_warn_short'])?>,
 	ip_pressure_high: <?=json_encode($ec_lang['ip_pressure_high'])?>,
 	ip_pressure_high_short: <?=json_encode($ec_lang['ip_pressure_high_short'])?>,

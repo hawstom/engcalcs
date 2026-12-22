@@ -1262,6 +1262,10 @@ function runFill(answers) {
 		L.type('J1', 5);
 		ok('867: typing still clears the tick', L.following('J1') === false);
 
+		// The tank placed above queued its own new-node fill, which the page fires on a 600 ms timer. Left to that timer it fires
+		// whenever the wall clock gets there (on a loaded machine, in the middle of this block) and pushes an undo step that
+		// empties the redo stack. Fire it now, deterministically, and let its answer land before the steps below.
+		L.flushNewNodes(); await settle();
 		// Redo of a move whose refill was dropped by the Undo: the follower is refilled at the redone place.
 		const e2 = L.elev('J2');
 		L.snapshot();
