@@ -97,11 +97,36 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	}
 
 	// A SOURCE is a reservoir or a supply junction (a negative demand, Net2's junction 1). A TANK IS NOT ONE
-	// (Tom, 2026-12-21: "a tank cannot be considered a source"): it holds water, and only for a while. At
-	// one instant a zone fed by a tank alone has no supply. The walk above still seeds from tanks to decide
-	// what to remove before the solve, because a tank is a fixed head the solve needs.
+	// BY ITSELF (Tom, 2026-12-21: "a tank cannot be considered a source"): it holds water, and only for a
+	// while. `options.outageHours` says how long. Blank or 0 is Tom's "it works for now": a tank counts as a
+	// source with no time limit. A positive number N counts a tank only while it holds water through N hours
+	// of the outage: over a whole run, the frames after N hours are not read and a tank that empties inside
+	// them fails; at one instant, a tank counts when its volume above the minimum level divided by its
+	// outflow in that case's solve is at least N hours (an estimate: the outflow is held at its value now).
+	// The walk above still seeds from every tank to decide what to remove before the solve, because a tank
+	// is a fixed head the solve needs.
 	function isSource(n) {
 		return n.type === 'reservoir' || (n.type === 'junction' && typeof n.demand === 'number' && n.demand < 0);
+	}
+	// The seed for the supply walk: the sources, and the tanks `good` allows (null: every tank).
+	function seedFor(good) {
+		return function (n) { return isSource(n) || (n.type === 'tank' && (good === null || !!good[n.id])); };
+	}
+	// Water a tank holds above its minimum level, m3: a usable volume curve when the model carries one,
+	// otherwise the cylinder of its diameter. Zero when neither can be told.
+	function tankVolumeAbove(n) {
+		var lvl = n.level, mn = n.minLevel || 0, c = n.volCurveSI;
+		function at(x) {
+			var i;
+			if (x <= c[0][0]) { return c[0][1]; }
+			for (i = 1; i < c.length; i++) {
+				if (x <= c[i][0]) { return c[i - 1][1] + (c[i][1] - c[i - 1][1]) * (x - c[i - 1][0]) / (c[i][0] - c[i - 1][0]); }
+			}
+			return c[c.length - 1][1];
+		}
+		if (typeof lvl !== 'number' || !isFinite(lvl) || lvl <= mn) { return 0; }
+		if (Array.isArray(c) && c.length > 1) { return Math.max(0, at(lvl) - at(mn)); }
+		return n.diameter > 0 ? Math.PI / 4 * n.diameter * n.diameter * (lvl - mn) : 0;
 	}
 
 	// The case model: the caller's model with `links` in place of its own, and without the nodes in
@@ -219,6 +244,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   solve        REQUIRED function(model) -> result | Promise<result>, in lpnSolve's shape
 	 *   links        REQUIRED array of link ids to break, one at a time. THE CALLER CHOOSES THE SET.
 	 *   minPressure  metres of head; a connected junction below it is counted. 0 when omitted.
+	 *   outageHours  how long the outage lasts, hours; 0 or omitted: no limit, every tank counts as a source.
+	 *                A positive N: a whole run is judged only up to N hours, and at one instant a tank counts
+	 *                only if its volume above the minimum level over its outflow in the case is N hours or more.
 	 *   onProgress   function({ done, total, id, result }) after every asset.
 	 *   skipDeadEnds true: a link whose removal cuts off any junction (or other node) that the intact
 	 *                network reaches is NOT solved and is not in `results`. That is a bridge with no
@@ -236,6 +264,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			ids = opts.links || [],
 			minPressure = (typeof opts.minPressure === 'number' && isFinite(opts.minPressure)) ? opts.minPressure : 0,
 			yieldTo = opts.yield || defaultYield,
+			hours = (typeof opts.outageHours === 'number' && isFinite(opts.outageHours) && opts.outageHours > 0) ? opts.outageHours : 0,
+			horizon = hours > 0 ? hours * 3600 : Infinity,
+			baseGood = null,
 			results = [],
 			solves = 0,
 			processed = 0,
@@ -272,7 +303,6 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// THE INTACT NETWORK, ONCE. Its unreachable junctions are nobody's fault in this report, and
 		// its low-pressure junctions are said once above the table rather than on every row.
 		reach0 = reachable(model.nodes, model.links);
-		src0 = reachable(model.nodes, model.links, isSource);
 		model.nodes.forEach(function (n) {
 			if (!reach0[n.id]) { drop0[n.id] = true; if (isJunction[n.id]) { baseCut++; } }
 		});
@@ -291,17 +321,20 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// What one outage did over the run: the lowest pressure and when, the time any connected
 		// junction (one not already low with nothing broken) spent below the limit, and the first
 		// tank to empty (one that did not already empty with nothing broken).
+		function clip(frames) {
+			return horizon === Infinity ? frames : frames.filter(function (f) { return f.t <= horizon; });
+		}
 		function runDigest(r, m) {
-			var out = { steps: r.steps, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
-			out.emptyAt = tankEmptyAt(r.frames, m, baseEmpty);
-			if (r.stopped) {
+			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
+			out.emptyAt = tankEmptyAt(fr, m, baseEmpty);
+			if (r.stopped && !(r.stopped.t > horizon)) {
 				out.stoppedAt = r.stopped.t;
 				if (!out.emptyAt && r.stopped.tank && !baseEmpty[r.stopped.tank]) {
 					out.emptyAt = { id: r.stopped.tank, t: r.stopped.t };
 				}
 			}
-			for (i = 0; i < r.frames.length; i++) {
-				f = r.frames[i];
+			for (i = 0; i < fr.length; i++) {
+				f = fr[i];
 				any = false;
 				for (j = 0; j < m.nodes.length; j++) {
 					if (!isJunction[m.nodes[j].id]) { continue; }
@@ -316,7 +349,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					if (p < minPressure && !baseBelow[m.nodes[j].id]) { any = true; }
 				}
 				// the time spent below is the interval to the next step; the last step is an instant
-				if (any && i + 1 < r.frames.length) { out.belowSeconds += r.frames[i + 1].t - f.t; }
+				if (any && i + 1 < fr.length) { out.belowSeconds += fr[i + 1].t - f.t; }
 			}
 			return out;
 		}
@@ -376,10 +409,10 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// `run.emptyAt` is that account, so the consumers part is not applied there (`baseFrames` is set for a
 		// run); a supply junction cut off still is. A junction with no water in the intact network (`drop0`,
 		// `baseNoSource`) is nobody's fault. Called again once the solve has added its own cut-off junctions.
-		function noSupplyIn(links, cut) {
+		function noSupplyIn(links, cut, good) {
 			var reachS, out = [];
 			if (!baseFrames) {
-				reachS = reachable(model.nodes, links, isSource);
+				reachS = reachable(model.nodes, links, seedFor(good));
 				model.nodes.forEach(function (n) {
 					if (!src0[n.id] || reachS[n.id] || drop0[n.id] || baseNoSource[n.id] || cut.indexOf(n.id) >= 0) { return; }
 					if (demandOf[n.id] > 0) { out.push(n.id); }
@@ -387,6 +420,26 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			}
 			cut.forEach(function (nid) { if (isInflow[nid] && out.indexOf(nid) < 0) { out.push(nid); } });
 			return out;
+		}
+
+		// Which tanks count as a source in a solved case: all of them when the outage is not limited, else those
+		// whose volume above the minimum lasts `hours` at the outflow this solve gives them (a tank that is
+		// filling or idle lasts). A solve with no flows leaves the intact network's answer standing.
+		function tankGoodIn(r, m) {
+			var good = {};
+			if (!hours) { return null; }
+			if (!r || !r.flows) { return baseGood; }
+			m.nodes.forEach(function (n) {
+				var out = 0, q;
+				if (n.type !== 'tank') { return; }
+				m.links.forEach(function (l) {
+					q = r.flows[l.id];
+					if (typeof q !== 'number' || !isFinite(q)) { return; }
+					if (l.from === n.id) { out += q; } else if (l.to === n.id) { out -= q; }
+				});
+				if (out <= 1e-9 || tankVolumeAbove(n) / out >= horizon) { good[n.id] = true; }
+			});
+			return good;
 		}
 
 		function breakOne(id) {
@@ -412,7 +465,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			rec.cutOff = cut;
 			rec.unserved = unserved;
 			rec.starved = starvedIn(cut);
-			noSupply = noSupplyIn(links, cut);
+			noSupply = noSupplyIn(links, cut, baseGood);
 			// Over a whole run the demand not served is the LARGEST, over the reporting steps, of the
 			// cut-off junctions' demands in the intact run, and the step it occurs at.
 			unservedOver(rec, cut);
@@ -431,11 +484,13 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// frames have their own account of a tank that emptied (`run.emptyAt`).
 				o.extra.forEach(function (nid) { cut.push(nid); rec.unserved += demandOf[nid]; });
 				if (o.extra.length) { unservedOver(rec, cut); rec.starved = starvedIn(cut); }
-				if (o.extra.length) {
-					rec.noSource = o.extra.slice();
-					noSupply = noSupplyIn(links, cut);   // a supply junction the solve found cut off is a lost supply too
+				if (o.extra.length) { rec.noSource = o.extra.slice(); }   // found by the solve, not by the walk of the drawing
+				if (o.extra.length || hours) {
+					// a supply junction the solve found cut off is a lost supply too; and the tanks that last the outage are
+					// known only from this solve
+					noSupply = noSupplyIn(links, cut, tankGoodIn(r, m));
 					if (noSupply.length) { rec.noSupply = noSupply; } else { delete rec.noSupply; }
-				}   // found by the solve, not by the walk of the drawing
+				}
 				bad = badResult(r);
 				if (bad) {
 					rec.state = STATES.ERROR;
@@ -476,17 +531,18 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			o.extra.forEach(function (nid) { baseNoSource[nid] = true; });
 			belowIn(r, base).forEach(function (b) { baseBelow[b.id] = true; });
 			if (r.frames) {
-				baseFrames = r.frames;
+				baseFrames = clip(r.frames);
 				(function () {
-					var e = tankEmptyAt(r.frames, base, null);
+					var e = tankEmptyAt(baseFrames, base, null);
 					if (e) { baseEmpty[e.id] = true; }
 					// every tank empty in the intact run, not only the first
 					base.nodes.forEach(function (n) {
-						if (n.type === 'tank' && tankEmptyAt(r.frames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
+						if (n.type === 'tank' && tankEmptyAt(baseFrames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
 					});
 					baseRun = runDigest(r, base);
 				}());
-			}
+			} else { baseGood = tankGoodIn(r, base); }
+			src0 = reachable(model.nodes, model.links, seedFor(baseGood));
 			return next(0).then(function () {
 				var byId = {};
 				results.forEach(function (rec) { byId[rec.id] = rec; });
@@ -498,6 +554,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					processed: processed,
 					skippedDeadEnds: skippedDeadEnds,
 					minPressure: minPressure,
+					outageHours: hours,
 					baselineBelow: Object.keys(baseBelow).length,
 					baselineCutOff: baseCut,
 					baselineRun: baseRun,

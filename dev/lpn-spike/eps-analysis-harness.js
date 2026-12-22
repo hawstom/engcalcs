@@ -223,6 +223,23 @@ async function sweepSelected(ids, when, extra) {
 		check(rec.run.emptyAt === null && want.t === null, 'outage of link 11: no tank empties');
 		check(Math.abs(rec.run.lowest.pressure - lo) < 1e-9 && rec.run.lowest.t === at, `  and its lowest pressure over the run is the independent run's (${(lo / 0.703070).toFixed(2)} psi at ${EC.lpnFormatTime(at)})`);
 	}
+	{
+		// OUTAGE DURATION (Sue, Tom 2026-12-21): a tank counts as a source only for the first N hours of the run.
+		const t9 = cr.byId['9'].run.emptyAt.t, h = t9 / 3600;
+		check(cr.outageHours === 24 && h < 24, 'the default outage duration is 24 hours and the tank empties inside it (' + h + ' h)');
+		L.critSet('outageHours', String(h / 2));
+		const ca = await L.runcrit();
+		check(ca.byId['9'].run.emptyAt === null && EC.lpnCriticalitySeverity(ca.byId['9']) !== 'fail' && ca.byId['9'].run.steps < 25,
+			'an outage shorter than the tank lasts (' + h / 2 + ' h): pump 9 passes, and only the first steps are judged (' + ca.byId['9'].run.steps + ')');
+		L.critSet('outageHours', String(h + 1));
+		const cb = await L.runcrit();
+		check(cb.byId['9'].run.emptyAt && cb.byId['9'].run.emptyAt.t === t9 && EC.lpnCriticalitySeverity(cb.byId['9']) === 'fail',
+			'an outage longer than the tank lasts (' + (h + 1) + ' h): pump 9 fails, the tank empties at the same step');
+		L.critSet('outageHours', '');
+		const cc = await L.runcrit();
+		check(cc.outageHours === 0 && cc.byId['9'].run.emptyAt && cc.byId['9'].run.emptyAt.t === t9, 'blank: no limit, the whole run is judged, as before');
+		L.critSet('outageHours', '24');
+	}
 	L.critSet('when', 'now');
 	const cn = await L.runcrit();
 	check(cn.ok && !cn.wholeRun && cn.results.every((r) => r.run === undefined), 'the step on screen is unchanged: no run record on any row');

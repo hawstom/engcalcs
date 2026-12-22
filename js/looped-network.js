@@ -88793,7 +88793,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// localStorage; this one remembers only until the page is reloaded, so this feature stores
 	// nothing on a visitor's device. Adding the memory is a new `lpn_critbox` key and a line in
 	// dev/cookie-storage-inventory.md.
-	var critAsk = { scope: 'all', skipDeadEnds: false };
+	var critAsk = { scope: 'all', skipDeadEnds: false, outageHours: '24' };
 	var critRun = null;
 	var critRunT = null;
 	var critShownAt = null;
@@ -88814,7 +88814,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function buildCriticalityControls() {
 		var pc = EngCalcs.pageConfig || {},
 			host = document.getElementById('lpn_crit_controls'),
-			scope, minP, skip, buttons, run, stop, engine, when;
+			scope, minP, skip, buttons, run, stop, engine, when, outage;
 		if (!host) { return; }
 		host.innerHTML = '';
 		scope = ffSelect([
@@ -88841,6 +88841,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		minP.addEventListener('change', function () { critFireFlowAsk().minPressure = minP.value; });
 		ffRow(host, pc.lpn_crit_minpressure || 'Lowest pressure allowed', pc.lpn_crit_minpressure_tip,
 			minP, unitLabel('lpn_u_pressure'));
+		// **HOW LONG THE OUTAGE LASTS** (Sue's proposal, Tom 2026-12-21: "0 duration should be forever credit").
+		// Blank or 0: a tank counts as a source with no time limit. N hours: only while it holds water that long.
+		outage = ffInput(critAsk.outageHours);
+		outage.addEventListener('change', function () { critAsk.outageHours = outage.value; });
+		ffRow(host, pc.lpn_crit_outage || 'Outage duration (hours)', pc.lpn_crit_outage_tip, outage, '');
 		engine = engineFor(assembleModel());
 		ffEl('p', 'lpn-ff-note', engine.epanet ? pc.lpn_ff_engine_epanet : pc.lpn_ff_engine_native, host);
 		buttons = ffEl('div', 'lpn-ff-buttons', null, host);
@@ -88853,6 +88858,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			critAsk.skipDeadEnds = skip.checked;
 			if (when) { critAsk.when = when.value; }
 			critFireFlowAsk().minPressure = minP.value;
+			critAsk.outageHours = outage.value;
 			runCriticality();
 		});
 		stop = ffEl('button', 'lpn-ff-stopbtn', pc.lpn_ff_stop || 'Stop', buttons);
@@ -88932,6 +88938,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			.replace('{n}', String(hit)).replace('{total}', String(set.results.length))
 			.split('{pressure}').join(ffQty(set.minPressure, 'lpn_u_pressure')), host);
 		dsTimeLines(host, critRunT);
+		// What a tank was allowed to count for, said where the result is read: the number, and for one instant that it is an estimate.
+		ffEl('p', 'lpn-ff-note', !(set.outageHours > 0)
+			? (pc.lpn_crit_outage_unlimited || 'Outage duration: no limit. A tank counts as a source.')
+			: (set.wholeRun ? (pc.lpn_crit_outage_run || 'Outage duration: {n} hours. Each outage was judged only up to that time in the run. A tank counts as a source until it empties.')
+				: (pc.lpn_crit_outage_snap || 'Outage duration: {n} hours. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.'))
+				.replace('{n}', String(set.outageHours)), host);
 		if (set.wholeRun) {
 			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note || 'Each outage was run over the whole simulation ({n} reporting steps).')
 				.replace('{n}', String(set.wholeRun)), host);
@@ -88992,8 +89004,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ffCell(tr, typeof rec.unserved === 'number' && rec.unserved > 0 && typeof rec.unservedAt === 'number' ? dsTimeText(rec.unservedAt) : '');
 			}
 			var nsCell = rec.cutOff ? critIdsCell(tr, rec.cutOff) : ffCell(tr, FF_DASH);
-			// A tank is not a source: what a loss leaves with no reservoir or supply junction to reach is said in
-			// the same cell, in the words of the report (one instant only; `rec.noSupply` is absent over a run).
+			// A tank counts as a source only for the outage duration: what a loss leaves with no reservoir, supply
+			// junction or lasting tank to reach is said in the same cell, in the words of the report (one instant only;
+			// `rec.noSupply` is absent over a run).
 			if (rec.noSupply && rec.noSupply.length) {
 				nsCell.appendChild(document.createElement('br'));
 				nsCell.appendChild(document.createTextNode((pc.lpn_crit_nosupply || 'Left without a supply') + ' (' + rec.noSupply.length + '): '));
@@ -89095,6 +89108,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			links: pick.ids,
 			skipDeadEnds: !!critAsk.skipDeadEnds,
 			minPressure: minPressure > 0 ? minPressure : 0,
+			outageHours: ffValue(critAsk.outageHours) > 0 ? ffValue(critAsk.outageHours) : 0,
 			onProgress: function (p) { updateCriticalityRunBox(p.done); },
 			shouldStop: function () { return critStop; }
 		}).then(function (set) {

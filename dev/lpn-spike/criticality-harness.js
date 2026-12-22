@@ -43,6 +43,7 @@ const L = loadLoopedNetwork(
 	"\t\tsetScope: function (v) { critAsk.scope = v; },\n" +
 	"\t\tsetSkipDead: function (v) { critAsk.skipDeadEnds = v; },\n" +
 	"\t\tdocGuard: function () { return critDocGuard; },\n" +
+	"\t\tsetOutage: function (v) { critAsk.outageHours = v; }, getOutage: function () { return critAsk.outageHours; }, closeBox: closeCriticalityBox,\n" +
 	"\t\tminPressureText: function () { return critFireFlowAsk().minPressure; },\n" +
 	"\t\tsetMin: function (t) { critFireFlowAsk().minPressure = t; },\n" +
 	"\t\tpressures: function () { var m = assembleModel(), r = EngCalcs.lpnSolve(m, {}), o = {};\n" +
@@ -360,14 +361,16 @@ function openNet1() {
 
 	console.log('\n--- 9. A tank is not a source: a loss that leaves only a tank to supply rates fail (Tom, 2026-12-21) ---');
 	{
-		const node = (id, type, demand) => ({ id, type, demand });
+		const node = (id, type, demand) => (type === 'tank' ? { id, type, demand, level: 1, minLevel: 0, diameter: 1 } : { id, type, demand });
 		const lk = (id, from, to) => ({ id, from, to, type: 'pipe' });
-		const solveAll = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))) });
+		// Every link carries 1 m3/s away from a tank, so a tank (0.785 m3 above its minimum) lasts under a second: not 24 hours.
+		const solveAll = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))),
+			flows: Object.assign({}, ...m.links.map((l) => ({ [l.id]: m.nodes.some((n) => n.id === l.to && n.type === 'tank') ? -1 : 1 }))) });
 		// R - A - B loop (R-A, A-B, B-R), A - T (tank dead end), B - C - D (C, D consumers hanging off B), and a tank-fed zone: T - E - F.
 		const nodes = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank'),
 			node('E', 'junction', 2), node('F', 'junction', 0)];
 		const links = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AT', 'A', 'T'), lk('TE', 'T', 'E'), lk('EF', 'E', 'F')];
-		const r = await E.lpnCriticalitySweep({ nodes, links }, { solve: solveAll, links: links.map((l) => l.id), minPressure: 0 });
+		const r = await E.lpnCriticalitySweep({ nodes, links }, { outageHours: 24, solve: solveAll, links: links.map((l) => l.id), minPressure: 0 });
 		const t = (id) => E.lpnCriticalitySeverity(r.byId[id]);
 		ok('a pipe in a loop still rates by pressure (none here)', t('AB') === 'none' && !r.byId.AB.noSupply, t('AB'));
 		ok('a pipe that feeds only a tank-fed zone fails at the snapshot, though the tank still holds a head (AT); only the consumer is named, never the tank',
@@ -377,44 +380,44 @@ function openNet1() {
 		// Net2's shape: the supply is a junction with a negative demand, one pipe, and a tank elsewhere.
 		const nodes2 = [node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4), node('T', 'tank')];
 		const links2 = [lk('SA', 'S', 'A'), lk('AB', 'A', 'B'), lk('BT', 'B', 'T'), lk('AT', 'A', 'T')];
-		const r2 = await E.lpnCriticalitySweep({ nodes: nodes2, links: links2 }, { solve: solveAll, links: links2.map((l) => l.id), minPressure: 0 });
+		const r2 = await E.lpnCriticalitySweep({ nodes: nodes2, links: links2 }, { outageHours: 24, solve: solveAll, links: links2.map((l) => l.id), minPressure: 0 });
 		ok('the supply junction\'s only pipe fails, with the supply reason, and names the supply and the consumers, not the tank',
 			E.lpnCriticalitySeverity(r2.byId.SA) === 'fail' && r2.byId.SA.noSupply.slice().sort().join() === 'A,B,S' && r2.byId.SA.unserved === 0,
 			JSON.stringify(r2.byId.SA.noSupply));
 		ok('a loop leg of the same network (AT) still rates by pressure: A and B keep the supply', E.lpnCriticalitySeverity(r2.byId.AT) === 'none');
 		// With no reservoir or supply junction at all, nothing was supplied intact and nobody's loss is blamed.
 		const r3 = await E.lpnCriticalitySweep({ nodes: [node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank')], links: [lk('AB', 'A', 'B'), lk('BT', 'B', 'T')] },
-			{ solve: solveAll, links: ['AB'], minPressure: 0 });
+			{ outageHours: 24, solve: solveAll, links: ['AB'], minPressure: 0 });
 		ok('a network with a tank and no reservoir or supply junction blames no pipe for the missing supply', !r3.byId.AB.noSupply, JSON.stringify(r3.byId.AB));
 		// An island with a supply junction and consumers but no reservoir or tank had no water intact: a break inside it blames nothing.
 		const nodesI = [node('R', 'reservoir'), node('C1', 'junction', 1), node('S', 'junction', -10), node('A', 'junction', 3), node('B', 'junction', 4)];
 		const linksI = [lk('RC', 'R', 'C1'), lk('SA', 'S', 'A'), lk('AB', 'A', 'B')];
-		const rI = await E.lpnCriticalitySweep({ nodes: nodesI, links: linksI }, { solve: solveAll, links: ['AB', 'SA'], minPressure: 0 });
+		const rI = await E.lpnCriticalitySweep({ nodes: nodesI, links: linksI }, { outageHours: 24, solve: solveAll, links: ['AB', 'SA'], minPressure: 0 });
 		ok('a break inside an island with no reservoir or tank blames nothing for the supply', !rI.byId.AB.noSupply && !rI.byId.SA.noSupply && E.lpnCriticalitySeverity(rI.byId.AB) !== 'fail',
 			JSON.stringify([rI.byId.AB.noSupply, rI.byId.SA.noSupply]));
 		// A supply junction found cut off only by the solve (no water there) is a lost supply, listed once.
 		const nodesX = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('C', 'junction', -5)];
 		const linksX = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AC', 'A', 'C')];
 		const solveX = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (n.id === 'C' && !m.links.some((l) => l.id === 'BR')) ? -2e4 : 30 }))) });
-		const rX = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: solveX, links: ['BR'], minPressure: 0 });
+		const rX = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { outageHours: 24, solve: solveX, links: ['BR'], minPressure: 0 });
 		ok('a supply junction the solve finds with no water rates fail, and is listed once', E.lpnCriticalitySeverity(rX.byId.BR) === 'fail' &&
 			rX.byId.BR.noSupply.join() === 'C' && rX.byId.BR.noSource.join() === 'C', JSON.stringify(rX.byId.BR));
 		// Over a whole run a supply junction cut off still fails; the tank-fed part is still not applied.
 		const framesW = [{ t: 0, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }, { t: 3600, pressures: { A: 30, B: 30, C: 30 }, converged: true, levels: {}, demands: {} }];
-		const rW = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { solve: () => ({ ok: true, converged: true, frames: framesW, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AC', 'BR'], minPressure: 0 });
+		const rW = await E.lpnCriticalitySweep({ nodes: nodesX, links: linksX }, { outageHours: 24, solve: () => ({ ok: true, converged: true, frames: framesW, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AC', 'BR'], minPressure: 0 });
 		ok('over a whole run, cutting off a supply junction (AC) still rates fail, with the supply listed', E.lpnCriticalitySeverity(rW.byId.AC) === 'fail' && rW.byId.AC.noSupply.join() === 'C', JSON.stringify(rW.byId.AC.noSupply));
 		ok('...and a loop leg over a run is not blamed', !rW.byId.BR.noSupply);
 		// A run: a tank does supply for a while, the account is `run.emptyAt`, and the rule is not applied.
 		const frames = [{ t: 0, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} },
 			{ t: 3600, pressures: { A: 30, B: 30, E: 30, F: 30 }, converged: true, levels: { T: 5 }, demands: {} }];
-		const rr = await E.lpnCriticalitySweep({ nodes, links }, { solve: () => ({ ok: true, converged: true, frames, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AT'], minPressure: 0 });
+		const rr = await E.lpnCriticalitySweep({ nodes, links }, { outageHours: 24, solve: () => ({ ok: true, converged: true, frames, steps: 2, reportStep: 3600, pressures: {}, stopped: null }), links: ['AT'], minPressure: 0 });
 		ok('over a whole run the rule is not applied: no supply reason, rated as before', !rr.byId.AT.noSupply && E.lpnCriticalitySeverity(rr.byId.AT) !== 'fail', JSON.stringify(rr.byId.AT.noSupply));
 	}
 
 	console.log('\n--- 9b. Every shipped example: how many pipes change rating (a tank is not a source) ---');
 	{
 		const manifest = JSON.parse(fs.readFileSync(ROOT + 'examples/manifest.json', 'utf8')).examples;
-		const EXPECT = { 'Fire-flow-extension-SI.lwn': [0, 7], 'Fire-flow-extension.lwn': [0, 7], 'Community-well-tank-SI.lwn': [1, 9], 'Community-well-tank.lwn': [1, 9],
+		const EXPECT = { 'Fire-flow-extension-SI.lwn': [0, 7], 'Fire-flow-extension.lwn': [0, 7], 'Community-well-tank-SI.lwn': [0, 9], 'Community-well-tank.lwn': [0, 9],
 			'Net3-Novato-CA-World-SI.lwn': [8, 119], 'Net3-Novato-CA-World.lwn': [8, 119], 'Net2-Branford-CT-SI.lwn': [1, 40], 'Net2-Branford-CT.lwn': [1, 40],
 			'Elm-Street-Center.lwn': [0, 19], 'Valves.lwn': [0, 13], 'Net1-Scenarios-SI.lwn': [2, 13], 'Net1-Scenarios.lwn': [2, 13] };
 		for (const ex of manifest) {
@@ -435,6 +438,91 @@ function openNet1() {
 			const line = ex.file + ': ' + st.results.length + ' pipes/pumps/valves, ' + changed.length + ' change (' + changed.map((r) => r.id + ' ' + old(r) + '->fail').join('; ') + '), ' + failNow + ' rate fail';
 			console.log('  ' + line);
 			if (EXPECT[ex.file] !== undefined) { ok(ex.file + ': ' + changed.length + ' of ' + st.results.length + ' change to fail', changed.length === EXPECT[ex.file][0] && st.results.length === EXPECT[ex.file][1], line); }
+		}
+	}
+
+
+	console.log('\n--- 9c. Outage duration: how long a tank counts as a source (Sue, Tom 2026-12-21: "0 duration should be forever credit") ---');
+	{
+		const node = (id, type, demand) => (type === 'tank' ? { id, type, demand, level: 1, minLevel: 0, diameter: 10 } : { id, type, demand });
+		const lk = (id, from, to) => ({ id, from, to, type: 'pipe' });
+		// The tank holds PI/4 x 10^2 x 1 = 78.54 m3 above its minimum and sends 0.01 m3/s into every link it feeds: it lasts 78.54/0.01 s = 2.18 h.
+		const solveT = (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))),
+			flows: Object.assign({}, ...m.links.map((l) => ({ [l.id]: m.nodes.some((n) => n.id === l.to && n.type === 'tank') ? -0.01 : 0.01 }))) });
+		const nodes = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('T', 'tank'), node('E', 'junction', 2)];
+		const links = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BR', 'B', 'R'), lk('AT', 'A', 'T'), lk('TE', 'T', 'E')];
+		const sev = (r, id) => E.lpnCriticalitySeverity(r.byId[id]);
+		const at = async (h) => E.lpnCriticalitySweep({ nodes, links }, { solve: solveT, links: ['AT'], minPressure: 0, outageHours: h });
+		const r0 = await at(0), rBlank = await at(undefined), r1 = await at(1), r3 = await at(3);
+		ok('(a) 0 hours: the tank counts with no time limit, so the tank-fed junction is supplied', sev(r0, 'AT') === 'none' && !r0.byId.AT.noSupply, JSON.stringify(r0.byId.AT));
+		ok('(a) blank is the same as 0', sev(rBlank, 'AT') === 'none' && r0.outageHours === 0 && rBlank.outageHours === 0);
+		ok('(c) 1 hour, shorter than the 2.18 hours the tank lasts: the tank counts, the pipe passes', sev(r1, 'AT') === 'none' && r1.outageHours === 1, JSON.stringify(r1.byId.AT));
+		ok('(b) 3 hours, longer than the tank lasts: the tank-fed junction is left without a supply, the pipe fails', sev(r3, 'AT') === 'fail' && r3.byId.AT.noSupply.join() === 'E', JSON.stringify(r3.byId.AT));
+		// A volume curve states the water above the minimum instead of the cylinder: 20 m3 over 0.01 m3/s is 0.56 h.
+		const nodesC = nodes.map((n) => n.id === 'T' ? Object.assign({}, n, { volCurveSI: [[0, 0], [2, 40]] }) : n);
+		const rC = await E.lpnCriticalitySweep({ nodes: nodesC, links }, { solve: solveT, links: ['AT'], minPressure: 0, outageHours: 1 });
+		ok('a usable volume curve decides the volume: 20 m3 does not last 1 hour', sev(rC, 'AT') === 'fail', JSON.stringify(rC.byId.AT));
+		// Over a whole run: the tank empties at hour 2 (level at its minimum from the 7200 s frame on).
+		const mk = (t, empty) => ({ t, pressures: { A: 30, B: 30, E: 30 }, converged: true, levels: { T: empty ? 0 : 1 }, demands: {} });
+		const frames = [mk(0, false), mk(3600, false), mk(7200, true), mk(10800, true)];
+		const runSolve = () => ({ ok: true, converged: true, frames, steps: 4, reportStep: 3600, pressures: {}, stopped: null });
+		const rr = async (h) => E.lpnCriticalitySweep({ nodes, links }, { solve: runSolve, links: ['AT'], minPressure: 0, outageHours: h });
+		// the intact run is the same frames, so the tank is "empty with nothing broken" and nobody's fault; give the intact run a full tank
+		let calls = 0;
+		const runSolve2 = () => ({ ok: true, converged: true, steps: 4, reportStep: 3600, pressures: {}, stopped: null,
+			frames: (calls++ === 0) ? [mk(0, false), mk(3600, false), mk(7200, false), mk(10800, false)] : frames });
+		const rrr = async (h) => { calls = 0; return E.lpnCriticalitySweep({ nodes, links }, { solve: runSolve2, links: ['AT'], minPressure: 0, outageHours: h }); };
+		const w0 = await rrr(0), w1 = await rrr(1), w3 = await rrr(3);
+		ok('(a) whole run, 0: the tank that empties at 2 h is a failure at any length (the run itself is the limit)', sev(w0, 'AT') === 'fail' && w0.byId.AT.run.emptyAt.t === 7200);
+		ok('(c) whole run, 1 hour: the tank empties after the outage ends, so the pipe passes', sev(w1, 'AT') === 'none' && !w1.byId.AT.run.emptyAt && w1.byId.AT.run.steps === 2, JSON.stringify(w1.byId.AT.run));
+		ok('(b) whole run, 3 hours: the tank empties inside the outage, so the pipe fails', sev(w3, 'AT') === 'fail' && w3.byId.AT.run.emptyAt.t === 7200, JSON.stringify(w3.byId.AT.run));
+		void rr;
+	}
+
+	console.log('\n--- 9d. Outage duration in the page: default, survival, and the three checks ---');
+	{
+		ok('the box opens on 24 hours', L.getOutage() === '24');
+		openNet1();
+		L.setOutage('36');
+		L.closeBox(); L.openBox();
+		ok('the value survives closing and reopening the dialog (this page load, like Lowest pressure allowed)', L.getOutage() === '36');
+		const inputs = [];
+		(function walk(x) { if (!x) { return; } if (isTag(x, 'input') && x.type === 'text') { inputs.push(x); } kids(x).forEach(walk); })(byId.lpn_crit_controls);
+		ok('...and the box shows it', inputs.some((i) => i.value === '36'), inputs.map((i) => i.value).join());
+		ok('the label is "' + PC.lpn_crit_outage + '"', /Outage duration \(hours\)/.test(text(byId.lpn_crit_controls)));
+		const failIds = (st) => st.results.filter((r) => E.lpnCriticalitySeverity(r) === 'fail').map((r) => r.id).sort().join();
+		// Net1 at 116 psi: Tom's check, "(4 of 13)" with pipe 110 untinted, under the default and under no limit.
+		for (const [lab, v] of [['24 hours', '24'], ['blank', ''], ['0', '0']]) {
+			openNet1(); L.setOutage(v); L.setMin('116');
+			await L.runCrit();
+			const st = L.run();
+			const sumText = text(kids(byId.lpn_crit_report).find((c) => /lpn-ff-summary/.test(c.className || '')));
+			const t110 = trs(byId.lpn_crit_report).find((t) => rowId(t) === '110');
+			console.log('  Net1 at 116 psi, outage ' + lab + ': ' + sumText + ' | fail rows: ' + failIds(st) + ' | pipe 110 tint: ' + (t110 ? rowTint(t110) : 'absent'));
+			ok('Net1 / ' + lab + ': pipe 110 is untinted', !!t110 && rowTint(t110) === 'none');
+			if (v === '' || v === '0') { ok('Net1 / ' + lab + ': the tank counts, so pump 9 and pipe 10 no longer fail', !/(^|,)(9|10)(,|$)/.test(failIds(st)), failIds(st)); }
+			else { ok('Net1 / ' + lab + ': pump 9 and pipe 10 still fail (the tank cannot carry the network for that long)', /(^|,)9(,|$)/.test(failIds(st)) && /(^|,)10(,|$)/.test(failIds(st)), failIds(st)); }
+		}
+		// Net2 pipe 1: the supply junction's only pipe, a failure whatever the duration.
+		// Munday well and tank (Community-well-tank): CV-1.
+		for (const f of ['Net2-Branford-CT.lwn', 'Community-well-tank.lwn']) {
+			for (const [v, when] of (f.indexOf('Net2') === 0 ? [['24', 'now'], ['0', 'now']] : [['24', 'now'], ['0', 'now']])) {
+				L.reset();
+				const dir = f.indexOf('Net2') === 0 ? 'dev/water-network-examples/' : 'examples/';
+				const saved = L.acceptImportedText(fs.readFileSync(ROOT + dir + f, 'utf8'));
+				L.applySaved(saved); L.buildDom(); L.applyMethodUI(); L.wireBox(); L.runSolve(); L.openBox();
+				L.setScope('all'); L.setSkipDead(false); L.setOutage(v);
+				await L.runCrit();
+				const st = L.run();
+				const key = f.indexOf('Net2') === 0 ? '1' : 'CV-1';
+				const rec = st.byId[key];
+				console.log('  ' + f + ', outage ' + v + ', ' + when + ': ' + (rec ? key + ' ' + E.lpnCriticalitySeverity(rec) + ' noSupply=' + JSON.stringify(rec.noSupply) + ' cutOff=' + JSON.stringify(rec.cutOff) : key + ' absent') + ' | fail rows: ' + failIds(st));
+				// Munday's tank holds 192 m3 and the step on screen (0:00) draws about 12 gpm, so at one instant it lasts 70 hours and
+				// counts when the duration is 24 or 0; the whole-run answer is in eps-analysis-harness.js.
+				const want = f.indexOf('Net2') === 0 ? 'fail' : 'none';
+				ok(f + ' / ' + v + ' / ' + when + ': ' + key + ' is ' + want, !!rec && E.lpnCriticalitySeverity(rec) === want, rec && E.lpnCriticalitySeverity(rec));
+				if (f.indexOf('Net2') === 0) { ok('Net2 pipe 1 says "Left without a supply"', !!rec.noSupply && rec.noSupply.length > 0); }
+			}
 		}
 	}
 

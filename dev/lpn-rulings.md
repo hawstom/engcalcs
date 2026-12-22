@@ -317,3 +317,7 @@ that would hide. Measured in Chromium with the label-form wheel harness, against
 145 -> 147 labels, content pass 142 -> 226 ms; Novato at fit 115 -> 119 labels, 133 -> 251 ms.
 Two to four labels (1-3%) for 60-90% more pass time, and more leaders nearer another pipe than their
 own. Removed (Tom: *"A cost for no benefit is pointless."*).
+
+## Criticality: a tank is a source only for the outage duration (Tom, 2026-12-21)
+
+*"A tank cannot be considered a source."* and, on Sue's duration box, *"0 duration should be forever credit. In other words, 'It works for now.' ... Maybe blank could mean infinite."* The dialog's **Outage duration (hours)** (default 24) says how long: blank or 0 counts every tank as a source with no limit; a number N counts a tank only while it holds water above its minimum level for N hours. Over a whole run, frames after N hours are not judged and a tank that empties inside them fails. At one time step, a tank counts when its volume above the minimum level over its outflow in that case's solve is at least N hours; that is an estimate and the result note says so. The value is page-load state beside Lowest pressure allowed, like every other input of that dialog, and stores nothing on a device. Rejected: a per-tank duration (one outage, one length). `js/lpn-criticality.js`, `dev/audits/criticality-vs-epanet-2026-12-19.md`.
