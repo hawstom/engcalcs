@@ -68,9 +68,9 @@ async function pagePath() {
 	L.importInp({ name: 'scen.inp', _text: require('./wtg-composite-test.js').compositeNet() });
 	const base = L.baseScenario();
 	const mk = (name, parent, edit) => { const sc = L.createScenario(name, parent); edit(); return sc; };
-	// Wet year: what the writer carries (pipe 2 diameter 8 to 10 in, J1 demand 300 to 500 gpm). Odd one: a pipe's length, which it does not.
+	// Wet year: what the writer carries (pipe 2 diameter 8 to 10 in, J1 demand 300 to 500 gpm). Odd one: a tank's initial level, which it does not.
 	const wet = mk('Wet year', undefined, () => { L.setProp(L.linkById('2'), 'diameter', 10); L.setProp(L.nodeById('J1'), 'demand', 500); });
-	const odd = mk('Odd one', undefined, () => { L.setProp(L.linkById('3'), 'length', 650); });
+	const odd = mk('Odd one', undefined, () => { L.setProp(L.nodeById('T1'), 'level', 14); });
 	const deep = mk('Deeper', wet.id, () => { L.setProp(L.nodeById('J1'), 'demand', 520); });
 	// Higher ground: a junction's elevation (carried). Pump side: the elevation of J0, an end of pump PU1 (refused: the writer copies it onto the pump's own node).
 	// Other base: a scenario with a Base of its own. wet YEAR: a name that differs from Wet year in capitals only.
@@ -81,13 +81,13 @@ async function pagePath() {
 	const dup = mk('wet YEAR', undefined, () => { L.setProp(L.nodeById('J1'), 'demand', 510); });
 	L.switchScenario(base.id);
 
-	console.log('\n9. The page path: Base, Wet year and Higher ground (carried), Odd one (a length), Pump side (a pump end), Other base (a root), wet YEAR (a taken name), Deeper (a child of Wet year)');
+	console.log('\n9. The page path: Base, Wet year and Higher ground (carried), Odd one (a tank initial level), Pump side (a pump end), Other base (a root), wet YEAR (a taken name), Deeper (a child of Wet year)');
 	const planned = L.wtgPlan();
 	ok('the plan is made and holds the three scenarios', planned.ok && planned.scenarios && planned.scenarios.length === 7, planned.ok ? '' : planned.detail);
 	ok('Wet year and Higher ground will be written', planned.scenarioWritten.slice().sort().join() === 'Higher ground,Wet year', planned.scenarioWritten.join());
 	const lines = L.wtgLines(planned.notCarried);
 	const oddLine = lines.find((x) => /^Scenario Odd one is not written/.test(x)), deepLine = lines.find((x) => /^Scenario Deeper is not written/.test(x));
-	ok('Odd one is named, with what it changes in a visitor label (Length, pipe 3), no parser field name', !!oddLine && /not write: Length \(3\)\./.test(oddLine) && !/\{|pipe length/.test(oddLine), oddLine);
+	ok('Odd one is named, with what it changes in a visitor label (Initial depth, tank T1), no parser field name', !!oddLine && /not write: Initial depth \(T1\)/.test(oddLine) && !/\{|tank level/.test(oddLine), oddLine);
 	const psLine = lines.find((x) => /^Scenario Pump side is not written/.test(x)), rtLine = lines.find((x) => /^Scenario Other base is not written/.test(x)), dupLines = lines.filter((x) => /^Scenario wet YEAR is not written/.test(x));
 	ok('Pump side is named: elevation at a pump or valve (J0)', !!psLine && /Elevation at a pump or valve \(J0\)/.test(psLine), psLine);
 	ok('Other base is named as a Base of its own, not as a scenario that is not a child of Base', !!rtLine && /a Base of its own/.test(rtLine), rtLine);
@@ -164,8 +164,13 @@ async function pagePath() {
 	const DIAM_ONLY = edit(/ 3\s+J1\s+T1\s+500\s+8 /, ' 3 J1 T1 500 12 ');
 	const ROUGH = edit(/ 3\s+J1\s+T1\s+500\s+8\s+120/, ' 3 J1 T1 500 8 100');
 	const ELEV = edit(/ J1\s+50\s+300/, ' J1 55 300');
-	// What the writer still does not store: a pipe's length, a tank's elevation.
+	// What the writer carries since 2026-12-21: a pipe's length and minor loss, a tank's diameter and minimum and maximum level.
 	const LONGER = edit(/ 3\s+J1\s+T1\s+500\s+8 /, ' 3 J1 T1 650 8 ');
+	const MINOR = edit(/ 3\s+J1\s+T1\s+500\s+8\s+120\s+0 /, ' 3 J1 T1 500 8 120 2.5 ');
+	const TANKDIA = edit(/ T1\s+120\s+12\s+2\s+25\s+30 /, ' T1 120 12 2 25 40 ');
+	const TANKLEV = edit(/ T1\s+120\s+12\s+2\s+25\s+30 /, ' T1 120 12 3 22 30 ');
+	// What it still does not store: a tank's initial level, and a tank's elevation.
+	const TANKINIT = edit(/ T1\s+120\s+12\s+2\s+25\s+30 /, ' T1 120 14 2 25 30 ');
 	const TANKELEV = edit(/ T1\s+120\s+12/, ' T1 125 12');
 
 	function write(scenarios, extra) {
@@ -297,20 +302,63 @@ async function pagePath() {
 		}
 	}
 
+	console.log('\n2c. Pipe length, pipe minor loss, tank diameter and tank minimum and maximum level (2026-12-21)');
+	{
+		const ALL = LONGER.replace(/ 3\s+J1\s+T1\s+650\s+8\s+120\s+0 /, ' 3 J1 T1 650 8 120 2.5 ').replace(/ T1\s+120\s+12\s+2\s+25\s+30 /, ' T1 120 12 3 22 40 ');
+		ok('the edits applied', MINOR !== BASE && TANKDIA !== BASE && TANKLEV !== BASE && /3 J1 T1 650 8 120 2.5/.test(ALL) && /T1 120 12 3 22 40/.test(ALL));
+		const W = write([['Longer', LONGER], ['Minor', MINOR], ['Wide tank', TANKDIA], ['Tank levels', TANKLEV], ['All four', ALL]]);
+		const sid = (i) => W.report.scenarios[i].id;
+		ok('all five written, integrity ok, no foreign key violations', W.report.scenarios.every((x) => x.written) && W.report.integrity === 'ok' && W.report.foreignKeyViolations === 0 && W.report.skippedColumns.length === 0, JSON.stringify(W.report.scenarios.map((x) => [x.name, x.written, x.reason])));
+		ok('each is a Physical child alternative only: none for demand, local only for type 4', rows(W.db, 'SELECT * FROM HMIAlternative WHERE ParentID IS NOT NULL AND AlternativeTypeID = 4').length === 5 && rows(W.db, 'SELECT * FROM HMIAlternative WHERE ParentID IS NOT NULL AND AlternativeTypeID = 20').length === 0
+			&& W.report.scenarios.every((x) => rows(W.db, 'SELECT AlternativeTypeID AS t FROM HMIScenarioAlternative WHERE ScenarioID = ? AND IsLocal = 1', [x.id]).map((r) => r.t).join() === '4'));
+		const p3 = elOf(W.db, '3'), p2 = elOf(W.db, '2'), t1 = elOf(W.db, 'T1');
+		const len = (scen, el) => resolveRow(W.db, scen, 'BaseLink_Physical_Data', el, PHYS)[0];
+		const minor = (scen, el) => resolveRow(W.db, scen, 'IdahoPipe_Physical_Data', el, PHYS)[0];
+		const tk = (scen) => resolveRow(W.db, scen, 'ConventionalTank_Physical_Data', t1, PHYS)[0];
+		ok('pipe 3 length: 650 ft in Longer and All four, 500 in Base and in the others; pipe 2 stays 1000; the flag stays user-defined', len(sid(0), p3).Physical_UserDefinedLength === 650 && len(sid(4), p3).Physical_UserDefinedLength === 650 && len(1, p3).Physical_UserDefinedLength === 500 && len(sid(1), p3).Physical_UserDefinedLength === 500
+			&& len(sid(0), p2).Physical_UserDefinedLength === 1000 && len(sid(0), p3).Physical_IsUserDefinedLength === 1);
+		ok('pipe 3 minor loss: 2.5 in Minor and All four (composite and calculated), 0 in Base and Longer', minor(sid(1), p3).Physical_CompositeMinorLoss === 2.5 && minor(sid(1), p3).Physical_CalculatedMinorLossCoefficient === 2.5 && minor(sid(4), p3).Physical_CompositeMinorLoss === 2.5 && minor(1, p3).Physical_CompositeMinorLoss === 0 && minor(sid(0), p3).Physical_CompositeMinorLoss === 0);
+		ok('the diameter and roughness ride along unchanged in the same copied row', minor(sid(1), p3).Physical_PipeDiameter === minor(1, p3).Physical_PipeDiameter && minor(sid(1), p3).Physical_HazenWilliamsC === 120);
+		ok('T1 diameter: 40 ft in Wide tank and All four (area follows), 30 ft in Base', tk(sid(2)).CircularTankSectionType_TankDiameter === 40 && near(tk(sid(2)).NonCircularTankSectionType_TankAverageArea, Math.PI * 400, 1e-9) && tk(sid(4)).CircularTankSectionType_TankDiameter === 40 && tk(1).CircularTankSectionType_TankDiameter === 30 && tk(sid(3)).CircularTankSectionType_TankDiameter === 30);
+		ok('T1 levels: minimum elevation 123 and maximum 142 in Tank levels (base 120, levels 3 and 22), 122 and 145 in Base', tk(sid(3)).Physical_TankMinimumElevation === 123 && tk(sid(3)).Physical_TankMaximumElevation === 142 && tk(1).Physical_TankMinimumElevation === 122 && tk(1).Physical_TankMaximumElevation === 145 && tk(sid(2)).Physical_TankMinimumElevation === 122);
+		ok('the tank\'s other rows travel in the copy: the child holds a row of every Physical table Base holds for T1, and the tank base elevation is unchanged', ['BaseTank_Physical_Data', 'IdahoTank_Physical_Data', 'BaseIdahoNode_Physical_Data'].every((t) => resolveRow(W.db, sid(2), t, t1, PHYS).length === 1 && rows(W.db, 'SELECT 1 FROM "' + t + '" WHERE DomainElementID = ? AND AlternativeID = (SELECT AlternativeID FROM HMIScenarioAlternative WHERE ScenarioID = ? AND AlternativeTypeID = 4)', [t1, sid(2)]).length === 1) && tk(sid(2)).Physical_TankBaseElevation === 120);
+		ok('one copy of each element in All four (no duplicate rows)', rows(W.db, 'SELECT * FROM ConventionalTank_Physical_Data WHERE DomainElementID = ? AND AlternativeID = (SELECT AlternativeID FROM HMIScenarioAlternative WHERE ScenarioID = ? AND AlternativeTypeID = 4)', [t1, sid(4)]).length === 1
+			&& rows(W.db, 'SELECT * FROM IdahoPipe_Physical_Data WHERE DomainElementID = ? AND AlternativeID = (SELECT AlternativeID FROM HMIScenarioAlternative WHERE ScenarioID = ? AND AlternativeTypeID = 4)', [p3, sid(4)]).length === 1);
+		ok('the report counts each kind', W.report.scenarios[0].pipeLengths === 1 && W.report.scenarios[1].pipeMinorLosses === 1 && W.report.scenarios[2].tanks === 1 && W.report.scenarios[4].pipeLengths === 1 && W.report.scenarios[4].pipeMinorLosses === 1 && W.report.scenarios[4].tanks === 1);
+		if (reader) {
+			const rr = EC.lpnWtgRead(await EC.lpnSqliteOpen(Buffer.from(W.out.bytes)), { flowUnits: 'GPM' });
+			const dif = (n) => ((rr.scenarios || []).find((x) => x.name === n) || {}).differences || {};
+			ok('the reader finds those differences: Longer l:3 length 650; Minor l:3 k 2.5', Object.keys(dif('Longer')).join() === 'l:3' && dif('Longer')['l:3'].length === 650 && Object.keys(dif('Minor')).join() === 'l:3' && dif('Minor')['l:3'].k === 2.5, JSON.stringify([dif('Longer'), dif('Minor')]));
+			ok('and Wide tank n:T1 diameter 40; Tank levels n:T1 minLevel 3 and maxLevel 22', Object.keys(dif('Wide tank')).join() === 'n:T1' && dif('Wide tank')['n:T1'].tankDiameter === 40 && Object.keys(dif('Tank levels')).join() === 'n:T1' && dif('Tank levels')['n:T1'].minLevel === 3 && dif('Tank levels')['n:T1'].maxLevel === 22, JSON.stringify([dif('Wide tank'), dif('Tank levels')]));
+			ok('and All four differs in exactly l:3 and n:T1', Object.keys(dif('All four')).sort().join() === 'l:3,n:T1', JSON.stringify(dif('All four')));
+		}
+		// A tank with a volume curve is not resized here (its section rows are the curve's), and a tank's elevation still is not.
+		ok('a tank with a volume curve whose diameter changes is refused by name; one whose levels are untouched is not', (() => {
+			const base = EC.lpnInpParse(BASE), mk = (fn) => { const sc = JSON.parse(JSON.stringify(base)); fn(sc); return sc; };
+			const baseV = mk((sc) => { sc.nodes.find((n) => n.id === 'T1').volCurve = 'VC'; });
+			const a = lib.scenarioOverrides(baseV, mk((sc) => { const t = sc.nodes.find((n) => n.id === 'T1'); t.volCurve = 'VC'; t.diameter += 5; })), b = lib.scenarioOverrides(baseV, JSON.parse(JSON.stringify(baseV)));
+			return a.tanks.length === 0 && a.unsupported.length === 1 && /volume-curve/.test(a.unsupported[0].what) && b.tanks.length === 0 && b.unsupported.length === 0;
+		})());
+		ok('a child of a child is still refused by name (no save shows a Level 3 alternative)', (() => {
+			const w = lib.writeWtg(SQL, env.tplSqlite, EC.lpnInpParse(BASE), { initial: {}, changes: [] }, { name: 'x', candidate: { scenarios: [{ name: 'Deep', parent: 'Longer', inp: LONGER }] } });
+			return w.report.scenarios[0].written === false && w.report.scenarios[0].reason === 'nested';
+		})());
+	}
+
 	console.log('\n3. What it will not write is named, and the scenario is left out whole');
 	{
-		const D = write([['Longer pipe', LONGER], ['Higher tank', TANKELEV], ['Good one', DEMAND_ONLY]]);
+		const D = write([['Initial level', TANKINIT], ['Higher tank', TANKELEV], ['Good one', DEMAND_ONLY]]);
 		ok('3 requested, only the good one written', D.report.scenarios.map((x) => x.written).join(',') === 'false,false,true' && rows(D.db, 'SELECT * FROM HMIScenario WHERE ParentID IS NOT NULL').length === 1);
 		const r0 = D.report.scenarios[0], r1 = D.report.scenarios[1];
-		ok('a length override is named: pipe length on pipe 3', r0.reason === 'unsupported' && r0.unsupported.length === 1 && r0.unsupported[0].what === 'pipe length' && r0.unsupported[0].ids.join() === '3', JSON.stringify(r0.unsupported));
+		ok('a tank initial level override is named: tank level on T1', r0.reason === 'unsupported' && r0.unsupported.some((u) => u.what === 'tank level' && u.ids.join() === 'T1'), JSON.stringify(r0.unsupported));
 		ok('a tank elevation override is named: tank elev on T1', r1.reason === 'unsupported' && r1.unsupported.some((u) => u.what === 'tank elev' && u.ids.join() === 'T1'), JSON.stringify(r1.unsupported));
-		ok('and each says so in the not-written list of the report', D.report.notCarried.filter((x) => /^scenario (Longer pipe|Higher tank) not written/.test(x)).length === 2);
+		ok('and each says so in the not-written list of the report', D.report.notCarried.filter((x) => /^scenario (Initial level|Higher tank) not written/.test(x)).length === 2);
 		ok('(root, switching) a scenario with a Base of its own is refused as a root; one whose switching differs from Base\'s is refused for it', (() => {
 			const parsed = EC.lpnInpParse(BASE);
 			const w = lib.writeWtg(SQL, env.tplSqlite, parsed, { initial: {}, changes: [] }, { name: 'x', candidate: { scenarios: [{ name: 'R', root: true, inp: DEMAND_ONLY }, { name: 'S', switching: true, inp: DEMAND_ONLY }, { name: 'T', inp: DEMAND_ONLY }] } });
 			return w.report.scenarios.map((x) => x.written + ':' + (x.reason || '')).join(',') === 'false:root,false:switching,true:' && w.report.integrity === 'ok';
 		})());
-		ok('(auto length) an elevation change that moves the length of an auto-length pipe is refused as that; a length change with no elevation behind it is a plain length', (() => {
+		ok('(auto length) an elevation change that moves the length of an auto-length pipe is refused as that; a length change with no elevation behind it is a written length override', (() => {
 			const base = EC.lpnInpParse(BASE), p3 = base.links.find((l) => l.id === '3');
 			const mk = (fn) => { const sc = JSON.parse(JSON.stringify(base)); fn(sc); return sc; };
 			const moved = mk((sc) => { sc.nodes.find((n) => n.id === p3.from).elev += 5; sc.links.find((l) => l.id === '3').length += 7; });
@@ -319,7 +367,7 @@ async function pagePath() {
 			const c = lib.scenarioOverrides(base, lone, ['3']);
 			const j = EC.lpnWtgScenarioJudge(base, { name: 'x', parsed: moved, autoLengthIds: ['3'] });
 			return a.unsupported.length === 1 && a.unsupported[0].scope === 'auto_length' && a.unsupported[0].ids.join() === '3' && a.elevations.length === 1
-				&& b.unsupported.some((u) => u.field === 'length') && c.unsupported.some((u) => u.field === 'length') && j.reason === 'autolength';
+				&& b.unsupported.length === 0 && b.lengths.length === 1 && c.unsupported.length === 0 && c.lengths.length === 1 && c.lengths[0].id === '3' && j.reason === 'autolength';
 		})());
 		ok('(pump end) an elevation change at an end of a pump is refused, named, as is not a plain junction\'s', (() => {
 			const base = EC.lpnInpParse(BASE), pump = base.links.find((l) => l.type === 'pump');
@@ -336,7 +384,7 @@ async function pagePath() {
 			return w.report.scenarios.map((x) => x.written + ':' + (x.reason || '')).join(',') === 'true:,false:name,false:name,false:nested' && w.report.integrity === 'ok';
 		})());
 		ok('(a refused scenario leaves no QBAT, no scenario row and no counts behind)', (() => {
-			const w = write([['Longer pipe', LONGER]]);
+			const w = write([['Initial level', TANKINIT]]);
 			return rows(w.db, 'SELECT * FROM HMIScenario').length === 1 && rows(w.db, 'SELECT * FROM QBATDefinition').length === 0
 				&& one(w.db, 'SELECT Count AS c FROM HMIElementTypeCount WHERE ElementType = 2 AND ElementTypeID = 0').c === 1 && one(w.db, 'SELECT Count AS c FROM HMIElementTypeCount WHERE ElementType = 4 AND ElementTypeID = 1000').c === 0
 				&& !w.report.addedScenarios;
@@ -401,6 +449,14 @@ async function pagePath() {
 			const w = fs.readFileSync(path.join(dir, st.NAME + '.wtg'), 'utf8').replace(/Id="[0-9a-f-]{36}"/, ''), v = fresh.wtg.replace(/Id="[0-9a-f-]{36}"/, '');
 			ok('and so is the .wtg', w === v);
 		}
+	}
+
+	console.log('\n6b. The test file for Tom, 2026-12-21 (dev/lpn-spike/wtg-scenario-more-test.js)');
+	{
+		const mt = require('./wtg-scenario-more-test.js');
+		const b = await mt.build(env);
+		ok('four children written, one per kind, integrity ok', b.report.scenarios.length === 4 && b.report.scenarios.every((x) => x.written) && b.report.integrity === 'ok' && b.report.foreignKeyViolations === 0, JSON.stringify(b.report.scenarios.map((x) => [x.name, x.written, x.reason])));
+		ok('each scenario overrides exactly its one kind', ['pipeLengths', 'pipeMinorLosses', 'tanks', 'tanks'].every((k, i) => b.report.scenarios[i][k] === 1 && ['pipeDiameters', 'junctionDemands', 'pipeRoughness', 'junctionElevations', 'pipeLengths', 'pipeMinorLosses', 'tanks'].filter((x) => x !== k).every((x) => !b.report.scenarios[i][x])));
 	}
 
 	console.log('\n7. Review fixes (2026-11-14)');
