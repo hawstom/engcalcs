@@ -267,6 +267,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			hours = (typeof opts.outageHours === 'number' && isFinite(opts.outageHours) && opts.outageHours > 0) ? opts.outageHours : 0,
 			horizon = hours > 0 ? hours * 3600 : Infinity,
 			baseGood = null,
+			baseNoSupply = [],
 			results = [],
 			solves = 0,
 			processed = 0,
@@ -321,8 +322,34 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// What one outage did over the run: the lowest pressure and when, the time any connected
 		// junction (one not already low with nothing broken) spent below the limit, and the first
 		// tank to empty (one that did not already empty with nothing broken).
+		// Frame times are read from the run's own first frame, so a run that reports from a later clock time is
+		// still judged for N hours of the outage.
 		function clip(frames) {
-			return horizon === Infinity ? frames : frames.filter(function (f) { return f.t <= horizon; });
+			var t0;
+			if (horizon === Infinity || !frames.length) { return frames; }
+			t0 = frames[0].t;
+			return frames.filter(function (f) { return f.t - t0 <= horizon; });
+		}
+		// The caller's solve, with a whole run's one-answer summary (lowest pressures, convergence) read from the
+		// frames inside the outage only, so what happens after N hours is judged nowhere.
+		function solveClipped(m) {
+			return Promise.resolve(opts.solve(m)).then(function (r) {
+				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f;
+				if (horizon === Infinity || !r || !r.frames) { return r; }
+				fr = clip(r.frames);
+				emptied = tankEmptyAt(fr, m, null);
+				for (i = 0; i < fr.length; i++) {
+					f = fr[i];
+					if (emptied && f.t >= emptied.t) { break; }
+					if (f.converged === false) { bad = true; }
+					for (id in f.pressures) {
+						if (!Object.prototype.hasOwnProperty.call(f.pressures, id)) { continue; }
+						p = f.pressures[id];
+						if (typeof p === 'number' && isFinite(p) && (!(id in pressures) || p < pressures[id])) { pressures[id] = p; hour[id] = f.t; }
+					}
+				}
+				return Object.assign({}, r, { frames: r.frames, pressures: pressures, pressureHour: hour, converged: r.ok === false ? r.converged : !bad });
+			});
 		}
 		function runDigest(r, m) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
@@ -379,7 +406,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				if (!always && !depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				if (depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				solves++;
-				return solveOnce(opts.solve, m).then(function (r) {
+				return solveOnce(solveClipped, m).then(function (r) {
 					var found = [];
 					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
 					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
@@ -428,7 +455,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		function tankGoodIn(r, m) {
 			var good = {};
 			if (!hours) { return null; }
-			if (!r || !r.flows) { return baseGood; }
+			if (!r || !r.flows) { return {}; }   // no flows, no way to say a tank lasts: none counts
 			m.nodes.forEach(function (n) {
 				var out = 0, q;
 				if (n.type !== 'tank') { return; }
@@ -543,6 +570,13 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				}());
 			} else { baseGood = tankGoodIn(r, base); }
 			src0 = reachable(model.nodes, model.links, seedFor(baseGood));
+			// Junctions the intact network already leaves without a supply because no tank lasts the outage: nobody's
+			// fault in any row, so they are said once instead.
+			if (hours && !baseFrames) {
+				model.nodes.forEach(function (n) {
+					if (isJunction[n.id] && demandOf[n.id] > 0 && reach0[n.id] && !src0[n.id] && !drop0[n.id] && !baseNoSource[n.id]) { baseNoSupply.push(n.id); }
+				});
+			}
 			return next(0).then(function () {
 				var byId = {};
 				results.forEach(function (rec) { byId[rec.id] = rec; });
@@ -555,6 +589,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					skippedDeadEnds: skippedDeadEnds,
 					minPressure: minPressure,
 					outageHours: hours,
+					baselineNoSupply: baseNoSupply,
 					baselineBelow: Object.keys(baseBelow).length,
 					baselineCutOff: baseCut,
 					baselineRun: baseRun,

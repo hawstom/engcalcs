@@ -88800,6 +88800,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var critBusy = false;
 	var critStop = false;
 	var critSortState = { col: null, dir: 1 };
+	// The outage duration as hours: blank is 0 (no limit), a decimal comma is read as a point, and anything else that is
+	// not a number of 0 or more is NaN, which the run refuses.
+	function critOutageValue() {
+		var t = String(critAsk.outageHours === undefined || critAsk.outageHours === null ? '' : critAsk.outageHours).trim().replace(/^(\d+),(\d+)$/, '$1.$2');
+		if (t === '') { return 0; }
+		return (/^(\d+\.?\d*|\.\d+)$/.test(t)) ? +t : NaN;
+	}
 	function critWhen() { return (critAsk.when === 'run' && analysisCanRun()) ? 'run' : 'now'; }
 	function critBoxEl() { return document.getElementById('lpn_crit_box'); }
 	function critBoxIsOpen() {
@@ -88941,8 +88948,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// What a tank was allowed to count for, said where the result is read: the number, and for one instant that it is an estimate.
 		ffEl('p', 'lpn-ff-note', !(set.outageHours > 0)
 			? (pc.lpn_crit_outage_unlimited || 'Outage duration: no limit. A tank counts as a source.')
-			: (set.wholeRun ? (pc.lpn_crit_outage_run || 'Outage duration: {n} hours. Each outage was judged only up to that time in the run. A tank counts as a source until it empties.')
-				: (pc.lpn_crit_outage_snap || 'Outage duration: {n} hours. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.'))
+			: (set.wholeRun ? (pc.lpn_crit_outage_run || 'Outage duration (hours): {n}. Each outage was judged only up to that time in the run. A tank counts as a source until it empties.')
+				: (pc.lpn_crit_outage_snap || 'Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.'))
 				.replace('{n}', String(set.outageHours)), host);
 		if (set.wholeRun) {
 			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note || 'Each outage was run over the whole simulation ({n} reporting steps).')
@@ -88954,6 +88961,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (set.skippedDeadEnds && set.skippedDeadEnds.length) {
 			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_skipped_dead || 'Dead-end links skipped: {n}. Each one cuts off everything beyond it.')
 				.replace('{n}', String(set.skippedDeadEnds.length)), host);
+		}
+		if (set.baselineNoSupply && set.baselineNoSupply.length) {
+			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_baseline_nosupply || 'Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.')
+				.replace('{n}', String(set.baselineNoSupply.length)), host);
 		}
 		if (set.baselineBelow) {
 			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_baseline_below || 'Junctions already below it with nothing broken: {n}. They are not counted.')
@@ -89066,6 +89077,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			setNotice(pc.lpn_crit_busy || 'Another analysis is running. Stop it, or wait for it to finish.');
 			return Promise.resolve(null);
 		}
+		if (isNaN(critOutageValue())) {
+			clearCriticalityRun(true);
+			analysisRefused(document.getElementById('lpn_crit_report'), pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.');
+			return Promise.resolve(null);
+		}
 		whole = critWhen() === 'run';
 		model = assembleModel();
 		// The whole run starts from the project's own starting state; the step on screen is laid over
@@ -89108,7 +89124,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			links: pick.ids,
 			skipDeadEnds: !!critAsk.skipDeadEnds,
 			minPressure: minPressure > 0 ? minPressure : 0,
-			outageHours: ffValue(critAsk.outageHours) > 0 ? ffValue(critAsk.outageHours) : 0,
+			outageHours: critOutageValue(),
 			onProgress: function (p) { updateCriticalityRunBox(p.done); },
 			shouldStop: function () { return critStop; }
 		}).then(function (set) {

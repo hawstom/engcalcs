@@ -477,6 +477,30 @@ function openNet1() {
 		ok('(c) whole run, 1 hour: the tank empties after the outage ends, so the pipe passes', sev(w1, 'AT') === 'none' && !w1.byId.AT.run.emptyAt && w1.byId.AT.run.steps === 2, JSON.stringify(w1.byId.AT.run));
 		ok('(b) whole run, 3 hours: the tank empties inside the outage, so the pipe fails', sev(w3, 'AT') === 'fail' && w3.byId.AT.run.emptyAt.t === 7200, JSON.stringify(w3.byId.AT.run));
 		void rr;
+		// A run that reports from 10:00 on is judged for N hours from ITS first frame, not from the clock.
+		const late = (t, bad) => ({ t, pressures: { A: bad ? -5 : 30, B: 30, E: 30 }, converged: true, levels: { T: 1 }, demands: {} });
+		const lateFrames = [late(36000), late(39600), late(43200, true), late(46800, true)];
+		let lc = 0;
+		const rl = await E.lpnCriticalitySweep({ nodes, links }, { outageHours: 1.5, links: ['AT'], minPressure: 10,
+			solve: () => ({ ok: true, converged: true, steps: 4, reportStep: 3600, pressures: {}, stopped: null, frames: lc++ === 0 ? [late(36000), late(39600), late(43200), late(46800)] : lateFrames }) });
+		ok('frames start at 10:00: 1.5 hours keeps two steps, and a pressure below the minimum after them is not counted',
+			rl.byId.AT.run.steps === 2 && rl.byId.AT.below.length === 0 && rl.byId.AT.state === 'none', JSON.stringify(rl.byId.AT));
+		lc = 0;
+		const rl2 = await E.lpnCriticalitySweep({ nodes, links }, { outageHours: 3, links: ['AT'], minPressure: 10,
+			solve: () => ({ ok: true, converged: true, steps: 4, reportStep: 3600, pressures: {}, stopped: null, frames: lc++ === 0 ? [late(36000), late(39600), late(43200), late(46800)] : lateFrames }) });
+		ok('...and 3 hours reaches the low step, so the junction is below the minimum', rl2.byId.AT.below.length > 0, JSON.stringify(rl2.byId.AT.below));
+		// A zone the intact network feeds from a tank alone (T - E, the tank joined to nothing else).
+		const nodesZ = [node('R', 'reservoir'), node('A', 'junction', 1), node('T', 'tank'), node('E', 'junction', 2)];
+		const linksZ = [lk('RA', 'R', 'A'), lk('TE', 'T', 'E')];
+		const zone = (h, solve) => E.lpnCriticalitySweep({ nodes: nodesZ, links: linksZ }, { solve: solve || solveT, links: ['RA'], minPressure: 0, outageHours: h });
+		const z3 = await zone(3), z1 = await zone(1), z0 = await zone(0);
+		ok('a zone fed only by a tank that does not last 3 hours is listed once for the intact network, and no pipe is blamed',
+			z3.baselineNoSupply.join() === 'E' && !z3.byId.RA.noSupply, JSON.stringify([z3.baselineNoSupply, z3.byId.RA]));
+		ok('...and not when the tank lasts (1 hour) or the duration is not limited', z1.baselineNoSupply.length === 0 && z0.baselineNoSupply.length === 0);
+		// No flows in the solve: no tank can be said to last, so none counts.
+		const zN = await zone(1, (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))) }));
+		ok('without flows a tank does not count, and the zone is said once', zN.baselineNoSupply.join() === 'E', JSON.stringify(zN.baselineNoSupply));
+
 	}
 
 	console.log('\n--- 9d. Outage duration in the page: default, survival, and the three checks ---');
@@ -489,6 +513,14 @@ function openNet1() {
 		const inputs = [];
 		(function walk(x) { if (!x) { return; } if (isTag(x, 'input') && x.type === 'text') { inputs.push(x); } kids(x).forEach(walk); })(byId.lpn_crit_controls);
 		ok('...and the box shows it', inputs.some((i) => i.value === '36'), inputs.map((i) => i.value).join());
+		// A decimal comma is read; anything else that is not a number of hours is refused in the dialog, never "no limit".
+		L.setOutage('1,5'); await L.runCrit();
+		ok('"1,5" is read as 1.5 hours', !!L.run() && L.run().outageHours === 1.5, L.run() && L.run().outageHours);
+		for (const bad of ['24h', '-5', 'abc']) {
+			L.setOutage(bad); await L.runCrit();
+			ok('"' + bad + '" is refused with a message and runs nothing', L.run() === null && text(byId.lpn_crit_report).indexOf(PC.lpn_crit_outage_bad) >= 0, text(byId.lpn_crit_report).slice(0, 80));
+		}
+		L.setOutage('36');
 		ok('the label is "' + PC.lpn_crit_outage + '"', /Outage duration \(hours\)/.test(text(byId.lpn_crit_controls)));
 		const failIds = (st) => st.results.filter((r) => E.lpnCriticalitySeverity(r) === 'fail').map((r) => r.id).sort().join();
 		// Net1 at 116 psi: Tom's check, "(4 of 13)" with pipe 110 untinted, under the default and under no limit.
