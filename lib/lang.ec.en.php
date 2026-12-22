@@ -5074,8 +5074,8 @@ $ec_lang['lpn_ff_more']='and {n} more affected';
 $ec_lang['lpn_ff_rows_more']='Junctions not shown: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Links not shown: {n}.';
 $ec_lang['lpn_ff_design_none']='With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.';
-$ec_lang['lpn_ff_atrest_nodes']='Already below the Lowest system pressure allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.';
-$ec_lang['lpn_ff_atrest_links']='Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.';
+$ec_lang['lpn_ff_atrest_nodes']='Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.';
+$ec_lang['lpn_ff_atrest_links']='Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.';
 $ec_lang['lpn_ff_design_off_note']='The effect on the rest of the system was not checked in this run.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

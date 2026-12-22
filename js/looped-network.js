@@ -87958,12 +87958,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// column heading that does not say so leaves the reader to pick.
 		headings.forEach(function (h, i) {
 			var text = h, tip = null, shown = false, help, glyph, th, arrow, pc = EngCalcs.pageConfig || {}, on = sortState.col === i;
-			var group = null, gth, cell = hr;
-			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; }
+			var group = null, groupTip = null, gth, cell = hr, gh, gg;
+			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; }
 			if (group) {
 				if (group !== lastGroup) {
 					gth = lastGth = ffEl('th', 'lpn-ff-grouphead', group, hr);
 					gth.colSpan = 1;
+					// a group heading may carry the visible `?` too, as a labelled heading does (a title alone never shows on touch)
+					if (groupTip) {
+						gth.textContent = '';
+						gh = document.createElement('span');
+						gh.className = 'ec-help'; gh.title = groupTip;
+						gh.appendChild(document.createTextNode(group + ' '));
+						gg = document.createElement('span');
+						gg.className = 'ec-tip'; gg.textContent = '?';
+						gh.appendChild(gg);
+						gth.appendChild(gh);
+					}
 				} else { lastGth.colSpan += 1; }
 				cell = hr2;
 			}
@@ -88099,8 +88110,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					'With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.', host);
 			}
 			// what no fire is counted against, said once (Tom, 2026-12-21)
-			[['nodes', 'lpn_ff_atrest_nodes', 'Already below the Lowest system pressure allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.', 'node'],
-				['links', 'lpn_ff_atrest_links', 'Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, so not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
+			[['nodes', 'lpn_ff_atrest_nodes', 'Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.', 'node'],
+				['links', 'lpn_ff_atrest_links', 'Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
 				var ids = Object.keys((set.atRest && set.atRest[k[0]]) || {});
 				if (!ids.length) { return; }
 				ffEl('p', 'lpn-ff-note', (pc[k[1]] || k[2]).replace('{n}', String(ids.length))
@@ -88123,7 +88134,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// are ONE reading, a flow and the pressure the junction still held while delivering it, and
 		// an available flow with no residual beside it is a number without its condition. Required
 		// and its own pressure are the same kind of pair and now sit the same way.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by';
+		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by', limTip = pc.lpn_ff_col_limited_tip || 'The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.';
 		body = ffTable(host, [
 			pc.lpn_ff_col_junction || 'Junction',
 			[pc.lpn_ff_col_static || 'Static pressure',
@@ -88132,8 +88143,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pc.lpn_ff_col_atrequired || 'Pressure at required flow',
 			pc.lpn_ff_col_available || 'Available flow',
 			pc.lpn_ff_col_residual || 'Residual held',
-			[pc.lpn_ff_col_junction || 'Junction', null, false, limG],
-			[pc.lpn_result_flow || 'Flow', pc.lpn_ff_col_limited_tip || 'The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.', false, limG],
+			[pc.lpn_ff_col_junction || 'Junction', null, false, limG, limTip],
+			[pc.lpn_result_flow || 'Flow', null, false, limG],
 			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG],
 			[pc.lpn_result_pressure || 'Pressure', null, false, worstG],
 			[pc.lpn_result_velocity || 'Velocity', null, false, worstG]
