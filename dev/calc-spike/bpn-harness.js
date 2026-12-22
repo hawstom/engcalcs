@@ -400,4 +400,36 @@ r.ok(!/⚠/.test(idFlag(dupId, 0)),
 r.ok(/title="[^"]+"/.test(upFlag(unknownUp, 2)) && /title="[^"]+"/.test(idFlag(dupId, 1)),
 	'every marker carries the shared explanation as its tip');
 
+// =========================================================================================
+r.section('shut-in (static) pressure -- every tap closed, the grade is flat at the source');
+//
+// Jordan (1980), Handbook of Gravity-Flow Water Systems, section 6.12 and 6.14: the highest
+// pressure on a pipe is its static pressure, source water surface minus the pipe's LOWEST end.
+// Here the surface is 100 + 100 = 200 ft; the lowest ends are line 1: 100, line 2: 95, line 3: 80.
+r.close(base.rowNum('p_static', 0), 100, TOL, 'line 1 static head = 200 - 100 ft');
+r.close(base.rowNum('p_static', 1), 105, TOL, 'line 2 static head = 200 - 95 ft (lower end is downstream)');
+r.close(base.rowNum('p_static', 2), 120, TOL, 'line 3 static head = 200 - 80 ft');
+r.ok(base.rowNum('p_down', 2) < 120, 'flowing pressure is below static', String(base.rowNum('p_down', 2)));
+// A rating between the flowing and the static head on line 3: the flowing check passes, the
+// shut-in check must catch it, and only the shut-in cell is flagged.
+const rating = (base.rowNum('p_down', 2) + 120) / 2;
+function withRating(rt, curve) {
+	const pg = loadMain();
+	pg.set({ h_max_allow: rt });
+	if (curve) { pg.set({ q_source2: 500, h_source2: 64 }); }
+	pg.run();
+	return pg;
+}
+const rated = withRating(rating);
+r.ok(!/⚠/.test(rated.rowHtml('p_down', 2)), 'flowing pressure passes the rating');
+r.ok(/⚠/.test(rated.rowHtml('p_static', 2)), 'shut-in pressure fails the same rating',
+	rated.rowHtml('p_static', 2).replace(/<[^>]*>/g, ''));
+r.ok(/title="[^"]+"/.test(rated.rowHtml('p_static', 2)), 'the shut-in verdict carries its tip');
+r.ok(!/⚠/.test(rated.rowHtml('p_static', 0)) && !/⚠/.test(rated.rowHtml('p_static', 1)),
+	'lines under the rating are not flagged');
+r.ok(!/⚠/.test(withRating('').rowHtml('p_static', 2)), 'a blank rating turns the shut-in check off');
+// With a pump curve the flowing head falls but the shut-off head (curve point 1) does not.
+r.close(withRating(rating, true).rowNum('p_static', 2), 120, TOL,
+	'static head uses the zero-flow supply head, not the flowing one');
+
 r.finish();
