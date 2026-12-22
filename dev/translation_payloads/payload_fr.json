@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "fr",
-        "expected_key_count": 3517,
-        "delta_key_count": 285,
+        "expected_key_count": 3521,
+        "delta_key_count": 289,
         "english_changed_key_count": 129,
         "exempt_key_count": 79,
         "exempt_keys": [
@@ -89,6 +89,7 @@
         "out_of_scope_key_count": 0,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
+            "bpn",
             "lpn",
             "u"
         ],
@@ -117,6 +118,10 @@
         "u_mgal": "MG",
         "u_l": "L",
         "u_megaliter": "ML",
+        "bpn_p_static": "Static press.",
+        "bpn_p_static_tip": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.",
+        "bpn_pressure_static_high": "Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed",
+        "bpn_pressure_static_high_short": "High, shut-in",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
         "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
@@ -267,7 +272,7 @@
         "lpn_wtg_export_scn_what_other": "Other properties",
         "lpn_wtg_export_scn_unreadable": "its network could not be read.",
         "lpn_wtg_export_scn_name": "its name is already used by a scenario or an alternative in the file.",
-        "lpn_wtg_export_scn_layout": "the export template holds no rows to copy for it.",
+        "lpn_wtg_export_scn_layout": "the template file has no rows for it to copy, so there is nowhere to write it.",
         "lpn_wtg_export_scn_unsupported": "it differs from Base in properties this export does not write: {value}.",
         "lpn_wtg_export_scn_rule": "A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.",
         "lpn_wtg_export_scn_autolength": "it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.",
@@ -404,6 +409,10 @@
         "u_mgal": "MG",
         "u_l": "L",
         "u_megaliter": "ML",
+        "bpn_p_static": "Static press.",
+        "bpn_p_static_tip": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.",
+        "bpn_pressure_static_high": "Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed",
+        "bpn_pressure_static_high_short": "High, shut-in",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
         "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
@@ -554,7 +563,7 @@
         "lpn_wtg_export_scn_what_other": "Other properties",
         "lpn_wtg_export_scn_unreadable": "its network could not be read.",
         "lpn_wtg_export_scn_name": "its name is already used by a scenario or an alternative in the file.",
-        "lpn_wtg_export_scn_layout": "the export template holds no rows to copy for it.",
+        "lpn_wtg_export_scn_layout": "the template file has no rows for it to copy, so there is nowhere to write it.",
         "lpn_wtg_export_scn_unsupported": "it differs from Base in properties this export does not write: {value}.",
         "lpn_wtg_export_scn_rule": "A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.",
         "lpn_wtg_export_scn_autolength": "it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.",
@@ -748,6 +757,78 @@
                     "key": "u_kwh_yr",
                     "value": "kWh\/an",
                     "english": "kWh\/yr"
+                }
+            }
+        },
+        "bpn_p_static": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Charge de pression relative au nœud aval de ce tronçon. Une valeur négative (signalée) indique une pression subatmosphérique ; vérifier la conception.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Schéma du réseau",
+                    "english": "Network Diagram"
+                }
+            },
+            "tip": {
+                "key": "bpn_p_static_tip",
+                "english": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure."
+            }
+        },
+        "bpn_p_static_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Charge de pression relative au nœud aval de ce tronçon. Une valeur négative (signalée) indique une pression subatmosphérique ; vérifier la conception.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Schéma du réseau",
+                    "english": "Network Diagram"
+                }
+            },
+            "label": {
+                "key": "bpn_p_static",
+                "english": "Static press."
+            }
+        },
+        "bpn_pressure_static_high": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Charge de pression relative au nœud aval de ce tronçon. Une valeur négative (signalée) indique une pression subatmosphérique ; vérifier la conception.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Schéma du réseau",
+                    "english": "Network Diagram"
+                }
+            }
+        },
+        "bpn_pressure_static_high_short": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Charge de pression relative au nœud aval de ce tronçon. Une valeur négative (signalée) indique une pression subatmosphérique ; vérifier la conception.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Schéma du réseau",
+                    "english": "Network Diagram"
                 }
             }
         },
