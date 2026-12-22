@@ -4006,14 +4006,14 @@
             "answer": "OK."
         },
         "lpn_guide_prop_virtual_def": {
-            "on": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when the <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0, and <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>",
+            "on": "<p>A virtual pipe has zero length, volume, travel time, velocity and head loss. A pipe is virtual when its <strong>Virtual pipe</strong> box is ticked or when its <strong>Length</strong> is 0. <strong>Properties</strong> then shows <strong>Virtual pipe (length = 0)</strong>. The built-in solver treats it as a direct connection and reports its velocity as 0. EPANET refuses a pipe of length 0, so EPANET and an exported .inp file are given a stand-in 0.01 m long, twice as wide as the largest ordinary pipe in the project (1000 mm when there is none), with a ;VIRTUAL: note that reopens it as a virtual pipe here. Plain EPANET reads the stand-in as a short, wide pipe.</p>",
             "ruled": "2026-12-21",
-            "answer": "Logic note: I think that EPANET should be given a stand-in diameter at least twice the largest ordinary pipe in the project."
+            "answer": "OK."
         },
         "lpn_guide_prop_virtual_term": {
-            "on": "Virtual pipes and length 0",
+            "on": "Virtual pipes",
             "ruled": "2026-12-21",
-            "answer": "I don't understand this \"and length 0\"."
+            "answer": "OK."
         },
         "lpn_guide_rr_what_def": {
             "on": "<p>Choose <strong>Water</strong>, <strong>Reports</strong>, <strong>Solver (run)</strong>. The <strong>Solver (run) report</strong> is the printed report of a run in the layout and wording of the EPANET report. The row is grey until the network has been run. Either solver writes it, for a single instant or for an extended period simulation, and its header states the solver used. It starts with that header and the name of the network, then counts the junctions, reservoirs, tanks, pipes, pumps, and valves, then states the analysis options, and then lists the hydraulic status of the run with its warnings. The Copy button copies the text.</p>",
@@ -8927,9 +8927,9 @@
             "answer": "OK"
         },
         "lpn_wtg_export_scn_layout": {
-            "on": "the export template holds no rows to copy for it.",
+            "on": "the template file has no rows for it to copy, so there is nowhere to write it.",
             "ruled": "2026-12-21",
-            "answer": "I don't understand this."
+            "answer": "OK. (CC proposed: \"the template file has no rows for it to copy, so there is nowhere to write it.\")"
         },
         "lpn_wtg_export_scn_name": {
             "on": "its name is already used by a scenario or an alternative in the file.",

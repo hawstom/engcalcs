@@ -7,16 +7,15 @@ One line per open task: priority band, ID, marker, actor tag, and the executive-
 title — the first bolded run of the description, 4–12 words. The rule and its rationale
 live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
-**80 open tasks.** Next (100): 4 · Soon (75): 6 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
+**80 open tasks.** Next (100): 3 · Soon (75): 7 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
 
-## 100 — Next (4)
+## 100 — Next (3)
 
 - Task 749 — Bentley interop: read and write the WaterCAD/WaterGEMS `.wtg.sqlite` file.
 - Task 809 — Finish the translation-clarification follow-ups at the next sprint.
-- Task 812 — Port the label bench's proven findings to master, one branch each.
 - Task 867 — Ground elevation follows the DEM: a Follow DEM state on each node.
 
-## 75 — Soon (6)
+## 75 — Soon (7)
 
 - Task 578 — Fire flow: the Run concept, extracted from 530.
 - ! Task 752 — Spreadsheet data in and out, one scenario at a time, as a file.
@@ -24,6 +23,7 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 772 — AutoCAD: import, export, and perhaps sync, on a long-lived branch.
 - Task 813 — Pre-processing the network for label placement: methods, benefits, results.
 - Task 823 — Starter examples a new user can build from.
+- Task 874 — Gravity main design: the Branched Pipe Network picks pipe sizes and lengths.
 
 ## 50 — Someday (33)
 
