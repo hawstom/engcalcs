@@ -282,10 +282,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return rec;
 		}
 
+		var baseline = null, reqProbe = null;
 		return probe(0).then(function (rest) {
 			var problem = bad(rest);
 			if (problem) { return errorOut(problem, 0); }
 			rec.staticPressure = rest.pressure;
+			if (ctx.design) { baseline = ctx.restBaseline(rest.result, node.id); }
 
 			// Available fire flow is the flow at which this junction still holds the residual. If
 			// the residual is already unmet with nothing drawn, NO SUCH FLOW EXISTS -- the network
@@ -313,7 +315,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// follow. If it does fail we say so rather than invent an effect list.
 				if (ctx.design) {
 					return probe(required).then(function (atReq) {
-						if (!bad(atReq)) { rec.effects = ctx.sideEffects(atReq.result, node.id); }
+						if (!bad(atReq)) { rec.effects = ctx.sideEffects(atReq.result, node.id, baseline); }
 						rec.solves = solves;
 						return rec;
 					}, function () { rec.solves = solves; return rec; });
@@ -327,6 +329,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				if (problem2) { return errorOut(problem2, required); }
 				// THE COMPLIANCE VERDICT, from this one solve. Everything after it is arithmetic
 				// about how much MORE (or less) than the requirement is there.
+				reqProbe = atReq;
 				rec.holdsAtRequired = holds(atReq);
 				rec.pressureAtRequired = atReq.pressure;
 				// **AND THE DESIGN READINGS, TAKEN AT THE REQUIRED FLOW, WHICH IS THE FLOW THE
@@ -339,7 +342,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// `ctx.design`. The false comment nearly cost a reader the right answer to "which
 				// cells should a failing row blank" -- the answer is none, because a failing
 				// junction IS measured for what it would pull down.)*
-				if (ctx.design) { rec.effects = ctx.sideEffects(atReq.result, node.id); }
+				if (ctx.design) { rec.effects = ctx.sideEffects(atReq.result, node.id, baseline); }
 
 				// **A FLOOR, WHEN THIS IS NOT THE FIRST STEP OF A WHOLE-RUN SWEEP.** The caller keeps
 				// each junction's lowest available flow from the steps already done; this step can only
@@ -453,14 +456,69 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		function finish(r) {
 			if (!(r.available >= r.required)) {
 				r.state = STATES.FAIL;
-				return r;
-			}
-			if (r.effects && (r.effects.nodes.length || r.effects.links.length)) {
+			} else if (r.effects && (r.effects.nodes.length || r.effects.links.length)) {
 				r.state = STATES.DESIGN;
-				return r;
+			} else {
+				r.state = STATES.PASS;
 			}
-			r.state = STATES.PASS;
-			return r;
+			// The limit search costs solves, so a step that only confirmed a floor does not run it.
+			if (!ctx.design || r.floorHeld || !(r.available > 0) || !ctx.design.nodes.length) { return r; }
+			return limitSearch(r).then(function () { return r; });
+		}
+
+		// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21:
+		// "Yes. Good research and initiative."; WaterGEMS's system pressure limit). The largest
+		// flow, at most the available flow, at which no OTHER junction in the design scope that
+		// held the minimum with no fire falls under it, found by a bisection on that predicate.
+		// `rec.limit` is { id, flow, pressure } only when a neighbour gives out BELOW the available
+		// flow, so a junction limited by itself has none. The flow is the largest KNOWN to hold,
+		// as the available flow is; the id is the lowest junction at the smallest flow known to
+		// break it. Junction pressure only: a pipe over its velocity limit is not a junction.
+		// Monotone in flow, as the available flow's own search assumes.
+		function limitSearch(r) {
+			var lo = 0, hi = r.available, hiViol = null, tol = ctx.flowTol * maxFlow, w0;
+			function viol(p) {
+				var e = ctx.sideEffects(p.result, node.id, baseline).nodes, w = null;
+				e.forEach(function (x) { if (!w || x.pressure < w.pressure) { w = x; } });
+				return w;
+			}
+			// a midpoint the solver will not settle is moved a little, twice, as the available
+			// flow's search does; a limit that cannot be found is left out, never guessed
+			function at(q, k) {
+				return probe(q + (hi - lo) * [0, 0.03, -0.045][k]).then(function (p) {
+					if (bad(p) && k < 2) { return at(q, k + 1); }
+					return p;
+				});
+			}
+			function step() {
+				if (hi - lo <= tol) {
+					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure }; }
+					return Promise.resolve();
+				}
+				return at((lo + hi) / 2, 0).then(function (p) {
+					var w;
+					if (bad(p)) { return null; }
+					w = viol(p);
+					if (w) { hi = p.q; hiViol = w; } else { lo = p.q; }
+					return step();
+				});
+			}
+			function afterHi(p) {
+				var w;
+				if (!p || bad(p)) { return null; }
+				w = viol(p);
+				if (!w) { return null; }        // nobody gives out before the available flow
+				hiViol = w;
+				return step();
+			}
+			// the required flow's own solve already answers the question there
+			if (reqProbe && !bad(reqProbe) && reqProbe.q <= hi) {
+				w0 = viol(reqProbe);
+				if (w0) { hi = reqProbe.q; hiViol = w0; return step(); }
+				lo = reqProbe.q;
+				if (lo >= hi) { return Promise.resolve(); }
+			}
+			return probe(hi).then(afterHi);
 		}
 	}
 
@@ -545,12 +603,20 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// junction is excluded from the node list by construction: it is expected to be pulled
 			// down -- that is what the residual criterion is FOR -- and counting it as its own
 			// casualty would report every passing junction as a design issue.
-			sideEffects: function (result, testedId) {
+			//
+			// **AN ELEMENT ALREADY OUTSIDE ITS LIMIT WITH NO FIRE DRAWN IS NOT THE FIRE'S DOING**
+			// (Tom, 2026-12-21: "Yes. Good research and initiative."). `skip` is the set of ids
+			// `sideEffects()` returned for the no-fire solve; they are left out here, so only a
+			// junction the fire pushes under the minimum, or a pipe it pushes over the velocity
+			// limit, counts against it. Net3 at 0:00 has four junctions under 20 psi at rest, and
+			// before this every other junction of its 92 read "design" because of them.
+			sideEffects: function (result, testedId, skip) {
 				var out = { nodes: [], links: [] }, j, id, p, v;
 				if (!result || !result.pressures) { return out; }
 				for (j = 0; j < design.nodes.length; j++) {
 					id = design.nodes[j];
 					if (id === testedId) { continue; }
+					if (skip && skip.nodes[id]) { continue; }
 					p = result.pressures[id];
 					if (typeof p === 'number' && isFinite(p) && p < design.minPressure) {
 						out.nodes.push({ id: id, pressure: p });
@@ -558,6 +624,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				}
 				for (j = 0; j < design.links.length; j++) {
 					id = design.links[j];
+					if (skip && skip.links[id]) { continue; }
 					v = result.velocities ? result.velocities[id] : undefined;
 					if (typeof v === 'number' && isFinite(v) && v > design.maxVelocity) {
 						out.links.push({ id: id, velocity: v });
@@ -565,6 +632,16 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				}
 				return out;
 			}
+		};
+
+		// What the no-fire solve already has outside its limits, as id sets for `sideEffects()`, and
+		// the union over the whole sweep for the report to say once.
+		ctx.atRest = { nodes: {}, links: {} };
+		ctx.restBaseline = function (result, testedId) {
+			var eff = ctx.sideEffects(result, testedId), skip = { nodes: {}, links: {} };
+			eff.nodes.forEach(function (e) { skip.nodes[e.id] = true; ctx.atRest.nodes[e.id] = e.pressure; });
+			eff.links.forEach(function (e) { skip.links[e.id] = true; ctx.atRest.links[e.id] = e.velocity; });
+			return skip;
 		};
 
 		function record(rec) {
@@ -640,6 +717,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				maxFlow: maxFlow,
 				design: design ? { minPressure: design.minPressure, maxVelocity: design.maxVelocity,
 					nodes: design.nodes.length, links: design.links.length } : null,
+				// The junctions and pipes already outside the design limits with no fire drawn, which
+				// no fire is counted against (id -> pressure, or velocity).
+				atRest: ctx.atRest,
 				solves: totalSolves,
 				stopped: stopped,
 				// STATED, NOT IMPLIED. See LOSS_ACCOUNTING above.
@@ -690,7 +770,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			steps = opts.steps || [],
 			nJ = (opts.junctions || []).length,
 			worst = {}, order = [], floors = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0 },
-			solves = 0, stopped = false, stepsDone = 0, residual, maxFlow, design = null, requested = nJ;
+			atRest = { nodes: {}, links: {} }, solves = 0, stopped = false, stepsDone = 0, residual, maxFlow, design = null, requested = nJ;
 
 		function bump(rec, sign) {
 			var c = contribution(rec);
@@ -738,6 +818,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			};
 			return sweep(model, o).then(function (set) {
 				solves += set.solves;
+				['nodes', 'links'].forEach(function (k) {
+					Object.keys(set.atRest[k]).forEach(function (id) { atRest[k][id] = set.atRest[k][id]; });
+				});
 				residual = set.residual; maxFlow = set.maxFlow; design = set.design;
 				if (set.stopped) { stopped = true; } else { stepsDone++; }
 				return runStep(si + 1);
@@ -768,6 +851,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				residual: residual,
 				maxFlow: maxFlow,
 				design: design,
+				atRest: atRest,
 				solves: solves,
 				stopped: stopped,
 				steps: steps.length,

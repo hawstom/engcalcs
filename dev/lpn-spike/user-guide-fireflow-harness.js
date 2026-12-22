@@ -22,7 +22,7 @@ const NAME = 'user-guide-fireflow-harness';
 U.takeBrowserLock(NAME, 'EC_UGFF_LOCKED');
 
 const TERMS = ['lpn_guide_ff_asks_term', 'lpn_guide_ff_result_term', 'lpn_guide_ff_marks_term', 'lpn_dur_option', 'lpn_guide_scn_example_term'];
-const COLS = ['lpn_ff_col_junction', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes'];
+const COLS = ['lpn_ff_col_junction', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes'];
 async function main() {
 	const env = require(path.join(L.REPO, 'dev', 'browser-pass', 'lib', 'env.js'));
 	const { chromium } = require(path.join(L.REPO, 'dev', 'browser-pass', 'node_modules', 'playwright-core'));
@@ -81,7 +81,7 @@ async function main() {
 
 		console.log('\n4. Columns, rings, and the selection');
 		ok('the columns are the ones the chapter lists, in its order', JSON.stringify(rep.head) === JSON.stringify(await Promise.all(COLS.map(T))), JSON.stringify(rep.head));
-		ok('...and the Worst effect heading is the group over its four sub-columns, which the chapter does not list', rep.subs.length === 4 && rep.head.indexOf(await T('lpn_ff_col_affected')) >= 0 && rep.start[rep.head.indexOf(await T('lpn_ff_col_limit'))] - rep.start[rep.head.indexOf(await T('lpn_ff_col_affected'))] === 4, JSON.stringify(rep.subs));
+		ok('...and the Worst effect heading is the group over its four sub-columns (beside the two of Limited by), which the chapter does not list', rep.subs.length === 6 && rep.head.indexOf(await T('lpn_ff_col_affected')) >= 0 && rep.start[rep.head.indexOf(await T('lpn_ff_col_limit'))] - rep.start[rep.head.indexOf(await T('lpn_ff_col_affected'))] === 4, JSON.stringify(rep.subs));
 		const dashes = await P.evaluate(() => {
 			const q = (c) => { const e = document.querySelector('#lpn_canvas circle.' + c); return e ? getComputedStyle(e).strokeDasharray : null; };
 			return { pass: q('lpn-ff-pass'), fail: q('lpn-ff-fail'), nPass: document.querySelectorAll('#lpn_canvas .lpn-ff-pass').length, nFail: document.querySelectorAll('#lpn_canvas .lpn-ff-fail').length };

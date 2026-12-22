@@ -103,7 +103,7 @@ const idOrder = () => rows(byId.lpn_ff_report).map((tds) => links(tds[0])[0].tex
 	const byId2 = {}; set.results.forEach((r) => { byId2[r.id] = r; });
 	L.rebuildFireFlowReport();
 	const hs = heads(byId.lpn_ff_report);
-	ok('every heading carries a sort arrow', hs.length === 13 && hs.every((h) => arrowOf(h) && cls(arrowOf(h)).indexOf('lpn-pane-sortarrow') >= 0), hs.length);
+	ok('every heading carries a sort arrow', hs.length === 15 && hs.every((h) => arrowOf(h) && cls(arrowOf(h)).indexOf('lpn-pane-sortarrow') >= 0), hs.length);
 	ok('...a button, so Tab reaches it', hs.every((h) => arrowOf(h).type === 'button'));
 	ok('no column is marked sorted before one is pressed', hs.every((h) => cls(arrowOf(h)).indexOf('active') < 0));
 

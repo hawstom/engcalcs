@@ -129,7 +129,7 @@ async function compare(label, file, dir, engineName, asks, opts) {
 	}
 	const model = opts.model ? opts.model() : L.fireFlowModel();
 	const ref = (opts.ref || reference)(model), ceiling = EC.lpnFireFlowDefaults.maxFlow;
-	const W = { stat: 0, req: 0, avail: 0, resAt: 0, dFlow: 0, nBelow: 0, nAtLeast: 0, nFail: 0, nPass: 0, nDesign: 0, nLimited: 0, nErr: 0, nNC: 0, nStranded: 0, nShort: 0, nUnsupplied: 0, nPlain: 0, nParted: 0, nodeMis: 0, linkMis: 0, minusMax: 0 };
+	const W = { stat: 0, req: 0, avail: 0, resAt: 0, dFlow: 0, nBelow: 0, nAtLeast: 0, nFail: 0, nPass: 0, nDesign: 0, nLimited: 0, nErr: 0, nNC: 0, nStranded: 0, nShort: 0, nUnsupplied: 0, nLimit: 0, limFlow: 0, nPlain: 0, nParted: 0, nodeMis: 0, linkMis: 0, minusMax: 0 };
 	const bad = [], activeValve = model.links.some((l) => l.type === 'valve' && /^(PRV|PSV|FCV)$/i.test(l.valveType || ''));
 	for (const rec of set.results) {
 		const id = rec.id, minP = set.design ? set.design.minPressure : 0, maxV = set.design ? set.design.maxVelocity : Infinity;
@@ -219,26 +219,42 @@ async function compare(label, file, dir, engineName, asks, opts) {
 		}
 		// the design half at the required flow
 		if (set.design) {
-			const refNodes = {}, nearNodes = {};
-			ref.J.forEach((n) => { if (n.id === id) { return; } const p = rq.pressures[n.id]; if (p < minP - PTOL) { refNodes[n.id] = p; } else if (p < minP + PTOL) { nearNodes[n.id] = true; } });
+			// a junction already under the minimum with NO fire drawn is not the fire's doing and is not counted against it (2026-12-21)
+			const refNodes = {}, nearNodes = {}, restLow = {};
+			ref.J.forEach((n) => { if (n.id === id) { return; } if (r0.pressures[n.id] < minP - PTOL) { restLow[n.id] = true; return; } if (r0.pressures[n.id] < minP + PTOL) { nearNodes[n.id] = true; } const p = rq.pressures[n.id]; if (p < minP - PTOL) { refNodes[n.id] = p; } else if (p < minP + PTOL) { nearNodes[n.id] = true; } });
 			const pageNodes = {}; ((rec.effects && rec.effects.nodes) || []).forEach((e) => { pageNodes[e.id] = e.pressure; });
 			Object.keys(refNodes).forEach((k) => { if (!(k in pageNodes)) { W.nodeMis++; bad.push(id + ': EPANET has ' + k + ' at ' + refNodes[k].toFixed(3) + ' m (min ' + minP.toFixed(3) + '), page does not flag it'); } });
 			Object.keys(pageNodes).forEach((k) => { if (!(k in refNodes) && !nearNodes[k]) { W.nodeMis++; bad.push(id + ': page flags ' + k + ' at ' + pageNodes[k].toFixed(3) + ', EPANET ' + (rq.pressures[k] === undefined ? '?' : rq.pressures[k].toFixed(3))); } });
-			const refLinks = {}; Object.keys(rq.velocities).forEach((l) => { if (rq.velocities[l] > maxV + 1e-4) { refLinks[l] = true; } });
+			const refLinks = {}; Object.keys(rq.velocities).forEach((l) => { if (rq.velocities[l] > maxV + 1e-4 && !(r0.velocities[l] > maxV - 1e-4)) { refLinks[l] = true; } });
 			const pageLinks = {}; ((rec.effects && rec.effects.links) || []).forEach((e) => { pageLinks[e.id] = e.velocity; });
 			Object.keys(refLinks).forEach((k) => { if (!(k in pageLinks)) { W.linkMis++; bad.push(id + ': EPANET has pipe ' + k + ' over the velocity limit (' + rq.velocities[k].toFixed(3) + '), page does not flag it'); } });
 			Object.keys(pageLinks).forEach((k) => { if (!(k in refLinks) && !(Math.abs(rq.velocities[k] - maxV) < 1e-3)) { W.linkMis++; bad.push(id + ': page flags pipe ' + k + ' at ' + pageLinks[k].toFixed(3) + ', EPANET ' + (rq.velocities[k] === undefined ? '?' : rq.velocities[k].toFixed(3))); } });
-			// CONSTRAINED: the largest flow with the junction at its residual and every other junction at the minimum, from what holds at rest
-			// (a junction already under the minimum with nothing drawn limits every flow; that is the pre-existing deficiency, counted)
+			// CONSTRAINED: the largest flow with the junction at its residual and every other junction that held the minimum with no fire still at it
 			if (rec.holdsAtRequired) {
-				const restLow = ref.J.some((n) => n.id !== id && r0.pressures[n.id] < minP - PTOL);
-				const okAll = (r) => r.pressures[id] >= resid && ref.J.every((n) => n.id === id || r.pressures[n.id] >= minP);
-				if (!restLow) {
-					const c = bisect(ref, id, req * 1.0000001 > ceiling ? ceiling : req * 1.0000001, okAll);
-					const flagged = rec.state === 'design';
-					const refLimited = !c || (!c.atCeiling && c.q < req - FLOW_TOL * 0.05);
-					if (refLimited) { W.nLimited++; }
-					if (Math.abs((c ? c.q : 0) - req) > 1e-5 && flagged !== refLimited && Object.keys(nearNodes).length === 0) { bad.push(id + ': design issue flagged ' + flagged + ', EPANET limited by another junction ' + refLimited); }
+				const okAll = (r) => r.pressures[id] >= resid && ref.J.every((n) => n.id === id || restLow[n.id] || r.pressures[n.id] >= minP);
+				const c = bisect(ref, id, req * 1.0000001 > ceiling ? ceiling : req * 1.0000001, okAll);
+				const flagged = rec.state === 'design';
+				const refLimited = !c || (!c.atCeiling && c.q < req - FLOW_TOL * 0.05);
+				if (refLimited) { W.nLimited++; }
+				if (Math.abs((c ? c.q : 0) - req) > 1e-5 && flagged !== refLimited && Object.keys(nearNodes).length === 0) { bad.push(id + ': design issue flagged ' + flagged + ', EPANET limited by another junction ' + refLimited); }
+			}
+			// THE JUNCTION THAT GIVES OUT FIRST (rec.limit): the largest flow up to the available at which no other junction that held the
+			// minimum with no fire falls under it, by an independent bisection, and the junction EPANET has under the minimum just above it
+			if (b.q > FLOW_TOL && !rec.floorHeld) {
+				const okOthers = (r) => ref.J.every((n) => n.id === id || restLow[n.id] || r.pressures[n.id] >= minP);
+				const cl = bisect(ref, id, b.atCeiling ? ceiling : b.q, okOthers);
+				// a neighbour that gives out within the search's own bracket of the available flow is the same flow, as far as the page can tell
+				if (cl && Object.keys(nearNodes).length === 0 && (cl.atCeiling || cl.q < b.q - FLOW_TOL * 1.01 || rec.limit)) {
+					if (cl.atCeiling) { if (rec.limit) { bad.push(id + ': page says ' + rec.limit.id + ' gives out at ' + (rec.limit.flow / GPM).toFixed(1) + ' gpm, EPANET has nobody under the minimum up to ' + (b.q / GPM).toFixed(1)); } }
+					else if (!rec.limit) { bad.push(id + ': EPANET has a neighbour giving out at ' + (cl.q / GPM).toFixed(1) + ' gpm, page names none'); }
+					else {
+						W.nLimit++;
+						const dL = cl.q - rec.limit.flow;
+						W.limFlow = Math.max(W.limFlow, Math.abs(dL));
+						if (dL > FLOW_TOL * 1.01 || dL < -FLOW_TOL * 0.01 - 1e-9) { bad.push(id + ': neighbour gives out at ' + (cl.q / GPM).toFixed(2) + ' gpm, page ' + (rec.limit.flow / GPM).toFixed(2)); }
+						const above = ref.solve(id, cl.q + 2 * FLOW_TOL);
+						if (above && !(above.pressures[rec.limit.id] < minP + PTOL)) { bad.push(id + ': page names ' + rec.limit.id + ' as the first to give out, EPANET holds it at ' + above.pressures[rec.limit.id].toFixed(3) + ' m (min ' + minP.toFixed(3) + ')'); }
+					}
 				}
 			}
 		}
@@ -246,7 +262,7 @@ async function compare(label, file, dir, engineName, asks, opts) {
 	}
 	ref.close();
 	const sec = ((Date.now() - t0) / 1000).toFixed(0);
-	ok(label + ' [' + engineName + ']: ' + set.results.length + ' junctions (pass ' + W.nPass + ', fail ' + W.nFail + ', design ' + W.nDesign + ', at least ' + W.nAtLeast + ', under at rest ' + W.nBelow + (W.nLimited ? ', limited by another junction ' + W.nLimited : '') +
+	ok(label + ' [' + engineName + ']: ' + set.results.length + ' junctions (pass ' + W.nPass + ', fail ' + W.nFail + ', design ' + W.nDesign + ', at least ' + W.nAtLeast + ', under at rest ' + W.nBelow + (W.nLimited ? ', limited by another junction ' + W.nLimited : '') + (W.nLimit ? ', first to give out named ' + W.nLimit + ' (flow within ' + (W.limFlow / GPM).toFixed(2) + ' gpm)' : '') +
 		(W.nShort ? ', short of its own demand at rest ' + W.nShort : '') + (W.nUnsupplied ? ', no open pipe reaches ' + W.nUnsupplied : '') + (W.nErr ? ', page error ' + W.nErr : '') + (W.nNC ? ', not comparable ' + W.nNC + (W.nPlain ? ' (' + W.nPlain + ' the built-in solver does not settle with no fire)' : '') + (W.nParted ? ' (' + W.nParted + ' the engines part with no fire, a valve in its own state)' : '') : '') + (W.nStranded ? ', ' + W.nStranded + ' strand a junction at the required flow (not compared)' : '') + ')  static ' + W.stat.toExponential(1) + ' m, at required ' + W.req.toExponential(1) + ' m, residual at available ' + W.resAt.toExponential(1) +
 		' m, flow below true max ' + (W.dFlow / GPM).toFixed(2) + ' gpm, ' + sec + ' s', bad.length === 0 && W.nErr === 0);
 	bad.slice(0, 8).forEach((b) => console.log('       ' + b));

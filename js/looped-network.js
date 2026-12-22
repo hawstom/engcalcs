@@ -87786,6 +87786,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (allSteps) { ffCell(row, parts.plain === undefined && typeof when === 'number' ? dsTimeText(when) : ''); }
 		ffCell(row, parts.extra > 0 ? String(parts.extra) : '');
 	}
+	// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21, after the
+	// audit: "Yes. Good research and initiative."; WaterGEMS's system pressure limit). Filled only
+	// when another junction falls under the design minimum pressure below this junction's available
+	// flow; `rec.limit` comes from js/lpn-fireflow.js. A run with the design check off never asked,
+	// and says so in one cell across the two columns, as the other design columns do.
+	function ffLimitedCells(row, rec) {
+		var pc = EngCalcs.pageConfig || {}, td;
+		if (!rec.effects) { ffCell(row, pc.lpn_ff_not_checked || 'Not checked').colSpan = 2; return; }
+		td = ffCell(row, rec.limit ? '' : FF_DASH, 'lpn-rpt-id');
+		if (rec.limit) { ffGotoLink(td, 'node', rec.limit.id, labelPrefixFor('node', 'id') + rec.limit.id); }
+		ffCell(row, rec.limit ? ffQty(rec.limit.flow, 'lpn_u_flow') : FF_DASH);
+	}
 	// **EVERY ID IN THE FIRE-FLOW TABLE GOES TO ITS ELEMENT** -- the same go-to as a Find result or
 	// a Tables pin (findGoTo(), which never replaces a selection being built). A button dressed as
 	// a link, because Tom asked for a hyperlink and a reader expects one to be clickable text.
@@ -87832,9 +87844,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **WHICH CRITERION THE JUNCTION BROKE**, which is as far as we can honestly go towards the
 	// competitor's "Design constraint". Two of their columns have no answer in this result set and
 	// are deliberately absent rather than invented:
-	//   * their "Fire flow design" is the largest flow that still satisfies the DESIGN criteria. Our
-	//     sweep reads those criteria once, at the required flow; finding that flow is a second
-	//     bisection on a different predicate, which is engine work and not a column.
+	//   * their "Fire flow design" is the largest flow that still satisfies the DESIGN criteria. Ours
+	//     is the Limited by group (rec.limit): the junction that gives out first and its flow, found
+	//     by a second bisection in js/lpn-fireflow.js (2026-12-21).
 	//   * their notion of a constraint being ACTIVE at the answer is not ours: we know what broke at
 	//     the required flow, not what was binding at the available one.
 	function ffLimitText(rec) {
@@ -87867,7 +87879,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var ffSortState = { col: null, dir: 1 };
 	// The columns in the order drawn; the Worst-effect group's Time and the last step column appear
 	// only when the report shows every step (set by rebuildFireFlowReport).
-	var ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'wAsset', 'wPress', 'wVel', 'wMore', 'limit', 'solves', 'modes'];
+	var ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel', 'wMore', 'limit', 'solves', 'modes'];
 	function ffSortKey(rec, col) {
 		var w;
 		switch (ffColKeys[col]) {
@@ -87877,6 +87889,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'atreq': return rec.pressureAtRequired;
 		case 'available': return rec.available;
 		case 'residual': return rec.residualAt;
+		case 'limId': return rec.limit ? rec.limit.id : undefined;
+		case 'limFlow': return rec.limit ? rec.limit.flow : undefined;
 		case 'wAsset': return rec.effects ? ffCriticalText(rec) : undefined;
 		case 'wPress': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.kind === 'node' ? w.value : undefined;
 		case 'wVel': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.kind === 'link' ? w.value : undefined;
@@ -88080,10 +88094,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ffEl('p', 'lpn-ff-note', pc.lpn_ff_design_none ||
 					'With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.', host);
 			}
+			// what no fire is counted against, said once (Tom, 2026-12-21)
+			[['nodes', 'lpn_ff_atrest_nodes', 'Already under the design minimum pressure with no fire drawn, so not counted against any fire ({n}): {ids}.', 'node'],
+				['links', 'lpn_ff_atrest_links', 'Pipes already over the velocity limit with no fire drawn, so not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
+				var ids = Object.keys((set.atRest && set.atRest[k[0]]) || {});
+				if (!ids.length) { return; }
+				ffEl('p', 'lpn-ff-note', (pc[k[1]] || k[2]).replace('{n}', String(ids.length))
+					.replace('{ids}', ids.slice(0, 12).map(function (id) { return labelPrefixFor(k[3], 'id') + id; }).join(', ') + (ids.length > 12 ? ', …' : '')), host);
+			});
 		}
 
 		ffEl('div', 'lpn-ff-head', pc.lpn_ff_report_all || 'Every junction tested', host);
-		ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'wAsset', 'wPress', 'wVel']
+		ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel']
 			.concat(allSteps ? ['wTime'] : []).concat(['wMore', 'limit', 'solves', 'modes']).concat(allSteps ? ['hour'] : []);
 		sorted = ffSortResults(set.results);
 		shown = sorted.slice(0, FF_MAX_ROWS);
@@ -88097,7 +88119,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// are ONE reading, a flow and the pressure the junction still held while delivering it, and
 		// an available flow with no residual beside it is a number without its condition. Required
 		// and its own pressure are the same kind of pair and now sit the same way.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect';
+		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by';
 		body = ffTable(host, [
 			pc.lpn_ff_col_junction || 'Junction',
 			[pc.lpn_ff_col_static || 'Static pressure',
@@ -88106,6 +88128,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			pc.lpn_ff_col_atrequired || 'Pressure at required flow',
 			pc.lpn_ff_col_available || 'Available flow',
 			pc.lpn_ff_col_residual || 'Residual held',
+			[pc.lpn_ff_col_junction || 'Junction', null, false, limG],
+			[pc.lpn_result_flow || 'Flow', pc.lpn_ff_col_limited_tip || 'The junction that falls under the design minimum pressure first as the fire flow here is raised, and the flow at which it does. A dash means no other junction gives out before this junction reaches its available flow.', false, limG],
 			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG],
 			[pc.lpn_result_pressure || 'Pressure', null, false, worstG],
 			[pc.lpn_result_velocity || 'Velocity', null, false, worstG]
@@ -88131,6 +88155,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				resid = ffQtyOrWhy(rec, rec.residualAt, 'lpn_u_pressure'), why = pc.lpn_ff_static_failed || 'Static failed, so not checked';
 			if (atReq === why && avail === why && resid === why) { ffCell(tr, why).colSpan = 3; }
 			else { ffCell(tr, atReq); ffCell(tr, avail); ffCell(tr, resid); }
+			ffLimitedCells(tr, rec);
 			ffCriticalCells(tr, rec, allSteps);
 			ffCell(tr, ffLimitText(rec));
 			ffCell(tr, rec.solves === undefined ? FF_DASH : String(rec.solves));

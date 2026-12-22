@@ -356,6 +356,63 @@ function starveModel() {
 		rec.available === EC.lpnFireFlowDefaults.maxFlow);
 
 	// -----------------------------------------------------------------------
+	console.log('\n--- 6b. a junction already short with no fire is not the fire\'s doing; the junction that gives out first ---');
+	// R --A1-- A --A2-- B --A3-- C. C stands high on a small pipe and is already under 20 psi with no fire (an
+	// ordinary demand drawing it down), so it must not count against any fire; B is fine at rest and gives out
+	// first when a fire is drawn at A.
+	const shortModel = {
+		method: 'hw',
+		nodes: [
+			{ id: 'R', type: 'reservoir', elev: 0, head: 55 },
+			{ id: 'A', type: 'junction', elev: 5, demand: gpm(50) },
+			{ id: 'B', type: 'junction', elev: 22, demand: gpm(20) },
+			{ id: 'C', type: 'junction', elev: 45, demand: gpm(5) }
+		],
+		links: [
+			{ id: 'A1', type: 'pipe', from: 'R', to: 'A', length: 500, diameter: 0.1524, roughness: 130, k: 0, status: 'open' },
+			{ id: 'A2', type: 'pipe', from: 'A', to: 'B', length: 400, diameter: 0.1016, roughness: 130, k: 0, status: 'open' },
+			{ id: 'A3', type: 'pipe', from: 'B', to: 'C', length: 300, diameter: 0.1016, roughness: 130, k: 0, status: 'open' }
+		]
+	};
+	const designAll = { nodes: ['A', 'B', 'C'], links: ['A1', 'A2', 'A3'], minPressure: residual, maxVelocity: 50 };
+	const sweepShort = (design, req) => EC.lpnFireFlowSweep(shortModel, { solve: nativeSolve, junctions: ['A', 'B', 'C'],
+		required: gpm(req), residual: residual, design: design, yield: noYield });
+	const restSolve = nativeSolve(shortModel);
+	ok('C is under the minimum with no fire drawn (the setup)', restSolve.pressures.C < residual, restSolve.pressures.C.toFixed(2) + ' m');
+	ok('B holds the minimum with no fire drawn (the setup)', restSolve.pressures.B >= residual, restSolve.pressures.B.toFixed(2) + ' m');
+	let sh = await sweepShort(designAll, 100);
+	ok('C is a fail at rest on its own row, as before', sh.byId.C.state === S.FAIL && sh.byId.C.code === C.BELOW_AT_REST);
+	ok('and is listed as already short, for the report to say once', sh.atRest.nodes.C !== undefined && sh.atRest.nodes.B === undefined, JSON.stringify(sh.atRest.nodes));
+	ok('at 100 gpm nothing is flagged: C, short at rest, is not counted against the fire at A',
+		sh.byId.A.effects.nodes.length === 0 && sh.byId.A.state === S.PASS, JSON.stringify(sh.byId.A.effects.nodes) + ' ' + sh.byId.A.state);
+	const sh7 = await sweepShort(designAll, 700);
+	ok('at 700 gpm A is a design issue caused by B alone, and C is still not named',
+		sh7.byId.A.state === S.DESIGN && sh7.byId.A.effects.nodes.length === 1 && sh7.byId.A.effects.nodes[0].id === 'B', sh7.byId.A.state + ' ' + JSON.stringify(sh7.byId.A.effects.nodes));
+	// a bisection of THIS test's own, over the same solver: the largest fire at A at which B still holds the minimum
+	function bisectLimit(fireNode, limitNode, hiGpm) {
+		let lo = 0, hi = gpm(hiGpm);
+		for (let i = 0; i < 80; i++) {
+			const mid = (lo + hi) / 2, m = JSON.parse(JSON.stringify(shortModel));
+			const n = m.nodes.filter((x) => x.id === fireNode)[0]; n.demand += mid;
+			if (nativeSolve(m).pressures[limitNode] >= residual) { lo = mid; } else { hi = mid; }
+		}
+		return lo;
+	}
+	const refB = bisectLimit('A', 'B', 10000);
+	ok('A names B as the first to give out', sh.byId.A.limit && sh.byId.A.limit.id === 'B', JSON.stringify(sh.byId.A.limit));
+	ok('at the flow an independent bisection finds, within the search bracket (1 gpm)',
+		sh.byId.A.limit && Math.abs(sh.byId.A.limit.flow - refB) <= gpm(1) + 1e-12 && sh.byId.A.limit.flow <= refB + 1e-12,
+		sh.byId.A.limit ? (sh.byId.A.limit.flow / gpm(1)).toFixed(2) + ' gpm against ' + (refB / gpm(1)).toFixed(2) : 'no limit');
+	ok('and it is below the junction\'s own available flow, or it would not be named', sh.byId.A.limit.flow < sh.byId.A.available);
+	ok('the design verdict agrees: the limit is under the required 100 gpm only if A is a design issue',
+		(sh.byId.A.limit.flow < gpm(100)) === (sh.byId.A.state === S.DESIGN));
+	sh = await sweepShort(designAll, 20);
+	ok('a small required flow: A passes (the junction already short at rest does not make it design)', sh.byId.A.state === S.PASS, sh.byId.A.state);
+	ok('yet B is still named as the first to give out above it', sh.byId.A.limit && sh.byId.A.limit.id === 'B' && sh.byId.A.limit.flow > gpm(20));
+	sh = await sweepShort(null, 100);
+	ok('with the design check off there is no limit and nothing at rest', sh.byId.A.limit === undefined && sh.byId.A.effects === undefined);
+
+	// -----------------------------------------------------------------------
 	console.log('\n--- 7. a stopped sweep is a partial answer, not a discarded one ---');
 	let seen = 0;
 	set = await EC.lpnFireFlowSweep(starveModel(), {

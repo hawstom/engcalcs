@@ -302,7 +302,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// columns, and it must survive any of the ten being reworded.
 	const wantOrder = ['lpn_ff_col_junction', 'lpn_ff_col_static', 'lpn_ff_col_required',
 		'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual',
-		'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes']
+		'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes']
 		.map(function (k) { return PC[k]; });
 	let cursor = -1, inOrder = true;
 	wantOrder.forEach(function (h) {
@@ -313,8 +313,8 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	});
 	ok('...and they appear in exactly that order', inOrder, wantOrder.join(' | '));
 	// Task 840: Worst effect is a compound heading over four columns (asset, pressure, velocity, more
-	// affected), so the head has nine plain headings, the group, and the four under it: thirteen columns.
-	ok('and it is thirteen columns wide: nine headings, the Worst effect group and its four', headCells(byId.lpn_ff_report) === 14,
+	// affected), so the head has nine plain headings, the group, and the four under it, and the Limited by group with its two (junction, flow): sixteen columns, seventeen head cells.
+	ok('and it is seventeen head cells wide: nine headings, the Limited by group and its two, the Worst effect group and its four', headCells(byId.lpn_ff_report) === 17,
 		String(headCells(byId.lpn_ff_report)));
 	// **STATIC PRESSURE DISCLOSES WHICH ZERO IT MEANS.** Tom, 2026-09-02: *"Zero flow from this
 	// hydrant? Zero flow in the system?"* -- and he had read the numbers as though it were the
@@ -393,7 +393,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// is exclusive -- js/lpn-fireflow.js returns FAIL before it looks at the effects -- so a junction
 	// that missed its fire flow AND pulled its neighbours down used to be printed "Failing" beside a
 	// Drawdowns cell full of the design failure the verdict never mentioned.
-	const modeCells = rowNthCells(byId.lpn_ff_report, 12);
+	const modeCells = rowNthCells(byId.lpn_ff_report, 14);
 	ok('every row names its failure modes',
 		modeCells.length === set.results.length,
 		modeCells.length + ' cells for ' + set.results.length + ' rows');
