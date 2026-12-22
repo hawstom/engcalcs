@@ -1,8 +1,8 @@
 {
     "meta": {
         "language": "tr",
-        "expected_key_count": 3517,
-        "delta_key_count": 285,
+        "expected_key_count": 3521,
+        "delta_key_count": 289,
         "english_changed_key_count": 129,
         "exempt_key_count": 45,
         "exempt_keys": [
@@ -55,6 +55,7 @@
         "out_of_scope_key_count": 0,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
+            "bpn",
             "lpn",
             "u"
         ],
@@ -83,6 +84,10 @@
         "u_mgal": "MG",
         "u_l": "L",
         "u_megaliter": "ML",
+        "bpn_p_static": "Static press.",
+        "bpn_p_static_tip": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.",
+        "bpn_pressure_static_high": "Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed",
+        "bpn_pressure_static_high_short": "High, shut-in",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
         "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
@@ -370,6 +375,10 @@
         "u_mgal": "MG",
         "u_l": "L",
         "u_megaliter": "ML",
+        "bpn_p_static": "Static press.",
+        "bpn_p_static_tip": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.",
+        "bpn_pressure_static_high": "Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed",
+        "bpn_pressure_static_high_short": "High, shut-in",
         "lpn_tool_add_virtual": "Virtual pipe",
         "lpn_tool_add_pumpplus": "Pump+",
         "lpn_tool_add_pumpplus_tip": "Add a pump, its upstream node, and its downstream node at one point. Specify a point on the map, or specify a pipe to split it and put the pump at the break.",
@@ -714,6 +723,78 @@
                     "key": "menu_brand",
                     "value": "HawsEDC Hesap Makineleri",
                     "english": "HawsEDC Calculators"
+                }
+            }
+        },
+        "bpn_p_static": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Bu hattın mansap düğümündeki manometrik basınç yükü. Negatif bir değer (işaretlenir), atmosfer altı basınç anlamına gelir; tasarımı kontrol edin.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Şebeke Şeması",
+                    "english": "Network Diagram"
+                }
+            },
+            "tip": {
+                "key": "bpn_p_static_tip",
+                "english": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure."
+            }
+        },
+        "bpn_p_static_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Bu hattın mansap düğümündeki manometrik basınç yükü. Negatif bir değer (işaretlenir), atmosfer altı basınç anlamına gelir; tasarımı kontrol edin.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Şebeke Şeması",
+                    "english": "Network Diagram"
+                }
+            },
+            "label": {
+                "key": "bpn_p_static",
+                "english": "Static press."
+            }
+        },
+        "bpn_pressure_static_high": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Bu hattın mansap düğümündeki manometrik basınç yükü. Negatif bir değer (işaretlenir), atmosfer altı basınç anlamına gelir; tasarımı kontrol edin.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Şebeke Şeması",
+                    "english": "Network Diagram"
+                }
+            }
+        },
+        "bpn_pressure_static_high_short": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_p_down_tip",
+                    "value": "Bu hattın mansap düğümündeki manometrik basınç yükü. Negatif bir değer (işaretlenir), atmosfer altı basınç anlamına gelir; tasarımı kontrol edin.",
+                    "english": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design."
+                },
+                "next_translated": {
+                    "key": "bpn_sketch_heading",
+                    "value": "Şebeke Şeması",
+                    "english": "Network Diagram"
                 }
             }
         },

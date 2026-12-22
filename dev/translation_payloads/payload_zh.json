@@ -1,7 +1,7 @@
 {
     "meta": {
         "language": "zh",
-        "expected_key_count": 3517,
+        "expected_key_count": 3521,
         "delta_key_count": 284,
         "english_changed_key_count": 129,
         "exempt_key_count": 26,
@@ -33,7 +33,7 @@
             "lpn_gis_kind_wms",
             "lpn_prop_label_unit"
         ],
-        "out_of_scope_key_count": 5,
+        "out_of_scope_key_count": 9,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
             "lpn",

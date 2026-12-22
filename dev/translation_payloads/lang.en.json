@@ -555,6 +555,10 @@
         "bpn_q_line_tip": "Total flow carried by this line: its own demand plus every downstream demand it feeds.",
         "bpn_p_down": "DS press.",
         "bpn_p_down_tip": "Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design.",
+        "bpn_p_static": "Static press.",
+        "bpn_p_static_tip": "Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.",
+        "bpn_pressure_static_high": "Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed",
+        "bpn_pressure_static_high_short": "High, shut-in",
         "bpn_sketch_heading": "Network Diagram",
         "bpn_source_label": "Source",
         "bpn_line_problem": "This line is not connected to the source: it points to an unknown upstream ID, points at itself, repeats an ID another line already uses, or forms a loop. Lines that are not connected are left unsolved.",
@@ -3519,7 +3523,7 @@
         "lpn_field_auto_length_tip": "Auto length: when checked, the slope length is calculated along the drawn line, and follows the drawing when a node is moved or an end elevation changes. Clear the box to type a length of your own.",
         "lpn_prop_label_symbol": "{label}, {symbol}"
     },
-    "count": 3517,
+    "count": 3521,
     "active_prefixes": [
         "about",
         "bpn",

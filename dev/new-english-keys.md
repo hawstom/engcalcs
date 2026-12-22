@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**13 still to read on master**, of 155 untranslated keys, of 3517 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**17 still to read on master**, of 159 untranslated keys, of 3521 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -44,6 +44,21 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Written against:* Relative viscosity
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   _Answered 2026-12-21: OK_
+
+## bpn_  (4, 4 to read @@ NEEDS RULING)
+
+- **`bpn_p_static`**
+  > Static press.
+  @@ NEEDS RULING
+- **`bpn_p_static_tip`**
+  > Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.
+  @@ NEEDS RULING
+- **`bpn_pressure_static_high`**
+  > Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed
+  @@ NEEDS RULING
+- **`bpn_pressure_static_high_short`**
+  > High, shut-in
+  @@ NEEDS RULING
 
 ## lpn_  (151, 13 to read @@ NEEDS RULING)
 
@@ -515,3 +530,30 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 - **`u_mgal`**
   > MG
   _Ruled OK 2026-12-21._
+
+---
+
+# Strings waiting on a branch
+
+**0 still to read**, of 0 new keys across 6 unmerged branch(es).
+
+A feature waits on its branch until you have used it and said so, so this is where new
+wording lives before it reaches master. **These strings are real and are not on master**,
+which is why the list above can honestly say none while there is reading to do here.
+
+Each branch carries the commit it was read at. This part is a SNAPSHOT and is not held
+fresh by the build — a branch moves whenever anybody commits on it, and failing master's
+build for that would be a gate nobody keeps. Refresh it with
+`php dev/scripts/new_english_keys.php --write`.
+
+### chore/batch-1221b (`b0f224891`) — already merged into chore/merge-1221c; its strings are listed there
+
+### chore/merge-1221c (`b8c6a2ed8`) — adds no English strings
+
+### chore/name-wording (`2a8cc021a`) — adds no English strings
+
+### feat/wtg-scenario-more (`503659ef9`) — adds no English strings
+
+### fix/bpn-shutin (`e93a79608`) — already merged into chore/merge-1221c; its strings are listed there
+
+### fix/paste-elev (`24a447d02`) — already merged into chore/merge-1221c; its strings are listed there
