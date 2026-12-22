@@ -88176,9 +88176,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// still counts as a column in a copy and the CSV (reportDomBlocksOf()); the sort reads records.
 			var atReq = ffQtyOrWhy(rec, rec.pressureAtRequired, 'lpn_u_pressure'), avail = ffAvailableText(rec),
 				resid = ffQtyOrWhy(rec, rec.residualAt, 'lpn_u_pressure'), why = pc.lpn_ff_static_failed || 'Static failed, so not checked';
-			if (atReq === why && avail === why && resid === why) { ffCell(tr, why).colSpan = 3; }
-			else { ffCell(tr, atReq); ffCell(tr, avail); ffCell(tr, resid); }
-			ffLimitedCells(tr, rec);
+			if (atReq === why && avail === why && resid === why && rec.code === 'below-residual-at-rest') { ffCell(tr, why).colSpan = 5; }   // through the two Limited by columns, which say the same
+			else {
+				if (atReq === why && avail === why && resid === why) { ffCell(tr, why).colSpan = 3; }
+				else { ffCell(tr, atReq); ffCell(tr, avail); ffCell(tr, resid); }
+				ffLimitedCells(tr, rec);
+			}
 			ffCriticalCells(tr, rec, allSteps);
 			ffCell(tr, ffLimitText(rec));
 			ffCell(tr, rec.solves === undefined ? FF_DASH : String(rec.solves));

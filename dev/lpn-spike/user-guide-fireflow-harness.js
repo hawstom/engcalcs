@@ -5,7 +5,7 @@
 //   1. Every interface name the chapter quotes is the language file's own.
 //   2. The entry has the box's paragraphs and the chapter's four terms.
 //   3. The example is performed: Analyze, Fire flow analysis, Run, with the box as it opens; the table
-//      and the summary hold the chapter's numbers, cell for cell, and the 135 solves.
+//      and the summary hold the chapter's numbers, cell for cell, and the 144 solves.
 //   4. The columns are the ones the chapter lists, in its order; a dash stands where there is no
 //      number; the circles are outlined by result with different dash patterns; Selected junctions
 //      tests only the selection and counts what else is selected.
@@ -63,7 +63,7 @@ async function main() {
 		await waitTable();
 		// The table has compound headings since 6a7bce3ca (840): Worst effect is a group over Asset | Pressure | Velocity | More affected.
 		// `head` is the top heading row (the chapter's column list); `start` is each one's first column in the body rows' cells.
-		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:first-child th')).map((t) => t.textContent.trim().replace(/\s*\([^)]*\)$/, '')),
+		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:first-child th')).map((t) => t.textContent.trim().replace(/\s*\([^)]*\)$/, '').replace(/ \?$/, '')),
 			start: (() => { let c = 0; return Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:first-child th')).map((t) => { const at = c; c += t.colSpan || 1; return at; }); })(),
 			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
 		const ex = plain(enString('lpn_guide_ff_example_def'));
@@ -75,7 +75,7 @@ async function main() {
 			[n32[idx.lpn_ff_col_static], n32[idx.lpn_ff_col_atrequired], n32[idx.lpn_ff_col_required], n32[idx.lpn_ff_col_available]].every((v) => ex.indexOf(v) >= 0) && n32[idx.lpn_ff_col_modes] === enString('lpn_ff_mode_fire'), JSON.stringify(n32));
 		ok('Junction N31 delivers ' + n31[idx.lpn_ff_col_available] + ' and N12 ' + n12[idx.lpn_ff_col_available], ex.indexOf(n31[idx.lpn_ff_col_available]) >= 0 && ex.indexOf(n12[idx.lpn_ff_col_available].replace(/^.* (\d+)$/, '$1 gpm')) >= 0 && n12[idx.lpn_ff_col_available].indexOf('10000') >= 0, JSON.stringify([n31, n12]));
 		const solves = (enString('lpn_ff_cost').match(/\{solves\}/), (enString('lpn_ff_cost')));
-		ok('the run solves the whole network 135 times, and the chapter says so', rep.text.indexOf(enString('lpn_ff_cost').replace('{solves}', '135')) >= 0 && ex.indexOf('135 times') >= 0, rep.text.slice(0, 200));
+		ok('the run solves the whole network 144 times, and the chapter says so', rep.text.indexOf(enString('lpn_ff_cost').replace('{solves}', '144')) >= 0 && ex.indexOf('144 times') >= 0, rep.text.slice(0, 200));
 		ok('the summary counts eight passed and one failed, as the chapter says (eight of the nine pass; N32 fails)', rep.text.indexOf(enString('lpn_ff_summary').replace('{clean}', '8').replace('{fire}', '1').replace('{design}', '0')) >= 0 && ex.indexOf('Eight of') >= 0);
 		ok('the time step shown is 0:00, as the chapter says', /Time step: 0:00/.test(rep.text) && ex.indexOf('0:00') >= 0);
 

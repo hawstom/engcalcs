@@ -3239,6 +3239,7 @@ html[dir="rtl"] .lpn-guide-chev { transform: scaleX(-1); }
 .lpn-guide-boxentry a, .lpn-guide-boxentry table, .lpn-guide-boxentry input { cursor: auto; }
 .lpn-guide-filtering .lpn-guide-name[data-guide-ctx]::before { content: attr(data-guide-ctx) " \203A "; font-weight: normal; color: var(--ec-ink-muted); }
 .lpn-ffbox { width: min(52rem, 94vw); }
+#lpn_ff_box.lpn-ffbox { width: min(58rem, 94vw); }
 #lpn_sm_box { width: min(22rem, 94vw); }
 .lpn-sm-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
 .lpn-sm-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

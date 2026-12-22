@@ -7,7 +7,7 @@
 // the box at its first-open width. Measured 2026-10-27 at an 814 px box: Scenario comparison 1213 px
 // (the box grid's `minmax(max-content, 1fr)` track took the one-line width of a table and of its long
 // notes), Fire flow 1018 px (an 18 px sort gutter on each of 13 headings). Now Scenario comparison
-// fills the box (642 px at its narrowest), Fire flow needs 787 px at its narrowest, Criticality 814.
+// fills the box (642 px at its narrowest), Fire flow needs 787 px at its narrowest (907 since the Limited by columns, Junction and Flow, 2026-12-22; its box opens at 58rem), Criticality 814.
 // Also: "Time (hr)" and "How many others" headings; "Static failed, so not checked" is one cell across
 // its three columns; and Copy HTML says every weight (Tom's paste into Google Docs came out all bold).
 //
@@ -31,7 +31,7 @@ if (process.env[LOCK_ENV] !== '1') {
 	}
 }
 // The widest a table may be at its narrowest layout (its min-content), in px, with slack over what was measured.
-const MAX_FF_MIN = 830, MAX_CMP_MIN = 700, MAX_CRIT = 816;
+const MAX_FF_MIN = 910, MAX_CMP_MIN = 700, MAX_CRIT = 816;
 let fails = 0;
 function ok(name, cond, extra) {
 	console.log((cond ? '  ok   ' : '  FAIL ') + name + (extra === undefined ? '' : '   ' + extra));
@@ -166,7 +166,7 @@ async function main() {
 		ok('Fire flow: no body cell breaks a word', t0.broken.length === 0, t0.broken.slice(0, 4).join(' / '));
 		console.log('  info Fire flow width ' + t0.w + ' px, narrowest ' + t0.min + ' px, box ' + t0.body);
 		ok('Fire flow: the last Worst effect heading reads the lpn_ff_col_more words', t0.heads.indexOf(await lg('lpn_ff_col_more')) > 0, t0.heads.join(' | '));
-		ok('Fire flow: a junction that failed static has the sentence once, across 3 columns', t0.wide.length > 0 && t0.wide.every((x) => x.n === 3 && x.text === why), JSON.stringify(t0.wide.slice(0, 2)));
+		ok('Fire flow: a junction that failed static has the sentence once, across 5 columns (the three results and the two of Limited by)', t0.wide.length > 0 && t0.wide.every((x) => x.n === 5 && x.text === why), JSON.stringify(t0.wide.slice(0, 2)));
 		ok('Fire flow: every row still spans as many columns as the head has (' + t0.nleaf + ')', t0.spans.every((n) => n === t0.nleaf), Array.from(new Set(t0.spans)).join(','));
 		ok('Fire flow: the unit still moves into the heading with a spanning cell in the table', t0.heads.some((h) => /^Pressure at required flow \(/.test(h)), t0.heads.join(' | '));
 		const fc = await copyHtml('lpn_ff');
