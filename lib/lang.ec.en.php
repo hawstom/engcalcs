@@ -614,6 +614,10 @@ $ec_lang['bpn_p_down']='DS press.';
 // Edited by TGH 2026-09-07
 // Edited by TGH 2026-09-07
 $ec_lang['bpn_p_down_tip']='Gauge pressure head at this line’s downstream node. A negative value (flagged) means subatmospheric pressure; check the design.';
+$ec_lang['bpn_p_static']='Static press.';
+$ec_lang['bpn_p_static_tip']='Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.';
+$ec_lang['bpn_pressure_static_high']='Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed';
+$ec_lang['bpn_pressure_static_high_short']='High, shut-in';
 $ec_lang['bpn_sketch_heading']='Network Diagram';
 $ec_lang['bpn_source_label']='Source';
 $ec_lang['bpn_line_problem']='This line is not connected to the source: it points to an unknown upstream ID, points at itself, repeats an ID another line already uses, or forms a loop. Lines that are not connected are left unsolved.';
