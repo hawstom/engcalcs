@@ -2,8 +2,8 @@
     "meta": {
         "language": "uk",
         "expected_key_count": 3521,
-        "delta_key_count": 285,
-        "english_changed_key_count": 129,
+        "delta_key_count": 312,
+        "english_changed_key_count": 156,
         "exempt_key_count": 41,
         "exempt_keys": [
             "u_imgd",
@@ -73,7 +73,7 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: витрата\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: швидкість\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: напір\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: втрати напору\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: ділянка\n- toward where the water comes from\n    English: upstream\n    Your language: вище за течією\n- toward where the water goes\n    English: downstream\n    Your language: нижче за течією\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: місцеві втрати\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Витрата споживання\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Тиск\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Відмітка\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: Вузол\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: Резервуар\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: вузол\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: з’єднання\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: (no preferred translation yet: use your language's standard term)\n- curve, graph, or line telling how the energy per weight of water added by a pump changes as its flow changes\n    English: pump curve\n    Your language: (no preferred translation yet: use your language's standard term)\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: за замовчуванням\n- solver or the part that works out the answer\n    English: solver\n    Your language: розв'язувач\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Ємність\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Клапан\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Свої значення\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: шаблон\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Тег\n- how the map shows, displays, or marks things with colour, size, and words\n    English: symbology\n    Your language: (no preferred translation yet: use your language's standard term)\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Абонент\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: Підпис\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Калібрування\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: критичність\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: Фігура\n- project placed on the earth, with real-world coordinates\n    English: georeferenced (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- project drawn on its own flat grid, with no place on the earth\n    English: local (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: витрата\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: швидкість\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: напір\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: втрати напору\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: ділянка\n- toward where the water comes from\n    English: upstream\n    Your language: вище за течією\n- toward where the water goes\n    English: downstream\n    Your language: нижче за течією\n- energy loss at spots, points, or places like joints or bends\n    English: minor loss (h_m)\n    Your language: місцеві втрати\n- how deep the flowing water is\n    English: flow depth (y)\n    Your language: (no preferred translation yet: use your language's standard term)\n- flow used, taken, or consumed\n    English: demand\n    Your language: Витрата споживання\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Тиск\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Відмітка\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: Вузол\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: Резервуар\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: вузол\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: з’єднання\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: (no preferred translation yet: use your language's standard term)\n- curve, graph, or line telling how the energy per weight of water added by a pump changes as its flow changes\n    English: pump curve\n    Your language: (no preferred translation yet: use your language's standard term)\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: за замовчуванням\n- solver or the part that works out the answer\n    English: solver\n    Your language: розв'язувач\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Ємність\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Клапан\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Свої значення\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- side view, cut, or section along a route\n    English: profile (long section)\n    Your language: (no preferred translation yet: use your language's standard term)\n- which edge or side the words line up on\n    English: alignment (text)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: шаблон\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how deep the water in the tank is, its water level or depth\n    English: tank level\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Тег\n- how the map shows, displays, or marks things with colour, size, and words\n    English: symbology\n    Your language: (no preferred translation yet: use your language's standard term)\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Абонент\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: Підпис\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Калібрування\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: критичність\n- drawn point, line, or area with no water meaning, just a picture\n    English: Shape\n    Your language: Фігура\n- project placed on the earth, with real-world coordinates\n    English: georeferenced (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- project drawn on its own flat grid, with no place on the earth\n    English: local (project mode)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree\n    English: tree\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree child\n    English: child\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
         "u_gal": "gal",
         "u_mgal": "MG",
@@ -120,9 +120,13 @@
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
         "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
         "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
         "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
         "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
@@ -142,19 +146,21 @@
         "lpn_guide_text_find_popup": "Finds the elements that meet a condition, such as every pipe smaller than 8 in. or every junction below 40 psi, and can change one property on all of them in one operation. Use it to check a model before it is solved (a missing elevation, a diameter entered in the wrong unit), to list problem locations after it is solved (low pressure, high velocity), and to make one correction on many elements.\\n\\nThe What to search, Property, Condition, and Value lists build one condition and write it as a line of text in the Query box. The line can also be edited directly, and the lists follow it. A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is pressed. To search, press Enter in the Query box or press the Find button.",
         "lpn_guide_text_library_box": "Holds the project's patterns, curves, pipe types, fittings lists, controls, and rules, one section each. Choose Water, Libraries to open it. An element refers to a pattern, curve, pipe type, or fittings list by the ID of that item, and the item is created, edited, and deleted here. All are saved with the project, and Undo reverses an edit made here. The position and size of the box are kept in this browser only.",
         "lpn_guide_find_query_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><code>Scope.Property condition value<\/code><\/td><td>One condition. The scope is Everything, Junction, Reservoir, Tank, Pipe, Pump, Valve, Text, Customer, or Source. The property is any entry in the <strong>Property<\/strong> list for that scope.<\/td><\/tr><tr><td>Conditions<\/td><td>equal to, above, below, contains, n highest, n lowest, and empty. Contains applies to text only. In n highest and n lowest, n is a count, as in 5 highest. If the <strong>Value<\/strong> box is empty or n is the letter n itself, as in <code>Pipe.Velocity n highest<\/code>, 10 elements are listed. Empty finds the elements that have no value for the property. Connectivity has four conditions and takes no value.<\/td><\/tr><tr><td>Values<\/td><td>A number is entered without its unit, in the unit shown in <strong>Properties<\/strong> and on the <strong>Tables<\/strong> pane: 40, not 40 psi. Text, including an ID, is enclosed in single or double quotes: <code>'60'<\/code>.<\/td><\/tr><tr><td>AND, OR, and parentheses<\/td><td>AND is evaluated before OR, and parentheses group conditions. NOT is not available.<\/td><\/tr><tr><td>Spelling<\/td><td>Words are not case sensitive. The English words are accepted in every language, so a query copied from this user manual runs on a page in any language.<\/td><\/tr><\/tbody><\/table>",
-        "lpn_guide_find_examples_def": "<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft\/s.<\/p><table class=\"lpn-notes-table\"><tbody><tr><td><code>Everything.ID equal to '60'<\/code><\/td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.<\/td><\/tr><tr><td><code>Junction.Pressure below 40<\/code><\/td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.<\/td><\/tr><tr><td><code>Pipe.Velocity 5 highest<\/code><\/td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft\/s.<\/td><\/tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5<\/code><\/td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.<\/td><\/tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100<\/code><\/td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must name the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3<\/code> matches nothing, because no element is both a junction and a pipe.<\/td><\/tr><tr><td><code>Pipe.Closed equal to 'closed'<\/code><\/td><td>Pipe 330, the one pipe that is closed in the Net3 file.<\/td><\/tr><tr><td><code>Junction.Connectivity no open path to a source<\/code><\/td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_find_examples_def": "<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft\/s.<\/p><table class=\"lpn-notes-table\"><tbody><tr><td><code>Everything.ID equal to '60'<\/code><\/td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.<\/td><\/tr><tr><td><code>Junction.Pressure below 40<\/code><\/td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.<\/td><\/tr><tr><td><code>Pipe.Velocity 5 highest<\/code><\/td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft\/s.<\/td><\/tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5<\/code><\/td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.<\/td><\/tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100<\/code><\/td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must refer to the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3<\/code> matches nothing, because no element is both a junction and a pipe.<\/td><\/tr><tr><td><code>Pipe.Closed equal to 'closed'<\/code><\/td><td>Pipe 330, the one pipe that is closed in the Net3 file.<\/td><\/tr><tr><td><code>Junction.Connectivity no open path to a source<\/code><\/td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.<\/td><\/tr><\/tbody><\/table>",
         "lpn_guide_find_results_def": "<p>The matching elements are listed below the <strong>Find<\/strong> button. Above and n highest list the highest value first, below and n lowest the lowest value first, and other conditions list by the value found, then by ID. A query with AND or OR lists nodes, then links, each by ID. A single match is shown on the map immediately. Select a row to center the map on that element. If nothing is selected, the element is also selected; if something is, the element is highlighted and the selection is not changed. Shift+click or Ctrl+click a row to add it to the selection or remove it. <strong>Find<\/strong> does not select all matches by itself.<\/p><p>The <strong>Filter in table<\/strong> button applies the same query to the <strong>Tables<\/strong> pane. Each table that the query applies to shows only the matching rows, with the query and the row count above them. To select all matches on the map, select those rows and choose <strong>Select on map<\/strong> from the right-click menu. A table filter is not saved with the project and ends when the page is reloaded. A row edited so that it no longer matches stays in the table, dimmed and marked with a warning sign, until the <strong>Filter in table<\/strong> button is pressed again.<\/p>",
         "lpn_guide_find_replace_def": "<p>The <strong>Change what was found<\/strong> part of the box writes one property on every element the query found. Choose the property in the <strong>Property to change<\/strong> list, enter the new value in the <strong>New value<\/strong> box in the displayed unit, and press the <strong>Replace<\/strong> button. The box then states how many elements would change, not counting those that already have the new value. Press the <strong>Change them<\/strong> button to apply the change, or <strong>Cancel<\/strong>. One <strong>Undo<\/strong> reverses the whole replacement.<\/p><p>Example on Net1: <code>Pipe.Diameter below 10<\/code> finds Pipes 31, 122, 113, and 121. Choose <strong>Diameter<\/strong>, enter 10, and press <strong>Replace<\/strong>; the box shows \"Change 4 elements?\". Press <strong>Change them<\/strong> to set all four pipes to 10 in. One <strong>Undo<\/strong> returns them to 6 and 8 in.<\/p><p>Example on Net3: <code>Pipe.ID equal to '247'<\/code> finds Pipe 247. Choose <strong>Closed<\/strong>, choose <strong>Closed<\/strong> again in the <strong>New value<\/strong> list, and press <strong>Replace<\/strong>, then <strong>Change them<\/strong>, to close the pipe for the connectivity example above. <strong>Undo<\/strong> opens it again.<\/p><p><strong>Replace<\/strong> requires one kind of element, so under Everything, first choose a kind of element in the <strong>What to search<\/strong> list. In a scenario other than Base, a replacement is stored in that scenario, as the same edit in <strong>Properties<\/strong> would be. Where Mapbox elevations are available, <strong>Elevation<\/strong> can be replaced from the Mapbox DEM instead of a typed value.<\/p>",
         "lpn_guide_find_notes_def": "<ul><li>Values are compared at full precision and listed to four decimal places. Equal to rarely matches a calculated result; use above and below.<\/li><li>Pressure, head, flow, velocity, and the other results are those of the last calculation. With the <strong>Recalculate automatically<\/strong> setting cleared, they describe the network as it was at the last <strong>Calculate<\/strong>.<\/li><li>Above and below on text use dictionary order, with numbers in numeric order: on Net1, <code>Junction.ID above '20'<\/code> finds Junctions 21, 22, 23, 31, and 32.<\/li><li>Under <strong>Everything<\/strong>, only ID, <strong>Description<\/strong>, <strong>Tag<\/strong>, and <strong>Connectivity<\/strong> are offered. Choose a kind of element in the <strong>What to search<\/strong> list to see its full list of properties.<\/li><li>A Text item has no ID. <strong>Search<\/strong> it by its words, as in <code>Text.Text contains 'pump'<\/code>.<\/li><li>The four <strong>Connectivity<\/strong> conditions for a node are no links at node, no open links at node, no link path to a source, and no open path to a source. A source is a reservoir or a tank.<\/li><\/ul>",
-        "lpn_guide_scn_marks_def": "<p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings<\/strong>, <strong>Symbology<\/strong>, <strong>Node labels<\/strong> or <strong>Link labels<\/strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables<\/strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties<\/strong>. Its tip names the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios<\/strong>, in the cell menu of a table, lists every element once for each scenario.<\/p><p>Each row of <strong>Properties<\/strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that names where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings<\/strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.<\/p><p>To hide the rings, clear <strong>Show override markers on the map<\/strong> in <strong>Settings<\/strong>, <strong>Page<\/strong>, or choose <strong>Map<\/strong>, <strong>Clean map<\/strong>. Both are kept in this browser, not in the project. <strong>Tables<\/strong> marks overrides either way.<\/p>",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_scn_marks_def": "<p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings<\/strong>, <strong>Symbology<\/strong>, <strong>Node labels<\/strong> or <strong>Link labels<\/strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables<\/strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties<\/strong>. Its tip states the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios<\/strong>, in the cell menu of a table, lists every element once for each scenario.<\/p><p>Each row of <strong>Properties<\/strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that states where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings<\/strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.<\/p><p>To hide the rings, clear <strong>Show override markers on the map<\/strong> in <strong>Settings<\/strong>, <strong>Page<\/strong>, or choose <strong>Map<\/strong>, <strong>Clean map<\/strong>. Both are kept in this browser, not in the project. <strong>Tables<\/strong> marks overrides either way.<\/p>",
         "lpn_guide_scn_make_def": "<p>With a scenario other than Base open, an edit to a value that scenarios can override is stored as an override in the open scenario, however it is made: typing in <strong>Properties<\/strong>, editing a cell in <strong>Tables<\/strong>, <strong>Replace<\/strong> in <strong>Find and replace<\/strong>, dragging a node or entering its coordinates, <strong>Morph<\/strong> (the new type is the override), or <strong>Paste properties to selection<\/strong>. A setting typed in the <strong>Settings<\/strong> box is stored as an override when scenarios can override that setting. Base is not changed. In Base, the same edits change the network itself and reach every scenario that has not overridden the value.<\/p><p><strong>Delete<\/strong> acts differently. In a scenario, <strong>Delete<\/strong> does not remove an element that exists in Base. It makes the element inactive in the open scenario, and for a node also its pipes, and a message states this. The element is still in the drawing and in the other scenarios. An element drawn while a scenario is open is inactive in Base and active in that scenario, and <strong>Delete<\/strong> in that scenario removes it. Deleting an element in Base also deletes its overrides in every scenario, after a question that counts them. A Shape follows the same rule as an element. Customers belong to no scenario and are deleted outright.<\/p><p>The <strong>Override manager<\/strong> row of the <strong>Scenarios<\/strong> list opens a list of every override of the open scenario by category, each beside the inherited value it replaces. A time series graph on the map that the scenario opened, moved, or changed is a row of its own. Check rows and click <strong>Clear selected overrides<\/strong>, click <strong>Clear override<\/strong> in one row, or click <strong>Clear all overrides<\/strong>. Each value then returns to the inherited value, and <strong>Undo<\/strong> reverses it. Select an ID in the list to go to the element on the map. The dot in <strong>Properties<\/strong> and the <strong>Clear override<\/strong> row in the cell menu of <strong>Tables<\/strong> clear one override at a time.<\/p>",
         "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new elements, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an element; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
         "lpn_guide_cmp_byasset_def": "<p>Below the table, <strong>Results by element<\/strong> lists one row per element of the type chosen in <strong>Element type<\/strong>, with one column for each checked result in each scenario, for example the pressure at every junction in Base, Max day, and Peak hour. A scenario with a total run time is read at the time step on screen, or at its last time step if its run ends sooner, and each heading shows the time read. A scenario that cannot be solved keeps blank columns and a note that says why, and a scenario that did not converge is marked (not converged) in its headings. Copy puts the table on the clipboard as tab-separated text, ready to paste into a spreadsheet. <strong>Download CSV<\/strong> saves the same table as a file. Both carry the units in the headings and the numbers in full, without the rounding shown in the box. The sign of a flow is the solver's internal direction sign. It has no use outside the solver except to show in this table whether a flow changed direction between scenarios.<\/p>",
-        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
-        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an element which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an element the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that refers to an element which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that refers to an element the project does not have is also ignored, with a warning.<\/p>",
         "lpn_guide_lib_cset_term": "Control sets",
         "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_open_def": "<p>In <strong>Select<\/strong> mode, click a node, link, Text, or Customer to open <strong>Properties<\/strong> beside it, or where the box was last moved. Shift-click another element to add it to the selection. With more than one element selected, the box lists what can be set on all of them at once (see Several elements selected, below). A Shape has no <strong>Properties<\/strong> box, because its points are edited on the map.<\/p><p>The right-click menu of a node or link has <strong>Copy properties<\/strong>, <strong>Paste properties to selection<\/strong>, and <strong>Time series graph<\/strong>. On a touch screen, press and hold the element for the same menu. <strong>Time series graph<\/strong> needs the results of an extended-period simulation.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
         "lpn_guide_prop_id_def": "<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node's ID cannot be that of another node, nor a link's that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an element carries its scenario overrides with it.<\/p>",
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
@@ -167,6 +173,7 @@
         "lpn_guide_set_assets_term": "New elements, and applying values to existing ones",
         "lpn_guide_set_assets_def": "<p><strong>ID prefixes<\/strong> and <strong>Values<\/strong> are for elements drawn from now on. They do not change elements already drawn. <strong>Apply to all<\/strong>, beside an <strong>ID prefix<\/strong>, gives every existing element of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-element values to every existing element replaces those properties on every existing element, after a question, but only for the properties whose labels are showing on the map. <strong>Undo<\/strong> reverses it.<\/p>",
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
         "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
@@ -174,6 +181,7 @@
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
         "lpn_guide_how_popup": "Properties opens when you select an element or text.",
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
@@ -194,6 +202,7 @@
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
         "lpn_field_type_tip": "The type of this element in this scenario, set by Morph. Clear the override to use the parent scenario's type.",
         "lpn_change_type_born": "These values are new, set as on a newly drawn element:",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
         "lpn_tables_menu_tip": "View and edit elements in tables in bottom panel.",
         "lpn_edit_reverse": "Reverse direction",
         "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
@@ -211,11 +220,14 @@
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
         "lpn_replace_scope": "Choose one kind of element above to change values on.",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
         "lpn_ts_tip": "Graph one or more elements across an extended period simulation.",
         "lpn_pgraph_which": "Graph which sub-element?",
         "lpn_pgraph_none": "This element has no results in the current run.",
         "lpn_ts_none": "Nothing to graph yet. Select elements on the map and press Add selected.",
         "lpn_ts_summary": "Elements: {n}, reporting times: {steps}",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
         "lpn_inp_export_flat_inactive_controls": "These controls and rules refer to an element that is inactive in this scenario, so they are not in the file: {ids}",
         "lpn_wtg_export_lost_positions": "True map positions. Elements are placed in feet at one scale, so the drawing keeps its shape but not its location.",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -238,6 +250,8 @@
         "lpn_wtg_export_t_asset_kind": "Element {id} is of a kind this export does not write.",
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
         "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
         "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
@@ -247,6 +261,9 @@
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
         "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
         "lpn_inpup_how": "In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.",
@@ -283,11 +300,13 @@
         "lpn_push_confirm": "Replace these properties on every existing element with the values now set for new elements? Values you have entered will be overwritten. This can be undone.",
         "lpn_push_nothing": "No existing element has any of the properties being applied.",
         "lpn_push_no_change": "Every element already has these values, so nothing would change.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
         "lpn_cp_remove_tip": "Remove this property from the design table. Values already entered on elements are kept in the file and are restored if a property with the same key is defined again.",
         "lpn_cp_applies_tip": "Applies to: Comma separated list of ID prefixes for elements that use this property, such as J,L,R.",
         "lpn_scenario_mark_tip": "The amber ring means this element has an override in the scenario {name}.",
         "lpn_scenario_mark_inh_tip": "The dashed gray ring means the scenario {name} inherits an override for this element from its parent scenario or alternative.",
         "lpn_ovl_note": "These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the element on the map.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
         "lpn_settings_row_new_asset": "New elements: {setting}",
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
@@ -299,9 +318,11 @@
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
         "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
@@ -336,13 +357,18 @@
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
         "lpn_crit_nosupply": "Left without a supply",
         "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
-        "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being listed. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
         "lpn_geojson_import_why_network": "network element",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
         "lpn_survey_type_label": "Node type:",
         "lpn_survey_codes_col_type": "Element type",
         "lpn_survey_note_code_unknown": "Code not in the code table, imported as the node type chosen above.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -359,7 +385,8 @@
         "lpn_field_well_pt_off_head": "Pump off pressure head",
         "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "keys": {
         "u_gal": "gal",
@@ -407,9 +434,13 @@
         "lpn_mode_add_virtual": "Mode: Add Virtual Pipe. Select a start node and then an end node to connect them with a pipe that has no length, volume, velocity or head loss. Specify points in open space in between to bend the line, or press Escape to start over. Switch to Select mode to change or move elements, labels, and Text.",
         "lpn_field_virtual_tip": "A virtual pipe has zero length, volume, travel time, velocity and head loss. The diameter, roughness, minor loss and length below are not used. Cleared, it is an ordinary pipe again.",
         "lpn_field_virtual_length0": "Virtual pipe (length = 0)",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
         "lpn_field_meter_pipe": "Connected element",
         "lpn_field_meter_pipe_suggest": "The nearest element is {id}. Enter it here to serve this customer from it.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
         "lpn_field_meter_pipe_tip": "The element that this service connects to. Enter another one here or in the Customers table to change it, or drag the connection point to a different element.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
         "lpn_pane_pasted_by_id": "Updated rows ({updated}). Rows added to the network ({created}).",
         "lpn_pane_pasted_by_id_skipped": "Updated rows ({updated}). Rows added to the network ({created}). Cells not changed ({skipped}).",
         "lpn_pane_paste_mix": "Rows in this paste ({n}). Rows whose ID is already in the table ({old}): Paste will replace the values in those rows. Rows with a new ID ({new}): Paste will add them at the bottom of the table. Click Paste to do both. Click Cancel to change nothing.",
@@ -429,19 +460,21 @@
         "lpn_guide_text_find_popup": "Finds the elements that meet a condition, such as every pipe smaller than 8 in. or every junction below 40 psi, and can change one property on all of them in one operation. Use it to check a model before it is solved (a missing elevation, a diameter entered in the wrong unit), to list problem locations after it is solved (low pressure, high velocity), and to make one correction on many elements.\\n\\nThe What to search, Property, Condition, and Value lists build one condition and write it as a line of text in the Query box. The line can also be edited directly, and the lists follow it. A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is pressed. To search, press Enter in the Query box or press the Find button.",
         "lpn_guide_text_library_box": "Holds the project's patterns, curves, pipe types, fittings lists, controls, and rules, one section each. Choose Water, Libraries to open it. An element refers to a pattern, curve, pipe type, or fittings list by the ID of that item, and the item is created, edited, and deleted here. All are saved with the project, and Undo reverses an edit made here. The position and size of the box are kept in this browser only.",
         "lpn_guide_find_query_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><code>Scope.Property condition value<\/code><\/td><td>One condition. The scope is Everything, Junction, Reservoir, Tank, Pipe, Pump, Valve, Text, Customer, or Source. The property is any entry in the <strong>Property<\/strong> list for that scope.<\/td><\/tr><tr><td>Conditions<\/td><td>equal to, above, below, contains, n highest, n lowest, and empty. Contains applies to text only. In n highest and n lowest, n is a count, as in 5 highest. If the <strong>Value<\/strong> box is empty or n is the letter n itself, as in <code>Pipe.Velocity n highest<\/code>, 10 elements are listed. Empty finds the elements that have no value for the property. Connectivity has four conditions and takes no value.<\/td><\/tr><tr><td>Values<\/td><td>A number is entered without its unit, in the unit shown in <strong>Properties<\/strong> and on the <strong>Tables<\/strong> pane: 40, not 40 psi. Text, including an ID, is enclosed in single or double quotes: <code>'60'<\/code>.<\/td><\/tr><tr><td>AND, OR, and parentheses<\/td><td>AND is evaluated before OR, and parentheses group conditions. NOT is not available.<\/td><\/tr><tr><td>Spelling<\/td><td>Words are not case sensitive. The English words are accepted in every language, so a query copied from this user manual runs on a page in any language.<\/td><\/tr><\/tbody><\/table>",
-        "lpn_guide_find_examples_def": "<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft\/s.<\/p><table class=\"lpn-notes-table\"><tbody><tr><td><code>Everything.ID equal to '60'<\/code><\/td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.<\/td><\/tr><tr><td><code>Junction.Pressure below 40<\/code><\/td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.<\/td><\/tr><tr><td><code>Pipe.Velocity 5 highest<\/code><\/td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft\/s.<\/td><\/tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5<\/code><\/td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.<\/td><\/tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100<\/code><\/td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must name the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3<\/code> matches nothing, because no element is both a junction and a pipe.<\/td><\/tr><tr><td><code>Pipe.Closed equal to 'closed'<\/code><\/td><td>Pipe 330, the one pipe that is closed in the Net3 file.<\/td><\/tr><tr><td><code>Junction.Connectivity no open path to a source<\/code><\/td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.<\/td><\/tr><\/tbody><\/table>",
+        "lpn_guide_find_examples_def": "<p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft\/s.<\/p><table class=\"lpn-notes-table\"><tbody><tr><td><code>Everything.ID equal to '60'<\/code><\/td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.<\/td><\/tr><tr><td><code>Junction.Pressure below 40<\/code><\/td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.<\/td><\/tr><tr><td><code>Pipe.Velocity 5 highest<\/code><\/td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft\/s.<\/td><\/tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5<\/code><\/td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.<\/td><\/tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100<\/code><\/td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must refer to the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3<\/code> matches nothing, because no element is both a junction and a pipe.<\/td><\/tr><tr><td><code>Pipe.Closed equal to 'closed'<\/code><\/td><td>Pipe 330, the one pipe that is closed in the Net3 file.<\/td><\/tr><tr><td><code>Junction.Connectivity no open path to a source<\/code><\/td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.<\/td><\/tr><\/tbody><\/table>",
         "lpn_guide_find_results_def": "<p>The matching elements are listed below the <strong>Find<\/strong> button. Above and n highest list the highest value first, below and n lowest the lowest value first, and other conditions list by the value found, then by ID. A query with AND or OR lists nodes, then links, each by ID. A single match is shown on the map immediately. Select a row to center the map on that element. If nothing is selected, the element is also selected; if something is, the element is highlighted and the selection is not changed. Shift+click or Ctrl+click a row to add it to the selection or remove it. <strong>Find<\/strong> does not select all matches by itself.<\/p><p>The <strong>Filter in table<\/strong> button applies the same query to the <strong>Tables<\/strong> pane. Each table that the query applies to shows only the matching rows, with the query and the row count above them. To select all matches on the map, select those rows and choose <strong>Select on map<\/strong> from the right-click menu. A table filter is not saved with the project and ends when the page is reloaded. A row edited so that it no longer matches stays in the table, dimmed and marked with a warning sign, until the <strong>Filter in table<\/strong> button is pressed again.<\/p>",
         "lpn_guide_find_replace_def": "<p>The <strong>Change what was found<\/strong> part of the box writes one property on every element the query found. Choose the property in the <strong>Property to change<\/strong> list, enter the new value in the <strong>New value<\/strong> box in the displayed unit, and press the <strong>Replace<\/strong> button. The box then states how many elements would change, not counting those that already have the new value. Press the <strong>Change them<\/strong> button to apply the change, or <strong>Cancel<\/strong>. One <strong>Undo<\/strong> reverses the whole replacement.<\/p><p>Example on Net1: <code>Pipe.Diameter below 10<\/code> finds Pipes 31, 122, 113, and 121. Choose <strong>Diameter<\/strong>, enter 10, and press <strong>Replace<\/strong>; the box shows \"Change 4 elements?\". Press <strong>Change them<\/strong> to set all four pipes to 10 in. One <strong>Undo<\/strong> returns them to 6 and 8 in.<\/p><p>Example on Net3: <code>Pipe.ID equal to '247'<\/code> finds Pipe 247. Choose <strong>Closed<\/strong>, choose <strong>Closed<\/strong> again in the <strong>New value<\/strong> list, and press <strong>Replace<\/strong>, then <strong>Change them<\/strong>, to close the pipe for the connectivity example above. <strong>Undo<\/strong> opens it again.<\/p><p><strong>Replace<\/strong> requires one kind of element, so under Everything, first choose a kind of element in the <strong>What to search<\/strong> list. In a scenario other than Base, a replacement is stored in that scenario, as the same edit in <strong>Properties<\/strong> would be. Where Mapbox elevations are available, <strong>Elevation<\/strong> can be replaced from the Mapbox DEM instead of a typed value.<\/p>",
         "lpn_guide_find_notes_def": "<ul><li>Values are compared at full precision and listed to four decimal places. Equal to rarely matches a calculated result; use above and below.<\/li><li>Pressure, head, flow, velocity, and the other results are those of the last calculation. With the <strong>Recalculate automatically<\/strong> setting cleared, they describe the network as it was at the last <strong>Calculate<\/strong>.<\/li><li>Above and below on text use dictionary order, with numbers in numeric order: on Net1, <code>Junction.ID above '20'<\/code> finds Junctions 21, 22, 23, 31, and 32.<\/li><li>Under <strong>Everything<\/strong>, only ID, <strong>Description<\/strong>, <strong>Tag<\/strong>, and <strong>Connectivity<\/strong> are offered. Choose a kind of element in the <strong>What to search<\/strong> list to see its full list of properties.<\/li><li>A Text item has no ID. <strong>Search<\/strong> it by its words, as in <code>Text.Text contains 'pump'<\/code>.<\/li><li>The four <strong>Connectivity<\/strong> conditions for a node are no links at node, no open links at node, no link path to a source, and no open path to a source. A source is a reservoir or a tank.<\/li><\/ul>",
-        "lpn_guide_scn_marks_def": "<p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings<\/strong>, <strong>Symbology<\/strong>, <strong>Node labels<\/strong> or <strong>Link labels<\/strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables<\/strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties<\/strong>. Its tip names the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios<\/strong>, in the cell menu of a table, lists every element once for each scenario.<\/p><p>Each row of <strong>Properties<\/strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that names where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings<\/strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.<\/p><p>To hide the rings, clear <strong>Show override markers on the map<\/strong> in <strong>Settings<\/strong>, <strong>Page<\/strong>, or choose <strong>Map<\/strong>, <strong>Clean map<\/strong>. Both are kept in this browser, not in the project. <strong>Tables<\/strong> marks overrides either way.<\/p>",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_scn_marks_def": "<p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings<\/strong>, <strong>Symbology<\/strong>, <strong>Node labels<\/strong> or <strong>Link labels<\/strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables<\/strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties<\/strong>. Its tip states the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios<\/strong>, in the cell menu of a table, lists every element once for each scenario.<\/p><p>Each row of <strong>Properties<\/strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that states where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings<\/strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.<\/p><p>To hide the rings, clear <strong>Show override markers on the map<\/strong> in <strong>Settings<\/strong>, <strong>Page<\/strong>, or choose <strong>Map<\/strong>, <strong>Clean map<\/strong>. Both are kept in this browser, not in the project. <strong>Tables<\/strong> marks overrides either way.<\/p>",
         "lpn_guide_scn_make_def": "<p>With a scenario other than Base open, an edit to a value that scenarios can override is stored as an override in the open scenario, however it is made: typing in <strong>Properties<\/strong>, editing a cell in <strong>Tables<\/strong>, <strong>Replace<\/strong> in <strong>Find and replace<\/strong>, dragging a node or entering its coordinates, <strong>Morph<\/strong> (the new type is the override), or <strong>Paste properties to selection<\/strong>. A setting typed in the <strong>Settings<\/strong> box is stored as an override when scenarios can override that setting. Base is not changed. In Base, the same edits change the network itself and reach every scenario that has not overridden the value.<\/p><p><strong>Delete<\/strong> acts differently. In a scenario, <strong>Delete<\/strong> does not remove an element that exists in Base. It makes the element inactive in the open scenario, and for a node also its pipes, and a message states this. The element is still in the drawing and in the other scenarios. An element drawn while a scenario is open is inactive in Base and active in that scenario, and <strong>Delete<\/strong> in that scenario removes it. Deleting an element in Base also deletes its overrides in every scenario, after a question that counts them. A Shape follows the same rule as an element. Customers belong to no scenario and are deleted outright.<\/p><p>The <strong>Override manager<\/strong> row of the <strong>Scenarios<\/strong> list opens a list of every override of the open scenario by category, each beside the inherited value it replaces. A time series graph on the map that the scenario opened, moved, or changed is a row of its own. Check rows and click <strong>Clear selected overrides<\/strong>, click <strong>Clear override<\/strong> in one row, or click <strong>Clear all overrides<\/strong>. Each value then returns to the inherited value, and <strong>Undo<\/strong> reverses it. Select an ID in the list to go to the element on the map. The dot in <strong>Properties<\/strong> and the <strong>Clear override<\/strong> row in the cell menu of <strong>Tables<\/strong> clear one override at a time.<\/p>",
         "lpn_guide_scn_scope_def": "<table class=\"lpn-notes-table\"><tbody><tr><td><strong>Properties<\/strong><\/td><td>Every property of a node or link except those listed below, including its position, whether it is active, and its type (<strong>Morph<\/strong>). A Text can override its words, position, size, alignment, bold, angle, and whether it is shown. A Shape can override whether it is shown. A custom property can always be overridden. The properties are held in the categories <strong>Physical<\/strong>, <strong>Demand<\/strong>, <strong>Active topology<\/strong>, <strong>Initial settings<\/strong>, <strong>Constituent<\/strong>, <strong>Fire flow<\/strong>, <strong>Energy cost<\/strong>, <strong>Custom properties<\/strong>, Text, <strong>Presentation<\/strong>, and <strong>Calculation<\/strong>.<\/td><\/tr><tr><td><strong>Settings<\/strong><\/td><td>The settings saved with the project, except those listed below: the calculation options (for example the demand multiplier, total run time, hydraulic time step, and friction method), the default demand pattern, the values given to new elements, and the presentation settings (sizes, colors, labels, contours, the map view, and the time series graphs on the map).<\/td><\/tr><tr><td><strong>The same in every scenario<\/strong><\/td><td>The ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> of an element; the end nodes and bends of a link; Customers and the points of a Shape; the units and the coordinate system; and the contents of the <strong>Libraries<\/strong> (patterns, curves, pipe types, fittings lists, and the controls and rules in each control set). An edit to any of these changes every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, and can choose a different control set, but cannot change what is in them.<\/td><\/tr><\/tbody><\/table>",
         "lpn_guide_cmp_byasset_def": "<p>Below the table, <strong>Results by element<\/strong> lists one row per element of the type chosen in <strong>Element type<\/strong>, with one column for each checked result in each scenario, for example the pressure at every junction in Base, Max day, and Peak hour. A scenario with a total run time is read at the time step on screen, or at its last time step if its run ends sooner, and each heading shows the time read. A scenario that cannot be solved keeps blank columns and a note that says why, and a scenario that did not converge is marked (not converged) in its headings. Copy puts the table on the clipboard as tab-separated text, ready to paste into a spreadsheet. <strong>Download CSV<\/strong> saves the same table as a file. Both carry the units in the headings and the numbers in full, without the rounding shown in the box. The sign of a flow is the solver's internal direction sign. It has no use outside the solver except to show in this table whether a flow changed direction between scenarios.<\/p>",
-        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message names the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
-        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that names an element which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that names an element the project does not have is also ignored, with a warning.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_lib_scn_def": "<p>The <strong>Libraries<\/strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.<\/p><p>A control or rule that refers to an element which is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries<\/strong> box lists it. One that refers to an element the project does not have is also ignored, with a warning.<\/p>",
         "lpn_guide_lib_cset_term": "Control sets",
         "lpn_guide_lib_cset_def": "<p>The controls and rules of a project are kept in control sets. Each project starts with one set, the first set. At the top of <strong>Controls<\/strong> and of <strong>Rules<\/strong>, the <strong>Control set<\/strong> row chooses the set shown and edited. Click <strong>New set<\/strong> for an empty set, or <strong>Copy set<\/strong> for a copy of the one shown, which is how a different operating regime is made. <strong>Rename set<\/strong> and <strong>Delete set<\/strong> act on the set shown. The first set can be renamed but not deleted.<\/p><p>A pump on and off control that a <strong>Well<\/strong> writes belongs to the network, so it applies in every set and is listed, read only, in each. Which set a run uses is the <strong>Control set<\/strong> setting in <strong>Settings<\/strong>, <strong>Hydraulics<\/strong>. A scenario can state its own, as it can any setting, and the <strong>Override manager<\/strong> lists it. A scenario that states none uses the set of the scenario it inherits from, and Base uses the first set unless it states another. Deleting a set clears it from every scenario that stated it. An .inp file holds one set of controls, so exporting writes the set the open scenario uses, and importing an .inp file puts its controls in the first set.<\/p>",
         "lpn_guide_prop_open_def": "<p>In <strong>Select<\/strong> mode, click a node, link, Text, or Customer to open <strong>Properties<\/strong> beside it, or where the box was last moved. Shift-click another element to add it to the selection. With more than one element selected, the box lists what can be set on all of them at once (see Several elements selected, below). A Shape has no <strong>Properties<\/strong> box, because its points are edited on the map.<\/p><p>The right-click menu of a node or link has <strong>Copy properties<\/strong>, <strong>Paste properties to selection<\/strong>, and <strong>Time series graph<\/strong>. On a touch screen, press and hold the element for the same menu. <strong>Time series graph<\/strong> needs the results of an extended-period simulation.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
         "lpn_guide_prop_id_def": "<p>The ID is edited in the title bar. It cannot contain a space or a quotation mark, and a node's ID cannot be that of another node, nor a link's that of another link. A node and a link can have the same ID. A refused ID leaves the old one in place and shows a message. Renaming an element carries its scenario overrides with it.<\/p>",
         "lpn_guide_prop_scn_def": "<p>In a scenario other than Base, an edit to a value that scenarios can override is stored as an override of the open scenario, and the row is marked at its left. The <strong>Scenario manager<\/strong> entry describes the marks and lists what is the same in every scenario: the ID, <strong>Description<\/strong>, and <strong>Tag<\/strong> are. A Customer has no scenario values. Switching scenarios leaves <strong>Properties<\/strong> open on the same element, showing the values of the scenario that is now open.<\/p>",
         "lpn_guide_prop_multi_term": "Several elements selected",
@@ -454,6 +487,7 @@
         "lpn_guide_set_assets_term": "New elements, and applying values to existing ones",
         "lpn_guide_set_assets_def": "<p><strong>ID prefixes<\/strong> and <strong>Values<\/strong> are for elements drawn from now on. They do not change elements already drawn. <strong>Apply to all<\/strong>, beside an <strong>ID prefix<\/strong>, gives every existing element of that kind an ID that starts with the prefix; each keeps its number, and an ID that does not end in a number is not changed. Apply these new-element values to every existing element replaces those properties on every existing element, after a question, but only for the properties whose labels are showing on the map. <strong>Undo<\/strong> reverses it.<\/p>",
         "lpn_guide_set_reset_def": "<p>Restore defaults asks first, and then returns <strong>ID prefixes<\/strong>, new-element values, solver settings, map appearance, legend position, and visible labels of the open project to their original values. The network is not changed, other projects are not affected, and one <strong>Undo<\/strong> puts the settings back.<\/p><p><strong>Start fresh<\/strong> asks first, and then deletes every project, every background image, all settings, and the unit choices saved in this browser, and reloads the page as a new visitor would see it. It cannot be undone.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
         "lpn_guide_map_del_def": "<p>Delete or Backspace deletes the selection, except while typing in a field, where the key belongs to the field. With nothing selected, Delete says so, and Backspace does nothing. One <strong>Undo<\/strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager<\/strong> entry describes what it does.<\/p>",
         "lpn_guide_tbl_fill_def": "<p>Ctrl+D fills a selected range down from its top row, and Ctrl+Enter fills it with the value of the active cell. Both leave the <strong>ID<\/strong> column and read-only cells alone, and a notice states how many cells were filled and how many were not changed. Ctrl+Shift+L shows only the elements selected on the map. With a filter on, Ctrl+A and Ctrl+D act on the rows shown only, and a row edited so that it no longer matches stays until the filter is applied again.<\/p><p>In a scenario other than Base, a cell edit, Ctrl+D, Ctrl+Enter, and a paste are stored as overrides of the open scenario.<\/p>",
         "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank is not a source. A link whose loss leaves a junction with demand with no open path to a reservoir or a supply junction (a junction with a negative demand) is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Over the whole simulation a tank supplies until it empties, which the tank-empty column reports, so a junction fed only by a tank is not listed as left without a supply. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
@@ -461,6 +495,7 @@
         "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy HTML<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
         "lpn_guide_fr_example_def": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>",
         "lpn_guide_cal_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. The <strong>Parameter<\/strong> list chooses what the file measures: <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, or <strong>Velocity<\/strong>. One file is held for each parameter, and the <strong>Load calibration file…<\/strong> button opens a file chooser. The report has three pages. <strong>Statistics<\/strong> gives, for each location, the number of observations, the observed mean, the computed mean, the mean error, and the <strong>RMS error<\/strong>, then a <strong>Network<\/strong> row for all locations together and the correlation between the means. <strong>Correlation plot<\/strong> puts each measurement at its observed value across and its computed value up, with a diagonal line where the two agree. <strong>Mean comparisons<\/strong> draws the observed and computed means as a pair of bars for each location.<\/p><p>The computed value is read from the extended period run, and a measurement between two reporting steps is compared with the value interpolated between them. A measurement outside the times the run reported is skipped and counted. With a single instant solution, every measurement is compared with that one result, whatever time the file gives. The report fills in after the network is calculated.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
         "lpn_guide_how_popup": "Properties opens when you select an element or text.",
         "lpn_units_convert_q": "Convert inputs from {old} to {new}?",
         "lpn_units_keep": "Keep",
@@ -481,6 +516,7 @@
         "lpn_assembly_deleted": "Deleted {id} with {parts}. Undo restores it.",
         "lpn_field_type_tip": "The type of this element in this scenario, set by Morph. Clear the override to use the parent scenario's type.",
         "lpn_change_type_born": "These values are new, set as on a newly drawn element:",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
         "lpn_tables_menu_tip": "View and edit elements in tables in bottom panel.",
         "lpn_edit_reverse": "Reverse direction",
         "lpn_reverse_off_tip": "Select a pipe, pump or valve first.",
@@ -498,11 +534,14 @@
         "lpn_replace_preview": "Change elements ({n})?",
         "lpn_replace_done": "Elements changed: {n}. This can be undone in one step.",
         "lpn_replace_scope": "Choose one kind of element above to change values on.",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
         "lpn_ts_tip": "Graph one or more elements across an extended period simulation.",
         "lpn_pgraph_which": "Graph which sub-element?",
         "lpn_pgraph_none": "This element has no results in the current run.",
         "lpn_ts_none": "Nothing to graph yet. Select elements on the map and press Add selected.",
         "lpn_ts_summary": "Elements: {n}, reporting times: {steps}",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
         "lpn_inp_export_flat_inactive_controls": "These controls and rules refer to an element that is inactive in this scenario, so they are not in the file: {ids}",
         "lpn_wtg_export_lost_positions": "True map positions. Elements are placed in feet at one scale, so the drawing keeps its shape but not its location.",
         "lpn_wtg_export_lost_scenario": "Scenario {ids} is not written: {value}",
@@ -525,6 +564,8 @@
         "lpn_wtg_export_t_asset_kind": "Element {id} is of a kind this export does not write.",
         "lpn_file_export_dxf_tip": "Download this network for AutoCAD and other CAD programs: nodes as symbol blocks, pipes, pumps, and valves as polylines, and every element as a block whose attributes carry its ID and property values in the project units.",
         "lpn_dxf_note_blocks": "Layers are named {prefix}, the element code, a hyphen, and the alternative, as in {example}. Each element is a block inserted at scale 1 with attributes 1 unit high; scale the blocks to set the text height. Every attribute is visible; the attributes of one element are stacked in a column beside its symbol.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
         "lpn_inp_drop_valve": "These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.",
         "lpn_inp_drop_assembly": "The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.",
         "lpn_inp_drop_assembly_id": "These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.",
@@ -534,6 +575,9 @@
         "lpn_inp_drop_tags": "This file assigns tags to some junctions, pipes, or other elements. Every tag was imported and appears in the properties of its element, where it can be viewed or edited.",
         "lpn_inp_drop_missing_default_pattern": "The Pattern option of this file references a pattern that the file does not define. EPANET applies no pattern to a demand that states none, so those demands are constant, and this page does the same.",
         "lpn_inp_dup_comma": ", ",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
         "lpn_inp_drop_anchor_missing": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.",
         "lpn_inpup_lead": "Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.",
         "lpn_inpup_how": "In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.",
@@ -570,11 +614,13 @@
         "lpn_push_confirm": "Replace these properties on every existing element with the values now set for new elements? Values you have entered will be overwritten. This can be undone.",
         "lpn_push_nothing": "No existing element has any of the properties being applied.",
         "lpn_push_no_change": "Every element already has these values, so nothing would change.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
         "lpn_cp_remove_tip": "Remove this property from the design table. Values already entered on elements are kept in the file and are restored if a property with the same key is defined again.",
         "lpn_cp_applies_tip": "Applies to: Comma separated list of ID prefixes for elements that use this property, such as J,L,R.",
         "lpn_scenario_mark_tip": "The amber ring means this element has an override in the scenario {name}.",
         "lpn_scenario_mark_inh_tip": "The dashed gray ring means the scenario {name} inherits an override for this element from its parent scenario or alternative.",
         "lpn_ovl_note": "These are the values this scenario sets itself in the alternatives it uses, each with the value it replaces. Values it inherits are neither listed nor counted. Clear an override to restore the inherited value; Undo reverses it. Select an ID to go to the element on the map.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
         "lpn_settings_row_new_asset": "New elements: {setting}",
         "lpn_alt_cat_topology_tip": "Element activation",
         "lpn_delete_drops_overrides": "Deleting this element also deletes its scenario overrides ({n}). Continue?",
@@ -586,9 +632,11 @@
         "lpn_control_inactive_note": "These controls refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_rule_inactive_note": "These rules refer to an element that is inactive in this scenario, so they are ignored in its run: {ids}",
         "lpn_settings_sec_assets": "Elements",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
         "lpn_scncmp_menu_tip": "Table of scenarios with count of overrides, lowest pressure, and highest velocity, and a table of results by element that copies to a spreadsheet",
         "lpn_scnres_title": "Results by element",
         "lpn_scnres_empty": "This project has none of these elements.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
         "lpn_pane_paste_units_asis": "Headings with different units: {cols}. The numbers were taken as typed, in the units of this project.",
         "lpn_pane_paste_refs_unknown": "Patterns not in this project: {ids}. Those cells were left unchanged.",
         "lpn_settings_control_set": "Control set",
@@ -623,13 +671,18 @@
         "lpn_inp_drop_pump_power_curve": "These pumps state both a power and a head curve. As in EPANET, the one stated last was kept and the other was left out.",
         "lpn_crit_nosupply": "Left without a supply",
         "lpn_crit_summary": "Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).",
-        "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being named. It reads the coordinate system this project already uses, georeferenced or not.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_file_import_survey_tip": "Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you tick Read the description as field codes, and no row is ever dropped without being listed. It reads the coordinate system this project already uses, georeferenced or not.",
         "lpn_file_import_shapes_tip": "Read the points, lines, and polygons of a GeoJSON file into this project as Shapes. Network elements in the file are not imported; import the network with File, Import, Network, EPANET file or File, Import, Network, GeoJSON file. The project must be georeferenced or state a coordinate system.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
         "lpn_dxfnet_note_layer_unknown": "These layers begin with {prefix} but do not continue with an element code this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, CUST) and an alternative, so nothing on them was read.",
         "lpn_geojson_import_why_network": "network element",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
         "lpn_survey_type_label": "Node type:",
         "lpn_survey_codes_col_type": "Element type",
         "lpn_survey_note_code_unknown": "Code not in the code table, imported as the node type chosen above.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
         "lpn_diag_well_no_curve": "These wells need a drawdown curve and a pump head curve. Choose both in the Properties box of each well:",
         "lpn_diag_well_levels": "These wells need a pump-on level below the pump-off level, both between the minimum and maximum depth of the tank. Correct them in the Properties box of each well:",
         "lpn_field_well_pump_on": "Pump on below",
@@ -646,7 +699,8 @@
         "lpn_field_well_pt_off_head": "Pump off pressure head",
         "lpn_field_well_pt_head_tip": "The pump on or pump off pressure as a head of water. It is the tank's level, which triggers the pump controls.",
         "lpn_tank_associated": "Associated with Well {id}. Change volume and control properties there.",
-        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:"
+        "lpn_diag_demand_pattern_refused": "These junctions reference a demand pattern that does not exist. Choose a pattern that is in the Library, or clear the pattern, in the Properties box of each:",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "key_context": {
         "u_gal": {
@@ -1441,6 +1495,27 @@
                 }
             }
         },
+        "lpn_field_meter_total_tip": {
+            "reason": "english_changed",
+            "current_value": "Загальна витрата, що додається до вузла, названого нижче.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_total",
+                    "value": "Загальна витрата",
+                    "english": "Total demand"
+                },
+                "next_translated": {
+                    "key": "lpn_field_meter_pipe",
+                    "value": "Під’єднаний елемент",
+                    "english": "Connected element"
+                }
+            },
+            "label": {
+                "key": "lpn_field_meter_total",
+                "english": "Total demand",
+                "value": "Загальна витрата"
+            }
+        },
         "lpn_field_meter_pipe": {
             "reason": "english_changed",
             "current_value": "Під’єднаний елемент",
@@ -1448,7 +1523,7 @@
                 "previous_translated": {
                     "key": "lpn_field_meter_total_tip",
                     "value": "Загальна витрата, що додається до вузла, названого нижче.",
-                    "english": "Total added to the junction named below."
+                    "english": "Total added to the junction stated below."
                 },
                 "next_translated": {
                     "key": "lpn_field_meter_pipe_suggest",
@@ -1478,6 +1553,38 @@
                 }
             }
         },
+        "lpn_meter_pipe_unknown": {
+            "reason": "english_changed",
+            "current_value": "У цьому проєкті немає нічого з іменем {id}, тож абонента залишено там, де він був.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_node_tip",
+                    "value": "Вузол, до якого під’єднано цього абонента. Перетягніть точку під’єднання на трубу, щоб натомість обслуговувати його з певного положення вздовж цієї труби.",
+                    "english": "The junction this customer is connected to. Drag the connection point onto a pipe to serve it from a station along that pipe instead."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_pattern_unknown",
+                    "value": "У цьому проєкті немає шаблону з іменем {id}, тож абонента залишено як був.",
+                    "english": "No pattern in this project has the ID {id}, so the customer was left as it was."
+                }
+            }
+        },
+        "lpn_meter_pattern_unknown": {
+            "reason": "english_changed",
+            "current_value": "У цьому проєкті немає шаблону з іменем {id}, тож абонента залишено як був.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pipe_unknown",
+                    "value": "У цьому проєкті немає нічого з іменем {id}, тож абонента залишено там, де він був.",
+                    "english": "Nothing in this project has the ID {id}, so the customer was left where it was."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_placed",
+                    "value": "Абонента {id} додано. Введіть його опис і витрату в таблиці «Абоненти» або виберіть його в режимі «Вибір», щоб відкрити вікно його властивостей.",
+                    "english": "Customer {id} added. Enter its description and demand in the Customers table, or select it in Select mode to open its properties box."
+                }
+            }
+        },
         "lpn_field_meter_pipe_tip": {
             "reason": "english_changed",
             "current_value": "Елемент, до якого під’єднано це приєднання. Введіть інший тут або в таблиці «Абоненти», щоб змінити його, або перетягніть точку під’єднання на інший елемент.",
@@ -1497,6 +1604,22 @@
                 "key": "lpn_field_meter_pipe",
                 "english": "Connected element",
                 "value": "Під’єднаний елемент"
+            }
+        },
+        "lpn_inp_export_flat_customers": {
+            "reason": "english_changed",
+            "current_value": "Файл EPANET не містить абонентів. Витрата абонентів цього проєкту ({n}) записується як рядок витрати на вузлі, до якого призначено кожного абонента, під тегом абонента. Файл не фіксує самого абонента: його положення, трубу, що його обслуговує, місце вздовж цієї труби, де під’єднано приєднання, і кількість приєднань, яку він представляє. Ця інформація залишається в проєкті; збережіть файл проєкту, щоб зберегти її.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pick_pipe",
+                    "value": "Тепер виберіть трубу або вузол, що обслуговує цього абонента. Абонент залишається там, де ви його розмістили. Натисніть Escape, щоб скасувати.",
+                    "english": "Now select the pipe or the node that serves this customer. The customer stays where you put it. Press Escape to cancel."
+                },
+                "next_translated": {
+                    "key": "lpn_area_hint_window_start",
+                    "value": "Клацніть по одному куту вікна.",
+                    "english": "Specify one corner of the window."
+                }
             }
         },
         "lpn_pane_pasted_by_id": {
@@ -1895,6 +2018,22 @@
                 }
             }
         },
+        "lpn_guide_scn_open_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Кнопка «<strong>Сценарій<\/strong>» у смузі стану під картою називає відкритий сценарій і рахує його перевизначення, наприклад: Сценарій: Базовий | <strong>К-сть перевизначень<\/strong>: 0. Клацніть її або виберіть <strong>Вода<\/strong>, <strong>Сценарії<\/strong>, щоб перемкнути сценарій чи додати, скопіювати, перейменувати або видалити сценарій. Кожен сценарій у списку показує в дужках кількість своїх перевизначень, а біля відкритого стоїть позначка. Рядок «<strong>Сценарії: керування<\/strong>» відкриває дерево сценаріїв і альтернатив, а поки позначено «<strong>Базовий режим<\/strong>» — лише список сценаріїв.<\/p><p>Креслення, підписи, <strong>Властивості<\/strong>, <strong>Таблиці<\/strong> й результати — усе належить відкритому сценарію, і сторінка розраховує лише відкритий сценарій. <strong>Порівняння сценаріїв<\/strong>, описане в окремому записі, розраховує решту на копіях. Відкритий сценарій зберігається разом із проєктом.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_scn_open_term",
+                    "value": "Відкритий сценарій",
+                    "english": "The open scenario"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_scn_marks_term",
+                    "value": "Де видно перевизначення",
+                    "english": "Where overrides show"
+                }
+            }
+        },
         "lpn_guide_scn_marks_def": {
             "reason": "english_changed",
             "current_value": "<p>На карті елемент, що має перевизначення у відкритому сценарії, обведено бурштиновим колом, а елемент, що успадковує перевизначення від батьківського сценарію чи альтернативи, обведено сірою пунктирною лінією. Для споживання, діаметра, шорсткості, коефіцієнта місцевих втрат і довжини коло з’являється, лише поки <strong>Налаштування<\/strong>, <strong>Візуалізація<\/strong>, <strong>Підписи вузлів<\/strong> чи <strong>Підписи з'єднань<\/strong> показує це значення на карті; перевизначення будь-якої іншої властивості завжди має своє коло. У <strong>Таблиці<\/strong> клітинка зі значенням, заданим відкритим сценарієм, має ліворуч суцільну крапку й стрілку, описані нижче, і вони працюють так само, як у <strong>Властивості<\/strong>. Її підказка називає альтернативу, що його містить, наприклад: Фізична альт.: Більша магістраль. «<strong>Показати сценарії<\/strong>» в меню клітинки таблиці перелічує кожен елемент по одному разу для кожного сценарію.<\/p><p>Кожен рядок <strong>Властивості<\/strong>, який сценарій може перевизначити, має позначку ліворуч. Суцільна крапка означає, що відкритий сценарій перевизначає значення; клацніть її, щоб скасувати перевизначення. Стрілка над суцільною крапкою переміщує перевизначення вгору: клацніть її, і після підтвердження, яке називає, куди потрапляє значення, його скасовано тут і введено в батьківському сценарії. Порожня крапка означає, що значення успадковане; клацніть її, щоб показане значення стало перевизначенням. Трикутник означає, що значення перевизначають сценарії нижче цього; клацніть його, щоб скасувати їхні перевизначення, після підтвердження. Під перевизначеним рядком стоїть те, що відновлює «Скасувати», наприклад: Скасування відновить 18 in, значення в Базовому. У вікні «<strong>Налаштування<\/strong>» є лише суцільна крапка й трикутник, бо перевизначенням значення стає саме введення його там.<\/p><p>Щоб сховати кола, зніміть «<strong>Показувати позначки перевизначень на карті<\/strong>» в <strong>Налаштування<\/strong>, <strong>Сторінка<\/strong> або виберіть <strong>Карта<\/strong>, <strong>Очистити карту<\/strong>. Обидва варіанти зберігаються в цьому браузері, а не в проєкті. <strong>Таблиці<\/strong> позначають перевизначення в будь-якому разі.<\/p>",
@@ -2036,6 +2175,22 @@
                     "key": "lpn_guide_prop_edit_term",
                     "value": "Редагування значення",
                     "english": "Editing a value"
+                }
+            }
+        },
+        "lpn_guide_prop_edit_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Значення набуває чинності, коли поле зафіксовано, залишивши його або натиснувши Enter. Його зчитують в одиниці, названій у підписі, без перерахунку, а підпис на карті, <strong>Таблиці<\/strong> й результати слідують за ним. Розраховані значення — це рядки лише для читання, без поля введення. Для з’єднання вони випливають із його вхідних даних, а для вузла стоять серед них. Це результати останнього розрахунку, на показаний момент, а коли «<strong>Перераховувати автоматично<\/strong>» знято, це результати останнього «<strong>Розрахувати<\/strong>».<\/p><p>Труба, що використовує тип труби, показує значення, які задає тип, вимкненими. Клацніть «<strong>Від'єднати від типу труби<\/strong>», щоб скопіювати ці значення в трубу й редагувати їх там.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_prop_edit_term",
+                    "value": "Редагування значення",
+                    "english": "Editing a value"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_prop_id_term",
+                    "value": "ID",
+                    "english": "The ID"
                 }
             }
         },
@@ -2231,6 +2386,22 @@
                 }
             }
         },
+        "lpn_guide_mn_list_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Список складено з самих меню: <strong>Файл<\/strong>, <strong>Правка<\/strong>, <strong>Карта<\/strong>, <strong>Вода<\/strong> й <strong>Довідка<\/strong>, кожне під власним заголовком, а рядки випадного підменю відступлено під рядком, що його відкриває, з лінією між групами. Він пропускає рядки, які зараз приховані, заголовки всередині меню та рядки, названі за проєктом чи браузером, наприклад назви сценаріїв. Він сягає на одне підменю вглиб і не має запису для меню «Мова». Рядок, який зараз вимкнено, усе одно перелічено, без позначки, що він вимкнений. Клацання рядка відкриває меню й підменю з указівкою на цей рядок. Воно ніколи не запускає рядок.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_mn_list_term",
+                    "value": "Як читати список меню",
+                    "english": "Reading the menu list"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_mn_kbd_term",
+                    "value": "Меню з клавіатури",
+                    "english": "Menus from the keyboard"
+                }
+            }
+        },
         "lpn_guide_map_del_def": {
             "reason": "english_changed",
             "current_value": "<p>Delete або Backspace видаляє вибране, крім випадку, коли вводять у поле, де клавіша належить полю. Коли нічого не вибрано, Delete повідомляє про це, а Backspace нічого не робить. Один «<strong>Скасувати<\/strong>» скасовує видалення кількох елементів. У сценарії, відмінному від Базового, Delete не вилучає елемент, що існує в Базовому; що саме воно робить, описує запис «<strong>Сценарії: керування<\/strong>».<\/p>",
@@ -2340,6 +2511,22 @@
                     "key": "lpn_guide_cal_file_term",
                     "value": "Файл калібрування",
                     "english": "The calibration file"
+                }
+            }
+        },
+        "lpn_guide_cal_example_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Відкрийте приклад Net1, розрахуйте його й виберіть <strong>Вода<\/strong>, <strong>Звіти<\/strong>, <strong>Калібрування<\/strong>. Вибравши <strong>Тиск<\/strong>, завантажте файл, що вказує для вузла 11 тиск 118.5 psi о 0:00 і 121.0 psi о 12:00, для вузла 31 — 110.2 psi о 6:00 і 108.7 psi о 18:00, а для вузла 99 — 50 psi о 0:00, і далі рядок, який не є даними. Звіт повідомляє, що файл має 5 вимірювань у 3 місцях, називає вузол 99 таким, якого немає в мережі, з 1 пропущеним вимірюванням, і перелічує нечитабельний рядок. «<strong>Статистика<\/strong>» показує для вузла 11 2 спостереження, спостережене середнє 119.75 psi, обчислене середнє 116.53 psi, середню похибку 3.98 і <strong>СКП<\/strong> 5.12. Вузол 31 має 109.45, 118.71, 9.26 і 9.79. Рядок «<strong>Мережа<\/strong>» має 4 спостереження, середню похибку 6.62 і <strong>СКП<\/strong> 7.81.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cal_file_def",
+                    "value": "<p>Текстовий файл з ID місця, часом і виміряним значенням у кожному рядку. Час відлічується від початку моделювання, в десяткових годинах або у форматі години:хвилини. Крапка з комою починає коментар. Рядок лише з часом і значенням належить місцю з рядка вище. Значення читаються в одиницях проєкту, і звіт вказує, в яких саме. Місце, якого немає в мережі, перелічується, а його вимірювання рахуються пропущеними, рядок, який неможливо прочитати, перелічується за номером рядка, а решта файлу використовується. Файл зберігається в пам’яті для відкритого проєкту лише на час цього завантаження сторінки. Він не зберігається ні з проєктом, ні на цьому пристрої. Коли діаграма «<strong>Часовий ряд<\/strong>» показує ту саму величину, виміряні значення малюються на ній кільцями.<\/p>",
+                    "english": "<p>A text file with a location ID, a time, and a measured value on each line. The time is measured from the start of the simulation, in decimal hours or hours:minutes. A semicolon starts a comment. A line with only a time and a value belongs to the location above it. The values are read in the project's units, and the report says which unit. A location that is not in the network is listed and its measurements are counted as skipped, a line that cannot be read is listed by line number, and the rest of the file is used. A file is held in memory for the open project and this page load only. It is not saved with the project or on this device. When the <strong>Time series<\/strong> chart shows the same quantity, the measured values are drawn on it as rings.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_using_heading",
+                    "value": "Користування посібником",
+                    "english": "Using the user manual"
                 }
             }
         },
@@ -2677,6 +2864,22 @@
                 }
             }
         },
+        "lpn_change_type_rules": {
+            "reason": "english_changed",
+            "current_value": "Ці рядки правил називають з’єднання за його видом і назвуть його за новим видом:",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_change_type_setting",
+                    "value": "Ці керування та правила задають або перевіряють уставку з’єднання, що змінюється. Уставка — різна величина для труби, насоса й клапана, тому її сприйматимуть інакше:",
+                    "english": "These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:"
+                },
+                "next_translated": {
+                    "key": "lpn_tables_menu_tip",
+                    "value": "Переглядайте й редагуйте елементи в таблицях на нижній панелі.",
+                    "english": "View and edit elements in tables in bottom panel."
+                }
+            }
+        },
         "lpn_tables_menu_tip": {
             "reason": "english_changed",
             "current_value": "Переглядайте й редагуйте елементи в таблицях на нижній панелі.",
@@ -2684,7 +2887,7 @@
                 "previous_translated": {
                     "key": "lpn_change_type_rules",
                     "value": "Ці рядки правил називають з’єднання за його видом і назвуть його за новим видом:",
-                    "english": "These rule lines name a link by its kind, and will name its new kind instead:"
+                    "english": "These rule lines refer to a link by its kind, and will refer to its new kind instead:"
                 },
                 "next_translated": {
                     "key": "lpn_run_menu_tip",
@@ -2954,6 +3157,38 @@
                 }
             }
         },
+        "lpn_profile_file_missing": {
+            "reason": "english_changed",
+            "current_value": "Названо у файлі, але відсутні в цій мережі: {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_done",
+                    "value": "Профіль прочитано з файлу: у цій мережі знайдено {used} із {total} вузлів.",
+                    "english": "Profile read from the file: {used} of {total} nodes found in this network."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_file_short",
+                    "value": "Файл називає менше двох вузлів цієї мережі, тож профілю для побудови немає.",
+                    "english": "The file lists fewer than two nodes in this network, so there is no profile to draw."
+                }
+            }
+        },
+        "lpn_profile_file_short": {
+            "reason": "english_changed",
+            "current_value": "Файл називає менше двох вузлів цієї мережі, тож профілю для побудови немає.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_missing",
+                    "value": "Названо у файлі, але відсутні в цій мережі: {ids}.",
+                    "english": "Listed in the file but not in this network: {ids}."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_prompt_name",
+                    "value": "Назва цього шляху",
+                    "english": "Name for this path"
+                }
+            }
+        },
         "lpn_ts_tip": {
             "reason": "english_changed",
             "current_value": "Графік одного або кількох елементів у часі протягом розширеного періоду розрахунку.",
@@ -3031,6 +3266,22 @@
                     "key": "lpn_ts_axis_time",
                     "value": "Час, що минув",
                     "english": "Elapsed time"
+                }
+            }
+        },
+        "lpn_status_inp_exported_no_picture": {
+            "reason": "english_changed",
+            "current_value": "Експортовано {file}. Фонове зображення не вдалося зберегти, тож .inp не називає жодного; в EPANET додайте його через View > Backdrop > Load.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_status_inp_exported_picture",
+                    "value": "Експортовано {zip}, що містить файл EPANET {file}, його фонове зображення {picture} і світовий файл {world}. Розпакуйте всі три в одну теку, потім відкрийте там .inp в EPANET; зображення підтягнеться разом із ним.",
+                    "english": "Exported {zip}, holding the EPANET file {file}, its background picture {picture}, and the world file {world}. Extract all three into one folder, then open the .inp there in EPANET; the picture comes with it."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_export_flat_customers_inactive",
+                    "value": "{n} із цих абонентів приєднано до вузла, який у цьому сценарії неактивний, тож їхнього споживання у файлі немає.",
+                    "english": "{n} of these customers are assigned to a junction that is inactive in this scenario, so their demand is not in the file."
                 }
             }
         },
@@ -3386,6 +3637,38 @@
                 }
             }
         },
+        "lpn_inp_backdrop_attached_other": {
+            "reason": "english_changed",
+            "current_value": "Прикріплено {picked}, розміщено там, де вказує файл. Файл називає {file}, а це інша назва.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_backdrop_attached",
+                    "value": "Прикріплено {file}, розміщено там, де вказує файл.",
+                    "english": "Attached {file}, placed where the file says it belongs."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Ця сторінка використовує не всі можливості EPANET, але жодні дані файлу не відкидаються. Список нижче показує дані файлу, які збережено, але не використано, і всі зміни, зроблені під час імпорту:",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                }
+            }
+        },
+        "lpn_inp_drop_headloss": {
+            "reason": "english_changed",
+            "current_value": "Цей файл називає формулу втрат напору, яку EPANET не приймає, тому числа шорсткості труб збережено як записано й прочитано як для Гейзена-Вільямса.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Ця сторінка використовує не всі можливості EPANET, але жодні дані файлу не відкидаються. Список нижче показує дані файлу, які збережено, але не використано, і всі зміни, зроблені під час імпорту:",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_tank_curve",
+                    "value": "Ці ємності не мають прямих стінок: файл задає їхню форму кривою. Крива зберігається в «Бібліотеках», ємність і далі посилається на неї, а розрахунок за розширений період наповнює й спорожнює ємність за шаблоном, який задає ця крива. Для одного моменту часу результат однаковий, бо рівень поверхні води — це те, що задає файл. Діаметр, записаний у файлі, зберігається поряд із кривою, і саме з ним малюється й розраховується ємність без кривої.",
+                    "english": "These tanks are not straight-sided: the file gives their shape as a volume curve. The curve is kept in the Libraries box, the tank still refers to it, and an extended period simulation uses it to compute the level as the tank fills and drains. A single-period analysis is unaffected, because the water surface is at the level stated in the file. The diameter in the file is kept beside the curve and is used to draw and solve a tank with no curve."
+                }
+            }
+        },
         "lpn_inp_drop_valve": {
             "reason": "english_changed",
             "current_value": "Ці клапани описано кривою або фіксованим перепадом тиску, а на цій сторінці немає такого елемента. Вони перенесені як відкриті труби, тому мережа лишається з'єднаною, але більше ніщо там не керує тиском чи витратою.",
@@ -3530,6 +3813,54 @@
                 }
             }
         },
+        "lpn_inp_drop_backdrop": {
+            "reason": "english_changed",
+            "current_value": "Цей файл називає фонове зображення, але не містить самого зображення. Додайте його самостійно через «Фонове зображення → Додати зображення».",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_net_emergency",
+                    "value": "Це був файл EPANET .net, власний формат проєкту EPANET. Опису цього формату не опубліковано; ця сторінка читає його за форматом, виведеним із прикладів файлів, тому користуйтеся ним лише тоді, коли файла .inp немає. Файл .inp — це задокументований формат, який читають інші програми: в EPANET скористайтеся File, Export, Network, щоб записати такий файл, і за можливості імпортуйте натомість його.",
+                    "english": "This was an EPANET .net file, the native EPANET project format. The format has no published specification; this page reads it using a format inferred from example files, so use it only when no .inp file is available. The .inp file is the documented format that other programs read: in EPANET use File, Export, Network to write one, and import that file instead whenever possible."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ці труби посилаються на вузол, якого немає у файлі, тому їх пропущено.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                }
+            }
+        },
+        "lpn_inp_drop_dangling": {
+            "reason": "english_changed",
+            "current_value": "Ці труби посилаються на вузол, якого немає у файлі, тому їх пропущено.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_backdrop",
+                    "value": "Цей файл називає фонове зображення, але не містить самого зображення. Додайте його самостійно через «Фонове зображення → Додати зображення».",
+                    "english": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_units",
+                    "value": "Одиниця витрати, вказана в цьому файлі, не відома цій сторінці, тому кожне число прочитано як галони на хвилину. Перевірте кожне число, перш ніж використовувати відповіді.",
+                    "english": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results."
+                }
+            }
+        },
+        "lpn_inp_drop_units": {
+            "reason": "english_changed",
+            "current_value": "Одиниця витрати, вказана в цьому файлі, не відома цій сторінці, тому кожне число прочитано як галони на хвилину. Перевірте кожне число, перш ніж використовувати відповіді.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ці труби посилаються на вузол, якого немає у файлі, тому їх пропущено.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_anchor_missing",
+                    "value": "Цей текст був прикріплений до вузла, резервуара чи ємності, яких немає у файлі. Він перенесений як вільний текст на місці, де його розмістив файл, і тепер ні до чого не прикріплений.",
+                    "english": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element."
+                }
+            }
+        },
         "lpn_inp_drop_anchor_missing": {
             "reason": "english_changed",
             "current_value": "Цей текст був прикріплений до вузла, резервуара чи ємності, яких немає у файлі. Він перенесений як вільний текст на місці, де його розмістив файл, і тепер ні до чого не прикріплений.",
@@ -3537,7 +3868,7 @@
                 "previous_translated": {
                     "key": "lpn_inp_drop_units",
                     "value": "Одиниця витрати, вказана в цьому файлі, не відома цій сторінці, тому кожне число прочитано як галони на хвилину. Перевірте кожне число, перш ніж використовувати відповіді.",
-                    "english": "The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results."
+                    "english": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results."
                 },
                 "next_translated": {
                     "key": "lpn_import_notes_heading",
@@ -4116,6 +4447,27 @@
                 }
             }
         },
+        "lpn_cp_design_tip": {
+            "reason": "english_changed",
+            "current_value": "По одному рядку на власну властивість, і кожен розкривається, показуючи: Ключ, Підпис, Застосовується до, Перевіряти як, Дозволити або обмежити, поле символів, назване цим вибором, Нижня межа довжини, Верхня межа довжини, Нижня межа, Верхня межа.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_cp_design",
+                    "value": "Проєктування",
+                    "english": "Design"
+                },
+                "next_translated": {
+                    "key": "lpn_cp_add",
+                    "value": "Додати власну властивість",
+                    "english": "Add custom property"
+                }
+            },
+            "label": {
+                "key": "lpn_cp_design",
+                "english": "Design",
+                "value": "Проєктування"
+            }
+        },
         "lpn_cp_remove_tip": {
             "reason": "english_changed",
             "current_value": "Вилучити цю властивість із таблиці проєктування. Значення, уже введені для елементів, зберігаються у файлі й відновлюються, якщо знову визначити властивість з тим самим ключем.",
@@ -4198,6 +4550,22 @@
                     "key": "lpn_ovl_clear_selected",
                     "value": "Скасувати вибрані перевизначення",
                     "english": "Clear selected overrides"
+                }
+            }
+        },
+        "lpn_sm_help": {
+            "reason": "english_changed",
+            "current_value": "Як працюють сценарії й альтернативи:\\n\\nУ Базовому режимі альтернативи приховано й автоматичні, а всі нові сценарії є дочірніми до Базового сценарію.\\n\\nКоли Базовий режим вимкнено, доступне складне дерево успадкування, і альтернативи можуть бути спільними для кількох сценаріїв. Але типова поведінка редагувань, коли потрібен новий зв’язок з альтернативою (за відсутності активного керування з боку користувача), — створити альтернативу з назвою поточного сценарію, що надає кожному сценарію власний набір альтернатив.\\n\\nВластивості й налаштування належать до категорій альтернатив, які постають стовпцями таблиці сценаріїв і альтернатив та параметрами керування в «Сценарії: керування».\\n\\nПеревизначення створюють у сценаріях, але насправді вони належать відповідним альтернативам, пов’язаним зі сценарієм; тож сценарій — це наче вікно до його альтернатив. Зв’язками альтернатив зі сценаріями керують у другій панелі «Сценарії: керування» або в таблиці «Сценарії» в нижній панелі. Створення нового сценарію не створює альтернатив; новий сценарій використовує альтернативи свого батьківського, доки не створено перевизначення, що потребують нових альтернатив. Коли в сценарії створюють перевизначення, їх зберігають у відповідній альтернативі для цього сценарію; якщо в сценарію такої альтернативи немає, створюється нова альтернатива з назвою сценарію.\\n\\nПриклад: ви створюєте сценарій «Рисунок: ID вузлів і з’єднань» і редагуєте Текст, щоб він мав вигляд «ID вузлів і з’єднань». Коли ви створюєте сценарій, жодних альтернатив не створюється. Але в момент, коли ви зберігаєте Текст, створюється текстова альтернатива «Рисунок: ID вузлів і з’єднань» з перевизначенням значення Тексту. У Базовому режимі ви бачите це просто як перевизначення в самому сценарії.\\n\\n«Копіювати властивості» копіює лише перевизначення. У будь-якому сценарії, крім Базового, воно копіює лише перевизначення, які елемент має в цьому сценарії.\\n\\nЯк керувати сценаріями:\\n\\n- Виберіть «Сценарії» або категорію альтернатив у списку вгорі, щоб показати її дерево.\\n\\n- Створіть дочірній до вибраного елемент через «Додати дочірній». «Додати базовий» додає ще один Базовий, який починається як копія Базового в його теперішньому вигляді; подальші зміни Базового його не змінюють. Новий дочірній названо за його батьківським; введіть назву, щоб його перейменувати. «Копіювати» копіює вибрану альтернативу. «Об’єднати вгору» переміщує перевизначення вибраної альтернативи в альтернативу над нею, вибрану за назвою, і тоді вибрана альтернатива успадковує їх; спершу вона називає будь-яке значення, яке перевизначає також пропущена альтернатива, і це значення не змінюється. Щоб скопіювати сценарій, у Базовому режимі скористайтеся «Копіювати сценарій» у меню «Сценарії»; воно копіює перевизначення сценарію разом з альтернативами, що їх містять. «Додати базовий» і «Копіювати сценарій» кожне створюють альтернативи: «Додати базовий» створює Базову альтернативу для нового Базового в кожній категорії, що містить значення, а «Копіювати сценарій» створює нову альтернативу, названу як копія, для кожної альтернативи, що містить перевизначення сценарію.\\n\\n- Перетягніть елемент на інший, щоб зробити його дочірнім до того елемента. Сценарій, переміщений до нового батьківського, успадковує від нього все, що не перевизначив; те, що він перевизначив, не змінюється. Перетягніть елемент між двома елементами, щоб змінити їхній порядок.\\n\\n- Клацніть елемент, щоб вибрати його. Натисніть F2 або виберіть «Перейменувати», щоб перейменувати вибраний елемент. Перейменування сценарію питає, чи перейменувати альтернативи, що мають його назву; у Базовому режимі їх перейменовують разом із ним, без запитання. Двічі клацніть сценарій або натисніть Enter, щоб зробити його поточним. Клацніть стрілку поруч з елементом або натисніть Ліворуч чи Праворуч, щоб згорнути чи розгорнути його. Клацніть елемент правою кнопкою, щоб побачити ті самі команди, що й кнопки.\\n\\n- Натисніть Delete або клацніть кнопку «мінус», щоб видалити вибраний елемент. Елемент, що використовується, не видаляється, і повідомлення називає, що його використовує. Видалення сценарію за вимкненого Базового режиму зберігає альтернативи, які він використовує. Видалення сценарію за ввімкненого Базового режиму також видаляє кожну з його альтернатив, якої не використовує жоден інший сценарій.\\n\\n- Щоб сценарій використовував іншу альтернативу, зокрема Базову, виберіть її в рядку сценарію в другій панелі «Сценарії: керування» або в таблиці «Сценарії». Перевизначення, зроблене у спільній альтернативі, змінює кожен сценарій, що її використовує.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ovl_same_tip",
+                    "value": "Дорівнює успадкованому значенню. Це все одно перевизначення, і його враховано.",
+                    "english": "Equal to the inherited value. It is still an override, and it is counted."
+                },
+                "next_translated": {
+                    "key": "lpn_sm_delete_alt_ask",
+                    "value": "Видалити альтернативу {name}?",
+                    "english": "Delete the alternative {name}?"
                 }
             }
         },
@@ -4387,6 +4755,27 @@
                 }
             }
         },
+        "lpn_source_quality_tip": {
+            "reason": "english_changed",
+            "current_value": "Сила дози. Для всіх типів, крім масового підсилювача, це концентрація в одиницях, названих поряд із хімічною речовиною в Налаштування, Розрахунок, Якість води; для масового підсилювача це масова витрата за хвилину. Порожнє поле означає відсутність джерела хімічної речовини, що функціонально рівнозначно 0.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_source_quality",
+                    "value": "Якість джерела",
+                    "english": "Source quality"
+                },
+                "next_translated": {
+                    "key": "lpn_source_pattern",
+                    "value": "Шаблон джерела",
+                    "english": "Source pattern"
+                }
+            },
+            "label": {
+                "key": "lpn_source_quality",
+                "english": "Source quality",
+                "value": "Якість джерела"
+            }
+        },
         "lpn_scncmp_menu_tip": {
             "reason": "english_changed",
             "current_value": "Таблиця сценаріїв із кількістю перевизначень, найнижчим тиском і найвищою швидкістю та таблиця результатів за елементами, яку можна скопіювати в електронну таблицю",
@@ -4432,6 +4821,22 @@
                     "key": "lpn_scnres_time_note",
                     "value": "Сценарій із загальним часом роботи зчитується на показаному на екрані часовому кроці, {time}, або на його останньому часовому кроці, якщо його розрахунок закінчується раніше. Кожен заголовок показує зчитаний час.",
                     "english": "A scenario with a total run time is read at the time step on screen, {time}, or at its last time step if its run ends sooner. Each heading shows the time read."
+                }
+            }
+        },
+        "lpn_calib_missing": {
+            "reason": "english_changed",
+            "current_value": "Названо у файлі, але немає в цій мережі: {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_calib_units",
+                    "value": "Значення з файлу читаються в одиницях цього проєкту: {unit}.",
+                    "english": "The file's values are read in this project's units: {unit}."
+                },
+                "next_translated": {
+                    "key": "lpn_calib_missing_count",
+                    "value": "Вимірювань пропущено, бо їхнього місця немає в цій мережі: {n}.",
+                    "english": "Measurements skipped because their location is not in this network: {n}."
                 }
             }
         },
@@ -5023,6 +5428,22 @@
                 }
             }
         },
+        "lpn_ds_intro": {
+            "reason": "english_changed",
+            "current_value": "Натисніть кнопку «Запустити», щоб помножити споживання у вибраних вузлах на масштаб споживання й побачити тиски та швидкості.\\n\\nНатисніть кнопку «Знайти», щоб знайти найбільший масштаб споживання з точністю до {step}, за якого всі ці вузли зберігають щонайменше найнижчий допустимий тиск; пошук ведеться від 0 до {max}.\\n\\nОбидві дії виконуються на копії мережі, розрахованій для часового кроку на екрані в активному сценарії, тож у вашому проєкті нічого не змінюється. За замовчуванням масштабується лише часовий крок на екрані, а рівні й стани беруться з нього. Коли проєкт має моделювання за розширений період, задайте «Перевіряний крок звіту» як «Увесь розрахунок», щоб масштабувати споживання за весь розрахунок: оцінюється кожен крок звіту, ємність, що спорожнюється, не проходить масштаб, а відповідь називає обмежувальний крок звіту.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ds_title",
+                    "value": "Масштабування споживання",
+                    "english": "Demand scaling"
+                },
+                "next_translated": {
+                    "key": "lpn_ds_scope",
+                    "value": "Вузли для масштабування",
+                    "english": "Junctions to scale"
+                }
+            }
+        },
         "lpn_file_import_survey_tip": {
             "reason": "english_changed",
             "current_value": "Зчитати список геодезичних точок з текстового файлу й створити один вузол у кожній точці, беручи налаштування нових елементів для всього, чого файл не вказує. Труби не малюються, якщо не поставити позначку «Читати опис як польові коди», і жоден рядок не відкидається, не будучи названим. Використовується система координат, яку цей проєкт уже має, геоприв’язана чи ні.",
@@ -5065,6 +5486,22 @@
                 "value": "Файл GeoJSON…"
             }
         },
+        "lpn_gjnet_note_skip_no_node": {
+            "reason": "english_changed",
+            "current_value": "Не імпортовано: названого початкового чи кінцевого вузла немає у файлі.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gjnet_note_skip_id",
+                    "value": "Не імпортовано: назва не є коректним ID, або її має інший елемент того самого виду.",
+                    "english": "Not imported: the name is not a valid ID, or another element of the same kind has it."
+                },
+                "next_translated": {
+                    "key": "lpn_gjnet_note_skip_loop",
+                    "value": "Не імпортовано: обидва кінці лінії з’єднуються з одним вузлом.",
+                    "english": "Not imported: both ends of the line join the same node."
+                }
+            }
+        },
         "lpn_dxfnet_note_layer_unknown": {
             "reason": "english_changed",
             "current_value": "Назви цих шарів починаються з {prefix}, але далі не йде код елемента, який записує ця сторінка (NODE, LINK, RESV, TANK, PUMP, VALV, CUST), та альтернатива, тому нічого на них не зчитано.",
@@ -5097,6 +5534,38 @@
                 }
             }
         },
+        "lpn_survey_err_ambiguous_coord": {
+            "reason": "english_changed",
+            "current_value": "У цьому файлі більш ніж один стовпець може бути {axis} ({detail}), і ця сторінка не вибиратиме між ними. Залиште лише один із них названим як {axis} і спробуйте знову.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_err_unreadable",
+                    "value": "Цей файл не вдалося прочитати як список геодезичних точок.",
+                    "english": "That file could not be read as a surveyed point list."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_err_no_points",
+                    "value": "Жоден рядок цього файлу не вдалося прочитати як геодезичну точку. Прочитані рядки: {detail}",
+                    "english": "Not one row of that file could be read as a surveyed point. Rows read: {detail}"
+                }
+            }
+        },
+        "lpn_survey_note_header_unread": {
+            "reason": "english_changed",
+            "current_value": "Перший рядок пропущено: він не називає жодного стовпця, відомого цій сторінці.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_create",
+                    "value": "Створити вузли",
+                    "english": "Create nodes"
+                },
+                "next_translated": {
+                    "key": "lpn_survey_type_label",
+                    "value": "Тип елемента:",
+                    "english": "Node type:"
+                }
+            }
+        },
         "lpn_survey_type_label": {
             "reason": "english_changed",
             "current_value": "Тип елемента:",
@@ -5104,7 +5573,7 @@
                 "previous_translated": {
                     "key": "lpn_survey_note_header_unread",
                     "value": "Перший рядок пропущено: він не називає жодного стовпця, відомого цій сторінці.",
-                    "english": "The first line was skipped: it names no columns this page knows."
+                    "english": "The first line was skipped: it contains no column names this page knows."
                 },
                 "next_translated": {
                     "key": "lpn_survey_confirm_junction",
@@ -5142,6 +5611,22 @@
                     "key": "lpn_survey_note_code_two_nodes",
                     "value": "Більше одного коду вузла, використано перший.",
                     "english": "More than one node code, the first was used."
+                }
+            }
+        },
+        "lpn_survey_note_join_missing": {
+            "reason": "english_changed",
+            "current_value": "JPN або CPN називає точку, якої немає в цьому файлі чи проєкті, трубу для неї не накреслено.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_vertex_text",
+                    "value": "Не кожне слово є кодом, який читає ця сторінка, а вершина не зберігає опису.",
+                    "english": "Not every word is a code this page reads, and a vertex keeps no description."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_join_no_line",
+                    "value": "JPN або CPN на точці без коду лінії, трубу для неї не накреслено.",
+                    "english": "JPN or CPN on a point with no line code, no pipe drawn for it."
                 }
             }
         },
@@ -5448,6 +5933,22 @@
                     "english": "The volume curves of these tanks cannot be used. A curve needs at least two points, each level greater than the one before it, and a range that reaches from the minimum level to the maximum level of the tank:"
                 }
             }
+        },
+        "lpn_gis_note": {
+            "reason": "english_changed",
+            "current_value": "Додавання шару надсилає область на екрані та вашу IP-адресу на сервер, який ви назвали. Відкриття проєкту, що містить шар, надсилає їх знову.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gis_opacity",
+                    "value": "Непрозорість",
+                    "english": "Opacity"
+                },
+                "next_translated": {
+                    "key": "lpn_gis_err_address",
+                    "value": "Адреса сервера має починатися з https:\/\/.",
+                    "english": "The server address must start with https:\/\/."
+                }
+            }
         }
     },
     "key_plain": [],
@@ -5460,6 +5961,14 @@
                 "english_rendering": "depth",
                 "preferred_translation": "",
                 "symbol": "y"
+            }
+        ],
+        "lpn_guide_scn_open_def": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
             }
         ],
         "lpn_guide_scn_marks_def": [
@@ -5515,6 +6024,32 @@
             }
         ],
         "lpn_ovl_note": [
+            {
+                "concept": "family-tree-inherit",
+                "plain_name": "A family tree inherit-",
+                "english_rendering": "inherit",
+                "preferred_translation": ""
+            }
+        ],
+        "lpn_sm_help": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-parent",
+                "plain_name": "A family tree parent",
+                "english_rendering": "parent",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-child",
+                "plain_name": "A family tree child",
+                "english_rendering": "child",
+                "preferred_translation": ""
+            },
             {
                 "concept": "family-tree-inherit",
                 "plain_name": "A family tree inherit-",

@@ -535,7 +535,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 6 unmerged branch(es).
+**12 still to read**, of 12 new keys across 10 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -548,12 +548,58 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### chore/batch-1221b (`b0f224891`) — already merged into chore/merge-1221c; its strings are listed there
 
-### chore/merge-1221c (`b8c6a2ed8`) — adds no English strings
+### chore/merge-1221c (`182f71c64`) — already merged into chore/name-wording; its strings are listed there
 
-### chore/name-wording (`2a8cc021a`) — adds no English strings
+### chore/name-wording (`8f3c4323d`) — adds no English strings
 
-### feat/wtg-scenario-more (`503659ef9`) — adds no English strings
+### feat/criticality-outage (`bb02dfdd5`) — 8 new, 8 to read @@ NEEDS RULING
 
-### fix/bpn-shutin (`e93a79608`) — already merged into chore/merge-1221c; its strings are listed there
+- **`lpn_crit_baseline_nosupply`**
+  > Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.
+  @@ NEEDS RULING
+- **`lpn_crit_outage`**
+  > Outage duration (hours)
+  @@ NEEDS RULING
+- **`lpn_crit_outage_bad`**
+  > Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_run`**
+  > Outage duration (hours): {n}. Each outage was judged only up to that time in the run. A tank counts as a source until it empties.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_snap`**
+  > Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_tip`**
+  > How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit: every tank counts as a source, which answers whether the system works right now. For the whole run, each outage is judged for the first hours entered and a tank that empties within them leaves its junctions without a supply. For one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_unlimited`**
+  > Outage duration: no limit. A tank counts as a source.
+  @@ NEEDS RULING
+- **`lpn_crit_run_note_clipped`**
+  > Each outage was judged over the first {n} reporting steps of the simulation, up to the outage duration.
+  @@ NEEDS RULING
 
-### fix/paste-elev (`24a447d02`) — already merged into chore/merge-1221c; its strings are listed there
+### feat/fireflow-design (`185370616`) — 4 new, 4 to read @@ NEEDS RULING
+
+- **`lpn_ff_atrest_links`**
+  > Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.
+  @@ NEEDS RULING
+- **`lpn_ff_atrest_nodes`**
+  > Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.
+  @@ NEEDS RULING
+- **`lpn_ff_col_limited`**
+  > Limited by
+  @@ NEEDS RULING
+- **`lpn_ff_col_limited_tip`**
+  > The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.
+  @@ NEEDS RULING
+
+### feat/theme-arcade (`8bbc8a56c`) — adds no English strings
+
+### feat/wtg-scenario-more (`704e3b35e`) — adds no English strings
+
+### fix/bpn-shutin (`e93a79608`) — already merged into chore/name-wording; its strings are listed there
+
+### fix/paste-elev (`24a447d02`) — already merged into chore/name-wording; its strings are listed there
+
+### fix/terrain-flake (`11f5f4721`) — already merged into chore/name-wording; its strings are listed there
