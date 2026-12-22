@@ -1014,86 +1014,86 @@
 	--ec-map-deep: #1c1c1c;
 	--ec-map-font: var(--ec-font-ui);
 }
-/* ARCADE (Task 811, round 2): an evocation of a 1980s maze game. Black screen, maze-blue walls drawn as
-   double lines with round corners round every box and under the tab strip, a row of dots along the chrome,
-   yellow for links and box titles, the four chasers' colours for status (pink, cyan, orange, red), a
-   heavy rounded face in capitals on the menu bar, and bold round icon lines. No game's name, logo or
-   characters appear. */
+/* ARCADE (Task 811, round 2; redrawn 2026-12-21 as the Saturday theme): a neon cabinet in a dark room. A
+   violet-black screen, thin neon rules with a glow round every box, magenta box titles, cyan for links and
+   selection, lime for good news and hot pink for trouble, a fixed-width face in capitals on the menu bar,
+   faint scan lines across the chrome, square corners and square-ended icon lines. Original: it follows no
+   game's art, characters, palette or lettering, and no game's name or logo appears. */
 :root[data-theme="arcade"], .ec-theme-card[data-theme="arcade"] {
 	color-scheme: dark;
-	--ec-bg: #000;
-	--ec-chrome-bg: #000;
-	--ec-ink: #ececf4;
+	--ec-bg: #0b0614;
+	--ec-chrome-bg: #0b0614;
+	--ec-ink: #f1eaff;
 	--ec-ink-black: #fff;
-	--ec-border-strong: #4848ff;
-	--ec-control-border: #4848ff;
-	--ec-accent: #ffe600;
-	--ec-point: #ffb8ff;
-	--ec-accent-hover: #fff38a;
+	--ec-border-strong: #8a4dff;
+	--ec-control-border: #a77bff;
+	--ec-accent: #35f2ff;
+	--ec-point: #ff4fe8;
+	--ec-accent-hover: #9ff8ff;
 	--ec-accent-open: #fff;
-	--ec-brand: #ffe600;
-	--ec-brand-hover: #fff38a;
-	--ec-warn-bg: #241700;
-	--ec-warn-border: #ffb852;
-	--ec-warn-ink: #ffb852;
-	--ec-held: #ffb852;
-	--ec-held-ink: #ffcf8a;
-	--ec-ok-ink: #00ffff;
-	--ec-bad-ink: #ff5c5c;
-	--ec-error-ink: #ff7b7b;
-	--ec-error-bg: #2e0000;
-	--ec-select: #00e5ff;
-	--ec-tip-bg: #2121de;
+	--ec-brand: #ff4fe8;
+	--ec-brand-hover: #ff9af2;
+	--ec-warn-bg: #261400;
+	--ec-warn-border: #ffb000;
+	--ec-warn-ink: #ffb000;
+	--ec-held: #ffb000;
+	--ec-held-ink: #ffc94d;
+	--ec-ok-ink: #5cff8a;
+	--ec-bad-ink: #ff6b8a;
+	--ec-error-ink: #ff8aa3;
+	--ec-error-bg: #2e0615;
+	--ec-select: #35f2ff;
+	--ec-tip-bg: #1d0b3d;
 	--ec-tip-ink: #fff;
-	--ec-tip-edge: #ffe600;
-	--ec-help-ink: #00ffff;
+	--ec-tip-edge: #35f2ff;
+	--ec-help-ink: #35f2ff;
 	--ec-neutral-ink: var(--ec-ink-muted);
 	--ec-gray-777: var(--ec-ink-muted);
 	--ec-gray-bbb: var(--ec-gray-999);
 	--ec-a-0-0-0-12: rgba(0, 0, 0, .5);
 	--ec-a-0-0-0-2: rgba(0, 0, 0, .6);
 	--ec-a-0-0-0-25: rgba(0, 0, 0, .6);
-	--ec-font-ui: "Arial Rounded MT Bold", "Varela Round", Nunito, "Trebuchet MS", sans-serif;
+	--ec-font-ui: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", "Liberation Mono", "Lucida Console", monospace;
 	--ec-font-size: .9375rem;
 	--ec-menu-weight: bold;
 	--ec-menu-case: uppercase;
-	--ec-menu-tracking: .04em;
+	--ec-menu-tracking: .06em;
 	--ec-title-case: uppercase;
-	--ec-title-tracking: .08em;
-	--ec-title-ink: var(--ec-accent);
-	--ec-btn-radius: 10px;
-	--ec-radius-scale: 2.5;
-	--ec-box-radius: 12px;
-	--ec-box-border: 4px double var(--ec-border-strong);
-	--ec-box-shadow: 0 0 14px rgba(72, 72, 255, .45);
-	--ec-tabs-rule: 4px double var(--ec-border-strong);
-	--ec-chrome-image: radial-gradient(circle at 50% calc(100% - 2px), #ffb897 0 1.5px, transparent 2px);
-	--ec-chrome-image-size: 18px 100%;
-	--ec-icon-stroke: 2.5;
-	--ec-icon-fill: color-mix(in srgb, currentColor 30%, transparent);
+	--ec-title-tracking: .1em;
+	--ec-title-ink: var(--ec-point);
+	--ec-btn-radius: 0;
+	--ec-radius-scale: 0;
+	--ec-box-radius: 0;
+	--ec-box-border: 1px solid var(--ec-point);
+	--ec-box-shadow: 0 0 0 1px var(--ec-bg), 0 0 16px rgba(255, 79, 232, .4);
+	--ec-tabs-rule: 1px solid var(--ec-border-strong);
+	--ec-chrome-image: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(138, 77, 255, .16) 2px 3px);
+	--ec-icon-stroke: 2.25;
+	--ec-icon-cap: square;
+	--ec-icon-join: miter;
+	--ec-field-text-scale: .72;
 	/* The map (round 3). */
-	--ec-map-paper: #000;
-	--ec-map-ink: #ececf4;
-	--ec-map-asset: #4848ff;
-	--ec-map-label: #ececf4;
-	--ec-map-halo: #000;
-	--ec-map-select: #ffe600;
-	--ec-map-hover: #ffb8ff;
-	--ec-map-located: #ff5c5c;
-	--ec-map-shape: #ffb8ff;
-	--ec-map-marquee: #ffe600;
-	--ec-map-contour: #4848ff;
-	--ec-map-contour-ink: #ececf4;
-	--ec-map-frame: #4848ff;
-	--ec-map-text: #ececf4;
-	--ec-map-text-muted: #c0c0d0;
+	--ec-map-paper: #0b0614;
+	--ec-map-ink: #f1eaff;
+	--ec-map-asset: #35f2ff;
+	--ec-map-label: #f1eaff;
+	--ec-map-halo: #0b0614;
+	--ec-map-select: #ff4fe8;
+	--ec-map-hover: #9ff8ff;
+	--ec-map-located: #ff6b8a;
+	--ec-map-shape: #ff4fe8;
+	--ec-map-marquee: #35f2ff;
+	--ec-map-contour: #8a4dff;
+	--ec-map-contour-ink: #f1eaff;
+	--ec-map-frame: #8a4dff;
+	--ec-map-text: #f1eaff;
+	--ec-map-text-muted: #c4b8e0;
 	--ec-map-text-strong: #fff;
-	--ec-map-link: #ffe600;
-	--ec-map-help: #00ffff;
-	--ec-map-edge: #4848ff;
-	--ec-map-deep: #ffe600;
+	--ec-map-link: #35f2ff;
+	--ec-map-help: #35f2ff;
+	--ec-map-edge: #a77bff;
+	--ec-map-deep: #ff4fe8;
 	--ec-map-font: var(--ec-font-ui);
-	--ec-map-weight: bold;
 }
 /* SPACE (Task 811, round 2): an evocation of a film set among the stars. A night sky with stars behind the
    chrome, pale ink, gold for links and titles, a geometric face in widely spaced capitals on the menu bar
@@ -1146,9 +1146,12 @@
 	--ec-box-border: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
 	--ec-box-shadow: 0 14px 40px rgba(0, 0, 0, .85), 0 0 22px rgba(79, 195, 255, .18);
 	--ec-tabs-rule: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
-	/* Fourteen one-star layers, each its own tile (coprime-ish periods), so no lattice shows. */
-	--ec-chrome-image: radial-gradient(1px 1px at 67px 8px, #fff 50%, transparent 100%), radial-gradient(0.8px 0.8px at 74px 23px, #cfd8ff 50%, transparent 100%), radial-gradient(1.6px 1.6px at 122px 24px, #ffe9b0 50%, transparent 100%), radial-gradient(0.9px 0.9px at 183px 20px, #fff 50%, transparent 100%), radial-gradient(1.2px 1.2px at 104px 37px, #cfd8ff 50%, transparent 100%), radial-gradient(1px 1px at 252px 9px, #fff 50%, transparent 100%), radial-gradient(0.7px 0.7px at 124px 51px, #ffe9b0 50%, transparent 100%), radial-gradient(1.4px 1.4px at 260px 18px, #fff 50%, transparent 100%), radial-gradient(0.9px 0.9px at 145px 6px, #cfd8ff 50%, transparent 100%), radial-gradient(1.1px 1.1px at 306px 42px, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 22px 7px, #ffe9b0 50%, transparent 100%), radial-gradient(0.8px 0.8px at 325px 38px, #cfd8ff 50%, transparent 100%), radial-gradient(1.3px 1.3px at 188px 22px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 81px 62px, #fff 50%, transparent 100%);
-	--ec-chrome-image-size: 241px 37px, 257px 41px, 269px 43px, 281px 47px, 293px 53px, 307px 59px, 331px 61px, 347px 67px, 367px 43px, 383px 47px, 401px 53px, 419px 59px, 431px 61px, 449px 67px;
+	/* Twenty-six one-star layers laid against the window (fixed), so the menu bar, toolbar and tab strip each show a different slice
+	   of the sky instead of the same strip three times. Tile widths are distinct primes and heights primes, so the combined repeat is
+	   far wider than any screen; star size and brightness vary. Generated once with a seeded random, then pasted. */
+	--ec-chrome-image: radial-gradient(0.9px 0.9px at 104px 15px, rgba(255,255,255,0.76) 50%, transparent 100%), radial-gradient(1.6px 1.6px at 256px 46px, rgba(255,255,255,0.94) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 153px 35px, rgba(255,255,255,0.84) 50%, transparent 100%), radial-gradient(1.2px 1.2px at 472px 56px, rgba(207,216,255,0.54) 50%, transparent 100%), radial-gradient(1.1px 1.1px at 64px 25px, rgba(190,210,255,0.53) 50%, transparent 100%), radial-gradient(0.9px 0.9px at 350px 12px, rgba(255,233,176,0.70) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 226px 64px, rgba(255,255,255,0.69) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 466px 24px, rgba(255,255,255,0.59) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 300px 68px, rgba(255,255,255,0.90) 50%, transparent 100%), radial-gradient(0.7px 0.7px at 421px 64px, rgba(255,255,255,0.52) 50%, transparent 100%), radial-gradient(0.9px 0.9px at 288px 50px, rgba(255,233,176,0.83) 50%, transparent 100%), radial-gradient(0.8px 0.8px at 160px 32px, rgba(255,255,255,0.59) 50%, transparent 100%), radial-gradient(1.8px 1.8px at 157px 42px, rgba(255,233,176,0.94) 50%, transparent 100%), radial-gradient(0.7px 0.7px at 431px 16px, rgba(255,233,176,0.86) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 547px 46px, rgba(190,210,255,0.86) 50%, transparent 100%), radial-gradient(1.1px 1.1px at 178px 11px, rgba(255,255,255,0.92) 50%, transparent 100%), radial-gradient(1.8px 1.8px at 29px 31px, rgba(190,210,255,0.93) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 39px 74px, rgba(255,255,255,0.62) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 700px 28px, rgba(255,255,255,0.84) 50%, transparent 100%), radial-gradient(1.7px 1.7px at 661px 14px, rgba(190,210,255,0.90) 50%, transparent 100%), radial-gradient(1.6px 1.6px at 282px 40px, rgba(255,255,255,0.99) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 75px 19px, rgba(207,216,255,0.60) 50%, transparent 100%), radial-gradient(0.8px 0.8px at 287px 3px, rgba(190,210,255,0.78) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 373px 29px, rgba(255,255,255,0.66) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 313px 26px, rgba(207,216,255,0.82) 50%, transparent 100%), radial-gradient(1.2px 1.2px at 114px 41px, rgba(255,233,176,0.82) 50%, transparent 100%);
+	--ec-chrome-image-size: 613px 79px, 421px 47px, 499px 73px, 691px 67px, 593px 61px, 373px 67px, 439px 79px, 643px 61px, 653px 79px, 463px 89px, 433px 89px, 307px 97px, 641px 53px, 467px 59px, 661px 67px, 659px 67px, 797px 59px, 317px 83px, 757px 73px, 743px 47px, 449px 67px, 443px 43px, 347px 89px, 773px 71px, 389px 83px, 359px 79px;
+	--ec-chrome-image-attach: fixed;
 	--ec-icon-stroke: 1.5;
 	/* The map (round 3). */
 	--ec-map-paper: #05060b;

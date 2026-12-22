@@ -74,7 +74,7 @@ if (isset($html_desc) && trim((string)$html_desc) !== '') :
 // Green, Arcade, Space or Prairie, kept in this browser alone: localStorage `lpn_theme` holds `light`, `dark`, `hc`,
 // `rounded`, `platinum`, `desktop`, `newspaper`, `amber`, `green`, `arcade`, `space` or `prairie`, and is `system` for System. A browser with NO key sees the
 // theme of the day (Task 824): the UTC weekday of (now minus 12 hours), so a day runs noon UTC to noon UTC; Sunday
-// Newspaper, Monday Desktop, Tuesday Prairie, Wednesday System, Thursday Platinum, Friday Rounded, Saturday Space,
+// Newspaper, Monday Desktop, Tuesday Prairie, Wednesday System, Thursday Platinum, Friday Rounded, Saturday Arcade (Tom, 2026-12-21; it was Space),
 // decided once at load (window.EC_NOW, milliseconds, is the test clock). Any pick, System included, stores the
 // key and ends the show. Anything else stored there is read as System, so a theme retired later strands nobody.
 // <html data-theme> carries the RESOLVED theme, the one css/engcalcs.css paints: System becomes light,
@@ -95,7 +95,7 @@ if ($type === 'EngCalcsApp') :
 	<script>(function(){var d=document.documentElement,w=window,mq=function(s){return w.matchMedia?w.matchMedia(s):null;},
 	qd=mq('(prefers-color-scheme: dark)'),qc=mq('(prefers-contrast: more)'),
 	T=['system','light','dark','hc','rounded','platinum','desktop','newspaper','amber','green','arcade','space','prairie'],K={dark:1,'hc-dark':1,amber:1,green:1,arcade:1,space:1},m=null,p=null,
-	D=['newspaper','desktop','prairie','system','platinum','rounded','space'],dy0=null;
+	D=['newspaper','desktop','prairie','system','platinum','rounded','arcade'],dy0=null;
 	function ok(t){return T.indexOf(t)>=0;}
 	function dy(n){var t=(typeof n==='number'?n:(typeof w.EC_NOW==='number'?w.EC_NOW:Date.now()));return D[new Date(t-432e5).getUTCDay()];}
 	function g(){if(m){return m;}try{var t=localStorage.getItem('lpn_theme');if(t===null){return dy0;}return ok(t)?t:'system';}catch(e){return dy0;}}
