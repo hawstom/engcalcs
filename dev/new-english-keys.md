@@ -66,7 +66,7 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### chore/roadmap-1222 (`08a364d3c`) — adds no English strings
 
-### chore/sprint-1222 (`21633c7d6`) — adds no English strings
+### chore/sprint-1222 (`d776fd55f`) — adds no English strings
 
 ### feat/criticality-outage (`3bf6e8af0`) — 10 new, 10 to read @@ NEEDS RULING
 
@@ -139,7 +139,7 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### feat/theme-arcade (`086e2c247`) — adds no English strings
 
-### feat/theme-shape (`57319ea90`) — adds no English strings
+### feat/theme-shape (`f60e1dfb8`) — adds no English strings
 
 ### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
 
