@@ -522,10 +522,11 @@ function openNet1() {
 		ok('the outage case runs from 0:00 on the network as stated (tank at its own 3 m, pattern and clock starts unmoved) to the end of the window, 10:00', seen[1].level === 3 && seen[1].dur === 36000 && seen[1].patStart === 0 && seen[1].clock === 0, JSON.stringify(seen[1]));
 		ok('the project\'s own controls are untouched (3:00 and 8:00) and one more closes the broken link\'s connector at 6:00 (21600 s)', seen[1].ctl === '10800,28800,21600', seen[1].ctl);
 		ok('the broken link stays in the case, with a connector behind it that is open until 6:00', seen[1].kept === true && seen[1].connOpen === true, JSON.stringify(seen[1]));
-		// Started at 0:00 there is nothing to close later: the connector is closed from the first step.
+		// Started at 0:00 the connector is still open in the input and a control at time 0 closes it: a connector closed in the
+		// input leaves junctions with no source before the run begins, which both engines refuse to start.
 		seen.length = 0;
 		await win(2, 0);
-		ok('begun at 0:00 the connector starts closed, with no timed control for it', seen[1].connOpen === false && seen[1].ctl === '10800,28800', JSON.stringify(seen[1]));
+		ok('begun at 0:00 the connector is open in the input and closes by a control at time 0', seen[1].connOpen === true && seen[1].ctl === '10800,28800,0', JSON.stringify(seen[1]));
 		// (g) The intact network's own no-supply check is read at the START of the window, not at 0:00: junction E has water until
 		// 3:00 and none (a head of minus millions) from then on, so it is left out of every case that begins at 4:00 and kept
 		// in one that begins at 0:00.

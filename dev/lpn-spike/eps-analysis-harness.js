@@ -325,7 +325,7 @@ async function sweepSelected(ids, when, extra) {
 			`link ${pick.id}: lowest pressure ${(ra.run.lowest.pressure).toFixed(5)} m at ${hh(ra.run.lowest.t)}; the independent timed-control run says ${ia.lowest.toFixed(5)} m at ${hh(ia.at)}`);
 		check(JSON.stringify(ra.run.emptyAt) === JSON.stringify(ia.empty), 'the tank-empty answer is the same as the independent run (' + JSON.stringify(ia.empty) + ')');
 		check(a.baselineRun.steps === 25, 'the nothing-broken baseline was judged over the same 25 steps');
-		check(noteText().indexOf('Each outage began at 6:00 and ended at 30:00 (duration in hours: 24). Reporting steps judged: 25.') >= 0, 'the note: "Each outage began at 6:00 and ended at 30:00 (duration in hours: 24). Reporting steps judged: 25."');
+		check(noteText().indexOf('Each outage began at 6:00 and ended at 30:00. Reporting steps judged (6:00 to 30:00): 25.') >= 0, 'the note: "Each outage began at 6:00 and ended at 30:00. Reporting steps judged (6:00 to 30:00): 25."');
 		check(noteText().indexOf('first') < 0 && noteText().indexOf('up to that time') < 0, 'the old "first N reporting steps" and "up to that time" wording is gone');
 		// a short outage, 2 hours from 6:00: judged on 6:00 to 8:00, not on the run's first 2 hours (which is what the older reading did)
 		L.critSet('outageHours', '2');
@@ -361,7 +361,7 @@ async function sweepSelected(ids, when, extra) {
 		const rc = c.byId[pick.id], ic = await independent(pick.id, 50 * 3600, 0);
 		check(c.window.end === 198000 && !c.window.extended && rc.run.steps === 6 && ic.steps === 6, 'blank duration: 50:00 to the end at 55:00, 6 steps');
 		check(Math.abs(rc.run.lowest.pressure - ic.lowest) < 1e-3 && rc.run.lowest.t === ic.at, 'blank duration: the lowest pressure is the independent run\'s (' + ic.lowest.toFixed(5) + ' m at ' + hh(ic.at) + ')');
-		check(noteText().indexOf('Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged: 6.') >= 0, 'the note: "Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged: 6."');
+		check(noteText().indexOf('Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged (50:00 to 55:00): 6.') >= 0, 'the note: "Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged (50:00 to 55:00): 6."');
 		L.critSet('outageHours', '0');
 		const c0 = await L.runcrit();
 		check(c0.window.end === 198000 && c0.byId[pick.id].run.steps === 6, '0 is the same as blank');
@@ -511,6 +511,43 @@ async function sweepSelected(ids, when, extra) {
 		}
 		EC.lpnTimeGoTo(0);
 		L.critSet('when', 'now'); L.critSet('scope', 'all'); L.critSet('outageHours', '24');
+	}
+
+	head('6g. CRITICALITY WHOLE RUN FROM 0:00 (Net2, every link, both engines; Perry 2026-12-22: five rows "gave no answer")');
+	{
+		open('Net2.lwn');
+		L.minPressureSet('20');
+		L.critSet('when', 'run'); L.critSet('scope', 'all');
+		const hh = (t) => EC.lpnFormatTime(t);
+		for (const eng of ['epanet', 'native']) {
+			L.setEngine(eng);
+			for (const hours of ['2', '', '0']) {
+				EC.lpnTimeGoTo(0);
+				L.critSet('outageHours', hours);
+				const set = await L.runcrit();
+				const bad = set.results.filter((r) => r.state === 'error');
+				check(set.ok && set.results.length === 40 && bad.length === 0 && set.window.start === 0,
+					`${eng}, from 0:00, duration "${hours}": all ${set.results.length} links solve, ${bad.length} give no answer ${bad.map((r) => r.id + ' ' + r.code).join(',')}`);
+				if (eng === 'epanet' && hours === '2') {
+					// the independent reading: EPANET run once with the link closed by a control at time 0, judged on 0:00 to 2:00
+					const m = L.assembleModel();
+					let worst = 0, n = 0;
+					for (const rec of set.results.filter((r) => !r.cutOff.length && r.run)) {
+						const m2 = Object.assign({}, m);
+						m2.time = Object.assign({}, m.time, { controls: (m.time.controls || []).concat([{ link: rec.id, condition: { kind: 'time', seconds: 0 }, action: { status: 'closed' } }]) });
+						const r = await EC.lpnEpanetRun(m2, {});
+						let lo = Infinity;
+						r.frames.filter((f) => f.t <= 7200).forEach((f) => m.nodes.forEach((x) => { if (x.type === 'junction' && f.pressures[x.id] < lo) { lo = f.pressures[x.id]; } }));
+						worst = Math.max(worst, Math.abs(lo - rec.run.lowest.pressure)); n++;
+					}
+					check(n > 10 && worst < 1e-3, `the ${n} links that cut nothing off: lowest pressure over 0:00 to 2:00 is the independent EPANET run's (worst difference ${worst.toExponential(2)} m)`);
+					check(set.byId['1'].cutOff.join() === '1', 'pipe 1 cuts off junction 1 only (' + set.byId['1'].cutOff.join() + ')');
+				}
+			}
+		}
+		L.setEngine('epanet');
+		EC.lpnTimeGoTo(0);
+		L.critSet('when', 'now'); L.critSet('outageHours', '24');
 	}
 
 	head('6d. CRITICALITY WHOLE RUN: PUMPS BEGIN IN THE STATUS THE INTACT RUN HAD (Munday well and tank, Tom 2026-12-22)');

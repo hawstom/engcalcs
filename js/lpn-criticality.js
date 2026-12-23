@@ -426,12 +426,14 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				to = null;
 				base.nodes.forEach(function (n) { if (n.id === l.to) { to = n; } });
 				x = { id: freshId('__cx'), type: 'junction', elev: to ? elevOf(to) : 0, demand: 0, demandBase: 0, demandPattern: null, demands: null, initQuality: 0 };
-				conn = { id: freshId('__cc'), type: 'pipe', from: x.id, to: l.to, diameter: 3, roughness: rough, length: 0.01, status: start > 0 ? 'open' : 'closed', k: 0 };
+				conn = { id: freshId('__cc'), type: 'pipe', from: x.id, to: l.to, diameter: 3, roughness: rough, length: 0.01, status: 'open', k: 0 };
 				base.nodes = base.nodes.concat([x]);
 				base.links = base.links.map(function (q) { return q === l ? Object.assign({}, l, { to: x.id }) : q; }).concat([conn]);
 				tm = Object.assign({}, base.time || {});
 				ctl = (tm.controls || []).slice();
-				if (start > 0) { ctl.push({ link: conn.id, condition: { kind: 'time', seconds: start }, action: { status: 'closed' } }); }
+				// At 0:00 too: a connector closed in the input would leave junctions with no source before the run begins, which
+				// both engines refuse to start; a control at time 0 closes it before the first solve in either.
+				ctl.push({ link: conn.id, condition: { kind: 'time', seconds: start }, action: { status: 'closed' } });
 				tm.controls = ctl;
 				base.time = tm;
 			}
