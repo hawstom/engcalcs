@@ -119,8 +119,10 @@ async function main() {
 			names.forEach((n) => {
 				const was = before[n], now = after[n];
 				if (CHANGED[n]) {
-					ok(label + ': ' + n + ' is the deliberate new value', !!now.c && JSON.stringify(now.c) === JSON.stringify(CHANGED[n]),
-						JSON.stringify(now) + ' wanted ' + JSON.stringify(CHANGED[n]) + ' (was ' + JSON.stringify(was) + ')');
+					// The looped page's frosted Light darkens its help "?" to #215a87 so it reads 4.5:1 over a translucent box (2026-12-22).
+					const want = (n === '--ec-help-ink' && label !== 'calculator page') ? [33, 90, 135, 1] : CHANGED[n];
+					ok(label + ': ' + n + ' is the deliberate new value', !!now.c && JSON.stringify(now.c) === JSON.stringify(want),
+						JSON.stringify(now) + ' wanted ' + JSON.stringify(want) + ' (was ' + JSON.stringify(was) + ')');
 					return;
 				}
 				const eq = was.c ? (!!now.c && was.c.every((v, i) => (i < 3 ? v === now.c[i] : Math.abs(v - now.c[i]) < 0.0015))) : was.raw === now.raw;
