@@ -12,8 +12,8 @@
                 "a pipe is filled most when every faucet is closed",
                 "the pipe carries the most load (flow) when taps are closed"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Shut-in pressure exceeds the maximum allowable pipe pressure. Pressure in a pipe is highest when every tap is closed. Also propose for dev/terms.md: \"tap\" = a service outlet on a branched line where water is withdrawn (not a faucet, not a screw thread)."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Shut-in pressure exceeds the maximum allowable pipe pressure. Pressure in a pipe is highest when every tap is closed. Terms proposal for Tom: \"tap\" = a service outlet on a branched line where water is withdrawn (not a faucet, not a screw thread)."
         },
         {
             "key": "bpn_p_static_tip",
@@ -25,8 +25,8 @@
                 "line = the whole branch from source to the end",
                 "line = the row of the table"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Shut-in pressure head: the pressure when every tap is closed, so the hydraulic grade is level at the water surface of the source. Measured at the downstream end of this branch, in the unit chosen for DS press, and compared with the maximum allowable pipe pressure."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Shut-in pressure head: the pressure when every tap is closed, so the hydraulic grade is level at the water surface of the source. Measured at the downstream end of this pipe line, in the unit chosen for DS press, and compared with the maximum allowable pipe pressure."
         },
         {
             "key": "lpn_field_meter_pipe_suggest",
@@ -38,8 +38,8 @@
                 "draw or drop the element here",
                 "serve = supply water (correct) or serve = process a request"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: The nearest element is {id}. Enter its ID here to connect this customer to it."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): The nearest element is {id}. Enter its ID here to connect this customer to it."
         },
         {
             "key": "lpn_field_meter_pipe_tip",
@@ -50,8 +50,8 @@
                 "another element's ID",
                 "another customer"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: The element that this customer's service connects to. Enter the ID of a different element here or in the Customers table to change it, or drag the connection point to a different element."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): The element that this customer's service connects to. Enter the ID of a different element here or in the Customers table to change it, or drag the connection point to a different element."
         },
         {
             "key": "lpn_field_text_attached",
@@ -63,8 +63,8 @@
                 "whether an element is attached (yes/no)",
                 "an element that was attached (past)"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Element attached to (or, for a field tip's parallel wording: \"Element this Text is attached to\")."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Attached to"
         },
         {
             "key": "lpn_guide_text_popup",
@@ -75,8 +75,8 @@
                 "label and pane update on their own",
                 "user must update them"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Shows the properties of the selected element, or of several selected elements. The box opens beside the selection or where it was last moved. An edited value changes the network at once, and the element's map label and the Tables pane update with it. Calculated results are shown as read-only rows and cannot be edited."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Shows the properties of the selected element, or of several selected elements. The box opens beside the selection or where it was last moved. An edited value changes the network at once, and the element's map label and the Tables pane update with it. Calculated results are shown as read-only rows and cannot be edited."
         },
         {
             "key": "lpn_guide_text_find_popup",
@@ -87,8 +87,8 @@
                 "press = key press",
                 "press = click a button"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: ... A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is clicked. To search, press Enter in the Query box or click the Find button."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Finds the elements that meet a condition, such as every pipe smaller than 8 in. or every junction below 40 psi, and can change one property on all of them in one operation. Use it to check a model before it is solved (a missing elevation, a diameter entered in the wrong unit), to list problem locations after it is solved (low pressure, high velocity), and to make one correction on many elements.\\n\\nThe What to search, Property, Condition, and Value lists build one condition and write it as a line of text in the Query box. The line can also be edited directly, and the lists follow it. A query that the lists cannot express, such as two conditions joined by OR, hides the lists until the Use the controls instead button is clicked. To search, press Enter in the Query box or click the Find button."
         },
         {
             "key": "lpn_guide_find_examples_def",
@@ -100,8 +100,8 @@
                 "name = be of the same kind",
                 "name = have the ID"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Both conditions must apply to the same kind of element: ..."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>Open the Net3 example to follow these. Pressure is in psi and velocity in ft/s.</p><table class=\"lpn-notes-table\"><tbody><tr><td><code>Everything.ID equal to '60'</code></td><td>Junction 60 and Pipe 60. A junction and a pipe can have the same ID, so an ID search under Everything can return more than one element.</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>Junctions 10, 40, 50, 20, and 153, lowest pressure first. Junction 10 is at -0.6 psi, a negative pressure that requires review.</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>Pipes 60, 125, 329, 123, and 149, highest velocity first. Pipe 60 carries 9.3 ft/s.</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>Junctions 10, 20, 40, and 50, and Pipes 60, 125, and 329: low pressures and high velocities in one list.</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>Junctions 10, 20, 40, and 50, the low pressures on high ground. Both conditions must apply to the same kind of element: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> matches nothing, because no element is both a junction and a pipe.</td></tr><tr><td><code>Pipe.Closed equal to 'closed'</code></td><td>Pipe 330, the one pipe that is closed in the Net3 file.</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>Nothing, as the file is distributed. With Pipe 247 closed (see Replace and Undo), Junctions 215, 217, 219, and 225: the junctions that a break on Pipe 247 would leave without supply. Repeating this for each pipe is a criticality analysis.</td></tr></tbody></table>"
         },
         {
             "key": "lpn_guide_find_replace_def",
@@ -112,8 +112,8 @@
                 "press = key press",
                 "press = click"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Use \"click\": ... and click the Replace button. ... Click the Change them button to apply the change, or Cancel. ... choose Closed in the Property to change list, choose Closed again in the New value list, and click Replace, then Change them ..."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>The <strong>Change what was found</strong> part of the box writes one property on every element the query found. Choose the property in the <strong>Property to change</strong> list, enter the new value in the <strong>New value</strong> box in the displayed unit, and click the <strong>Replace</strong> button. The box then states how many elements would change, not counting those that already have the new value. Click the <strong>Change them</strong> button to apply the change, or <strong>Cancel</strong>. One <strong>Undo</strong> reverses the whole replacement.</p><p>Example on Net1: <code>Pipe.Diameter below 10</code> finds Pipes 31, 122, 113, and 121. Choose <strong>Diameter</strong>, enter 10, and click <strong>Replace</strong>; the box shows \"Change 4 elements?\". Click <strong>Change them</strong> to set all four pipes to 10 in. One <strong>Undo</strong> returns them to 6 and 8 in.</p><p>Example on Net3: <code>Pipe.ID equal to '247'</code> finds Pipe 247. Choose <strong>Closed</strong> in the <strong>Property to change</strong> list, choose <strong>Closed</strong> again in the <strong>New value</strong> list, and click <strong>Replace</strong>, then <strong>Change them</strong>, to close the pipe for the connectivity example above. <strong>Undo</strong> opens it again.</p><p><strong>Replace</strong> requires one kind of element, so under Everything, first choose a kind of element in the <strong>What to search</strong> list. In a scenario other than Base, a replacement is stored in that scenario, as the same edit in <strong>Properties</strong> would be. Where Mapbox elevations are available, <strong>Elevation</strong> can be replaced from the Mapbox DEM instead of a typed value.</p>"
         },
         {
             "key": "lpn_guide_scn_marks_def",
@@ -125,8 +125,8 @@
                 "ringed = circled",
                 "ring = sound"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Its tip shows the alternative that holds it ... after a confirmation that states where the value goes ... Also propose for dev/terms.md: \"ring\" = a circle drawn around the element on the map (not a sound, not jewellery), \"override marker\"."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>On the map, an element that has an override in the open scenario is ringed in amber, and an element that inherits an override from a parent scenario or alternative is ringed with a dashed gray line. For demand, diameter, roughness, minor (local) loss coefficient, and length, a ring appears only while <strong>Settings</strong>, <strong>Symbology</strong>, <strong>Node labels</strong> or <strong>Link labels</strong> shows that value on the map; an override of any other property always has its ring. In <strong>Tables</strong>, a cell that holds a value set by the open scenario has the solid dot and the arrow described below at its left, and they work as they do in <strong>Properties</strong>. Its tip shows the alternative that holds it, as in Physical alt.: Larger main. <strong>Show scenarios</strong>, in the cell menu of a table, lists every element once for each scenario.</p><p>Each row of <strong>Properties</strong> that a scenario can override has a mark at its left. A solid dot means the open scenario overrides the value; click it to clear the override. An arrow over the solid dot pushes the override upward: click it, and after a confirmation that states where the value goes, it is cleared here and entered in the parent scenario. A hollow dot means the value is inherited; click it to make the value shown an override. A triangle means scenarios below this one override the value; click it to clear their overrides, after a confirmation. Beneath an overridden row is what Clear restores, as in Clear restores 18 in, the value in Base. The <strong>Settings</strong> box has the solid dot and the triangle only, because typing a value there is what makes an override.</p><p>To hide the rings, clear <strong>Show override markers on the map</strong> in <strong>Settings</strong>, <strong>Page</strong>, or choose <strong>Map</strong>, <strong>Clean map</strong>. Both are kept in this browser, not in the project. <strong>Tables</strong> marks overrides either way.</p> Terms proposal for Tom: \"ring\" = a circle drawn around the element on the map (not a sound, not jewellery); \"override marker\"."
         },
         {
             "key": "lpn_guide_scn_make_def",
@@ -137,8 +137,8 @@
                 "node and pipes become inactive",
                 "node becomes inactive and its pipes are deleted"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: ... It makes the element inactive in the open scenario, and when the element is a node, makes its pipes inactive too, and a message states this. ... Also for dev/terms.md: \"inactive\" = drawn but excluded from the solve (the Active property cleared), not broken or idle."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>With a scenario other than Base open, an edit to a value that scenarios can override is stored as an override in the open scenario, however it is made: typing in <strong>Properties</strong>, editing a cell in <strong>Tables</strong>, <strong>Replace</strong> in <strong>Find and replace</strong>, dragging a node or entering its coordinates, <strong>Morph</strong> (the new type is the override), or <strong>Paste properties to selection</strong>. A setting typed in the <strong>Settings</strong> box is stored as an override when scenarios can override that setting. Base is not changed. In Base, the same edits change the network itself and reach every scenario that has not overridden the value.</p><p><strong>Delete</strong> acts differently. In a scenario, <strong>Delete</strong> does not remove an element that exists in Base. It makes the element inactive in the open scenario, and when the element is a node, makes its pipes inactive too, and a message states this. The element is still in the drawing and in the other scenarios. An element drawn while a scenario is open is inactive in Base and active in that scenario, and <strong>Delete</strong> in that scenario removes it. Deleting an element in Base also deletes its overrides in every scenario, after a question that counts them. A Shape follows the same rule as an element. Customers belong to no scenario and are deleted outright.</p><p>The <strong>Override manager</strong> row of the <strong>Scenarios</strong> list opens a list of every override of the open scenario by category, each beside the inherited value it replaces. A time series graph on the map that the scenario opened, moved, or changed is a row of its own. Check rows and click <strong>Clear selected overrides</strong>, click <strong>Clear override</strong> in one row, or click <strong>Clear all overrides</strong>. Each value then returns to the inherited value, and <strong>Undo</strong> reverses it. Select an ID in the list to go to the element on the map. The dot in <strong>Properties</strong> and the <strong>Clear override</strong> row in the cell menu of <strong>Tables</strong> clear one override at a time.</p> Terms proposal for Tom: \"inactive\" = drawn but excluded from the solve (the Active property cleared), not broken or idle."
         },
         {
             "key": "lpn_guide_cmp_byasset_def",
@@ -149,8 +149,8 @@
                 "sign = plus or minus",
                 "read = interpreted by the viewer"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: The sign of a flow shows only the direction the solver assumed for the pipe; it is useful outside the solver only to show whether a flow changed direction between scenarios. ... is taken at the time step on screen ..."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>Below the table, <strong>Results by element</strong> lists one row per element of the type chosen in <strong>Element type</strong>, with one column for each checked result in each scenario, for example the pressure at every junction in Base, Max day, and Peak hour. A scenario with a total run time is taken at the time step on screen, or at its last time step if its run ends sooner, and each heading shows the time read. A scenario that cannot be solved keeps blank columns and a note that says why, and a scenario that did not converge is marked (not converged) in its headings. Copy puts the table on the clipboard as tab-separated text, ready to paste into a spreadsheet. <strong>Download CSV</strong> saves the same table as a file. Both carry the units in the headings and the numbers in full, without the rounding shown in the box. The sign of a flow shows only the direction the solver assumed for the pipe; it is useful outside the solver only to show, in this table, whether a flow changed direction between scenarios.</p>"
         },
         {
             "key": "lpn_guide_lib_scn_def",
@@ -161,8 +161,8 @@
                 "names = calls by name",
                 "names = refers to by ID"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: A control or rule that refers to an element that is inactive in the open scenario is ignored in that scenario's run, and the Libraries box lists it. One that refers to an element the project does not have is also ignored, with a warning."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>The <strong>Libraries</strong> are the same in every scenario. A scenario can point an element at a different curve, pipe type, fittings list, or pattern, which is an override of that element, but the contents of an item are not overridden. An edit to a pattern, curve, pipe type, or fittings list changes it for every scenario, whichever scenario is open. The same is true of a control set: a scenario chooses which control set it uses, but an edit to the controls and rules inside a set changes that set for every scenario that runs it. The default demand pattern is a setting rather than an item, and a scenario can have its own.</p><p>A control or rule that refers to an element that is inactive in the open scenario is ignored in that scenario's run, and the <strong>Libraries</strong> box lists it. One that refers to an element the project does not have is also ignored, with a warning.</p>"
         },
         {
             "key": "lpn_guide_set_where_def",
@@ -173,8 +173,8 @@
                 "the row says Saved in this browser on its own label",
                 "the row is saved in this browser by itself"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Everything is saved with the project except the settings under Page and one row in Solver, Show the run progress box, which is marked Saved in this browser on the row itself."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>The list at the left of the box jumps to a section or a sub-heading. The sections are <strong>Symbology</strong> (<strong>Node labels</strong>, <strong>Node colors</strong>, <strong>Link labels</strong>, <strong>Link colors</strong>, <strong>Customer</strong>, and <strong>All</strong>), <strong>Map</strong>, <strong>Page</strong>, <strong>Elements</strong> (<strong>ID prefixes</strong>, <strong>Values</strong>, and <strong>Custom properties</strong>), <strong>Calculation</strong> (<strong>Solver</strong>, <strong>Units</strong>, <strong>Time</strong>, <strong>Hydraulics</strong>, <strong>Energy</strong>, and <strong>Quality</strong>), and <strong>Credits</strong>. Each sub-heading states whether its settings are <strong>Saved with the project</strong> or <strong>Saved in this browser</strong>. Everything is saved with the project except the settings under <strong>Page</strong> and one row in <strong>Solver</strong>, <strong>Show the run progress box</strong>, which is marked <strong>Saved in this browser</strong> on the row itself.</p><p>The <strong>Settings</strong> tab in <strong>Tables</strong> lists the same settings as rows, with their <strong>Category</strong> and <strong>Value</strong>, so a setting can also be found and audited there.</p>"
         },
         {
             "key": "lpn_guide_map_del_def",
@@ -185,8 +185,8 @@
                 "a message appears that nothing is selected",
                 "the Delete key prints the word"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Delete or Backspace deletes the selection, except while typing in a field, where the key edits the field's text. With nothing selected, Delete shows a message that nothing is selected, and Backspace does nothing. ..."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): <p>Delete or Backspace deletes the selection, except while typing in a field, where the key edits the field's text. With nothing selected, Delete shows a message that nothing is selected, and Backspace does nothing. One <strong>Undo</strong> reverses the deletion of several elements. In a scenario other than Base, Delete does not remove an element that exists in Base; the <strong>Scenario manager</strong> entry describes what it does.</p>"
         },
         {
             "key": "lpn_guide_cr_case_def",
@@ -198,8 +198,8 @@
                 "tank is not a source",
                 "loss = head loss"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. ... A junction left with no open path to a reservoir or a supply junction is cut off: ... (delete \"or tank\" in the first sentence if the intent is that a tank is not a source). A link whose removal leaves a junction with demand ... A junction already below the Lowest pressure allowed with nothing broken is not counted against any link, and the summary states how many there are."
+            "disposition": "dismissed",
+            "resolution": "Dismissed (orchestrator, 2026-12-22): rewritten on feat/criticality-outage, which changes what a tank is in criticality; revisit after that branch merges. Kept proposal: For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. ... A junction left with no open path to a reservoir or a supply junction is cut off: ... (delete \"or tank\" in the first sentence if the intent is that a tank is not a source). A link whose removal leaves a junction with demand ... A junction already below the Lowest pressure allowed with nothing broken is not counted against any link, and the summary states how many there are."
         },
         {
             "key": "lpn_guide_cr_example_def",
@@ -210,8 +210,8 @@
                 "out = inactive in the model",
                 "out = broken physically"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: ... Four of the 13 links drop a junction below 116 psi when they are made inactive: ... (Align the tank wording with the tank rule above.)"
+            "disposition": "dismissed",
+            "resolution": "Dismissed (orchestrator, 2026-12-22): rewritten on feat/criticality-outage, which changes what a tank is in criticality; revisit after that branch merges. Kept proposal: ... Four of the 13 links drop a junction below 116 psi when they are made inactive: ... (Align the tank wording with the tank rule above.)"
         },
         {
             "key": "lpn_guide_how_popup",
@@ -222,8 +222,8 @@
                 "select an element, or select some text",
                 "select an element or a Text item"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Properties opens when you select an element or a Text item."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Properties opens when you select an element or a Text item."
         },
         {
             "key": "lpn_units_convert_drawn",
@@ -235,8 +235,8 @@
                 "Keep = a button",
                 "reads = interprets"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Pipe lengths, tank diameters, and the wall coefficient stay as typed, because the drawing is in the Length unit. The Keep button reinterprets those numbers in the new unit. To convert them together with the drawing, choose File, Convert as."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Pipe lengths, tank diameters, and the wall coefficient stay as typed, because the drawing is in the Length unit. The Keep button reinterprets those numbers in the new unit. To convert them together with the drawing, choose File, Convert as."
         },
         {
             "key": "lpn_units_scn_settings",
@@ -247,8 +247,8 @@
                 "settings that scenarios hold",
                 "settings that configure scenarios"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Settings overridden in scenarios"
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Settings overridden in scenarios"
         },
         {
             "key": "lpn_field_pump_power",
@@ -260,8 +260,8 @@
                 "power = power supply",
                 "power = authority"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Keep \"Pump power\". Propose for dev/terms.md: \"power\" = the rate of energy a pump adds to the water, in kW or hp (EPANET Power); not electrical supply, not strength."
+            "disposition": "dismissed",
+            "resolution": "Dismissed (orchestrator, 2026-12-22): \"Pump power\" is EPANET's term. Terms proposal for Tom: \"power\" = the rate of energy a pump adds to the water, in kW or hp (EPANET Power); not electrical supply, not strength."
         },
         {
             "key": "lpn_tool_zoom_selection_tip",
@@ -273,8 +273,8 @@
                 "zoom the view",
                 "fit = healthy"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Zoom the map so that the selected elements fill the map window. Select one or more elements first."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Zoom the map so that the selected elements fill the map window. Select one or more elements first."
         },
         {
             "key": "lpn_georef_confirm",
@@ -286,8 +286,8 @@
                 "here = the point just chosen",
                 "permanent = cannot be undone"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Place the model at this location on the map? Elements can still be dragged one at a time afterwards. Continuing converts all the coordinates at once and cannot be undone here. To get the old coordinates back, close this project without saving and open the original project."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Place the model at this location on the map? Elements can still be dragged one at a time afterwards. Continuing converts all the coordinates at once. To get the old coordinates back, close this project without saving and open the original project."
         },
         {
             "key": "lpn_pane_toggle_tip",
@@ -298,8 +298,8 @@
                 "a table and graphs for every kind",
                 "one table, graphs for each kind"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Show or hide the pane below the map. It holds a table for each kind of element, and graphs."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Show or hide the pane below the map. It holds a table for each kind of element, and graphs."
         },
         {
             "key": "lpn_tables_menu_tip",
@@ -310,8 +310,8 @@
                 "one table per kind",
                 "tables as a feature"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: View and edit elements in tables in the bottom pane."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): View and edit elements in tables in the bottom pane."
         },
         {
             "key": "lpn_replace_scope",
@@ -322,8 +322,8 @@
                 "pick the kind to change values of",
                 "pick the kind to change values for"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Choose one kind of element above. Replace changes values on that kind only."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Choose one kind of element above. Replace changes values on that kind only."
         },
         {
             "key": "lpn_ts_tip",
@@ -334,8 +334,8 @@
                 "over time",
                 "for all simulations"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Graph the results for one or more elements over an extended period simulation."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Graph the results for one or more elements over an extended period simulation."
         },
         {
             "key": "lpn_ts_none",
@@ -346,8 +346,8 @@
                 "press = key",
                 "press = click"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Nothing to graph yet. Select elements on the map and click Add selected."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Nothing to graph yet. Select elements on the map and click Add selected."
         },
         {
             "key": "lpn_inp_drop_valve",
@@ -358,8 +358,8 @@
                 "no GPV or PBV element exists",
                 "no such element is drawn"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: If this string is still reachable: These valves are described by a curve or by a fixed pressure drop, which this network editor cannot hold. They were imported as open pipes ... (else delete the key; flagged for Tom)."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): These valves are described by a curve or by a fixed pressure drop, which this page could not hold when they were imported. They were imported as open pipes, so the network remains connected, but pressure and flow are not controlled at those locations."
         },
         {
             "key": "lpn_inpup_lead",
@@ -371,8 +371,8 @@
                 "where = which project",
                 "where = which place on the map"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Choose the scenario to import this EPANET file into.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Choose where to import this EPANET file: into a new project, or into this project.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
         },
         {
             "key": "lpn_gjup_lead",
@@ -383,8 +383,8 @@
                 "where = which scenario",
                 "where = which place"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Choose the scenario to import this GeoJSON file into.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Choose where to import this GeoJSON file: into a new project, or into this project.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
         },
         {
             "key": "lpn_inpup_how",
@@ -395,8 +395,8 @@
                 "unique = only one exists",
                 "unique = present in only one side"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: In this project, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): In this project, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged."
         },
         {
             "key": "lpn_mode_delete",
@@ -407,8 +407,8 @@
                 "select = highlight, then delete",
                 "select = click and it is gone"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Mode: Delete. Click an element on the map to remove it."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Mode: Delete. Click an element on the map to delete it."
         },
         {
             "key": "lpn_tip_select",
@@ -419,8 +419,8 @@
                 "second Esc after any action",
                 "second Esc after first Esc deselecting the tool"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Use this mode to select, move, and drag elements and Text items on the map, or to pan the map. This is the default mode. Press Esc once to cancel the action in progress; press Esc again to clear the selection."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Use this mode to select, move, and drag elements and Text items on the map, or to pan the map. This is the default mode. Press Esc once to cancel the action in progress; press Esc again to clear the selection."
         },
         {
             "key": "lpn_settings_apply_to_all_tip",
@@ -431,8 +431,8 @@
                 "prefix prepended to existing ID",
                 "prefix replaces the old one"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Every element of this kind that is already drawn has the prefix of its ID replaced by this text. Each one keeps the number at the end of its ID. An ID that does not end in a number is not changed."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Every element of this kind that is already drawn has the prefix of its ID replaced by this text. Each one keeps the number at the end of its ID. An ID that does not end in a number is not changed."
         },
         {
             "key": "lpn_confirm_apply_prefix",
@@ -443,8 +443,8 @@
                 "rename n elements",
                 "rename the elements numbered n"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Rename {n} elements so that their IDs start with {prefix}? Each one keeps the number at the end of its ID."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Rename {n} elements so that their IDs start with {prefix}? Each one keeps the number at the end of its ID."
         },
         {
             "key": "lpn_cp_remove_tip",
@@ -456,8 +456,8 @@
                 "design table = a CAD drawing table",
                 "file = .inp file"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Remove this custom property from the project's list of custom properties. Values already entered on elements stay in the project, and return if a property with the same key is defined again. (Check key = the property's ID text.)"
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Remove this custom property from the list of custom properties. Values already entered on elements stay in the project, and return if a property with the same key is defined again."
         },
         {
             "key": "lpn_field_active_tip",
@@ -468,8 +468,8 @@
                 "on/off = in network or out",
                 "on/off = open or closed"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Clear this box to leave the element on the drawing but out of the network: it is drawn gray and the solver ignores it. In a scenario, this is how a pipe is made active or inactive."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Clear this box to leave the element on the drawing but out of the network: it is drawn gray and the solver ignores it. In a scenario this is how a pipe is made active or inactive."
         },
         {
             "key": "lpn_scncmp_menu_tip",
@@ -480,8 +480,8 @@
                 "table copies itself",
                 "table can be copied"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: A table of scenarios with the number of overrides, the lowest pressure, and the highest velocity of each, and a table of results by element that can be copied to a spreadsheet."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): A table of scenarios with the number of overrides, the lowest pressure, and the highest velocity of each, and a table of results by element that can be copied to a spreadsheet"
         },
         {
             "key": "lpn_crit_summary",
@@ -493,8 +493,8 @@
                 "assets = any element",
                 "assets = financial assets"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Links that leave demand unserved, a junction without a supply, or a junction below {pressure} when out of service ({n} of {total})."
+            "disposition": "dismissed",
+            "resolution": "Dismissed (orchestrator, 2026-12-22): rewritten on feat/criticality-outage, which changes what a tank is in criticality; revisit after that branch merges. Kept proposal: Links that leave demand unserved, a junction without a supply, or a junction below {pressure} when out of service ({n} of {total})."
         },
         {
             "key": "lpn_file_import_survey_tip",
@@ -505,8 +505,8 @@
                 "named = called by name",
                 "named = listed in a report"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you check Read the description as field codes, and every row that is skipped is reported. Coordinates are read in the coordinate system this project already uses, whether or not it is georeferenced."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Read a list of surveyed points from a text file and make one junction at each point, taking the new-element settings for everything the file does not state. No pipes are drawn unless you check Read the description as field codes, and every row that is skipped is reported. Coordinates are read in the coordinate system this project already uses, whether or not it is georeferenced."
         },
         {
             "key": "lpn_dxfnet_note_layer_unknown",
@@ -517,8 +517,8 @@
                 "code and an alternative follow",
                 "an alternative may follow"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: These layer names begin with {prefix} but are not followed by an element code that this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, or CUST) and then an alternative, so nothing on them was read."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): These layer names begin with {prefix} but are not followed by an element code that this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, or CUST) and then an alternative, so nothing on them was read."
         },
         {
             "key": "lpn_file_export_dxf_tip",
@@ -530,8 +530,8 @@
                 "attributes = qualities",
                 "nodes, pipes, pumps all blocks"
             ],
-            "disposition": "open",
-            "resolution": "PROPOSED: Download this network for AutoCAD and other CAD programs. Nodes are written as block references with a symbol, pipes, pumps, and valves are written as polylines, and every element carries its ID and property values, in the project units, as block attributes. Propose for dev/terms.md: \"block\" and \"attribute\" = AutoCAD terms (keep the CAD program's own wording in each language)."
+            "disposition": "english",
+            "resolution": "English rewritten (orchestrator, 2026-12-22): Download this network for AutoCAD and other CAD programs. Nodes are written as symbol blocks; pipes, pumps, and valves are written as polylines; and every element carries its ID and property values, in the project units, as block attributes. Terms proposal for Tom: \"block\" and \"attribute\" = AutoCAD terms (keep the CAD program's own wording in each language)."
         }
     ]
 }
