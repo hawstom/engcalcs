@@ -283,7 +283,7 @@ $ec_lang['ws_weirCoefficient']='Weir coefficient, C<sub>w</sub>';
 $ec_lang['ws_notes_heading']='Notes';
 $ec_lang['ws_notes_we_term']='Weir Equation';
 $ec_lang['ws_notes_cw_term']='Weir coefficient';
-$ec_lang['ws_notes_cw_def']='C<sub>w</sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with metres and cubic metres per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1/20 and 1/2 of the crest length in the flow direction.';
+$ec_lang['ws_notes_cw_def']='C<sub>w</sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1/20 and 1/2 of the crest length in the flow direction.';
 // Weir Flow Irregular. See ws_ for missing text.
 $ec_lang['wi_menu']='Weir Flow Irregular';
 $ec_lang['wi_main_title']='Free Online Segmented, Variable Depth, Irregular Weir Flow Calculator';
