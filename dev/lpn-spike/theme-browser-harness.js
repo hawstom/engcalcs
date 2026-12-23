@@ -186,7 +186,7 @@ async function main() {
 	const checkRing = async (label, page) => {
 		for (const [what, sel] of [['Play', '.lpn-transport-btn[data-icon="play"], #lpn_toolbar_run .lpn-transport-btn:nth-of-type(3)'], ['Go to start', '#lpn_toolbar_run .lpn-transport-btn'], ['the time step drop-down', '#lpn_toolbar select'], ['the speed drop-down', '#lpn_toolbar select:nth-of-type(2), #lpn_toolbar_run select:last-of-type']]) {
 			const r = await ringOf(page, sel);
-			ok(label + ': ' + what + ' shows a clear focus ring', !!r && r.vis && r.style === 'solid' && r.width === '2px' && r.color === r.acc, JSON.stringify(r));
+			ok(label + ': ' + what + ' shows a clear focus ring', !!r && r.vis && r.style === 'solid' && r.width === '3px' && r.color === r.acc, JSON.stringify(r));
 		}
 	};
 
@@ -392,7 +392,7 @@ async function main() {
 			await b.openMenu('file');
 			await b.settle(300);
 			const pop = await b.page.evaluate(() => { const p = document.getElementById('lpn_menu_popup'); return p ? getComputedStyle(p).backgroundColor : null; });
-			ok('2. a menu popup opens dark', pop === DARK_BG, String(pop));
+			ok('2. a menu popup opens dark', pop === DARK_BG || pop === 'rgba(30, 31, 34, 0.88)', String(pop));
 			await shot(b.page, 'menu-open-dark.png');
 			await b.closeMenu();
 			await b.reload();

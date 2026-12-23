@@ -81,10 +81,12 @@ if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); }
 const LIGHT = { face: 'sans-serif', size: '16px', menuCase: 'none', menuCaps: 'normal', menuWeight: '400', btnRadius: '5px',
 	boxRadius: '6px', boxFrame: '1px solid', shadow: 'some', titleCase: 'none', tabsRule: '1px solid', iconStroke: 2,
 	iconCap: 'round', picture: 'none', glow: 'none' };
+const DESKTOP_SHAPE = { face: '-apple-system', size: '15px', menuWeight: '500', btnRadius: '7px', boxRadius: '12px', iconStroke: 1.6 };
 const DESIGN = {
-	light: {},
-	dark: {},
-	hc: { boxRadius: '0px', boxFrame: '2px solid', shadow: 'none', tabsRule: '2px solid', iconStroke: 2.5 },
+	// Desktop's shape (Tom, 2026-12-22): Light and Dark take all of it; High contrast the face and corners only.
+	light: DESKTOP_SHAPE,
+	dark: DESKTOP_SHAPE,
+	hc: { face: '-apple-system', btnRadius: '7px', boxRadius: '12px', boxFrame: '2px solid', shadow: 'none', tabsRule: '2px solid', iconStroke: 2.5 },
 	rounded: { face: '-apple-system', menuWeight: '500', btnRadius: '999px', boxRadius: '14px', iconStroke: 1.75 },
 	platinum: { boxRadius: '0px', face: 'Charcoal', size: '14px', menuWeight: '700', btnRadius: '2px', iconStroke: 1.75, iconCap: 'square', titlePicture: 'some' },
 	desktop: { face: '-apple-system', size: '15px', menuWeight: '500', btnRadius: '7px', boxRadius: '12px', iconStroke: 1.6, frosted: true },
@@ -240,13 +242,27 @@ async function main() {
 					ok(t + ': ' + k + ' is ' + want[k], got[k] === want[k], 'got ' + JSON.stringify(got[k]) + (k === 'face' ? ' (' + got.faceFull + ')' : ''));
 				});
 				if (t === 'light') { lightGot = got; }
-				if (t !== 'light' && t !== 'dark' && lightGot) {
+				if (t !== 'light' && t !== 'dark' && t !== 'desktop' && lightGot) {
 					const differ = KEYS.filter((k) => got[k] !== lightGot[k]);
 					ok(t + ': differs from Light in at least three design properties beyond colour (' + differ.join(', ') + ')', differ.length >= 3);
 				}
 				if (t === 'desktop') {
 					ok('desktop: the boxes and the menu bar are frosted (a blur of what is behind them)', /blur/.test(got.frost) && /blur/.test(got.chromeFrost), got.frost + ' / ' + got.chromeFrost);
 					ok('desktop: a frosted box\'s words read at 4.5:1 even over black or the network\'s ink behind it (' + got.frostWorst.toFixed(2) + ')', got.frostWorst >= 4.5);
+				} else if (t === 'light' || t === 'dark') {
+					ok(t + ': the boxes and the menu bar are frosted, as Desktop\'s are', /blur/.test(got.frost) && /blur/.test(got.chromeFrost), got.frost + ' / ' + got.chromeFrost);
+					ok(t + ': a frosted box\'s words read at 4.5:1 even over black or the network\'s ink behind it (' + got.frostWorst.toFixed(2) + ')', got.frostWorst >= 4.5);
+					// The chrome is translucent too: its words over the worst backdrop (pure black and pure white), not the page's flat colour.
+					const ch = await s.page.evaluate(() => {
+						const parse = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); const q = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [q[0], q[1], q[2], q.length > 3 ? q[3] : 1]; };
+						const lum = (c) => { const f = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+						const bar = getComputedStyle(document.getElementById('lpn_menubar')), item = getComputedStyle(document.querySelector('.lpn-menubar-item'));
+						const bg = parse(bar.backgroundColor), ink = lum(parse(item.color));
+						const worst = [0, 255].map((u) => { const l = lum([0, 1, 2].map((i) => bg[i] * bg[3] + u * (1 - bg[3]))); return (Math.max(l, ink) + 0.05) / (Math.min(l, ink) + 0.05); });
+						return Math.min(worst[0], worst[1]);
+					});
+					ok(t + ': the chrome\'s words read at 4.5:1 over a black or a white backdrop (' + ch.toFixed(2) + ')', ch >= 4.5);
+					console.log('  info ' + t + ': frosted frame text ' + got.frostWorst.toFixed(2) + ':1, chrome text worst backdrop ' + ch.toFixed(2) + ':1');
 				} else {
 					ok(t + ': nothing is frosted', got.frost === 'none' && got.chromeFrost === 'none', got.frost);
 				}
@@ -315,8 +331,8 @@ async function main() {
 				await s.settle(500);
 				const mp = await s.page.evaluate(readMap);
 				if (t === 'light') {
-					ok('light: the map draws what it always drew (white paper, #1a6faf network, #333 lettering on a white halo, sans-serif)',
-						mp.paper === 'rgb(255, 255, 255)' && mp.asset === 'rgb(26, 111, 175)' && mp.label === 'rgb(51, 51, 51)' && mp.halo === 'rgb(255, 255, 255)' && /^sans-serif$/.test(mp.face), JSON.stringify(mp).slice(0, 300));
+					ok('light: the map draws what it always drew (white paper, #1a6faf network, #333 lettering on a white halo, in the computer\'s interface face)',
+						mp.paper === 'rgb(255, 255, 255)' && mp.asset === 'rgb(26, 111, 175)' && mp.label === 'rgb(51, 51, 51)' && mp.halo === 'rgb(255, 255, 255)' && /^-apple-system/.test(mp.face), JSON.stringify(mp).slice(0, 300));
 				}
 				ok(t + ': the map\'s paper, network ink, lettering and halo are the theme\'s map tokens',
 					mp.paper === mp.wantPaper && mp.asset === mp.wantAsset && mp.label === mp.wantLabel && mp.halo === mp.wantHalo, JSON.stringify(mp).slice(0, 300));
@@ -328,7 +344,7 @@ async function main() {
 				}
 				const darkMap = ['dark', 'amber', 'green', 'arcade', 'space'].indexOf(t) >= 0;
 				ok(t + ': the map\'s paper is ' + (darkMap ? 'dark' : 'light') + ' (luminance ' + mp.paperLum.toFixed(3) + ')', darkMap ? mp.paperLum < 0.1 : mp.paperLum > 0.8);
-				const wantFace = (['light', 'dark', 'hc'].indexOf(t) >= 0) ? 'sans-serif' : got.face;
+				const wantFace = got.face;
 				ok(t + ': the map\'s lettering is set in ' + wantFace + ', at 16 px, with no glow', mp.face.split(',')[0].replace(/"/g, '').trim() === wantFace && mp.size === '16px' && mp.glow === 'none', mp.face);
 				ok(t + ': a label reads at ' + need + ':1 on its halo (' + mp.onHalo.toFixed(2) + ') and on the paper (' + mp.onPaper.toFixed(2) + ')', mp.onHalo >= need && mp.onPaper >= need);
 				const own = await s.page.evaluate(() => { const n = document.querySelector('#lpn_canvas .lpn-node'); const was = n.style.color; n.style.color = 'rgb(200, 0, 0)'; const st = getComputedStyle(n).stroke; n.style.color = was; return st; });

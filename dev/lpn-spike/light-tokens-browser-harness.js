@@ -127,8 +127,10 @@ async function main() {
 				if (eq) { same++; }
 				ok(label + ': ' + n + ' is unchanged', eq, 'was ' + JSON.stringify(was) + ', now ' + JSON.stringify(now));
 			});
+			// The looped-network page's Light is frosted since Desktop's shape (2026-12-22): its chrome is translucent grey.
+			const wantOf = (n) => (n === '--ec-chrome-bg' && label !== 'calculator page') ? [236, 236, 238, 0.82] : ADDED[n];
 			Object.keys(ADDED).forEach((n) => ok(label + ': new token ' + n + ' has its stated light value',
-				!!after[n].c && JSON.stringify(after[n].c) === JSON.stringify(ADDED[n]), JSON.stringify(after[n])));
+				!!after[n].c && JSON.stringify(after[n].c) === JSON.stringify(wantOf(n)), JSON.stringify(after[n])));
 			console.log('  ' + label + ': ' + same + ' of ' + (names.length - Object.keys(CHANGED).length) + ' tokens identical to ' + BASE_SHA.slice(0, 9) +
 				', ' + Object.keys(CHANGED).length + ' changed on purpose, ' + Object.keys(ADDED).length + ' added');
 		};
@@ -145,7 +147,7 @@ async function main() {
 			compare('Light chosen', await s.page.evaluate(resolveAll, allNames));
 			// The chrome surface is the one place "better" #1 shows: the menu bar, toolbar and tab strip.
 			const chrome = await s.page.evaluate(() => ['lpn_menubar', 'lpn_toolbar', 'lpn_tabs'].map((id) => getComputedStyle(document.getElementById(id)).backgroundColor));
-			ok('the menu bar, toolbar and tab strip sit on the chrome surface', chrome.every((c) => /238, 241, 245|0\.933333 0\.945098 0\.960784/.test(c)), JSON.stringify(chrome));
+			ok('the menu bar, toolbar and tab strip sit on the chrome surface', chrome.every((c) => /236, 236, 238/.test(c)), JSON.stringify(chrome));
 			await s.page.evaluate(() => window.ecTheme.set('system'));
 			await s.goto('Manning-Pipe-Flow.php');
 			const attr = await s.page.evaluate(() => document.documentElement.getAttribute('data-theme'));

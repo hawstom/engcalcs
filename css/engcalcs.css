@@ -942,6 +942,44 @@
 	--ec-map-marquee: #0062cc;
 	--ec-map-font: var(--ec-font-ui);
 }
+/* THE DESKTOP SHAPE FOR THE FOUR DEFAULT THEMES (Tom, 2026-12-22: he prefers Desktop's shape). Light, Dark and
+   High contrast (both palettes) take the computer's own interface face and Desktop's corners; Light and Dark
+   take the rest of the shape too (frosted chrome and boxes, hairline frame, layered shadow, one blue accent
+   they already have), each in its own colours. High contrast takes the face and the corners ONLY: no
+   translucency, no blur, no softened border, its heavy rules and focus ring stay. Written once, here. Desktop
+   keeps its own block above, untouched. A calculator page carries no data-theme and stays as it was. */
+:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"],
+:root[data-theme="hc"], .ec-theme-card[data-theme="hc"], :root[data-theme="hc-dark"], .ec-theme-card[data-theme="hc-dark"] {
+	--ec-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--ec-btn-radius: 7px;
+	--ec-radius-scale: 2;
+	--ec-box-radius: 12px;
+	--ec-map-font: var(--ec-font-ui);
+}
+:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
+	--ec-font-size: .9375rem;
+	--ec-menu-weight: 500;
+	--ec-title-weight: 600;
+	--ec-box-blur: saturate(180%) blur(20px);
+	--ec-chrome-blur: saturate(180%) blur(20px);
+	--ec-tabs-rule: 1px solid var(--ec-border);
+	--ec-focus-w: 3px;
+	--ec-icon-stroke: 1.6;
+}
+:root[data-theme="light"], .ec-theme-card[data-theme="light"] {
+	--ec-chrome-bg: rgba(236, 236, 238, .82);
+	--ec-box-bg: rgba(255, 255, 255, .86);
+	--ec-box-border: 1px solid rgba(0, 0, 0, .14);
+	--ec-box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 2px 6px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .16);
+}
+/* Dark frosted: a dark translucent surface (the chrome's own #22262e, the page's own #1e1f22), a light hairline
+   and a deeper shadow, so the frosting reads on a dark page and the words stay at 4.5:1 over anything behind. */
+:root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
+	--ec-chrome-bg: rgba(34, 38, 46, .92);
+	--ec-box-bg: rgba(30, 31, 34, .88);
+	--ec-box-border: 1px solid rgba(255, 255, 255, .16);
+	--ec-box-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 2px 6px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .5);
+}
 /* NEWSPAPER (Task 811, round 2): an evocation of a broadsheet of record. Newsprint paper and black ink,
    the serif a newspaper set its columns in, small capitals on the menu bar, capital headlines on the box
    titles, double rules where a page would have them (under the tab strip, round every box), no
@@ -1355,6 +1393,7 @@
    plain translucent one with the drawing showing through the words, so Desktop's boxes and chrome go solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	:root[data-theme="desktop"], .ec-theme-card[data-theme="desktop"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-gray-eee); }
+	:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-gray-eee); }
 }
 /* THE DESIGN TOKENS AT WORK (Task 811, round 2). The page's text size and glow, and the corners of every box.
    In Light each of these is what the page always drew (1rem, no glow, square boxes). THE MAP IS THE DRAWING,
