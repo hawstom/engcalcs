@@ -221,7 +221,7 @@ async function sweepSelected(ids, when, extra) {
 			if (n.type === 'junction' && f.pressures[n.id] < lo) { lo = f.pressures[n.id]; at = f.t; }
 		}));
 		check(rec.run.emptyAt === null && want.t === null, 'outage of link 11: no tank empties');
-		check(Math.abs(rec.run.lowest.pressure - lo) < 1e-9 && rec.run.lowest.t === at, `  and its lowest pressure over the run is the independent run's (${(lo / 0.703070).toFixed(2)} psi at ${EC.lpnFormatTime(at)})`);
+		check(Math.abs(rec.run.lowest.pressure - lo) < 1e-4 && rec.run.lowest.t === at, `  and its lowest pressure over the run is the independent run's (${(lo / 0.703070).toFixed(2)} psi at ${EC.lpnFormatTime(at)}; difference ${Math.abs(rec.run.lowest.pressure - lo).toExponential(2)} m, the connector's head loss)`);
 	}
 	{
 		// OUTAGE DURATION (Sue, Tom 2026-12-21): a tank counts as a source only for the first N hours of the run.
@@ -338,6 +338,13 @@ async function sweepSelected(ids, when, extra) {
 		check(s0.window.start === 0 && s0.window.end === 7200 && Math.abs(s0.byId[pick.id].run.lowest.pressure - s6.byId[pick.id].run.lowest.pressure) > 0.01,
 			`2 hours from 0:00 is another answer (${s0.byId[pick.id].run.lowest.pressure.toFixed(4)} m), so the start time matters`);
 		L.critSet('outageHours', '24');
+		// the built-in solver gives the same answer as EPANET for the same outage (6:00, 24 hours)
+		L.setEngine('native');
+		EC.lpnTimeGoTo(6 * 3600);
+		const an = await L.runcrit();
+		L.setEngine('epanet');
+		check(an.ok && an.byId[pick.id].run.steps === 25 && Math.abs(an.byId[pick.id].run.lowest.pressure - ra.run.lowest.pressure) < 1e-2,
+			`the built-in solver gives the same outage (6:00 for 24 hours): lowest ${an.byId[pick.id].run.lowest.pressure.toFixed(4)} m against EPANET's ${ra.run.lowest.pressure.toFixed(4)} m`);
 		// (b) begins at 50:00, lasts 24 hours: runs past the 55:00 end
 		EC.lpnTimeGoTo(50 * 3600);
 		check(EC.lpnTimeNow() === 50 * 3600, 'the clock is at 50:00');
@@ -369,6 +376,54 @@ async function sweepSelected(ids, when, extra) {
 		L.critSet('outageHours', '24');
 		L.critSet('scope', 'all');
 		// leave the page as the next section expects it: Net3 open, its run held
+		open('Net3.lwn');
+		L.setEngine('epanet');
+		EC.lpnTimeRunNow();
+		await wait(3000);
+	}
+
+	head('6e. CRITICALITY WHOLE RUN: A START BETWEEN REPORTING STEPS, A REPORT START AFTER IT, AND A RULE WITH UNITS');
+	{
+		const hh = (t) => EC.lpnFormatTime(t);
+		// the sweep as the page calls it, and the independent reading: the same model run once by EPANET with a timed control
+		const sweepOf = (model, id, T, hours) => EC.lpnCriticalitySweep(model, {
+			solve: (m) => EC.lpnEpanetRun(m, {}).then((run) => EC.lpnEpsRunResult(run, m)),
+			links: [id], minPressure: 0, outageHours: hours, startSeconds: T });
+		async function indep(model, id, T, hours, pumpId) {
+			const m = Object.assign({}, model), dur = model.time.times.duration, endS = hours > 0 ? T + hours * 3600 : dur;
+			m.time = Object.assign({}, model.time, { times: Object.assign({}, model.time.times, { duration: Math.max(endS, dur) }),
+				controls: (model.time.controls || []).concat([{ link: id, condition: { kind: 'time', seconds: T }, action: { status: 'closed' } }]) });
+			const r = await EC.lpnEpanetRun(m, {});
+			const win = r.frames.filter((f) => f.t >= T && f.t <= endS);
+			let lo = Infinity;
+			m.nodes.filter((n) => n.type === 'junction').forEach((n) => win.forEach((f) => { if (f.pressures[n.id] < lo) { lo = f.pressures[n.id]; } }));
+			return { steps: win.length, lowest: lo, first: win[0] && win[0].t, pump: pumpId && win[0] ? win[0].statuses[pumpId] : undefined };
+		}
+		open('Net2.lwn');
+		L.setEngine('epanet');
+		const n2 = L.assembleModel();
+		// (c) 2:30 is between hourly reporting steps: the window is judged from the first step after it, 3:00
+		let a = await sweepOf(n2, '15', 9000, 3), ia = await indep(n2, '15', 9000, 3);
+		check(a.ok && a.byId['15'].run.steps === 3 && ia.steps === 3 && ia.first === 10800, 'a start at 2:30, between steps, for 3 hours: judged on 3:00, 4:00 and 5:00 (3 steps; the independent run says ' + ia.steps + ' from ' + hh(ia.first) + ')');
+		check(Math.abs(a.byId['15'].run.lowest.pressure - ia.lowest) < 1e-3, `  and the lowest pressure is the independent run's (${a.byId['15'].run.lowest.pressure.toFixed(4)} m against ${ia.lowest.toFixed(4)} m)`);
+		// (c) Report Start 2:00 with the outage beginning at 1:00: no report frame exists at or before the start
+		const nr = Object.assign({}, n2, { time: Object.assign({}, n2.time, { times: Object.assign({}, n2.time.times, { reportStart: 7200 }) }) });
+		a = await sweepOf(nr, '15', 3600, 4); ia = await indep(nr, '15', 3600, 4);
+		check(a.ok && a.byId['15'].run.steps === ia.steps && ia.steps === 4 && ia.first === 7200, `Report Start 2:00 and an outage from 1:00 for 4 hours: ${a.byId['15'].run.steps} steps from 2:00 (independent run: ${ia.steps})`);
+		check(Math.abs(a.byId['15'].run.lowest.pressure - ia.lowest) < 1e-3, `  and the lowest pressure is the independent run's (${a.byId['15'].run.lowest.pressure.toFixed(4)} m against ${ia.lowest.toFixed(4)} m), the tank at its real level at 1:00, not at 0:00`);
+		// (f) a rule that waits for "10 HOURS" on Munday's pump, the outage beginning at 12:00, after the rule's time
+		open('Community-well-tank.lwn');
+		L.setEngine('epanet');
+		const mu = L.assembleModel();
+		const blocks = EC.lpnRuleParse(['RULE TenHours', 'IF SYSTEM TIME >= 10 HOURS', 'THEN PUMP WP-1 STATUS IS CLOSED', 'PRIORITY 5']);
+		check(blocks.length === 1 && blocks[0].ok, 'the rule "IF SYSTEM TIME >= 10 HOURS" is read');
+		const withRule = Object.assign({}, mu, { rules: [EC.lpnRuleConvert(blocks[0], (v) => v, null)] });
+		const run0 = await EC.lpnEpanetRun(withRule, {});
+		const pumpAfter = run0.frames.filter((f) => f.t >= 12 * 3600).map((f) => f.statuses['WP-1']);
+		check(run0.ok && pumpAfter.length > 0 && pumpAfter.every((x) => x === 'closed'), 'with that rule the pump is closed from 12:00 on (' + pumpAfter.length + ' steps), so the rule acted on the units (10 HOURS)');
+		const b = await sweepOf(withRule, 'L-1', 12 * 3600, 3), ib = await indep(withRule, 'L-1', 12 * 3600, 3, 'WP-1');
+		check(b.ok && b.byId['L-1'].run.steps === 4 && ib.steps === 4 && ib.pump === 'closed', 'pipe L-1 out from 12:00 for 3 hours: 4 steps, the pump closed at the start in the independent run');
+		check(Math.abs(b.byId['L-1'].run.lowest.pressure - ib.lowest) < 1e-2, `  and the lowest pressure (within EPANET's own convergence, 1 cm, with the pump toggling) is the independent run's (${b.byId['L-1'].run.lowest.pressure.toFixed(4)} m against ${ib.lowest.toFixed(4)} m)`);
 		open('Net3.lwn');
 		L.setEngine('epanet');
 		EC.lpnTimeRunNow();
@@ -415,13 +470,13 @@ async function sweepSelected(ids, when, extra) {
 		L.setSelectionList([{ kind: 'link', id: pid }]);
 		// spy on the engine: the case model's status of the pump, and the first frame the case returns
 		const real = EC.lpnTimeRunModel, spy = [];
+		let curT = 0;
 		EC.lpnTimeRunModel = function (m, o) {
-			const wp = m.links.find((l) => l.id === 'WP-1');
-			return real(m, o).then((run) => { spy.push({ dur: m.time.times.duration, status: wp && wp.status, first: run.frames && run.frames[0] && run.frames[0].statuses['WP-1'] }); return run; });
+			return real(m, o).then((run) => { const f = run.frames && run.frames.find((x) => x.t === curT); spy.push({ dur: m.time.times.duration, startT: m.time.times.startClock || 0, atStart: f && f.statuses['WP-1'], hasConn: m.links.some((l) => /^__crit_c/.test(l.id)) }); return run; });
 		};
 		try {
 			for (const [label, T, want] of [['ON', onT, 'open'], ['OFF', offT, 'closed']]) {
-				EC.lpnTimeGoTo(T);
+				EC.lpnTimeGoTo(T); curT = T;
 				check(EC.lpnTimeNow() === T, `the clock is at ${hh(T)}, pump ${label} in the intact run`);
 				spy.length = 0;
 				L.critSet('outageHours', '3');
@@ -429,7 +484,7 @@ async function sweepSelected(ids, when, extra) {
 				const rec = set.byId[pid], ind = await independent(pid, T, 3);
 				const caseRun = spy[spy.length - 1];
 				check(pumpAt(T) === want && ind.pump0 === want, `pump ${label}: the intact run and the independent run both have the pump ${want} at ${hh(T)}`);
-				check((caseRun.status || 'open') === want && caseRun.first === want, `pump ${label}: the outage case starts with the pump ${caseRun.status || 'open (no status stated)'} and its first frame says ${caseRun.first}`);
+				check(caseRun.atStart === want && caseRun.startT === 0 && caseRun.hasConn, `pump ${label}: the outage case runs from 0:00 and has the pump ${caseRun.atStart} at ${hh(T)}, when the outage begins`);
 				check(rec.run.steps === 4 && ind.steps === 4 && Math.abs(rec.run.lowest.pressure - ind.lowest) < 1e-3,
 					`pump ${label}: pipe ${pid} out from ${hh(T)} for 3 hours: lowest ${rec.run.lowest.pressure.toFixed(4)} m, the independent timed-control run says ${ind.lowest.toFixed(4)} m`);
 				check(set.window.start === T && set.window.end === T + 3 * 3600, `pump ${label}: the window is ${hh(T)} to ${hh(T + 3 * 3600)}`);

@@ -247,12 +247,13 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   outageHours  how long the outage lasts, hours; 0 or omitted: no limit, every tank counts as a source.
 	 *                A positive N: a whole run is judged only up to N hours, and at one instant a tank counts
 	 *                only if its volume above the minimum level over its outflow in the case is N hours or more.
-	 *   startSeconds a whole run only: the time, in seconds into the run, at which each outage BEGINS. The intact
-	 *                network runs normally from 0:00 to then; the link is out from then for `outageHours` (blank or 0:
-	 *                to the end of the run), and every reporting step in that window is judged. A window that ends
-	 *                after the run's own end extends the run (the patterns repeat). `solve` is then called with a
-	 *                model whose `time.times` says where and how long, and its frames carry the run's own clock.
-	 *                Omitted: the older reading, the first N hours of the run's frames.
+	 *   startSeconds a whole run only: the time, in seconds into the run, at which each outage BEGINS. Each case runs
+	 *                from 0:00 on the network as the project states it, with the broken link taken out at that time
+	 *                (closed by a timed control on a connector in series with it), and every reporting step from then
+	 *                to the end of the outage is judged. `outageHours` blank or 0: to the end of the run. A window
+	 *                that ends after the run's own end extends the run (the patterns repeat). `solve` is called with
+	 *                a model whose `time.times.duration` is the end of the window. Omitted: the older reading, the
+	 *                first N hours of the run's frames.
 	 *   onProgress   function({ done, total, id, result }) after every asset.
 	 *   skipDeadEnds true: a link whose removal cuts off any junction (or other node) that the intact
 	 *                network reaches is NOT solved and is not in `results`. That is a bridge with no
@@ -277,7 +278,6 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// Null: the legacy reading, the judgement clipped to `outageHours` from the run's first frame.
 			start = (typeof opts.startSeconds === 'number' && isFinite(opts.startSeconds) && opts.startSeconds >= 0) ? opts.startSeconds : null,
 			windowEnd = Infinity,
-			startFrame = null,
 			simEnd = 0,
 			baseGood = null,
 			baseNoSupply = [],
@@ -323,10 +323,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			if (!reach0[n.id]) { drop0[n.id] = true; if (isJunction[n.id]) { baseCut++; } }
 		});
 
-		function belowIn(result, m) {
+		function belowIn(result, m, skip) {
 			var out = [];
 			m.nodes.forEach(function (n) {
 				var p = result.pressures ? result.pressures[n.id] : undefined;
+				if (skip && skip.indexOf(n.id) >= 0) { return; }
 				if (isJunction[n.id] && typeof p === 'number' && isFinite(p) && p < minPressure && p > NO_SOURCE_P) {
 					out.push({ id: n.id, pressure: p });
 				}
@@ -347,109 +348,50 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return frames.filter(function (f) { return f.t - t0 <= horizon; });
 		}
 		var windowed = start !== null || horizon !== Infinity;
-		// A copy of the model that begins at `T` seconds into the run: tanks start at the levels they had then, the
-		// pattern and clock starts move on by T, timed controls count from T, and the run lasts `dur` seconds.
-		// Hours as EPANET reads a time: 6, 6.5, 6:30 or 6:30:15 (a bare number is hours). NaN when it is anything else.
-		function hoursOfText(t) {
-			var w = String(t).trim(), a;
-			if (/^\d+(\.\d*)?$/.test(w)) { return +w; }
-			a = /^(\d+):(\d+)(?::(\d+))?$/.exec(w);
-			return a ? (+a[1] + (+a[2]) / 60 + (+(a[3] || 0)) / 3600) : NaN;
-		}
-		function clockText(sec) {
-			var h = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = Math.round(sec % 60);
-			return h + ':' + (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
-		}
-		// A rule's SYSTEM TIME condition counts from the start of the run, so it moves back by T like a timed control.
-		// A moment already past reads as 0, and a "before" or "equal" test of a past moment can no longer be true.
-		function shiftRules(rules, T) {
-			return rules.map(function (r) {
-				if (!r || !Array.isArray(r.clauses)) { return r; }
-				return Object.assign({}, r, { clauses: r.clauses.map(function (c) {
-					var v, n;
-					if (!c || c.object !== 'SYSTEM' || c.attr !== 'TIME' || c.part !== 'cond') { return c; }
-					v = hoursOfText(c.valueText) * 3600;
-					if (!isFinite(v)) { return c; }
-					n = v - T;
-					if (n >= 0) { return Object.assign({}, c, { valueText: clockText(n) }); }
-					return /^(<|<=|=|BELOW|IS)$/.test(String(c.rel).toUpperCase())
-						? Object.assign({}, c, { rel: '<', valueText: '0:00:00' })
-						: Object.assign({}, c, { valueText: '0:00:00' });
-				}) });
-			});
-		}
-		function withTimes(m, T, dur, frame) {
-			var levels = frame && frame.levels;
-			var out = Object.assign({}, m), tm = Object.assign({}, m.time || {}), times = Object.assign({}, tm.times || {});
-			times.duration = dur;
-			if (T > 0) {
-				times.patternStart = (times.patternStart > 0 ? times.patternStart : 0) + T;
-				times.startClock = (times.startClock > 0 ? times.startClock : 0) + T;
-				times.reportStart = 0;
-				if (Array.isArray(tm.controls)) {
-					tm.controls = tm.controls.reduce(function (acc, c) {
-						if (c && c.condition && c.condition.kind === 'time') {
-							if (!(c.condition.seconds >= T)) { return acc; }
-							acc.push(Object.assign({}, c, { condition: Object.assign({}, c.condition, { seconds: c.condition.seconds - T }) }));
-						} else { acc.push(c); }
-						return acc;
-					}, []);
-				}
-				if (Array.isArray(m.rules) && m.rules.length) { out.rules = shiftRules(m.rules, T); }
-				if (levels) {
-					out.nodes = m.nodes.map(function (n) {
-						return (n.type === 'tank' && typeof levels[n.id] === 'number') ? Object.assign({}, n, { level: levels[n.id] }) : n;
-					});
-				}
-				// Every pump and valve begins in the status the intact run had at T, which carries what an earlier control
-				// or rule did; a pump's speed too, where the engine reports it (the built-in solver does).
-				if (frame && (frame.statuses || frame.pumpSettings)) {
-					out.links = m.links.map(function (l) {
-						var st = frame.statuses ? frame.statuses[l.id] : undefined, sp = frame.pumpSettings ? frame.pumpSettings[l.id] : undefined, c = null;
-						if (l.status !== 'cv') {
-							if (st === 'closed' && l.status !== 'closed') { c = { status: 'closed' }; }
-							else if (st === 'open' && l.status === 'closed') { c = { status: 'open' }; }
-						}
-						if (l.type === 'pump' && typeof sp === 'number' && isFinite(sp) && typeof l.speed === 'number' && sp !== l.speed) { c = Object.assign(c || {}, { speed: sp }); }
-						return c ? Object.assign({}, l, c) : l;
-					});
-				}
-			}
-			tm.times = times;
+		// WHERE A WHOLE RUN'S OUTAGE BEGINS: every run starts at 0:00 on the network as the project states it, so tanks,
+		// pumps, valves, settings, rules, quality and mixing are exactly what the intact run had at the start time, in
+		// either engine, with nothing copied from a report frame. The broken link is taken out AT the start time.
+		// The run lasts until the end of the window (past the simulation's own end where the window runs past it).
+		function runEnd() { return windowEnd < Infinity ? Math.max(windowEnd, start) : Math.max(simEnd, start); }
+		function withDuration(m, dur) {
+			var out = Object.assign({}, m), tm = Object.assign({}, m.time || {});
+			tm.times = Object.assign({}, tm.times || {}, { duration: dur });
 			out.time = tm;
 			return out;
 		}
-		// The caller's solve for a whole run that begins at `start`. The intact network runs from 0:00 to the end of the
-		// window and its tank levels at `start` are kept; an outage case then runs from `start` alone, on those levels,
-		// and its frames are put back on the run's own clock.
-		function solveWindow(m, baseline) {
-			var T = start, dur = windowEnd < Infinity ? Math.max(windowEnd, T) : Math.max(simEnd, T), m2;
-			if (baseline) {
-				return Promise.resolve(opts.solve(withTimes(m, 0, dur, null))).then(function (r) {
-					var f, i;
-					if (r && r.frames) {
-						for (i = 0; i < r.frames.length; i++) { if (r.frames[i].t <= T) { f = r.frames[i]; } }
-						if (f) { startFrame = f; }
-					}
-					return r;
-				});
-			}
-			m2 = withTimes(m, T, dur - T, startFrame);
-			return Promise.resolve(opts.solve(m2)).then(function (r) {
-				var out;
-				if (!r || !r.frames) { return r; }
-				out = Object.assign({}, r, { frames: r.frames.map(function (f) { return Object.assign({}, f, { t: f.t + T }); }) });
-				if (r.stopped && typeof r.stopped.t === 'number') { out.stopped = Object.assign({}, r.stopped, { t: r.stopped.t + T }); }
-				return out;
-			});
+		// The case model for breaking link `id` at the start time: the intact network with nothing left out but what the
+		// intact run leaves out (`dropped`), the broken link kept, and a short wide connector in series with it that
+		// closes at the start time. Closing the connector rather than the link itself means a control or rule of the
+		// project on the broken link, which may name it, cannot open it again. The connector adds no head loss
+		// worth reading (0.01 m of a 3 m pipe) and its junction has no demand.
+		function windowCase(id, dropped) {
+			var base = caseModel(model, model.links, dropped), l, k, x, conn, tm, ctl, rough;
+			for (k = 0; k < base.links.length; k++) { if (base.links[k].id === id) { l = base.links[k]; break; } }
+			if (!l) { return withDuration(base, runEnd()); }   // it touches a junction the intact run leaves out: nothing to break
+			rough = base.method === 'dw' ? 0.0001 : (base.method === 'mn' || base.method === 'cm' ? 0.013 : 140);
+			x = { id: '__crit_x' + id, type: 'junction', elev: 0, demand: 0, demandBase: 0, demandPattern: null, demands: null, initQuality: 0 };
+			base.nodes.forEach(function (n) { if (n.id === l.to) { x.elev = n.elev || 0; } });
+			conn = { id: '__crit_c' + id, type: 'pipe', from: x.id, to: l.to, diameter: 3, roughness: rough, length: 0.01, status: start > 0 ? 'open' : 'closed', k: 0 };
+			base.nodes = base.nodes.concat([x]);
+			base.links = base.links.map(function (q) { return q === l ? Object.assign({}, l, { to: x.id }) : q; }).concat([conn]);
+			tm = Object.assign({}, base.time || {});
+			ctl = (tm.controls || []).slice();
+			if (start > 0) { ctl.push({ link: conn.id, condition: { kind: 'time', seconds: start }, action: { status: 'closed' } }); }
+			tm.controls = ctl;
+			base.time = tm;
+			return withDuration(base, runEnd());
 		}
-		function callSolve(m, baseline) {
-			return start === null ? Promise.resolve(opts.solve(m)) : solveWindow(m, !!baseline);
+		// The first frame of the window (the one at the start time), where a run's first frame is 0:00.
+		function windowFirst(frames) {
+			var i;
+			if (start === null) { return frames[0]; }
+			for (i = 0; i < frames.length; i++) { if (frames[i].t >= start) { return frames[i]; } }
+			return frames[0];
 		}
 		// The caller's solve, with a whole run's one-answer summary (lowest pressures, convergence) read from the
 		// frames inside the outage only, so what happens after N hours is judged nowhere.
 		function solveClipped(m, baseline) {
-			return callSolve(m, baseline).then(function (r) {
+			return Promise.resolve(opts.solve(start !== null && baseline ? withDuration(m, runEnd()) : m)).then(function (r) {
 				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f;
 				if (!windowed || !r || !r.frames) { return r; }
 				fr = clip(r.frames);
@@ -467,7 +409,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				return Object.assign({}, r, { frames: r.frames, pressures: pressures, pressureHour: hour, converged: r.ok === false ? r.converged : !bad });
 			});
 		}
-		function runDigest(r, m) {
+		function runDigest(r, m, skip) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
 			out.emptyAt = tankEmptyAt(fr, m, baseEmpty);
 			if (r.stopped && !(r.stopped.t > (start !== null ? windowEnd : horizon))) {
@@ -480,7 +422,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				f = fr[i];
 				any = false;
 				for (j = 0; j < m.nodes.length; j++) {
-					if (!isJunction[m.nodes[j].id]) { continue; }
+					if (!isJunction[m.nodes[j].id] || (skip && skip.indexOf(m.nodes[j].id) >= 0)) { continue; }
 					p = f.pressures ? f.pressures[m.nodes[j].id] : undefined;
 					if (typeof p !== 'number' || !isFinite(p)) { continue; }
 					// **THE LOWEST PRESSURE IS READ BEFORE A TANK EMPTIES.** EPANET closes an empty tank, and a
@@ -527,7 +469,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
 					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
 					// tank leaves later has its own account (`run.emptyAt`).
-					var at = r.frames ? (r.frames[0] && r.frames[0].pressures) : r.pressures;
+					var at = r.frames ? (windowFirst(r.frames) && windowFirst(r.frames).pressures) : r.pressures;
 					m.nodes.forEach(function (n) {
 						var p = at ? at[n.id] : undefined;
 						if (isJunction[n.id] && typeof p === 'number' && p <= NO_SOURCE_P) { found.push(n.id); }
@@ -585,6 +527,29 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return good;
 		}
 
+		// A case of a whole run that begins at `start`: the whole network from 0:00 with the broken link closed at the start
+		// time. Junctions it leaves with no water are the walk's `cut`; the solve may find more, read at the start step
+		// (where nothing has emptied), and those are cut off like the rest. Neither is judged for a pressure, because
+		// both engines print a number for a junction nobody can supply that is not a pressure.
+		function solveWindowed(id, cut) {
+			var dropped = {}, m;
+			Object.keys(drop0).forEach(function (k) { dropped[k] = true; });
+			Object.keys(baseNoSource).forEach(function (k) { dropped[k] = true; });
+			m = windowCase(id, dropped);
+			solves++;
+			return solveOnce(function (mm) { return solveClipped(mm, false); }, m).then(function (r) {
+				var extra = [], f;
+				if (r && !badResult(r) && r.frames) {
+					f = windowFirst(clip(r.frames));
+					model.nodes.forEach(function (n) {
+						var p = f && f.pressures ? f.pressures[n.id] : undefined;
+						if (isJunction[n.id] && !dropped[n.id] && cut.indexOf(n.id) < 0 && typeof p === 'number' && (p <= NO_SOURCE_P || p >= 1e6)) { extra.push(n.id); }
+					});
+				}
+				return { r: r, m: m, extra: extra };
+			});
+		}
+
 		function breakOne(id) {
 			var links, reach, drop = {}, cut = [], unserved = 0, noSupply, rec;
 			rec = { id: id };
@@ -614,7 +579,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			unservedOver(rec, cut);
 			if (noSupply.length) { rec.noSupply = noSupply; }
 			Object.keys(baseNoSource).forEach(function (nid) { drop[nid] = true; });
-			return solveDropping(links, drop, false).then(function (o) {
+			return (start !== null ? solveWindowed(id, cut) : solveDropping(links, drop, false)).then(function (o) {
 				var r = o.r, m = o.m, bad;
 				if (!r) {
 					rec.below = [];
@@ -641,8 +606,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					rec.issues = bad.issues;
 					return rec;
 				}
-				rec.below = belowIn(r, m).filter(function (b) { return !baseBelow[b.id]; });
-				if (r.frames) { rec.run = runDigest(r, m); }
+				rec.below = belowIn(r, m, cut).filter(function (b) { return !baseBelow[b.id]; });
+				if (r.frames) { rec.run = runDigest(r, m, cut); }
 				rec.code = CODES.OK;
 				rec.state = (cut.length || noSupply.length || rec.below.length || (rec.run && (rec.run.emptyAt || rec.run.stoppedAt))) ? STATES.IMPACT : STATES.NONE;
 				return rec;

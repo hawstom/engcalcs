@@ -89164,7 +89164,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				critRun = null;
 				setNotice(pc.lpn_ff_err_solve || 'The solver reported an error and gave no answer.');
 			} else {
-				if (whole) { set.wholeRun = (set.baselineRun && set.baselineRun.steps) || 1 }
+				if (whole) { set.wholeRun = (set.baselineRun && set.baselineRun.steps) || 1; }
 				critRun = set;
 			}
 			rebuildCriticalityReport();

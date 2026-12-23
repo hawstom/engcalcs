@@ -506,7 +506,7 @@ function openNet1() {
 		const seen = [];
 		const eng = (m) => {
 			const tk = m.nodes.find((n) => n.type === 'tank'), t = m.time.times;
-			seen.push({ level: tk && tk.level, dur: t.duration, patStart: t.patternStart || 0, clock: t.startClock || 0, ctl: (m.time.controls || []).map((c) => c.condition.seconds).join() });
+			seen.push({ kept: m.links.some((l) => l.id === 'AB'), connOpen: m.links.some((l) => /^__crit_c/.test(l.id) && l.status === 'open'), level: tk && tk.level, dur: t.duration, patStart: t.patternStart || 0, clock: t.startClock || 0, ctl: (m.time.controls || []).map((c) => c.condition.seconds).join() });
 			const frames = [];
 			for (let s = 0; s <= t.duration; s += 3600) { frames.push({ t: s, pressures: { A: 30, B: 30, E: 30 }, converged: true, levels: { T: Math.max(0, (tk ? tk.level : 1) - 0.5 * s / 3600) }, demands: {} }); }
 			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
@@ -519,23 +519,33 @@ function openNet1() {
 		const q = await win(4, 6 * 3600);
 		ok('begins at 6:00, lasts 4 hours: window 6:00 to 10:00, 5 steps judged, baseline over the same 5', q.window.start === 21600 && q.window.end === 36000 && !q.window.extended && q.baselineRun.steps === 5 && q.byId.AB.run.steps === 5, JSON.stringify(q.window));
 		ok('the intact network ran from 0:00 to 10:00 with the tank at its own start level', seen[0].level === 3 && seen[0].dur === 36000 && seen[0].patStart === 0, JSON.stringify(seen[0]));
-		ok('the outage case starts at 6:00 on the level the intact run had then (3 m less 0.5 m an hour for 6 hours = 0 m), lasts 4 hours, clock and pattern start moved on', seen[1].level === 0 && seen[1].dur === 14400 && seen[1].patStart === 21600 && seen[1].clock === 21600, JSON.stringify(seen[1]));
-		ok('a timed control before 6:00 is dropped and one after it counts from the start (8:00 becomes 2:00 = 7200 s)', seen[1].ctl === '7200', seen[1].ctl);
-		// Status and rules carried across the start: the pump was closed by 6:00 in the intact frames, and a rule that waits for
-		// SYSTEM TIME 8:00 must wait for 2:00 into the case.
-		const seen2 = [];
-		const eng2 = (m) => {
-			seen2.push({ status: (m.links.find((l) => l.id === 'RA') || {}).status, rule: m.rules && m.rules[0].clauses[0].valueText, ruleLate: m.rules && m.rules[1].clauses[0] });
-			const r = eng(m);
-			r.frames.forEach((f) => { f.statuses = { RA: 'closed', AB: 'open' }; });
-			return r;
+		ok('the outage case runs from 0:00 on the network as stated (tank at its own 3 m, pattern and clock starts unmoved) to the end of the window, 10:00', seen[1].level === 3 && seen[1].dur === 36000 && seen[1].patStart === 0 && seen[1].clock === 0, JSON.stringify(seen[1]));
+		ok('the project\'s own controls are untouched (3:00 and 8:00) and one more closes the broken link\'s connector at 6:00 (21600 s)', seen[1].ctl === '10800,28800,21600', seen[1].ctl);
+		ok('the broken link stays in the case, with a connector behind it that is open until 6:00', seen[1].kept === true && seen[1].connOpen === true, JSON.stringify(seen[1]));
+		// Started at 0:00 there is nothing to close later: the connector is closed from the first step.
+		seen.length = 0;
+		await win(2, 0);
+		ok('begun at 0:00 the connector starts closed, with no timed control for it', seen[1].connOpen === false && seen[1].ctl === '10800,28800', JSON.stringify(seen[1]));
+		// (g) The intact network's own no-supply check is read at the START of the window, not at 0:00: junction E has water until
+		// 3:00 and none (a head of minus millions) from then on, so it is left out of every case that begins at 4:00 and kept
+		// in one that begins at 0:00.
+		const nodesE = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), node('E', 'junction', 2)];
+		const linksE = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B'), lk('BE', 'B', 'E'), lk('RE', 'R', 'E')];
+		const modelE = { nodes: nodesE, links: linksE, time: { times: { duration: 8 * 3600 } } };
+		const seenE = [];
+		const engE = (m) => {
+			seenE.push(m.nodes.map((n) => n.id).join(''));
+			const frames = [];
+			for (let t = 0; t <= m.time.times.duration; t += 3600) {
+				frames.push({ t, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (n.id === 'E' && t >= 3 * 3600) ? -1e7 : 30 }))), converged: true, levels: {}, demands: {} });
+			}
+			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
 		};
-		const mkRule = (name, text, rel) => ({ name, ok: true, lines: [], nodes: [], links: [], clauses: [{ part: 'cond', ok: true, join: 'IF', object: 'SYSTEM', id: null, attr: 'TIME', rel: rel || '>=', kind: 'none', value: null, valueText: text }] });
-		const modelR = Object.assign({}, modelT, { rules: [mkRule('R1', '8:00'), mkRule('R2', '4', '<')] });
-		await E.lpnCriticalitySweep(modelR, { solve: eng2, links: ['AB'], minPressure: 0, outageHours: 2, startSeconds: 6 * 3600 });
-		ok('the pump begins the case in the status the intact run had at 6:00 (closed)', seen2[1].status === 'closed', JSON.stringify(seen2[1].status));
-		ok('a rule on SYSTEM TIME 8:00 becomes 2:00 into the case', seen2[1].rule === '2:00:00', seen2[1].rule);
-		ok('a rule that asks for TIME below 4:00 can no longer be true once 6:00 has passed: it becomes "below 0"', seen2[1].ruleLate.rel === '<' && seen2[1].ruleLate.valueText === '0:00:00', JSON.stringify(seen2[1].ruleLate));
+		const runE = (st) => { seenE.length = 0; return E.lpnCriticalitySweep(modelE, { solve: engE, links: ['AB'], minPressure: 0, outageHours: 2, startSeconds: st }); };
+		await runE(4 * 3600);
+		ok('begun at 4:00, the junction the intact run leaves without water at 4:00 is left out of the case', seenE.length > 1 && !/E/.test(seenE[seenE.length - 1].replace('__crit_xAB', '')), seenE.join(' | '));
+		await runE(0);
+		ok('begun at 0:00 that junction still has water at the start, so it stays in the case', /E/.test(seenE[seenE.length - 1]), seenE.join(' | '));
 		const q2 = await win(0, 8 * 3600);
 		ok('blank duration: from 8:00 to the end of the simulation at 10:00 (3 steps), not extended', q2.window.end === 36000 && q2.byId.AB.run.steps === 3 && !q2.window.extended, JSON.stringify(q2.window));
 		const q3 = await win(5, 8 * 3600);
