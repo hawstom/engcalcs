@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Judecat pe întreaga rulare, la fiecare pas de rapo
 $ec_lang['lpn_ds_limit_at']='Pasul de raportare limitativ: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ La un factor de scalare a cerinței de {m}, un bazin se golește la {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='La un factor de scalare a cerinței de {m}, cea mai mică presiune este {pressure}, la joncțiunea {id}, la {time}.';
-$ec_lang['lpn_crit_run_note']='Fiecare scoatere din funcțiune a fost simulată pe întreaga simulare ({n} pași de raportare).';
 $ec_lang['lpn_ff_working_steps']='Se lucrează: pasul de raportare {step} din {steps}, joncțiunea {done} din {total}.';
 $ec_lang['lpn_ff_col_hour']='Pasul cu cel mai mic debit';
 $ec_lang['lpn_ds_col_hour']='Pasul cu cea mai mică presiune';

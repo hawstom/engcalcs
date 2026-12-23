@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='يُحكم عليه على امتداد التشغ�
 $ec_lang['lpn_ds_limit_at']='خطوة التقرير المقيِّدة: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ عند معامل تحجيم للطلب {m}، يفرغ صهريج عند {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='عند معامل تحجيم للطلب {m}، أدنى ضغط هو {pressure}، عند الملتقى {id}، عند {time}.';
-$ec_lang['lpn_crit_run_note']='جرى تشغيل كل انقطاع على امتداد المحاكاة كلها ({n} خطوة تقرير).';
 $ec_lang['lpn_ff_working_steps']='جارٍ العمل: خطوة التقرير {step} من {steps}، الملتقى {done} من {total}.';
 $ec_lang['lpn_ff_col_hour']='خطوة أدنى تدفق';
 $ec_lang['lpn_ds_col_hour']='خطوة أدنى ضغط';

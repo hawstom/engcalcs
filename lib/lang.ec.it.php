@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Valutato sull\'intera simulazione, a ogni passo di 
 $ec_lang['lpn_ds_limit_at']='Passo di rapporto limitante: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Con una scala della richiesta di {m}, una vasca si svuota alle {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Con una scala della richiesta di {m}, la pressione minima è {pressure}, al nodo {id}, alle {time}.';
-$ec_lang['lpn_crit_run_note']='Ogni interruzione è stata simulata sull\'intera simulazione ({n} passi di rapporto).';
 $ec_lang['lpn_ff_working_steps']='In corso: passo di rapporto {step} di {steps}, nodo {done} di {total}.';
 $ec_lang['lpn_ff_col_hour']='Passo di portata minima';
 $ec_lang['lpn_ds_col_hour']='Passo di pressione minima';

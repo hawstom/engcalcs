@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Beurteilt über den gesamten Lauf, bei jedem Berich
 $ec_lang['lpn_ds_limit_at']='Maßgebender Berichtsschritt: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Bei einem Entnahmefaktor von {m} wird ein Tank bei {time} leer.';
 $ec_lang['lpn_ds_lowest_at_time']='Bei einem Entnahmefaktor von {m} beträgt der niedrigste Druck {pressure}, am Entnahmeknoten {id}, bei {time}.';
-$ec_lang['lpn_crit_run_note']='Jeder Ausfall wurde über die gesamte Simulation berechnet ({n} Berichtsschritte).';
 $ec_lang['lpn_ff_working_steps']='In Arbeit: Berichtsschritt {step} von {steps}, Entnahmeknoten {done} von {total}.';
 $ec_lang['lpn_ff_col_hour']='Schritt mit niedrigstem Durchfluss';
 $ec_lang['lpn_ds_col_hour']='Schritt mit niedrigstem Druck';

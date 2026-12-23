@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-11-01",
-    "count": 3377,
+    "count": 3376,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -7286,7 +7286,6 @@
         "lpn_crit_minpressure_tip": "20db3a2f6384bff67dce92ee82ba85fa1b4254a9",
         "lpn_crit_no_links": "390cdff7dac5069ac79d4525b6d2c210ba3dd453",
         "lpn_crit_no_selection": "18902c9862073c2a598539997048b2df742eac59",
-        "lpn_crit_run_note": "fb2b0aa4b265f396b3d013e4dbf11e47b319326f",
         "lpn_crit_scope": "bcf7b6421b575b83c34ef0b3543828ff25f738ca",
         "lpn_crit_scope_all": "9d44af3248c401c569a966b112d609b62eeb482f",
         "lpn_crit_scope_selected": "829ca90d5c6200a4ea4cd0750726aeab7d098c4e",
@@ -12241,10 +12240,6 @@
         },
         "lpn_crit_no_selection": {
             "words": 10,
-            "ends_sentence": true
-        },
-        "lpn_crit_run_note": {
-            "words": 11,
             "ends_sentence": true
         },
         "lpn_crit_scope": {

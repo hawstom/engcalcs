@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='在整个运行期间，对每个报告时间步进
 $ec_lang['lpn_ds_limit_at']='起限制作用的报告时间步：{time}。';
 $ec_lang['lpn_ds_empties_at']='⚠ 在需水量缩放系数为 {m} 时，水箱在 {time} 放空。';
 $ec_lang['lpn_ds_lowest_at_time']='在需水量缩放系数为 {m} 时，最低压力为 {pressure}，位于节点 {id}，出现在 {time}。';
-$ec_lang['lpn_crit_run_note']='每次停运都在整个模拟期间运行（{n} 个报告时间步）。';
 $ec_lang['lpn_ff_working_steps']='正在处理：报告时间步 {step}/{steps}，节点 {done}/{total}。';
 $ec_lang['lpn_ff_col_hour']='最低流量所在时间步';
 $ec_lang['lpn_ds_col_hour']='最低压力所在时间步';

@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='በሙሉ ስራው ላይ፣ በእያንዳንዱ
 $ec_lang['lpn_ds_limit_at']='ገዳቢ የሪፖርት ደረጃ፦ {time}።';
 $ec_lang['lpn_ds_empties_at']='⚠ በ{m} የፍላጎት መጠን፣ ታንክ በ{time} ይደርቃል።';
 $ec_lang['lpn_ds_lowest_at_time']='በ{m} የፍላጎት መጠን፣ ዝቅተኛው ግፊት {pressure} ነው፣ በመገናኛ {id}፣ በ{time}።';
-$ec_lang['lpn_crit_run_note']='እያንዳንዱ መቋረጥ በሙሉ ማስመሰያው ላይ ተሠርቷል ({n} የሪፖርት ደረጃዎች)።';
 $ec_lang['lpn_ff_working_steps']='በመስራት ላይ፦ የሪፖርት ደረጃ {step} ከ{steps}፣ መገናኛ {done} ከ{total}።';
 $ec_lang['lpn_ff_col_hour']='ዝቅተኛ ፍሰት ያለበት ደረጃ';
 $ec_lang['lpn_ds_col_hour']='ዝቅተኛ ግፊት ያለበት ደረጃ';

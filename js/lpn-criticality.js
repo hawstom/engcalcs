@@ -247,6 +247,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   outageHours  how long the outage lasts, hours; 0 or omitted: no limit, every tank counts as a source.
 	 *                A positive N: a whole run is judged only up to N hours, and at one instant a tank counts
 	 *                only if its volume above the minimum level over its outflow in the case is N hours or more.
+	 *   startSeconds a whole run only: the time, in seconds into the run, at which each outage BEGINS. The intact
+	 *                network runs normally from 0:00 to then; the link is out from then for `outageHours` (blank or 0:
+	 *                to the end of the run), and every reporting step in that window is judged. A window that ends
+	 *                after the run's own end extends the run (the patterns repeat). `solve` is then called with a
+	 *                model whose `time.times` says where and how long, and its frames carry the run's own clock.
+	 *                Omitted: the older reading, the first N hours of the run's frames.
 	 *   onProgress   function({ done, total, id, result }) after every asset.
 	 *   skipDeadEnds true: a link whose removal cuts off any junction (or other node) that the intact
 	 *                network reaches is NOT solved and is not in `results`. That is a bridge with no
@@ -266,6 +272,13 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			yieldTo = opts.yield || defaultYield,
 			hours = (typeof opts.outageHours === 'number' && isFinite(opts.outageHours) && opts.outageHours > 0) ? opts.outageHours : 0,
 			horizon = hours > 0 ? hours * 3600 : Infinity,
+			// WHERE A WHOLE RUN'S OUTAGE BEGINS (Tom, 2026-12-22: "I assume that we want the break to begin at the time in
+			// question and to continue from then for the specified duration"). `startSeconds` is the time step on screen.
+			// Null: the legacy reading, the judgement clipped to `outageHours` from the run's first frame.
+			start = (typeof opts.startSeconds === 'number' && isFinite(opts.startSeconds) && opts.startSeconds >= 0) ? opts.startSeconds : null,
+			windowEnd = Infinity,
+			startLevels = null,
+			simEnd = 0,
 			baseGood = null,
 			baseNoSupply = [],
 			results = [],
@@ -291,6 +304,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			throw new TypeError('lpnCriticalitySweep: options.solve must be a function(model).');
 		}
 		model.links.forEach(function (l) { linkById[l.id] = l; });
+		simEnd = (model.time && model.time.times && model.time.times.duration > 0) ? model.time.times.duration : 0;
+		if (start !== null && horizon !== Infinity) { windowEnd = start + horizon; }
 		model.nodes.forEach(function (n) {
 			if (n.type === 'junction') {
 				isJunction[n.id] = true;
@@ -326,16 +341,73 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// still judged for N hours of the outage.
 		function clip(frames) {
 			var t0;
+			if (start !== null) { return frames.filter(function (f) { return f.t >= start && f.t <= windowEnd; }); }
 			if (horizon === Infinity || !frames.length) { return frames; }
 			t0 = frames[0].t;
 			return frames.filter(function (f) { return f.t - t0 <= horizon; });
 		}
+		var windowed = start !== null || horizon !== Infinity;
+		// A copy of the model that begins at `T` seconds into the run: tanks start at the levels they had then, the
+		// pattern and clock starts move on by T, timed controls count from T, and the run lasts `dur` seconds.
+		function withTimes(m, T, dur, levels) {
+			var out = Object.assign({}, m), tm = Object.assign({}, m.time || {}), times = Object.assign({}, tm.times || {});
+			times.duration = dur;
+			if (T > 0) {
+				times.patternStart = (times.patternStart > 0 ? times.patternStart : 0) + T;
+				times.startClock = (times.startClock > 0 ? times.startClock : 0) + T;
+				times.reportStart = 0;
+				if (Array.isArray(tm.controls)) {
+					tm.controls = tm.controls.reduce(function (acc, c) {
+						if (c && c.condition && c.condition.kind === 'time') {
+							if (!(c.condition.seconds >= T)) { return acc; }
+							acc.push(Object.assign({}, c, { condition: Object.assign({}, c.condition, { seconds: c.condition.seconds - T }) }));
+						} else { acc.push(c); }
+						return acc;
+					}, []);
+				}
+				if (levels) {
+					out.nodes = m.nodes.map(function (n) {
+						return (n.type === 'tank' && typeof levels[n.id] === 'number') ? Object.assign({}, n, { level: levels[n.id] }) : n;
+					});
+				}
+			}
+			tm.times = times;
+			out.time = tm;
+			return out;
+		}
+		// The caller's solve for a whole run that begins at `start`. The intact network runs from 0:00 to the end of the
+		// window and its tank levels at `start` are kept; an outage case then runs from `start` alone, on those levels,
+		// and its frames are put back on the run's own clock.
+		function solveWindow(m, baseline) {
+			var T = start, dur = windowEnd < Infinity ? Math.max(windowEnd, T) : Math.max(simEnd, T), m2;
+			if (baseline) {
+				return Promise.resolve(opts.solve(withTimes(m, 0, dur, null))).then(function (r) {
+					var f, i;
+					if (r && r.frames) {
+						for (i = 0; i < r.frames.length; i++) { if (r.frames[i].t <= T) { f = r.frames[i]; } }
+						if (f && f.levels) { startLevels = f.levels; }
+					}
+					return r;
+				});
+			}
+			m2 = withTimes(m, T, dur - T, startLevels);
+			return Promise.resolve(opts.solve(m2)).then(function (r) {
+				var out;
+				if (!r || !r.frames) { return r; }
+				out = Object.assign({}, r, { frames: r.frames.map(function (f) { return Object.assign({}, f, { t: f.t + T }); }) });
+				if (r.stopped && typeof r.stopped.t === 'number') { out.stopped = Object.assign({}, r.stopped, { t: r.stopped.t + T }); }
+				return out;
+			});
+		}
+		function callSolve(m, baseline) {
+			return start === null ? Promise.resolve(opts.solve(m)) : solveWindow(m, !!baseline);
+		}
 		// The caller's solve, with a whole run's one-answer summary (lowest pressures, convergence) read from the
 		// frames inside the outage only, so what happens after N hours is judged nowhere.
-		function solveClipped(m) {
-			return Promise.resolve(opts.solve(m)).then(function (r) {
+		function solveClipped(m, baseline) {
+			return callSolve(m, baseline).then(function (r) {
 				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f;
-				if (horizon === Infinity || !r || !r.frames) { return r; }
+				if (!windowed || !r || !r.frames) { return r; }
 				fr = clip(r.frames);
 				emptied = tankEmptyAt(fr, m, null);
 				for (i = 0; i < fr.length; i++) {
@@ -354,7 +426,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		function runDigest(r, m) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
 			out.emptyAt = tankEmptyAt(fr, m, baseEmpty);
-			if (r.stopped && !(r.stopped.t > horizon)) {
+			if (r.stopped && !(r.stopped.t > (start !== null ? windowEnd : horizon))) {
 				out.stoppedAt = r.stopped.t;
 				if (!out.emptyAt && r.stopped.tank && !baseEmpty[r.stopped.tank]) {
 					out.emptyAt = { id: r.stopped.tank, t: r.stopped.t };
@@ -406,7 +478,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				if (!always && !depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				if (depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				solves++;
-				return solveOnce(solveClipped, m).then(function (r) {
+				return solveOnce(function (mm) { return solveClipped(mm, always); }, m).then(function (r) {
 					var found = [];
 					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
 					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
@@ -589,6 +661,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					skippedDeadEnds: skippedDeadEnds,
 					minPressure: minPressure,
 					outageHours: hours,
+					window: start === null ? null : {
+						start: start,
+						end: horizon !== Infinity ? windowEnd : Math.max(simEnd, start),
+						simEnd: simEnd,
+						extended: horizon !== Infinity && simEnd > 0 && windowEnd > simEnd
+					},
 					baselineNoSupply: baseNoSupply,
 					baselineBelow: Object.keys(baseBelow).length,
 					baselineCutOff: baseCut,

@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Jugé sur toute la simulation, à chaque pas de rap
 $ec_lang['lpn_ds_limit_at']='Pas de rapport limitant : {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Avec un facteur d\'échelle de la demande de {m}, une bâche se vide à {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Avec un facteur d\'échelle de la demande de {m}, la pression la plus basse est de {pressure}, à la jonction {id}, à {time}.';
-$ec_lang['lpn_crit_run_note']='Chaque panne a été simulée sur toute la durée de la simulation ({n} pas de rapport).';
 $ec_lang['lpn_ff_working_steps']='En cours : pas de rapport {step} sur {steps}, jonction {done} sur {total}.';
 $ec_lang['lpn_ff_col_hour']='Pas du débit le plus faible';
 $ec_lang['lpn_ds_col_hour']='Pas de la pression la plus basse';

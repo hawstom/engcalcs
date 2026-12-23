@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='पूरे रन पर, हर रिपोर�
 $ec_lang['lpn_ds_limit_at']='सीमित करने वाला रिपोर्टिंग चरण: {time}।';
 $ec_lang['lpn_ds_empties_at']='⚠ {m} के माँग पैमाने पर, {time} पर एक टैंक खाली हो जाता है।';
 $ec_lang['lpn_ds_lowest_at_time']='{m} के माँग पैमाने पर, सबसे कम दाब {pressure} है, जंक्शन {id} पर, {time} पर।';
-$ec_lang['lpn_crit_run_note']='हर अवरोध पूरे सिमुलेशन पर चलाया गया ({n} रिपोर्टिंग चरण)।';
 $ec_lang['lpn_ff_working_steps']='कार्य जारी: रिपोर्टिंग चरण {step} / {steps}, जंक्शन {done} / {total}।';
 $ec_lang['lpn_ff_col_hour']='सबसे कम प्रवाह का चरण';
 $ec_lang['lpn_ds_col_hour']='सबसे कम दाब का चरण';

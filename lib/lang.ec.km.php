@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='វិនិច្ឆ័យលើការដំណ
 $ec_lang['lpn_ds_limit_at']='ជំហានរាយការណ៍កំណត់៖ {time}។';
 $ec_lang['lpn_ds_empties_at']='⚠ នៅមាត្រដ្ឋានតម្រូវការ {m} ធុងទឹកមួយរីងនៅ {time}។';
 $ec_lang['lpn_ds_lowest_at_time']='នៅមាត្រដ្ឋានតម្រូវការ {m} សម្ពាធទាបបំផុតគឺ {pressure} នៅថ្នាំង {id} នៅ {time}។';
-$ec_lang['lpn_crit_run_note']='ការដាច់ទឹកនីមួយៗត្រូវបានដំណើរការលើការក្លែងធ្វើទាំងមូល ({n} ជំហានរាយការណ៍)។';
 $ec_lang['lpn_ff_working_steps']='កំពុងធ្វើការ៖ ជំហានរាយការណ៍ {step} នៃ {steps} ថ្នាំង {done} នៃ {total}។';
 $ec_lang['lpn_ff_col_hour']='ជំហាននៃលំហូរទាបបំផុត';
 $ec_lang['lpn_ds_col_hour']='ជំហាននៃសម្ពាធទាបបំផុត';

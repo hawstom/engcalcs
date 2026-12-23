@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Procijenjeno tijekom cijelog pokretanja, u svakom k
 $ec_lang['lpn_ds_limit_at']='Mjerodavni korak izvještavanja: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Pri skali potražnje {m} spremnik se prazni u {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Pri skali potražnje {m} najniži tlak je {pressure}, na čvoru {id}, u {time}.';
-$ec_lang['lpn_crit_run_note']='Svaki ispad pokrenut je tijekom cijele simulacije (koraka izvještavanja: {n}).';
 $ec_lang['lpn_ff_working_steps']='Radi: korak izvještavanja {step} od {steps}, čvor {done} od {total}.';
 $ec_lang['lpn_ff_col_hour']='Korak najmanjeg protoka';
 $ec_lang['lpn_ds_col_hour']='Korak najnižeg tlaka';

@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Avaliado ao longo de toda a simulação, em cada pa
 $ec_lang['lpn_ds_limit_at']='Passo do relatório limitante: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Com uma escala de demanda de {m}, um tanque se esvazia às {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Com uma escala de demanda de {m}, a menor pressão é {pressure}, na junção {id}, às {time}.';
-$ec_lang['lpn_crit_run_note']='Cada interrupção foi simulada ao longo de toda a simulação ({n} passos do relatório).';
 $ec_lang['lpn_ff_working_steps']='Trabalhando: passo do relatório {step} de {steps}, junção {done} de {total}.';
 $ec_lang['lpn_ff_col_hour']='Passo de menor vazão';
 $ec_lang['lpn_ds_col_hour']='Passo de menor pressão';

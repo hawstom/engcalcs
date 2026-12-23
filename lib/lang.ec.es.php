@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Evaluado sobre toda la simulación, en cada paso de
 $ec_lang['lpn_ds_limit_at']='Paso de informe limitante: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Con una escala de demanda de {m}, un depósito se vacía a las {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Con una escala de demanda de {m}, la presión más baja es {pressure}, en el nudo {id}, a las {time}.';
-$ec_lang['lpn_crit_run_note']='Cada interrupción se simuló sobre toda la simulación ({n} pasos de informe).';
 $ec_lang['lpn_ff_working_steps']='Trabajando: paso de informe {step} de {steps}, nudo {done} de {total}.';
 $ec_lang['lpn_ff_col_hour']='Paso de menor caudal';
 $ec_lang['lpn_ds_col_hour']='Paso de menor presión';

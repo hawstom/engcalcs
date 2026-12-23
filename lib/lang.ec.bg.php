@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Преценено за цялото изчисле
 $ec_lang['lpn_ds_limit_at']='Ограничаваща стъпка на отчитане: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ При мащаб на потребността {m} цистерна се изпразва в {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='При мащаб на потребността {m} най-ниското налягане е {pressure}, във възел {id}, в {time}.';
-$ec_lang['lpn_crit_run_note']='Всяко изключване е изчислено за цялата симулация ({n} стъпки на отчитане).';
 $ec_lang['lpn_ff_working_steps']='Работи: стъпка на отчитане {step} от {steps}, възел {done} от {total}.';
 $ec_lang['lpn_ff_col_hour']='Стъпка с най-малко водно количество';
 $ec_lang['lpn_ds_col_hour']='Стъпка с най-ниско налягане';

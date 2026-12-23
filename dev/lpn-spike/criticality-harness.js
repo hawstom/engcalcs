@@ -501,6 +501,31 @@ function openNet1() {
 		const zN = await zone(1, (m) => ({ ok: true, converged: true, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))) }));
 		ok('without flows a tank does not count, and the zone is said once', zN.baselineNoSupply.join() === 'E', JSON.stringify(zN.baselineNoSupply));
 
+		// WHERE THE OUTAGE BEGINS (Tom 2026-12-22): startSeconds. A fake engine that draws the tank down 0.5 m an hour and
+		// reports one frame an hour, so what the sweep hands each case (start level, clock, length, controls) can be read.
+		const seen = [];
+		const eng = (m) => {
+			const tk = m.nodes.find((n) => n.type === 'tank'), t = m.time.times;
+			seen.push({ level: tk && tk.level, dur: t.duration, patStart: t.patternStart || 0, clock: t.startClock || 0, ctl: (m.time.controls || []).map((c) => c.condition.seconds).join() });
+			const frames = [];
+			for (let s = 0; s <= t.duration; s += 3600) { frames.push({ t: s, pressures: { A: 30, B: 30, E: 30 }, converged: true, levels: { T: Math.max(0, (tk ? tk.level : 1) - 0.5 * s / 3600) }, demands: {} }); }
+			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
+		};
+		const modelT = { nodes: [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 1), Object.assign(node('T', 'tank'), { level: 3 }), node('E', 'junction', 2)], links,
+			time: { times: { duration: 10 * 3600, patternStart: 0, startClock: 0, reportStart: 0 },
+				controls: [{ link: 'AB', condition: { kind: 'time', seconds: 3 * 3600 }, action: { status: 'closed' } }, { link: 'AB', condition: { kind: 'time', seconds: 8 * 3600 }, action: { status: 'open' } }] } };
+		const win = (h, st) => E.lpnCriticalitySweep(modelT, { solve: eng, links: ['AB'], minPressure: 0, outageHours: h, startSeconds: st });
+		seen.length = 0;
+		const q = await win(4, 6 * 3600);
+		ok('begins at 6:00, lasts 4 hours: window 6:00 to 10:00, 5 steps judged, baseline over the same 5', q.window.start === 21600 && q.window.end === 36000 && !q.window.extended && q.baselineRun.steps === 5 && q.byId.AB.run.steps === 5, JSON.stringify(q.window));
+		ok('the intact network ran from 0:00 to 10:00 with the tank at its own start level', seen[0].level === 3 && seen[0].dur === 36000 && seen[0].patStart === 0, JSON.stringify(seen[0]));
+		ok('the outage case starts at 6:00 on the level the intact run had then (3 m less 0.5 m an hour for 6 hours = 0 m), lasts 4 hours, clock and pattern start moved on', seen[1].level === 0 && seen[1].dur === 14400 && seen[1].patStart === 21600 && seen[1].clock === 21600, JSON.stringify(seen[1]));
+		ok('a timed control before 6:00 is dropped and one after it counts from the start (8:00 becomes 2:00 = 7200 s)', seen[1].ctl === '7200', seen[1].ctl);
+		const q2 = await win(0, 8 * 3600);
+		ok('blank duration: from 8:00 to the end of the simulation at 10:00 (3 steps), not extended', q2.window.end === 36000 && q2.byId.AB.run.steps === 3 && !q2.window.extended, JSON.stringify(q2.window));
+		const q3 = await win(5, 8 * 3600);
+		ok('begins at 8:00, lasts 5 hours: ends at 13:00 past the 10:00 end, so the run is extended and says so', q3.window.end === 46800 && q3.window.extended === true && q3.byId.AB.run.steps === 6, JSON.stringify(q3.window));
+
 	}
 
 	console.log('\n--- 9d. Outage duration in the page: default, survival, and the three checks ---');

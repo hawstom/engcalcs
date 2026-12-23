@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Процењено током целог прора
 $ec_lang['lpn_ds_limit_at']='Ограничавајући извештајни корак: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ При размери потрошње од {m}, тенк се празни у {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='При размери потрошње од {m}, најнижи притисак је {pressure}, на чвору {id}, у {time}.';
-$ec_lang['lpn_crit_run_note']='Сваки испад је симулиран током целог прорачуна ({n} извештајних корака).';
 $ec_lang['lpn_ff_working_steps']='Рад у току: извештајни корак {step} од {steps}, чвор {done} од {total}.';
 $ec_lang['lpn_ff_col_hour']='Корак најмањег протока';
 $ec_lang['lpn_ds_col_hour']='Корак најнижег притиска';

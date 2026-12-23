@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='נשפט על פני כל הריצה, בכל צעד
 $ec_lang['lpn_ds_limit_at']='צעד הדיווח המגביל: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ במקדם דרישה של {m}, מכל מתרוקן בשעה {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='במקדם דרישה של {m}, הלחץ הנמוך ביותר הוא {pressure}, בצומת {id}, בשעה {time}.';
-$ec_lang['lpn_crit_run_note']='כל הפסקה הורצה לאורך כל ההדמיה ({n} צעדי דיווח).';
 $ec_lang['lpn_ff_working_steps']='בעבודה: צעד דיווח {step} מתוך {steps}, צומת {done} מתוך {total}.';
 $ec_lang['lpn_ff_col_hour']='צעד הספיקה הנמוכה ביותר';
 $ec_lang['lpn_ds_col_hour']='צעד הלחץ הנמוך ביותר';

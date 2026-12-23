@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Оцінено за весь розрахунок, 
 $ec_lang['lpn_ds_limit_at']='Обмежувальний крок звіту: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ За масштабу споживання {m} ємність спорожнюється о {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='За масштабу споживання {m} найнижчий тиск становить {pressure}, у вузлі {id}, о {time}.';
-$ec_lang['lpn_crit_run_note']='Кожне відключення розраховано на весь час моделювання (кроків звіту: {n}).';
 $ec_lang['lpn_ff_working_steps']='Виконується: крок звіту {step} з {steps}, вузол {done} з {total}.';
 $ec_lang['lpn_ff_col_hour']='Крок найменшої витрати';
 $ec_lang['lpn_ds_col_hour']='Крок найнижчого тиску';

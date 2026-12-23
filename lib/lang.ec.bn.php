@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='পুরো রান জুড়ে, প্র�
 $ec_lang['lpn_ds_limit_at']='সীমাবদ্ধকারী প্রতিবেদন ধাপ: {time}।';
 $ec_lang['lpn_ds_empties_at']='⚠ {m} চাহিদা স্কেলে একটি ট্যাংক {time}-এ খালি হয়।';
 $ec_lang['lpn_ds_lowest_at_time']='{m} চাহিদা স্কেলে সর্বনিম্ন চাপ {pressure}, সংযোগস্থল {id}-এ, {time}-এ।';
-$ec_lang['lpn_crit_run_note']='প্রতিটি বিচ্ছিন্নতা পুরো সিমুলেশন জুড়ে চালানো হয়েছে ({n}টি প্রতিবেদন ধাপ)।';
 $ec_lang['lpn_ff_working_steps']='কাজ চলছে: {steps}টির মধ্যে প্রতিবেদন ধাপ {step}, {total}টির মধ্যে সংযোগস্থল {done}।';
 $ec_lang['lpn_ff_col_hour']='সর্বনিম্ন প্রবাহের ধাপ';
 $ec_lang['lpn_ds_col_hour']='সর্বনিম্ন চাপের ধাপ';

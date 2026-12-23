@@ -5136,7 +5136,6 @@ $ec_lang['lpn_ds_run_note']='در کل اجرا، در هر گام گزارش، 
 $ec_lang['lpn_ds_limit_at']='گام گزارش محدودکننده: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ در مقیاس مصرف {m}، تانکی در {time} خالی می‌شود.';
 $ec_lang['lpn_ds_lowest_at_time']='در مقیاس مصرف {m}، کمترین فشار {pressure} است، در گرهٔ {id}، در {time}.';
-$ec_lang['lpn_crit_run_note']='هر قطعی در کل شبیه‌سازی اجرا شد ({n} گام گزارش).';
 $ec_lang['lpn_ff_working_steps']='در حال کار: گام گزارش {step} از {steps}، گره {done} از {total}.';
 $ec_lang['lpn_ff_col_hour']='گام کمترین دبی';
 $ec_lang['lpn_ds_col_hour']='گام کمترین فشار';

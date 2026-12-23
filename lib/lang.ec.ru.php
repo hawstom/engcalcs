@@ -5133,7 +5133,6 @@ $ec_lang['lpn_ds_run_note']='Оценка по всему расчёту, на �
 $ec_lang['lpn_ds_limit_at']='Предельный шаг отчёта: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ При масштабе расхода отбора {m} бак опустошается в {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='При масштабе расхода отбора {m} наименьшее давление равно {pressure} в узле {id} в {time}.';
-$ec_lang['lpn_crit_run_note']='Каждое отключение рассчитано на всём протяжении моделирования (шагов отчёта: {n}).';
 $ec_lang['lpn_ff_working_steps']='Выполняется: шаг отчёта {step} из {steps}, узел {done} из {total}.';
 $ec_lang['lpn_ff_col_hour']='Шаг наименьшего расхода';
 $ec_lang['lpn_ds_col_hour']='Шаг наименьшего давления';

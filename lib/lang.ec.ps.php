@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='په ټوله چلولو کې، په هر راپو�
 $ec_lang['lpn_ds_limit_at']='محدودوونکی راپور ګام: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ د {m} د غوښتنې پیمانې کې، ټانک په {time} کې تش کیږي.';
 $ec_lang['lpn_ds_lowest_at_time']='د {m} د غوښتنې پیمانې کې، ټیټ ترین فشار {pressure} دی، په جنکشن {id} کې، په {time} کې.';
-$ec_lang['lpn_crit_run_note']='هر بندیدل په ټوله سمولېشن کې چلول شو ({n} راپور ګامونه).';
 $ec_lang['lpn_ff_working_steps']='کار کوي: راپور ګام {step} له {steps}، جنکشن {done} له {total}.';
 $ec_lang['lpn_ff_col_hour']='د ټیټ ترین بهاو ګام';
 $ec_lang['lpn_ds_col_hour']='د ټیټ ترین فشار ګام';

@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Dinilai selama seluruh proses, pada setiap langkah 
 $ec_lang['lpn_ds_limit_at']='Langkah pelaporan pembatas: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Pada skala kebutuhan {m}, sebuah tangki kosong pada {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Pada skala kebutuhan {m}, tekanan terendah adalah {pressure}, pada simpul {id}, pada {time}.';
-$ec_lang['lpn_crit_run_note']='Setiap pemadaman dijalankan selama seluruh simulasi ({n} langkah pelaporan).';
 $ec_lang['lpn_ff_working_steps']='Bekerja: langkah pelaporan {step} dari {steps}, simpul {done} dari {total}.';
 $ec_lang['lpn_ff_col_hour']='Langkah debit terendah';
 $ec_lang['lpn_ds_col_hour']='Langkah tekanan terendah';

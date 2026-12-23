@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Çalıştırmanın tamamı boyunca, her raporlama a
 $ec_lang['lpn_ds_limit_at']='Sınırlayıcı raporlama adımı: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ {m} talep ölçeğinde bir depo {time} anında boşalır.';
 $ec_lang['lpn_ds_lowest_at_time']='{m} talep ölçeğinde en düşük basınç {pressure} değeridir, {id} düğümünde, {time} anında.';
-$ec_lang['lpn_crit_run_note']='Her kesinti simülasyonun tamamı boyunca çalıştırıldı ({n} raporlama adımı).';
 $ec_lang['lpn_ff_working_steps']='Çalışıyor: {steps} raporlama adımından {step}., {total} düğümden {done}.';
 $ec_lang['lpn_ff_col_hour']='En düşük debili adım';
 $ec_lang['lpn_ds_col_hour']='En düşük basınçlı adım';

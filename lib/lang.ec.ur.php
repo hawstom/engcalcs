@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='پورے رن میں، ہر رپورٹنگ مرحل
 $ec_lang['lpn_ds_limit_at']='حد مقرر کرنے والا رپورٹنگ مرحلہ: {time}۔';
 $ec_lang['lpn_ds_empties_at']='⚠ طلب اسکیل {m} پر، ٹینک {time} پر خالی ہو جاتا ہے۔';
 $ec_lang['lpn_ds_lowest_at_time']='طلب اسکیل {m} پر، سب سے کم دباؤ {pressure} ہے، جنکشن {id} پر، {time} پر۔';
-$ec_lang['lpn_crit_run_note']='ہر بندش پورے سمولیشن ({n} رپورٹنگ مرحلے) پر چلائی گئی۔';
 $ec_lang['lpn_ff_working_steps']='کام جاری ہے: رپورٹنگ مرحلہ {steps} میں سے {step}، جنکشن {total} میں سے {done}۔';
 $ec_lang['lpn_ff_col_hour']='کم ترین بہاؤ کا مرحلہ';
 $ec_lang['lpn_ds_col_hour']='کم ترین دباؤ کا مرحلہ';

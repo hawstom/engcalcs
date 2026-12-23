@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Posuzováno za celý běh, v každém kroku hláše
 $ec_lang['lpn_ds_limit_at']='Omezující krok hlášení: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Při měřítku odběru {m} se nádrž vyprázdní v {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Při měřítku odběru {m} je nejnižší tlak {pressure}, v uzlu {id}, v {time}.';
-$ec_lang['lpn_crit_run_note']='Každá odstávka byla simulována po celou simulaci ({n} kroků hlášení).';
 $ec_lang['lpn_ff_working_steps']='Probíhá výpočet: krok hlášení {step} z {steps}, uzel {done} z {total}.';
 $ec_lang['lpn_ff_col_hour']='Krok s nejnižším průtokem';
 $ec_lang['lpn_ds_col_hour']='Krok s nejnižším tlakem';

@@ -5134,7 +5134,6 @@ $ec_lang['lpn_ds_run_note']='Imehukumiwa katika uendeshaji mzima, kwenye kila ha
 $ec_lang['lpn_ds_limit_at']='Hatua ya kuripoti yenye kikomo: {time}.';
 $ec_lang['lpn_ds_empties_at']='⚠ Kwa kipimo cha mahitaji cha {m}, tanki linakwisha maji saa {time}.';
 $ec_lang['lpn_ds_lowest_at_time']='Kwa kipimo cha mahitaji cha {m}, shinikizo la chini kabisa ni {pressure}, kwenye muunganiko {id}, saa {time}.';
-$ec_lang['lpn_crit_run_note']='Kila kukatika kuliendeshwa katika uigaji mzima (hatua za kuripoti {n}).';
 $ec_lang['lpn_ff_working_steps']='Inafanya kazi: hatua ya kuripoti {step} kati ya {steps}, muunganiko {done} kati ya {total}.';
 $ec_lang['lpn_ff_col_hour']='Hatua ya mtiririko wa chini kabisa';
 $ec_lang['lpn_ds_col_hour']='Hatua ya shinikizo la chini kabisa';
