@@ -430,6 +430,89 @@ async function sweepSelected(ids, when, extra) {
 		await wait(3000);
 	}
 
+	head('6f. CRITICALITY WHOLE RUN: A BRIDGE AT 6:00 (Net3); THE JUNCTIONS IT CUTS OFF DRAW NOTHING FROM 6:00');
+	// A link whose loss cuts junctions off. Those junctions must not draw their demand through the closed link from 6:00.
+	// Independent reading: EPANET itself, the link closed by a timed control and each cut junction given, by hand, a pattern
+	// of its own demand up to 6:00 and 0 after. Compared: the lowest pressure of the junctions still supplied over the
+	// window, and the tank levels and a pressure at the end of it, frame by frame.
+	{
+		open('Net3.lwn');
+		L.setEngine('epanet');
+		L.minPressureSet('20');
+		L.critSet('when', 'run'); L.critSet('scope', 'all'); L.critSet('outageHours', '4');
+		const T = 6 * 3600, END = 10 * 3600;
+		EC.lpnTimeRunNow(); await wait(3000);
+		EC.lpnTimeGoTo(T);
+		const real = EC.lpnTimeRunModel; let lastFrames = null;
+		EC.lpnTimeRunModel = function (m, o) { return real(m, o).then((run) => { lastFrames = run.frames; return run; }); };
+		let set;
+		try { set = await L.runcrit(); } finally { EC.lpnTimeRunModel = real; }
+		const bridges = set.results.filter((r) => r.cutOff && r.cutOff.length && r.run);
+		check(bridges.length > 0, 'Net3 has links that cut junctions off (' + bridges.map((r) => r.id + ':' + r.cutOff.length).join(' ') + ')');
+		const m0 = L.assembleModel();
+		const pats = m0.time.patterns, pStep = m0.time.times.patternStep, pStart = m0.time.times.patternStart || 0;
+		const eff = (n, t) => {
+			const mult = (pid) => { const q = pats.find((x) => x.id === pid); return q ? EC.lpnPatternValue(q, t, pStep, pStart) : 1; };
+			if (n.demands && n.demands.length) { return n.demands.reduce((a, r) => a + (r.base || 0) * mult(r.pattern), 0); }
+			return typeof n.demandBase === 'number' ? n.demandBase * mult(n.demandPattern) : (n.demand || 0);
+		};
+		async function indep(rec, zero) {
+			const m = Object.assign({}, m0), cutSet = new Set(rec.cutOff);
+			const hours = m0.time.times.duration / 3600 + 2;
+			const extra = [];
+			m.nodes = m0.nodes.map((n) => {
+				if (!zero || !cutSet.has(n.id) || n.type !== 'junction') { return n; }
+				const vals = [];
+				for (let j = 0; j < hours; j++) { vals.push(j * 3600 >= T ? 0 : eff(n, j * 3600)); }
+				extra.push({ id: 'ZERO' + n.id, multipliers: vals });
+				return Object.assign({}, n, { demands: null, demandBase: 1, demandPattern: 'ZERO' + n.id });
+			});
+			m.time = Object.assign({}, m0.time, { patterns: pats.concat(extra), controls: (m0.time.controls || []).concat([{ link: rec.id, condition: { kind: 'time', seconds: T }, action: { status: 'closed' } }]) });
+			const r = await EC.lpnEpanetRun(m, {});
+			const win = r.frames.filter((f) => f.t >= T && f.t <= END);
+			let lo = Infinity;
+			win.forEach((f) => m.nodes.forEach((n) => { if (n.type === 'junction' && !cutSet.has(n.id) && !(n.id in (L.baseDry || {})) && f.pressures[n.id] < lo) { lo = f.pressures[n.id]; } }));
+			return { lo, last: win[win.length - 1], steps: win.length };
+		}
+		let discriminated = 0;
+		const zeroLo = {};
+		for (const rec of bridges.slice(0, 4)) {
+			const withZero = await indep(rec, true), without = await indep(rec, false);
+			zeroLo[rec.id] = withZero.lo;
+			check(rec.run.steps === withZero.steps && withZero.steps === 5, `link ${rec.id} (cuts off ${rec.cutOff.length} junctions): 5 steps judged`);
+			check(Math.abs(rec.run.lowest.pressure - withZero.lo) < 1e-3, `  lowest pressure of what is still supplied: ${rec.run.lowest.pressure.toFixed(4)} m; independent run with the cut junctions' demand zeroed from 6:00: ${withZero.lo.toFixed(4)} m (with the demand left on: ${without.lo.toFixed(4)} m)`);
+			if (Math.abs(withZero.lo - without.lo) > 1e-3) { discriminated++; }
+		}
+		console.log('    (EPANET leaves a closed link out of its equations: the drawn and the zeroed runs differ by more than 1 mm for ' + discriminated + ' of ' + Math.min(4, bridges.length) + ' of these bridges)');
+		// the built-in solver, same outages
+		L.setEngine('native');
+		EC.lpnTimeGoTo(T);
+		const setN = await L.runcrit();
+		L.setEngine('epanet');
+		for (const id of Object.keys(zeroLo)) {
+			const rn = setN.byId[id];
+			check(rn && rn.run && Math.abs(rn.run.lowest.pressure - zeroLo[id]) < 1e-2, `built-in solver, link ${id}: lowest of what is still supplied ${rn && rn.run ? rn.run.lowest.pressure.toFixed(4) : 'none'} m against the independent EPANET run ${zeroLo[id].toFixed(4)} m`);
+		}
+		// frame-by-frame on one bridge: tank levels and a supplied junction's pressure at the end of the window
+		if (bridges.length) {
+			const rec = bridges.find((r) => r.id === set.results.find((x) => x === r).id);
+			EC.lpnTimeRunModel = function (m, o) { return real(m, o).then((run) => { lastFrames = run.frames; return run; }); };
+			L.critSet('scope', 'selected'); L.setSelectionList([{ kind: 'link', id: rec.id }]);
+			let one;
+			try { one = await L.runcrit(); } finally { EC.lpnTimeRunModel = real; }
+			const ind = await indep(rec, true);
+			const ours = lastFrames.find((f) => f.t === END);
+			const tanks = m0.nodes.filter((n) => n.type === 'tank');
+			const worstTank = Math.max(...tanks.map((n) => Math.abs(ours.levels[n.id] - ind.last.levels[n.id])));
+			check(one.ok && worstTank < 1e-3, `link ${rec.id}: every tank level at 10:00 is the independent run's (worst difference ${worstTank.toExponential(2)} m)`);
+			const supplied = m0.nodes.filter((n) => n.type === 'junction' && !rec.cutOff.includes(n.id));
+			const worstP = Math.max(...supplied.map((n) => Math.abs(ours.pressures[n.id] - ind.last.pressures[n.id])));
+			check(worstP < 1e-2, `  and every supplied junction's pressure at 10:00 is (worst difference ${worstP.toExponential(2)} m)`);
+		}
+		EC.lpnTimeGoTo(0);
+		L.critSet('when', 'now'); L.critSet('scope', 'all'); L.critSet('outageHours', '24');
+	}
+
 	head('6d. CRITICALITY WHOLE RUN: PUMPS BEGIN IN THE STATUS THE INTACT RUN HAD (Munday well and tank, Tom 2026-12-22)');
 	// The well pump WP-1 is run by two controls on the tank level (open below 16 ft, closed above 19 ft), so the
 	// status at a given hour depends on what happened before it. An outage that begins then must begin with the pump
@@ -472,7 +555,7 @@ async function sweepSelected(ids, when, extra) {
 		const real = EC.lpnTimeRunModel, spy = [];
 		let curT = 0;
 		EC.lpnTimeRunModel = function (m, o) {
-			return real(m, o).then((run) => { const f = run.frames && run.frames.find((x) => x.t === curT); spy.push({ dur: m.time.times.duration, startT: m.time.times.startClock || 0, atStart: f && f.statuses['WP-1'], hasConn: m.links.some((l) => /^__crit_c/.test(l.id)) }); return run; });
+			return real(m, o).then((run) => { const f = run.frames && run.frames.find((x) => x.t === curT); spy.push({ dur: m.time.times.duration, startT: m.time.times.startClock || 0, atStart: f && f.statuses['WP-1'], hasConn: m.links.some((l) => /^__cc/.test(l.id)) }); return run; });
 		};
 		try {
 			for (const [label, T, want] of [['ON', onT, 'open'], ['OFF', offT, 'closed']]) {

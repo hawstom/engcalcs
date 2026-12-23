@@ -359,27 +359,85 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			out.time = tm;
 			return out;
 		}
+		// Ids this module adds to a case model are short (EPANET's limit is 31 characters) and never an id the project uses.
+		var usedIds = {};
+		model.nodes.forEach(function (n) { usedIds[String(n.id)] = true; });
+		model.links.forEach(function (l) { usedIds[String(l.id)] = true; });
+		((model.time && model.time.patterns) || []).forEach(function (q) { usedIds[String(q.id)] = true; });
+		function freshId(prefix) {
+			var k = 1;
+			while (usedIds[prefix + k]) { k++; }
+			usedIds[prefix + k] = true;
+			return prefix + k;
+		}
+		// Water is no longer supplied to these junctions from the start time on, and the water they would have drawn
+		// must not be drawn through the closed link (it moves every pressure around it). Each gets a pattern of its own
+		// that is its demand as the project states it up to the start and 0 from the first pattern period that begins at
+		// or after it, laid out over the whole run so it never wraps back. (A start inside a pattern period cuts the
+		// demand at the end of that period: the period is the smallest time the engines hold a demand for.)
+		function cutDemandFrom(m, ids) {
+			var tm = Object.assign({}, m.time || {}), times = tm.times || {}, pats = (tm.patterns || []).slice(),
+				pStep = times.patternStep > 0 ? times.patternStep : 3600, pStart = times.patternStart > 0 ? times.patternStart : 0,
+				np = Math.floor((runEnd() + pStart) / pStep) + 2, byPat = {};
+			pats.forEach(function (q) { byPat[String(q.id)] = q; });
+			function mult(pid, t) {
+				var q = pid ? byPat[String(pid)] : null, mm = q ? (q.multipliers || (q.length !== undefined ? q : null)) : null, i;
+				if (!mm || !mm.length) { return 1; }
+				i = Math.floor((t + pStart) / pStep) % mm.length;
+				if (i < 0) { i += mm.length; }
+				return isFinite(mm[i]) ? mm[i] : 1;
+			}
+			function eff(n, t) {
+				var sum = 0;
+				if (n.demands && n.demands.length) {
+					n.demands.forEach(function (r) { sum += (r.base || 0) * mult(r.pattern, t); });
+					return sum;
+				}
+				if (typeof n.demandBase === 'number') { return n.demandBase * mult(n.demandPattern, t); }
+				return n.demand || 0;
+			}
+			m.nodes = m.nodes.map(function (n) {
+				var pid, vals = [], j, tj;
+				if (n.type !== 'junction' || !ids[n.id]) { return n; }
+				pid = freshId('__d');
+				for (j = 0; j < np; j++) {
+					tj = j * pStep - pStart;
+					vals.push(tj >= start ? 0 : eff(n, Math.max(0, tj)));
+				}
+				pats.push({ id: pid, multipliers: vals });
+				return Object.assign({}, n, { demands: null, demandBase: 1, demandPattern: pid });
+			});
+			tm.patterns = pats;
+			m.time = tm;
+		}
+		// The elevation of a node as a connector's junction should have it.
+		function elevOf(n) { return n.type === 'reservoir' ? (typeof n.head === 'number' ? n.head : (n.elev || 0)) : (n.elev || 0); }
 		// The case model for breaking link `id` at the start time: the intact network with nothing left out but what the
-		// intact run leaves out (`dropped`), the broken link kept, and a short wide connector in series with it that
+		// project's drawing leaves out (`drop0`), the broken link kept, and a short wide connector in series with it that
 		// closes at the start time. Closing the connector rather than the link itself means a control or rule of the
-		// project on the broken link, which may name it, cannot open it again. The connector adds no head loss
-		// worth reading (0.01 m of a 3 m pipe) and its junction has no demand.
-		function windowCase(id, dropped) {
-			var base = caseModel(model, model.links, dropped), l, k, x, conn, tm, ctl, rough;
-			for (k = 0; k < base.links.length; k++) { if (base.links[k].id === id) { l = base.links[k]; break; } }
-			if (!l) { return withDuration(base, runEnd()); }   // it touches a junction the intact run leaves out: nothing to break
-			rough = base.method === 'dw' ? 0.0001 : (base.method === 'mn' || base.method === 'cm' ? 0.013 : 140);
-			x = { id: '__crit_x' + id, type: 'junction', elev: 0, demand: 0, demandBase: 0, demandPattern: null, demands: null, initQuality: 0 };
-			base.nodes.forEach(function (n) { if (n.id === l.to) { x.elev = n.elev || 0; } });
-			conn = { id: '__crit_c' + id, type: 'pipe', from: x.id, to: l.to, diameter: 3, roughness: rough, length: 0.01, status: start > 0 ? 'open' : 'closed', k: 0 };
-			base.nodes = base.nodes.concat([x]);
-			base.links = base.links.map(function (q) { return q === l ? Object.assign({}, l, { to: x.id }) : q; }).concat([conn]);
-			tm = Object.assign({}, base.time || {});
-			ctl = (tm.controls || []).slice();
-			if (start > 0) { ctl.push({ link: conn.id, condition: { kind: 'time', seconds: start }, action: { status: 'closed' } }); }
-			tm.controls = ctl;
-			base.time = tm;
-			return withDuration(base, runEnd());
+		// project on the broken link, which may name it, cannot open it again. The connector adds no head loss worth
+		// reading and its junction has no demand. `cutIds` are junctions that get no water from the start time on.
+		// `id` null: the intact network (no connector).
+		function windowCase(id, cutIds) {
+			var base = caseModel(model, model.links, drop0), l = null, k, x, conn, tm, ctl, rough, to;
+			if (id !== null) { for (k = 0; k < base.links.length; k++) { if (base.links[k].id === id) { l = base.links[k]; break; } } }
+			if (l) {
+				rough = base.method === 'dw' ? 0.0001 : (base.method === 'manning' ? 0.013 : 140);
+				to = null;
+				base.nodes.forEach(function (n) { if (n.id === l.to) { to = n; } });
+				x = { id: freshId('__cx'), type: 'junction', elev: to ? elevOf(to) : 0, demand: 0, demandBase: 0, demandPattern: null, demands: null, initQuality: 0 };
+				conn = { id: freshId('__cc'), type: 'pipe', from: x.id, to: l.to, diameter: 3, roughness: rough, length: 0.01, status: start > 0 ? 'open' : 'closed', k: 0 };
+				base.nodes = base.nodes.concat([x]);
+				base.links = base.links.map(function (q) { return q === l ? Object.assign({}, l, { to: x.id }) : q; }).concat([conn]);
+				tm = Object.assign({}, base.time || {});
+				ctl = (tm.controls || []).slice();
+				if (start > 0) { ctl.push({ link: conn.id, condition: { kind: 'time', seconds: start }, action: { status: 'closed' } }); }
+				tm.controls = ctl;
+				base.time = tm;
+			}
+			base = withDuration(base, runEnd());
+			if (cutIds && Object.keys(cutIds).length) { cutDemandFrom(base, cutIds); }
+			return base;
 		}
 		// The first frame of the window (the one at the start time), where a run's first frame is 0:00.
 		function windowFirst(frames) {
@@ -390,8 +448,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		}
 		// The caller's solve, with a whole run's one-answer summary (lowest pressures, convergence) read from the
 		// frames inside the outage only, so what happens after N hours is judged nowhere.
-		function solveClipped(m, baseline) {
-			return Promise.resolve(opts.solve(start !== null && baseline ? withDuration(m, runEnd()) : m)).then(function (r) {
+		function solveClipped(m) {
+			return Promise.resolve(opts.solve(m)).then(function (r) {
 				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f;
 				if (!windowed || !r || !r.frames) { return r; }
 				fr = clip(r.frames);
@@ -464,7 +522,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				if (!always && !depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				if (depth && !m.nodes.some(function (n) { return isJunction[n.id]; })) { return Promise.resolve({ r: null, m: m, extra: extra }); }
 				solves++;
-				return solveOnce(function (mm) { return solveClipped(mm, always); }, m).then(function (r) {
+				return solveOnce(solveClipped, m).then(function (r) {
 					var found = [];
 					if (badResult(r) || depth >= 8) { return { r: r, m: m, extra: extra }; }
 					// One instant: the pressures. A run: the first step only, where nothing has emptied yet; what a
@@ -528,27 +586,31 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		}
 
 		// A case of a whole run that begins at `start`: the whole network from 0:00 with the broken link closed at the start
-		// time. Junctions it leaves with no water are the walk's `cut`; the solve may find more, read at the start step
-		// (where nothing has emptied), and those are cut off like the rest. Neither is judged for a pressure, because
-		// both engines print a number for a junction nobody can supply that is not a pressure.
-		function solveWindowed(id, cut) {
-			var dropped = {}, m;
-			Object.keys(drop0).forEach(function (k) { dropped[k] = true; });
-			Object.keys(baseNoSource).forEach(function (k) { dropped[k] = true; });
-			m = windowCase(id, dropped);
+		// time and no demand drawn by the junctions it leaves without water. Those are the walk's `cut`, the intact run's
+		// own dry junctions (`baseNoSource`) and, found by this solve at the start step (a valve that shut, a check valve
+		// that closed), more: each found round is cut off and solved again, as solveDropping does, up to its limit.
+		// Neither kind is judged for a pressure, because both engines print a number for a junction nobody can supply.
+		function windowRound(id, cut, extra, depth) {
+			var cutIds = {}, m;
+			cut.forEach(function (k) { cutIds[k] = true; });
+			extra.forEach(function (k) { cutIds[k] = true; });
+			Object.keys(baseNoSource).forEach(function (k) { cutIds[k] = true; });
+			m = windowCase(id, cutIds);
 			solves++;
-			return solveOnce(function (mm) { return solveClipped(mm, false); }, m).then(function (r) {
-				var extra = [], f;
-				if (r && !badResult(r) && r.frames) {
+			return solveOnce(solveClipped, m).then(function (r) {
+				var found = [], f;
+				if (r && !badResult(r) && r.frames && depth < 8) {
 					f = windowFirst(clip(r.frames));
 					model.nodes.forEach(function (n) {
 						var p = f && f.pressures ? f.pressures[n.id] : undefined;
-						if (isJunction[n.id] && !dropped[n.id] && cut.indexOf(n.id) < 0 && typeof p === 'number' && (p <= NO_SOURCE_P || p >= 1e6)) { extra.push(n.id); }
+						if (isJunction[n.id] && !drop0[n.id] && !cutIds[n.id] && typeof p === 'number' && (p <= NO_SOURCE_P || p >= 1e6)) { found.push(n.id); }
 					});
 				}
+				if (found.length) { return windowRound(id, cut, extra.concat(found), depth + 1); }
 				return { r: r, m: m, extra: extra };
 			});
 		}
+		function solveWindowed(id, cut) { return windowRound(id, cut, [], 0); }
 
 		function breakOne(id) {
 			var links, reach, drop = {}, cut = [], unserved = 0, noSupply, rec;
@@ -606,8 +668,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					rec.issues = bad.issues;
 					return rec;
 				}
-				rec.below = belowIn(r, m, cut).filter(function (b) { return !baseBelow[b.id]; });
-				if (r.frames) { rec.run = runDigest(r, m, cut); }
+				rec.below = belowIn(r, m, cut.concat(Object.keys(baseNoSource))).filter(function (b) { return !baseBelow[b.id]; });
+				if (r.frames) { rec.run = runDigest(r, m, cut.concat(Object.keys(baseNoSource))); }
 				rec.code = CODES.OK;
 				rec.state = (cut.length || noSupply.length || rec.below.length || (rec.run && (rec.run.emptyAt || rec.run.stoppedAt))) ? STATES.IMPACT : STATES.NONE;
 				return rec;
@@ -633,11 +695,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			});
 		}
 
-		return solveDropping(model.links, drop0, true).then(function (o) {
+		return (start !== null ? windowRound(null, [], [], 0) : solveDropping(model.links, drop0, true)).then(function (o) {
 			var r = o.r, base = o.m, bad = badResult(r);
 			if (bad) { return { ok: false, code: CODES.BASELINE_FAILED, cause: bad.code, issues: bad.issues }; }
 			o.extra.forEach(function (nid) { baseNoSource[nid] = true; });
-			belowIn(r, base).forEach(function (b) { baseBelow[b.id] = true; });
+			belowIn(r, base, Object.keys(baseNoSource)).forEach(function (b) { baseBelow[b.id] = true; });
 			if (r.frames) {
 				baseFrames = clip(r.frames);
 				(function () {
@@ -647,7 +709,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					base.nodes.forEach(function (n) {
 						if (n.type === 'tank' && tankEmptyAt(baseFrames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
 					});
-					baseRun = runDigest(r, base);
+					baseRun = runDigest(r, base, Object.keys(baseNoSource));
 				}());
 			} else { baseGood = tankGoodIn(r, base); }
 			src0 = reachable(model.nodes, model.links, seedFor(baseGood));

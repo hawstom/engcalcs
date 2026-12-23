@@ -506,7 +506,7 @@ function openNet1() {
 		const seen = [];
 		const eng = (m) => {
 			const tk = m.nodes.find((n) => n.type === 'tank'), t = m.time.times;
-			seen.push({ kept: m.links.some((l) => l.id === 'AB'), connOpen: m.links.some((l) => /^__crit_c/.test(l.id) && l.status === 'open'), level: tk && tk.level, dur: t.duration, patStart: t.patternStart || 0, clock: t.startClock || 0, ctl: (m.time.controls || []).map((c) => c.condition.seconds).join() });
+			seen.push({ kept: m.links.some((l) => l.id === 'AB'), connOpen: m.links.some((l) => /^__cc/.test(l.id) && l.status === 'open'), level: tk && tk.level, dur: t.duration, patStart: t.patternStart || 0, clock: t.startClock || 0, ctl: (m.time.controls || []).map((c) => c.condition.seconds).join() });
 			const frames = [];
 			for (let s = 0; s <= t.duration; s += 3600) { frames.push({ t: s, pressures: { A: 30, B: 30, E: 30 }, converged: true, levels: { T: Math.max(0, (tk ? tk.level : 1) - 0.5 * s / 3600) }, demands: {} }); }
 			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
@@ -534,7 +534,7 @@ function openNet1() {
 		const modelE = { nodes: nodesE, links: linksE, time: { times: { duration: 8 * 3600 } } };
 		const seenE = [];
 		const engE = (m) => {
-			seenE.push(m.nodes.map((n) => n.id).join(''));
+			seenE.push(m.nodes.map((n) => n.id + (n.demandPattern && /^__d/.test(n.demandPattern) ? '*' : '')).join(''));
 			const frames = [];
 			for (let t = 0; t <= m.time.times.duration; t += 3600) {
 				frames.push({ t, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: (n.id === 'E' && t >= 3 * 3600) ? -1e7 : 30 }))), converged: true, levels: {}, demands: {} });
@@ -543,9 +543,70 @@ function openNet1() {
 		};
 		const runE = (st) => { seenE.length = 0; return E.lpnCriticalitySweep(modelE, { solve: engE, links: ['AB'], minPressure: 0, outageHours: 2, startSeconds: st }); };
 		await runE(4 * 3600);
-		ok('begun at 4:00, the junction the intact run leaves without water at 4:00 is left out of the case', seenE.length > 1 && !/E/.test(seenE[seenE.length - 1].replace('__crit_xAB', '')), seenE.join(' | '));
+		ok('begun at 4:00, the junction the intact run leaves without water at 4:00 draws no demand from 4:00 on (a case-only pattern), and is in the case before then', seenE.length > 1 && /E\*/.test(seenE[seenE.length - 1]) && /E\*/.test(seenE[1]), seenE.join(' | '));
 		await runE(0);
-		ok('begun at 0:00 that junction still has water at the start, so it stays in the case', /E/.test(seenE[seenE.length - 1]), seenE.join(' | '));
+		ok('begun at 0:00 that junction still has water at the start, so its demand is not cut', !/E\*/.test(seenE[seenE.length - 1]) && /E/.test(seenE[seenE.length - 1]), seenE.join(' | '));
+		// A BRIDGE: B hangs off A by the one link AB. Breaking AB at 2:00 leaves B with no water from then, and the demand it
+		// would draw must not be drawn through the closed link: B gets a pattern of its own, its demand as the project states
+		// it (2 x the pattern 1, 2, 3 per hour) up to 2:00 and 0 from then, laid out far enough that it never wraps.
+		const nodesB = [node('R', 'reservoir'), node('A', 'junction', 1), Object.assign(node('B', 'junction', 2), { demandBase: 2, demandPattern: 'P' })];
+		const linksB = [lk('RA', 'R', 'A'), lk('AB', 'A', 'B')];
+		const modelB = { nodes: nodesB, links: linksB, time: { times: { duration: 6 * 3600 }, patterns: [{ id: 'P', multipliers: [1, 2, 3] }] } };
+		const seenB = [];
+		const engB = (m) => { seenB.push(m); return eng3(m); };
+		const eng3 = (m) => {
+			const frames = [];
+			for (let t = 0; t <= m.time.times.duration; t += 3600) { frames.push({ t, pressures: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: 30 }))), converged: true, levels: {}, demands: Object.assign({}, ...m.nodes.map((n) => ({ [n.id]: n.demand || 0 }))) }); }
+			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
+		};
+		const rB = await E.lpnCriticalitySweep(modelB, { solve: engB, links: ['AB'], minPressure: 0, outageHours: 3, startSeconds: 2 * 3600 });
+		const caseB = seenB[seenB.length - 1], nB = caseB.nodes.find((n) => n.id === 'B'), pB = caseB.time.patterns.find((q) => q.id === nB.demandPattern);
+		ok('the cut junction draws its own demand up to 2:00 and none after (2 x 1, 2 x 2, then 0), in a pattern that is long enough not to wrap',
+			!!pB && pB.multipliers.slice(0, 4).join() === '2,4,0,0' && pB.multipliers.length >= 5 + 1 && nB.demandBase === 1 && !nB.demands, JSON.stringify(pB));
+		ok('...and the bridge is reported as cutting B off, with its demand unserved', rB.byId.AB.cutOff.join() === 'B' && rB.byId.AB.unserved === 2, JSON.stringify([rB.byId.AB.cutOff, rB.byId.AB.unserved]));
+		ok('the pattern id and the connector ids are short and not the project\'s', /^__d\d+$/.test(nB.demandPattern) && caseB.links.some((l) => /^__cc\d+$/.test(l.id)) && caseB.nodes.some((n) => /^__cx\d+$/.test(n.id)));
+		// A link id of 40 characters: the connector's id is still short (EPANET's limit is 31), and a project that already uses __cc1 is not collided with.
+		const longId = 'L'.repeat(40);
+		const linksL = [lk('RA', 'R', 'A'), lk(longId, 'A', 'B'), lk('__cc1', 'R', 'B')];
+		seenB.length = 0;
+		await E.lpnCriticalitySweep({ nodes: nodesB, links: linksL, time: modelB.time }, { solve: engB, links: [longId], minPressure: 0, outageHours: 3, startSeconds: 2 * 3600 });
+		const cL = seenB[seenB.length - 1].links.filter((l) => /^__cc/.test(l.id) && l.id !== '__cc1');
+		ok('a 40-character link id gets a connector id of at most 8 characters, which is not the project\'s own __cc1', cL.length === 1 && cL[0].id.length <= 8 && cL[0].id !== '__cc1', cL.map((l) => l.id).join());
+		// The junction the connector makes follows the end node: a reservoir's head, a tank's elevation, never 0 by default.
+		for (const [type, extra, want] of [['reservoir', { head: 55, elev: 0 }, 55], ['tank', { elev: 12, level: 1, minLevel: 0, diameter: 5 }, 12], ['junction', { elev: 7 }, 7]]) {
+			const ns = [node('R', 'reservoir'), Object.assign(node('A', 'junction', 1), { elev: 1 }), Object.assign(node('Z', type, 0), extra)];
+			seenB.length = 0;
+			await E.lpnCriticalitySweep({ nodes: ns, links: [lk('RA', 'R', 'A'), lk('AZ', 'A', 'Z'), lk('RZ', 'R', 'Z')], time: { times: { duration: 7200 } } }, { solve: engB, links: ['AZ'], minPressure: 0, outageHours: 1, startSeconds: 3600 });
+			const xe = seenB[seenB.length - 1].nodes.find((n) => /^__cx/.test(n.id));
+			ok('the connector junction behind a link that ends at a ' + type + ' is at ' + want, !!xe && xe.elev === want, xe && xe.elev);
+		}
+		// A junction the case solve finds dry at the start step (a valve that shut) is cut off and the case solved again.
+		let dryCalls = 0;
+		const engDry = (m) => {
+			const r = eng3(m), cutNow = m.nodes.some((n) => n.id === 'B' && /^__d/.test(n.demandPattern || ''));
+			if (m.links.some((l) => /^__cc/.test(l.id)) && !cutNow) { dryCalls++; r.frames.forEach((f) => { f.pressures.B = -1e7; }); }
+			return r;
+		};
+		const nodesD = [node('R', 'reservoir'), node('A', 'junction', 1), node('B', 'junction', 3)];
+		const rD = await E.lpnCriticalitySweep({ nodes: nodesD, links: [lk('RA', 'R', 'A'), lk('RA2', 'R', 'A'), lk('AB', 'A', 'B'), lk('RB', 'R', 'B')], time: { times: { duration: 7200 } } }, { solve: engDry, links: ['RB'], minPressure: 0, outageHours: 1, startSeconds: 3600 });
+		ok('a junction found dry at the start step is cut off and solved again: noSource lists it, its demand is unserved, no pressure of it is judged',
+			dryCalls === 1 && rD.byId.RB.noSource && rD.byId.RB.noSource.join() === 'B' && rD.byId.RB.unserved === 3 && rD.byId.RB.below.length === 0, JSON.stringify([dryCalls, rD.byId.RB.noSource, rD.byId.RB.unserved, rD.byId.RB.below]));
+		// The connector's head loss is nothing for each friction method: the same flow through a pipe with and without it.
+		for (const method of ['hw', 'dw', 'manning']) {
+			const rough = method === 'dw' ? 0.0001 : (method === 'manning' ? 0.013 : 130);
+			const nodesH = [{ id: 'R', type: 'reservoir', elev: 0, head: 100 }, { id: 'A', type: 'junction', elev: 0, demand: 0 }, { id: 'B', type: 'junction', elev: 0, demand: 0.5 }];
+			const pipe = (id, f, t, d, L) => ({ id, from: f, to: t, type: 'pipe', diameter: d, length: L, roughness: rough, status: 'open', k: 0 });
+			seenB.length = 0;
+			await E.lpnCriticalitySweep({ nodes: nodesH, links: [pipe('1', 'R', 'A', 0.6, 500), pipe('2', 'A', 'B', 0.6, 500), pipe('3', 'R', 'B', 0.3, 5000)], method, time: { times: { duration: 7200 } } }, { solve: engB, links: ['3'], minPressure: 0, outageHours: 1, startSeconds: 3600 });
+			const cm = seenB[seenB.length - 1], conn = cm.links.find((l) => /^__cc/.test(l.id));
+			ok('connector for method ' + method + ': roughness ' + conn.roughness + ' and length ' + conn.length + ' m on a ' + conn.diameter + ' m pipe', conn.length === 0.01 && conn.diameter === 3);
+			const q = 0.5, hl = (() => {
+				if (method === 'manning') { return conn.roughness * conn.roughness * conn.length / (Math.pow(conn.diameter / 4, 4 / 3) * Math.pow(Math.PI * conn.diameter * conn.diameter / 4, 2)) * q * q; }
+				const solved = E.lpnSolve({ nodes: [{ id: 'R', type: 'reservoir', elev: 0, head: 100 }, { id: 'B', type: 'junction', elev: 0, demand: q }], links: [conn && Object.assign({}, conn, { from: 'R', to: 'B' })], method, visc: 1.004e-6 }, {});
+				return 100 - solved.heads.B;
+			})();
+			ok('connector for method ' + method + ': head loss at 0.5 m3/s is ' + hl.toExponential(2) + ' m, under 1 mm', isFinite(hl) && Math.abs(hl) < 1e-3, hl);
+		}
 		const q2 = await win(0, 8 * 3600);
 		ok('blank duration: from 8:00 to the end of the simulation at 10:00 (3 steps), not extended', q2.window.end === 36000 && q2.byId.AB.run.steps === 3 && !q2.window.extended, JSON.stringify(q2.window));
 		const q3 = await win(5, 8 * 3600);
