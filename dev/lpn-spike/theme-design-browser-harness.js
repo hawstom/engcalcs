@@ -262,6 +262,20 @@ async function main() {
 						return Math.min(worst[0], worst[1]);
 					});
 					ok(t + ': the chrome\'s words read at 4.5:1 over a black or a white backdrop (' + ch.toFixed(2) + ')', ch >= 4.5);
+					// Every ink a box can carry (status, link, help), over the box laid on black and on white.
+					const inks = await s.page.evaluate(() => {
+						const parse = (c) => { let m = /rgba?\(([^)]+)\)/.exec(c); let k = 1; if (!m) { m = /color\(srgb ([^)]*)\)/.exec(c); k = 255; } const q = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [q[0] * k, q[1] * k, q[2] * k, q.length > 3 ? q[3] : 1]; };
+						const lum = (c) => { const f = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+						const bg = parse(getComputedStyle(document.getElementById('lpn_settings_box')).backgroundColor);
+						const probe = document.createElement('i'); document.body.appendChild(probe);
+						const out = {};
+						['--ec-ink', '--ec-ink-muted', '--ec-accent', '--ec-bad-ink', '--ec-ok-ink', '--ec-held-ink', '--ec-warn-ink', '--ec-error-ink', '--ec-help-ink'].forEach((n) => {
+							probe.style.color = 'var(' + n + ')'; const fg = lum(parse(getComputedStyle(probe).color));
+							out[n] = Math.min.apply(null, [0, 255].map((u) => { const l = lum([0, 1, 2].map((i) => bg[i] * bg[3] + u * (1 - bg[3]))); return (Math.max(l, fg) + 0.05) / (Math.min(l, fg) + 0.05); }));
+						});
+						probe.remove(); return out;
+					});
+					Object.keys(inks).forEach((n) => ok(t + ': ' + n + ' on a frosted box reads at 4.5:1 over black or white behind it (' + inks[n].toFixed(2) + ')', inks[n] >= 4.5));
 					console.log('  info ' + t + ': frosted frame text ' + got.frostWorst.toFixed(2) + ':1, chrome text worst backdrop ' + ch.toFixed(2) + ':1');
 				} else {
 					ok(t + ': nothing is frosted', got.frost === 'none' && got.chromeFrost === 'none', got.frost);
@@ -331,8 +345,8 @@ async function main() {
 				await s.settle(500);
 				const mp = await s.page.evaluate(readMap);
 				if (t === 'light') {
-					ok('light: the map draws what it always drew (white paper, #1a6faf network, #333 lettering on a white halo, in the computer\'s interface face)',
-						mp.paper === 'rgb(255, 255, 255)' && mp.asset === 'rgb(26, 111, 175)' && mp.label === 'rgb(51, 51, 51)' && mp.halo === 'rgb(255, 255, 255)' && /^-apple-system/.test(mp.face), JSON.stringify(mp).slice(0, 300));
+					ok('light: the map draws what it always drew (white paper, #1a6faf network, #333 lettering on a white halo, sans-serif)',
+						mp.paper === 'rgb(255, 255, 255)' && mp.asset === 'rgb(26, 111, 175)' && mp.label === 'rgb(51, 51, 51)' && mp.halo === 'rgb(255, 255, 255)' && /^sans-serif$/.test(mp.face), JSON.stringify(mp).slice(0, 300));
 				}
 				ok(t + ': the map\'s paper, network ink, lettering and halo are the theme\'s map tokens',
 					mp.paper === mp.wantPaper && mp.asset === mp.wantAsset && mp.label === mp.wantLabel && mp.halo === mp.wantHalo, JSON.stringify(mp).slice(0, 300));
@@ -344,7 +358,7 @@ async function main() {
 				}
 				const darkMap = ['dark', 'amber', 'green', 'arcade', 'space'].indexOf(t) >= 0;
 				ok(t + ': the map\'s paper is ' + (darkMap ? 'dark' : 'light') + ' (luminance ' + mp.paperLum.toFixed(3) + ')', darkMap ? mp.paperLum < 0.1 : mp.paperLum > 0.8);
-				const wantFace = got.face;
+				const wantFace = (['light', 'dark', 'hc'].indexOf(t) >= 0) ? 'sans-serif' : got.face;   // the map keeps its own face; only the chrome took Desktop's
 				ok(t + ': the map\'s lettering is set in ' + wantFace + ', at 16 px, with no glow', mp.face.split(',')[0].replace(/"/g, '').trim() === wantFace && mp.size === '16px' && mp.glow === 'none', mp.face);
 				ok(t + ': a label reads at ' + need + ':1 on its halo (' + mp.onHalo.toFixed(2) + ') and on the paper (' + mp.onPaper.toFixed(2) + ')', mp.onHalo >= need && mp.onPaper >= need);
 				const own = await s.page.evaluate(() => { const n = document.querySelector('#lpn_canvas .lpn-node'); const was = n.style.color; n.style.color = 'rgb(200, 0, 0)'; const st = getComputedStyle(n).stroke; n.style.color = was; return st; });

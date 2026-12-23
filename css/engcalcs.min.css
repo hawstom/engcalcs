@@ -1,6 +1,7 @@
 :root, .ec-theme-card {
 	--ec-bg: #fff;
 	--ec-chrome-bg: #eef1f5;
+	--ec-chrome-solid: var(--ec-chrome-bg);
 	--ec-ink: #333;
 	--ec-ink-black: #000;
 	--ec-border-strong: #ccc;
@@ -366,7 +367,6 @@
 	--ec-map-edge: #6b7078;
 	--ec-map-deep: #8ab4e8;
 }
-:root[data-theme="hc"], .ec-theme-card[data-theme="hc"], :root[data-theme="hc-dark"], .ec-theme-card[data-theme="hc-dark"],
 :root[data-theme="amber"], .ec-theme-card[data-theme="amber"], :root[data-theme="green"], .ec-theme-card[data-theme="green"],
 :root[data-theme="platinum"], .ec-theme-card[data-theme="platinum"], :root[data-theme="newspaper"], .ec-theme-card[data-theme="newspaper"] {
 	--ec-box-radius: 0;
@@ -782,7 +782,6 @@
 	--ec-btn-radius: 7px;
 	--ec-radius-scale: 2;
 	--ec-box-radius: 12px;
-	--ec-map-font: var(--ec-font-ui);
 }
 :root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
 	--ec-font-size: .9375rem;
@@ -800,6 +799,10 @@
 	--ec-box-border: 1px solid rgba(0, 0, 0, .14);
 	--ec-box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 2px 6px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .16);
 	--ec-help-ink: #215a87;
+	--ec-bad-ink: #c20000;
+	--ec-ok-ink: #246e24;
+	--ec-held-ink: #845600;
+	--ec-chrome-solid: #eef1f5;
 }
 :root[data-theme="light"] .lpn-saved, .ec-theme-card[data-theme="light"] .lpn-saved { opacity: 1; color: var(--ec-ink); }
 :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
@@ -807,6 +810,7 @@
 	--ec-box-bg: rgba(30, 31, 34, .88);
 	--ec-box-border: 1px solid rgba(255, 255, 255, .16);
 	--ec-box-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 2px 6px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .5);
+	--ec-chrome-solid: #22262e;
 }
 :root[data-theme="newspaper"], .ec-theme-card[data-theme="newspaper"] {
 	--ec-bg: #f6f2e7;
@@ -1177,15 +1181,17 @@
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	:root[data-theme="desktop"], .ec-theme-card[data-theme="desktop"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-gray-eee); }
-	:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-gray-eee); }
+	:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-chrome-solid); }
 }
 body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
 #lpn_canvas { font-family: var(--ec-map-font); font-size: 1rem; text-shadow: none; }
 :is(#lpn_labels_node_fields, #lpn_labels_link_fields, #lpn_labels_customer_fields) > div > .lpn-lblgroup > * { font-size: calc(1em * var(--ec-field-text-scale)); }
 .ec-theme-card svg { text-shadow: none; }
-.lpn-popover, #lpn_dialog, .lpn-panebox, .lpn-regmode-bar, .lpn-snip-edit-panel, .lpn-snip-menu {
+.lpn-popover, #lpn_dialog, .lpn-panebox, .lpn-regmode-bar, .lpn-snip-edit-panel, .lpn-snip-menu, #lpn_backdrop_target_panel,
+html:has(#lpn_canvas) #lpn_settings_box .lpn-setbox-index {
 	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
 }
+html:has(#lpn_canvas) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
 @media print {
 	:root[data-bs-theme] {
 		color-scheme: light;
@@ -2091,7 +2097,7 @@ nav.navbar:has(.dropdown-menu.show) { position: relative; z-index: 1852; }
 	.lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) > .lpn-gfull, .lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) .lpn-gsub > .lpn-gfull, .lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) > .lpn-ff-buttons:has(> .lpn-ff-run), .lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) > .lpn-ff-buttons:has(> .lpn-ff-stopbtn) { margin-inline-start: 0; margin-block: 4px; }
 	.lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) .lpn-ghdr {
 		display: grid; grid-template-columns: subgrid; align-items: stretch;
-		box-shadow: inset 0 -1px 0 0 var(--ec-hairline); background: var(--ec-chrome-bg); font-size: .85em; font-weight: 600;
+		box-shadow: inset 0 -1px 0 0 var(--ec-hairline); background: var(--ec-chrome-solid); font-size: .85em; font-weight: 600;
 	}
 	.lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) .lpn-grow:not(.lpn-gspan-row) {
 		display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: stretch;

@@ -44,6 +44,8 @@ const CHANGED = {
 	'--ec-warn-ink': [154, 68, 0, 1],       // #9a4400, was #c60 (3.69:1 on the notice)
 	'--ec-help-ink': [58, 119, 168, 1]      // #3a77a8, was steelblue (4.11:1 on white)
 };
+// Darkened on the looped page's frosted Light so they read 4.5:1 on a box over black (2026-12-22); the calculator page keeps the old.
+const FROSTED = { '--ec-bad-ink': [194, 0, 0, 1], '--ec-ok-ink': [36, 110, 36, 1], '--ec-held-ink': [132, 86, 0, 1] };
 // New tokens: not in the old block, so nothing to compare; their light values are stated here.
 const ADDED = {
 	'--ec-chrome-bg': [238, 241, 245, 1],   // #eef1f5, "better" #1: the menu bar, toolbar and tab strip
@@ -118,6 +120,10 @@ async function main() {
 			let same = 0;
 			names.forEach((n) => {
 				const was = before[n], now = after[n];
+				if (!CHANGED[n] && FROSTED[n] && label !== 'calculator page') {
+					ok(label + ': ' + n + ' is the frosted Light value', !!now.c && JSON.stringify(now.c) === JSON.stringify(FROSTED[n]), JSON.stringify(now));
+					return;
+				}
 				if (CHANGED[n]) {
 					// The looped page's frosted Light darkens its help "?" to #215a87 so it reads 4.5:1 over a translucent box (2026-12-22).
 					const want = (n === '--ec-help-ink' && label !== 'calculator page') ? [33, 90, 135, 1] : CHANGED[n];
