@@ -92,6 +92,11 @@ function synthetic() {
 	const strict = PC.lpn_ff_summary_strict_nodes.replace('{n}', '4').replace('{clean}', '0');
 	check(P.indexOf(strict) >= 0, 'the summary gives the strict count: "' + strict + '"');
 	check(P.filter((t) => t === strict).length === 1, 'and it appears once');
+	// a caveat, not a second result: normal weight, set by the stylesheet rule the paragraph's class names
+	const cls = (e) => (e.children || []).reduce((a, c) => a.concat(cls(c)), (e._tag === 'p' || e.tagName === 'P') && textOf(e) === strict ? [String(e.className)] : []);
+	const css = fs.readFileSync(ROOT + 'css/engcalcs.css', 'utf8'), min = fs.readFileSync(ROOT + 'css/engcalcs.min.css', 'utf8');
+	check(cls(byId.lpn_ff_report).join() === 'lpn-ff-summary lpn-ff-caveat', 'the strict line is a caveat paragraph under the summary (' + cls(byId.lpn_ff_report).join() + ')');
+	check(/\.lpn-ff-summary\.lpn-ff-caveat\s*\{[^}]*font-weight:\s*normal/.test(css) && /\.lpn-ff-summary\.lpn-ff-caveat\{[^}]*font-weight:normal/.test(min), 'and the stylesheet gives it normal weight');
 	head('3. The note lists each with its no-fire pressure and the step');
 	const note = P.find((t) => t.indexOf('Junctions already below') === 0);
 	check(!!note && /N10 \(-?[\d.]+ psi\)/.test(note) && /N20 \(12\.57 psi\)/.test(note) && /N40 \(5\.68 psi\)/.test(note) && /N50 \(10\.18 psi\)/.test(note), note);

@@ -87770,7 +87770,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			links: 'If the pipes already above the Highest velocity allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.',
 			both: 'If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass.'
 		}[key];
-		ffEl('p', 'lpn-ff-summary', tpl.replace('{n}', String(nIds.length || lIds.length)).replace('{nodes}', String(nIds.length))
+		ffEl('p', 'lpn-ff-summary lpn-ff-caveat', tpl.replace('{n}', String(nIds.length || lIds.length)).replace('{nodes}', String(nIds.length))
 			.replace('{links}', String(lIds.length)).replace('{clean}', String(set.modes.strict)), host);
 	}
 	function ffModesText(rec) {
@@ -93433,8 +93433,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	/** The title line, then each table as tab-separated text: what a plain-text paste gets. */
 	function reportPlainText(spec, blocks) {
-		return reportTitleLine(spec) + '\n' + blocks.filter(function (b) { return b.heads; })
-			.map(function (b) { return EngCalcs.lpnTableTsv(reportFlatHeads(b, b.heads), b.rows); }).join('\n');
+		// the box's summary and notes as lines, then each table as tab-separated text, in the order the box shows them,
+		// so a plain paste carries the same caveats as the formatted one
+		return reportTitleLine(spec) + '\n' + blocks.map(function (b) {
+			return b.heads ? EngCalcs.lpnTableTsv(reportFlatHeads(b, b.heads), b.rows) : (b.text || '');
+		}).filter(function (t) { return t; }).join('\n');
 	}
 	function reportCopyHtml(spec, btn) {
 		var blocks = reportBlocksFor(spec), html = reportHtmlText(spec, blocks), pc = EngCalcs.pageConfig || {},
@@ -93466,10 +93469,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (old) { old.parentNode.removeChild(old); }
 			row = document.createElement('div');
 			row.className = 'lpn-box-tools lpn-report-tools';
-			function mk(id, label, fn, tip) {
+			function mk(id, label, fn) {
 				var b = document.createElement('button');
 				b.type = 'button'; b.className = 'lpn-rptbox-copy'; b.id = spec.host.replace(/_report$/, '') + id; b.textContent = label;
-				if (tip) { b.title = tip; }
 				b.addEventListener('click', function () { fn(b); });
 				row.appendChild(b);
 				return b;
@@ -93481,8 +93483,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 			});
 			// The paste is a formatted table in a word processor, spreadsheet, or e-mail, tab-separated text in a plain text editor: both go on the clipboard, so the tip says so.
-			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy HTML', function (b) { reportCopyHtml(spec, b); },
-				pc.lpn_report_copy_html_tip || 'Copies the table for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives it as tab-separated text.');
+			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy HTML', function (b) { reportCopyHtml(spec, b); });
+			// a `?` beside the button, because a title alone never shows on a touch screen where a tap just copies
+			(function () {
+				var help = document.createElement('span'), glyph = document.createElement('span');
+				help.className = 'ec-help lpn-rpt-copyhelp'; help.id = html.id + '_help';
+				help.title = pc.lpn_report_copy_html_tip || 'Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.';
+				glyph.className = 'ec-tip'; glyph.textContent = '?';
+				help.appendChild(glyph); row.appendChild(help);
+			}());
 			pr = mk('_print', pc.lpn_full_print || 'Print report', function () {
 				var blocks = reportBlocksFor(spec);
 				if (blocks.some(function (b) { return b.heads; })) { printReportArea(reportPrintable(spec, blocks)); }

@@ -98,8 +98,10 @@ async function main() {
 			ok(label + ': Download CSV, Copy HTML and Print report, all enabled',
 				states.every((s) => s && !s[1]) && states.map((s) => s[0]).join('|') ===
 				[await a.lang('lpn_full_download_csv'), await a.lang('lpn_report_copy_html'), await a.lang('lpn_full_print')].map((x) => x.trim()).join('|'), JSON.stringify(states));
-			const copyTip = await page.evaluate((p) => { const b = document.getElementById(p + '_copyhtml'); return b ? b.title : null; }, prefix);
-			ok(label + ': Copy HTML says it pastes a formatted table, and tab-separated text into a plain text editor', copyTip === (await a.lang('lpn_report_copy_html_tip')) && /tab-separated/.test(copyTip || ''), copyTip);
+			const helpMark = await page.evaluate((p) => { const b = document.getElementById(p + '_copyhtml'), h = document.getElementById(p + '_copyhtml_help');
+				return { title: h ? (h.title || h.getAttribute('data-bs-original-title') || '') : null, glyph: !!(h && h.querySelector('.ec-tip') && h.querySelector('.ec-tip').textContent === '?'), beside: !!(b && h && b.nextElementSibling === h) }; }, prefix);
+			ok(label + ': a ? beside Copy HTML carries the tip (a title alone never shows on touch), which says tab-separated text for a plain text editor',
+				helpMark.glyph && helpMark.beside && helpMark.title === (await a.lang('lpn_report_copy_html_tip')) && /tab-separated/.test(helpMark.title || ''), JSON.stringify(helpMark));
 			const inRow = await page.evaluate((b) => !!document.querySelector('#' + b + ' .lpn-popover-body > .lpn-box-tools #' + b.replace(/_box$/, '') + '_csv'), boxId);
 			ok(label + ': the row sits in the box\'s sticky tools row', inRow);
 
@@ -128,6 +130,10 @@ async function main() {
 			ok(label + ': ...under a line with the project, the analysis and the date', !!html && html.indexOf('Elm Street') >= 0 && html.indexOf(title) >= 0 && /\d{4}-\d\d-\d\d/.test(html), html && html.slice(0, 160));
 			ok(label + ': ...holding the box\'s numbers', !!html && html.indexOf(sample0) >= 0 && (label === 'Full report' || html.indexOf(sample) >= 0));
 			ok(label + ': ...with a plain-text copy beside it', !!clip && !!clip['text/plain'] && clip['text/plain'].indexOf(sample0) >= 0);
+			// the box's own paragraphs (summary and notes) ride in the plain flavour too, between the title line and the table
+			const notes = await page.evaluate((p) => Array.from(document.querySelectorAll('#' + p + '_report p')).filter((e) => !e.closest('table')).map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter((t) => t), prefix);
+			const plainText = ((clip && clip['text/plain']) || '').replace(/\s+/g, ' ');
+			ok(label + ': ...and it carries the box\'s summary and notes (' + notes.length + ')', (label === 'Full report' || notes.every((t) => plainText.indexOf(t) >= 0)), notes.filter((t) => plainText.indexOf(t) < 0).join(' | ').slice(0, 200));
 
 			await page.evaluate(() => { window.__printed = false; document.documentElement.setAttribute('data-theme', 'dark'); });
 			await page.click('#' + prefix + '_print');
