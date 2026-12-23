@@ -138,7 +138,8 @@ async function main() {
 			groups.forEach(([g, subs]) => ok(label + ': ...colspan="' + subs.length + '" over "' + g + '"',
 				new RegExp('<th colspan="' + subs.length + '"[^>]*>' + g.replace(/[()]/g, '\\$&') + '</th>').test(thead)));
 			ok(label + ': ...rowspan="2" on a heading with no group', /<th rowspan="2"/.test(thead));
-			ok(label + ': ...no sentence in a cell', !sentence.test(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')), (html.replace(/<[^>]+>/g, ' ').match(sentence) || [])[0]);
+			const tbody = ((/<tbody>([\s\S]*?)<\/tbody>/.exec(html) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+			ok(label + ': ...no sentence in a cell (the notes above the table are sentences by design)', !!tbody && !sentence.test(tbody), tbody.match(sentence) ? tbody.match(sentence)[0] : '');
 			ok(label + ': ...the plain-text copy has "Group: Heading" headings', !!clip && groups.every(([g]) => clip['text/plain'].indexOf(g + ': ') >= 0));
 
 			// Print report: the same two-row head.
