@@ -1194,6 +1194,7 @@ body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
 	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
 }
 :root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) .lpn-guide-railbody input { font-size: var(--ec-font-size); }
 @media print {
 	:root[data-bs-theme] {
 		color-scheme: light;

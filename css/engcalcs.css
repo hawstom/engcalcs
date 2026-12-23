@@ -1428,6 +1428,8 @@ body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
 	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
 }
 :root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
+/* The Guide's search field sits in the 15 px type of the boxes round it (its 1rem was 16 px against the body's 15); Desktop keeps 1rem. */
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) .lpn-guide-railbody input { font-size: var(--ec-font-size); }
 /* PRINT IS LIGHT (Task 811). The theme blocks are screen-only, so the tokens print as Light; Bootstrap's own
    dark switch (data-bs-theme="dark", written for Dark, Amber, Green and High contrast's dark palette) is
    undone here with Bootstrap's light values, so the page's text prints dark on white. */
