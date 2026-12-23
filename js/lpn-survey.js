@@ -815,7 +815,7 @@
 
 	// ---- THE SHAPE OF A LINE ERROR -------------------------------------------------------------
 	//
-	//     Line 6: warning: duplicate-name: Name already in project, new name assigned.
+	//     Line 6: warning: duplicate-name: ID already in project, new ID assigned.
 	//         PT-1,33.415300,-111.831400,1243.50
 	//
 	// One shell, filled once, so every refusal in the report reads the same way down the left-hand
@@ -931,9 +931,9 @@
 		else if (code === 'bad-coord') { text = lineNote(code, PC.lpn_survey_note_bad_coord || 'The {axis} does not read as a number.', ax, line); }
 		else if (code === 'coord-range') { text = lineNote(code, PC.lpn_survey_note_coord_range || 'The {axis} is outside the range this project allows.', ax, line); }
 		else if (code === 'bad-elev') { text = lineNote(code, PC.lpn_survey_note_bad_elev || 'Non-numeric elevation. Imported without elevation.', ax, line); }
-		else if (code === 'id-duplicate') { text = lineNote(code, PC.lpn_survey_note_id_duplicate || 'Name already used earlier in this file, new name assigned.', ax, line); }
-		else if (code === 'id-taken') { text = lineNote(code, PC.lpn_survey_note_id_taken || 'Name already in project, new name assigned.', ax, line); }
-		else if (code === 'id-invalid') { text = lineNote(code, PC.lpn_survey_note_id_invalid || 'Name cannot be used here, new name assigned.', ax, line); }
+		else if (code === 'id-duplicate') { text = lineNote(code, PC.lpn_survey_note_id_duplicate || 'ID already used earlier in this file, new ID assigned.', ax, line); }
+		else if (code === 'id-taken') { text = lineNote(code, PC.lpn_survey_note_id_taken || 'ID already in project, new ID assigned.', ax, line); }
+		else if (code === 'id-invalid') { text = lineNote(code, PC.lpn_survey_note_id_invalid || 'ID cannot be used here, new ID assigned.', ax, line); }
 		else if (code === 'code-unknown') { text = lineNote(code, PC.lpn_survey_note_code_unknown || 'Code not in the code table, imported as the node type chosen above.', ax, line); }
 		else if (code === 'code-two-nodes') { text = lineNote(code, PC.lpn_survey_note_code_two_nodes || 'More than one node code, the first was used.', ax, line); }
 		else if (code === 'code-unread') { text = lineNote(code, PC.lpn_survey_note_code_unread || 'Not every word is a code this page reads, kept in the description.', ax, line); }

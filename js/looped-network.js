@@ -52724,7 +52724,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			codesBox.id = 'lpn_survey_codes';
 			codesLabel.htmlFor = 'lpn_survey_codes';
 			setFieldLabel(codesLabel, pc.lpn_survey_codes_toggle || 'Read the description as field codes',
-				pc.lpn_survey_codes_tip || 'Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point name joins to that point (Carlson), and Civil 3D writes it CPN.');
+				pc.lpn_survey_codes_tip || 'Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.');
 			codesRow.appendChild(codesBox);
 			codesRow.appendChild(document.createTextNode(' '));
 			codesRow.appendChild(codesLabel);

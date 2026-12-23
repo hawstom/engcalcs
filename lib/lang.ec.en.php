@@ -595,7 +595,7 @@ $ec_lang['bpn_method_hw']='Hazen-Williams';
 $ec_lang['bpn_method_dw']='Darcy-Weisbach';
 $ec_lang['bpn_method_manning']='Manning';
 $ec_lang['bpn_line_table_heading']='Pipe lines';
-$ec_lang['bpn_id_tip']='Name of this pipe line. Other lines refer to it in the Upstream column.';
+$ec_lang['bpn_id_tip']='ID of this pipe line. Other lines refer to it in the Upstream column.';
 $ec_lang['bpn_upstream']='Upstream ID';
 // Edited by TGH 2026-09-07
 $ec_lang['bpn_upstream_tip']='ID of the line that feeds this one. Leave blank to follow the line directly above it (a unbranched pipeline). Enter an ID here to branch off a different line.';
@@ -3478,7 +3478,7 @@ $ec_lang['lpn_cp_unnamed']='Not named yet';
 // above it is truncated to keep twenty rows readable at once, so the tip is the only place the
 // full name of the column is ever written out.
 $ec_lang['lpn_cp_key']='Key';
-$ec_lang['lpn_cp_key_tip']='Key: A property is stored under this name. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.';
+$ec_lang['lpn_cp_key_tip']='Key: The key a property is stored under. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.';
 $ec_lang['lpn_cp_label']='Label';
 $ec_lang['lpn_cp_label_tip']='Label: Appears in the properties box, in Find and at the head of a table column.';
 $ec_lang['lpn_cp_applies']='Applies to';
@@ -5416,12 +5416,12 @@ $ec_lang['lpn_survey_note_coord_range']='The {axis} is outside the range this pr
 $ec_lang['lpn_survey_note_bad_elev']='Non-numeric elevation. Imported without elevation.';
 $ec_lang['lpn_survey_note_ambiguous_elev']='More than one column could be the elevation, so none of them was read.';
 $ec_lang['lpn_survey_note_blank_rows']='Blank lines skipped: {detail}.';
-$ec_lang['lpn_survey_note_id_duplicate']='Name already used earlier in this file, new name assigned.';
-$ec_lang['lpn_survey_note_id_taken']='Name already in project, new name assigned.';
-$ec_lang['lpn_survey_note_id_invalid']='Name cannot be used here, new name assigned.';
+$ec_lang['lpn_survey_note_id_duplicate']='ID already used earlier in this file, new ID assigned.';
+$ec_lang['lpn_survey_note_id_taken']='ID already in project, new ID assigned.';
+$ec_lang['lpn_survey_note_id_invalid']='ID cannot be used here, new ID assigned.';
 // Field codes (Task 771): the Description read as Carlson-style codes. See dev/survey-codes.md.
 $ec_lang['lpn_survey_codes_toggle']='Read the description as field codes';
-$ec_lang['lpn_survey_codes_tip']='Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point name joins to that point (Carlson), and Civil 3D writes it CPN.';
+$ec_lang['lpn_survey_codes_tip']='Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.';
 $ec_lang['lpn_survey_codes_col_code']='Code';
 $ec_lang['lpn_survey_codes_col_type']='Element type';
 $ec_lang['lpn_survey_codes_add']='Add code';
