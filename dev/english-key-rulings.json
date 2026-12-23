@@ -1169,11 +1169,6 @@
             "ruled": "2026-10-03",
             "answer": "OK."
         },
-        "lpn_crit_run_note": {
-            "on": "Each outage was run over the whole simulation ({n} reporting steps).",
-            "ruled": "2026-10-20",
-            "answer": "OK."
-        },
         "lpn_crit_scope": {
             "on": "Links to break",
             "ruled": "2026-10-01",
