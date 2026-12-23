@@ -121,5 +121,6 @@
     "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
     "lpn_gis_wms_layers": "WMS layer names (comma separated)",
     "lpn_gis_err_layers": "Enter at least one WMS layer name.",
-    "lpn_export_goes_scenario": "Exporting the scenario \"{scenario}\" to a unique file name."
+    "lpn_export_goes_scenario": "Exporting the scenario \"{scenario}\" to a unique file name.",
+    "lpn_dxfnet_note_layer_unknown": "These layer names begin with {prefix} but are not followed by an element code that this page writes (NODE, LINK, RESV, TANK, PUMP, VALV, or CUST) and then an alternative, so nothing on them was read."
 }

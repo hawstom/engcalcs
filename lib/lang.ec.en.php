@@ -1832,7 +1832,7 @@ $ec_lang['lpn_change_type_no_curve']='{id}: No pump head curve, so the pump adds
 $ec_lang['lpn_change_type_becomes']='{id}: {property} {value}, in scenario {scenario}, becomes {new}';
 $ec_lang['lpn_change_type_customers']='Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:';
 $ec_lang['lpn_change_type_setting']='These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:';
-$ec_lang['lpn_change_type_rules']='These rule lines name a link by its kind, and will name its new kind instead:';
+$ec_lang['lpn_change_type_rules']='These rule lines refer to a link by its kind, and will refer to its new kind instead:';
 $ec_lang['lpn_tables_menu_tip']='View and edit elements in tables in the bottom pane.';
 // The Run row's own tip, NOT lpn_time_run_tip: this row exists partly to answer "where is my Run
 // button?" for somebody whose project recalculates by itself, and that sentence is not true of the

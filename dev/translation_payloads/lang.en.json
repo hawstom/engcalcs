@@ -1286,7 +1286,7 @@
         "lpn_change_type_becomes": "{id}: {property} {value}, in scenario {scenario}, becomes {new}",
         "lpn_change_type_customers": "Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:",
         "lpn_change_type_setting": "These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:",
-        "lpn_change_type_rules": "These rule lines name a link by its kind, and will name its new kind instead:",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
         "lpn_tables_menu_tip": "View and edit elements in tables in the bottom pane.",
         "lpn_run_menu_tip": "Runs the simulation. Not needed while \"Recalculate automatically\" is checked in Settings, Calculation, Solver. When it is cleared, a Calculate button appears on the toolbar.",
         "lpn_settings_auto_run": "Recalculate automatically",

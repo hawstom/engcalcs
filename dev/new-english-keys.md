@@ -69,15 +69,15 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/merge-1222 (`328f3fa8f`) — adds no English strings
+### chore/merge-1222 (`35ad2742b`) — already merged into chore/name-wording; its strings are listed there
 
-### chore/name-wording (`8ae6c2361`) — adds no English strings
+### chore/name-wording (`9e0de93eb`) — adds no English strings
 
-### chore/roadmap-1222 (`2145d2717`) — already merged into chore/merge-1222; its strings are listed there
+### chore/roadmap-1222 (`2145d2717`) — already merged into chore/name-wording; its strings are listed there
 
-### chore/sprint-1222 (`eb1cceebf`) — already merged into chore/merge-1222; its strings are listed there
+### chore/sprint-1222 (`eb1cceebf`) — already merged into chore/name-wording; its strings are listed there
 
-### feat/criticality-outage (`3bf6e8af0`) — 10 new, 10 to read @@ NEEDS RULING
+### feat/criticality-outage (`9009d51fc`) — 10 new, 10 to read @@ NEEDS RULING
 
 - **`lpn_crit_baseline_nosupply`**
   > Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.
@@ -92,7 +92,7 @@ build for that would be a gate nobody keeps. Refresh it with
   > Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.
   @@ NEEDS RULING
 - **`lpn_crit_outage_tip`**
-  > How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit: at one time step every tank counts as a source, which answers whether the system works right now, and over the whole run the outage lasts to the end of the simulation. For the whole run, each outage begins at the time step on screen and lasts the hours entered, and a tank that empties within them leaves its junctions without a supply. For one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate.
+  > How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit.\n\nFor the whole run, each outage begins at the time step on screen and lasts the hours entered, or to the end of the simulation when the box is blank or 0. A tank that empties within the outage leaves its junctions without a supply.\n\nFor one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate. Blank or 0 counts every tank as a source, which answers whether the system works right now.
   @@ NEEDS RULING
 - **`lpn_crit_outage_unlimited`**
   > Outage duration: no limit. A tank counts as a source.
@@ -101,16 +101,16 @@ build for that would be a gate nobody keeps. Refresh it with
   > The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.
   @@ NEEDS RULING
 - **`lpn_crit_run_note_toend`**
-  > Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged: {n}.
+  > Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({first} to {last}): {n}.
   @@ NEEDS RULING
 - **`lpn_crit_run_note_window`**
-  > Each outage began at {start} and ended at {end} (duration in hours: {hours}). Reporting steps judged: {n}.
+  > Each outage began at {start} and ended at {end}. Reporting steps judged ({first} to {last}): {n}.
   @@ NEEDS RULING
 - **`lpn_crit_run_tank`**
   > A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.
   @@ NEEDS RULING
 
-### feat/fireflow-design (`f139a36e3`) — 11 new, 11 to read @@ NEEDS RULING
+### feat/fireflow-design (`8a4db0359`) — 11 new, 11 to read @@ NEEDS RULING
 
 - **`lpn_ff_atrest_at`**
   > at {time}
@@ -146,10 +146,10 @@ build for that would be a gate nobody keeps. Refresh it with
   > Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.
   @@ NEEDS RULING
 
-### feat/theme-arcade (`086e2c247`) — adds no English strings
+### feat/theme-arcade (`d9837989e`) — adds no English strings
 
-### feat/theme-shape (`91274eb47`) — adds no English strings
+### feat/theme-shape (`42dd37c4c`) — adds no English strings
 
-### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
+### feat/wtg-scenario-more (`551296568`) — adds no English strings
 
-### fix/weir-audit (`2d60bc87d`) — already merged into chore/merge-1222; its strings are listed there
+### fix/weir-audit (`2d60bc87d`) — already merged into chore/name-wording; its strings are listed there
