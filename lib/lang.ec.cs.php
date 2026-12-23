@@ -683,7 +683,7 @@ $ec_lang['lpn_field_meter_count']='Počet přípojek';
 $ec_lang['lpn_field_meter_total']='Celkový odběr';
 $ec_lang['lpn_field_meter_total_tip']='Celkem přičteno k uzlu uvedenému níže.';
 $ec_lang['lpn_field_meter_pipe']='Připojený prvek';
-$ec_lang['lpn_field_meter_pipe_suggest']='Nejbližší prvek je {id}. Zadejte jej sem, aby z něj byl tento odběratel zásobován.';
+$ec_lang['lpn_field_meter_pipe_suggest']='Nejbližší prvek je {id}. Zadejte sem jeho ID, aby se k němu tento odběratel připojil.';
 // Task 247, Tom, 2026-09-25: a service connected exactly to a node reads as a node, never as a
 // pipe at station 0 or 100. Shown in place of lpn_field_meter_pipe/station/offset, never beside
 // them (renderCustomerFields()).
@@ -695,7 +695,7 @@ $ec_lang['lpn_meter_pipe_unknown']='V tomto projektu nic nemá název {id}, tak�
 // junction's does not is that the number the pattern multiplies is the TOTAL, count included.
 $ec_lang['lpn_meter_pattern_unknown']='V tomto projektu nemá žádný vzorec název {id}, takže odběratel zůstal beze změny.';
 $ec_lang['lpn_meter_placed']='Odběratel {id} byl přidán. Jeho popis a odběr zadejte v tabulce Odběratelé, nebo jej vyberte v režimu Výběr a otevřete okno jeho vlastností.';
-$ec_lang['lpn_field_meter_pipe_tip']='Prvek, ke kterému je tato přípojka připojena. Změníte jej zadáním jiného zde nebo v tabulce Odběratelé, nebo přetažením bodu připojení na jiný prvek.';
+$ec_lang['lpn_field_meter_pipe_tip']='Prvek, ke kterému je přípojka tohoto odběratele připojena. Změníte jej zadáním ID jiného prvku zde nebo v tabulce Odběratelé, nebo přetažením bodu připojení na jiný prvek.';
 $ec_lang['lpn_field_meter_station']='Poloha na potrubí (%)';
 $ec_lang['lpn_field_meter_station_tip']='Vzdálenost podél potrubí k místu připojení přípojky, v procentech potrubí od jeho prvního uzlu k druhému. 0 je na jednom konci a 100 na druhém. Totéž dělá kroužek na potrubí při použití ukazatele.';
 $ec_lang['lpn_field_meter_offset']='Odsazení od potrubí';
@@ -738,7 +738,7 @@ $ec_lang['lpn_pane_pasted']='Vložené buňky ({n}). Buňky beze změny ({skippe
 $ec_lang['lpn_pane_paste_here']='Vyberte tuto oblast a vložte řádky z tabulkového procesoru, aby se přidaly.';
 // Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
 // that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
-$ec_lang['lpn_pane_paste_ids_differ']='ID, která se neshodují ({n}). Přesto vložit?';
+$ec_lang['lpn_pane_paste_ids_differ']='ID, která toto vložení mění ({n}). Kliknutím na Vložit tyto řádky přejmenujete. Kliknutím na Zrušit se nezmění nic.';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
 $ec_lang['lpn_pane_paste_refused']='Nic nebylo vloženo. {reasons}';
@@ -823,7 +823,7 @@ $ec_lang['lpn_field_text_match_pipe']='Otočit na úhel nejbližšího spoje';
 $ec_lang['lpn_field_text_flip']='Otočit o 180°';
 // A Text object may follow a junction, reservoir or tank, or a station along a pipe, pump or
 // valve (Task 502). This row names what it is following. OUR VOCABULARY: the element is a Text.
-$ec_lang['lpn_field_text_attached']='Připojený prvek';
+$ec_lang['lpn_field_text_attached']='Připojeno k';
 // **THE TIP CARRIES THE MISSING ROWS** (Tom, 2026-09-08: *"in its properties, there are no
 // alignment selectors. An old text does have alignment selectors."*). A Text placed near a node or
 // a pipe follows it, and an attached Text is not offered the two alignment rows (his own 2026-08-18
@@ -866,7 +866,7 @@ $ec_lang['lpn_field_head_tip']='Hladina vody u zdroje, vyjádřená jako výška
 $ec_lang['lpn_field_tank_base_elev']='Nadmořská výška dna';
 $ec_lang['lpn_field_tank_base_elev_tip']='Nadmořská výška dna nádrže, od které se měří hloubka a objem vody. Je-li pole prázdné, je dno ve výšce terénu.';
 $ec_lang['lpn_tank_ground_elev_tip']='Nadmořská výška terénu u nádrže. Tlak v nádrži se měří od ní, stejně jako u uzlu.';
-$ec_lang['lpn_field_tank_level']='Hloubka vody';
+$ec_lang['lpn_field_tank_level']='Počáteční hloubka vody';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_field_tank_level_tip']='Hloubka vody stojící v nádrži, měřená od dna nádrže směrem nahoru. Hladina vody je nadmořská výška dna nádrže plus tato hloubka.';
 $ec_lang['lpn_field_tank_minlevel']='Nejnižší hloubka vody';
@@ -963,8 +963,8 @@ $ec_lang['lpn_guide_box_named']='Okno {box}';
 $ec_lang['lpn_guide_dimmed']='Zeslabený název je tlačítko, které je na panelu nástrojů právě skryté.';
 // One entry in the Guide's Boxes section for each box, shown by the "?" in its title bar. Fire flow,
 // Critical assets, and Demand scaling carry theirs in lpn_ff_intro and the keys that follow it.
-$ec_lang['lpn_guide_text_popup']='Zobrazuje vlastnosti vybraného prvku, textu nebo odběratele, případně několika vybraných prvků. Okno se otevře vedle výběru nebo tam, kam bylo naposledy přesunuto. Upravená hodnota okamžitě změní síť a aktualizuje se popisek prvku na mapě i panel Tabulky. Vypočtené výsledky jsou zobrazeny jako řádky jen pro čtení a nelze je upravovat.';
-$ec_lang['lpn_guide_text_find_popup']='Najde prvky, které splňují podmínku, například každé potrubí menší než 8 in nebo každý uzel pod 40 psi, a může jednou operací změnit jednu vlastnost u všech z nich. Použijte jej ke kontrole modelu před výpočtem (chybějící nadmořská výška, průměr zadaný v nesprávné jednotce), k vypsání problémových míst po výpočtu (nízký tlak, vysoká rychlost) a k provedení jedné opravy u mnoha prvků.\n\nSeznamy Kde hledat, Vlastnost, Podmínka a Hodnota sestaví jednu podmínku a zapíší ji jako řádek textu do pole Dotaz. Řádek lze také upravovat přímo a seznamy jej následují. Dotaz, který seznamy nedokážou vyjádřit, například dvě podmínky spojené pomocí NEBO, seznamy skryje, dokud není stisknuto tlačítko Použít místo toho ovládací prvky. Hledání spustíte stisknutím klávesy Enter v poli Dotaz nebo tlačítka Najít.';
+$ec_lang['lpn_guide_text_popup']='Zobrazuje vlastnosti vybraného prvku nebo několika vybraných prvků. Okno se otevře vedle výběru nebo tam, kam bylo naposledy přesunuto. Upravená hodnota okamžitě změní síť a s ní se aktualizují popisek prvku na mapě i panel Tabulky. Vypočtené výsledky jsou zobrazeny jako řádky jen pro čtení a nelze je upravovat.';
+$ec_lang['lpn_guide_text_find_popup']='Najde prvky, které splňují podmínku, například každé potrubí menší než 8 in nebo každý uzel pod 40 psi, a může jednou operací změnit jednu vlastnost u všech z nich. Použijte jej ke kontrole modelu před výpočtem (chybějící nadmořská výška, průměr zadaný v nesprávné jednotce), k vypsání problémových míst po výpočtu (nízký tlak, vysoká rychlost) a k provedení jedné opravy u mnoha prvků.\n\nSeznamy Kde hledat, Vlastnost, Podmínka a Hodnota sestaví jednu podmínku a zapíší ji jako řádek textu do pole Dotaz. Řádek lze také upravovat přímo a seznamy jej následují. Dotaz, který seznamy nedokážou vyjádřit, například dvě podmínky spojené pomocí NEBO, seznamy skryje, dokud není kliknuto na tlačítko Použít místo toho ovládací prvky. Hledání spustíte stisknutím klávesy Enter v poli Dotaz nebo kliknutím na tlačítko Najít.';
 $ec_lang['lpn_guide_text_settings_box']='Obsahuje nastavení otevřeného projektu a tohoto prohlížeče, uspořádaná do částí. Otevřete je volbou Voda, Nastavení. Obnovit výchozí hodnoty a Začít znovu jsou dvě tlačítka, která nastavení vracejí zpět. Okno lze prohledávat: zadejte jedno či více slov do pole Hledat v nastavení a zobrazí se jen nastavení, která zmiňují všechna z nich. Poloha a velikost tohoto okna se uchovávají pouze v tomto prohlížeči.';
 $ec_lang['lpn_guide_text_library_box']='Obsahuje vzorce, křivky, typy potrubí, seznamy armatur, řízení a pravidla projektu, každé v samostatné části. Otevřete je volbou Voda, Knihovny. Prvek odkazuje na vzorec, křivku, typ potrubí nebo seznam armatur pomocí ID dané položky a položka se vytváří, upravuje a maže zde. Vše se ukládá s projektem a Zpět vrátí úpravu provedenou zde. Poloha a velikost okna se uchovávají pouze v tomto prohlížeči.';
 $ec_lang['lpn_guide_text_energy_box']='Uvádí spotřebu energie, špičkový příkon a náklady každého čerpadla za poslední simulaci s časovým průběhem, a to s použitím účinnosti každého čerpadla a ceny energie nastavené v Nastavení, Energie. Vyžaduje Celkovou dobu běhu v Nastavení a vypočítanou síť. Síť nemění.';
@@ -983,11 +983,11 @@ $ec_lang['lpn_guide_text_hotkeys_popup']='Příručka. Její části jsou Použi
 $ec_lang['lpn_guide_find_query_term']='Dotazovací jazyk';
 $ec_lang['lpn_guide_find_query_def']='<table class="lpn-notes-table"><tbody><tr><td><code>Scope.Property condition value</code></td><td>Jedna podmínka. Rozsah (seznam Kde hledat) je Vše, Uzel, Zdroj, Nádrž, Potrubí, Čerpadlo, Ventil, Text, Odběratel nebo Dávkování. Vlastnost je jakákoli položka seznamu <strong>Vlastnost</strong> pro tento rozsah.</td></tr><tr><td>Podmínky</td><td>rovno, větší než, menší než, obsahuje, n nejvyšších, n nejnižších a prázdné. Obsahuje platí pouze pro text. V n nejvyšších a n nejnižších je n počet, jako v 5 nejvyšších. Se samotným písmenem n, jako v <code>Pipe.Velocity n highest</code>, nebo s prázdným polem <strong>Hodnota</strong> se vypíše 10 prvků. Prázdné najde prvky, které nemají pro danou vlastnost žádnou hodnotu. Propojení má čtyři podmínky a nebere hodnotu.</td></tr><tr><td>Hodnoty</td><td>Číslo se zadává bez jednotky, v jednotce zobrazené ve <strong>Vlastnostech</strong> a na panelu <strong>Tabulky</strong>: 40, ne 40 psi. Text, včetně ID, se uzavírá do jednoduchých nebo dvojitých uvozovek: <code>\'60\'</code>.</td></tr><tr><td>A, NEBO a závorky</td><td>A se vyhodnocuje před NEBO a závorky seskupují podmínky. NOT není k dispozici.</td></tr><tr><td>Pravopis</td><td>Velikost písmen se nerozlišuje. Anglická slova se přijímají ve všech jazycích, takže dotaz zkopírovaný z této příručky funguje na stránce v libovolném jazyce.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_examples_term']='Příklady na Net3';
-$ec_lang['lpn_guide_find_examples_def']='<p>Chcete-li příklady sledovat, otevřete příklad Net3. Tlak je v psi a rychlost v ft/s.</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>Uzel 60 a potrubí 60. Uzel a potrubí mohou mít stejné ID, takže hledání ID v rozsahu Vše může vrátit více než jeden prvek.</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>Uzly 10, 40, 50, 20 a 153, nejnižší tlak první. Uzel 10 má -0,6 psi, tedy záporný tlak, který vyžaduje kontrolu.</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>Potrubí 60, 125, 329, 123 a 149, nejvyšší rychlost první. Potrubím 60 protéká 9,3 ft/s.</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>Uzly 10, 20, 40 a 50 a potrubí 60, 125 a 329: nízké tlaky a vysoké rychlosti v jednom seznamu.</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>Uzly 10, 20, 40 a 50, nízké tlaky na vysoko položeném terénu. Obě podmínky musí uvádět stejný druh prvku: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> nevyhovuje nic, protože žádný prvek není současně uzlem a potrubím.</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>Potrubí 330, jediné potrubí uzavřené v souboru Net3.</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>Nic, tak jak je soubor distribuován. S uzavřeným potrubím 247 (viz Nahradit a Zpět) uzly 215, 217, 219 a 225: uzly, které by porucha potrubí 247 nechala bez zásobování. Opakování pro každé potrubí je analýza kritičnosti.</td></tr></tbody></table>';
+$ec_lang['lpn_guide_find_examples_def']='<p>Chcete-li příklady sledovat, otevřete příklad Net3. Tlak je v psi a rychlost v ft/s.</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>Uzel 60 a potrubí 60. Uzel a potrubí mohou mít stejné ID, takže hledání ID v rozsahu Vše může vrátit více než jeden prvek.</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>Uzly 10, 40, 50, 20 a 153, nejnižší tlak první. Uzel 10 má -0,6 psi, tedy záporný tlak, který vyžaduje kontrolu.</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>Potrubí 60, 125, 329, 123 a 149, nejvyšší rychlost první. Potrubím 60 protéká 9,3 ft/s.</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>Uzly 10, 20, 40 a 50 a potrubí 60, 125 a 329: nízké tlaky a vysoké rychlosti v jednom seznamu.</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>Uzly 10, 20, 40 a 50, nízké tlaky na vysoko položeném terénu. Obě podmínky se musí týkat stejného druhu prvku: <code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> nevyhovuje nic, protože žádný prvek není současně uzlem a potrubím.</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>Potrubí 330, jediné potrubí uzavřené v souboru Net3.</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>Nic, tak jak je soubor distribuován. S uzavřeným potrubím 247 (viz Nahradit a Zpět) uzly 215, 217, 219 a 225: uzly, které by porucha potrubí 247 nechala bez zásobování. Opakování pro každé potrubí je analýza kritičnosti.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_results_term']='Výsledky, výběr a Tabulky';
 $ec_lang['lpn_guide_find_results_def']='<p>Odpovídající prvky jsou uvedeny pod tlačítkem <strong>Najít</strong>. Podmínky větší než a n nejvyšších uvádějí nejvyšší hodnotu první, menší než a n nejnižších nejnižší hodnotu první a ostatní podmínky řadí podle nalezené hodnoty, poté podle ID. Dotaz s A nebo NEBO uvádí nejprve uzly, potom potrubí, každé podle ID. Jediná shoda se na mapě zobrazí okamžitě. Výběrem řádku vycentrujete mapu na daný prvek. Pokud není nic vybráno, prvek se také vybere; pokud něco vybráno je, prvek se zvýrazní a výběr se nezmění. Shift+klik nebo Ctrl+klik na řádek jej přidá do výběru nebo odebere. <strong>Najít</strong> samo nevybere všechny shody.</p><p>Tlačítko <strong>Filtrovat v aktuální tabulce</strong> použije stejný dotaz na panel <strong>Tabulky</strong>. Každá tabulka, na kterou se dotaz vztahuje, zobrazí pouze odpovídající řádky, s dotazem a počtem řádků nad nimi. Chcete-li na mapě vybrat všechny shody, vyberte tyto řádky a z nabídky pravého tlačítka zvolte <strong>Vybrat na mapě</strong>. Filtr tabulky se neukládá s projektem a skončí po opětovném načtení stránky. Řádek upravený tak, že už neodpovídá, zůstane v tabulce, zeslabený a označený výstražnou značkou, dokud není znovu stisknuto tlačítko <strong>Filtrovat v aktuální tabulce</strong>.</p>';
 $ec_lang['lpn_guide_find_replace_term']='Nahradit a Zpět';
-$ec_lang['lpn_guide_find_replace_def']='<p>Část <strong>Změnit nalezené</strong> v okně zapíše jednu vlastnost u každého prvku nalezeného dotazem. Zvolte vlastnost v seznamu <strong>Vlastnost ke změně</strong>, zadejte novou hodnotu do pole <strong>Nová hodnota</strong> v zobrazené jednotce a stiskněte tlačítko <strong>Nahradit</strong>. Okno poté uvede, kolika prvků by se změna týkala, bez těch, které už novou hodnotu mají. Změnu provedete tlačítkem <strong>Změnit je</strong>, nebo ji zrušíte tlačítkem <strong>Zrušit</strong>. Jedno <strong>Zpět</strong> vrátí celou náhradu.</p><p>Příklad na Net1: <code>Pipe.Diameter below 10</code> najde potrubí 31, 122, 113 a 121. Zvolte <strong>Průměr</strong>, zadejte 10 a stiskněte <strong>Nahradit</strong>; okno zobrazí „Změnit 4 prvky?“. Tlačítkem <strong>Změnit je</strong> nastavíte všechna čtyři potrubí na 10 in. Jedno <strong>Zpět</strong> je vrátí na 6 a 8 in.</p><p>Příklad na Net3: <code>Pipe.ID equal to \'247\'</code> najde potrubí 247. Zvolte <strong>Uzavřeno</strong>, v seznamu <strong>Nová hodnota</strong> znovu zvolte <strong>Uzavřeno</strong> a stiskněte <strong>Nahradit</strong> a poté <strong>Změnit je</strong>; potrubí se tak uzavře pro příklad propojení výše. <strong>Zpět</strong> je znovu otevře.</p><p><strong>Nahrazení</strong> vyžaduje jeden druh prvku, takže v rozsahu Vše nejprve zvolte druh prvku v seznamu <strong>Kde hledat</strong>. Ve scénáři jiném než Základní se náhrada uloží v tomto scénáři, stejně jako stejná úprava ve <strong>Vlastnostech</strong>. Tam, kde jsou k dispozici výšky z Mapbox, lze <strong>Nadmořskou výšku</strong> nahradit z Mapbox DEM místo zadané hodnoty.</p>';
+$ec_lang['lpn_guide_find_replace_def']='<p>Část <strong>Změnit nalezené</strong> v okně zapíše jednu vlastnost u každého prvku nalezeného dotazem. Zvolte vlastnost v seznamu <strong>Vlastnost ke změně</strong>, zadejte novou hodnotu do pole <strong>Nová hodnota</strong> v zobrazené jednotce a klikněte na tlačítko <strong>Nahradit</strong>. Okno poté uvede, kolika prvků by se změna týkala, bez těch, které už novou hodnotu mají. Změnu provedete kliknutím na tlačítko <strong>Změnit je</strong>, nebo ji zrušíte kliknutím na <strong>Zrušit</strong>. Jedno <strong>Zpět</strong> vrátí celou náhradu.</p><p>Příklad na Net1: <code>Pipe.Diameter below 10</code> najde potrubí 31, 122, 113 a 121. Zvolte <strong>Průměr</strong>, zadejte 10 a klikněte na <strong>Nahradit</strong>; okno zobrazí „Změnit 4 prvky?“. Kliknutím na <strong>Změnit je</strong> nastavíte všechna čtyři potrubí na 10 in. Jedno <strong>Zpět</strong> je vrátí na 6 a 8 in.</p><p>Příklad na Net3: <code>Pipe.ID equal to \'247\'</code> najde potrubí 247. Zvolte <strong>Uzavřeno</strong> v seznamu Vlastnost ke změně, v seznamu <strong>Nová hodnota</strong> znovu zvolte <strong>Uzavřeno</strong> a klikněte na <strong>Nahradit</strong> a poté na <strong>Změnit je</strong>; potrubí se tak uzavře pro příklad propojení výše. <strong>Zpět</strong> je znovu otevře.</p><p><strong>Nahrazení</strong> vyžaduje jeden druh prvku, takže v rozsahu Vše nejprve zvolte druh prvku v seznamu <strong>Kde hledat</strong>. Ve scénáři jiném než Základní se náhrada uloží v tomto scénáři, stejně jako stejná úprava ve <strong>Vlastnostech</strong>. Tam, kde jsou k dispozici výšky z Mapbox, lze <strong>Nadmořskou výšku</strong> nahradit z Mapbox DEM místo zadané hodnoty.</p>';
 $ec_lang['lpn_guide_find_notes_def']='<ul><li>Hodnoty se porovnávají v plné přesnosti a uvádějí se na čtyři desetinná místa. Rovno zřídka vyhovuje vypočtenému výsledku; použijte větší než a menší než.</li><li>Tlak, tlaková výška, průtok, rychlost a ostatní výsledky pocházejí z posledního výpočtu. Při zrušeném nastavení <strong>Přepočítávat automaticky</strong> popisují síť tak, jak byla při posledním <strong>Vypočítat</strong>.</li><li>Větší než a menší než u textu používají abecední pořadí, přičemž čísla se řadí číselně: na Net1 najde <code>Junction.ID above \'20\'</code> uzly 21, 22, 23, 31 a 32.</li><li>V rozsahu <strong>Vše</strong> jsou nabízeny jen ID, <strong>Popis</strong>, <strong>Značka</strong> a <strong>Propojení</strong>. Chcete-li vidět úplný seznam vlastností, zvolte druh prvku v seznamu <strong>Kde hledat</strong>.</li><li>Položka Text nemá ID. <strong>Hledejte</strong> ji podle jejích slov, jako v <code>Text.Text contains \'pump\'</code>.</li><li>Čtyři podmínky <strong>Propojení</strong> pro uzel jsou u uzlu nejsou žádná potrubí, u uzlu nejsou žádná otevřená potrubí, k uzlu nevede žádná cesta ke zdroji a k uzlu nevede žádná otevřená cesta ke zdroji. Zdrojem je zdroj nebo nádrž.</li></ul>';
 // The Scenarios chapter, in the entry for the Scenario manager box (Task 785). Written from the code of
 // feat/bentley-interop and held by dev/lpn-spike/user-guide-scenarios-harness.js. The box's own help
@@ -998,9 +998,9 @@ $ec_lang['lpn_guide_scn_use_def']='<p>Scénáře uchovávají v jednom projektu 
 $ec_lang['lpn_guide_scn_open_term']='Otevřený scénář';
 $ec_lang['lpn_guide_scn_open_def']='<p>Tlačítko <strong>Scénář</strong> ve stavovém pruhu pod mapou uvádí název otevřeného scénáře a počet jeho specifických hodnot, například Scénář: Základní | <strong>Počet specifických hodnot</strong>: 0. Kliknutím na něj nebo volbou <strong>Voda</strong>, <strong>Scénáře</strong> přepnete scénář nebo přidáte, zkopírujete, přejmenujete či smažete scénář. Každý scénář v seznamu uvádí v závorce počet svých specifických hodnot a u otevřeného je zaškrtnutí. Řádek <strong>Správce scénářů</strong> otevře strom scénářů a alternativ, nebo jen seznam scénářů, dokud je zaškrtnut <strong>Základní režim</strong>.</p><p>Výkres, popisky, <strong>Vlastnosti</strong>, <strong>Tabulky</strong> i výsledky patří otevřenému scénáři a stránka počítá pouze otevřený scénář. <strong>Porovnání scénářů</strong>, popsané ve vlastní položce, počítá ostatní z kopií. Otevřený scénář se ukládá s projektem.</p>';
 $ec_lang['lpn_guide_scn_marks_term']='Kde se specifické hodnoty zobrazují';
-$ec_lang['lpn_guide_scn_marks_def']='<p>Na mapě je prvek, který má v otevřeném scénáři specifickou hodnotu, obkroužen žlutooranžově a prvek, který dědí specifickou hodnotu ze scénáře nebo alternativy, která je jeho rodičem, je obkroužen čárkovanou šedou čarou. U odběru, průměru, drsnosti, součinitele místní ztráty a délky se kroužek zobrazí jen tehdy, když <strong>Nastavení</strong>, <strong>Vizualizace</strong>, <strong>Popisky uzlů</strong> nebo <strong>Popisky spojů</strong> zobrazují tuto hodnotu na mapě; specifická hodnota jakékoli jiné vlastnosti má kroužek vždy. V <strong>Tabulkách</strong> má buňka s hodnotou nastavenou otevřeným scénářem vlevo plnou tečku a šipku popsané níže a fungují stejně jako ve <strong>Vlastnostech</strong>. Její tip uvádí alternativu, která ji drží, například Fyzikální alt.: Větší řad. <strong>Zobrazit scénáře</strong> v nabídce buňky tabulky uvede každý prvek jednou pro každý scénář.</p><p>Každý řádek <strong>Vlastností</strong>, který může scénář přepsat, má vlevo značku. Plná tečka znamená, že hodnotu přepisuje otevřený scénář; kliknutím na ni specifickou hodnotu zrušíte. Prázdná tečka znamená, že hodnota je zděděná; kliknutím na ni se zobrazená hodnota stane specifickou hodnotou. Trojúhelník znamená, že hodnotu přepisují scénáře pod tímto; kliknutím na něj jejich specifické hodnoty po potvrzení zrušíte. Pod přepsaným řádkem je uvedeno, co Zrušit obnoví, například Zrušit obnoví 18 in, tedy hodnotu v Základním scénáři. Okno <strong>Nastavení</strong> má jen plnou tečku a trojúhelník, protože specifickou hodnotu tvoří už samotné zadání hodnoty.</p><p>Kroužky skryjete odškrtnutím <strong>Zobrazit značky specifických hodnot na mapě</strong> v <strong>Nastavení</strong>, <strong>Stránka</strong>, nebo volbou <strong>Mapa</strong>, <strong>Vyčistit mapu</strong>. Obojí se uchovává v tomto prohlížeči, ne v projektu. <strong>Tabulky</strong> označují specifické hodnoty v obou případech.</p>';
+$ec_lang['lpn_guide_scn_marks_def']='<p>Na mapě je prvek, který má v otevřeném scénáři specifickou hodnotu, obkroužen žlutooranžově a prvek, který dědí specifickou hodnotu ze scénáře nebo alternativy, která je jeho rodičem, je obkroužen čárkovanou šedou čarou. U odběru, průměru, drsnosti, součinitele místní ztráty a délky se kroužek zobrazí jen tehdy, když <strong>Nastavení</strong>, <strong>Vizualizace</strong>, <strong>Popisky uzlů</strong> nebo <strong>Popisky spojů</strong> zobrazují tuto hodnotu na mapě; specifická hodnota jakékoli jiné vlastnosti má kroužek vždy. V <strong>Tabulkách</strong> má buňka s hodnotou nastavenou otevřeným scénářem vlevo plnou tečku a šipku popsané níže a fungují stejně jako ve <strong>Vlastnostech</strong>. Její tip uvádí alternativu, která ji drží, například Fyzikální alt.: Větší řad. <strong>Zobrazit scénáře</strong> v nabídce buňky tabulky uvede každý prvek jednou pro každý scénář.</p><p>Každý řádek <strong>Vlastností</strong>, který může scénář přepsat, má vlevo značku. Plná tečka znamená, že hodnotu přepisuje otevřený scénář; kliknutím na ni specifickou hodnotu zrušíte. Šipka nad plnou tečkou posune specifickou hodnotu výše: po kliknutí na ni a po potvrzení, které uvádí, kam hodnota přejde, se zde zruší a zadá se v rodičovském scénáři. Prázdná tečka znamená, že hodnota je zděděná; kliknutím na ni se zobrazená hodnota stane specifickou hodnotou. Trojúhelník znamená, že hodnotu přepisují scénáře pod tímto; kliknutím na něj jejich specifické hodnoty po potvrzení zrušíte. Pod přepsaným řádkem je uvedeno, co Zrušit obnoví, například Zrušit obnoví 18 in, tedy hodnotu v Základním scénáři. Okno <strong>Nastavení</strong> má jen plnou tečku a trojúhelník, protože specifickou hodnotu tvoří už samotné zadání hodnoty.</p><p>Kroužky skryjete odškrtnutím <strong>Zobrazit značky specifických hodnot na mapě</strong> v <strong>Nastavení</strong>, <strong>Stránka</strong>, nebo volbou <strong>Mapa</strong>, <strong>Vyčistit mapu</strong>. Obojí se uchovává v tomto prohlížeči, ne v projektu. <strong>Tabulky</strong> označují specifické hodnoty v obou případech.</p>';
 $ec_lang['lpn_guide_scn_make_term']='Vytváření a rušení specifických hodnot';
-$ec_lang['lpn_guide_scn_make_def']='<p>Je-li otevřen jiný scénář než Základní, ukládá se úprava hodnoty, kterou scénáře mohou přepsat, jako specifická hodnota otevřeného scénáře, ať je provedena jakkoli: zadáním ve <strong>Vlastnostech</strong>, úpravou buňky v <strong>Tabulkách</strong>, volbou <strong>Nahradit</strong> v <strong>Najít a nahradit</strong>, přetažením uzlu nebo zadáním jeho souřadnic, <strong>Změnou typu</strong> (nový typ je specifická hodnota) nebo <strong>Vložením vlastností do výběru</strong>. Nastavení zadané v okně <strong>Nastavení</strong> se ukládá jako specifická hodnota, mohou-li scénáře toto nastavení přepsat. Základní scénář se nemění. V základním scénáři tytéž úpravy mění samotnou síť a zasáhnou každý scénář, který hodnotu nepřepsal.</p><p><strong>Smazat</strong> působí jinak. Ve scénáři <strong>Smazat</strong> neodstraní prvek, který existuje v základním scénáři. Učiní prvek neaktivním v otevřeném scénáři, u uzlu i jeho potrubí, a zpráva to oznámí. Prvek zůstává ve výkresu i v ostatních scénářích. Prvek nakreslený při otevřeném scénáři je neaktivní v základním scénáři a aktivní v tomto scénáři a <strong>Smazat</strong> v tomto scénáři jej odstraní. Smazání prvku v základním scénáři smaže také jeho specifické hodnoty v každém scénáři, a to po otázce, která je spočítá. Útvar se řídí stejným pravidlem jako prvek. Odběratelé nepatří žádnému scénáři a mažou se úplně.</p><p>Řádek <strong>Správce specifických hodnot</strong> v seznamu <strong>Scénáře</strong> otevře seznam všech specifických hodnot otevřeného scénáře podle kategorií, každou vedle zděděné hodnoty, kterou nahrazuje. Graf časové řady na mapě, který scénář otevřel, přesunul nebo změnil, je samostatný řádek. Zaškrtněte řádky a klikněte na <strong>Zrušit vybrané specifické hodnoty</strong>, klikněte na <strong>Zrušit specifickou hodnotu</strong> v jednom řádku nebo klikněte na <strong>Zrušit všechny specifické hodnoty</strong>. Každá hodnota se pak vrátí na zděděnou hodnotu a <strong>Zpět</strong> to vrátí. Vyberte v seznamu ID a přejdete na prvek na mapě. Tečka ve <strong>Vlastnostech</strong> a řádek <strong>Zrušit specifickou hodnotu</strong> v nabídce buňky <strong>Tabulek</strong> ruší vždy jednu specifickou hodnotu.</p>';
+$ec_lang['lpn_guide_scn_make_def']='<p>Je-li otevřen jiný scénář než Základní, ukládá se úprava hodnoty, kterou scénáře mohou přepsat, jako specifická hodnota otevřeného scénáře, ať je provedena jakkoli: zadáním ve <strong>Vlastnostech</strong>, úpravou buňky v <strong>Tabulkách</strong>, volbou <strong>Nahradit</strong> v <strong>Najít a nahradit</strong>, přetažením uzlu nebo zadáním jeho souřadnic, <strong>Změnou typu</strong> (nový typ je specifická hodnota) nebo <strong>Vložením vlastností do výběru</strong>. Nastavení zadané v okně <strong>Nastavení</strong> se ukládá jako specifická hodnota, mohou-li scénáře toto nastavení přepsat. Základní scénář se nemění. V základním scénáři tytéž úpravy mění samotnou síť a zasáhnou každý scénář, který hodnotu nepřepsal.</p><p><strong>Smazat</strong> působí jinak. Ve scénáři <strong>Smazat</strong> neodstraní prvek, který existuje v základním scénáři. Učiní prvek neaktivním v otevřeném scénáři a je-li prvek uzlem, učiní neaktivní i jeho potrubí, a zpráva to oznámí. Prvek zůstává ve výkresu i v ostatních scénářích. Prvek nakreslený při otevřeném scénáři je neaktivní v základním scénáři a aktivní v tomto scénáři a <strong>Smazat</strong> v tomto scénáři jej odstraní. Smazání prvku v základním scénáři smaže také jeho specifické hodnoty v každém scénáři, a to po otázce, která je spočítá. Útvar se řídí stejným pravidlem jako prvek. Odběratelé nepatří žádnému scénáři a mažou se úplně.</p><p>Řádek <strong>Správce specifických hodnot</strong> v seznamu <strong>Scénáře</strong> otevře seznam všech specifických hodnot otevřeného scénáře podle kategorií, každou vedle zděděné hodnoty, kterou nahrazuje. Graf časové řady na mapě, který scénář otevřel, přesunul nebo změnil, je samostatný řádek. Zaškrtněte řádky a klikněte na <strong>Zrušit vybrané specifické hodnoty</strong>, klikněte na <strong>Zrušit specifickou hodnotu</strong> v jednom řádku nebo klikněte na <strong>Zrušit všechny specifické hodnoty</strong>. Každá hodnota se pak vrátí na zděděnou hodnotu a <strong>Zpět</strong> to vrátí. Vyberte v seznamu ID a přejdete na prvek na mapě. Tečka ve <strong>Vlastnostech</strong> a řádek <strong>Zrušit specifickou hodnotu</strong> v nabídce buňky <strong>Tabulek</strong> ruší vždy jednu specifickou hodnotu.</p>';
 $ec_lang['lpn_guide_scn_scope_term']='Co scénář může a nemůže přepsat';
 $ec_lang['lpn_guide_scn_scope_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>Vlastnosti</strong></td><td>Každá vlastnost uzlu nebo spoje s výjimkou níže uvedených, včetně jeho polohy, zda je aktivní, a jeho typu (<strong>Změnit typ</strong>). Text může přepsat svá slova, polohu, velikost, zarovnání, tučné písmo, úhel a zda se zobrazuje. Útvar může přepsat, zda se zobrazuje. Vlastní vlastnost lze přepsat vždy. Vlastnosti jsou rozděleny do kategorií <strong>Fyzikální</strong>, <strong>Odběr</strong>, <strong>Aktivní topologie</strong>, <strong>Počáteční nastavení</strong>, <strong>Složka</strong>, <strong>Požární průtok</strong>, <strong>Náklady na energii</strong>, <strong>Vlastní vlastnosti</strong>, Text, <strong>Prezentace</strong> a <strong>Výpočet</strong>.</td></tr><tr><td><strong>Nastavení</strong></td><td>Nastavení uložená s projektem s výjimkou níže uvedených: možnosti výpočtu (například násobitel odběru, celková doba běhu, hydraulický časový krok a metoda tření), výchozí vzorec odběru, hodnoty přidělené novým prvkům a nastavení prezentace (velikosti, barvy, popisky, vrstevnice, pohled mapy a grafy časových řad na mapě).</td></tr><tr><td><strong>Ve všech scénářích stejné</strong></td><td>ID, <strong>Popis</strong> a <strong>Značka</strong> prvku; koncové uzly a zlomy spoje; Odběratelé a body Útvaru; jednotky a souřadnicový systém; a obsah <strong>Knihoven</strong> (vzorce, křivky, typy potrubí, seznamy armatur, řízení a pravidla). Úprava kteréhokoli z nich mění každý scénář. Scénář může prvku přiřadit jinou křivku, typ potrubí, seznam armatur nebo vzorec, ale nemůže měnit, co v nich je.</td></tr></tbody></table>';
 $ec_lang['lpn_guide_scn_example_term']='Příklad na Net1';
@@ -1022,7 +1022,7 @@ $ec_lang['lpn_guide_lib_kinds_def']='<table class="lpn-notes-table"><tbody><tr><
 $ec_lang['lpn_guide_lib_refs_term']='Přejmenování, mazání a co na položku odkazuje';
 $ec_lang['lpn_guide_lib_refs_def']='<p>ID se mění v jeho části. Prázdné ID ani ID již použité ve stejné části se nepřijme. Přejmenováním položky se přesunou všechny odkazy na ni, v základním scénáři i v každém dalším. U vzorce jsou odkazy vzorec odběru uzlu a vzorec každé jeho kategorie odběru, vzorec odběru odběratele, vzorec tlakové výšky zdroje, vzorec otáček čerpadla a výchozí vzorec odběru.</p><p>Vzorec, který se používá, lze smazat a každý odkaz na něj se zruší. Byl-li to výchozí vzorec odběru, oznámení uvede, jaký vzorec nyní používají uzly bez vzorce. Křivka, typ potrubí nebo seznam armatur, které se používají, se nemažou. Zpráva uvádí prvky, které je používají, a každému z nich je třeba nejprve přiřadit jinou křivku nebo jej odpojit od typu či seznamu.</p>';
 $ec_lang['lpn_guide_lib_scn_term']='Knihovny a scénáře';
-$ec_lang['lpn_guide_lib_scn_def']='<p><strong>Knihovny</strong> jsou ve všech scénářích stejné. Scénář může prvku přiřadit jinou křivku, typ potrubí, seznam armatur nebo vzorec, což je specifická hodnota tohoto prvku, ale obsah položky se nepřepisuje. Úprava vzorce, křivky, typu potrubí, seznamu armatur, řízení nebo pravidla ji mění pro každý scénář, ať je otevřen kterýkoli. Výchozí vzorec odběru je nastavení, nikoli položka, a scénář může mít vlastní.</p><p>Řízení nebo pravidlo, které uvádí prvek neaktivní v otevřeném scénáři, se při výpočtu tohoto scénáře ignoruje a okno <strong>Knihovny</strong> je vypíše. Ignoruje se s varováním také to, které uvádí prvek, jejž projekt nemá.</p>';
+$ec_lang['lpn_guide_lib_scn_def']='<p><strong>Knihovny</strong> jsou ve všech scénářích stejné. Scénář může prvku přiřadit jinou křivku, typ potrubí, seznam armatur nebo vzorec, což je specifická hodnota tohoto prvku, ale obsah položky se nepřepisuje. Úprava vzorce, křivky, typu potrubí nebo seznamu armatur ji mění pro každý scénář, ať je otevřen kterýkoli. Totéž platí pro sadu řízení: scénář volí, kterou sadu řízení používá, ale úprava řízení a pravidel uvnitř sady mění tuto sadu pro každý scénář, který ji spouští. Výchozí vzorec odběru je nastavení, nikoli položka, a scénář může mít vlastní.</p><p>Řízení nebo pravidlo, které odkazuje na prvek neaktivní v otevřeném scénáři, se při výpočtu tohoto scénáře ignoruje a okno <strong>Knihovny</strong> je vypíše. Ignoruje se s varováním také to, které odkazuje na prvek, jejž projekt nemá.</p>';
 $ec_lang['lpn_guide_lib_ctl_term']='Řízení a pravidla při výpočtu';
 $ec_lang['lpn_guide_lib_ctl_def']='<p>Řízení je jeden příkaz, například LINK 10 OPEN AT TIME 1. Pravidlo je blok řádků, který začíná RULE. Klíčová slova se zadávají anglicky bez ohledu na jazyk stránky a čísla jsou v jednotkách projektu. <strong>Přidat řízení</strong> vloží příkaz sestavený z této sítě, připravený k úpravě.</p><p>Řízení a pravidla mění výsledek jen při simulaci s časovým průběhem, tedy když je <strong>Celková doba běhu</strong> větší než 0. Ustálené řešení nemění ani jedno. Obojí se ukládá s projektem a zapisuje se do souboru EPANET.</p>';
 $ec_lang['lpn_guide_lib_import_term']='Import knihoven z jiného projektu';
@@ -1045,7 +1045,7 @@ $ec_lang['lpn_guide_prop_example_def']='<p>Otevřete příklad Net1 a klikněte 
 // The Settings chapter, in the entry for the Settings box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_settings_box">. Held by dev/lpn-spike/user-guide-settings-harness.js.
 $ec_lang['lpn_guide_set_where_term']='Části a kam se nastavení ukládají';
-$ec_lang['lpn_guide_set_where_def']='<p>Seznam vlevo v okně přeskočí na část nebo podnadpis. Části jsou <strong>Vizualizace</strong> (<strong>Popisky uzlů</strong>, <strong>Barvy uzlů</strong>, <strong>Popisky spojů</strong>, <strong>Barvy spojů</strong>, <strong>Odběratel</strong> a <strong>Vše</strong>), <strong>Mapa</strong>, <strong>Stránka</strong>, <strong>Prvky</strong> (<strong>Předpony ID</strong>, <strong>Hodnoty</strong> a <strong>Vlastní vlastnosti</strong>), <strong>Výpočet</strong> (<strong>Řešič</strong>, <strong>Jednotky</strong>, <strong>Čas</strong>, <strong>Hydraulika</strong>, <strong>Energie</strong> a <strong>Kvalita vody</strong>) a <strong>Poděkování</strong>. Každý podnadpis uvádí, zda jsou jeho nastavení <strong>Uloženo s projektem</strong>, nebo <strong>Uloženo v tomto prohlížeči</strong>. Vše se ukládá s projektem kromě nastavení v části <strong>Stránka</strong> a jednoho řádku v <strong>Řešiči</strong>, <strong>Zobrazit okno průběhu výpočtu</strong>, který sám uvádí <strong>Uloženo v tomto prohlížeči</strong>.</p><p>Karta <strong>Nastavení</strong> v <strong>Tabulkách</strong> uvádí tatáž nastavení jako řádky s jejich <strong>Kategorií</strong> a <strong>Hodnotou</strong>, takže je lze najít a zkontrolovat i tam.</p>';
+$ec_lang['lpn_guide_set_where_def']='<p>Seznam vlevo v okně přeskočí na část nebo podnadpis. Části jsou <strong>Vizualizace</strong> (<strong>Popisky uzlů</strong>, <strong>Barvy uzlů</strong>, <strong>Popisky spojů</strong>, <strong>Barvy spojů</strong>, <strong>Odběratel</strong> a <strong>Vše</strong>), <strong>Mapa</strong>, <strong>Stránka</strong>, <strong>Prvky</strong> (<strong>Předpony ID</strong>, <strong>Hodnoty</strong> a <strong>Vlastní vlastnosti</strong>), <strong>Výpočet</strong> (<strong>Řešič</strong>, <strong>Jednotky</strong>, <strong>Čas</strong>, <strong>Hydraulika</strong>, <strong>Energie</strong> a <strong>Kvalita vody</strong>) a <strong>Poděkování</strong>. Každý podnadpis je označen, zda jsou jeho nastavení <strong>Uloženo s projektem</strong>, nebo <strong>Uloženo v tomto prohlížeči</strong>. Vše se ukládá s projektem kromě nastavení v části <strong>Stránka</strong> a jednoho řádku v <strong>Řešiči</strong>, <strong>Zobrazit okno průběhu výpočtu</strong>, který je přímo na řádku označen <strong>Uloženo v tomto prohlížeči</strong>.</p><p>Karta <strong>Nastavení</strong> v <strong>Tabulkách</strong> uvádí tatáž nastavení jako řádky s jejich <strong>Kategorií</strong> a <strong>Hodnotou</strong>, takže je lze najít a zkontrolovat i tam.</p>';
 $ec_lang['lpn_guide_set_search_term']='Hledání';
 $ec_lang['lpn_guide_set_search_def']='<p>Zadejte jedno či více slov do pole <strong>Hledat v nastavení</strong> a zobrazí se jen nastavení, která zmiňují všechna z nich, v názvu nebo v tipu. Slovo, které odpovídá nadpisu, zobrazí každé nastavení pod tímto nadpisem. Například krytí uvede <strong>Krytí symbolu (0 až 1)</strong> a <strong>Krytí podkladového obrázku (0 až 1)</strong>; krytí symbolu uvede jen první; a kropení uvede <strong>Exponent emitoru</strong>, jehož tip kropení zmiňuje a jehož název nikoli. Hledání žádné nastavení nemění.</p>';
 $ec_lang['lpn_guide_set_scn_term']='Nastavení ve scénáři';
@@ -1072,7 +1072,7 @@ $ec_lang['lpn_guide_mn_kbd_def']='<p>Písmena za Alt+Shift jsou klávesy na pevn
 // The Map chapter (Task 785): terms after the ruled keys table. Held by dev/lpn-spike/user-guide-map-harness.js.
 $ec_lang['lpn_guide_map_undo_term']='Zpět a Znovu';
 $ec_lang['lpn_guide_map_undo_def']='<p>Ctrl+Z vrátí poslední změnu a Ctrl+Y nebo Ctrl+Shift+Z ji provede znovu. V buňce <strong>Tabulek</strong> patří klávesy projektu, dokud je buňka jen vybrána, a textu buňky, jakmile začne psaní. Stránka uchovává posledních 20 kroků, pouze v paměti, a přepnutí projektů je vymaže. Krok obnoví spolu s výkresem také scénáře, otevřený scénář a jednotky.</p>';
-$ec_lang['lpn_guide_map_del_def']='<p>Delete nebo Backspace smaže výběr, kromě psaní do pole, kde klávesa patří poli. Když není nic vybráno, Delete to oznámí a Backspace nedělá nic. Jedno <strong>Zpět</strong> vrátí smazání několika prvků. V jiném scénáři než Základní Delete neodstraní prvek, který existuje v Základním; co dělá, popisuje položka <strong>Správce scénářů</strong>.</p>';
+$ec_lang['lpn_guide_map_del_def']='<p>Delete nebo Backspace smaže výběr, kromě psaní do pole, kde klávesa upravuje text pole. Když není nic vybráno, Delete zobrazí zprávu, že není nic vybráno, a Backspace nedělá nic. Jedno <strong>Zpět</strong> vrátí smazání několika prvků. V jiném scénáři než Základní Delete neodstraní prvek, který existuje v Základním scénáři; co dělá, popisuje položka <strong>Správce scénářů</strong>.</p>';
 $ec_lang['lpn_guide_map_esc_term']='Esc';
 $ec_lang['lpn_guide_map_esc_def']='<p>Esc, který zavře nabídku, rozbalovací seznam nebo okno, nedělá nic jiného. Okna <strong>Vlastnosti</strong>, <strong>Nastavení</strong> a <strong>Knihovny</strong> se zavřou jen tehdy, je-li fokus v okně a ukazatel nad ním. Není-li otevřeno nic z toho, Esc vrátí aktivní nástroj na <strong>Výběr</strong> a ve <strong>Výběru</strong> zruší výběr. Napůl nakreslené potrubí vyžaduje jedno Esc ke zrušení a druhé k návratu na <strong>Výběr</strong>. V poli patří Esc poli.</p>';
 $ec_lang['lpn_guide_map_letters_term']='Písmena, číslice a klávesy zvětšení';
@@ -1101,10 +1101,10 @@ $ec_lang['lpn_guide_ff_marks_def']='<p>Po výpočtu je kruh každého testované
 $ec_lang['lpn_guide_ff_example_def']='<p>Otevřete příklad Net1, zvolte <strong>Voda</strong>, <strong>Analýza</strong>, <strong>Požární průtok: analýza…</strong> a klikněte na <strong>Spustit</strong> s oknem tak, jak se otevřelo. Časový krok je 0:00 a výpočet řeší celou síť 135krát. Osm z devíti uzlů projde všemi kontrolami. Uzel N32 při požárním průtoku selže: jeho statický tlak je 111 psi, při požadovaných 1000 gpm zůstává jen 1,19 psi a jeho dostupný průtok je 892 gpm. Uzel N31 dokáže dodat 1339 gpm a Uzel N12 více než 10000 gpm.</p>';
 // The Criticality analysis chapter (Task 785). Held by dev/lpn-spike/user-guide-criticality-harness.js.
 $ec_lang['lpn_guide_cr_case_term']='Co dělá každý případ';
-$ec_lang['lpn_guide_cr_case_def']='<p>U každého spoje v rozsahu se spoj učiní neaktivním na kopii sítě a kopie se vyřeší v časovém kroku na obrazovce v otevřeném scénáři. Výpočet je jedno řešení pro každý spoj a jedno navíc bez porušení. Uzel, který nemá otevřenou cestu ke zdroji nebo nádrži, je odříznut: před řešením se odstraní a jeho odběr se počítá jako <strong>Nedodaný odběr</strong>. Z uzlů, které zůstaly připojeny, <strong>Uzly pod minimem</strong> uvádějí ty, jejichž tlak klesne pod <strong>Nejnižší povolený tlak</strong>. Uzel, který je pod ním už bez porušení, se nepočítá k žádnému spoji a shrnutí uvádí, kolik jich je. <strong>Nejnižší povolený tlak</strong> je totéž nastavení jako pole <strong>Nejnižší povolený tlak v síti</strong> v okně <strong>Požární průtok: analýza</strong>.</p>';
+$ec_lang['lpn_guide_cr_case_def']='<p>U každého spoje v rozsahu se spoj učiní neaktivním na kopii sítě a kopie se vyřeší v časovém kroku na obrazovce v otevřeném scénáři. Výpočet je jedno řešení pro každý spoj a jedno navíc bez porušení. Uzel, který nemá otevřenou cestu ke zdroji nebo nádrži, je odříznut: před řešením se odstraní a jeho odběr se počítá jako <strong>Nedodaný odběr</strong>. Nádrž není zdroj. Spoj, jehož ztráta ponechá uzel s odběrem bez otevřené cesty ke zdroji nebo k napájecímu uzlu (uzlu se záporným odběrem), je hodnocen jako nevyhovující bez ohledu na tlaky a tyto uzly jsou uvedeny ve sloupci odříznutí za slovy ponecháno bez zásobování; odříznutý napájecí uzel je tam uveden také. Během celé simulace nádrž zásobuje, dokud se nevyprázdní, což hlásí sloupec vyprázdnění nádrže, takže uzel zásobovaný pouze z nádrže není uveden jako ponechaný bez zásobování. Z uzlů, které zůstaly připojeny, <strong>Uzly pod minimem</strong> uvádějí ty, jejichž tlak klesne pod <strong>Nejnižší povolený tlak</strong>. Uzel, který je pod ním už bez porušení, se nepočítá k žádnému spoji a shrnutí uvádí, kolik jich je. <strong>Nejnižší povolený tlak</strong> je totéž nastavení jako pole <strong>Nejnižší povolený tlak v síti</strong> v okně <strong>Požární průtok: analýza</strong>.</p>';
 $ec_lang['lpn_guide_cr_dead_term']='Slepá zakončení a seznam';
 $ec_lang['lpn_guide_cr_dead_def']='<p>Spoj se slepým zakončením je takový, jehož odstranění odřízne uzly, které lze dosáhnout jen přes něj. Vše za ním je jeho ztrátou, takže se při zaškrtnutém <strong>Přeskočit slepá zakončení</strong> spoj nevyřeší a shrnutí uvádí, kolik jich bylo přeskočeno. Seznam uvádí pro každý spoj <strong>Nedodaný odběr</strong>, <strong>Odříznuté uzly</strong> a <strong>Uzly pod minimem</strong>, každé s počtem a prvními pěti ID, a kliknutí na ID přejde na prvek na mapě. Spoje, které soustavu něco stojí, jsou uvedeny první, dokud se kliknutím na záhlaví sloupce neseřadí, a shrnutí je počítá proti počtu testovaných spojů. Zvolte <strong>Vybrané spoje</strong>, chcete-li porušit jen spoje vybrané na mapě.</p>';
-$ec_lang['lpn_guide_cr_example_def']='<p>Otevřete příklad Net1, zvolte <strong>Voda</strong>, <strong>Analýza</strong>, <strong>Kritičnost: analýza…</strong>, zadejte pro <strong>Nejnižší povolený tlak</strong> 116 a klikněte na <strong>Spustit</strong>. Časový krok je 0:00 a výpočet řeší celou síť 14krát. Čtyři z 13 spojů srazí uzel pod 116 psi, když jsou mimo provoz: L9 (N10, N11 a N21), L10 (N11 a N21), L111 (N21 a N22) a L112 (N21 a N22). Dva uzly jsou pod 116 psi už bez porušení a nepočítají se. Protože je Net1 okruhová, ztráta jednoho spoje nikdy nenechá uzel bez zásobování.</p>';
+$ec_lang['lpn_guide_cr_example_def']='<p>Otevřete příklad Net1, zvolte <strong>Voda</strong>, <strong>Analýza</strong>, <strong>Kritičnost: analýza…</strong>, zadejte pro <strong>Nejnižší povolený tlak</strong> 116 a klikněte na <strong>Spustit</strong>. Časový krok je 0:00 a výpočet řeší celou síť 14krát. L9 (čerpadlo) a L10 ponechají k zásobování sítě pouze nádrž, takže každý je hodnocen jako nevyhovující a uvádí uzly jako ponechané bez zásobování. Čtyři z 13 spojů srazí uzel pod 116 psi, když jsou mimo provoz: L9 (N10, N11 a N21), L10 (N11 a N21), L111 (N21 a N22) a L112 (N21 a N22). Dva uzly jsou pod 116 psi už bez porušení a nepočítají se. Protože je Net1 okruhová, ztráta jednoho spoje nikdy neodřízne uzel.</p>';
 // The Demand scaling chapter (Task 785). Held by dev/lpn-spike/user-guide-demandscale-harness.js.
 $ec_lang['lpn_guide_ds_run_def']='<p><strong>Spustit</strong> vynásobí odběry ve zvolených uzlech <strong>Měřítkem odběru</strong> na kopii sítě v časovém kroku na obrazovce a v otevřeném scénáři. Provede dvě řešení, jedno s odběry, jak jsou, a jedno škálované. Výsledek uvádí <strong>Nejnižší tlaky</strong> a <strong>Nejvyšší rychlosti</strong>, každé s hodnotou <strong>Škálováno</strong> vedle hodnoty <strong>Neškálováno</strong>, což je hodnota, kterou ukazuje mapa. Každý seznam má deset řádků a okno uvádí, kolik spojů nezobrazuje. <strong>Měřítko odběru</strong> se použije navíc k násobiteli odběru otevřeného scénáře a nikdy se neukládá v projektu.</p>';
 $ec_lang['lpn_guide_ds_find_def']='<p><strong>Najít</strong> prohledává měřítka odběru od 0 do 20, s přesností na 0,01, a hledá největší, při kterém každý zvolený uzel udrží alespoň <strong>Nejnižší povolený tlak</strong>. Uvádí měřítko a nejnižší tlak při něm a totéž pro další krok nahoru, kde tlak poprvé klesne pod mez. Pokud již odběry tak, jak jsou zadány, nechávají některý uzel pod mezí, je odpověď označena výstražnou značkou. Pokud každý uzel mez udrží i při 20, odpověď to uvádí. <strong>Zastavit</strong> ukončí hledání bez odpovědi. <strong>Nejnižší povolený tlak</strong> je totéž nastavení jako pole <strong>Nejnižší povolený tlak v síti</strong> v okně <strong>Požární průtok: analýza</strong>.</p>';
@@ -1147,7 +1147,7 @@ $ec_lang['lpn_guide_use_def']='<p>Hledání ignoruje velká písmena a diakritik
 // Under a toolbar button in the User guide, naming the menu row that does the same thing.
 // {menu} becomes a path such as "Edit > Delete", drawn with chevrons; keep {menu} as it is.
 $ec_lang['lpn_guide_also']='Také v nabídce {menu}';
-$ec_lang['lpn_guide_how_popup']='Vlastnosti se otevřou, když vyberete prvek nebo text.';
+$ec_lang['lpn_guide_how_popup']='Vlastnosti se otevřou, když vyberete prvek nebo položku Text.';
 $ec_lang['lpn_guide_not_shown']='Tento ovládací prvek právě není na obrazovce.';
 // The box's two context headings. "Tables" holds the two table-help entries that used to sit only
 // in the Notes list (lpn_notes_6/7, moved rather than duplicated); "Map" is new -- the digit tool
@@ -1437,7 +1437,7 @@ $ec_lang['lpn_tool_vertices_tip']='Přidávání a odebírání vrcholů potrub�
 $ec_lang['lpn_tool_undo_tip']='Délka historie Zpět = 20 akcí';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_tool_zoom_extent_tip']='Přizpůsobí celou síť oknu mapy. Chcete-li přejít přímo na Přiblížit okno, stiskněte W nebo klikněte na malý trojúhelník v rohu tlačítka Zobrazit vše na panelu nástrojů. Viz také ovládání přiblížení mapy vpravo nahoře.';
-$ec_lang['lpn_tool_zoom_selection_tip']='Přizpůsobí vybrané prvky oknu mapy. Nejprve vyberte jeden nebo více prvků.';
+$ec_lang['lpn_tool_zoom_selection_tip']='Přiblíží mapu tak, aby vybrané prvky vyplnily okno mapy. Nejprve vyberte jeden nebo více prvků.';
 $ec_lang['lpn_tool_zoom_window_tip']='Zadejte rohy nebo přetáhněte obdélník. Opětovným stisknutím přejdete na Přiblížit vše.';
 // Tom's wording, 2026-09-25.
 // Tom's wording, 2026-09-25.
@@ -1489,7 +1489,7 @@ $ec_lang['lpn_georef_rotation']='Otočení proti směru hodinových ručiček (s
 $ec_lang['lpn_georef_rotation_tip']='Otočení celého modelu proti směru hodinových ručiček, aby odpovídal novému souřadnicovému systému.';
 // Tom's own wording for these two, from his 2026-09-16 edits (dev/tom-coordinate-vocabulary-2026-09-16.md):
 // the wizard now ends on whichever coordinate system File, Convert as chose, not always lat/lon.
-$ec_lang['lpn_georef_confirm']='Umístit model sem natrvalo? Jednotlivé prvky lze poté stále přetahovat, ale pokračováním nyní se převedou všechny souřadnice najednou. Chcete-li získat zpět původní souřadnice, vraťte se k původnímu projektu a tento zavřete bez uložení.';
+$ec_lang['lpn_georef_confirm']='Umístit model na toto místo na mapě? Jednotlivé prvky lze poté stále přetahovat. Pokračováním se najednou převedou všechny souřadnice. Chcete-li získat zpět původní souřadnice, zavřete tento projekt bez uložení a otevřete původní projekt.';
 $ec_lang['lpn_georef_done']='Toto je nyní projekt lat/lon. Přetažením libovolného prvku jej přesunete blíž k jeho skutečné poloze.';
 $ec_lang['lpn_georef_backdrop_unrotated']='Podkladový obrázek byl s modelem přesunut a zvětšen nebo zmenšen, ale nešlo jej otočit. K jeho zarovnání použijte Mapa, Podkladový obrázek, Přesunout.';
 $ec_lang['lpn_georef_empty']='Tento soubor neobsahuje žádnou síť, takže není co umístit.';
@@ -1525,7 +1525,7 @@ $ec_lang['lpn_georef_twopt_done']='Model je nyní umístěn podle dvou zadaných
 // profile first, tables later. The toggle is on the toolbar because it is the strip a reader
 // scans for "what else can this page show me".
 $ec_lang['lpn_pane_toggle']='Spodní panel';
-$ec_lang['lpn_pane_toggle_tip']='Zobrazí nebo skryje panel pod mapou. Obsahuje grafy a tabulku pro každý druh prvku.';
+$ec_lang['lpn_pane_toggle_tip']='Zobrazí nebo skryje panel pod mapou. Obsahuje tabulku pro každý druh prvku a grafy.';
 $ec_lang['lpn_pane_resize']='Tažením panel zvětšíte nebo zmenšíte';
 $ec_lang['lpn_pane_tab_junctions']='Uzly';
 $ec_lang['lpn_pane_tab_reservoirs']='Zdroje';
@@ -1650,7 +1650,7 @@ $ec_lang['lpn_tables_menu']='Tabulky';
 // popup already uses, {value} the number or name with its unit, {scenario} a scenario's name.
 // dev/asset-type.md.
 $ec_lang['lpn_morph_menu']='Změnit typ';
-$ec_lang['lpn_morph_tip']='Změní vybrané uzly na uzly, zdroje nebo nádrže, případně vybrané spoje na potrubí, čerpadla nebo ventily. Každý si ponechá své ID, své místo, svá připojení a každou hodnotu, kterou má i nový typ. Pokud by se něco ztratilo, budete nejprve dotázáni.';
+$ec_lang['lpn_morph_tip']='Změní vybrané uzly na uzly, zdroje nebo nádrže, případně vybrané spoje na potrubí, čerpadla nebo ventily. Každý si ponechá své ID, své místo, svá připojení a každou hodnotu, kterou má i nový typ. V Základním scénáři se změní samotný prvek a pokud by se některá hodnota ztratila, budete nejprve dotázáni. V jiném scénáři je nový typ specifickou hodnotou pouze v tomto scénáři a hodnoty, které má jen nový typ, vycházejí z Nastavení > Prvky > Hodnoty.';
 $ec_lang['lpn_morph_ok']='Změnit';
 // {ids} lists the selected assets of the other kind (nodes when a link type was chosen, and links
 // when a node type was chosen), separated by commas.
@@ -1897,7 +1897,7 @@ $ec_lang['lpn_replace_apply']='Změnit je';
 $ec_lang['lpn_replace_done']='Změněné prvky: {n}. Lze to vrátit zpět jedním krokem.';
 $ec_lang['lpn_replace_none']='Nic by se nezměnilo.';
 $ec_lang['lpn_replace_no_value']='Zadejte novou hodnotu.';
-$ec_lang['lpn_replace_scope']='Vyberte výše jeden druh prvku, na kterém se mají hodnoty změnit.';
+$ec_lang['lpn_replace_scope']='Zvolte výše jeden druh prvku. Nahrazení mění hodnoty pouze u tohoto druhu.';
 // ---- the profile view (ROADMAP Task 409) ------------------------------------------------------
 // A drawing of the ground and the hydraulic grade line along one chosen route through the network.
 // {u} is a unit name, {n} a count and {len} a length; they are substituted, not concatenated, so a
@@ -1969,7 +1969,7 @@ $ec_lang['lpn_profile_missing']='Uložená trasa {name} používá uzly, které 
 // second place a wording could drift. The quantity labels themselves are the Labels popover's, in
 // every language it already has them in.
 $ec_lang['lpn_ts_menu']='Časová řada';
-$ec_lang['lpn_ts_tip']='Vykreslí graf jednoho nebo více prvků v průběhu simulace s časovým průběhem.';
+$ec_lang['lpn_ts_tip']='Vykreslí graf výsledků jednoho nebo více prvků v průběhu simulace s časovým průběhem.';
 $ec_lang['lpn_ts_title']='Hodnoty v čase';
 $ec_lang['lpn_ts_group_nodes']='Uzly';
 $ec_lang['lpn_ts_group_links']='Spoje';
@@ -1988,7 +1988,7 @@ $ec_lang['lpn_ts_add']='Přidat vybrané';
 $ec_lang['lpn_ts_add_none']='Nebylo nalezeno nic k přidání.';
 $ec_lang['lpn_ts_clear']='Odebrat vše';
 $ec_lang['lpn_ts_chip_tip']='Odebrat {id} z grafu';
-$ec_lang['lpn_ts_none']='Zatím není co vykreslit. Vyberte prvky na mapě a stiskněte Přidat vybrané.';
+$ec_lang['lpn_ts_none']='Zatím není co vykreslit. Vyberte prvky na mapě a klikněte na Přidat vybrané.';
 // The run belongs to EPANET alone, so this is also what a page whose engine is unreachable lands
 // on; the status bar says why in that case, and lpn_time_no_period covers the project that has set
 // no run time at all.
@@ -2203,7 +2203,7 @@ $ec_lang['lpn_inp_export_difference_one']='Jedna věc, kterou formát .inp nedok
 $ec_lang['lpn_inp_export_refused']='Tento projekt nelze zapsat jako soubor EPANET: {detail}';
 // Task 772: File > Export DXF file. The model's data for AutoCAD and other CAD programs.
 $ec_lang['lpn_file_export_item_dxf']='Soubor DXF…';
-$ec_lang['lpn_file_export_dxf_tip']='Stáhne tuto síť pro AutoCAD a další programy CAD: uzly jako bloky se symboly, potrubí, čerpadla a ventily jako polyčáry a každý prvek jako blok, jehož atributy nesou jeho ID a hodnoty vlastností v jednotkách projektu.';
+$ec_lang['lpn_file_export_dxf_tip']='Stáhne tuto síť pro AutoCAD a další programy CAD. Uzly se zapisují jako bloky se symboly, potrubí, čerpadla a ventily jako polyčáry a každý prvek nese své ID a hodnoty vlastností v jednotkách projektu jako atributy bloku.';
 $ec_lang['lpn_dxf_export_no_utm']='Soubor DXF nebyl zapsán: tato síť leží mimo zeměpisné šířky, které UTM pokrývá (80° j. š. až 84° s. š.), a výkres potřebuje rovinnou souřadnicovou síť, do které se kreslí.';
 $ec_lang['lpn_dxf_export_refused']='Soubor DXF nebyl zapsán: nenačetl se převod souřadnic, který je k tomu potřeba. Zkontrolujte připojení a zkuste to znovu.';
 $ec_lang['lpn_dxf_export_failed']='Soubor DXF nebyl zapsán: zastavila jej chyba na této stránce ({error}).';
@@ -2272,7 +2272,7 @@ $ec_lang['lpn_inp_drop_tank_curve']='Tyto nádrže nemají svislé stěny: soubo
 // their file states, not because anything was thrown away.
 $ec_lang['lpn_inp_drop_tcv']='Tyto škrticí ventily byly importovány jako škrticí ventily se ztrátou uvedenou v souboru.';
 $ec_lang['lpn_inp_drop_valve_active']='Tyto ventily regulují tlak nebo průtok a jejich stav se mění podle hydraulických podmínek. Byly importovány bez ztráty dat a tato stránka je řeší.';
-$ec_lang['lpn_inp_drop_valve']='Tyto ventily jsou popsány křivkou nebo pevným poklesem tlaku a tato stránka takový prvek nemá. Byly importovány jako otevřená potrubí, takže síť zůstává propojená, ale na těchto místech se tlak a průtok již neregulují.';
+$ec_lang['lpn_inp_drop_valve']='Tyto ventily jsou popsány křivkou nebo pevným poklesem tlaku, který tato stránka při importu nemohla uchovat. Byly importovány jako otevřená potrubí, takže síť zůstává propojená, ale na těchto místech se tlak a průtok neregulují.';
 $ec_lang['lpn_inp_drop_cv']='V programu EPANET tato potrubí propouštějí průtok pouze jedním směrem (zpětné ventily). Byla importována jako běžná potrubí, takže průtok jimi nyní může procházet oběma směry.';
 $ec_lang['lpn_inp_drop_demands']='Tyto uzly měly více než jeden odběr. Odběry byly sečteny do jediného odběru, který tato stránka uchovává.';
 $ec_lang['lpn_inp_drop_patterns']='Tato stránka nenačetla vzorce odběru, protože se nenačetl modul simulace s časovým průběhem. Každý odběr je hodnota uvedená v souboru.';
@@ -2588,7 +2588,7 @@ $ec_lang['lpn_notes_6_term']='Nápověda ke sloupcům tabulky';
 $ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>Klikněte na záhlaví</td><td>Vybrat sloupec</td></tr><tr><td>Ctrl+klik nebo Shift+klik na jiné záhlaví</td><td>Přidat do výběru sloupců nebo jej rozšířit</td></tr><tr><td>Přetáhněte, nebo v nabídce po kliknutí pravým tlačítkem či v nabídce ⋮ použijte <strong>Spravovat sloupce…</strong></td><td>Přesunout (změnit pořadí) vybraných sloupců</td></tr><tr><td>Najeďte na horní roh záhlaví, nebo jej vyberte či na něj přejděte klávesou Tab</td><td>Nabídka ⋮ a šipka řazení.</td></tr><tr><td>Klikněte pravým tlačítkem na záhlaví, nebo použijte nabídku ⋮ v pravém horním rohu záhlaví</td><td>Skrýt, <strong>Zobrazit vše</strong> nebo Spravovat viditelnost a pořadí</td></tr><tr><td>Ikona šipky v pravém horním rohu záhlaví</td><td>Seřadit podle sloupce</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='Klávesové zkratky tabulky';
 // Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Šipky</td><td>Pohyb po tabulce.</td></tr><tr><td>Tab, Enter</td><td>Dokončí zadání a přesune o jednu buňku vpravo (Tab) nebo dolů (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Přesun o jednu buňku zpět (Shift+Tab) nebo nahoru (Shift+Enter).</td></tr><tr><td>Shift+šipky</td><td>Rozšíří výběr.</td></tr><tr><td>Ctrl+C</td><td>Zkopíruje výběr.</td></tr><tr><td>Ctrl+D</td><td>Vyplní výběr dolů z jeho horního řádku.</td></tr><tr><td>Ctrl+Enter</td><td>Vyplní výběr hodnotou aktivní buňky.</td></tr><tr><td>Ctrl+A</td><td>Vybere celou tabulku.</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Přepne na další nebo předchozí kartu, ať už tabulku, nebo graf.</td></tr><tr><td><strong>Delete</strong></td><td>Vymaže aktivní buňku. Chcete-li vymazat vybranou oblast, klikněte pravým tlačítkem a zvolte <strong>Smazat</strong>.</td></tr><tr><td>F2</td><td>Otevře buňku k úpravě.</td></tr><tr><td>Esc</td><td><strong>Zruší</strong> úpravu.</td></tr></tbody></table>';
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>Šipky</td><td>Pohyb po tabulce.</td></tr><tr><td>Tab, Enter</td><td>Dokončí zadání a přesune o jednu buňku vpravo (Tab) nebo dolů (Enter).</td></tr><tr><td>Shift+Tab, Shift+Enter</td><td>Přesun o jednu buňku zpět (Shift+Tab) nebo nahoru (Shift+Enter).</td></tr><tr><td>Shift+šipky</td><td>Rozšíří výběr.</td></tr><tr><td>Ctrl+C</td><td>Zkopíruje výběr.</td></tr><tr><td>Ctrl+D</td><td>Vyplní výběr dolů z jeho horního řádku.</td></tr><tr><td>Ctrl+Enter</td><td>Vyplní výběr hodnotou aktivní buňky.</td></tr><tr><td>Ctrl+A</td><td>Vybere celou tabulku.</td></tr><tr><td>Ctrl+Shift+V</td><td>Vloží jako prostý text, podle polohy, od buňky. Jediné vložení, které může změnit ID.</td></tr><tr><td>Ctrl+Shift+PageDown, Ctrl+Shift+PageUp</td><td>Přepne na další nebo předchozí kartu, ať už tabulku, nebo graf.</td></tr><tr><td><strong>Delete</strong></td><td>Vymaže aktivní buňku. Chcete-li vymazat vybranou oblast, klikněte pravým tlačítkem a zvolte <strong>Smazat</strong>.</td></tr><tr><td>F2</td><td>Otevře buňku k úpravě.</td></tr><tr><td>Esc</td><td><strong>Zruší</strong> úpravu.</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is
@@ -2821,7 +2821,7 @@ $ec_lang['lpn_pump_effic_unstated']='Toto čerpadlo odkazuje na křivku účinno
 // word order/grammar around a mode name varies by language, so each mode gets its own full string.
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_mode_select']='Režim: Výběr. Vyberte prvek, popisek nebo Text, abyste jej zobrazili nebo změnili. Přetažením přesunete uzel, popisek nebo Text. Nástrojem Vrcholy přidáte nebo odeberete zlomy potrubí.';
-$ec_lang['lpn_mode_delete']='Režim: Smazat. Výběrem prvku jej odstraníte.';
+$ec_lang['lpn_mode_delete']='Režim: Smazat. Kliknutím na prvek na mapě jej smažete.';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_mode_vertices']='Režim: Vrcholy. Vrcholy každého potrubí jsou zobrazeny jako malé čtvercové úchytky. Zadáním bodu na potrubí přidáte vrchol, výběrem úchytky jej odeberete, nebo úchytku přetažením přesunete. V tomto režimu nelze na mapě měnit nic jiného.';
 $ec_lang['lpn_mode_zoom_window']='Režim: Přiblížit okno. Zadejte na mapě dva protilehlé rohy obdélníku, nebo jej přetáhněte, a mapa se na něj přiblíží.';
@@ -2844,7 +2844,7 @@ $ec_lang['lpn_mode_add_shape']='Režim: Přidat útvar. Zadejte každý bod. Dok
 // label itself can be dragged. Both economize on translation for later, per CLAUDE.md's tip-only
 // whole-label-wrap convention -- the button itself is already the click target (no separate "?"
 // glyph needed), so the tip goes straight on the button as a title, matched to the .ec-help class.
-$ec_lang['lpn_tip_select']='Tento režim použijte ke změně, přesunu a přetahování prvků a textu na mapě nebo k posouvání mapy. Je to výchozí režim mapy. Druhým stisknutím klávesy Esc se výběr zruší.';
+$ec_lang['lpn_tip_select']='Tento režim použijte k výběru a přesouvání prvků a položek Text na mapě, přetahování prvků a posouvání mapy. Je to výchozí režim. Jedním stisknutím klávesy Esc zrušíte probíhající akci, dalším stisknutím Esc zrušíte výběr.';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_method_switch_confirm']='Změna metody tření nemění čísla drsnosti již zadaná u potrubí a drsnost pro jednu metodu je pro jinou bezvýznamná. Poté zkontrolujte každé potrubí. Přesto změnit?';
 // "Closed", not "Shut" (R-224, Tom, 2026-09-24: "we are using different words Shut and Closed.
@@ -2900,8 +2900,8 @@ $ec_lang['lpn_labels_heading_link']='Popisky spojů';
 // you draw from now on, and this is the way to say "I meant the ones already here". {n} and
 // {skipped} are whole numbers; {prefix} is the text the user typed.
 $ec_lang['lpn_settings_apply_to_all']='Použít na vše';
-$ec_lang['lpn_settings_apply_to_all_tip']='Každý již nakreslený prvek tohoto druhu dostane ID začínající tímto textem. Každý si ponechá své číslo. ID, které nekončí číslem, se nemění.';
-$ec_lang['lpn_confirm_apply_prefix']='Přejmenovat prvky ({n}), aby jejich ID začínala textem {prefix}? Každý si ponechá své číslo.';
+$ec_lang['lpn_settings_apply_to_all_tip']='U každého již nakresleného prvku tohoto druhu se předpona ID nahradí tímto textem. Každý si ponechá číslo na konci svého ID. ID, které nekončí číslem, se nemění.';
+$ec_lang['lpn_confirm_apply_prefix']='Přejmenovat prvky ({n}), aby jejich ID začínala textem {prefix}? Každý si ponechá číslo na konci svého ID.';
 $ec_lang['lpn_prefix_applied']='Přejmenované prvky: {n}. Prvky beze změny: {skipped}.';
 $ec_lang['lpn_labels_suffix_gradient_tip']='Text přidaný za gradient ztráty tlakové výšky na popiscích mapy. Nezadávejte sem znak procenta. Přidá se automaticky, jsou-li jednotky procenta.';
 $ec_lang['lpn_labels_separator']='Text mezi hodnotami';
@@ -3113,7 +3113,7 @@ $ec_lang['lpn_cp_design']='Návrh';
 $ec_lang['lpn_cp_design_tip']='Jeden řádek na vlastní vlastnost; po otevření zobrazí: Klíč, Popisek, Platí pro, Ověřovat jako, Povolit nebo omezit, pole znaků pojmenované podle této volby, Dolní limit délky, Horní limit délky, Dolní limit, Horní limit.';
 $ec_lang['lpn_cp_add']='Přidat vlastní vlastnost';
 $ec_lang['lpn_cp_add_tip']='Přidá řádek do návrhové tabulky a otevře jej k úpravě.';
-$ec_lang['lpn_cp_remove_tip']='Odebere tuto vlastnost z návrhové tabulky. Hodnoty již zadané u prvků zůstávají v souboru a obnoví se, bude-li znovu definována vlastnost se stejným klíčem.';
+$ec_lang['lpn_cp_remove_tip']='Odebere tuto vlastní vlastnost ze seznamu vlastních vlastností. Hodnoty již zadané u prvků zůstávají v projektu a vrátí se, bude-li znovu definována vlastnost se stejným klíčem.';
 $ec_lang['lpn_cp_none']='Zatím není navržena žádná vlastní vlastnost.';
 $ec_lang['lpn_cp_unnamed']='Zatím nepojmenováno';
 // **EVERY COLUMN TIP LEADS WITH THE NAME OF ITS COLUMN** (Tom, 2026-09-13, revision 4). The heading
@@ -3392,7 +3392,7 @@ $ec_lang['lpn_delete_drops_overrides']='Smazáním tohoto prvku se smažou také
 $ec_lang['lpn_push_base_only']='Tato akce mění samotnou kresbu, proto ji lze provést jen v {base}. Přepněte na {base} a zkuste to znovu.';
 $ec_lang['lpn_field_active']='Je aktivní?';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_field_active_tip']='Zrušením zaškrtnutí tohoto pole ponecháte prvek na výkresu, ale mimo síť: vykreslí se šedě a řešič jej ignoruje. Ve scénáři se tak potrubí zapíná a vypíná.';
+$ec_lang['lpn_field_active_tip']='Zrušením zaškrtnutí tohoto pole ponecháte prvek na výkresu, ale mimo síť: vykreslí se šedě a řešič jej ignoruje. Ve scénáři se tak potrubí aktivuje a deaktivuje.';
 // ---- Task 412: a Base-wide property SAYS it is Base-wide ----
 // Shown only inside a scenario, on the rows that have no "Only in this scenario" box, so the two
 // states are read the same way. Before this, a Base-wide row was announced by an ABSENCE, and an
@@ -3949,7 +3949,7 @@ $ec_lang['lpn_energy_no_pumps']='Tato síť nemá žádná čerpadla, takže nic
 // re-keying are lpn_scenario_label and lpn_scenario_overrides, which already name the same two
 // things in the scenario menu.
 $ec_lang['lpn_scncmp_title']='Porovnání scénářů';
-$ec_lang['lpn_scncmp_menu_tip']='Tabulka scénářů s počtem specifických hodnot, nejnižším tlakem a nejvyšší rychlostí a tabulka výsledků podle prvků, kterou lze zkopírovat do tabulkového procesoru';
+$ec_lang['lpn_scncmp_menu_tip']='Tabulka scénářů s počtem specifických hodnot, nejnižším tlakem a nejvyšší rychlostí každého z nich a tabulka výsledků podle prvků, kterou lze zkopírovat do tabulkového procesoru';
 $ec_lang['lpn_scncmp_running']='Počítají se všechny scénáře…';
 $ec_lang['lpn_scncmp_empty']='Zatím nic nebylo nakresleno, takže není co počítat.';
 $ec_lang['lpn_scncmp_col_maxvelocity']='Nejvyšší rychlost';
@@ -4608,7 +4608,7 @@ $ec_lang['lpn_crit_col_asset']='Prvek';
 $ec_lang['lpn_crit_col_unserved']='Nedodaný odběr';
 $ec_lang['lpn_crit_col_cutoff']='Odříznuté uzly';
 $ec_lang['lpn_crit_col_below']='Uzly pod minimem';
-$ec_lang['lpn_crit_summary']='Prvky, které nechávají odběr nedodaný nebo srazí uzel pod {pressure} ({n} z {total}).';
+$ec_lang['lpn_crit_summary']='Prvky, které nechávají odběr nedodaný, uzel bez zásobování nebo uzel pod {pressure} ({n} z {total}).';
 $ec_lang['lpn_crit_baseline_below']='Uzly, které jsou pod ním už bez jakékoli poruchy: {n}. Nepočítají se.';
 $ec_lang['lpn_crit_working']='Počítá se: {done} z {total} prvků.';
 $ec_lang['lpn_crit_stopped']='Zastaveno po {done} z {total} prvků. Výsledky níže jsou ty, které už byly hotové.';
@@ -4682,7 +4682,7 @@ $ec_lang['lpn_analyze_time_moved']='⚠ Výsledek byl vypočten v čase {time}, 
 // cannot tell a mistake from a place; a file of eastings and northings is refused by name, because
 // a plane coordinate read as a degree is silent and puts a network in the Gulf of Guinea.
 $ec_lang['lpn_file_import_survey']='Zaměřené body…';
-$ec_lang['lpn_file_import_survey_tip']='Načte seznam zaměřených bodů z textového souboru a vytvoří jeden uzel v každém bodě, přičemž pro vše, co soubor neuvádí, použije nastavení nových prvků. Žádné potrubí se nekreslí, pokud nezaškrtnete Číst popis jako terénní kódy, a žádný řádek není nikdy vynechán bez uvedení. Čte souřadnicový systém, který tento projekt již používá, georeferencovaný či nikoli.';
+$ec_lang['lpn_file_import_survey_tip']='Načte seznam zaměřených bodů z textového souboru a vytvoří jeden uzel v každém bodě, přičemž pro vše, co soubor neuvádí, použije nastavení nových prvků. Žádné potrubí se nekreslí, pokud nezaškrtnete Číst popis jako terénní kódy, a každý přeskočený řádek je uveden. Souřadnice se čtou v souřadnicovém systému, který tento projekt již používá, ať je georeferencovaný, nebo ne.';
 // GeoJSON import of Shapes (Task 779). Only points, lines and polygons come in, as Shapes; the
 // network is imported from an EPANET file. Every feature not imported is named in the report.
 $ec_lang['lpn_file_import_shapes']='Soubor GeoJSON…';
@@ -4839,7 +4839,7 @@ $ec_lang['lpn_survey_create']='Vytvořit uzly';
 // Which of the two answered for THIS file, said out loud, so the reader can see that a header beat
 // the chooser rather than taking it on trust.
 $ec_lang['lpn_survey_note_header_unread']='První řádek byl přeskočen: nejmenuje žádné sloupce, které tato stránka zná.';
-$ec_lang['lpn_survey_type_label']='Typ prvku:';
+$ec_lang['lpn_survey_type_label']='Typ uzlu:';
 $ec_lang['lpn_survey_confirm_junction']='Nalezeno {n} uzlů. Pokračovat?';
 $ec_lang['lpn_survey_confirm_reservoir']='Nalezeno {n} zdrojů. Pokračovat?';
 $ec_lang['lpn_survey_confirm_tank']='Nalezeno {n} nádrží. Pokračovat?';
@@ -4870,7 +4870,7 @@ $ec_lang['lpn_survey_codes_add']='Přidat kód';
 $ec_lang['lpn_survey_codes_remove']='Odebrat kód';
 $ec_lang['lpn_survey_confirm_coded']='Nalezeno: uzlů {j}, zdrojů {r}, nádrží {t} a potrubí {p}. Pokračovat?';
 $ec_lang['lpn_survey_report_coded']='Importováno: uzlů {j}, zdrojů {r}, nádrží {t} a potrubí {p}, z uzlů má nadmořskou výšku {m}.';
-$ec_lang['lpn_survey_note_code_unknown']='Kód není v tabulce kódů, importováno jako typ prvku zvolený výše.';
+$ec_lang['lpn_survey_note_code_unknown']='Kód není v tabulce kódů, importováno jako typ uzlu zvolený výše.';
 $ec_lang['lpn_survey_note_code_two_nodes']='Více než jeden kód uzlu, použit byl první.';
 $ec_lang['lpn_survey_note_code_unread']='Ne každé slovo je kód, který tato stránka čte, ponecháno v popisu.';
 $ec_lang['lpn_survey_note_vertex_text']='Ne každé slovo je kód, který tato stránka čte, a vrchol si popis neponechává.';
@@ -4930,7 +4930,7 @@ $ec_lang['lpn_guide_page_missing']='Taková kapitola neexistuje. Kapitoly jsou u
 $ec_lang['lpn_guide_text_demands_box']='Uvádí kategorie odběru vybraného uzlu, jeden řádek pro každou, se základním odběrem a vzorcem odběru každé kategorie. Tlačítko plus přidá kategorii. Má-li uzel více než jednu kategorii, je Základní odběr ve Vlastnostech jejich součtem a je jen pro čtení. Odběratelé soustředění v uzlu jsou uvedeni se svým odběrem. Ve scénáři je úprava specifickou hodnotou a Základní se nemění.';
 $ec_lang['lpn_guide_scn_move_term']='Přesun nebo sloučení mezi scénáři';
 $ec_lang['lpn_guide_scn_move_def']='<p>Chcete-li přesunout nebo sloučit prvky z jednoho scénáře do druhého, otevřete jejich Tabulku, v kontextové nabídce po kliknutí pravým tlačítkem zvolte <strong>Zobrazit scénáře</strong> a poté v každém scénáři nastavte jejich přepínač <strong>Je aktivní</strong> a <strong>Zrušit specifickou hodnotu</strong> podle potřeby.</p>';
-$ec_lang['lpn_guide_cmp_byasset_def']='<p>Pod tabulkou uvádí <strong>Výsledky podle prvků</strong> jeden řádek pro každý prvek druhu zvoleného v poli <strong>Typ prvku</strong>, s jedním sloupcem pro každý zaškrtnutý výsledek v každém scénáři, například tlak v každém uzlu v Základním, Maximálním dni a Špičkové hodině. Scénář s celkovou dobou běhu se čte v časovém kroku na obrazovce, nebo v jeho posledním časovém kroku, končí-li jeho běh dříve, a každé záhlaví uvádí přečtený čas. Scénář, který nelze vyřešit, má sloupce prázdné a poznámku s důvodem a scénář, který nekonvergoval, je v záhlaví označen (nekonvergoval). Kopírovat vloží tabulku do schránky jako text oddělený tabulátory, připravený k vložení do tabulkového procesoru. <strong>Stáhnout CSV</strong> uloží tutéž tabulku jako soubor. Obojí obsahuje jednotky v záhlaví a čísla v plné přesnosti, bez zaokrouhlení zobrazeného v okně. Znaménko průtoku je interní znaménko směru řešiče. Mimo řešič nemá využití, jen v této tabulce ukazuje, zda průtok mezi scénáři změnil směr.</p>';
+$ec_lang['lpn_guide_cmp_byasset_def']='<p>Pod tabulkou uvádí <strong>Výsledky podle prvků</strong> jeden řádek pro každý prvek druhu zvoleného v poli <strong>Typ prvku</strong>, s jedním sloupcem pro každý zaškrtnutý výsledek v každém scénáři, například tlak v každém uzlu v Základním scénáři, Maximálním dni a Špičkové hodině. Scénář s celkovou dobou běhu se čte v časovém kroku zobrazeném na obrazovce, nebo v jeho posledním časovém kroku, končí-li jeho běh dříve, a každé záhlaví uvádí přečtený čas. Scénář, který nelze vyřešit, má sloupce prázdné a poznámku s důvodem a scénář, který nekonvergoval, je v záhlaví označen (nekonvergoval). Kopírovat vloží tabulku do schránky jako text oddělený tabulátory, připravený k vložení do tabulkového procesoru. <strong>Stáhnout CSV</strong> uloží tutéž tabulku jako soubor. Obojí obsahuje jednotky v záhlaví a čísla v plné přesnosti, bez zaokrouhlení zobrazeného v okně. Znaménko průtoku ukazuje jen směr, který řešič pro potrubí předpokládal; mimo řešič je užitečné pouze v této tabulce, kde ukazuje, zda průtok mezi scénáři změnil směr.</p>';
 $ec_lang['lpn_guide_ff_dur_def']='<p>Má-li projekt simulaci s časovým průběhem, zvolte pod <strong>Testovaný krok hlášení</strong> možnost <strong>Požár po stanovenou dobu</strong>. <strong>Požadovaný požární průtok</strong> se pak odebírá v jediném uzlu vybraném na mapě, od času v poli <strong>Požár začíná v</strong> po dobu uvedenou v poli <strong>Doba trvání požáru</strong>, obojí jako celé násobky časového kroku vzorce. Celá simulace se spustí na kopii sítě a porovná se s toutéž simulací bez požáru. Shrnutí uvádí, zda uzel udrží <strong>Zbytkový tlak k udržení</strong> během požáru, nejnižší tlak kdekoli, zda se některá nádrž vyprázdní a zda se soustava po požáru zotaví. Jedna tabulka uvádí nejnižší hladinu každé nádrže a další uvádí tlak v uzlu s požárem v každém časovém kroku hlášení.</p>';
 $ec_lang['lpn_ex_valves_title']='Typy ventilů, gpm (US)';
 $ec_lang['lpn_ex_valves_desc']='Zdroj na vrcholu kopce zásobuje rozvodný uzel přes PBV, z něhož se větví PRV, PSV, FCV, TCV a GPV, každý z nich v řešené síti regulující. Galony za minutu, se stopami a palci.';
@@ -4992,8 +4992,8 @@ $ec_lang['lpn_quality_msx_species_tip']='Druh látky EPANET-MSX, který zobrazuj
 $ec_lang['lpn_quality_msx_none']='K tomuto projektu není připojen žádný soubor EPANET-MSX. Připojte jej příkazem Soubor, Importovat, Síť, Soubor EPANET-MSX.';
 $ec_lang['lpn_result_msx_tip']='Hodnota tohoto druhu látky EPANET-MSX, vypočtená modulem EPANET-MSX, v jednotkách, které soubor EPANET-MSX deklaruje. U spoje je to průměr po délce spoje.';
 $ec_lang['lpn_inpup_ask_title']='Importovat {file}';
-$ec_lang['lpn_inpup_lead']='Zvolte, kam tento soubor EPANET importovat.\n\nPři importu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky jedinečné v importu se přidají a prvky jedinečné v tomto projektu zůstanou beze změny.';
-$ec_lang['lpn_inpup_how']='V tomto projektu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky jedinečné v souboru se přidají a prvky jedinečné v tomto projektu zůstanou beze změny.';
+$ec_lang['lpn_inpup_lead']='Zvolte, kam tento soubor EPANET importovat: do nového projektu, nebo do tohoto projektu.\n\nPři importu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky nalezené pouze v souboru se přidají a prvky nalezené pouze v tomto projektu zůstanou beze změny.';
+$ec_lang['lpn_inpup_how']='V tomto projektu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky nalezené pouze v souboru se přidají a prvky nalezené pouze v tomto projektu zůstanou beze změny.';
 $ec_lang['lpn_inpup_base_note']='Volba Základní nezruší žádné specifické hodnoty scénářů.';
 $ec_lang['lpn_inpup_btn_new']='Nový projekt';
 $ec_lang['lpn_inpup_btn_project']='Tento projekt, {project}';
@@ -5008,7 +5008,7 @@ $ec_lang['lpn_survey_where_title']='Importovat zaměřené body';
 $ec_lang['lpn_survey_where_lead']='Každý bod se stane uzlem. Zvolte, kam uzly přijdou.';
 $ec_lang['lpn_survey_where_note']='Ve scénáři jsou uzly neaktivní v Základním a aktivní jen tam. Volba Základní je přidá do Základního, takže je zdědí každý scénář.';
 $ec_lang['lpn_inpup_title']='Aktualizovat ze souboru EPANET';
-$ec_lang['lpn_gjup_lead']='Zvolte, kam tento soubor GeoJSON importovat.\n\nPři importu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky jedinečné v importu se přidají a prvky jedinečné v tomto projektu zůstanou beze změny.';
+$ec_lang['lpn_gjup_lead']='Zvolte, kam tento soubor GeoJSON importovat: do nového projektu, nebo do tohoto projektu.\n\nPři importu se prvky párují podle ID. Hodnoty se mění u shodných prvků, prvky nalezené pouze v souboru se přidají a prvky nalezené pouze v tomto projektu zůstanou beze změny.';
 $ec_lang['lpn_gjup_title']='Aktualizovat ze souboru GeoJSON';
 $ec_lang['lpn_gjup_h_notes']='Poznámky k importu';
 $ec_lang['lpn_inpup_heading']='Importován soubor {file} do scénáře {scenario} projektu {project}';
@@ -5150,7 +5150,7 @@ $ec_lang['lpn_crit_col_unserved_peak']='Největší nedodaný odběr';
 $ec_lang['lpn_file_import_dxfnet']='Soubor DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Vytvoří nový projekt ze souboru DXF, který exportovala tato stránka. Bloky a lomené čáry na hladinách začínajících C-WATR-MODL- se čtou spolu se svými atributy. Cokoli jiného ve výkresu se vypíše a nečte se.';
 $ec_lang['lpn_dxfnet_note_layer_foreign']='Tyto hladiny nezačínají na {prefix}, takže nic na nich nebylo načteno.';
-$ec_lang['lpn_dxfnet_note_layer_unknown']='Tyto hladiny začínají na {prefix}, ale nepokračují kódem prvku, který tato stránka zapisuje (NODE, LINK, RESV, TANK, PUMP, VALV, CUST), a alternativou, takže nic na nich nebylo načteno.';
+$ec_lang['lpn_dxfnet_note_layer_unknown']='Názvy těchto hladin začínají na {prefix}, ale po nich nenásleduje kód prvku, který tato stránka zapisuje (NODE, LINK, RESV, TANK, PUMP, VALV nebo CUST), a poté alternativa, takže nic na nich nebylo načteno.';
 $ec_lang['lpn_dxfnet_note_alternative']='Tyto hladiny patří jiné alternativě než {alt}, tedy té, která byla načtena, takže nic na nich nebylo načteno.';
 $ec_lang['lpn_dxfnet_note_alt_read']='Výkres nemá alternativu BASE. Byla načtena alternativa {alt}.';
 $ec_lang['lpn_dxfnet_note_curve_differs']='Tato čerpadla uvádějí ID křivky, které jiné čerpadlo používá s jinými body. První křivka byla ponechána.';
@@ -5253,7 +5253,7 @@ $ec_lang['lpn_field_auto_length_tip']='Automatická délka: je-li zaškrtnuto, d
 $ec_lang['u_millifeet']='tisíciny stopy';
 $ec_lang['lpn_pane_paste_text_no_words']='Řádek {row}: nový Text potřebuje svá slova.';
 $ec_lang['lpn_field_tank_minvol']='Minimální objem';
-$ec_lang['lpn_field_tank_minvol_tip']='Objem vody v nádrži při její minimální hloubce, v jednotce délky na třetí, pro nádrž se šikmým nebo zakřiveným dnem; 0 použije průměr nádrže a křivka objemu má přednost.';
+$ec_lang['lpn_field_tank_minvol_tip']='Objem vody v nádrži při její minimální hloubce, v jednotce objemu, pro nádrž se šikmým nebo zakřiveným dnem; 0 použije průměr nádrže a minimální hloubku a křivka objemu má přednost.';
 $ec_lang['lpn_field_tank_overflow']='Může přetékat';
 $ec_lang['lpn_field_tank_overflow_tip']='Zvolte Ano, aby plná nádrž vypustila vodu, kterou nepojme, a potrubí do ní zůstalo otevřené. Zvolte Ne, aby se potrubí do plné nádrže uzavřelo. Toto nastavení používá pouze simulace s časovým průběhem.';
 $ec_lang['lpn_popup_boxtitle_of']='Vlastnosti: {asset}';
@@ -5356,3 +5356,158 @@ $ec_lang['lpn_velocity_warn_more']='⚠ Další potrubí nad {limit}: {n}.';
 $ec_lang['lpn_settings_velocity_limit']='Limit varování rychlosti';
 $ec_lang['lpn_settings_velocity_limit_tip']='Rychlost, nad kterou výpočet ohlásí potrubí s nejvyšší rychlostí a počet dalších potrubí, která ji také překračují. Prázdné pole použije výchozí hodnotu. Nula varování vypne.';
 $ec_lang['lpn_diag_pda_pressure_gap']='EPANET nepřijímá tyto meze odběru řízeného tlakem: Požadovaný tlak musí překračovat Minimální tlak alespoň o {limit}.';
+$ec_lang['u_gal']='gal';
+$ec_lang['u_mgal']='MG';
+$ec_lang['u_l']='L';
+$ec_lang['u_megaliter']='ML';
+$ec_lang['lpn_tool_add_virtual']='Virtuální potrubí';
+$ec_lang['lpn_tool_add_pumpplus']='Čerpadlo+';
+$ec_lang['lpn_tool_add_pumpplus_tip']='Přidá čerpadlo, jeho uzel proti proudu a jeho uzel po proudu v jednom místě. Zadejte místo na mapě, nebo zadejte potrubí, které se rozdělí a čerpadlo se umístí do místa dělení.';
+$ec_lang['lpn_mode_add_pumpplus']='Režim: Přidat Čerpadlo+. Zadejte místo na mapě, kam se přidá čerpadlo s uzlem proti proudu a uzlem po proudu, nebo zadejte potrubí, které se rozdělí a čerpadlo se umístí do místa dělení. Stiskněte Esc nebo přepněte do režimu Výběr, chcete-li skončit.';
+$ec_lang['lpn_tool_add_valveplus']='Ventil+';
+$ec_lang['lpn_tool_add_valveplus_tip']='Přidá ventil, jeho uzel proti proudu a jeho uzel po proudu v jednom místě. Zadejte místo na mapě, nebo zadejte potrubí, které se rozdělí a ventil se umístí do místa dělení.';
+$ec_lang['lpn_mode_add_valveplus']='Režim: Přidat Ventil+. Zadejte místo na mapě, kam se přidá ventil s uzlem proti proudu a uzlem po proudu, nebo zadejte potrubí, které se rozdělí a ventil se umístí do místa dělení. Stiskněte Esc nebo přepněte do režimu Výběr, chcete-li skončit.';
+$ec_lang['lpn_tool_add_well']='Studna';
+$ec_lang['lpn_tool_add_well_tip']='Přidá studnu: její zdroj podzemní vody, ventil poklesu hladiny, uzel čerpadla, čerpadlo a výtlačný uzel v jednom místě. Zadejte místo na mapě, nebo zadejte potrubí, které se rozdělí a studna se umístí do místa dělení. Popis a Značka studny jsou popisem a značkou jejího výtlačného uzlu, tedy uzlu, který má stejné ID jako studna.';
+$ec_lang['lpn_mode_add_well']='Režim: Přidat Studnu. Zadejte místo na mapě, kam se přidá studna s jejím zdrojem podzemní vody, ventilem poklesu hladiny, uzlem čerpadla, čerpadlem a výtlačným uzlem, nebo zadejte potrubí, které se rozdělí a studna se umístí do místa dělení. Stiskněte Esc nebo přepněte do režimu Výběr, chcete-li skončit.';
+$ec_lang['lpn_tool_add_welltank']='Studna s nádrží';
+$ec_lang['lpn_tool_add_welltank_tip']='Přidá studnu s nádrží: studnu, T-kus a nádrž, každé v zadaném místě, spojené potrubím. Čerpadlo studny lze řídit hladinou v nádrži. Nejprve zadejte studnu, na mapě nebo na potrubí, které se rozdělí, poté T-kus a nakonec nádrž. Popis a Značka studny jsou popisem a značkou jejího výtlačného uzlu, tedy uzlu, který má stejné ID jako studna.';
+$ec_lang['lpn_mode_add_welltank']='Režim: Přidat Studnu s nádrží. Zadejte místo na mapě pro studnu, nebo zadejte potrubí, které se rozdělí a studna se umístí do místa dělení. Poté zadejte T-kus a nádrž. Stiskněte Esc nebo přepněte do režimu Výběr, chcete-li skončit.';
+$ec_lang['lpn_tool_add_welltankp']='Studna s tlakovou nádrží';
+$ec_lang['lpn_tool_add_welltankp_tip']='Přidá studnu s tlakovou nádrží: studnu, T-kus a membránovou nádrž, každé v zadaném místě, spojené potrubím. Nádrž stojí na terénu v nadmořské výšce studny. Zadejte tlaky zapnutí a vypnutí čerpadla, tlak prázdné nádrže a objem nádrže. Studna zapíše křivku objemu nádrže podle Boyleova zákona a řízení čerpadla podle zadaných tlaků.';
+$ec_lang['lpn_mode_add_welltankp']='Režim: Přidat Studnu s tlakovou nádrží. Zadejte místo na mapě pro studnu, nebo zadejte potrubí, které se rozdělí a studna se umístí do místa dělení. Poté zadejte T-kus a nádrž. Stiskněte Esc nebo přepněte do režimu Výběr, chcete-li skončit.';
+$ec_lang['lpn_welltankp_tank_prompt']='Nyní zadejte tlakovou nádrž: místo na mapě. Stiskněte Esc, chcete-li skončit pouze se studnou a jejím T-kusem.';
+$ec_lang['lpn_welltankp_tank_refused']='Tlaková nádrž se vytváří nově. Zadejte místo na mapě, nikoli existující nádrž.';
+$ec_lang['lpn_welltank_tee_prompt']='Nyní zadejte T-kus: uzel, místo na potrubí nebo místo samotné studny. Stiskněte Esc, chcete-li skončit pouze se studnou.';
+$ec_lang['lpn_welltank_tank_prompt']='Nyní zadejte nádrž: nádrž nebo místo na mapě. Stiskněte Esc, chcete-li skončit pouze se studnou a jejím T-kusem.';
+$ec_lang['lpn_welltank_tee_refused']='T-kus musí být uzel, který není součástí jiné sestavy. Zadejte T-kus znovu.';
+$ec_lang['lpn_welltank_tank_refused']='Nádrž musí být nádrž, která není součástí jiné sestavy. Zadejte nádrž znovu.';
+$ec_lang['lpn_field_well_static']='Nadmořská výška statické hladiny vody';
+$ec_lang['lpn_field_well_static_tip']='Nadmořská výška statické hladiny vody, tedy hladiny podzemní vody při vypnutém čerpadle. V této nadmořské výšce leží zdroj podzemní vody i uzel čerpadla.';
+$ec_lang['lpn_well_identity_tip']='Popis a Značka studny jsou popisem a značkou jejího výtlačného uzlu, tedy uzlu, který má stejné ID jako studna.';
+$ec_lang['lpn_well_drawdown_valve']='Ventil poklesu hladiny';
+$ec_lang['lpn_well_drawdown_curve']='Křivka poklesu hladiny';
+$ec_lang['lpn_well_drawdown_curve_tip']='Křivka v okně Knihovny, která udává pokles hladiny pod nadmořskou výškou statické hladiny vody při každém čerpaném průtoku. Je to křivka ztráty tlakové výšky a obsahuje bod 0, 0.';
+$ec_lang['lpn_well_pump_curve_tip']='Křivka v okně Knihovny, která udává tlakovou výšku, kterou čerpadlo přidává při každém průtoku, počítanou od čerpací hladiny (nadmořská výška statické hladiny vody zmenšená o pokles hladiny). Stejnou křivku může používat několik čerpadel a její úprava zde změní všechna.';
+$ec_lang['lpn_assembly_explode_well_tip']='Rozdělí sestavu na její zdroj, ventil poklesu hladiny, uzel ventilu a čerpadla, čerpadlo a výtlačný uzel, které zůstanou v síti jako běžné prvky.';
+$ec_lang['lpn_assembly_explode_welltank_tip']='Rozdělí sestavu na její zdroj, ventil poklesu hladiny, uzel ventilu a čerpadla, čerpadlo, uzel T-kusu a připojení, virtuální potrubí a nádrž, které zůstanou v síti jako běžné prvky.';
+$ec_lang['lpn_tool_cycle_to']='Dalším stisknutím přepnete na {forms}.';
+$ec_lang['lpn_assembly_up_head']='Tlaková výška proti proudu';
+$ec_lang['lpn_assembly_down_head']='Tlaková výška po proudu';
+$ec_lang['lpn_assembly_explode']='Rozložit';
+$ec_lang['lpn_assembly_explode_tip']='Rozdělí sestavu na její dva uzly a čerpadlo, které zůstanou v síti jako běžné prvky.';
+$ec_lang['lpn_assembly_explode_valve_tip']='Rozdělí sestavu na její dva uzly a ventil, které zůstanou v síti jako běžné prvky.';
+$ec_lang['lpn_tool_add_virtual_tip']='Spojí dva uzly virtuálním potrubím, které nemá délku, objem, rychlost ani ztrátu tlakové výšky. Vyberte počáteční uzel a poté koncový uzel.';
+$ec_lang['lpn_mode_add_virtual']='Režim: Přidat virtuální potrubí. Vyberte počáteční uzel a poté koncový uzel, abyste je spojili potrubím, které nemá délku, objem, rychlost ani ztrátu tlakové výšky. Zadáním bodů na volném místě mezi nimi čáru zalomíte, nebo stiskněte Esc a začněte znovu. Přepněte do režimu Výběr, chcete-li měnit nebo přesouvat prvky, popisky a Text.';
+$ec_lang['lpn_field_virtual_tip']='Virtuální potrubí má nulovou délku, objem, dobu průtoku, rychlost i ztrátu tlakové výšky. Níže uvedený průměr, drsnost, místní ztráta a délka se nepoužijí. Po vymazání je to opět běžné potrubí.';
+$ec_lang['lpn_field_virtual_length0']='Virtuální potrubí (délka = 0)';
+$ec_lang['lpn_pane_pasted_by_id']='Aktualizované řádky ({updated}). Řádky přidané do sítě ({created}).';
+$ec_lang['lpn_pane_pasted_by_id_skipped']='Aktualizované řádky ({updated}). Řádky přidané do sítě ({created}). Buňky beze změny ({skipped}).';
+$ec_lang['lpn_pane_paste_mix']='Řádky v tomto vložení ({n}). Řádky, jejichž ID už v tabulce je ({old}): Vložení nahradí hodnoty v těchto řádcích. Řádky s novým ID ({new}): Vložení je přidá na konec tabulky. Obojí provedete kliknutím na Vložit. Kliknutím na Zrušit se nezmění nic.';
+$ec_lang['lpn_pane_paste_cols_past']='Sloupce za koncem tabulky ({n}) nebyly vloženy.';
+$ec_lang['lpn_pane_paste_rows_past']='Řádky za koncem tabulky ({n}) nebyly vloženy.';
+$ec_lang['lpn_field_dem_follow']='Sledovat DEM';
+$ec_lang['lpn_field_dem_follow_tip']='Je-li zaškrtnuto, nadmořská výška terénu se aktualizuje z Mapbox DEM při umístění nebo přesunu uzlu a při každém otevření projektu. Zadáním nadmořské výšky se Sledovat DEM zruší.';
+$ec_lang['lpn_field_tank_initvol']='Počáteční objem';
+$ec_lang['lpn_popup_pressure_tank']='Tlaková nádrž {id}';
+$ec_lang['lpn_guide_lib_cset_term']='Sady řízení';
+$ec_lang['lpn_guide_lib_cset_def']='<p>Řízení a pravidla projektu jsou uložena v sadách řízení. Každý projekt začíná jednou sadou, první sadou. V horní části <strong>Řízení</strong> a <strong>Pravidel</strong> řádek <strong>Sada řízení</strong> volí sadu, která se zobrazuje a upravuje. Kliknutím na <strong>Nová sada</strong> vytvoříte prázdnou sadu a kliknutím na <strong>Kopírovat sadu</strong> kopii zobrazené sady, čímž vznikne jiný provozní režim. <strong>Přejmenovat sadu</strong> a <strong>Smazat sadu</strong> působí na zobrazenou sadu. První sadu lze přejmenovat, ale ne smazat.</p><p>Řízení zapnutí a vypnutí čerpadla, které zapíše <strong>Studna</strong>, patří k síti, takže platí v každé sadě a je v každé uvedeno jen pro čtení. Kterou sadu výpočet používá, určuje nastavení <strong>Sada řízení</strong> v <strong>Nastavení</strong>, <strong>Hydraulika</strong>. Scénář může uvést vlastní, jako kterékoli nastavení, a <strong>Správce specifických hodnot</strong> ji vypíše. Scénář, který žádnou neuvádí, používá sadu scénáře, od něhož dědí, a Základní scénář používá první sadu, pokud neuvede jinou. Smazáním sady se tato sada zruší v každém scénáři, který ji uváděl. Soubor .inp obsahuje jednu sadu řízení, takže export zapíše sadu, kterou používá otevřený scénář, a import souboru .inp vloží jeho řízení do první sady.</p>';
+$ec_lang['lpn_guide_prop_virtual_term']='Virtuální potrubí';
+$ec_lang['lpn_guide_prop_virtual_def']='<p>Virtuální potrubí má nulovou délku, objem, dobu průtoku, rychlost i ztrátu tlakové výšky. Potrubí je virtuální, když je zaškrtnuto jeho políčko <strong>Virtuální potrubí</strong> nebo když je jeho <strong>Délka</strong> 0. <strong>Vlastnosti</strong> pak zobrazují <strong>Virtuální potrubí (délka = 0)</strong>. Vestavěný řešič je bere jako přímé spojení a jeho rychlost uvádí jako 0. EPANET potrubí o délce 0 nepřijímá, a proto EPANET a exportovaný soubor .inp dostanou náhradní potrubí dlouhé 0,01 m a dvakrát širší než největší běžné potrubí v projektu (1000 mm, pokud žádné není), s poznámkou ;VIRTUAL:, podle které se zde znovu otevře jako virtuální potrubí. Samotný EPANET čte náhradu jako krátké a široké potrubí.</p>';
+$ec_lang['lpn_units_convert_q']='Převést vstupy z {old} na {new}?';
+$ec_lang['lpn_units_keep']='Ponechat';
+$ec_lang['lpn_units_convert_note']='Převod přepíše každé číslo v nové jednotce, zaokrouhlené na zadaný počet desetinných míst; prázdné pole znamená bez zaokrouhlení. Ponechat nechá každé číslo tak, jak bylo zadáno, a čte je v nové jednotce. Zpět vrátí převod.';
+$ec_lang['lpn_units_convert_drawn']='Délky potrubí, průměry nádrží a součinitel stěny zůstanou tak, jak byly zadány, protože výkres je v jednotce Délka. Tlačítko Ponechat vyloží tato čísla v nové jednotce. Chcete-li je převést spolu s výkresem, zvolte Soubor, Převést jako.';
+$ec_lang['lpn_units_length_stayed']='Jednotka Délka zůstala {unit}.';
+$ec_lang['lpn_field_pump_power']='Výkon čerpadla';
+$ec_lang['lpn_units_scn_settings']='Nastavení přepsaná ve scénářích';
+$ec_lang['lpn_units_zero_warn']='⚠ Hodnoty, které by se převedly na 0: {n}.';
+$ec_lang['lpn_morph_exploded']='Změna typu rozdělila {ids} na běžné prvky, stejně jako Rozložit. Zpět je obnoví.';
+$ec_lang['lpn_assembly_exploded']='Sestava {id} byla rozdělena na běžné prvky. Zpět ji obnoví.';
+$ec_lang['lpn_assembly_deleted']='Sestava {id} byla smazána spolu s: {parts}. Zpět ji obnoví.';
+$ec_lang['lpn_edit_reverse']='Obrátit směr';
+$ec_lang['lpn_reverse_off_tip']='Nejprve vyberte potrubí, čerpadlo nebo ventil.';
+$ec_lang['lpn_reverse_none']='Nejprve vyberte alespoň jedno potrubí, čerpadlo nebo ventil.';
+$ec_lang['lpn_reverse_done']='Obrácené spoje: {n}.';
+$ec_lang['lpn_reverse_cv']='Zpětné klapky nyní propouštějí průtok opačným směrem: {n}.';
+$ec_lang['lpn_reverse_skipped']='Neobráceno: {n} (součást Čerpadla+, Ventilu+ nebo Studny).';
+$ec_lang['lpn_pick_chooser_label']='Vyberte jeden z prvků zde';
+$ec_lang['lpn_paste_skip_pattern']='Nevloženo: {n} (vzorec v tomto projektu není).';
+$ec_lang['lpn_pgraph_which']='Graf kterého dílčího prvku?';
+$ec_lang['lpn_wtg_export_lost_scenario']='Scénář {ids} není zapsán: {value}';
+$ec_lang['lpn_wtg_export_scn_root']='je to samostatný Základní scénář a zapisují se pouze potomci Základního scénáře.';
+$ec_lang['lpn_wtg_export_scn_nested']='zapisují se pouze potomci Základního scénáře.';
+$ec_lang['lpn_wtg_export_scn_switching']='jeho čerpadla a řízení se spínají v jiných časech než v Základním scénáři a soubor uvádí pouze spínací plán Základního scénáře.';
+$ec_lang['lpn_wtg_export_scn_what_assets']='Přidané nebo odebrané prvky';
+$ec_lang['lpn_wtg_export_scn_what_demand_rows']='Počet odběrů nebo vzorec odběru';
+$ec_lang['lpn_wtg_export_scn_what_pv_elev']='Nadmořská výška u čerpadla nebo ventilu';
+$ec_lang['lpn_wtg_export_scn_what_file']='Nastavení projektu';
+$ec_lang['lpn_wtg_export_scn_what_other']='Ostatní vlastnosti';
+$ec_lang['lpn_wtg_export_scn_unreadable']='jeho síť nebylo možné přečíst.';
+$ec_lang['lpn_wtg_export_scn_name']='jeho název už používá scénář nebo alternativa v souboru.';
+$ec_lang['lpn_wtg_export_scn_layout']='soubor šablony nemá řádky, které by šlo zkopírovat, takže není kam jej zapsat.';
+$ec_lang['lpn_wtg_export_scn_unsupported']='liší se od Základního scénáře ve vlastnostech, které tento export nezapisuje: {value}.';
+$ec_lang['lpn_wtg_export_scn_rule']='Scénář se zapíše pouze tam, kde se od Základního scénáře liší průměrem potrubí, drsností potrubí, nadmořskou výškou uzlu nebo odběrem uzlu.';
+$ec_lang['lpn_wtg_export_scn_autolength']='mění nadmořskou výšku uzlu, a s ní se mění délky potrubí, které sledují výkres ({value}). Chcete-li tento scénář zapsat, zadejte tyto délky.';
+$ec_lang['lpn_wtg_export_scn_what_auto_length']='Délka potrubí, které sleduje výkres';
+$ec_lang['lpn_wtg_export_holds_children']='Obsahuje Základní scénář a jako potomky Základního scénáře scénáře ({n}): {scenarios}.';
+$ec_lang['lpn_inp_drop_assembly']='Soubor seskupuje tato čerpadla s neexistujícími uzly, takže skupina nebyla obnovena. Ostatní uzly a čerpadla byly importovány jako běžné prvky.';
+$ec_lang['lpn_inp_drop_assembly_id']='Tyto skupiny mají stejné ID jako jiná skupina, takže nebyly obnoveny. Jejich uzly a spoje byly importovány jako běžné prvky.';
+$ec_lang['lpn_inp_drop_assembly_kind']='Tyto skupiny odkazují na prvek, který není druhem, jaký skupina potřebuje, například čerpadlo, které není čerpadlem, nebo nádrž, která není nádrží, takže nebyly obnoveny. Jejich uzly a spoje zůstávají jako běžné prvky.';
+$ec_lang['lpn_inp_drop_assembly_malformed']='Tyto řádky ;ASSEMBLY nejsou ve tvaru, který tato stránka zapisuje, takže z nich nebyla obnovena žádná skupina.';
+$ec_lang['lpn_inp_drop_well_tank']='Jde o jednobodové studny s nádrží, tvar, který tato stránka už nekreslí. Jejich zdroj, ventil poklesu hladiny, čerpadlo, T-kus, virtuální potrubí a nádrž zůstávají jako běžné prvky a řízení jejich čerpadel jako běžná řízení.';
+$ec_lang['lpn_inp_drop_missing_default_pattern']='Volba Pattern tohoto souboru odkazuje na vzorec, který soubor nedefinuje. EPANET nepoužije žádný vzorec na odběr, který žádný neuvádí, takže tyto odběry jsou konstantní, a tato stránka postupuje stejně.';
+$ec_lang['lpn_settings_elev_source_follow']='Mapbox DEM se Sledovat DEM';
+$ec_lang['lpn_follow_kept']='Mapbox DEM se pro tyto uzly nečetl a ponechávají si svou nadmořskou výšku: {ids}.';
+$ec_lang['lpn_follow_unavailable']='Sledovat DEM vyžaduje geografický projekt a Mapbox DEM, který zde není k dispozici.';
+$ec_lang['lpn_follow_opened']='Nadmořské výšky aktualizované z Mapbox DEM funkcí Sledovat DEM: {n}.';
+$ec_lang['lpn_pane_paste_units_asis']='Záhlaví s jinými jednotkami: {cols}. Čísla byla převzata tak, jak byla zadána, v jednotkách tohoto projektu.';
+$ec_lang['lpn_pane_paste_refs_unknown']='Vzorce, které v tomto projektu nejsou: {ids}. Tyto buňky zůstaly beze změny.';
+$ec_lang['lpn_settings_control_set']='Sada řízení';
+$ec_lang['lpn_settings_control_set_tip']='Řízení a pravidla, která tento scénář spouští. Sady řízení se vytvářejí v Knihovnách, v části Řízení.';
+$ec_lang['lpn_ctlset_new']='Nová sada';
+$ec_lang['lpn_ctlset_new_tip']='Vytvoří prázdnou sadu řízení.';
+$ec_lang['lpn_ctlset_new_prompt']='Název nové sady řízení.';
+$ec_lang['lpn_ctlset_copy']='Kopírovat sadu';
+$ec_lang['lpn_ctlset_copy_tip']='Vytvoří kopii zobrazené sady řízení, aby ji bylo možné obměnit.';
+$ec_lang['lpn_ctlset_copy_prompt']='Název kopie sady řízení {name}.';
+$ec_lang['lpn_ctlset_rename']='Přejmenovat sadu';
+$ec_lang['lpn_ctlset_rename_tip']='Změní název zobrazené sady řízení. Scénáře, které ji používají, převezmou nový název.';
+$ec_lang['lpn_ctlset_rename_prompt']='Nový název sady řízení {name}.';
+$ec_lang['lpn_ctlset_delete']='Smazat sadu';
+$ec_lang['lpn_ctlset_delete_tip']='Smaže zobrazenou sadu řízení spolu s jejími řízeními a pravidly.';
+$ec_lang['lpn_ctlset_delete_first_tip']='První sadu řízení nelze smazat. Lze změnit její název.';
+$ec_lang['lpn_ctlset_delete_confirm']='Smazat sadu řízení {name} a řádky řízení a pravidel, které obsahuje ({n})?';
+$ec_lang['lpn_ctlset_delete_users']='Tyto scénáře ji uvádějí a místo ní budou používat sadu, od které dědí: {list}.';
+$ec_lang['lpn_ctlset_name_empty']='Sada řízení potřebuje název.';
+$ec_lang['lpn_ctlset_name_taken']='Sada řízení s názvem {name} již existuje.';
+$ec_lang['lpn_ctlset_import']='Další sady řízení';
+$ec_lang['lpn_ctlset_import_renamed']='Přejmenováno, protože tento projekt už má sadu stejného názvu: {names}.';
+$ec_lang['lpn_ctlset_runs_note']='Otevřený scénář používá sadu {name}, nikoli zobrazenou sadu.';
+$ec_lang['lpn_ctlset_load_renamed']='Tyto sady řízení měly stejný název jako jiná sada, a proto byly přejmenovány: {names}.';
+$ec_lang['lpn_ctlset_missing']='⚠ Žádná sada řízení se nejmenuje {name}. Výpočet používá sadu {used}.';
+$ec_lang['lpn_ctlset_import_made']='První sada řízení v souboru se jmenuje {name}. Tento projekt sadu s tímto názvem nemá, a proto byla importována jako nová sada.';
+$ec_lang['lpn_field_pump_power_kw']='Výkon (kW)';
+$ec_lang['lpn_field_pump_power_hp']='Výkon (hp)';
+$ec_lang['lpn_field_pump_power_tip']='Stálý výkon, který čerpadlo předává vodě při jakémkoli průtoku (nastavení POWER čerpadla v EPANET). Při amerických jednotkách průtoku v koňských silách, jinak v kilowattech. Čerpadlo uvádí výkon nebo křivku tlakové výšky; zadáním jednoho se druhé vymaže.';
+$ec_lang['lpn_inp_drop_pump_power_invalid']='Tato čerpadla uvádějí výkon, který není číslem větším než nula. EPANET takový soubor nepřijímá. Text byl ponechán tak, jak byl zapsán, a čerpadla se při řešení sítě odmítnou, dokud neuvedete výkon nebo křivku tlakové výšky.';
+$ec_lang['lpn_diag_pump_power_invalid']='Výkon těchto čerpadel není číslo větší než nula. Uveďte výkon větší než nula nebo zvolte křivku tlakové výšky:';
+$ec_lang['lpn_inp_drop_pump_power_curve']='Tato čerpadla uvádějí výkon i křivku tlakové výšky. Stejně jako v EPANET byl ponechán naposledy uvedený údaj a druhý byl vynechán.';
+$ec_lang['lpn_crit_nosupply']='Ponecháno bez zásobování';
+$ec_lang['lpn_diag_well_no_curve']='Tyto studny potřebují křivku poklesu hladiny a křivku tlakové výšky čerpadla. Obě zvolte v okně Vlastnosti každé studny:';
+$ec_lang['lpn_diag_well_levels']='Tyto studny potřebují hladinu zapnutí čerpadla pod hladinou vypnutí čerpadla, obě mezi minimální a maximální hloubkou nádrže. Opravte je v okně Vlastnosti každé studny:';
+$ec_lang['lpn_field_well_pump_on']='Čerpadlo zapnout pod';
+$ec_lang['lpn_field_well_pump_on_tip']='Hloubka vody v nádrži, pod kterou se čerpadlo spustí. Ponecháte-li obě pole prázdná, řízení není automatické. Studna zapíše tuto hodnotu a hladinu vypnutí čerpadla jako dvě řízení čerpadla, zobrazená v okně Knihovny v části Řízení.';
+$ec_lang['lpn_field_well_pump_off']='Čerpadlo vypnout nad';
+$ec_lang['lpn_field_well_pump_off_tip']='Hloubka vody v nádrži, nad kterou se čerpadlo zastaví. Musí být větší než hladina zapnutí čerpadla a obě musí ležet mezi minimální a maximální hloubkou nádrže.';
+$ec_lang['lpn_field_well_pt_on_tip']='Přetlak, pod kterým se čerpadlo spustí. Ukládá se jako tlaková výška (hladina v nádrži) v řízení čerpadla v okně Knihovny v části Řízení.';
+$ec_lang['lpn_field_well_pt_off_tip']='Přetlak, nad kterým se čerpadlo zastaví. Musí být větší než tlak zapnutí čerpadla.';
+$ec_lang['lpn_field_well_pt_empty']='Tlak prázdné nádrže';
+$ec_lang['lpn_field_well_pt_empty_tip']='Přetlak vzduchové náplně, když nádrž neobsahuje žádnou vodu, tedy předtlak. Ponecháte-li pole prázdné, použije se hodnota o 2 psi nižší než tlak zapnutí čerpadla.';
+$ec_lang['lpn_field_well_pt_volume']='Celkový objem nádrže';
+$ec_lang['lpn_field_well_pt_volume_tip']='Celkový objem nádrže, vody a vzduchu dohromady. Počáteční velikost nádrže je 20 galonů (2,7 krychlové stopy) nebo 76 litrů (0,076 metru krychlového), běžná velikost pro jeden dům. Studna zapíše křivku objemu nádrže z tohoto objemu, z tlaků a podle Boyleova zákona, přičemž atmosférický tlak se bere jako 14,7 psi.';
+$ec_lang['lpn_field_well_pt_on_head']='Tlaková výška zapnutí čerpadla';
+$ec_lang['lpn_field_well_pt_off_head']='Tlaková výška vypnutí čerpadla';
+$ec_lang['lpn_field_well_pt_head_tip']='Tlak zapnutí nebo vypnutí čerpadla jako výška vodního sloupce. Je to hladina v nádrži, která spouští řízení čerpadla.';
+$ec_lang['lpn_tank_associated']='Přiřazeno ke Studni {id}. Objem a vlastnosti řízení měňte tam.';
+$ec_lang['lpn_diag_demand_pattern_refused']='Tyto uzly odkazují na vzorec odběru, který neexistuje. V okně Vlastnosti každého z nich zvolte vzorec, který je v Knihovně, nebo vzorec zrušte:';

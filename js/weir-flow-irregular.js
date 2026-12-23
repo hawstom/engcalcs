@@ -1,4 +1,4 @@
-// Cw is unit-system-specific (US customary ~3.0, SI ~1.84).
+// Cw is unit-system-specific: ideal broad-crested 3.09 (US customary) = 1.70 (SI); a real crest runs a little under (default 3.0 US).
 // All inputs are left unconverted; the external reference link covers Cw selection.
 // The argument f is not used here.
 EngCalcs.pageCalculator = function (objForm) {
@@ -35,7 +35,8 @@ EngCalcs.pageCalculator = function (objForm) {
 
         // Do the calcs and output if this is not the first row
         if(station0) {
-            l=station1-station0;
+            // Stations may be surveyed from either bank: a crest length is never negative.
+            l=Math.abs(station1-station0);
             rise=elev1-elev0;
             s=rise/l;
             // Two shorthand "if" statements nested/strung together
