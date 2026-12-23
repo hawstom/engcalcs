@@ -280,6 +280,15 @@ async function main() {
 				} else {
 					ok(t + ': nothing is frosted', got.frost === 'none' && got.chromeFrost === 'none', got.frost);
 				}
+				// The Settings box's index column and jump bar draw as they did before the Desktop shape in every theme but Light, Dark and High contrast.
+				{
+					const ij = await s.page.evaluate(() => ['.lpn-setbox-index', '.lpn-setbox-jump'].map((q) => { const e = document.querySelector('#lpn_settings_box ' + q); if (!e) { return null; } const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.backdropFilter]; }));
+					if (['desktop', 'arcade', 'space', 'rounded', 'prairie'].indexOf(t) >= 0) {
+						ok(t + ': the Settings index column and jump bar are square and unblurred, as before', JSON.stringify(ij) === '[["0px","none"],["0px","none"]]', JSON.stringify(ij));
+					} else if (t === 'hc') {
+						ok(t + ': the Settings index column is round but not blurred', !!ij[0] && ij[0][0] === '12px' && ij[0][1] === 'none' && ij[1][1] === 'none', JSON.stringify(ij));
+					}
+				}
 				// 3: readable
 				const need = /^hc/.test(attr) ? 7 : 4.5;
 				Object.keys(got.contrast).forEach((k) => ok(t + ': ' + k + ' text reads at ' + got.contrast[k].toFixed(2) + ':1 >= ' + need, got.contrast[k] >= need));

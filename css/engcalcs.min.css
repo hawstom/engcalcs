@@ -1187,11 +1187,13 @@ body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
 #lpn_canvas { font-family: var(--ec-map-font); font-size: 1rem; text-shadow: none; }
 :is(#lpn_labels_node_fields, #lpn_labels_link_fields, #lpn_labels_customer_fields) > div > .lpn-lblgroup > * { font-size: calc(1em * var(--ec-field-text-scale)); }
 .ec-theme-card svg { text-shadow: none; }
-.lpn-popover, #lpn_dialog, .lpn-panebox, .lpn-regmode-bar, .lpn-snip-edit-panel, .lpn-snip-menu, #lpn_backdrop_target_panel,
-html:has(#lpn_canvas) #lpn_settings_box .lpn-setbox-index {
+.lpn-popover, #lpn_dialog, .lpn-panebox, .lpn-regmode-bar, .lpn-snip-edit-panel, .lpn-snip-menu {
 	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
 }
-html:has(#lpn_canvas) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) :is(#lpn_backdrop_target_panel, #lpn_settings_box .lpn-setbox-index) {
+	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
+}
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
 @media print {
 	:root[data-bs-theme] {
 		color-scheme: light;
