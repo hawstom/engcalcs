@@ -5321,3 +5321,10 @@ OBSERVED (real Chromium, worktree server, Playwright via perry-drive.js in this 
 - Phone 390 px: box fits, label and field on one row, ? is tap-armed, nothing hover-only seen.
 - criticality-harness, user-guide-criticality-harness, eps-analysis-harness all pass (ran them).
 NOT CHECKED: mutation test of the new harness checks; the baseline-no-supply note in a browser (no example card triggers it: tanks fill in the intact solve); tip popup rendering at 390 px; other 26 languages (English fallback shown on de).
+
+## 2026-12-22 feat/fireflow-design (Perry)
+- OBSERVED (Net3, defaults, Run, desk 1400px + phone 390 touch): 85 pass/5 fail/3 affected; strict sentence "(4) ... 0 pass" present under the count; at-rest note lists N10/N20/N40/N50 with psi and 0:00; box 928px = 58x16px, no sideways scroll (910/910); Limited by ? and Copy HTML tips show exact text on hover.
+- OBSERVED: Copy HTML puts text/html (carries strict + at-rest lines) and text/plain (table only, NO summary/note/strict lines) on clipboard; CSV is table only. Tom pasted into a text editor, so he gets no strict sentence there.
+- OBSERVED: on touch a tap on Copy HTML copies; no tip appears. Tip unreachable on a phone.
+- OBSERVED: at 1200px-high window the box shows ~3 table rows under two bold lines + note.
+- Not checked: master-vs-branch available flows; pipe half only via fireflow-atrest-harness (passes).
