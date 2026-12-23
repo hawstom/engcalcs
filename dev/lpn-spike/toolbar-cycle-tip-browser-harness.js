@@ -107,11 +107,11 @@ function ok(name, cond, extra) { checks++; if (!cond) { fails++; } console.log((
 		const ar = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-junction"]'); return { dir: document.documentElement.dir, t: b ? (b.getAttribute('data-bs-original-title') || b.title) : null }; });
 		ok('an Arabic page is rtl and its Junction head isolates the key: "(" LRI 2 PDI ")"', ar.dir === 'rtl' && !!ar.t && /\(\u20662\u2069\)$/.test(ar.t), JSON.stringify(ar));
 		const arCyc = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-reservoir"]'); return (b.getAttribute('data-bs-original-title') || b.title).split('\n')[1]; });
-		ok('ar: the untranslated sentence joins its list in English ("..., and ...", no Arabic conjunction)', /, and [^,]+\.$/.test(arCyc) && arCyc.indexOf('\u0648') < 0, JSON.stringify(arCyc));
+		ok('ar: the translated sentence joins its list with the Arabic conjunction, not ", and"', arCyc.indexOf(', and') < 0 && arCyc.indexOf('\u0648') >= 0, JSON.stringify(arCyc));
 		await a.goto('Looped-Network.php?lang=es');
 		await a.settle(1500);
 		const esCyc = await P.evaluate(() => { const b = document.querySelector('#lpn_toolbar button[data-tool="add-reservoir"]'); return (b.getAttribute('data-bs-original-title') || b.title).split('\n')[1]; });
-		ok('es: the untranslated sentence joins its list in English ("..., and ...", no Spanish "y")', /, and [^,]+\.$/.test(esCyc) && !/ y /.test(esCyc), JSON.stringify(esCyc));
+		ok('es: the translated sentence joins its list with Spanish "y", not ", and"', esCyc.indexOf(', and') < 0 && / y [^,]+\.$/.test(esCyc), JSON.stringify(esCyc));
 		await a.goto('Looped-Network.php?lang=ar');
 		await a.settle(1500);
 		await P.hover('#lpn_toolbar button[data-tool="add-junction"]');

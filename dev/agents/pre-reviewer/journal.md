@@ -5328,3 +5328,22 @@ NOT CHECKED: mutation test of the new harness checks; the baseline-no-supply not
 - OBSERVED: on touch a tap on Copy HTML copies; no tip appears. Tip unreachable on a phone.
 - OBSERVED: at 1200px-high window the box shows ~3 table rows under two bold lines + note.
 - Not checked: master-vs-branch available flows; pipe half only via fireflow-atrest-harness (passes).
+
+## 2026-12-22 feat/criticality-outage (whole-run start time + outage duration), Net2/Munday via drive.js
+- OBSERVED: Net2 (gpm), The whole run, any duration, clock 0:00: the first rows (L29, L28, L26, L27...) report cut-off junction N1 (not N10) and "The solver reported an error and gave no answer." in Lowest pressure, "–" in Hours below and Tank empties. Same run from 1:00, 6:00, 20:00, 23:00, 54:00 solves fine. Cause not established; whether new since the rewrite not checked.
+- OBSERVED: notes now read "Each outage began at 6:00 and ended at 8:00 (duration in hours: 2). Reporting steps judged: 3." The "first 3 reporting steps" objection is answered; "Reporting steps judged: n" is still unexplained, and "(duration in hours: 2)" is awkward.
+- OBSERVED: extension note appears (54:00 + 2 h: "simulation lasts 55:00, extended to 56:00"); 55:00 blank/0 gives 1 step; Munday run 24 h gives 0 of 9; now-mode Net2/Net1-style results unchanged in wording.
+- Method note: card titles in the gallery include the unit ("EPANET Net2, gpm (US)"); load with startsWith.
+
+## Recheck, same day (commits 0d186b4d6, 269c03a8a)
+- OBSERVED: Net2 whole run from 0:00 (2 h, blank, 0): 40 rows, 0 solver-error cells. The earlier "N1 vs N10" was my misreading of "N1" + "0" (hours) run together; the only defect was the error cell, now gone.
+- OBSERVED: notes now "Each outage began at 6:00 and ended at 8:00. Reporting steps judged (6:00 to 8:00): 3." and "...lasted to the end of the simulation, at 55:00. Reporting steps judged (0:00 to 55:00): 56."
+- OBSERVED: Outage tip renders as three paragraphs on hover/click (desktop) and on tap at 390 px (336 px wide, fits). Lowest-pressure tip unchanged in style.
+- OBSERVED: one time step, Net2, 24 h: L1 row "Left without a supply (33): N2, N3, N4, N5, N6 and 28 more affected" (cut off: 1: N1).
+
+## 2026-12-22 feat/theme-shape (Perry)
+- OBSERVED (computed styles, 13 themes x 4 OS settings, master 8100 vs branch 8105): Light/Dark/System/HC changed as built; Newspaper, Platinum, Amber, Green unchanged. Desktop, Space, Arcade, Rounded, Prairie changed in ONE place: the Settings box's left index (.lpn-setbox-index) gained the theme's box radius; Desktop's index (and jump bar) also gained blur.
+- OBSERVED: Light body text 16px -> 15px (Desktop's size), whole page tightens. HC stays 16px.
+- OBSERVED: print emulation identical master vs branch (Light, Dark); map face still sans-serif in all four.
+- OBSERVED: worst-backdrop contrast over frosted boxes all >=4.5 except Light link blue #0d6efd over a black backdrop (3.25; 4.50 over white, same as master).
+- Not checked: satellite basemap, real screenshot export file, real print dialog.
