@@ -7,7 +7,7 @@ One line per open task: priority band, ID, marker, actor tag, and the executive-
 title — the first bolded run of the description, 4–12 words. The rule and its rationale
 live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
-**79 open tasks.** Next (100): 2 · Soon (75): 7 · Someday (50): 33 · Maybe (25): 17 · Parked (5): 20
+**81 open tasks.** Next (100): 2 · Soon (75): 7 · Someday (50): 35 · Maybe (25): 17 · Parked (5): 20
 
 ## 100 — Next (2)
 
@@ -24,7 +24,7 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 823 — Starter examples a new user can build from.
 - Task 874 — Gravity main design: the Branched Pipe Network picks pipe sizes and lengths.
 
-## 50 — Someday (33)
+## 50 — Someday (35)
 
 - ! Task 146.09 — An inset overview map: the whole project, with a box round where you are.
 - Task 217 — A suite-owned, multilingual Manning's n table, built from primary sources.
@@ -59,6 +59,8 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 - Task 856 — A map inset that zooms one spot on its own.
 - Task 862 — Place a whole spreadsheet of customer meters at once.
 - Task 866 — A docking interface for the whole page, toolbar and menus.
+- Task 875 — Spring box and storage tank sizing: a small standalone page.
+- Task 876 — V-notch mode on the weir page: head-to-flow table in L/s.
 
 ## 25 — Maybe (17)
 
@@ -107,5 +109,5 @@ live in `dev/scripts/roadmap_lib.php`. A title marked `!` is outside that range.
 
 ---
 
-72 of 79 titles are within 4–12 words. `!` marks the rest;
+74 of 81 titles are within 4–12 words. `!` marks the rest;
 `php dev/scripts/roadmap_id_check.php` lists them with their word counts.

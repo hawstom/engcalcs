@@ -644,3 +644,7 @@ Wish: get one licensed WaterGEMS screenshot of the Properties grid for a pipe (c
 
 - 2026-11-11: Open the WaterCAD data sheet PDF and confirm the tier feature list. A controls alternative category, keyed per control.
 - 2026-11-13: LoadBuilder check DONE: Customer covers the manual nearest-pipe case only. Open: find one small utility (county, rural water district, irrigation district) that holds a geocoded meter list and say what they now do with it; without one, bulk assignment is a plausible guess, not a finding. Read Bentley community wiki 10862 once through a login to confirm method details.
+
+
+## 2026-12-22 additions (fire flow exclusions; criticality outage default)
+- Add (rank ~mid): read Bentley EPS criticality help page (reachable copy) and InfoWater criticality docs for the exact duration/time-horizon field; check KYPipe fire flow docs and AWWA M31 text for baseline-violation handling.

@@ -22229,7 +22229,7 @@ var EngCalcs = EngCalcs || {};
 		// gone at the next project switch, and never in a file -- and because this is still the
 		// moment a project changes kind. If the wording is ever revisited it is `lpn_georef_confirm`,
 		// and that is Tom's.
-		askDialog({ kind: 'confirm', text: pc.lpn_georef_confirm || 'Place the model here permanently? Elements can still be dragged one at a time afterwards, but proceeding now converts all the coordinates at once. To get the old coordinates back, return to the original project and close this one without saving.' }, function (yes) {
+		askDialog({ kind: 'confirm', text: pc.lpn_georef_confirm || 'Place the model at this location on the map? Elements can still be dragged one at a time afterwards. Continuing converts all the coordinates at once. To get the old coordinates back, close this project without saving and open the original project.' }, function (yes) {
 			if (!yes) { return; }
 			if (georefSettleTimer) { clearTimeout(georefSettleTimer); georefSettleTimer = null; }
 			// On File, Convert as's answered steps the attached map's own turn was laid into the copy
@@ -27955,7 +27955,7 @@ var EngCalcs = EngCalcs || {};
 		replaceNormalize();
 		if (!replaceState.prop) {
 			replacePending = null;
-			renderReplace(pc.lpn_replace_scope || 'Choose one kind of element above to change values on.');
+			renderReplace(pc.lpn_replace_scope || 'Choose one kind of element above. Replace changes values on that kind only.');
 			return;
 		}
 		// **THE DEM PATH HAS NO TYPED VALUE TO CHECK**, which is the whole of what it is (Task 542).
@@ -28095,7 +28095,7 @@ var EngCalcs = EngCalcs || {};
 		// hidden -- a Replace section that vanished under "Everything" would read as a feature that
 		// comes and goes, and the heading with its "?" is the section still being there.
 		setFieldLabel(head, pc.lpn_replace_title || 'Change what was found',
-			specs.length ? '' : (pc.lpn_replace_scope || 'Choose one kind of element above to change values on.'));
+			specs.length ? '' : (pc.lpn_replace_scope || 'Choose one kind of element above. Replace changes values on that kind only.'));
 		box.appendChild(head);
 		tipsIn(head);
 		msg = document.createElement('div');
@@ -30840,7 +30840,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				hintTip: function (c) {
 					var id = customerLink(c) ? '' : suggestCustomerLink(c);
 					return id ? String(pc.lpn_field_meter_pipe_suggest ||
-						'The nearest element is {id}. Enter it here to serve this customer from it.')
+						'The nearest element is {id}. Enter its ID here to connect this customer to it.')
 						.split('{id}').join(id) : '';
 				},
 				// **EXACTLY A NODE READS THAT NODE'S ID** (Tom, 2026-10-24, reversing the 2026-09-25 blank: a
@@ -40315,7 +40315,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!series.length) {
 			if (note) {
 				note.textContent = pc.lpn_ts_none ||
-					'Nothing to graph yet. Select elements on the map and press Add selected.';
+					'Nothing to graph yet. Select elements on the map and click Add selected.';
 			}
 			return;
 		}
@@ -50846,7 +50846,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// 'valve-dropped' IS NO LONGER EMITTED (Task 248): PBV and GPV are real elements and
 			// arrive as themselves. The case is kept so an older saved report still renders a
 			// sentence rather than a blank; delete the key once nothing can produce it.
-			case 'valve-dropped': return pc.lpn_inp_drop_valve || 'These valves are described by a curve or by a fixed pressure drop, and this page has no such element. They were imported as open pipes, so the network remains connected, but pressure and flow are no longer controlled at those locations.';
+			case 'valve-dropped': return pc.lpn_inp_drop_valve || 'These valves are described by a curve or by a fixed pressure drop, which this page could not hold when they were imported. They were imported as open pipes, so the network remains connected, but pressure and flow are not controlled at those locations.';
 			case 'gpv-curve-missing': return pc.lpn_inp_drop_gpv_curve || 'This valve refers to a head loss curve that is not in the file. The valve was imported without a curve, so it remains fully open until a curve is chosen.';
 			// 'check-valve' IS NO LONGER EMITTED: a CV pipe is kept as one (status 'cv'). Kept, like
 			// 'valve-dropped', because a pipe imported before that still wears the note, and for that
@@ -51609,7 +51609,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function inpAskDestination(text, fileName, msxFile) {
 		var pc = EngCalcs.pageConfig || {};
 		function landNew() { if (landInpText(text, fileName, false) && msxFile) { readMsxFile(msxFile, document.getElementById('lpn_dialog_body')); } }
-		askImportDestination(fileName, noScenarioNotice('inp') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_inpup_lead || 'Choose where to import this EPANET file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.'),
+		askImportDestination(fileName, noScenarioNotice('inp') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_inpup_lead || 'Choose where to import this EPANET file: into a new project, or into this project.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged.'),
 			landNew, function (target, newName) { updateProjectFromInp(text, fileName, target, msxFile, newName); });
 	}
 	// **THE ONE QUESTION, FOR EVERY FILE THAT MAY LAND IN THE OPEN PROJECT** (Task 814). `landNew()`
@@ -51657,7 +51657,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var leadParas = lead.split(/\\n\\n|\n\n/);
 			leadParas.forEach(function (para) { p(para); });
 			// A lead of one paragraph (a translation not yet updated) still gets the matching rule beneath it.
-			if (leadParas.length < 2) { p((pc.lpn_inpup_how || 'In this project, elements are matched by ID. Values are changed on matching elements, elements unique to the file are added, and elements unique to this project are left unaltered.')); }
+			if (leadParas.length < 2) { p((pc.lpn_inpup_how || 'In this project, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged.')); }
 			if (!inBase) { p(pc.lpn_inpup_base_note || 'Choosing Base doesn\'t clear any scenario overrides.'); }
 			nameInput = importNewScenarioField(body, priorName);
 		}, buttons, { title: (pc.lpn_inpup_ask_title || 'Import {file}').replace('{file}', fileName) });
@@ -52092,7 +52092,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A project with something in it is asked where the file goes, as for an `.inp` (Task 814); a
 		// caller that hands in the mapping `choice` itself is a harness, and wants the new project.
 		if (!choice && projectHasAssets()) {
-			askImportDestination(fileName, noScenarioNotice('geojson') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_gjup_lead || 'Choose where to import this GeoJSON file.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements unique to the import are added, and elements unique to this project are left unaltered.'),
+			askImportDestination(fileName, noScenarioNotice('geojson') + (scenarios.length > 1 ? '\n\n' : '') + (pc.lpn_gjup_lead || 'Choose where to import this GeoJSON file: into a new project, or into this project.\\n\\nOn import, elements are matched by ID. Values are changed on matching elements, elements found only in the file are added, and elements found only in this project are left unchanged.'),
 				function () { landGeoJsonNetNew(scan, fileName, done, choice); },
 				function (target, newName) { updateProjectFromGeoJson(scan, fileName, target, done, newName); });
 			return;
@@ -64935,21 +64935,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			return [pc.lpn_field_elev || 'Elevation', pc.lpn_field_head || 'Head',
 				pc.lpn_field_tank_level_short || 'Initial depth', pc.lpn_settings_head_error || 'Head error limit',
 				(pc.lpn_field_head || 'Head') + ' (pump curve)', (pc.lpn_curve_kind_volume || 'Tank volume') + ' (curve)',
-				pc.lpn_units_scn_settings || 'Scenario settings', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
+				pc.lpn_units_scn_settings || 'Settings overridden in scenarios', pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		if (name === 'lpn_u_pressure') {
 			return [pc.lpn_field_valve_setting_pressure || 'Pressure setting',
 				pc.lpn_settings_min_pressure || 'Minimum pressure',
-				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_units_scn_settings || 'Scenario settings',
+				pc.lpn_settings_req_pressure || 'Required pressure', pc.lpn_units_scn_settings || 'Settings overridden in scenarios',
 				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
-		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit', pc.lpn_units_scn_settings || 'Scenario settings']; }
+		if (name === 'lpn_u_velocity') { return [pc.lpn_settings_velocity_limit || 'Velocity warning limit', pc.lpn_units_scn_settings || 'Settings overridden in scenarios']; }
 		if (name === 'lpn_u_flow') {
 			return [pc.lpn_field_base_demand || 'Base demand', pc.lpn_field_valve_setting_flow || 'Flow setting',
 				(pc.lpn_result_flow || 'Flow') + ' (pump curve)',
 				pc.lpn_settings_flow_change || 'Flow change limit', pc.lpn_ff_required || 'Required fire flow',
 				pc.lpn_field_pump_power || 'Pump power', pc.lpn_settings_viscosity || 'Viscosity',
-				pc.lpn_quality_diffusivity || 'Diffusivity', pc.lpn_units_scn_settings || 'Scenario settings',
+				pc.lpn_quality_diffusivity || 'Diffusivity', pc.lpn_units_scn_settings || 'Settings overridden in scenarios',
 				pc.lpn_library_controls || 'Controls', pc.lpn_library_rules || 'Rules'];
 		}
 		return [];
@@ -65322,7 +65322,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				warn = document.createElement('div');
 			q.style.fontWeight = 'bold';
 			if (unitConvertRefused(u.name)) {
-				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.');
+				q.textContent = String(pc.lpn_units_convert_drawn || 'Pipe lengths, tank diameters, and the wall coefficient stay as typed, because the drawing is in the Length unit. The Keep button reinterprets those numbers in the new unit. To convert them together with the drawing, choose File, Convert as.');
 				body.appendChild(q);
 				return;
 			}
@@ -78740,7 +78740,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			detachText(lb);
 			refreshPopupIfOpen();
 		});
-		setFieldLabel(label, pc.lpn_field_text_attached || 'Attached element',
+		setFieldLabel(label, pc.lpn_field_text_attached || 'Attached to',
 			pc.lpn_field_text_attached_tip ||
 				'This text was placed close enough to an element to follow it, so it moves with that element and has a leader. A text on a leader takes its horizontal and vertical alignment from the side it sits on, which is why those two rows are not offered while it is attached.');
 		label.appendChild(input);
@@ -79913,7 +79913,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', '0').replace('{skipped}', String(skipped)));
 			return;
 		}
-		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename elements ({n}) so their IDs start with {prefix}? Each one keeps its number.')
+		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename elements ({n}) so that their IDs start with {prefix}? Each one keeps the number at the end of its ID.')
 			.replace('{n}', String(plan.length)).replace('{prefix}', prefix) }, function (yes) {
 			if (!yes) { return; }
 			saveUndoSnapshot();
