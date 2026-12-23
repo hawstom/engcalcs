@@ -973,7 +973,7 @@
 	--ec-box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 2px 6px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .16);
 	--ec-help-ink: #215a87;
 }
-:root[data-theme="light"] .lpn-saved { opacity: 1; color: var(--ec-ink); }
+:root[data-theme="light"] .lpn-saved, .ec-theme-card[data-theme="light"] .lpn-saved { opacity: 1; color: var(--ec-ink); }
 /* Dark frosted: a dark translucent surface (the chrome's own #22262e, the page's own #1e1f22), a light hairline
    and a deeper shadow, so the frosting reads on a dark page and the words stay at 4.5:1 over anything behind. */
 :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
