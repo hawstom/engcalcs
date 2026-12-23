@@ -1,0 +1,1262 @@
+{
+    "sprint": "1222",
+    "description": "Translator suggestion box, sprint 1222 (26 languages, on chore/sprint-1222).",
+    "entries": [
+        {
+            "key": "lpn_well_drawdown_valve",
+            "source": "translator",
+            "lang": "am",
+            "complaint": "Drawdown has no established Amharic hydraulics term; the glossary gives none.",
+            "readings": [
+                "drawdown as a level reduction of the groundwater",
+                "drawdown as a transliteration"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Drawdown is the fall of the groundwater level below the static level while pumping; translators chose the local hydrogeology term (rabattement, abatimiento, descenso) or a level-reduction phrase, or kept the loanword."
+        },
+        {
+            "key": "lpn_tool_add_pumpplus_tip",
+            "source": "translator",
+            "lang": "am",
+            "complaint": "Specify a point on the map: the verb has no stated input device and conflicts with Select/Click elsewhere.",
+            "readings": [
+                "point out/indicate a location (ይግለጹ)",
+                "click"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Specify a point on the map means choose it by the pointer (click or tap); translators chose a point-out verb."
+        },
+        {
+            "key": "lpn_tool_add_welltank_tip",
+            "source": "translator",
+            "lang": "am",
+            "complaint": "Tee (pipe fitting) has no common Amharic word; used as a loanword.",
+            "readings": [
+                "tee fitting",
+                "T-junction as a junction"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Tee is the T pipe fitting; translators chose the local fitting word or a loanword."
+        },
+        {
+            "key": "lpn_inp_drop_assembly_kind",
+            "source": "translator",
+            "lang": "am",
+            "complaint": "A pump that is not a pump is hard to read; likely means an element named as a pump that is another kind.",
+            "readings": [
+                "an element referenced as a pump but of a different kind",
+                "literal"
+            ],
+            "disposition": "intent",
+            "resolution": "Orchestrator, 2026-12-22: The English is plain to an English reader: a group that names a pump that is not a pump, or a tank that is not a tank, means the element it references is of another kind than the group needs. The translator read it correctly; no change."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "ar",
+            "complaint": "MG and ML are unit symbols; unclear whether Arabic should localize them (the file keeps MGD and ML/يوم Latin).",
+            "readings": [
+                "keep Latin symbol MG / ML, as u_mgd and u_mld do",
+                "localize to an Arabic abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_field_well_pt_empty",
+            "source": "translator",
+            "lang": "ar",
+            "complaint": "Empty pressure is ambiguous: the tip shows it is the precharge (air pressure with no water), not pressure when the tank is drained.",
+            "readings": [
+                "precharge pressure of the empty tank (rendered as ضغط الفراغ)",
+                "pressure at which the tank is empty of water"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Empty pressure is the precharge: the gauge pressure of the air charge when the tank holds no water (the tip says so). The Arabic rendering read as vacuum pressure and was corrected to the pressure of the empty tank."
+        },
+        {
+            "key": "lpn_tool_add_pumpplus",
+            "source": "translator",
+            "lang": "ar",
+            "complaint": "Pump+ and Valve+ put a plus sign after a word; in right-to-left text the sign displays at the wrong end unless placed first.",
+            "readings": [
+                "+مضخة (plus written first so it shows after the word in RTL)",
+                "مضخة+"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pump+ is the pump-with-extras tool; the plus sign is part of the name and its placement in right-to-left text is a rendering choice of the translator."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "bg",
+            "complaint": "Unit symbols (gal, MG, L, ML) are kept Latin like sibling unit keys (gpm, L/s, ML/d); identical to English by design.",
+            "readings": [
+                "Latin symbol, as every unit key in this file",
+                "Cyrillic abbreviation (гал, МГ, л, МЛ)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "bg",
+            "complaint": "The value is a comma and a space, a pure separator with no words.",
+            "readings": [
+                "same separator as English"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_tool_add_welltankp",
+            "source": "translator",
+            "lang": "bg",
+            "complaint": "English says pressure tank and bladder tank for the same object; Bulgarian has a single trade word (hydrophor) for the whole tank but the bladder tank is a part of it.",
+            "readings": [
+                "pressure tank = хидрофор, bladder tank = мембранен съд",
+                "both as хидрофор"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pressure tank and bladder tank are one object, a small pressure vessel with an air charge, as against the storage Tank element; translators chose the established pressure-vessel or pressure-tank term."
+        },
+        {
+            "key": "lpn_assembly_explode",
+            "source": "translator",
+            "lang": "bg",
+            "complaint": "Explode has an engineering-geometry sense (CAD explode) and a destructive sense; the tip says it separates an assembly into ordinary elements.",
+            "readings": [
+                "Разглоби (take apart)",
+                "Взриви (blow up), rejected"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Explode is the CAD command: separate an assembly into ordinary elements (the tip says so). Translators chose a separate/take-apart verb, not a destructive one."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "bn",
+            "complaint": "The English is a comma plus a space, a separator with no words; the Bengali separator is the same character.",
+            "readings": [
+                "comma and space, as in English",
+                "Bengali danda or another separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "bn",
+            "complaint": "Unit symbols gal, MG, L and ML are identical to English; the existing file keeps Latin unit symbols (gpm, ft, L/s), so they are kept.",
+            "readings": [
+                "Latin unit symbol, as sibling u_ keys",
+                "Bengali transliteration"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_tool_add_welltankp_tip",
+            "source": "translator",
+            "lang": "bn",
+            "complaint": "'The well writes the tank's volume curve' and 'stand on the ground' personify the well and tank in a way that has two readings.",
+            "readings": [
+                "the well entry writes the curve into the project",
+                "the physical well writes it"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. A bladder tank is the pressure tank; the tee is the T pipe fitting joining well, tank and pipe; translators chose a loanword or the local fitting word."
+        },
+        {
+            "key": "lpn_field_well_pt_empty_tip",
+            "source": "translator",
+            "lang": "bn",
+            "complaint": "'2 psi below' is a US-unit literal in a string shown under SI too.",
+            "readings": [
+                "keep 2 psi literally",
+                "convert to kPa"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. The tip quotes the 2 psi default as written; the blank default is the same in every unit set and the field itself is shown in the unit chosen."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "cs",
+            "complaint": "The English value is a comma plus a space, a separator; Czech uses the same separator, so it stays identical to English.",
+            "readings": [
+                "comma and space, kept",
+                "a different separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "de",
+            "complaint": "The value is a separator, comma plus space, with no translatable word; German uses the same punctuation as English.",
+            "readings": [
+                "comma and space, identical to English",
+                "a different separator such as a semicolon"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_units_keep",
+            "source": "translator",
+            "lang": "de",
+            "complaint": "A single word 'Keep' on a button with no stated object; it keeps the typed numbers while the unit changes.",
+            "readings": [
+                "Beibehalten (keep the typed numbers)",
+                "Behalten / Speichern (keep the file)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Keep is the answer to Convert on the units-change dialog: keep the typed numbers and change only the unit. Translators chose a keep/retain verb."
+        },
+        {
+            "key": "lpn_tool_cycle_to",
+            "source": "translator",
+            "lang": "de",
+            "complaint": "{forms} is a runtime list of form names whose grammatical case and separators are unknown, so the German sentence may read oddly.",
+            "readings": [
+                "zu {forms} wechseln (list as one phrase)",
+                "per-item inflection"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. {forms} is the name of the next form in the cycle, substituted by the page; translators phrased the sentence around it."
+        },
+        {
+            "key": "lpn_assembly_explode",
+            "source": "translator",
+            "lang": "de",
+            "complaint": "'Explode' is used as a verb for splitting an assembly into its parts; in German 'sprengen' is destructive and misleading.",
+            "readings": [
+                "Zerlegen (take apart)",
+                "Sprengen (blow up)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Explode is the CAD command: separate an assembly into ordinary elements (the tip says so). Translators chose a separate/take-apart verb, not a destructive one."
+        },
+        {
+            "key": "lpn_well_drawdown_valve",
+            "source": "translator",
+            "lang": "es",
+            "complaint": "Drawdown has no single Spanish term: abatimiento (Latin America) or descenso (Spain).",
+            "readings": [
+                "abatimiento",
+                "descenso"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Drawdown is the fall of the groundwater level below the static level while pumping; translators chose the local hydrogeology term (rabattement, abatimiento, descenso) or a level-reduction phrase, or kept the loanword."
+        },
+        {
+            "key": "lpn_tool_add_welltankp",
+            "source": "translator",
+            "lang": "es",
+            "complaint": "Tank (depósito) and pressure/bladder tank (tanque a presión) are two different objects; English uses tank for both.",
+            "readings": [
+                "tanque a presión (bladder tank)",
+                "depósito (water storage tank)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pressure tank and bladder tank are one object, a small pressure vessel with an air charge, as against the storage Tank element; translators chose the established pressure-vessel or pressure-tank term."
+        },
+        {
+            "key": "lpn_tool_add_welltank",
+            "source": "translator",
+            "lang": "es",
+            "complaint": "Tee has no stated object in Spanish engineering usage for a pipe fitting node.",
+            "readings": [
+                "te (accesorio en T)",
+                "nudo en T"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Tee is the T pipe fitting; translators chose the local fitting word or a loanword."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "es",
+            "complaint": "Unit symbols gal, MG, L, ML and the comma separator are identical to English because they are symbols.",
+            "readings": [
+                "keep symbol",
+                "invent a Spanish symbol"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_assembly_explode",
+            "source": "translator",
+            "lang": "fa",
+            "complaint": "The single word Explode (a button) could mean destroy or separate into parts; only its tip shows it separates.",
+            "readings": [
+                "separate into its component elements",
+                "blow up or destroy"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Explode is the CAD command: separate an assembly into ordinary elements (the tip says so). Translators chose a separate/take-apart verb, not a destructive one."
+        },
+        {
+            "key": "lpn_tool_cycle_to",
+            "source": "translator",
+            "lang": "fa",
+            "complaint": "{forms} is a placeholder whose content (a list of tool names, singular or plural, how joined) is not stated, so the grammar around it is a guess.",
+            "readings": [
+                "a list of tool names the button cycles through",
+                "a single next tool name"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. {forms} is the name of the next form in the cycle, substituted by the page; translators phrased the sentence around it."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "fr",
+            "complaint": "The English value is a comma plus a space used as a list separator; it is punctuation and identical in French.",
+            "readings": [
+                "list separator, comma and space",
+                "none other"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_find_query_def",
+            "source": "translator",
+            "lang": "fr",
+            "complaint": "Query text such as Pipe.Velocity n highest is literal English syntax shown inside prose; unclear whether French labels (Tout, Jonction) in the same row should match what the page accepts.",
+            "readings": [
+                "keep code samples verbatim in English",
+                "translate the keywords"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: The English already answers it: query words (Pipe.Velocity n highest) are literal and \"The English words are accepted in every language\", so a query copied from the manual runs in any language. Code samples stay verbatim; the surrounding words are translated."
+        },
+        {
+            "key": "lpn_guide_cr_case_def",
+            "source": "translator",
+            "lang": "fr",
+            "complaint": "The English refers to 'the words left without a supply' and a 'cut-off column' without giving the on-screen column text, so the French quotes may not match the page.",
+            "readings": [
+                "quote sans alimentation as in lpn_crit_nosupply",
+                "translate freely"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: rewritten on feat/criticality-outage; revisit after that branch merges."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "fr",
+            "complaint": "Unit symbols gal, L and ML are the same in French; the symbols u_gal, u_l and u_megaliter are identical to English by necessity.",
+            "readings": [
+                "keep SI/US symbol",
+                "invent a French abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "he",
+            "complaint": "Unit symbols gal, MG, L and ML are Latin-script symbols used as-is in Hebrew engineering text, like u_gpm and u_mgd already in this file.",
+            "readings": [
+                "keep the Latin symbol",
+                "Hebrew-script abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "he",
+            "complaint": "A comma plus space list separator is identical in Hebrew.",
+            "readings": [
+                "same punctuation",
+                "Hebrew-specific separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_cr_example_def",
+            "source": "translator",
+            "lang": "he",
+            "complaint": "The English says L9 and L10 leave junctions without a supply, then says losing one link never cuts a junction off in the looped Net1; the two statements contradict each other.",
+            "readings": [
+                "translated as written",
+                "reconciled the statements"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: rewritten on feat/criticality-outage; revisit after that branch merges."
+        },
+        {
+            "key": "lpn_settings_sec_assets",
+            "source": "translator",
+            "lang": "he",
+            "complaint": "This label was translated earlier as 'elements' (alamentim) while most of the guide text in the file calls an element 'neches' (asset); labels cited in the guide must match, so the two words coexist.",
+            "readings": [
+                "keep alamentim for the label and neches in prose",
+                "unify one word"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Hebrew keeps two words for one concept: the label says elements and some prose says assets. The prose is in the criticality strings, which are being rewritten on feat/criticality-outage (English says Assets there); revisit after that branch merges, then unify."
+        },
+        {
+            "key": "lpn_guide_how_popup",
+            "source": "translator",
+            "lang": "he",
+            "complaint": "'Text item' vs 'Text': the capitalized Text is a map annotation type, but Hebrew 'tekst' is also ordinary text.",
+            "readings": [
+                "pariT tekst (text item)",
+                "tekst alone"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Text item is the map annotation type (the Text element), as the capitalised English shows; Hebrew pariT tekst (text item) names it. Same sense as the other Text keys in the file."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "hi",
+            "complaint": "Unit symbols gal, MG, L, ML (u_gal, u_mgal, u_l, u_megaliter) are Latin symbols in Hindi engineering use; no Devanagari form is standard.",
+            "readings": [
+                "keep Latin symbol",
+                "Devanagari transliteration"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "hi",
+            "complaint": "A comma and space is correct in Hindi, so the value equals the English.",
+            "readings": [
+                "keep comma and space",
+                "Devanagari comma"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "hr",
+            "complaint": "Unit symbol: the Croatian symbol is the same as the English one, so the value is identical to English.",
+            "readings": [
+                "unit symbol kept as is (correct in hr)",
+                "invent a different symbol"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "hr",
+            "complaint": "Unit symbol: the Croatian symbol is the same as the English one, so the value is identical to English.",
+            "readings": [
+                "unit symbol kept as is (correct in hr)",
+                "invent a different symbol"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "hr",
+            "complaint": "Unit symbol: the Croatian symbol is the same as the English one, so the value is identical to English.",
+            "readings": [
+                "unit symbol kept as is (correct in hr)",
+                "invent a different symbol"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "hr",
+            "complaint": "Unit symbol: the Croatian symbol is the same as the English one, so the value is identical to English.",
+            "readings": [
+                "unit symbol kept as is (correct in hr)",
+                "invent a different symbol"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "hr",
+            "complaint": "A comma and a space is a separator, not a word, so it is identical to English.",
+            "readings": [
+                "punctuation kept as is",
+                "invent a different separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "A unit symbol; the correct Indonesian rendering is the same symbol as English.",
+            "readings": [
+                "unit symbol kept as is",
+                "translated unit word"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "A unit symbol; the correct Indonesian rendering is the same symbol as English.",
+            "readings": [
+                "unit symbol kept as is",
+                "translated unit word"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "A unit symbol; the correct Indonesian rendering is the same symbol as English.",
+            "readings": [
+                "unit symbol kept as is",
+                "translated unit word"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "A unit symbol; the correct Indonesian rendering is the same symbol as English.",
+            "readings": [
+                "unit symbol kept as is",
+                "translated unit word"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "A comma-space list separator is language-neutral in Indonesian.",
+            "readings": [
+                "keep ', ' as the separator",
+                "a word such as 'dan'"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_scn_make_def",
+            "source": "translator",
+            "lang": "id",
+            "complaint": "Glossary preferred_translation for override is 'Nilai sendiri', but every sibling key in the id file (Hapus nilai khusus, Manajer nilai khusus) uses 'nilai khusus'; I kept the file's term for consistency.",
+            "readings": [
+                "nilai khusus (existing file usage)",
+                "Nilai sendiri (glossary)"
+            ],
+            "disposition": "glossary",
+            "resolution": "Orchestrator, 2026-12-22: Sibling id keys use \"nilai khusus\" for an override (Hapus nilai khusus, Manajer nilai khusus); the file term wins over the glossary preferred wording. Recorded in the glossary translation_notes for override (scenario value) at write-back."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "it",
+            "complaint": "The English value is a comma plus a space; in Italian the list separator is identical, so the value equals the English.",
+            "readings": [
+                "comma followed by a space (kept)",
+                "a different separator such as a semicolon (rejected)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "it",
+            "complaint": "Unit symbols gal, MG, L, ML are symbols/cognates; Italian uses the same symbols (gal as US gallon, MG as million gallons, L, ML).",
+            "readings": [
+                "same symbol (kept)",
+                "an invented distinct abbreviation (rejected)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "A unit symbol; the correct Khmer rendering is the Latin symbol, identical to English, like u_ft and u_gpm in this file.",
+            "readings": [
+                "keep the symbol",
+                "invent a Khmer abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "A unit symbol; the correct Khmer rendering is the Latin symbol, identical to English, like u_ft and u_gpm in this file.",
+            "readings": [
+                "keep the symbol",
+                "invent a Khmer abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "A unit symbol; the correct Khmer rendering is the Latin symbol, identical to English, like u_ft and u_gpm in this file.",
+            "readings": [
+                "keep the symbol",
+                "invent a Khmer abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "A unit symbol; the correct Khmer rendering is the Latin symbol, identical to English, like u_ft and u_gpm in this file.",
+            "readings": [
+                "keep the symbol",
+                "invent a Khmer abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "A bare comma-space separator; Khmer uses the same comma.",
+            "readings": [
+                "keep ', '",
+                "use a Khmer-specific separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_lib_cset_def",
+            "source": "translator",
+            "lang": "km",
+            "complaint": "'Control set' is ambiguous between controls only and controls plus rules, and 'the first set' is used as both a name and an ordinal.",
+            "readings": [
+                "a named set holding both controls and rules",
+                "a set of controls only"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Control set holds the controls and the rules of a project (the definition says so) and a set can be copied, renamed and deleted. The first set is both a name and the ordinal of the project's first set. Translator chose a controls-and-rules reading, which is the definition."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "Unit symbol; the correct Burmese rendering is the Latin symbol itself, so it equals English by design.",
+            "readings": [
+                "Latin unit symbol kept",
+                "invented Burmese abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "Unit symbol; the correct Burmese rendering is the Latin symbol itself, so it equals English by design.",
+            "readings": [
+                "Latin unit symbol kept",
+                "invented Burmese abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "Unit symbol; the correct Burmese rendering is the Latin symbol itself, so it equals English by design.",
+            "readings": [
+                "Latin unit symbol kept",
+                "invented Burmese abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "Unit symbol; the correct Burmese rendering is the Latin symbol itself, so it equals English by design.",
+            "readings": [
+                "Latin unit symbol kept",
+                "invented Burmese abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_tool_add_virtual",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "'Virtual' has no established Burmese engineering word for a zero-length pipe; any native word reads as 'fake' or 'imaginary'.",
+            "readings": [
+                "transliterated 'virtual' (ဗာချွယ်)",
+                "native word meaning fake or imaginary"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. A virtual pipe is a zero-length pipe that joins two nodes; translators chose a loanword or the nearest local calque."
+        },
+        {
+            "key": "lpn_field_well_pump_on",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "'Pump on below' and 'Pump off above' are elliptical labels with no stated object; the quantity (tank depth or level) is only in the tip.",
+            "readings": [
+                "pump turns on when the tank depth is below this value",
+                "pump is on while below"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pump on below and Pump off above state a tank level; the tip names the quantity (tank depth). Translators kept the elliptical label."
+        },
+        {
+            "key": "lpn_pgraph_which",
+            "source": "translator",
+            "lang": "my",
+            "complaint": "'sub-element' is not defined here; it could mean a part of a Well/Pump+ assembly or a result series of one element.",
+            "readings": [
+                "a part or series of the selected element",
+                "a separate element inside an assembly"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Sub-element is the part of an assembly (a Well or Pump+ holds a reservoir, valve, pump and nodes) whose result is graphed; this is the reading the translator chose first. No change."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "ps",
+            "complaint": "Unit symbols gal, MG, L, ML are Latin abbreviations; the file keeps ft, gpm, mm in Latin.",
+            "readings": [
+                "keep Latin symbol like sibling units",
+                "write Pashto script abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_crit_summary",
+            "source": "translator",
+            "lang": "ps",
+            "complaint": "The English still says 'Assets' although the suite renamed asset to element.",
+            "readings": [
+                "elements (rendered)",
+                "assets"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: rewritten on feat/criticality-outage; revisit after that branch merges."
+        },
+        {
+            "key": "lpn_field_text_attached",
+            "source": "translator",
+            "lang": "ps",
+            "complaint": "'Attached to' as a field label has no object stated; it names the element the text follows.",
+            "readings": [
+                "Attached to (an element)",
+                "Attached (state)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Attached to is the element a Text follows; the tip states it. Translator chose the follows-this-element sense."
+        },
+        {
+            "key": "lpn_tool_add_welltankp_tip",
+            "source": "translator",
+            "lang": "ps",
+            "complaint": "'bladder tank' and 'tee' have no settled Pashto engineering term.",
+            "readings": [
+                "transliterate (بلیډر ټانک, ټي)",
+                "descriptive phrase"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. A bladder tank is the pressure tank; the tee is the T pipe fitting joining well, tank and pipe; translators chose a loanword or the local fitting word."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "pt",
+            "complaint": "Unit symbols gal, MG, L, ML are the same symbols in Portuguese (u_gal, u_mgal, u_l, u_megaliter), so they are identical to English by design.",
+            "readings": [
+                "keep the unit symbol",
+                "invent a Portuguese abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "pt",
+            "complaint": "A comma plus space list separator is identical in Portuguese.",
+            "readings": [
+                "', ' separator kept",
+                "other punctuation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_cr_case_def",
+            "source": "translator",
+            "lang": "pt",
+            "complaint": "A junction with no open path to a reservoir or tank is said to be cut off, then 'A tank is not a source' follows; the two sentences look contradictory, and 'rated fail' has no stated label in the Criticality table.",
+            "readings": [
+                "translated literally, tank as a source only over the whole simulation",
+                "tank never counts as a source"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: rewritten on feat/criticality-outage; revisit after that branch merges."
+        },
+        {
+            "key": "lpn_guide_find_notes_def",
+            "source": "translator",
+            "lang": "pt",
+            "complaint": "English changed but the diff vs the previous translation was not visible to the translator; unchanged-looking guide strings were reused from the old translation.",
+            "readings": [
+                "reuse old translation where it still says the same",
+                "retranslate everything"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Process note, not a complaint about the English. The pt string was checked against the current English on 2026-12-22: it carries every sentence of it."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "ro",
+            "complaint": "Unit symbol or punctuation identical to English is correct in Romanian.",
+            "readings": [
+                "keep the symbol as written",
+                "invent a distinct Romanian form"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "ro",
+            "complaint": "Unit symbol or punctuation identical to English is correct in Romanian.",
+            "readings": [
+                "keep the symbol as written",
+                "invent a distinct Romanian form"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "ro",
+            "complaint": "Unit symbol or punctuation identical to English is correct in Romanian.",
+            "readings": [
+                "keep the symbol as written",
+                "invent a distinct Romanian form"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "ro",
+            "complaint": "Unit symbol or punctuation identical to English is correct in Romanian.",
+            "readings": [
+                "keep the symbol as written",
+                "invent a distinct Romanian form"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "ro",
+            "complaint": "Unit symbol or punctuation identical to English is correct in Romanian.",
+            "readings": [
+                "keep the symbol as written",
+                "invent a distinct Romanian form"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "ru",
+            "complaint": "The value is a bare comma and space separator, identical in Russian; no translation is possible.",
+            "readings": [
+                "list separator, kept as ', '",
+                "a word meaning 'and'"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_assembly_explode",
+            "source": "translator",
+            "lang": "ru",
+            "complaint": "'Explode' is a CAD command name; in Russian a literal 'взорвать' would suggest destruction, so the plain engineering sense of separating an assembly into parts was chosen.",
+            "readings": [
+                "separate an assembly into its parts (Разобрать)",
+                "destroy (Взорвать)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Explode is the CAD command: separate an assembly into ordinary elements (the tip says so). Translators chose a separate/take-apart verb, not a destructive one."
+        },
+        {
+            "key": "lpn_field_well_pt_on_head",
+            "source": "translator",
+            "lang": "ru",
+            "complaint": "'Pressure head' has no single settled Russian term in this suite; 'напор давления' was chosen to keep it distinct from 'напор' (total head).",
+            "readings": [
+                "pressure expressed as a height of water (Напор давления)",
+                "total hydraulic head (Напор)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pump on pressure head is the pump-on pressure expressed as a head of water (the tank level); translators chose their pressure-head term."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "sr",
+            "complaint": "Unit symbol with no Serbian form; the symbol is used as is.",
+            "readings": [
+                "keep gal",
+                "Cyrillic abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "sr",
+            "complaint": "Unit symbol MG (million gallons) has no Serbian form.",
+            "readings": [
+                "keep MG",
+                "Cyrillic abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "sr",
+            "complaint": "SI symbol L is international.",
+            "readings": [
+                "keep L"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "sr",
+            "complaint": "SI symbol ML is international.",
+            "readings": [
+                "keep ML"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "sr",
+            "complaint": "A comma-and-space list separator is identical in Serbian.",
+            "readings": [
+                "', '"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "A unit abbreviation; the symbol is the same in Swahili and sibling keys (u_gph is gal/hr).",
+            "readings": [
+                "gal, kept as the symbol",
+                "galoni, spelled out"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "A unit symbol (million gallons); no Swahili abbreviation exists.",
+            "readings": [
+                "MG, kept as the symbol",
+                "a Swahili abbreviation"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "The SI symbol for liter is the same in Swahili (sibling u_lps is L/sek).",
+            "readings": [
+                "L, the SI symbol",
+                "lita, spelled out"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "The symbol ML is the SI/engineering symbol; sibling u_mld is ML/siku.",
+            "readings": [
+                "ML, the symbol",
+                "megalita, spelled out"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "A comma and a space separator; Swahili uses the same punctuation, so the identical value is correct.",
+            "readings": [
+                "comma and space, same as English",
+                "a different separator"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_units_keep",
+            "source": "translator",
+            "lang": "sw",
+            "complaint": "Keep is an unstated-object verb paired with Convert; Convert already renders as Badilisha in sibling keys, which collides with Replace, so Keep needed a distinct verb.",
+            "readings": [
+                "Dumisha (keep as typed, reinterpret in the new unit)",
+                "Hifadhi (save, a dangerous second sense)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Keep is the answer to Convert on the units-change dialog: keep the typed numbers and change only the unit. Translators chose a keep/retain verb."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "tr",
+            "complaint": "The value is a bare separator, a comma and space; it is identical to English by necessity.",
+            "readings": [
+                "comma plus space, kept",
+                "a Turkish-specific separator (none exists)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_guide_lib_cset_term",
+            "source": "translator",
+            "lang": "tr",
+            "complaint": "'Control set' reads as a set of controls or as a set of rules/settings; 'set' alone (New set, Copy set) has no stated noun.",
+            "readings": [
+                "a named group of controls and rules (kontrol takımı)",
+                "a collection in the mathematical sense"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Control set is a named set of the project's controls and rules, as the definition says; set alone stands for it (New set, Copy set). Translator chose the set-of-controls reading."
+        },
+        {
+            "key": "lpn_field_well_pt_on_tip",
+            "source": "translator",
+            "lang": "tr",
+            "complaint": "'Gauge pressure' is ambiguous between gauge (relative to atmosphere) and a measured value.",
+            "readings": [
+                "pressure relative to atmosphere (etkin basınç)",
+                "any instrument reading"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Gauge pressure is pressure relative to the atmosphere; the stored value is the tank level as a pressure head. Translators chose their gauge-pressure term."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "uk",
+            "complaint": "Symbol ML (megaliter) has no unambiguous Ukrainian form: Мл collides with мл (millilitre).",
+            "readings": [
+                "kept ML as the symbol, matching u_mld",
+                "Мл"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "uk",
+            "complaint": "Unit symbols gal and MG are US customary units with no Ukrainian symbol.",
+            "readings": [
+                "kept the Latin symbol, as u_gph does",
+                "Cyrillic transliteration"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_inp_dup_comma",
+            "source": "translator",
+            "lang": "uk",
+            "complaint": "The value is a comma and a space; it is identical in Ukrainian.",
+            "readings": [
+                "comma plus space",
+                "none"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_tool_add_welltankp",
+            "source": "translator",
+            "lang": "uk",
+            "complaint": "English pressure tank and bladder tank name a small hydropneumatic vessel, not a storage tank, and the tank translation Ємність would mislead.",
+            "readings": [
+                "гідроакумулятор",
+                "напірна ємність"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Pressure tank and bladder tank are one object, a small pressure vessel with an air charge, as against the storage Tank element; translators chose the established pressure-vessel or pressure-tank term."
+        },
+        {
+            "key": "u_gal",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "Unit symbols gal, MG, L, ML are the standard symbols and the sibling units (gal/hr, L/min, ML/دن, MGD) keep them in Latin letters.",
+            "readings": [
+                "unit symbol kept as in English",
+                "Urdu spelling such as گیلن"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_mgal",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "MG (million gallons) is an engineering symbol, kept like MGD in this file.",
+            "readings": [
+                "symbol kept",
+                "Urdu spelling"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_l",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "L (liter) is kept in Latin letters like L/min and L/hr in this file.",
+            "readings": [
+                "symbol kept",
+                "لیٹر"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "u_megaliter",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "ML (megaliter) is kept in Latin letters like ML/دن in this file.",
+            "readings": [
+                "symbol kept",
+                "میگا لیٹر"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Identical to English is correct here (a unit symbol or a bare separator with no word); exemption recorded for that language in translation_exempt_keys.json."
+        },
+        {
+            "key": "lpn_assembly_explode",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "Explode is a one-word button; the English is figurative (separate into parts), and the tips say Separate.",
+            "readings": [
+                "الگ کریں (separate)",
+                "پھاڑیں (blow up)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Explode is the CAD command: separate an assembly into ordinary elements (the tip says so). Translators chose a separate/take-apart verb, not a destructive one."
+        },
+        {
+            "key": "lpn_field_text_attached",
+            "source": "translator",
+            "lang": "ur",
+            "complaint": "Label 'Attached to' has no stated object; the tip shows it is the element the Text follows.",
+            "readings": [
+                "the element the Text is attached to",
+                "attached in general"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Attached to is the element a Text follows; the tip states it. Translator chose the follows-this-element sense."
+        },
+        {
+            "key": "lpn_guide_cr_case_def",
+            "source": "translator",
+            "lang": "zh",
+            "complaint": "One sentence says a junction with no open path to a reservoir or tank is cut off, and the next says a tank is not a source, so it is unclear whether a tank counts as a supply.",
+            "readings": [
+                "translated literally, both sentences kept",
+                "tank counts as a source for the cut-off test"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: rewritten on feat/criticality-outage; revisit after that branch merges."
+        },
+        {
+            "key": "lpn_field_well_pt_on_tip",
+            "source": "translator",
+            "lang": "zh",
+            "complaint": "The tip calls the pressure tank level a pressure head stored in a pump control, but the tank in these keys is a pressure tank, so tank, pressure tank and bladder tank are not distinguished.",
+            "readings": [
+                "压力罐 (pressure tank) throughout the well+pressure-tank keys",
+                "水箱 (tank)"
+            ],
+            "disposition": "dismissed",
+            "resolution": "Orchestrator, 2026-12-22: Tom approved this English. Gauge pressure is pressure relative to the atmosphere; the stored value is the tank level as a pressure head. Translators chose their gauge-pressure term."
+        }
+    ]
+}

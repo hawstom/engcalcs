@@ -683,7 +683,7 @@ $ec_lang['lpn_field_meter_count']='户数';
 $ec_lang['lpn_field_meter_total']='合计需水量';
 $ec_lang['lpn_field_meter_total_tip']='加到下方所列节点上的总量。';
 $ec_lang['lpn_field_meter_pipe']='连接元件';
-$ec_lang['lpn_field_meter_pipe_suggest']='最近的元件是 {id}。在此输入即可让该用户由它供水。';
+$ec_lang['lpn_field_meter_pipe_suggest']='最近的元件是 {id}。在此输入其 ID，即可将该用户连接到它。';
 // Task 247, Tom, 2026-09-25: a service connected exactly to a node reads as a node, never as a
 // pipe at station 0 or 100. Shown in place of lpn_field_meter_pipe/station/offset, never beside
 // them (renderCustomerFields()).
@@ -695,7 +695,7 @@ $ec_lang['lpn_meter_pipe_unknown']='本项目中没有名为 {id} 的对象，�
 // junction's does not is that the number the pattern multiplies is the TOTAL, count included.
 $ec_lang['lpn_meter_pattern_unknown']='本项目中没有名为 {id} 的时间模式，因此该用户保持原样不变。';
 $ec_lang['lpn_meter_placed']='已添加用户 {id}。可在“用户”表格中填写其说明和需水量，或在“选择”模式下点击它以打开其属性框。';
-$ec_lang['lpn_field_meter_pipe_tip']='该用户所连接的元件。在此处或“用户”表格中输入另一个元件即可更改，也可将连接点拖到另一个元件上。';
+$ec_lang['lpn_field_meter_pipe_tip']='该用户的供水连接所连接的元件。在此处或“用户”表格中输入另一个元件的 ID 即可更改，也可将连接点拖到另一个元件上。';
 $ec_lang['lpn_field_meter_station']='沿管道的位置（%）';
 $ec_lang['lpn_field_meter_station_tip']='该用户接入管道的位置，以管道从第一个节点到第二个节点的百分比表示。0 表示在一端，100 表示在另一端。管道上的圆点可用指针实现同样的效果。';
 $ec_lang['lpn_field_meter_offset']='与管道的偏移';
@@ -738,7 +738,7 @@ $ec_lang['lpn_pane_pasted']='已粘贴单元格（{n}）。未更改的单元格
 $ec_lang['lpn_pane_paste_here']='选择此区域并粘贴电子表格中的行，即可添加它们。';
 // Asked before a paste as plain text (Ctrl+Shift+V, the one paste that can change IDs) would change the ID of {n} rows
 // that already exist; the buttons are Paste and Cancel. Tom asked it to say what will happen (2026-12-21).
-$ec_lang['lpn_pane_paste_ids_differ']='不匹配的 ID（{n}）。仍要粘贴吗？';
+$ec_lang['lpn_pane_paste_ids_differ']='本次粘贴将更改的 ID（{n}）。点击“粘贴”可重命名这些行。点击“取消”则不做任何更改。';
 // A paste that would add rows is refused whole when any row fails. {reasons} is one or more of the
 // Row sentences below, each naming the row of the pasted block, counted from 1.
 $ec_lang['lpn_pane_paste_refused']='未粘贴任何内容。{reasons}';
@@ -823,7 +823,7 @@ $ec_lang['lpn_field_text_match_pipe']='转向与最近连接线相同的角度';
 $ec_lang['lpn_field_text_flip']='旋转180°';
 // A Text object may follow a junction, reservoir or tank, or a station along a pipe, pump or
 // valve (Task 502). This row names what it is following. OUR VOCABULARY: the element is a Text.
-$ec_lang['lpn_field_text_attached']='附着的元件';
+$ec_lang['lpn_field_text_attached']='附着于';
 // **THE TIP CARRIES THE MISSING ROWS** (Tom, 2026-09-08: *"in its properties, there are no
 // alignment selectors. An old text does have alignment selectors."*). A Text placed near a node or
 // a pipe follows it, and an attached Text is not offered the two alignment rows (his own 2026-08-18
@@ -866,7 +866,7 @@ $ec_lang['lpn_field_head_tip']='水库的水面高程，以高度表示，而非
 $ec_lang['lpn_field_tank_base_elev']='底部高程';
 $ec_lang['lpn_field_tank_base_elev_tip']='水箱底部的高程，水深和容积均从此处起算。留空时，底部位于地面高程。';
 $ec_lang['lpn_tank_ground_elev_tip']='水箱处的地面高程。水箱处的压力从此处起算，与节点相同。';
-$ec_lang['lpn_field_tank_level']='水深';
+$ec_lang['lpn_field_tank_level']='初始水深';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_field_tank_level_tip']='水箱中当前水的深度，从水箱底部向上测量。水面高程等于水箱底部高程加上该深度。';
 $ec_lang['lpn_field_tank_minlevel']='最低水深';
@@ -963,8 +963,8 @@ $ec_lang['lpn_guide_box_named']='{box}框';
 $ec_lang['lpn_guide_dimmed']='灰显的名称是当前在工具栏上隐藏的按钮。';
 // One entry in the Guide's Boxes section for each box, shown by the "?" in its title bar. Fire flow,
 // Critical assets, and Demand scaling carry theirs in lpn_ff_intro and the keys that follow it.
-$ec_lang['lpn_guide_text_popup']='显示所选元件、文字或用户（或多个所选元件）的属性。该框在所选对象旁边打开，或在其上次被移动到的位置打开。修改某个数值会立即更改管网，该元件的地图标签和“表格”窗格随之更新。计算结果显示为只读行，不可编辑。';
-$ec_lang['lpn_guide_text_find_popup']='查找满足某一条件的元件，例如所有小于 8 in. 的管道或所有低于 40 psi 的节点，并可一次性更改所有这些元件的某一属性。可用它在求解前检查模型（缺少高程、直径单位输入错误），在求解后列出问题位置（低压、高流速），以及对许多元件做同一项修正。\n\n“搜索范围”“属性”“条件”和“数值”列表共同构成一个条件，并将其写成“查询”框中的一行文字。这一行也可直接编辑，列表会随之更新。若查询无法用列表表达（例如用 OR 连接的两个条件），列表将被隐藏，直到按下“改用控件”按钮。要搜索，请在“查询”框中按 Enter，或按“查找”按钮。';
+$ec_lang['lpn_guide_text_popup']='显示所选元件（或多个所选元件）的属性。该框在所选对象旁边打开，或在其上次被移动到的位置打开。修改某个数值会立即更改管网，该元件的地图标签和“表格”窗格随之更新。计算结果显示为只读行，不可编辑。';
+$ec_lang['lpn_guide_text_find_popup']='查找满足某一条件的元件，例如所有小于 8 in. 的管道或所有低于 40 psi 的节点，并可一次性更改所有这些元件的某一属性。可用它在求解前检查模型（缺少高程、直径单位输入错误），在求解后列出问题位置（低压、高流速），以及对许多元件做同一项修正。\n\n“搜索范围”“属性”“条件”和“数值”列表共同构成一个条件，并将其写成“查询”框中的一行文字。这一行也可直接编辑，列表会随之更新。若查询无法用列表表达（例如用 OR 连接的两个条件），列表将被隐藏，直到按下“改用控件”按钮。要搜索，请在“查询”框中按 Enter，或点击“查找”按钮。';
 $ec_lang['lpn_guide_text_settings_box']='按分区存放当前项目和本浏览器的设置。选择“水务”、“设置”即可打开。“恢复默认值”和“重新开始”两个按钮可重置这些设置。该框可搜索：在“搜索设置”中输入一个或多个词，即可仅列出同时包含这些词的设置。此框的位置和大小仅保存在本浏览器中。';
 $ec_lang['lpn_guide_text_library_box']='按分区存放项目的时间模式、曲线、管道类型、管件清单、控制规则和规则，每类一个分区。选择“水务”、“库”即可打开。元件通过该项的 ID 引用时间模式、曲线、管道类型或管件清单，这些项在此处创建、编辑和删除。以上内容均随项目一起保存，“撤销”可撤销在此所做的编辑。此框的位置和大小仅保存在本浏览器中。';
 $ec_lang['lpn_guide_text_energy_box']='根据每台水泵的效率和“设置”、“能耗”中设定的电价，报告上一次延时模拟中每台水泵的能耗、峰值功率和费用。需要在“设置”中设定总运行时长，并且管网已求解。它不会更改管网。';
@@ -983,11 +983,11 @@ $ec_lang['lpn_guide_text_hotkeys_popup']='用户手册。其章节为：使用�
 $ec_lang['lpn_guide_find_query_term']='查询语言';
 $ec_lang['lpn_guide_find_query_def']='<table class="lpn-notes-table"><tbody><tr><td><code>Scope.Property condition value</code></td><td>一个条件。“搜索范围”为全部、节点、水库、水箱、管道、水泵、阀门、文字、用户或水源。属性为该范围的“<strong>属性</strong>”列表中的任一项。</td></tr><tr><td>条件</td><td>等于、大于、小于、包含、最高 n 个、最低 n 个和为空。“包含”仅适用于文本。在“最高 n 个”和“最低 n 个”中，n 是个数，如 5 highest。若“<strong>数值</strong>”框为空，或 n 是字母 n 本身，如 <code>Pipe.Velocity n highest</code>，则列出 10 个元件。“为空”查找该属性没有值的元件。“连通性”有四个条件，不需要数值。</td></tr><tr><td>数值</td><td>数字不带单位，按“<strong>属性</strong>”和“<strong>表格</strong>”窗格中显示的单位输入：40，而不是 40 psi。文本（包括 ID）用单引号或双引号括起来：<code>\'60\'</code>。</td></tr><tr><td>且、或和括号</td><td>且（AND）先于或（OR）计算，括号用于将条件分组。不提供 NOT。</td></tr><tr><td>拼写</td><td>不区分大小写。各种语言都接受英文单词，因此从本用户手册复制的查询可在任何语言的页面上运行。</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_examples_term']='Net3 上的示例';
-$ec_lang['lpn_guide_find_examples_def']='<p>打开示例 Net3 以便对照。压力单位为 psi，流速单位为 ft/s。</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>节点 60 和管道 60。节点和管道可以有相同的 ID，因此在“全部”下按 ID 搜索可能返回多个元件。</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>节点 10、40、50、20 和 153，压力最低的在前。节点 10 的压力为 -0.6 psi，这是需要复核的负压。</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>管道 60、125、329、123 和 149，流速最高的在前。管道 60 的流速为 9.3 ft/s。</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>节点 10、20、40 和 50，以及管道 60、125 和 329：低压和高流速列在同一份清单中。</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>节点 10、20、40 和 50，即位于高地的低压节点。两个条件必须指同一种元件：<code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> 没有任何匹配，因为没有元件既是节点又是管道。</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>管道 330，即 Net3 文件中唯一关闭的管道。</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>按文件原样没有结果。若关闭管道 247（见“替换与撤销”），则为节点 215、217、219 和 225：即管道 247 破裂会使其失去供水的节点。对每条管道重复此操作即为关键性分析。</td></tr></tbody></table>';
+$ec_lang['lpn_guide_find_examples_def']='<p>打开示例 Net3 以便对照。压力单位为 psi，流速单位为 ft/s。</p><table class="lpn-notes-table"><tbody><tr><td><code>Everything.ID equal to \'60\'</code></td><td>节点 60 和管道 60。节点和管道可以有相同的 ID，因此在“全部”下按 ID 搜索可能返回多个元件。</td></tr><tr><td><code>Junction.Pressure below 40</code></td><td>节点 10、40、50、20 和 153，压力最低的在前。节点 10 的压力为 -0.6 psi，这是需要复核的负压。</td></tr><tr><td><code>Pipe.Velocity 5 highest</code></td><td>管道 60、125、329、123 和 149，流速最高的在前。管道 60 的流速为 9.3 ft/s。</td></tr><tr><td><code>Junction.Pressure below 20 OR Pipe.Velocity above 5</code></td><td>节点 10、20、40 和 50，以及管道 60、125 和 329：低压和高流速列在同一份清单中。</td></tr><tr><td><code>Junction.Pressure below 40 AND Junction.Elevation above 100</code></td><td>节点 10、20、40 和 50，即位于高地的低压节点。两个条件必须适用于同一种元件：<code>Junction.Pressure below 40 AND Pipe.Velocity above 3</code> 没有任何匹配，因为没有元件既是节点又是管道。</td></tr><tr><td><code>Pipe.Closed equal to \'closed\'</code></td><td>管道 330，即 Net3 文件中唯一关闭的管道。</td></tr><tr><td><code>Junction.Connectivity no open path to a source</code></td><td>按文件原样没有结果。若关闭管道 247（见“替换与撤销”），则为节点 215、217、219 和 225：即管道 247 破裂会使其失去供水的节点。对每条管道重复此操作即为关键性分析。</td></tr></tbody></table>';
 $ec_lang['lpn_guide_find_results_term']='结果、选择与表格';
 $ec_lang['lpn_guide_find_results_def']='<p>匹配的元件列在“<strong>查找</strong>”按钮下方。大于和“最高 n 个”先列最高值，小于和“最低 n 个”先列最低值，其他条件按所找到的值排列，再按 ID 排列。含 AND 或 OR 的查询先列节点，再列连接线，各按 ID 排列。只有一个匹配时，立即显示在地图上。选中某一行可使地图居中于该元件。若未选中任何内容，该元件同时被选中；若已有选中内容，则该元件高亮显示，所选内容不变。按住 Shift 点击或按住 Ctrl 点击某一行，可将其加入所选内容或从中移除。“<strong>查找</strong>”本身不会选中所有匹配项。</p><p>“<strong>在当前表格中过滤</strong>”按钮将同一查询应用于“<strong>表格</strong>”窗格。查询所适用的每个表格只显示匹配的行，并在其上方显示查询和行数。要在地图上选中所有匹配项，请选中这些行，并在右键菜单中选择“<strong>在地图上选中</strong>”。表格过滤不随项目保存，重新加载页面后即结束。某行被编辑后不再匹配时，它仍留在表格中，变灰并带警告标志，直到再次按下“<strong>在当前表格中过滤</strong>”按钮。</p>';
 $ec_lang['lpn_guide_find_replace_term']='替换与撤销';
-$ec_lang['lpn_guide_find_replace_def']='<p>框中的“<strong>更改查找到的内容</strong>”部分会在查询找到的每个元件上写入一个属性。在“<strong>要更改的属性</strong>”列表中选择属性，在“<strong>新数值</strong>”框中按显示单位输入新值，然后按“<strong>替换</strong>”按钮。随后框中会说明将有多少个元件发生变化，不包括已经是新值的元件。按“<strong>更改它们</strong>”按钮应用更改，或按“<strong>取消</strong>”。一次“<strong>撤销</strong>”即可撤回整个替换。</p><p>Net1 上的示例：<code>Pipe.Diameter below 10</code> 找到管道 31、122、113 和 121。选择“<strong>管径</strong>”，输入 10，然后按“<strong>替换</strong>”；框中显示“要更改 4 个元件吗？”。按“<strong>更改它们</strong>”将这四条管道全部设为 10 in。一次“<strong>撤销</strong>”使它们恢复为 6 in 和 8 in。</p><p>Net3 上的示例：<code>Pipe.ID equal to \'247\'</code> 找到管道 247。选择“<strong>关闭</strong>”，在“<strong>新数值</strong>”列表中再次选择“<strong>关闭</strong>”，然后按“<strong>替换</strong>”，再按“<strong>更改它们</strong>”，即可关闭该管道，用于上述连通性示例。“<strong>撤销</strong>”会重新打开它。</p><p>“<strong>替换</strong>”要求只涉及一种元件，因此在“全部”下，请先在“<strong>搜索范围</strong>”列表中选择一种元件。在基础以外的方案中，替换值存储在该方案中，与在“<strong>属性</strong>”中进行同样的编辑相同。在有 Mapbox 高程数据的地方，“<strong>高程</strong>”可以用 Mapbox DEM 替换，而不用键入的值。</p>';
+$ec_lang['lpn_guide_find_replace_def']='<p>框中的“<strong>更改查找到的内容</strong>”部分会在查询找到的每个元件上写入一个属性。在“<strong>要更改的属性</strong>”列表中选择属性，在“<strong>新数值</strong>”框中按显示单位输入新值，然后点击“<strong>替换</strong>”按钮。随后框中会说明将有多少个元件发生变化，不包括已经是新值的元件。点击“<strong>更改它们</strong>”按钮应用更改，或点击“<strong>取消</strong>”。一次“<strong>撤销</strong>”即可撤回整个替换。</p><p>Net1 上的示例：<code>Pipe.Diameter below 10</code> 找到管道 31、122、113 和 121。选择“<strong>管径</strong>”，输入 10，然后点击“<strong>替换</strong>”；框中显示“要更改 4 个元件吗？”。按“<strong>更改它们</strong>”将这四条管道全部设为 10 in。一次“<strong>撤销</strong>”使它们恢复为 6 in 和 8 in。</p><p>Net3 上的示例：<code>Pipe.ID equal to \'247\'</code> 找到管道 247。在“<strong>要更改的属性</strong>”列表中选择“<strong>关闭</strong>”，在“<strong>新数值</strong>”列表中再次选择“<strong>关闭</strong>”，然后点击“<strong>替换</strong>”，再点击“<strong>更改它们</strong>”，即可关闭该管道，用于上述连通性示例。“<strong>撤销</strong>”会重新打开它。</p><p>“<strong>替换</strong>”要求只涉及一种元件，因此在“全部”下，请先在“<strong>搜索范围</strong>”列表中选择一种元件。在基础以外的方案中，替换值存储在该方案中，与在“<strong>属性</strong>”中进行同样的编辑相同。在有 Mapbox 高程数据的地方，“<strong>高程</strong>”可以用 Mapbox DEM 替换，而不用键入的值。</p>';
 $ec_lang['lpn_guide_find_notes_def']='<ul><li>数值按完整精度比较，并列出到四位小数。“等于”很少与计算结果匹配；请使用大于和小于。</li><li>压力、水头、流量、流速和其他结果均来自上一次计算。清除“<strong>自动重新计算</strong>”设置后，它们描述的是上一次“<strong>计算</strong>”时的管网。</li><li>文本的大于和小于按字典顺序比较，数字按数值顺序：在 Net1 上，<code>Junction.ID above \'20\'</code> 找到节点 21、22、23、31 和 32。</li><li>在“<strong>全部</strong>”下，只提供 ID、<strong>说明</strong>、<strong>标记</strong>和<strong>连通性</strong>。在“<strong>搜索范围</strong>”列表中选择一种元件，可查看其完整的属性列表。</li><li>文字项没有 ID。请按其中的字词<strong>搜索</strong>，如 <code>Text.Text contains \'pump\'</code>。</li><li>节点的四个“<strong>连通性</strong>”条件为：节点无连接线、节点无开放连接线、无连接线通往水源、无开放路径通往水源。水源是水库或水箱。</li></ul>';
 // The Scenarios chapter, in the entry for the Scenario manager box (Task 785). Written from the code of
 // feat/bentley-interop and held by dev/lpn-spike/user-guide-scenarios-harness.js. The box's own help
@@ -1002,7 +1002,7 @@ $ec_lang['lpn_guide_scn_marks_def']='<p>在地图上，在打开的方案中有�
 $ec_lang['lpn_guide_scn_make_term']='创建和清除覆盖值';
 $ec_lang['lpn_guide_scn_make_def']='<p>打开“基础”以外的方案时，对方案可覆盖的数值所做的编辑，无论以何种方式进行，都会作为覆盖值保存在打开的方案中：在“<strong>属性</strong>”中键入、在“<strong>表格</strong>”中编辑单元格、“<strong>查找与替换</strong>”中的“<strong>替换</strong>”、拖动节点或输入其坐标、“<strong>更改类型</strong>”（新类型即为覆盖值），或“<strong>将属性粘贴到所选</strong>”。在“<strong>设置</strong>”框中键入的设置，若方案可覆盖该设置，也会保存为覆盖值。“基础”不会改变。在“基础”中进行同样的编辑，则会更改管网本身，并传到每个尚未覆盖该数值的方案。</p><p>“<strong>删除</strong>”的行为不同。在方案中，“<strong>删除</strong>”不会移除“基础”中存在的元件，而是使该元件在打开的方案中停用（若是节点，则连同其管道一并停用），并有消息说明这一点。该元件仍在图纸和其他方案中。在打开某个方案时绘制的元件，在“基础”中是停用的，在该方案中是启用的，在该方案中“<strong>删除</strong>”会将其移除。在“基础”中删除元件时，也会删除它在每个方案中的覆盖值，并先以提问告知数量。形状的规则与元件相同。用户不属于任何方案，会被直接删除。</p><p>“<strong>方案</strong>”列表中的“<strong>覆盖值管理器</strong>”一行会打开一个列表，按类别列出打开的方案的每一个覆盖值，每个覆盖值旁边是它所替换的继承值。该方案打开、移动或更改过的地图上时间序列图，各占一行。勾选若干行并点击“<strong>清除所选覆盖值</strong>”，或点击某行中的“<strong>清除覆盖值</strong>”，或点击“<strong>清除全部覆盖值</strong>”。每个数值随即恢复为继承值，“<strong>撤销</strong>”可以恢复。在列表中选择某个 ID 即可在地图上找到该元件。“<strong>属性</strong>”中的圆点和“<strong>表格</strong>”单元格菜单中的“<strong>清除覆盖值</strong>”一行，每次清除一个覆盖值。</p>';
 $ec_lang['lpn_guide_scn_scope_term']='方案可以覆盖什么，不可以覆盖什么';
-$ec_lang['lpn_guide_scn_scope_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>属性</strong></td><td>节点或连接线的每一项属性（下列各项除外），包括其位置、是否启用及其类型（<strong>更改类型</strong>）。文字可以覆盖其内容、位置、大小、对齐方式、粗体、角度以及是否显示。形状可以覆盖是否显示。自定义属性始终可以覆盖。属性分属以下类别：<strong>物理</strong>、<strong>需水量</strong>、<strong>元件启用</strong>、<strong>初始设置</strong>、<strong>组分</strong>、<strong>消防流量</strong>、<strong>能耗费用</strong>、<strong>自定义属性</strong>、文字、<strong>呈现</strong>和<strong>计算</strong>。</td></tr><tr><td><strong>设置</strong></td><td>随项目保存的设置（下列各项除外）：计算选项（例如需水量倍数、总运行时长、水力时间步长和摩阻公式）、默认需水量时间模式、给予新元件的数值，以及呈现设置（大小、颜色、标签、等值线、地图视图和地图上的时间序列图）。</td></tr><tr><td><strong>在每个方案中都相同</strong></td><td>元件的 ID、<strong>说明</strong>和<strong>标记</strong>；连接线的端点和折点；用户和形状的各点；单位和坐标系；以及各<strong>库</strong>的内容（时间模式、曲线、管道类型、管件清单、控制规则和规则）。对其中任何一项的编辑都会改变每个方案。方案可以让元件指向另一条曲线、管道类型、管件清单或时间模式，但不能更改它们的内容。</td></tr></tbody></table>';
+$ec_lang['lpn_guide_scn_scope_def']='<table class="lpn-notes-table"><tbody><tr><td><strong>属性</strong></td><td>节点或连接线的每一项属性（下列各项除外），包括其位置、是否启用及其类型（<strong>更改类型</strong>）。文字可以覆盖其内容、位置、大小、对齐方式、粗体、角度以及是否显示。形状可以覆盖是否显示。自定义属性始终可以覆盖。属性分属以下类别：<strong>物理</strong>、<strong>需水量</strong>、<strong>元件启用</strong>、<strong>初始设置</strong>、<strong>组分</strong>、<strong>消防流量</strong>、<strong>能耗费用</strong>、<strong>自定义属性</strong>、文字、<strong>呈现</strong>和<strong>计算</strong>。</td></tr><tr><td><strong>设置</strong></td><td>随项目保存的设置（下列各项除外）：计算选项（例如需水量倍数、总运行时长、水力时间步长和摩阻公式）、默认需水量时间模式、给予新元件的数值，以及呈现设置（大小、颜色、标签、等值线、地图视图和地图上的时间序列图）。</td></tr><tr><td><strong>在每个方案中都相同</strong></td><td>元件的 ID、<strong>说明</strong>和<strong>标记</strong>；连接线的端点和折点；用户和形状的各点；单位和坐标系；以及各<strong>库</strong>的内容（时间模式、曲线、管道类型、管件清单，以及每个控制规则集中的控制规则和规则）。对其中任何一项的编辑都会改变每个方案。方案可以让元件指向另一条曲线、管道类型、管件清单或时间模式，并可选择另一个控制规则集，但不能更改它们的内容。</td></tr></tbody></table>';
 $ec_lang['lpn_guide_scn_example_term']='Net1 上的示例';
 $ec_lang['lpn_guide_scn_example_def']='<p>打开 Net1 示例。下方的对比还会列出该示例自带的方案 Max day、Peak hour 及其干管破裂子方案，此处不使用它们。选择“<strong>水务</strong>”、“<strong>方案</strong>”、“<strong>新建方案…</strong>”，键入 Larger main，然后点击“<strong>确定</strong>”。在地图上选择管道 10，在“<strong>属性</strong>”中为“<strong>管径</strong>”输入 24；“基础”中为 18 in.，显示在该字段下方，即“基础方案：18”。在“<strong>方案</strong>”列表中选择“基础”，再次选择“<strong>新建方案…</strong>”，键入 Max day 1.8，并在“<strong>设置</strong>”、“<strong>计算</strong>”、“<strong>水力计算</strong>”中为“<strong>需水量倍数</strong>”输入 1.8。然后选择“<strong>水务</strong>”、“<strong>报告</strong>”、“<strong>比较方案</strong>”。</p><table class="lpn-notes-table"><tbody><tr><td></td><td></td><td></td><td colspan="3"><strong>最低压力</strong></td><td colspan="3"><strong>最高流速</strong></td></tr><tr><td><strong>方案</strong></td><td><strong>覆盖值个数</strong></td><td><strong>需水量倍数</strong></td><td><strong>节点</strong></td><td><strong>压力 (psi)</strong></td><td><strong>时间 (hr)</strong></td><td><strong>连接线</strong></td><td><strong>流速 (ft/sec)</strong></td><td><strong>时间 (hr)</strong></td></tr><tr><td>基础</td><td>0</td><td>1</td><td>N32</td><td>108</td><td>14:00</td><td>L11</td><td>2.76</td><td>16:00</td></tr><tr><td>Larger main</td><td>1</td><td>1</td><td>N32</td><td>109</td><td>14:00</td><td>L11</td><td>2.87</td><td>16:00</td></tr><tr><td>Max day 1.8</td><td>1</td><td>1.8</td><td>N32</td><td>15.78</td><td>9:00</td><td>L10</td><td>3.49</td><td>9:00</td></tr></tbody></table><p>三个方案的总运行时长均为 24:00，因此每个最低压力和最高流速都是全天的极值，并附有出现的时刻。更大的干管使最低压力提高约 1 psi。倍数 1.8 使其降至 9:00 的 15.78 psi，最高流速则转到管道 10。此处建立的每个方案各有一个覆盖值，“基础”保持其数值不变。</p>';
 $ec_lang['lpn_guide_scn_notes_term']='注意事项';
@@ -1022,7 +1022,7 @@ $ec_lang['lpn_guide_lib_kinds_def']='<table class="lpn-notes-table"><tbody><tr><
 $ec_lang['lpn_guide_lib_refs_term']='重命名、删除，以及哪些内容引用某一项';
 $ec_lang['lpn_guide_lib_refs_def']='<p>ID 在其所属分区中修改。空白的 ID，或同一分区中已使用的 ID，不被接受。重命名某一项会在“基础”和每个方案中更新对它的所有引用。对于时间模式，引用包括节点的需水量时间模式及其每个需水类别的时间模式、用户的需水量时间模式、水库的水头时间模式、水泵的转速时间模式，以及默认需水量时间模式。</p><p>正在使用的时间模式可以删除，对它的每个引用都会被清除。如果它是默认需水量时间模式，通知会说明没有时间模式的节点现在使用什么。正在使用的曲线、管道类型或管件清单不会被删除。消息会列出使用它的元件，必须先为每个元件指定另一条曲线，或使其与该类型或清单脱离。</p>';
 $ec_lang['lpn_guide_lib_scn_term']='库与方案';
-$ec_lang['lpn_guide_lib_scn_def']='<p>“<strong>库</strong>”在每个方案中都相同。方案可以让元件指向另一条曲线、管道类型、管件清单或时间模式，这属于该元件的覆盖值，但某一项的内容不能被覆盖。对时间模式、曲线、管道类型、管件清单、控制规则或规则的编辑，无论打开的是哪个方案，都会改变每个方案中的该项。默认需水量时间模式是一项设置，而不是库中的项，方案可以有自己的默认需水量时间模式。</p><p>某个控制规则或规则若指定了在打开的方案中停用的元件，则在该方案的运行中被忽略，“<strong>库</strong>”框会将其列出。若指定了项目中没有的元件，也会被忽略，并给出警告。</p>';
+$ec_lang['lpn_guide_lib_scn_def']='<p>“<strong>库</strong>”在每个方案中都相同。方案可以让元件指向另一条曲线、管道类型、管件清单或时间模式，这属于该元件的覆盖值，但某一项的内容不能被覆盖。对时间模式、曲线、管道类型或管件清单的编辑，无论打开的是哪个方案，都会改变每个方案中的该项。控制规则集也是如此：方案选择它使用哪个控制规则集，但对集内控制规则和规则的编辑，会改变每个运行该集的方案中的该集。默认需水量时间模式是一项设置，而不是库中的项，方案可以有自己的默认需水量时间模式。</p><p>某个控制规则或规则若指定了在打开的方案中停用的元件，则在该方案的运行中被忽略，“<strong>库</strong>”框会将其列出。若指定了项目中没有的元件，也会被忽略，并给出警告。</p>';
 $ec_lang['lpn_guide_lib_ctl_term']='运行中的控制规则与规则';
 $ec_lang['lpn_guide_lib_ctl_def']='<p>控制是一条语句，例如 LINK 10 OPEN AT TIME 1。规则是以 RULE 开头的一组行。无论页面使用何种语言，关键字都用英文键入，数值采用项目的单位。<strong>添加控制规则</strong>会插入一条根据本管网生成的语句，可直接编辑。</p><p>控制规则和规则只在延时模拟中改变结果，即<strong>总运行时长</strong>大于 0 时。稳态解不受二者影响。两者都随项目一起保存，并写入 EPANET 文件。</p>';
 $ec_lang['lpn_guide_lib_import_term']='从另一个项目导入库';
@@ -1045,13 +1045,13 @@ $ec_lang['lpn_guide_prop_example_def']='<p>打开 Net1 示例并点击管道 10�
 // The Settings chapter, in the entry for the Settings box (Task 785), copied in by renderGuideBoxes() from
 // <template id="lpn_guide_more_lpn_settings_box">. Held by dev/lpn-spike/user-guide-settings-harness.js.
 $ec_lang['lpn_guide_set_where_term']='分区，以及设置保存在何处';
-$ec_lang['lpn_guide_set_where_def']='<p>该框左侧的列表可跳转到某个分区或小标题。各分区为：<strong>可视化</strong>（<strong>节点标签</strong>、<strong>节点颜色</strong>、<strong>连接线标签</strong>、<strong>连接线颜色</strong>、<strong>用户</strong>和<strong>全部</strong>）、<strong>地图</strong>、<strong>页面</strong>、<strong>新元件默认值</strong>（<strong>ID 前缀</strong>、<strong>创建值</strong>和<strong>自定义属性</strong>）、<strong>计算</strong>（<strong>求解器</strong>、<strong>单位</strong>、<strong>时间</strong>、<strong>水力计算</strong>、<strong>能耗</strong>和<strong>水质</strong>）以及<strong>致谢</strong>。每个小标题都说明其设置是“<strong>随项目保存</strong>”还是“<strong>保存在本浏览器中</strong>”。除“<strong>页面</strong>”下的设置和“<strong>求解器</strong>”中的一行“<strong>显示运行进度框</strong>”（该行自己注明<strong>保存在本浏览器中</strong>）外，一切都随项目保存。</p><p>“<strong>表格</strong>”中的“<strong>设置</strong>”选项卡将同样的设置列为行，带有“<strong>类别</strong>”和“<strong>数值</strong>”，因此在那里也可以查找和核对某项设置。</p>';
+$ec_lang['lpn_guide_set_where_def']='<p>该框左侧的列表可跳转到某个分区或小标题。各分区为：<strong>可视化</strong>（<strong>节点标签</strong>、<strong>节点颜色</strong>、<strong>连接线标签</strong>、<strong>连接线颜色</strong>、<strong>用户</strong>和<strong>全部</strong>）、<strong>地图</strong>、<strong>页面</strong>、<strong>元件</strong>（<strong>ID 前缀</strong>、<strong>创建值</strong>和<strong>自定义属性</strong>）、<strong>计算</strong>（<strong>求解器</strong>、<strong>单位</strong>、<strong>时间</strong>、<strong>水力计算</strong>、<strong>能耗</strong>和<strong>水质</strong>）以及<strong>致谢</strong>。每个小标题都说明其设置是“<strong>随项目保存</strong>”还是“<strong>保存在本浏览器中</strong>”。除“<strong>页面</strong>”下的设置和“<strong>求解器</strong>”中的一行“<strong>显示运行进度框</strong>”（该行自己注明<strong>保存在本浏览器中</strong>）外，一切都随项目保存。</p><p>“<strong>表格</strong>”中的“<strong>设置</strong>”选项卡将同样的设置列为行，带有“<strong>类别</strong>”和“<strong>数值</strong>”，因此在那里也可以查找和核对某项设置。</p>';
 $ec_lang['lpn_guide_set_search_term']='搜索';
 $ec_lang['lpn_guide_set_search_def']='<p>在“<strong>搜索设置</strong>”中输入一个或多个词，即可仅列出名称或提示中同时包含这些词的设置。与某个标题匹配的词会显示该标题下的所有设置。例如，opacity 会列出“<strong>符号不透明度（0 到 1）</strong>”和“<strong>背景图片不透明度（0 到 1）</strong>”；opacity symbol 只列出第一项；sprinklers 会列出“<strong>喷射（漏损）指数</strong>”，其提示提到 sprinklers，而名称没有。搜索不会改变任何设置。</p>';
 $ec_lang['lpn_guide_set_scn_term']='方案中的设置';
 $ec_lang['lpn_guide_set_scn_def']='<p>在“基础”以外的方案中，为方案可覆盖的设置键入数值，会将其保存为覆盖值，该行用实心圆点标记。三角形标记的是位于打开的方案之下的方案所覆盖的设置。“<strong>方案管理器</strong>”条目列出了可以覆盖的设置。单位在每个方案中都相同。“恢复默认值”在“基础”以外呈灰显，“将这些新元件数值应用于每个现有元件”在那里会被拒绝，因为它改变的是图纸本身。</p>';
 $ec_lang['lpn_guide_set_units_term']='更改单位';
-$ec_lang['lpn_guide_set_units_def']='<p>每个量在“<strong>单位</strong>”中各有自己的单位。当项目中的数值是按该单位输入的，更改它时会先提出一个问题。“<strong>非破坏性</strong>”保持每个数字不变，并按新单位读取。“<strong>破坏性</strong>”通过换算重写这些数字，使管网在物理上保持不变，除非使用“<strong>撤销</strong>”，否则原来的数字会丢失；一次“<strong>撤销</strong>”即可同时恢复数字和单位。“<strong>取消</strong>”则保持一切原样。</p><p>Net1 上的示例：在“<strong>单位</strong>”中为“<strong>管径</strong>”选择 mm。“<strong>破坏性</strong>”会重写 13 个数值，管道 10 显示 457.2 mm。“<strong>非破坏性</strong>”不改动这 13 个数值，管道 10 显示 18 mm。</p>';
+$ec_lang['lpn_guide_set_units_def']='<p>每个量在“<strong>单位</strong>”中各有自己的单位。当项目中的数值是按该单位输入的，更改它时会先提出一个问题。“<strong>换算</strong>”通过换算重写这些数字，并四舍五入到您给出的“<strong>小数位数</strong>”（留空表示不四舍五入），使管网在物理上保持不变；一次“<strong>撤销</strong>”即可恢复数字和单位。“<strong>保留</strong>”保持每个数字不变，并按新单位读取。“<strong>取消</strong>”则保持一切原样。</p><p>Net1 上的示例：在“<strong>单位</strong>”中为“<strong>管径</strong>”选择 mm。在该字段留空时，“<strong>换算</strong>”会重写 13 个数值，管道 10 显示 457.2 mm。“<strong>保留</strong>”不改动这 13 个数值，管道 10 显示 18 mm。</p>';
 $ec_lang['lpn_guide_set_assets_term']='新元件，以及对现有元件应用数值';
 $ec_lang['lpn_guide_set_assets_def']='<p>“<strong>ID 前缀</strong>”和“<strong>创建值</strong>”适用于今后绘制的元件，不会改变已经绘制的元件。“<strong>ID 前缀</strong>”旁边的“<strong>应用到全部</strong>”，会让该类每个现有元件的 ID 以该前缀开头；每个元件保留其编号，不以数字结尾的 ID 不会改变。“将这些新元件数值应用于每个现有元件”会在经过确认后，替换每个现有元件上的这些属性，但仅限于其标签正显示在地图上的属性。“<strong>撤销</strong>”可以恢复。</p>';
 $ec_lang['lpn_guide_set_reset_term']='恢复默认值与重新开始';
@@ -1072,7 +1072,7 @@ $ec_lang['lpn_guide_mn_kbd_def']='<p>Alt+Shift 之后的字母是固定位置的
 // The Map chapter (Task 785): terms after the ruled keys table. Held by dev/lpn-spike/user-guide-map-harness.js.
 $ec_lang['lpn_guide_map_undo_term']='撤销与重做';
 $ec_lang['lpn_guide_map_undo_def']='<p>Ctrl+Z 撤销上一次更改，Ctrl+Y 或 Ctrl+Shift+Z 重做。在“<strong>表格</strong>”单元格中，单元格仅被选中时这些键属于项目，开始键入之后则属于单元格中的文字。页面保留最近 20 步，仅保存在内存中，切换项目会将其清除。每一步会连同图纸一起恢复方案、打开的方案和单位。</p>';
-$ec_lang['lpn_guide_map_del_def']='<p>Delete 或 Backspace 删除所选内容，但在字段中键入时除外，此时按键属于该字段。没有所选内容时，Delete 会这样提示，Backspace 则无任何作用。一次“<strong>撤销</strong>”即可撤销多个元件的删除。在“基础”以外的方案中，“删除”不会移除“基础”中存在的元件；“<strong>方案管理器</strong>”条目说明了它的作用。</p>';
+$ec_lang['lpn_guide_map_del_def']='<p>Delete 或 Backspace 删除所选内容，但在字段中键入时除外，此时该键编辑字段中的文字。没有所选内容时，Delete 会显示一条未选中任何内容的消息，Backspace 则无任何作用。一次“<strong>撤销</strong>”即可撤销多个元件的删除。在“基础”以外的方案中，“删除”不会移除“基础”中存在的元件；“<strong>方案管理器</strong>”条目说明了它的作用。</p>';
 $ec_lang['lpn_guide_map_esc_term']='Esc';
 $ec_lang['lpn_guide_map_esc_def']='<p>关闭菜单、下拉列表或框的 Esc 不会再做其他事。“<strong>属性</strong>”、“<strong>设置</strong>”和“<strong>库</strong>”框仅在焦点位于框内且指针在其上方时才会关闭。这些都未打开时，Esc 使当前工具回到“<strong>选择</strong>”，在“<strong>选择</strong>”中则清除所选内容。画到一半的管道，第一次 Esc 放弃绘制，第二次回到“<strong>选择</strong>”。在字段中，Esc 属于该字段。</p>';
 $ec_lang['lpn_guide_map_letters_term']='字母、数字和缩放键';
@@ -1101,10 +1101,10 @@ $ec_lang['lpn_guide_ff_marks_def']='<p>运行之后，每个被测试节点的�
 $ec_lang['lpn_guide_ff_example_def']='<p>打开 Net1 示例，选择“<strong>水务</strong>”、“<strong>分析</strong>”、“<strong>消防流量分析…</strong>”，保持框打开时的原样点击“<strong>运行</strong>”。时间步为 0:00，该运行对整个管网求解 135 次。九个节点中有八个通过所有校核。节点 N32 的消防流量不合格：其静态压力为 111 psi，在所需的 1000 gpm 时仅剩 1.19 psi，可用流量为 892 gpm。节点 N31 可输出 1339 gpm，节点 N12 可输出超过 10000 gpm。</p>';
 // The Criticality analysis chapter (Task 785). Held by dev/lpn-spike/user-guide-criticality-harness.js.
 $ec_lang['lpn_guide_cr_case_term']='每种情形做什么';
-$ec_lang['lpn_guide_cr_case_def']='<p>对范围内的每条连接线，在管网的副本上将该连接线停用，并在打开的方案中按屏幕上的时间步求解该副本。一次运行是对每条连接线求解一次，再加一次不断开任何连接线的求解。没有开放路径通往水库或水箱的节点被视为断供：它在求解前被移除，其需水量计入“<strong>未满足的需水量</strong>”。在仍然连通的节点中，“<strong>低于最低压力的节点</strong>”列出压力降到“<strong>允许的最低压力</strong>”以下的节点。在不断开任何连接线时就已经低于该值的节点，不计入任何连接线的账上，摘要会说明有多少个。“<strong>允许的最低压力</strong>”与“<strong>消防流量分析</strong>”的“<strong>系统允许的最低压力</strong>”框是同一项设置。</p>';
+$ec_lang['lpn_guide_cr_case_def']='<p>对范围内的每条连接线，在管网的副本上将该连接线停用，并在打开的方案中按屏幕上的时间步求解该副本。一次运行是对每条连接线求解一次，再加一次不断开任何连接线的求解。没有开放路径通往水库或水箱的节点被视为断供：它在求解前被移除，其需水量计入“<strong>未满足的需水量</strong>”。水箱不是水源。若某条连接线的损失使有需水量的节点没有开放路径通往水库或供水节点（需水量为负的节点），则无论压力如何，该连接线都判为不合格，这些节点列在断供列中“失去供水”字样之后；本身被切断的供水节点也列在那里。在整个模拟期间，水箱供水直到放空，这由“水箱放空”列报告，因此仅由水箱供水的节点不会被列为失去供水。在仍然连通的节点中，“<strong>低于最低压力的节点</strong>”列出压力降到“<strong>允许的最低压力</strong>”以下的节点。在不断开任何连接线时就已经低于该值的节点，不计入任何连接线，摘要会说明有多少个。“<strong>允许的最低压力</strong>”与“<strong>消防流量分析</strong>”的“<strong>系统允许的最低压力</strong>”框是同一项设置。</p>';
 $ec_lang['lpn_guide_cr_dead_term']='末端管道与列表';
 $ec_lang['lpn_guide_cr_dead_def']='<p>末端管道是指移除后会使只能通过它到达的节点断供的管道。其后的一切都是它的损失，因此选中“<strong>跳过死端</strong>”时，该管道不被求解，摘要会说明跳过了多少条。列表为每条管道显示“<strong>未满足的需水量</strong>”、“<strong>被切断的节点</strong>”和“<strong>低于最低压力的节点</strong>”，每项都有数量和前五个 ID，点击某个 ID 即可在地图上找到它。使系统付出代价的管道排在最前，直到点击列标题进行排序，摘要会将它们与被测试的管道数量对照统计。选择“<strong>所选连接线</strong>”只断开在地图上选中的管道。</p>';
-$ec_lang['lpn_guide_cr_example_def']='<p>打开 Net1 示例，选择“<strong>水务</strong>”、“<strong>分析</strong>”、“<strong>关键性分析…</strong>”，为“<strong>允许的最低压力</strong>”输入 116，然后点击“<strong>运行</strong>”。时间步为 0:00，该运行对整个管网求解 14 次。13 条管道中有四条在停用时会使某个节点降到 116 psi 以下：L9（N10、N11 和 N21）、L10（N11 和 N21）、L111（N21 和 N22）以及 L112（N21 和 N22）。有两个节点在不断开任何管道时就已低于 116 psi，不被计入。由于 Net1 是环状的，失去一条管道绝不会使任何节点失去供水。</p>';
+$ec_lang['lpn_guide_cr_example_def']='<p>打开 Net1 示例，选择“<strong>水务</strong>”、“<strong>分析</strong>”、“<strong>关键性分析…</strong>”，为“<strong>允许的最低压力</strong>”输入 116，然后点击“<strong>运行</strong>”。时间步为 0:00，该运行对整个管网求解 14 次。L9（水泵）和 L10 停用后，只剩水箱向管网供水，因此各自判为不合格，并将这些节点列为失去供水。13 条管道中有四条在停用时会使某个节点降到 116 psi 以下：L9（N10、N11 和 N21）、L10（N11 和 N21）、L111（N21 和 N22）以及 L112（N21 和 N22）。有两个节点在不断开任何管道时就已低于 116 psi，不被计入。由于 Net1 是环状的，失去一条管道绝不会使任何节点断供。</p>';
 // The Demand scaling chapter (Task 785). Held by dev/lpn-spike/user-guide-demandscale-harness.js.
 $ec_lang['lpn_guide_ds_run_def']='<p>“<strong>运行</strong>”在管网的副本上，按屏幕上的时间步并在打开的方案中，将所选节点的需水量乘以“<strong>需水量缩放系数</strong>”。它进行两次求解，一次按原有需水量，一次按缩放后的需水量。结果列出“<strong>最低压力</strong>”和“<strong>最高流速</strong>”，每项都在“<strong>缩放前</strong>”值旁边给出“<strong>缩放后</strong>”值，“缩放前”值即地图所显示的值。每个列表有十行，该框会说明有多少条管道未显示。“<strong>需水量缩放系数</strong>”是在打开的方案的需水量倍数之外另行应用的，并且绝不保存在项目中。</p>';
 $ec_lang['lpn_guide_ds_find_def']='<p>“<strong>查找</strong>”在 0 到 20 之间按 0.01 的精度搜索需水量缩放系数，找出使每个所选节点至少保持“<strong>允许的最低压力</strong>”的最大系数。它报告该系数及其对应的最低压力，以及再高一级时的同样结果，即压力首次低于限值之处。如果按输入的需水量已使某个节点低于限值，答案会带有警告标志。如果在 20 时每个节点仍保持限值，答案会这样说明。“<strong>停止</strong>”会结束搜索而不给出答案。“<strong>允许的最低压力</strong>”与“<strong>消防流量分析</strong>”的“<strong>系统允许的最低压力</strong>”框是同一项设置。</p>';
@@ -1147,7 +1147,7 @@ $ec_lang['lpn_guide_use_def']='<p>搜索不区分大小写和重音符号，并�
 // Under a toolbar button in the User guide, naming the menu row that does the same thing.
 // {menu} becomes a path such as "Edit > Delete", drawn with chevrons; keep {menu} as it is.
 $ec_lang['lpn_guide_also']='另见 {menu}';
-$ec_lang['lpn_guide_how_popup']='选中元件或文字时，将打开“属性”。';
+$ec_lang['lpn_guide_how_popup']='选中元件或文字项时，将打开“属性”。';
 $ec_lang['lpn_guide_not_shown']='此控件当前不在屏幕上。';
 // The box's two context headings. "Tables" holds the two table-help entries that used to sit only
 // in the Notes list (lpn_notes_6/7, moved rather than duplicated); "Map" is new -- the digit tool
@@ -1489,8 +1489,8 @@ $ec_lang['lpn_georef_rotation']='逆时针旋转角度（度）';
 $ec_lang['lpn_georef_rotation_tip']='整个模型的逆时针旋转角度，用于使其与新坐标系对齐。';
 // Tom's own wording for these two, from his 2026-09-16 edits (dev/tom-coordinate-vocabulary-2026-09-16.md):
 // the wizard now ends on whichever coordinate system File, Convert as chose, not always lat/lon.
-$ec_lang['lpn_georef_confirm']='要永久将模型放置在此处吗？之后仍可逐个拖动元件，但现在继续将一次性转换所有坐标。如需恢复旧坐标，请返回原项目，并在不保存的情况下关闭本项目。';
-$ec_lang['lpn_georef_done']='此项目现在是经纬度项目。拖动任意元件，可将其移动到更接近实际位置的地方。';
+$ec_lang['lpn_georef_confirm']='要将模型放置在地图上的此位置吗？之后仍可逐个拖动元件。现在继续会一次性转换所有坐标。如需恢复旧坐标，请在不保存的情况下关闭本项目，并打开原项目。';
+$ec_lang['lpn_georef_done']='本项目现在位于新的坐标系上。仍可继续拖动需要进一步调整的元件。';
 $ec_lang['lpn_georef_backdrop_unrotated']='背景图片已随模型一起移动和缩放，但无法随之旋转。请使用“地图”、“背景图片”、“移动”来对齐它。';
 $ec_lang['lpn_georef_empty']='该文件中没有管网，因此没有可放置的内容。';
 $ec_lang['lpn_georef_unavailable']='放置工具未能加载。请重新加载页面后再试一次。';
@@ -1525,7 +1525,7 @@ $ec_lang['lpn_georef_twopt_done']='模型现在已定位在您给出的这两个
 // profile first, tables later. The toggle is on the toolbar because it is the strip a reader
 // scans for "what else can this page show me".
 $ec_lang['lpn_pane_toggle']='底部面板';
-$ec_lang['lpn_pane_toggle_tip']='显示或隐藏地图下方的面板。其中包含图形以及各类元件的表格。';
+$ec_lang['lpn_pane_toggle_tip']='显示或隐藏地图下方的窗格。其中包含每类元件的表格以及图形。';
 $ec_lang['lpn_pane_resize']='拖动可调整面板高度';
 $ec_lang['lpn_pane_tab_junctions']='节点';
 $ec_lang['lpn_pane_tab_reservoirs']='水库';
@@ -1533,7 +1533,7 @@ $ec_lang['lpn_pane_tab_tanks']='水箱';
 $ec_lang['lpn_pane_tab_pipes']='管道';
 $ec_lang['lpn_pane_tab_pumps']='水泵';
 $ec_lang['lpn_pane_tab_valves']='阀门';
-$ec_lang['lpn_pane_tab_tip']='此标签页将这类元件显示为一个可排序、可编辑的表格。结果列不可编辑。';
+$ec_lang['lpn_pane_tab_tip']='将这类元件作为类似电子表格的表格进行编辑。结果列不可编辑。键盘快捷键见“帮助”、“本页说明”。';
 $ec_lang['lpn_pane_popout']='在框中打开';
 $ec_lang['lpn_pane_none']='此管网目前还没有这类元件。';
 // **A PERSISTENT NOTE, NOT A HOVER TIP** (Tom, 2026-09-08, asking for wording "to the effect that
@@ -1650,7 +1650,7 @@ $ec_lang['lpn_tables_menu']='表格';
 // popup already uses, {value} the number or name with its unit, {scenario} a scenario's name.
 // dev/asset-type.md.
 $ec_lang['lpn_morph_menu']='更改类型';
-$ec_lang['lpn_morph_tip']='将所选节点更改为节点、水库或水箱，或将所选连接线更改为管道、水泵或阀门。每个元件都保留其 ID、位置、连接关系，以及新类型同样具有的所有数值。如果有内容会丢失，会先询问您。';
+$ec_lang['lpn_morph_tip']='将所选节点更改为节点、水库或水箱，或将所选连接线更改为管道、水泵或阀门。每个元件都保留其 ID、位置、连接关系，以及新类型同样具有的所有数值。在“基础”中，更改的是元件本身，如果有数值会丢失，会先询问您。在其他任何方案中，新类型只是该方案中的覆盖值，而仅新类型才有的数值则从“设置”>“元件”>“创建值”开始。';
 $ec_lang['lpn_morph_ok']='更改';
 // {ids} lists the selected assets of the other kind (nodes when a link type was chosen, and links
 // when a node type was chosen), separated by commas.
@@ -1676,7 +1676,7 @@ $ec_lang['lpn_change_type_becomes']='{id}：{property} {value}，在方案 {scen
 $ec_lang['lpn_change_type_customers']='只有管道才能为用户供水，因此这些用户改为连接到括号中所示的节点，其需水量已计入该节点。它们仍位于所绘制的位置，需水量不变：';
 $ec_lang['lpn_change_type_setting']='这些控制和规则给出或检验正在更改的连接线的设定值。设定值在管道、水泵和阀门上是不同的量，因此读取方式会有所不同：';
 $ec_lang['lpn_change_type_rules']='这些规则行按类别指称某条连接线，将改为指称其新类别：';
-$ec_lang['lpn_tables_menu_tip']='在底部面板的表格中查看和编辑元件。';
+$ec_lang['lpn_tables_menu_tip']='在底部窗格的表格中查看和编辑元件。';
 // The Run row's own tip, NOT lpn_time_run_tip: this row exists partly to answer "where is my Run
 // button?" for somebody whose project recalculates by itself, and that sentence is not true of the
 // toolbar button, which is the one that goes away.
@@ -1897,7 +1897,7 @@ $ec_lang['lpn_replace_apply']='更改它们';
 $ec_lang['lpn_replace_done']='已更改的元件：{n}。可一步撤销。';
 $ec_lang['lpn_replace_none']='不会有任何更改。';
 $ec_lang['lpn_replace_no_value']='请输入新数值。';
-$ec_lang['lpn_replace_scope']='请在上方选择要更改数值的一种元件。';
+$ec_lang['lpn_replace_scope']='请在上方选择一种元件。“替换”只更改该种元件的数值。';
 // ---- the profile view (ROADMAP Task 409) ------------------------------------------------------
 // A drawing of the ground and the hydraulic grade line along one chosen route through the network.
 // {u} is a unit name, {n} a count and {len} a length; they are substituted, not concatenated, so a
@@ -1988,7 +1988,7 @@ $ec_lang['lpn_ts_add']='添加所选';
 $ec_lang['lpn_ts_add_none']='未找到可添加的内容。';
 $ec_lang['lpn_ts_clear']='全部移除';
 $ec_lang['lpn_ts_chip_tip']='将 {id} 从图中移除';
-$ec_lang['lpn_ts_none']='目前没有可绘制的内容。请在地图上选中元件，然后按“添加所选”。';
+$ec_lang['lpn_ts_none']='目前没有可绘制的内容。请在地图上选中元件，然后点击“添加所选”。';
 // The run belongs to EPANET alone, so this is also what a page whose engine is unreachable lands
 // on; the status bar says why in that case, and lpn_time_no_period covers the project that has set
 // no run time at all.
@@ -2203,7 +2203,7 @@ $ec_lang['lpn_inp_export_difference_one']='.inp 格式无法保存的一项内�
 $ec_lang['lpn_inp_export_refused']='此项目无法写入为 EPANET 文件：{detail}';
 // Task 772: File > Export DXF file. The model's data for AutoCAD and other CAD programs.
 $ec_lang['lpn_file_export_item_dxf']='DXF 文件…';
-$ec_lang['lpn_file_export_dxf_tip']='下载此管网，供 AutoCAD 和其他 CAD 程序使用：节点为符号块，管道、水泵和阀门为多段线，每个元件为一个块，其属性按项目单位携带该元件的 ID 和属性值。';
+$ec_lang['lpn_file_export_dxf_tip']='下载此管网，供 AutoCAD 和其他 CAD 程序使用。节点写为符号块；管道、水泵和阀门写为多段线；每个元件都携带其 ID 和属性值（采用项目单位），作为块属性。';
 $ec_lang['lpn_dxf_export_no_utm']='未写出 DXF 文件：此管网位于 UTM 所覆盖的纬度（南纬 80° 至北纬 84°）之外，而图纸需要平面网格才能绘制。';
 $ec_lang['lpn_dxf_export_refused']='未写出 DXF 文件：所需的坐标转换未能加载。请检查网络连接后重试。';
 $ec_lang['lpn_dxf_export_failed']='未写出 DXF 文件：本页面中的错误使其中止（{error}）。';
@@ -2272,7 +2272,7 @@ $ec_lang['lpn_inp_drop_tank_curve']='这些水箱不是直壁的：文件以曲�
 // their file states, not because anything was thrown away.
 $ec_lang['lpn_inp_drop_tcv']='这些节流阀已作为节流阀导入，保留了文件中给定的损失。';
 $ec_lang['lpn_inp_drop_valve_active']='这些阀门控制压力或流量，其状态随水力条件变化。导入时未丢失任何数据，本页面可对其求解。';
-$ec_lang['lpn_inp_drop_valve']='这些阀门是按曲线或固定压降来描述的，而本页面没有这样的元件类型。它们被作为开放管道导入，因此管网仍然连通，但那里不再有任何东西控制压力或流量。';
+$ec_lang['lpn_inp_drop_valve']='这些阀门是按曲线或固定压降来描述的，本页面在导入时无法容纳这种描述。它们被作为开放管道导入，因此管网仍然连通，但在这些位置不控制压力和流量。';
 $ec_lang['lpn_inp_drop_cv']='在 EPANET 中，这些管道只允许单向流动（止回阀）。它们已作为普通管道导入，因此现在水流可以沿任一方向通过。';
 $ec_lang['lpn_inp_drop_demands']='这些节点原有多个需水量。这些需水量已合并为本页面所支持的单一需水量。';
 $ec_lang['lpn_inp_drop_patterns']='本页面未读取需水时间模式，因为其中用于运行延时模拟的部分未能加载。每个需水量均为文件中写明的数值。';
@@ -2575,7 +2575,7 @@ $ec_lang['lpn_notes_3_def']='每个项目是一个标签页，且每个标签页
 // H and Q are symbols -- keep them as they are in every language.
 $ec_lang['lpn_notes_5_term']='水泵曲线';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_notes_5_def']='水泵曲线在“<strong>水务</strong>”、“<strong>库</strong>”中作为<strong>水泵水头</strong>曲线输入，水泵在“<strong>属性</strong>”中指定该曲线。两个求解器读取它的方式都与 EPANET 相同。只有一个点时采用 EPANET 的规则：零流量时的水头取所输入水头的 1.33334 倍，最大流量取所输入流量的 2 倍。一个点的曲线，以及三个点且从零流量开始的曲线，按 H = H₀ − aQ^b 拟合，其中 H 是水泵增加的水头，Q 是通过水泵的流量，“<strong>方程</strong>”行显示拟合结果。其他任何曲线（两个点、不从零流量开始的三个点，或四个及以上的点）都用各点之间的直线，第一段和最后一段直线向曲线两端之外延伸。未指定曲线的水泵不增加任何水头。曲线在水头降至零时不会被截断，因此若流量超出曲线所能提供的范围，会得到负的水头。解决办法是换用更大的水泵或降低需水量，而不是更换曲线。';
+$ec_lang['lpn_notes_5_def']='水泵曲线在“<strong>水务</strong>”、“<strong>库</strong>”中作为<strong>水泵水头</strong>曲线输入，水泵在“<strong>属性</strong>”中指定该曲线。两个求解器读取它的方式都与 EPANET 相同。只有一个点时采用 EPANET 的规则：零流量时的水头取所输入水头的 1.33334 倍，最大流量取所输入流量的 2 倍。一个点的曲线，以及三个点且从零流量开始的曲线，按 H = H₀ − aQ^b 拟合，其中 H 是水泵增加的水头，Q 是通过水泵的流量，“<strong>方程</strong>”行显示拟合结果。其他任何曲线（两个点、不从零流量开始的三个点，或四个及以上的点）都用各点之间的直线，第一段和最后一段直线向曲线两端之外延伸。既未指定曲线也未指定功率的水泵不增加任何水头。曲线在水头降至零时不会被截断，因此若流量超出曲线所能提供的范围，会得到负的水头。解决办法是换用更大的水泵或降低需水量，而不是更换曲线。';
 // WAS "Planned additions", NAMING THREE THINGS THAT NOW SHIP (scenarios, result tables, .inp
 // export). A planned-additions list is stale the moment it is right, and it tells a returning
 // user the tool is less capable than it is, so this slot now points at what is here instead.
@@ -2588,7 +2588,7 @@ $ec_lang['lpn_notes_6_term']='表格列帮助';
 $ec_lang['lpn_notes_6_def']='<table class="lpn-notes-table"><tbody><tr><td>点击表头</td><td>选择列</td></tr><tr><td>Ctrl+click 或 Shift+click 另一个表头</td><td>添加或扩展列选择</td></tr><tr><td>拖动，或在右键菜单或 ⋮ 菜单中使用“<strong>管理列…</strong>”</td><td>移动（重新排列）所选的列</td></tr><tr><td>将指针悬停在表头的右上角，或选中表头或按 Tab 键移入表头</td><td>⋮ 菜单和排序箭头。</td></tr><tr><td>右键点击表头，或点击表头右上角的 ⋮ 菜单</td><td>隐藏、<strong>显示全部</strong>或管理可见性与顺序</td></tr><tr><td>表头右上角的箭头图标</td><td>按列排序</td></tr></tbody></table>';
 $ec_lang['lpn_notes_7_term']='表格键盘快捷键';
 // Ctrl+Shift+V (Tom, 2026-12-21): Paste as new rows went with one Paste, the ID decides; Ctrl+Shift+V is plain text, the browser's own meaning.
-$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>方向键</td><td>移动。</td></tr><tr><td>Tab、Enter</td><td>完成输入并向右（Tab）或向下（Enter）移动一个单元格。</td></tr><tr><td>Shift+Tab、Shift+Enter</td><td>向后（Shift+Tab）或向上（Shift+Enter）移动一个单元格。</td></tr><tr><td>Shift+方向键</td><td>扩展选区。</td></tr><tr><td>Ctrl+C</td><td>复制所选内容。</td></tr><tr><td>Ctrl+D</td><td>用选区顶行的内容向下填充选区。</td></tr><tr><td>Ctrl+Enter</td><td>用活动单元格的数值填充选区。</td></tr><tr><td>Ctrl+A</td><td>选中整个表格。</td></tr><tr><td>Ctrl+Shift+V</td><td>Paste as plain text, by position, from the cell. The only paste that can change an ID.</td></tr><tr><td>Ctrl+Shift+PageDown、Ctrl+Shift+PageUp</td><td>切换到下一个或上一个标签页，无论是表格还是图形。</td></tr><tr><td><strong>Delete</strong></td><td>清空活动单元格。要清空所选区域，请右键单击并选择“<strong>删除</strong>”。</td></tr><tr><td>F2</td><td>打开单元格进行编辑。</td></tr><tr><td>Esc</td><td><strong>取消</strong>编辑。</td></tr></tbody></table>';
+$ec_lang['lpn_notes_7_def']='<table class="lpn-notes-table"><tbody><tr><td>方向键</td><td>移动。</td></tr><tr><td>Tab、Enter</td><td>完成输入并向右（Tab）或向下（Enter）移动一个单元格。</td></tr><tr><td>Shift+Tab、Shift+Enter</td><td>向后（Shift+Tab）或向上（Shift+Enter）移动一个单元格。</td></tr><tr><td>Shift+方向键</td><td>扩展选区。</td></tr><tr><td>Ctrl+C</td><td>复制所选内容。</td></tr><tr><td>Ctrl+D</td><td>用选区顶行的内容向下填充选区。</td></tr><tr><td>Ctrl+Enter</td><td>用活动单元格的数值填充选区。</td></tr><tr><td>Ctrl+A</td><td>选中整个表格。</td></tr><tr><td>Ctrl+Shift+V</td><td>按位置从该单元格起，以纯文本粘贴。唯一可以更改 ID 的粘贴方式。</td></tr><tr><td>Ctrl+Shift+PageDown、Ctrl+Shift+PageUp</td><td>切换到下一个或上一个标签页，无论是表格还是图形。</td></tr><tr><td><strong>Delete</strong></td><td>清空活动单元格。要清空所选区域，请右键单击并选择“<strong>删除</strong>”。</td></tr><tr><td>F2</td><td>打开单元格进行编辑。</td></tr><tr><td>Esc</td><td><strong>取消</strong>编辑。</td></tr></tbody></table>';
 // COLOR BAND LIMITS ARE FROZEN, NOT LIVE (Task 448). Tom, 2026-08-19: *"colors are subconsciously
 // expected to be stable through an animation... recomputing at each time step gives a wrong
 // impression of the system. In this we are ratifying EPANET."* The mechanism is
@@ -2821,7 +2821,7 @@ $ec_lang['lpn_pump_effic_unstated']='此水泵引用了名为 {name} 的效率�
 // word order/grammar around a mode name varies by language, so each mode gets its own full string.
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_mode_select']='模式：选择。选择某个元件、标签或文字以查看或更改它。拖动可移动节点、标签或文字。使用“折点”工具可添加或删除管道上的弯折。';
-$ec_lang['lpn_mode_delete']='模式：删除。点击某个元件即可将其移除。';
+$ec_lang['lpn_mode_delete']='模式：删除。点击地图上的某个元件即可将其删除。';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_mode_vertices']='模式：折点。每条管道的所有折点都以小方块手柄的形式显示在地图上。点击管道可添加折点，点击手柄可删除它，或拖动手柄以移动它。此模式下地图上的其他内容不会改变。';
 $ec_lang['lpn_mode_zoom_window']='模式：窗口缩放。在地图上点击一个方框的两个对角，或拖出一个方框，即可放大到该区域。';
@@ -2844,7 +2844,7 @@ $ec_lang['lpn_mode_add_shape']='模式：添加形状。依次指定各点。再
 // label itself can be dragged. Both economize on translation for later, per CLAUDE.md's tip-only
 // whole-label-wrap convention -- the button itself is already the click target (no separate "?"
 // glyph needed), so the tip goes straight on the button as a title, matched to the .ec-help class.
-$ec_lang['lpn_tip_select']='使用此模式可更改、移动和拖动地图上的元件和文字，或平移地图。这是地图的默认模式。再按一次 Esc 将清除所选内容。';
+$ec_lang['lpn_tip_select']='使用此模式可选择、移动和拖动地图上的元件和文字，或平移地图。这是默认模式。按一次 Esc 可取消正在进行的操作；再按一次 Esc 可清除所选内容。';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_method_switch_confirm']='更改摩擦计算方法不会改变您已在管道中输入的糙率数值，而某一方法下的糙率对另一方法而言没有意义。更改后请检查每条管道。仍要更改吗？';
 // "Closed", not "Shut" (R-224, Tom, 2026-09-24: "we are using different words Shut and Closed.
@@ -2900,8 +2900,8 @@ $ec_lang['lpn_labels_heading_link']='连接线标签';
 // you draw from now on, and this is the way to say "I meant the ones already here". {n} and
 // {skipped} are whole numbers; {prefix} is the text the user typed.
 $ec_lang['lpn_settings_apply_to_all']='应用到全部';
-$ec_lang['lpn_settings_apply_to_all_tip']='已绘制的每一个此类元件的 ID 都会改为以此文字开头。每个元件都会保留其编号。ID 不以数字结尾的元件将保持不变。';
-$ec_lang['lpn_confirm_apply_prefix']='要重命名元件（{n}），使其 ID 以 {prefix} 开头吗？每个元件都会保留其编号。';
+$ec_lang['lpn_settings_apply_to_all_tip']='已绘制的每个此类元件，其 ID 的前缀都会替换为此文字。每个元件保留其 ID 末尾的编号。不以数字结尾的 ID 不会更改。';
+$ec_lang['lpn_confirm_apply_prefix']='要重命名 {n} 个元件，使其 ID 以 {prefix} 开头吗？每个元件保留其 ID 末尾的编号。';
 $ec_lang['lpn_prefix_applied']='已重命名的元件：{n}。未更改的元件：{skipped}。';
 $ec_lang['lpn_labels_suffix_gradient_tip']='添加在地图标签中水力坡降后面的文字。请勿在此输入百分号，当单位为百分比时会自动为您添加。';
 $ec_lang['lpn_labels_separator']='数值之间的文字';
@@ -3092,7 +3092,7 @@ $ec_lang['lpn_settings_id_prefixes']='ID 前缀';
 $ec_lang['lpn_settings_defaults']='创建值';
 $ec_lang['lpn_settings_defaults_note']='适用于您此后新建的元件。已有元件不受影响。';
 $ec_lang['lpn_settings_push_note']='仅应用当前正在显示标签的属性。';
-$ec_lang['lpn_settings_push_btn']='将这些新元件的默认值应用到每一个已有元件';
+$ec_lang['lpn_settings_push_btn']='将这些新元件数值应用于每个现有元件';
 $ec_lang['lpn_push_confirm']='将每个已有元件上的这些属性替换为现在为新元件设置的数值？您输入的数值将被覆盖。此操作可撤销。';
 $ec_lang['lpn_push_properties']='属性：';
 $ec_lang['lpn_push_assets']='节点和管道：';
@@ -3113,7 +3113,7 @@ $ec_lang['lpn_cp_design']='设计';
 $ec_lang['lpn_cp_design_tip']='每个自定义属性占一行，展开后显示：键、标签、适用于、验证方式、允许或限制、由该选择命名的字符字段、长度下限、长度上限、下限、上限。';
 $ec_lang['lpn_cp_add']='添加自定义属性';
 $ec_lang['lpn_cp_add_tip']='在设计表格中添加一行，并将其打开以供编辑。';
-$ec_lang['lpn_cp_remove_tip']='从设计表格中移除此属性。已在元件上输入的数值仍保留在文件中，如果再次定义具有相同键的属性，这些数值会恢复。';
+$ec_lang['lpn_cp_remove_tip']='从自定义属性列表中移除此自定义属性。已在元件上输入的数值仍保留在项目中，如果再次定义具有相同键的属性，这些数值会恢复。';
 $ec_lang['lpn_cp_none']='尚未设计任何自定义属性。';
 $ec_lang['lpn_cp_unnamed']='尚未命名';
 // **EVERY COLUMN TIP LEADS WITH THE NAME OF ITS COLUMN** (Tom, 2026-09-13, revision 4). The heading
@@ -3392,7 +3392,7 @@ $ec_lang['lpn_delete_drops_overrides']='删除此元件时，也会删除其方�
 $ec_lang['lpn_push_base_only']='此操作会更改图形本身，因此只能在"{base}"中执行。请切换到"{base}"后重试。';
 $ec_lang['lpn_field_active']='启用？';
 // Edited by TGH 2026-09-07
-$ec_lang['lpn_field_active_tip']='取消勾选此框，元件保留在图纸上但不属于管网：它以灰色绘制，求解器将忽略它。在方案中，管道就是这样开启和关闭的。';
+$ec_lang['lpn_field_active_tip']='取消勾选此框，元件保留在图纸上但不属于管网：它以灰色绘制，求解器将忽略它。在方案中，管道就是这样启用或停用的。';
 // ---- Task 412: a Base-wide property SAYS it is Base-wide ----
 // Shown only inside a scenario, on the rows that have no "Only in this scenario" box, so the two
 // states are read the same way. Before this, a Base-wide row was announced by an ABSENCE, and an
@@ -3752,7 +3752,7 @@ $ec_lang['lpn_time_settings_open']='时间设置';
 // "Hydraulics" is EPANET's own name for the friction-method/accuracy/engine group, which also
 // leaves room for its siblings (Quality, Reactions) as they arrive.
 $ec_lang['lpn_settings_sec_symbology']='可视化';
-$ec_lang['lpn_settings_sec_assets']='新元件默认值';
+$ec_lang['lpn_settings_sec_assets']='元件';
 $ec_lang['lpn_settings_sec_calculation']='计算';
 // ROADMAP Task 247. A customer label's CONTENT is the node rows above it (Tom: "Customer labels
 // would follow Node styles"), so this section has one control and no checkboxes: how close the
@@ -4608,7 +4608,7 @@ $ec_lang['lpn_crit_col_asset']='元件';
 $ec_lang['lpn_crit_col_unserved']='未满足的需水量';
 $ec_lang['lpn_crit_col_cutoff']='被切断的节点';
 $ec_lang['lpn_crit_col_below']='低于最低压力的节点';
-$ec_lang['lpn_crit_summary']='使需水量得不到满足或使某个节点压力低于 {pressure} 的元件（{n}，共 {total}）。';
+$ec_lang['lpn_crit_summary']='使需水量得不到满足、使某个节点失去供水或使某个节点压力低于 {pressure} 的元件（{n}，共 {total}）。';
 $ec_lang['lpn_crit_baseline_below']='在没有任何断开时已经低于该压力的节点：{n}。它们不计入。';
 $ec_lang['lpn_crit_working']='处理中：{done} / {total} 个元件。';
 $ec_lang['lpn_crit_stopped']='已在 {done} / {total} 个元件后停止。下方的结果是已经完成的那些。';
@@ -4682,7 +4682,7 @@ $ec_lang['lpn_analyze_time_moved']='⚠ 此结果是在 {time} 计算的，而�
 // cannot tell a mistake from a place; a file of eastings and northings is refused by name, because
 // a plane coordinate read as a degree is silent and puts a network in the Gulf of Guinea.
 $ec_lang['lpn_file_import_survey']='测量点…';
-$ec_lang['lpn_file_import_survey_tip']='从文本文件中读取测量点列表，并在每个点创建一个节点，文件未说明的内容一律采用新建元件的设置。除非勾选“将说明读取为现场代码”，否则不会绘制管道，也不会有任何行在未被指明的情况下被丢弃。读取时使用本项目已在使用的坐标系，无论是否已地理配准。';
+$ec_lang['lpn_file_import_survey_tip']='从文本文件中读取测量点列表，并在每个点创建一个节点，文件未说明的内容一律采用新元件设置。除非勾选“将说明读取为现场代码”，否则不会绘制管道，每一个被跳过的行都会报告。坐标按本项目已在使用的坐标系读取，无论其是否已地理配准。';
 // GeoJSON import of Shapes (Task 779). Only points, lines and polygons come in, as Shapes; the
 // network is imported from an EPANET file. Every feature not imported is named in the report.
 $ec_lang['lpn_file_import_shapes']='GeoJSON 文件…';
@@ -4839,7 +4839,7 @@ $ec_lang['lpn_survey_create']='创建节点';
 // Which of the two answered for THIS file, said out loud, so the reader can see that a header beat
 // the chooser rather than taking it on trust.
 $ec_lang['lpn_survey_note_header_unread']='第一行已跳过：其中未包含本页面能识别的任何列名。';
-$ec_lang['lpn_survey_type_label']='元件类型：';
+$ec_lang['lpn_survey_type_label']='节点类型：';
 $ec_lang['lpn_survey_confirm_junction']='找到 {n} 个节点。是否继续？';
 $ec_lang['lpn_survey_confirm_reservoir']='找到 {n} 个水库。是否继续？';
 $ec_lang['lpn_survey_confirm_tank']='找到 {n} 个水箱。是否继续？';
@@ -4870,7 +4870,7 @@ $ec_lang['lpn_survey_codes_add']='添加代码';
 $ec_lang['lpn_survey_codes_remove']='删除代码';
 $ec_lang['lpn_survey_confirm_coded']='找到 {j} 个节点、{r} 个水库、{t} 个水箱和 {p} 根管道。是否继续？';
 $ec_lang['lpn_survey_report_coded']='已导入 {j} 个节点、{r} 个水库、{t} 个水箱和 {p} 根管道，其中 {m} 个节点含有高程。';
-$ec_lang['lpn_survey_note_code_unknown']='代码不在代码表中，已按上方选择的元件类型导入。';
+$ec_lang['lpn_survey_note_code_unknown']='代码不在代码表中，已按上方选择的节点类型导入。';
 $ec_lang['lpn_survey_note_code_two_nodes']='节点代码多于一个，使用了第一个。';
 $ec_lang['lpn_survey_note_code_unread']='并非每个词都是本页面能读取的代码，已保留在说明中。';
 $ec_lang['lpn_survey_note_vertex_text']='并非每个词都是本页面能读取的代码，且折点不保留说明。';
@@ -4930,7 +4930,7 @@ $ec_lang['lpn_guide_page_missing']='没有这一章。各章列在下方。';
 $ec_lang['lpn_guide_text_demands_box']='列出所选节点的需水类别，每个类别一行，并给出每个类别的基本需水量和需水量时间模式。加号按钮用于添加类别。有多个类别时，“属性”中的“基本需水量”是它们的总和，只读。集中在该节点上的用户连同其需水量一并列出。在方案中，编辑是覆盖值，“基础”不会改变。';
 $ec_lang['lpn_guide_scn_move_term']='在方案之间移动或合并';
 $ec_lang['lpn_guide_scn_move_def']='<p>要把元件从一个方案移动或合并到另一个方案，请打开它们的“表格”，用右键菜单中的“<strong>显示方案</strong>”，然后在每个方案中按需设置它们的“<strong>启用</strong>”开关和“<strong>清除覆盖值</strong>”。</p>';
-$ec_lang['lpn_guide_cmp_byasset_def']='<p>表格下方的“<strong>按元件的结果</strong>”为“<strong>元件类型</strong>”中所选类型的每个元件列一行，每个方案中每个勾选的结果各占一列，例如“基础”、Max day 和 Peak hour 中每个节点的压力。有总运行时长的方案，按屏幕上的时间步读取；若其运行提前结束，则按其最后一个时间步读取，每个列标题都会显示所读取的时刻。无法求解的方案，其列保持空白，并附一条说明原因的注记；未收敛的方案，其列标题中标有（未收敛）。“复制”将表格以制表符分隔的文本放入剪贴板，可直接粘贴到电子表格中。“<strong>下载 CSV</strong>”将同一个表格保存为文件。两者的列标题都带有单位，数字也都是完整的，没有框中显示的舍入。流量的符号是求解器内部的方向符号，在求解器之外没有用处，只是在此表中显示某个流量的方向在各方案之间是否发生了变化。</p>';
+$ec_lang['lpn_guide_cmp_byasset_def']='<p>表格下方的“<strong>按元件的结果</strong>”为“<strong>元件类型</strong>”中所选类型的每个元件列一行，每个方案中每个勾选的结果各占一列，例如“基础”、Max day 和 Peak hour 中每个节点的压力。有总运行时长的方案，按屏幕上的时间步读取；若其运行提前结束，则按其最后一个时间步读取，每个列标题都会显示所读取的时刻。无法求解的方案，其列保持空白，并附一条说明原因的注记；未收敛的方案，其列标题中标有（未收敛）。“复制”将表格以制表符分隔的文本放入剪贴板，可直接粘贴到电子表格中。“<strong>下载 CSV</strong>”将同一个表格保存为文件。两者的列标题都带有单位，数字也都是完整的，没有框中显示的舍入。流量的符号只表示求解器为该管道假定的方向；在求解器之外，它的用处只是在此表中显示某个流量的方向在各方案之间是否发生了变化。</p>';
 $ec_lang['lpn_guide_ff_dur_def']='<p>当项目有延时模拟时，在“<strong>测试的报告时间步</strong>”下选择“<strong>指定持续时间的火灾</strong>”。“<strong>所需消防流量</strong>”随后在地图上所选的那一个节点处抽取，从“<strong>火灾开始于</strong>”的时刻起，持续“<strong>火灾持续时间</strong>”，两者都是时间模式步长的整数倍。整个模拟在管网的副本上运行，并与没有火灾的同一模拟相比较。摘要说明该节点是否在火灾期间保持“<strong>需维持的余压</strong>”、全网的最低压力、是否有水箱放空，以及火灾后系统是否恢复。一个表给出每个水箱的最低水位，另一个表给出着火节点在每个报告时间步的压力。</p>';
 $ec_lang['lpn_ex_valves_title']='阀门类型，gpm（US）';
 $ec_lang['lpn_ex_valves_desc']='山顶水库通过一个 PBV 向一个枢纽供水，枢纽上分出 PRV、PSV、FCV、TCV 和 GPV，在求解的管网中各自起调节作用。流量单位为加仑每分钟，长度单位为英尺和英寸。';
@@ -4992,7 +4992,7 @@ $ec_lang['lpn_quality_msx_species_tip']='地图颜色、“表格”窗格和“
 $ec_lang['lpn_quality_msx_none']='本项目未附加 EPANET-MSX 文件。请通过“文件”、“导入”、“管网”、“EPANET-MSX 文件”附加。';
 $ec_lang['lpn_result_msx_tip']='此 EPANET-MSX 物种的数值，由所选求解器计算，采用 EPANET-MSX 文件声明的单位。对于连接线，它是沿连接线的平均值。';
 $ec_lang['lpn_inpup_ask_title']='导入 {file}';
-$ec_lang['lpn_inpup_lead']='请选择把此 EPANET 文件导入到哪里。\n\n导入时，元件按 ID 匹配。匹配的元件会更改其数值，仅存在于导入文件中的元件会被添加，仅存在于本项目中的元件保持不变。';
+$ec_lang['lpn_inpup_lead']='请选择导入此 EPANET 文件的位置：导入新项目，或导入本项目。\n\n导入时，元件按 ID 匹配。匹配的元件会更改其数值，仅存在于导入文件中的元件会被添加，仅存在于本项目中的元件保持不变。';
 $ec_lang['lpn_inpup_how']='在本项目中，元件按 ID 匹配。匹配的元件会更改其数值，仅存在于文件中的元件会被添加，仅存在于本项目中的元件保持不变。';
 $ec_lang['lpn_inpup_base_note']='选择“基础”不会清除任何方案的覆盖值。';
 $ec_lang['lpn_inpup_btn_new']='新项目';
@@ -5008,7 +5008,7 @@ $ec_lang['lpn_survey_where_title']='导入测量点';
 $ec_lang['lpn_survey_where_lead']='每个点成为一个节点。请选择节点放在哪里。';
 $ec_lang['lpn_survey_where_note']='在方案中，这些节点在“基础”中停用，仅在该方案中启用。选择“基础”会把它们添加到“基础”，因此每个方案都会继承它们。';
 $ec_lang['lpn_inpup_title']='用 EPANET 文件更新';
-$ec_lang['lpn_gjup_lead']='请选择把此 GeoJSON 文件导入到哪里。\n\n导入时，元件按 ID 匹配。匹配的元件会更改其数值，仅存在于导入文件中的元件会被添加，仅存在于本项目中的元件保持不变。';
+$ec_lang['lpn_gjup_lead']='请选择导入此 GeoJSON 文件的位置：导入新项目，或导入本项目。\n\n导入时，元件按 ID 匹配。匹配的元件会更改其数值，仅存在于导入文件中的元件会被添加，仅存在于本项目中的元件保持不变。';
 $ec_lang['lpn_gjup_title']='用 GeoJSON 文件更新';
 $ec_lang['lpn_gjup_h_notes']='导入说明';
 $ec_lang['lpn_inpup_heading']='已将 {file} 导入 {project} 的 {scenario}';
@@ -5150,7 +5150,7 @@ $ec_lang['lpn_crit_col_unserved_peak']='最大未供应需水量';
 $ec_lang['lpn_file_import_dxfnet']='DXF 文件…';
 $ec_lang['lpn_file_import_dxfnet_tip']='根据本页面导出的 DXF 文件创建新项目。图层名以 C-WATR-MODL- 开头的块和多段线会连同其属性一起读取。图中的其他内容会被列出，但不读取。';
 $ec_lang['lpn_dxfnet_note_layer_foreign']='这些图层不以 {prefix} 开头，因此其上的内容均未读取。';
-$ec_lang['lpn_dxfnet_note_layer_unknown']='这些图层以 {prefix} 开头，但后面接的不是本页面所写出的元件代码（NODE、LINK、RESV、TANK、PUMP、VALV、CUST）加备选方案，因此其上的内容均未读取。';
+$ec_lang['lpn_dxfnet_note_layer_unknown']='这些图层名称以 {prefix} 开头，但后面接的不是本页面所写出的元件代码（NODE、LINK、RESV、TANK、PUMP、VALV 或 CUST），再加备选方案，因此其上的内容均未读取。';
 $ec_lang['lpn_dxfnet_note_alternative']='这些图层属于所读取的备选方案 {alt} 以外的备选方案，因此其上的内容均未读取。';
 $ec_lang['lpn_dxfnet_note_alt_read']='图中没有 BASE 备选方案。已读取备选方案 {alt}。';
 $ec_lang['lpn_dxfnet_note_curve_differs']='这些水泵给出的曲线 ID，另一台水泵也在使用，但各点不同。已保留第一条曲线。';
@@ -5253,7 +5253,7 @@ $ec_lang['lpn_field_auto_length_tip']='自动长度：勾选时，长度沿坡�
 $ec_lang['u_millifeet']='毫英尺';
 $ec_lang['lpn_pane_paste_text_no_words']='第 {row} 行：新的文字需要填写文字内容。';
 $ec_lang['lpn_field_tank_minvol']='最小容积';
-$ec_lang['lpn_field_tank_minvol_tip']='水箱在最低水深时所容纳的水量，以长度单位的立方计，适用于底部为斜面或曲面的水箱；0 表示按水箱直径计算，容积曲线的优先级更高。';
+$ec_lang['lpn_field_tank_minvol_tip']='水箱在最小水深时所容纳的水量，以“容积”单位计，适用于底部为斜面或曲面的水箱；0 表示按水箱直径和最小水深计算，容积曲线的优先级更高。';
 $ec_lang['lpn_field_tank_overflow']='允许溢流';
 $ec_lang['lpn_field_tank_overflow_tip']='选择“是”，则水箱充满后多余的水会溢出，进水管保持开启。选择“否”，则水箱充满后关闭进水管。仅延时模拟使用此设置。';
 $ec_lang['lpn_popup_boxtitle_of']='属性：{asset}';
@@ -5356,3 +5356,158 @@ $ec_lang['lpn_velocity_warn_more']='⚠ 流速超过 {limit} 的其他管道：{
 $ec_lang['lpn_settings_velocity_limit']='流速警告限值';
 $ec_lang['lpn_settings_velocity_limit_tip']='超过此流速时，运行会报告流速最高的管道，以及另有多少条管道也超过该流速。留空则使用默认值。设为零则关闭该警告。';
 $ec_lang['lpn_diag_pda_pressure_gap']='EPANET 不接受这些压力驱动的需水量限值：所需压力必须比最小压力至少大 {limit}。';
+$ec_lang['u_gal']='加仑';
+$ec_lang['u_mgal']='百万加仑';
+$ec_lang['u_l']='升';
+$ec_lang['u_megaliter']='百万升';
+$ec_lang['lpn_tool_add_virtual']='虚拟管道';
+$ec_lang['lpn_tool_add_pumpplus']='水泵+';
+$ec_lang['lpn_tool_add_pumpplus_tip']='在一个位置添加水泵及其上游节点和下游节点。在地图上指定一个点，或指定一条管道将其断开，并把水泵放在断开处。';
+$ec_lang['lpn_mode_add_pumpplus']='模式：添加水泵+。在地图上指定一个点，以添加水泵及其上游和下游节点，或指定一条管道将其断开，并把水泵放在断开处。按 Escape 键或切换到“选择”模式即可停止。';
+$ec_lang['lpn_tool_add_valveplus']='阀门+';
+$ec_lang['lpn_tool_add_valveplus_tip']='在一个位置添加阀门及其上游节点和下游节点。在地图上指定一个点，或指定一条管道将其断开，并把阀门放在断开处。';
+$ec_lang['lpn_mode_add_valveplus']='模式：添加阀门+。在地图上指定一个点，以添加阀门及其上游和下游节点，或指定一条管道将其断开，并把阀门放在断开处。按 Escape 键或切换到“选择”模式即可停止。';
+$ec_lang['lpn_tool_add_well']='水井';
+$ec_lang['lpn_tool_add_well_tip']='在一个位置添加水井：含地下水水库、降深阀、水泵节点、水泵和出水节点。在地图上指定一个点，或指定一条管道将其断开，并把水井放在断开处。水井的说明和标记取自其出水节点，即与该水井共用 ID 的节点。';
+$ec_lang['lpn_mode_add_well']='模式：添加水井。在地图上指定一个点，以添加含地下水水库、降深阀、水泵节点、水泵和出水节点的水井，或指定一条管道将其断开，并把水井放在断开处。按 Escape 键或切换到“选择”模式即可停止。';
+$ec_lang['lpn_tool_add_welltank']='带水箱的水井';
+$ec_lang['lpn_tool_add_welltank_tip']='添加带水箱的水井：一口水井、一个三通和一个水箱，各在您指定的点，并由管道连接。水井的水泵可由水箱水位控制。先指定水井（在地图上指定，或指定一条管道将其断开），再指定三通，最后指定水箱。水井的说明和标记取自其出水节点，即与该水井共用 ID 的节点。';
+$ec_lang['lpn_mode_add_welltank']='模式：添加带水箱的水井。在地图上指定一个点放置水井，或指定一条管道将其断开，并把水井放在断开处。然后指定三通和水箱。按 Escape 键或切换到“选择”模式即可停止。';
+$ec_lang['lpn_tool_add_welltankp']='带压力罐的水井';
+$ec_lang['lpn_tool_add_welltankp_tip']='添加带压力罐的水井：一口水井、一个三通和一个气囊罐，各在您指定的点，并由管道连接。该罐立于地面，高程与水井相同。请给出开泵压力、停泵压力、空罐压力和罐容积。水井根据玻意耳定律生成该罐的容积曲线，并根据这些压力生成水泵控制规则。';
+$ec_lang['lpn_mode_add_welltankp']='模式：添加带压力罐的水井。在地图上指定一个点放置水井，或指定一条管道将其断开，并把水井放在断开处。然后指定三通和压力罐。按 Escape 键或切换到“选择”模式即可停止。';
+$ec_lang['lpn_welltankp_tank_prompt']='现在指定压力罐：在地图上指定一个点。按 Escape 键则只保留水井及其三通。';
+$ec_lang['lpn_welltankp_tank_refused']='压力罐是新建的。请在地图上指定一个点，不要指定已有的水箱。';
+$ec_lang['lpn_welltank_tee_prompt']='现在指定三通：一个节点、管道上的一个点，或水井自身所在的点。按 Escape 键则只保留水井。';
+$ec_lang['lpn_welltank_tank_prompt']='现在指定水箱：一个水箱或地图上的一个点。按 Escape 键则只保留水井及其三通。';
+$ec_lang['lpn_welltank_tee_refused']='三通必须是不属于其他组合件的节点。请重新指定三通。';
+$ec_lang['lpn_welltank_tank_refused']='水箱必须是不属于其他组合件的水箱。请重新指定水箱。';
+$ec_lang['lpn_field_well_static']='静水位高程';
+$ec_lang['lpn_field_well_static_tip']='静水位的高程，即水泵停止时的地下水面。地下水水库和水泵节点位于此高程。';
+$ec_lang['lpn_well_identity_tip']='水井的说明和标记取自其出水节点，即与该水井共用 ID 的节点。';
+$ec_lang['lpn_well_drawdown_valve']='降深阀';
+$ec_lang['lpn_well_drawdown_curve']='降深曲线';
+$ec_lang['lpn_well_drawdown_curve_tip']='“库”框中的曲线，给出各抽水流量下低于静水位高程的降深。它是水头损失曲线，并包含点 0, 0。';
+$ec_lang['lpn_well_pump_curve_tip']='“库”框中的曲线，给出水泵在各流量下所增加的水头，从抽水水位（静水位高程减去降深）起算。多台水泵可使用同一条曲线，在库中编辑它会同时更改所有这些水泵。';
+$ec_lang['lpn_assembly_explode_well_tip']='将其拆分为地下水水库、降深阀、阀门/水泵节点、水泵和出水节点，它们作为普通元件留在管网中。';
+$ec_lang['lpn_assembly_explode_welltank_tip']='将其拆分为地下水水库、降深阀、阀门/水泵节点、水泵、三通/连接节点、虚拟管道和水箱，它们作为普通元件留在管网中。';
+$ec_lang['lpn_tool_cycle_to']='再按一次可切换到 {forms}。';
+$ec_lang['lpn_assembly_up_head']='上游水头';
+$ec_lang['lpn_assembly_down_head']='下游水头';
+$ec_lang['lpn_assembly_explode']='拆分';
+$ec_lang['lpn_assembly_explode_tip']='将其拆分为两个节点和水泵，它们作为普通元件留在管网中。';
+$ec_lang['lpn_assembly_explode_valve_tip']='将其拆分为两个节点和阀门，它们作为普通元件留在管网中。';
+$ec_lang['lpn_tool_add_virtual_tip']='用虚拟管道连接两个节点，虚拟管道没有长度、容积、流速和水头损失。先选择起点节点，再选择终点节点。';
+$ec_lang['lpn_mode_add_virtual']='模式：添加虚拟管道。先选择起点节点，再选择终点节点，用一条没有长度、容积、流速和水头损失的管道将它们连接起来。在中间的空白处指定若干点可弯折管线，或按 Escape 键重新开始。切换到“选择”模式可更改或移动元件、标签和文字。';
+$ec_lang['lpn_field_virtual_tip']='虚拟管道的长度、容积、流动时间、流速和水头损失均为零。下面的管径、糙率、局部水头损失和长度不被使用。清除后即恢复为普通管道。';
+$ec_lang['lpn_field_virtual_length0']='虚拟管道（长度 = 0）';
+$ec_lang['lpn_pane_pasted_by_id']='已更新的行（{updated}）。已添加到管网的行（{created}）。';
+$ec_lang['lpn_pane_pasted_by_id_skipped']='已更新的行（{updated}）。已添加到管网的行（{created}）。未更改的单元格（{skipped}）。';
+$ec_lang['lpn_pane_paste_mix']='本次粘贴的行（{n}）。ID 已在表格中的行（{old}）：粘贴将替换这些行中的数值。ID 为新的行（{new}）：粘贴会把它们添加到表格底部。点击“粘贴”两者都执行。点击“取消”则不做任何更改。';
+$ec_lang['lpn_pane_paste_cols_past']='超出表格末尾的列（{n}）未粘贴。';
+$ec_lang['lpn_pane_paste_rows_past']='超出表格末尾的行（{n}）未粘贴。';
+$ec_lang['lpn_field_dem_follow']='跟随 DEM';
+$ec_lang['lpn_field_dem_follow_tip']='勾选后，放置或移动节点时以及每次打开项目时，地面高程都会根据 Mapbox DEM 更新。键入高程会清除“跟随 DEM”。';
+$ec_lang['lpn_field_tank_initvol']='初始容积';
+$ec_lang['lpn_popup_pressure_tank']='压力罐 {id}';
+$ec_lang['lpn_guide_lib_cset_term']='控制规则集';
+$ec_lang['lpn_guide_lib_cset_def']='<p>项目的控制规则和规则保存在控制规则集中。每个项目开始时有一个集，即第一个集。在“<strong>控制规则</strong>”和“<strong>规则</strong>”的顶部，“<strong>控制规则集</strong>”一行选择所显示和编辑的集。点击“<strong>新建集</strong>”得到一个空集，点击“<strong>复制集</strong>”得到所显示集的副本，这就是制作不同运行方式的方法。“<strong>重命名集</strong>”和“<strong>删除集</strong>”作用于所显示的集。第一个集可以重命名，但不能删除。</p><p>“<strong>水井</strong>”写入的水泵启停控制规则属于管网，因此适用于每个集，并以只读方式列在每个集中。运行使用哪个集，由“<strong>设置</strong>”、“<strong>水力计算</strong>”中的“<strong>控制规则集</strong>”设置决定。方案可以像任何设置一样给出自己的集，“<strong>覆盖值管理器</strong>”会将其列出。没有给出集的方案使用其所继承的方案的集，“基础”使用第一个集，除非它给出了另一个集。删除某个集会将其从每个给出它的方案中清除。一个 .inp 文件只含一个控制规则集，因此导出时写入打开的方案所使用的集，导入 .inp 文件时则将其控制规则放入第一个集。</p>';
+$ec_lang['lpn_guide_prop_virtual_term']='虚拟管道';
+$ec_lang['lpn_guide_prop_virtual_def']='<p>虚拟管道的长度、容积、流动时间、流速和水头损失均为零。当管道的“<strong>虚拟管道</strong>”框被勾选，或其“<strong>长度</strong>”为 0 时，该管道即为虚拟管道。此时“<strong>属性</strong>”显示“<strong>虚拟管道（长度 = 0）</strong>”。内置求解器将其视为直接连接，并报告其流速为 0。EPANET 不接受长度为 0 的管道，因此提供给 EPANET 和导出的 .inp 文件的是一条长 0.01 m 的替代管道，其管径为项目中最大普通管道的两倍（没有普通管道时为 1000 mm），并带有一条 ;VIRTUAL: 注释，使其在此处重新打开时仍为虚拟管道。普通 EPANET 会把这条替代管道读作一条短而粗的管道。</p>';
+$ec_lang['lpn_units_convert_q']='将输入值从 {old} 换算为 {new}？';
+$ec_lang['lpn_units_keep']='保留';
+$ec_lang['lpn_units_convert_note']='“换算”会将每个数字改写为新单位，并四舍五入到所给的“小数位数”；留空表示不四舍五入。“保留”使每个数字保持键入时的样子，并按新单位读取。“撤销”可恢复换算。';
+$ec_lang['lpn_units_convert_drawn']='管道长度、水箱直径和管壁系数保持键入时的数值，因为图纸采用“长度”单位。“保留”按钮会按新单位重新解读这些数字。若要将它们与图纸一并换算，请选择“文件”、“转换为”。';
+$ec_lang['lpn_units_length_stayed']='长度单位仍为 {unit}。';
+$ec_lang['lpn_field_pump_power']='水泵功率';
+$ec_lang['lpn_units_scn_settings']='在方案中被覆盖的设置';
+$ec_lang['lpn_units_zero_warn']='⚠ 有数值（{n}）将被换算为 0。';
+$ec_lang['lpn_morph_exploded']='更改类型已将 {ids} 拆分为普通元件，与“拆分”相同。“撤销”可恢复。';
+$ec_lang['lpn_assembly_exploded']='已将 {id} 拆分为普通元件。“撤销”可恢复。';
+$ec_lang['lpn_assembly_deleted']='已删除 {id}，连同 {parts}。“撤销”可恢复。';
+$ec_lang['lpn_edit_reverse']='反转方向';
+$ec_lang['lpn_reverse_off_tip']='请先选择管道、水泵或阀门。';
+$ec_lang['lpn_reverse_none']='请先至少选择一条管道、水泵或阀门。';
+$ec_lang['lpn_reverse_done']='已反转的连接线：{n}。';
+$ec_lang['lpn_reverse_cv']='止回阀现在允许水沿相反方向流动：{n}。';
+$ec_lang['lpn_reverse_skipped']='未反转：{n}（属于水泵+、阀门+ 或水井的一部分）。';
+$ec_lang['lpn_pick_chooser_label']='在此选择其中一个元件';
+$ec_lang['lpn_paste_skip_pattern']='未粘贴：{n}（该时间模式不在本项目中）。';
+$ec_lang['lpn_pgraph_which']='绘制哪个子元件的图形？';
+$ec_lang['lpn_wtg_export_lost_scenario']='方案 {ids} 未写入：{value}';
+$ec_lang['lpn_wtg_export_scn_root']='它是自成一体的“基础”，只写入“基础”的子方案。';
+$ec_lang['lpn_wtg_export_scn_nested']='只写入“基础”的子方案。';
+$ec_lang['lpn_wtg_export_scn_switching']='其水泵和控制规则的切换时间与“基础”不同，而文件只写明“基础”的切换时间表。';
+$ec_lang['lpn_wtg_export_scn_what_assets']='添加或移除的元件';
+$ec_lang['lpn_wtg_export_scn_what_demand_rows']='需水量的数量，或需水量时间模式';
+$ec_lang['lpn_wtg_export_scn_what_pv_elev']='水泵或阀门处的高程';
+$ec_lang['lpn_wtg_export_scn_what_file']='项目设置';
+$ec_lang['lpn_wtg_export_scn_what_other']='其他属性';
+$ec_lang['lpn_wtg_export_scn_unreadable']='无法读取其管网。';
+$ec_lang['lpn_wtg_export_scn_name']='其名称已被文件中的某个方案或备选方案使用。';
+$ec_lang['lpn_wtg_export_scn_layout']='模板文件中没有可供复制的行，因此无处写入。';
+$ec_lang['lpn_wtg_export_scn_unsupported']='它在若干属性上与“基础”不同，而此导出不写入这些属性：{value}。';
+$ec_lang['lpn_wtg_export_scn_rule']='只有当方案在管径、管道糙率、节点高程或节点需水量上与“基础”不同时，才会写入该方案。';
+$ec_lang['lpn_wtg_export_scn_autolength']='它更改了节点高程，随图纸变化的管道长度（{value}）也随之改变。请键入这些长度，才能写入此方案。';
+$ec_lang['lpn_wtg_export_scn_what_auto_length']='随图纸变化的管道长度';
+$ec_lang['lpn_wtg_export_holds_children']='它包含“基础”方案，以及作为“基础”子方案的方案（{n}）：{scenarios}。';
+$ec_lang['lpn_inp_drop_assembly']='文件将这些水泵与不存在的节点归为一组，因此该组未被恢复。其他节点和水泵已作为普通元件导入。';
+$ec_lang['lpn_inp_drop_assembly_id']='这些组与另一个组共用 ID，因此未被恢复。它们的节点和连接线已作为普通元件导入。';
+$ec_lang['lpn_inp_drop_assembly_kind']='这些组引用了不属于该组所需类型的元件，例如不是水泵的“水泵”或不是水箱的“水箱”，因此未被恢复。它们的节点和连接线作为普通元件保留。';
+$ec_lang['lpn_inp_drop_assembly_malformed']='这些 ;ASSEMBLY 行不是本页面所写出的形式，因此未据此恢复任何组。';
+$ec_lang['lpn_inp_drop_well_tank']='这些是带水箱的单点水井，本页面不再绘制这种形式。其水库、降深阀、水泵、三通、虚拟管道和水箱作为普通元件保留，其水泵控制规则作为普通控制规则保留。';
+$ec_lang['lpn_inp_drop_missing_default_pattern']='此文件的“Pattern”选项引用了文件中未定义的时间模式。EPANET 对未给出时间模式的需水量不应用任何时间模式，因此这些需水量是恒定的，本页面也是如此。';
+$ec_lang['lpn_settings_elev_source_follow']='使用“跟随 DEM”的 Mapbox DEM';
+$ec_lang['lpn_follow_kept']='这些节点未读取 Mapbox DEM，保留其高程：{ids}。';
+$ec_lang['lpn_follow_unavailable']='“跟随 DEM”需要地理项目和 Mapbox DEM，而此处无法使用。';
+$ec_lang['lpn_follow_opened']='由“跟随 DEM”根据 Mapbox DEM 更新的高程：{n}。';
+$ec_lang['lpn_pane_paste_units_asis']='单位不同的标题：{cols}。数字按键入的值处理，采用本项目的单位。';
+$ec_lang['lpn_pane_paste_refs_unknown']='不在本项目中的时间模式：{ids}。这些单元格保持不变。';
+$ec_lang['lpn_settings_control_set']='控制规则集';
+$ec_lang['lpn_settings_control_set_tip']='此方案运行的控制规则和规则。控制规则集在“库”的“控制规则”下创建。';
+$ec_lang['lpn_ctlset_new']='新建集';
+$ec_lang['lpn_ctlset_new_tip']='创建一个空的控制规则集。';
+$ec_lang['lpn_ctlset_new_prompt']='新控制规则集的名称。';
+$ec_lang['lpn_ctlset_copy']='复制集';
+$ec_lang['lpn_ctlset_copy_tip']='复制所显示的控制规则集，以便进行修改。';
+$ec_lang['lpn_ctlset_copy_prompt']='控制规则集 {name} 的副本的名称。';
+$ec_lang['lpn_ctlset_rename']='重命名集';
+$ec_lang['lpn_ctlset_rename_tip']='更改所显示控制规则集的名称。使用它的方案会随新名称更新。';
+$ec_lang['lpn_ctlset_rename_prompt']='控制规则集 {name} 的新名称。';
+$ec_lang['lpn_ctlset_delete']='删除集';
+$ec_lang['lpn_ctlset_delete_tip']='删除所显示的控制规则集及其控制规则和规则。';
+$ec_lang['lpn_ctlset_delete_first_tip']='第一个控制规则集不能删除。可以更改其名称。';
+$ec_lang['lpn_ctlset_delete_confirm']='要删除控制规则集 {name} 及其所含的控制规则和规则行（{n}）吗？';
+$ec_lang['lpn_ctlset_delete_users']='这些方案给出了该集，将改用它们所继承的集：{list}。';
+$ec_lang['lpn_ctlset_name_empty']='控制规则集需要一个名称。';
+$ec_lang['lpn_ctlset_name_taken']='已存在名为 {name} 的控制规则集。';
+$ec_lang['lpn_ctlset_import']='其他控制规则集';
+$ec_lang['lpn_ctlset_import_renamed']='已重命名，因为本项目已有同名的集：{names}。';
+$ec_lang['lpn_ctlset_runs_note']='打开的方案使用的是 {name}，而不是所显示的集。';
+$ec_lang['lpn_ctlset_load_renamed']='这些控制规则集与另一个集同名，因此已被重命名：{names}。';
+$ec_lang['lpn_ctlset_missing']='⚠ 没有名为 {name} 的控制规则集。运行所用的集是 {used}。';
+$ec_lang['lpn_ctlset_import_made']='文件中的第一个控制规则集名为 {name}。本项目没有该名称的集，因此它被作为新集导入。';
+$ec_lang['lpn_field_pump_power_kw']='功率 (kW)';
+$ec_lang['lpn_field_pump_power_hp']='功率 (hp)';
+$ec_lang['lpn_field_pump_power_tip']='水泵在任何流量下向水输送的恒定功率（EPANET 中水泵的 POWER 设置）。美国流量单位下为马力，其他情况为千瓦。水泵给出功率或水头曲线；输入其一会清除另一项。';
+$ec_lang['lpn_inp_drop_pump_power_invalid']='这些水泵给出的功率不是大于零的数。EPANET 不接受这样的文件。文本已按原样保留，在您给出功率或水头曲线之前，求解管网时会拒绝这些水泵。';
+$ec_lang['lpn_diag_pump_power_invalid']='这些水泵的功率不是大于零的数。请给出大于零的功率，或选择水头曲线：';
+$ec_lang['lpn_inp_drop_pump_power_curve']='这些水泵同时给出了功率和水头曲线。与 EPANET 一样，保留最后给出的一项，省略另一项。';
+$ec_lang['lpn_crit_nosupply']='失去供水';
+$ec_lang['lpn_diag_well_no_curve']='这些水井需要降深曲线和水泵水头曲线。请在每口水井的“属性”框中选择这两条曲线：';
+$ec_lang['lpn_diag_well_levels']='这些水井需要低于停泵水位的开泵水位，且两者都在水箱的最小水深和最大水深之间。请在每口水井的“属性”框中更正：';
+$ec_lang['lpn_field_well_pump_on']='低于此值开泵';
+$ec_lang['lpn_field_well_pump_on_tip']='水泵启动时所低于的水箱水深。两项均留空表示不自动控制。水井将此项和停泵水位写成水泵上的两条控制规则，显示在“库”框的“控制规则”下。';
+$ec_lang['lpn_field_well_pump_off']='高于此值停泵';
+$ec_lang['lpn_field_well_pump_off_tip']='水泵停止时所高于的水箱水深。它必须大于开泵水位，且两者都必须位于水箱的最小水深和最大水深之间。';
+$ec_lang['lpn_field_well_pt_on_tip']='水泵启动时所低于的表压。它作为压力水头（水罐的水位）存储在“库”框“控制规则”下的水泵控制规则中。';
+$ec_lang['lpn_field_well_pt_off_tip']='水泵停止时所高于的表压。它必须大于开泵压力。';
+$ec_lang['lpn_field_well_pt_empty']='空罐压力';
+$ec_lang['lpn_field_well_pt_empty_tip']='罐内不含水时气垫的表压，即预充压力。留空则为低于开泵压力 2 psi。';
+$ec_lang['lpn_field_well_pt_volume']='罐总容积';
+$ec_lang['lpn_field_well_pt_volume_tip']='压力罐的总容积，水和空气合计。初始罐容积为 20 加仑（2.7 立方英尺）或 76 升（0.076 立方米），是常见的单户家庭规格。水井根据此容积、各压力和玻意耳定律生成该罐的容积曲线，大气压取 14.7 psi。';
+$ec_lang['lpn_field_well_pt_on_head']='开泵压力水头';
+$ec_lang['lpn_field_well_pt_off_head']='停泵压力水头';
+$ec_lang['lpn_field_well_pt_head_tip']='以水头表示的开泵或停泵压力。它就是水罐的水位，用于触发水泵控制规则。';
+$ec_lang['lpn_tank_associated']='与水井 {id} 关联。请在那里更改容积和控制属性。';
+$ec_lang['lpn_diag_demand_pattern_refused']='这些节点引用了不存在的需水量时间模式。请在每个节点的“属性”框中选择库中的时间模式，或清除该时间模式：';
