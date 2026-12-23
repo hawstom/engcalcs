@@ -80,7 +80,7 @@
 //                   others are measured up from it, so a stated MinVol only moves the zero of the scale.
 //   tankvolume(), tankgrade(), interp()  hydraul.c, project.c -- level to volume and back by linear
 //                   interpolation on the curve, never extrapolating past either end; the curve stays in
-//                   the file's units (here metres and cubic metres, as js/lpn-epanet.js writes it).
+//                   the file's units (here meters and cubic meters, as js/lpn-epanet.js writes it).
 //   tankstatus()    hydstatus.c -- a full tank closes the link into it unless CanOverflow is set; an
 //                   overflowing tank at its maximum keeps taking the inflow, tanklevels() holds its
 //                   volume at Vmax, and the excess is the tank's reported inflow.
