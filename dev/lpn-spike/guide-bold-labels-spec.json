@@ -1319,7 +1319,10 @@
             },
             {
                 "key": "lpn_replace_prop",
-                "bold": 1
+                "bold": 1,
+                "plain": {
+                    "xref": 1
+                }
             },
             {
                 "key": "lpn_replace_value",

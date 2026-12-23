@@ -7057,6 +7057,14 @@
                 "lpn_wtg_export_t_asset_kind"
             ],
             "reason": "[--force] Sprint 1222 resynced all 129 CHANGED keys in 26 languages (reworded keys checked old vs new per language)"
+        },
+        {
+            "date": "2026-12-23",
+            "keys": [
+                "lpn_confirm_apply_prefix",
+                "lpn_guide_find_replace_def"
+            ],
+            "reason": "Post-sprint 1222 fix applied to all 27 languages: count in parentheses; one bold label"
         }
     ],
     "hashes": {
@@ -7459,7 +7467,7 @@
         "lpn_color_ramp_viridis": "6eeff89406ffc95509bde67233c8cac36c743999",
         "lpn_color_ramp_ylgnbu": "776f7669680e9ab9d3b1714ad8b9000e2304b8b3",
         "lpn_color_ranges_note": "b04206a3aebd693800464dbc6697e828aafdb668",
-        "lpn_confirm_apply_prefix": "09f1f3fa76d4826fccbe39650f03267d9e6c5909",
+        "lpn_confirm_apply_prefix": "b92edbd8df1f04b4b23baa850a9905e41fa384a0",
         "lpn_confirm_delete_network": "19a43898c1055408dcf24bb5342bf9fbda826458",
         "lpn_confirm_example": "a37dfb08ed3bcb4faae1781660bedfdd43f2465a",
         "lpn_confirm_restore_defaults": "ee1ad48cc2d727f7b518920d5e398a589da57e3a",
@@ -8541,7 +8549,7 @@
         "lpn_guide_find_notes_def": "47b2e3bd4c508bf2a412f5c88b8bc6b3d639feca",
         "lpn_guide_find_query_def": "81cad37ba872eab5281e10bfdc7e4b5ba793624b",
         "lpn_guide_find_query_term": "52690508d80f9805057fef9b63d10377ac897450",
-        "lpn_guide_find_replace_def": "9e562ed3250b8cb254af1af113acfd4ae965001a",
+        "lpn_guide_find_replace_def": "ed180ab6a5a458c307e16ae9062dc66bec126131",
         "lpn_guide_find_replace_term": "56b9b22e81ee83bc66041381180502f69fc55516",
         "lpn_guide_find_results_def": "f1bd9183fc2d051770063d48141c9a09dc7ec2a9",
         "lpn_guide_find_results_term": "2388ed3df6fc909eacece0f6e8669c46c7863ed3",

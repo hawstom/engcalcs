@@ -79913,7 +79913,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', '0').replace('{skipped}', String(skipped)));
 			return;
 		}
-		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename {n} elements so that their IDs start with {prefix}? Each one keeps the number at the end of its ID.')
+		askDialog({ kind: 'confirm', text: (pc.lpn_confirm_apply_prefix || 'Rename elements ({n}) so that their IDs start with {prefix}? Each one keeps the number at the end of its ID.')
 			.replace('{n}', String(plan.length)).replace('{prefix}', prefix) }, function (yes) {
 			if (!yes) { return; }
 			saveUndoSnapshot();

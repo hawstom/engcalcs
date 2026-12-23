@@ -69,7 +69,7 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/merge-1222 (`d77a222dd`) — adds no English strings
+### chore/merge-1222 (`328f3fa8f`) — adds no English strings
 
 ### chore/name-wording (`8ae6c2361`) — adds no English strings
 
@@ -148,7 +148,7 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### feat/theme-arcade (`086e2c247`) — adds no English strings
 
-### feat/theme-shape (`f60e1dfb8`) — adds no English strings
+### feat/theme-shape (`91274eb47`) — adds no English strings
 
 ### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
 
