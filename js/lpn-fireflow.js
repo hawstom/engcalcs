@@ -342,7 +342,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// `ctx.design`. The false comment nearly cost a reader the right answer to "which
 				// cells should a failing row blank" -- the answer is none, because a failing
 				// junction IS measured for what it would pull down.)*
-				if (ctx.design) { rec.effects = ctx.sideEffects(atReq.result, node.id, baseline); }
+				if (ctx.design) {
+					rec.effects = ctx.sideEffects(atReq.result, node.id, baseline);
+					// the elements left out at rest, counted again in THIS fire's own solve: a fire can slow a pipe or lift a pressure
+					rec.stillOut = ctx.restStill(atReq.result, node.id, baseline);
+				}
 
 				// **A FLOOR, WHEN THIS IS NOT THE FIRST STEP OF A WHOLE-RUN SWEEP.** The caller keeps
 				// each junction's lowest available flow from the steps already done; this step can only
@@ -573,7 +577,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			counts = { pass: 0, fail: 0, design: 0, error: 0 },
 			// Independent of `counts`: a junction may appear in BOTH fire and design. See the note
 			// at the increment.
-			modes = { fire: 0, design: 0, clean: 0 },
+			modes = { fire: 0, design: 0, clean: 0, strict: 0 },
 			totalSolves = 0,
 			stopped = false,
 			ctx,
@@ -655,6 +659,21 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return skip;
 		};
 
+		// How many of the elements `restBaseline` left out are still beyond their limit in this solve, the tested junction itself excepted.
+		ctx.restStill = function (result, testedId, skip) {
+			var n = 0, id, p, v;
+			if (!result || !skip) { return 0; }
+			for (id in skip.nodes) {
+				p = result.pressures ? result.pressures[id] : undefined;
+				if (id !== testedId && typeof p === 'number' && isFinite(p) && p < design.minPressure) { n++; }
+			}
+			for (id in skip.links) {
+				v = result.velocities ? result.velocities[id] : undefined;
+				if (typeof v === 'number' && isFinite(v) && v > design.maxVelocity) { n++; }
+			}
+			return n;
+		};
+
 		function record(rec) {
 			results.push(rec);
 			totalSolves += rec.solves || 0;
@@ -673,6 +692,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				&& !(rec.effects && (rec.effects.nodes.length || rec.effects.links.length))) {
 				modes.clean++;
 			}
+			if (contribution(rec).strict) { modes.strict++; }
 			if (opts.onProgress) {
 				opts.onProgress({ done: results.length, total: ids.length, id: rec.id, result: rec, modes: modes });
 			}
@@ -757,16 +777,19 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		var fire = rec.available === undefined || !(rec.available >= rec.required),
 			des = !!(rec.effects && (rec.effects.nodes.length || rec.effects.links.length));
 		return { fire: fire, design: des,
-			clean: rec.state !== STATES.ERROR && !fire && !des };
+			clean: rec.state !== STATES.ERROR && !fire && !des,
+			// clean, and no element left out as already beyond its limit with no fire is still beyond it in this fire's own solve
+			strict: rec.state !== STATES.ERROR && !fire && !des && !(rec.stillOut > 0) };
 	}
 	function summarize(results) {
-		var counts = { pass: 0, fail: 0, design: 0, error: 0 }, modes = { fire: 0, design: 0, clean: 0 };
+		var counts = { pass: 0, fail: 0, design: 0, error: 0 }, modes = { fire: 0, design: 0, clean: 0, strict: 0 };
 		results.forEach(function (r) {
 			var c = contribution(r);
 			counts[r.state]++;
 			if (c.fire) { modes.fire++; }
 			if (c.design) { modes.design++; }
 			if (c.clean) { modes.clean++; }
+			if (c.strict) { modes.strict++; }
 		});
 		return { counts: counts, modes: modes };
 	}
@@ -780,7 +803,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		var opts = options || {},
 			steps = opts.steps || [],
 			nJ = (opts.junctions || []).length,
-			worst = {}, order = [], floors = {}, limits = {}, limChecked = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0 },
+			worst = {}, order = [], floors = {}, limits = {}, limChecked = {}, strictDirty = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0, strict: 0 },
 			atRest = { nodes: {}, links: {} }, solves = 0, stopped = false, stepsDone = 0, residual, maxFlow, design = null, requested = nJ;
 
 		function bump(rec, sign) {
@@ -788,6 +811,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			if (c.fire) { modes.fire += sign; }
 			if (c.design) { modes.design += sign; }
 			if (c.clean) { modes.clean += sign; }
+			if (c.strict) { modes.strict += sign; }
 		}
 		function consider(r) {
 			var w = worst[r.id], replace = false, br, bw;
@@ -805,6 +829,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				designRec[r.id] = r;
 			}
 			if (r.limitChecked) { limChecked[r.id] = true; }
+			if (r.stillOut > 0) { strictDirty[r.id] = true; }
 			if (r.limit && (!limits[r.id] || r.limit.flow < limits[r.id].flow)) { limits[r.id] = r.limit; }
 			w = worst[r.id];
 			// a junction no open pipe reaches this step says nothing about the next: it is tested in full there
@@ -854,6 +879,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					if (lim && lim.flow < w.available) { w.limit = lim; } else { delete w.limit; }
 					w.limitChecked = true;
 				}
+				// an element left out at rest at ANY step that this junction's fire there did not clear keeps it out of the strict count
+				if (strictDirty[id] && !(w.stillOut > 0)) { w = Object.assign({}, w, { stillOut: 1 }); }
 				if (w.state === STATES.PASS && d && d !== w) {
 					c = {};
 					for (var k in w) { if (Object.prototype.hasOwnProperty.call(w, k)) { c[k] = w[k]; } }

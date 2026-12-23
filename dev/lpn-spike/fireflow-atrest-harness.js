@@ -1,19 +1,17 @@
-// WHAT NO FIRE IS COUNTED AGAINST, ON NET3, AND THE PASS COUNT UNDER THE STRICT RULE. Run with:
+// FIRE FLOW: WHAT NO FIRE IS COUNTED AGAINST, AND THE PASS COUNT UNDER THE STRICT RULE. Run with:
 //   node dev/lpn-spike/fireflow-atrest-harness.js
-// Net3 at 0:00 has junctions 10, 20, 40 and 50 below 20 psi with no fire drawn. The fire flow
-// summary says so, lists each with its no-fire pressure and the step, and gives the pass count with
-// them counted against every fire (the master rule's, 0 of 92). Also the Limited by tip and the
-// shared Copy HTML tip, read from pageConfig.
 //
-// Tom, 2026-09-25, on EPA's Net3: pump 10 is closed at 0:00 and its control opens it at 1:00,
-// yet the map, Properties and the Tables kept calling it closed; and fire flow's static pressure
-// at Junction 10 "never matches the map pressure, and it's always significantly lower". He also
-// asked that several selected hydrants each be tested.
-//
-// Everything here goes through the page's own doors: the gallery file opened the way a visitor
-// opens it, the Run through lpnTimeRunNow() and the real EPANET engine, the transport moved with
-// lpnTimeGoTo(), and the answers read from the same accessors the Properties box, the Tables pane
-// and the map read.
+// A junction already below the Lowest system pressure allowed (or a pipe already over the velocity
+// limit) with no fire drawn is not counted against any fire. This checks, on a small network built
+// here and on EPANET's Net3 at 0:00 (junctions 10, 20, 40 and 50 are below 20 psi at rest):
+//   1. the summary line that counts the passes with those elements counted against every fire
+//      (Net3: 0 of 92), and that count never exceeds the main pass count;
+//   2. an element fast at rest that a fire SLOWS is not charged to that fire (a synthetic solve
+//      slows one pipe when the fire is at B, so only B passes strictly);
+//   3. the note above the table lists each element with its no-fire reading and the time step;
+//   4. the Limited by tip and the shared Copy HTML tip are read from pageConfig, not an English
+//      fallback.
+// Copyright 2009 Thomas Gail Haws. GNU GPL v3 or later.
 
 const { ROOT, byId, setUnitSet, loadLoopedNetwork, warmEpanet } = require('./lpn-dom-stub.js');
 const PC = global.EngCalcs.pageConfig;
@@ -32,24 +30,12 @@ function check(ok, msg) {
 	if (!ok) { failures++; }
 }
 function head(t) { console.log('\n' + t); }
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const L = loadLoopedNetwork(
 	EXAMPLE_EXPORTS +
-	"\t\tgetDoc: function () { return doc; }, runSolve: runSolve,\n" +
-	"\t\tlastResult: function () { return lastSolveResult; },\n" +
-	"\t\tlinkById: linkById, nodeById: nodeById, effective: effective,\n" +
-	"\t\tlinkStatusText: linkStatusText, renderLinkFields: renderLinkFields,\n" +
-	"\t\tlinkClass: function (id) { return linkEls[id] ? (linkEls[id].line.getAttribute('class') || '') : null; },\n" +
-	"\t\tpaneTables: paneTables, paneCellText: paneCellText,\n" +
-	"\t\tcolorNodeValue: colorNodeValue,\n" +
-	"\t\tsetSelectionList: setSelectionList,\n" +
-	"\t\trunFireFlowSweep: runFireFlowSweep, rebuildFireFlowReport: rebuildFireFlowReport,\n" +
-	"\t\tfireFlowModel: function () { var m = assembleModel(); fireFlowAtFrame(m); return m; },\n" +
-	"\t\tengineFor: engineFor, assembleModel: assembleModel,\n" +
+	"\t\trunFireFlowSweep: runFireFlowSweep,\n" +
 	"\t\tsetAsk: function (k, v) { if (!fireFlowAsk) { fireFlowAsk = fireFlowDefaults(); } fireFlowAsk[k] = v; },\n" +
 	"\t\tffRun: function () { return fireFlowRun; },\n" +
-	"\t\tsetEngine: function (e) { settings.engine = e; },\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -59,7 +45,6 @@ const L = loadLoopedNetwork(
 );
 const EngCalcs = global.EngCalcs;
 
-
 function open(file) {
 	const saved = L.acceptImportedText(fs.readFileSync(ROOT + 'dev/water-network-examples/' + file, 'utf8'));
 	if (!saved) { throw new Error('did not open ' + file); }
@@ -67,7 +52,32 @@ function open(file) {
 }
 function textOf(e) { return (e.children || []).map(textOf).join('') + (e._text || ''); }
 function paras(e, out) { out = out || []; if (e._tag === 'p' || e.tagName === 'P') { out.push(textOf(e)); } (e.children || []).forEach((c) => paras(c, out)); return out; }
+
+// A reservoir feeding three junctions by three pipes. The solve is wrapped so that pipe PX runs at
+// 5 m/s with no fire (over the 3 m/s limit), stays there in a fire at A or C, and drops to 1 m/s
+// in a fire at B: a fire that slows a pipe already fast at rest.
+function synthetic() {
+	const gpm = EngCalcs.lpnFireFlowGpmToSI, psi = EngCalcs.lpnFireFlowPsiToHead;
+	const model = { method: 'hw', nodes: [{ id: 'R', type: 'reservoir', elev: 0, head: 60 }].concat(['A', 'B', 'C'].map((id) =>
+		({ id: id, type: 'junction', elev: 10, demand: gpm(10) }))),
+		links: ['A', 'B', 'C'].map((id) => ({ id: 'P' + id, type: 'pipe', from: 'R', to: id, length: 100, diameter: 0.2, roughness: 130, k: 0, status: 'open' }))
+			.concat([{ id: 'PX', type: 'pipe', from: 'R', to: 'A', length: 100, diameter: 0.2, roughness: 130, k: 0, status: 'open' }]) };
+	const solve = (m) => {
+		const r = EngCalcs.lpnSolve(m, { tol: 1e-12, maxIter: 400 });
+		const fireAt = m.nodes.filter((n) => n.type === 'junction' && n.demand > gpm(10) * 1.5).map((n) => n.id);
+		if (r && r.velocities) { r.velocities.PX = fireAt.length === 1 && fireAt[0] === 'B' ? 1 : 5; }
+		return r;
+	};
+	return EngCalcs.lpnFireFlowSweep(model, { solve: solve, junctions: ['A', 'B', 'C'], required: gpm(100), residual: psi(20),
+		design: { nodes: ['A', 'B', 'C'], links: ['PX'], minPressure: psi(5), maxVelocity: 3 }, yield: () => Promise.resolve() });
+}
 (async () => {
+	head('0. A pipe fast at rest that a fire slows is not charged to that fire');
+	const syn = await synthetic();
+	check(Object.keys(syn.atRest.links).join() === 'PX', 'PX is left out as already over the limit at rest');
+	check(syn.modes.clean === 3, 'all three junctions pass the plain way (' + JSON.stringify(syn.modes) + ')');
+	check(syn.modes.strict === 1 && syn.byId.B.stillOut === 0 && syn.byId.A.stillOut === 1 && syn.byId.C.stillOut === 1, 'only B passes strictly: its fire slows PX, A and C leave it fast (' + syn.modes.strict + ')');
+
 	setUnitSet('us'); L.buildLayers(); await warmEpanet();
 	open('Net3.lwn');
 	L.setAsk('scope', 'all');
@@ -75,6 +85,7 @@ function paras(e, out) { out = out || []; if (e._tag === 'p' || e.tagName === 'P
 	const set = L.ffRun(), P = paras(byId.lpn_ff_report);
 	const m = set.modes;
 	head('1. Net3, default settings');
+	check(m.strict === 0 && m.strict <= m.clean, 'the strict pass count is 0 and never above the main count');
 	check(set.results.length === 92 && m.clean === 85 && m.fire === 5, '92 junctions: 85 pass, 5 fail the fire flow (' + JSON.stringify(m) + ')');
 	check(Object.keys(set.atRest.nodes).sort().join() === '10,20,40,50' && !Object.keys(set.atRest.links).length, 'junctions 10, 20, 40, 50 are at rest below the limit, no pipes');
 	head('2. The strict count, said once');

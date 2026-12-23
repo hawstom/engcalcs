@@ -4408,7 +4408,7 @@ $ec_lang['lpn_full_step_label']='Time step';
 $ec_lang['lpn_full_download_csv']='Download CSV';
 $ec_lang['lpn_full_print']='Print report';
 $ec_lang['lpn_report_copy_html']='Copy HTML';
-$ec_lang['lpn_report_copy_html_tip']='Copies the table for pasting into a word processor, spreadsheet or e-mail as a formatted table. A plain text editor receives it as tab-separated text.';
+$ec_lang['lpn_report_copy_html_tip']='Copies the table for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives it as tab-separated text.';
 $ec_lang['lpn_full_col_time']='Time (hr)';
 $ec_lang['lpn_full_col_type']='Type';
 $ec_lang['lpn_heading_unit']='{label} ({unit})';
@@ -5082,12 +5082,12 @@ $ec_lang['lpn_ff_design_none']='With each tested junction’s fire flow drawn in
 $ec_lang['lpn_ff_atrest_nodes']='Junctions already below the Lowest system pressure allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.';
 $ec_lang['lpn_ff_atrest_links']='Pipes already above the Highest velocity allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.';
 $ec_lang['lpn_ff_atrest_at']='at {time}';
-$ec_lang['lpn_ff_atrest_worst']='at the worst reporting step';
+$ec_lang['lpn_ff_atrest_worst']='each at its own worst reporting step';
 $ec_lang['lpn_ff_atrest_step']='at the step tested';
 // The pass count under the strict rule, so a reviewer can reproduce it (Tom, 2026-12-22); said only when something was left out.
-$ec_lang['lpn_ff_summary_strict_nodes']='Counting the junctions already below the Lowest system pressure allowed with no fire drawn against every fire ({n}): {clean} pass.';
-$ec_lang['lpn_ff_summary_strict_links']='Counting the pipes already above the Highest velocity allowed with no fire drawn against every fire ({n}): {clean} pass.';
-$ec_lang['lpn_ff_summary_strict_both']='Counting the junctions and pipes already outside their limits with no fire drawn against every fire (junctions: {nodes}, pipes: {links}): {clean} pass.';
+$ec_lang['lpn_ff_summary_strict_nodes']='If the junctions already below the Lowest system pressure allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.';
+$ec_lang['lpn_ff_summary_strict_links']='If the pipes already above the Highest velocity allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.';
+$ec_lang['lpn_ff_summary_strict_both']='If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass.';
 $ec_lang['lpn_ff_design_off_note']='The effect on the rest of the system was not checked in this run.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,
