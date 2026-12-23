@@ -119,7 +119,6 @@
     "lpn_geojson_import_renamed_one": "One feature name cannot be used as a Shape ID. The Shape was given another ID and keeps its feature name: {list}.",
     "lpn_file_import_dxf_tip": "Read the points, lines, and polylines of an ASCII DXF file into this project as Shapes, with each layer name kept as a property. Other entities are counted and listed, not imported. The coordinates are read as the X and Y of this project, with no conversion.",
     "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
-    "lpn_survey_note_vertices": "Points that became pipe vertices: {detail}. A vertex keeps no name, elevation, or description.",
     "lpn_gis_wms_layers": "WMS layer names (comma separated)",
     "lpn_gis_err_layers": "Enter at least one WMS layer name.",
     "lpn_export_goes_scenario": "Exporting the scenario \"{scenario}\" to a unique file name."

@@ -949,7 +949,7 @@
 		// nothing printed underneath them: there is no line to point at.
 		else if (code === 'ambiguous-elev') { text = fill(PC.lpn_survey_note_ambiguous_elev || 'More than one column could be the elevation, so none of them was read.', d, ax, line); }
 		else if (code === 'header-unread') { text = fill(PC.lpn_survey_note_header_unread || 'The first line was skipped: it contains no column names this page knows.', d, ax, line); }
-		else if (code === 'vertices') { text = fill(PC.lpn_survey_note_vertices || 'Points that became pipe vertices: {detail}. A vertex keeps no name, elevation, or description.', d, ax, line); }
+		else if (code === 'vertices') { text = fill(PC.lpn_survey_note_vertices || 'Points that became pipe vertices: {detail}. A vertex keeps no ID, elevation, or description.', d, ax, line); }
 		else if (code === 'no-desc-column') { text = fill(PC.lpn_survey_note_no_desc || 'Field codes are on, but this file has no description column, so no codes were read.', d, ax, line); }
 		else if (code === 'blank-rows') { text = fill(PC.lpn_survey_note_blank_rows || 'Blank lines skipped: {detail}.', d, ax, line); }
 		return { text: text, raw: raw };
