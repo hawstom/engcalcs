@@ -521,6 +521,21 @@ function openNet1() {
 		ok('the intact network ran from 0:00 to 10:00 with the tank at its own start level', seen[0].level === 3 && seen[0].dur === 36000 && seen[0].patStart === 0, JSON.stringify(seen[0]));
 		ok('the outage case starts at 6:00 on the level the intact run had then (3 m less 0.5 m an hour for 6 hours = 0 m), lasts 4 hours, clock and pattern start moved on', seen[1].level === 0 && seen[1].dur === 14400 && seen[1].patStart === 21600 && seen[1].clock === 21600, JSON.stringify(seen[1]));
 		ok('a timed control before 6:00 is dropped and one after it counts from the start (8:00 becomes 2:00 = 7200 s)', seen[1].ctl === '7200', seen[1].ctl);
+		// Status and rules carried across the start: the pump was closed by 6:00 in the intact frames, and a rule that waits for
+		// SYSTEM TIME 8:00 must wait for 2:00 into the case.
+		const seen2 = [];
+		const eng2 = (m) => {
+			seen2.push({ status: (m.links.find((l) => l.id === 'RA') || {}).status, rule: m.rules && m.rules[0].clauses[0].valueText, ruleLate: m.rules && m.rules[1].clauses[0] });
+			const r = eng(m);
+			r.frames.forEach((f) => { f.statuses = { RA: 'closed', AB: 'open' }; });
+			return r;
+		};
+		const mkRule = (name, text, rel) => ({ name, ok: true, lines: [], nodes: [], links: [], clauses: [{ part: 'cond', ok: true, join: 'IF', object: 'SYSTEM', id: null, attr: 'TIME', rel: rel || '>=', kind: 'none', value: null, valueText: text }] });
+		const modelR = Object.assign({}, modelT, { rules: [mkRule('R1', '8:00'), mkRule('R2', '4', '<')] });
+		await E.lpnCriticalitySweep(modelR, { solve: eng2, links: ['AB'], minPressure: 0, outageHours: 2, startSeconds: 6 * 3600 });
+		ok('the pump begins the case in the status the intact run had at 6:00 (closed)', seen2[1].status === 'closed', JSON.stringify(seen2[1].status));
+		ok('a rule on SYSTEM TIME 8:00 becomes 2:00 into the case', seen2[1].rule === '2:00:00', seen2[1].rule);
+		ok('a rule that asks for TIME below 4:00 can no longer be true once 6:00 has passed: it becomes "below 0"', seen2[1].ruleLate.rel === '<' && seen2[1].ruleLate.valueText === '0:00:00', JSON.stringify(seen2[1].ruleLate));
 		const q2 = await win(0, 8 * 3600);
 		ok('blank duration: from 8:00 to the end of the simulation at 10:00 (3 steps), not extended', q2.window.end === 36000 && q2.byId.AB.run.steps === 3 && !q2.window.extended, JSON.stringify(q2.window));
 		const q3 = await win(5, 8 * 3600);

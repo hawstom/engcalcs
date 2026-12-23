@@ -277,7 +277,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// Null: the legacy reading, the judgement clipped to `outageHours` from the run's first frame.
 			start = (typeof opts.startSeconds === 'number' && isFinite(opts.startSeconds) && opts.startSeconds >= 0) ? opts.startSeconds : null,
 			windowEnd = Infinity,
-			startLevels = null,
+			startFrame = null,
 			simEnd = 0,
 			baseGood = null,
 			baseNoSupply = [],
@@ -349,7 +349,37 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		var windowed = start !== null || horizon !== Infinity;
 		// A copy of the model that begins at `T` seconds into the run: tanks start at the levels they had then, the
 		// pattern and clock starts move on by T, timed controls count from T, and the run lasts `dur` seconds.
-		function withTimes(m, T, dur, levels) {
+		// Hours as EPANET reads a time: 6, 6.5, 6:30 or 6:30:15 (a bare number is hours). NaN when it is anything else.
+		function hoursOfText(t) {
+			var w = String(t).trim(), a;
+			if (/^\d+(\.\d*)?$/.test(w)) { return +w; }
+			a = /^(\d+):(\d+)(?::(\d+))?$/.exec(w);
+			return a ? (+a[1] + (+a[2]) / 60 + (+(a[3] || 0)) / 3600) : NaN;
+		}
+		function clockText(sec) {
+			var h = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = Math.round(sec % 60);
+			return h + ':' + (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+		}
+		// A rule's SYSTEM TIME condition counts from the start of the run, so it moves back by T like a timed control.
+		// A moment already past reads as 0, and a "before" or "equal" test of a past moment can no longer be true.
+		function shiftRules(rules, T) {
+			return rules.map(function (r) {
+				if (!r || !Array.isArray(r.clauses)) { return r; }
+				return Object.assign({}, r, { clauses: r.clauses.map(function (c) {
+					var v, n;
+					if (!c || c.object !== 'SYSTEM' || c.attr !== 'TIME' || c.part !== 'cond') { return c; }
+					v = hoursOfText(c.valueText) * 3600;
+					if (!isFinite(v)) { return c; }
+					n = v - T;
+					if (n >= 0) { return Object.assign({}, c, { valueText: clockText(n) }); }
+					return /^(<|<=|=|BELOW|IS)$/.test(String(c.rel).toUpperCase())
+						? Object.assign({}, c, { rel: '<', valueText: '0:00:00' })
+						: Object.assign({}, c, { valueText: '0:00:00' });
+				}) });
+			});
+		}
+		function withTimes(m, T, dur, frame) {
+			var levels = frame && frame.levels;
 			var out = Object.assign({}, m), tm = Object.assign({}, m.time || {}), times = Object.assign({}, tm.times || {});
 			times.duration = dur;
 			if (T > 0) {
@@ -365,9 +395,23 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						return acc;
 					}, []);
 				}
+				if (Array.isArray(m.rules) && m.rules.length) { out.rules = shiftRules(m.rules, T); }
 				if (levels) {
 					out.nodes = m.nodes.map(function (n) {
 						return (n.type === 'tank' && typeof levels[n.id] === 'number') ? Object.assign({}, n, { level: levels[n.id] }) : n;
+					});
+				}
+				// Every pump and valve begins in the status the intact run had at T, which carries what an earlier control
+				// or rule did; a pump's speed too, where the engine reports it (the built-in solver does).
+				if (frame && (frame.statuses || frame.pumpSettings)) {
+					out.links = m.links.map(function (l) {
+						var st = frame.statuses ? frame.statuses[l.id] : undefined, sp = frame.pumpSettings ? frame.pumpSettings[l.id] : undefined, c = null;
+						if (l.status !== 'cv') {
+							if (st === 'closed' && l.status !== 'closed') { c = { status: 'closed' }; }
+							else if (st === 'open' && l.status === 'closed') { c = { status: 'open' }; }
+						}
+						if (l.type === 'pump' && typeof sp === 'number' && isFinite(sp) && typeof l.speed === 'number' && sp !== l.speed) { c = Object.assign(c || {}, { speed: sp }); }
+						return c ? Object.assign({}, l, c) : l;
 					});
 				}
 			}
@@ -385,12 +429,12 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					var f, i;
 					if (r && r.frames) {
 						for (i = 0; i < r.frames.length; i++) { if (r.frames[i].t <= T) { f = r.frames[i]; } }
-						if (f && f.levels) { startLevels = f.levels; }
+						if (f) { startFrame = f; }
 					}
 					return r;
 				});
 			}
-			m2 = withTimes(m, T, dur - T, startLevels);
+			m2 = withTimes(m, T, dur - T, startFrame);
 			return Promise.resolve(opts.solve(m2)).then(function (r) {
 				var out;
 				if (!r || !r.frames) { return r; }
