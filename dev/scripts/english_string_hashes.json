@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-11-01",
-    "count": 3377,
+    "count": 3536,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -6757,6 +6757,171 @@
                 "lpn_settings_viscosity_tip"
             ],
             "reason": "Sprint 1118b: all 26 translators read the current English against their language and resynced (he, ru, fr, hr, hi, fa edited; the rest already matched)"
+        },
+        {
+            "date": "2026-12-23",
+            "keys": [
+                "bpn_p_static",
+                "bpn_p_static_tip",
+                "bpn_pressure_static_high",
+                "bpn_pressure_static_high_short",
+                "lpn_assembly_deleted",
+                "lpn_assembly_down_head",
+                "lpn_assembly_explode",
+                "lpn_assembly_explode_tip",
+                "lpn_assembly_explode_valve_tip",
+                "lpn_assembly_explode_well_tip",
+                "lpn_assembly_explode_welltank_tip",
+                "lpn_assembly_exploded",
+                "lpn_assembly_up_head",
+                "lpn_crit_nosupply",
+                "lpn_ctlset_copy",
+                "lpn_ctlset_copy_prompt",
+                "lpn_ctlset_copy_tip",
+                "lpn_ctlset_delete",
+                "lpn_ctlset_delete_confirm",
+                "lpn_ctlset_delete_first_tip",
+                "lpn_ctlset_delete_tip",
+                "lpn_ctlset_delete_users",
+                "lpn_ctlset_import",
+                "lpn_ctlset_import_made",
+                "lpn_ctlset_import_renamed",
+                "lpn_ctlset_load_renamed",
+                "lpn_ctlset_missing",
+                "lpn_ctlset_name_empty",
+                "lpn_ctlset_name_taken",
+                "lpn_ctlset_new",
+                "lpn_ctlset_new_prompt",
+                "lpn_ctlset_new_tip",
+                "lpn_ctlset_rename",
+                "lpn_ctlset_rename_prompt",
+                "lpn_ctlset_rename_tip",
+                "lpn_ctlset_runs_note",
+                "lpn_diag_demand_pattern_refused",
+                "lpn_diag_pump_power_invalid",
+                "lpn_diag_well_levels",
+                "lpn_diag_well_no_curve",
+                "lpn_edit_reverse",
+                "lpn_field_dem_follow",
+                "lpn_field_dem_follow_tip",
+                "lpn_field_pump_power",
+                "lpn_field_pump_power_hp",
+                "lpn_field_pump_power_kw",
+                "lpn_field_pump_power_tip",
+                "lpn_field_tank_initvol",
+                "lpn_field_virtual_length0",
+                "lpn_field_virtual_tip",
+                "lpn_field_well_pt_empty",
+                "lpn_field_well_pt_empty_tip",
+                "lpn_field_well_pt_head_tip",
+                "lpn_field_well_pt_off_head",
+                "lpn_field_well_pt_off_tip",
+                "lpn_field_well_pt_on_head",
+                "lpn_field_well_pt_on_tip",
+                "lpn_field_well_pt_volume",
+                "lpn_field_well_pt_volume_tip",
+                "lpn_field_well_pump_off",
+                "lpn_field_well_pump_off_tip",
+                "lpn_field_well_pump_on",
+                "lpn_field_well_pump_on_tip",
+                "lpn_field_well_static",
+                "lpn_field_well_static_tip",
+                "lpn_follow_kept",
+                "lpn_follow_opened",
+                "lpn_follow_unavailable",
+                "lpn_guide_lib_cset_def",
+                "lpn_guide_lib_cset_term",
+                "lpn_guide_prop_virtual_def",
+                "lpn_guide_prop_virtual_term",
+                "lpn_inp_drop_assembly",
+                "lpn_inp_drop_assembly_id",
+                "lpn_inp_drop_assembly_kind",
+                "lpn_inp_drop_assembly_malformed",
+                "lpn_inp_drop_missing_default_pattern",
+                "lpn_inp_drop_pump_power_curve",
+                "lpn_inp_drop_pump_power_invalid",
+                "lpn_inp_drop_well_tank",
+                "lpn_mode_add_pumpplus",
+                "lpn_mode_add_valveplus",
+                "lpn_mode_add_virtual",
+                "lpn_mode_add_well",
+                "lpn_mode_add_welltank",
+                "lpn_mode_add_welltankp",
+                "lpn_morph_exploded",
+                "lpn_pane_paste_cols_past",
+                "lpn_pane_paste_mix",
+                "lpn_pane_paste_refs_unknown",
+                "lpn_pane_paste_rows_past",
+                "lpn_pane_paste_units_asis",
+                "lpn_pane_pasted_by_id",
+                "lpn_pane_pasted_by_id_skipped",
+                "lpn_paste_skip_pattern",
+                "lpn_pgraph_which",
+                "lpn_pick_chooser_label",
+                "lpn_popup_pressure_tank",
+                "lpn_reverse_cv",
+                "lpn_reverse_done",
+                "lpn_reverse_none",
+                "lpn_reverse_off_tip",
+                "lpn_reverse_skipped",
+                "lpn_settings_control_set",
+                "lpn_settings_control_set_tip",
+                "lpn_settings_elev_source_follow",
+                "lpn_tank_associated",
+                "lpn_tool_add_pumpplus",
+                "lpn_tool_add_pumpplus_tip",
+                "lpn_tool_add_valveplus",
+                "lpn_tool_add_valveplus_tip",
+                "lpn_tool_add_virtual",
+                "lpn_tool_add_virtual_tip",
+                "lpn_tool_add_well",
+                "lpn_tool_add_well_tip",
+                "lpn_tool_add_welltank",
+                "lpn_tool_add_welltank_tip",
+                "lpn_tool_add_welltankp",
+                "lpn_tool_add_welltankp_tip",
+                "lpn_tool_cycle_to",
+                "lpn_units_convert_drawn",
+                "lpn_units_convert_note",
+                "lpn_units_convert_q",
+                "lpn_units_keep",
+                "lpn_units_length_stayed",
+                "lpn_units_scn_settings",
+                "lpn_units_zero_warn",
+                "lpn_well_drawdown_curve",
+                "lpn_well_drawdown_curve_tip",
+                "lpn_well_drawdown_valve",
+                "lpn_well_identity_tip",
+                "lpn_well_pump_curve_tip",
+                "lpn_welltank_tank_prompt",
+                "lpn_welltank_tank_refused",
+                "lpn_welltank_tee_prompt",
+                "lpn_welltank_tee_refused",
+                "lpn_welltankp_tank_prompt",
+                "lpn_welltankp_tank_refused",
+                "lpn_wtg_export_holds_children",
+                "lpn_wtg_export_lost_scenario",
+                "lpn_wtg_export_scn_autolength",
+                "lpn_wtg_export_scn_layout",
+                "lpn_wtg_export_scn_name",
+                "lpn_wtg_export_scn_nested",
+                "lpn_wtg_export_scn_root",
+                "lpn_wtg_export_scn_rule",
+                "lpn_wtg_export_scn_switching",
+                "lpn_wtg_export_scn_unreadable",
+                "lpn_wtg_export_scn_unsupported",
+                "lpn_wtg_export_scn_what_assets",
+                "lpn_wtg_export_scn_what_auto_length",
+                "lpn_wtg_export_scn_what_demand_rows",
+                "lpn_wtg_export_scn_what_file",
+                "lpn_wtg_export_scn_what_other",
+                "lpn_wtg_export_scn_what_pv_elev",
+                "u_gal",
+                "u_l",
+                "u_megaliter",
+                "u_mgal"
+            ],
+            "reason": "[--baseline-new] translated by a completed sprint; folded into the manifest so a later English edit shows up as CHANGED"
         }
     ],
     "hashes": {
@@ -6796,6 +6961,10 @@
         "bpn_p_down_tip": "018fc99d1d9045271eb9db822f205b4896225920",
         "bpn_p_min": "f83853a49155e0a41b66a1a39ba33c8970e63e3a",
         "bpn_p_min_tip": "d9f636736d21a1275cc596389af25e8f5a632c5a",
+        "bpn_p_static": "26782323e73c36cf81c597bb1da8b605a3701e14",
+        "bpn_p_static_tip": "d4ffde528969812b8eb8d5477b4a369459df9c02",
+        "bpn_pressure_static_high": "fb60b4e8449a7bcd38f7d21e477c647454504b6f",
+        "bpn_pressure_static_high_short": "993d70a24c30c0c5c3b6015084821d15885c63f2",
         "bpn_pressure_warn": "874b15b162e83ae01b4dcf70c6854a08f3795d27",
         "bpn_pressure_warn_short": "a124947cbd2d1d92b47e027274c3269ff0c7a84b",
         "bpn_q_line": "dd318f7492991103447cfc8052c61e084bfe8038",
@@ -7021,6 +7190,15 @@
         "lpn_area_hint_window_start": "f795337a02f1b3b7516f8a09f1796288368f969a",
         "lpn_area_none": "de7e098bb9363d3497563b9ebb4b25a4576e25a8",
         "lpn_area_selected": "c3c1723d3cb2d03dad8229ef9c9a2b5c13d718f2",
+        "lpn_assembly_deleted": "d144189dc78a11472aac21c005c3219cc4795b5f",
+        "lpn_assembly_down_head": "1322aed289903444fe46c3b6fe6ac44bd414effe",
+        "lpn_assembly_explode": "9aef04a0fdbd3baafe24ae047fc641fa29702103",
+        "lpn_assembly_explode_tip": "9a8a397d33c7c4954b65e0cad3a1805a98ac1a02",
+        "lpn_assembly_explode_valve_tip": "6cc0cbbabbec6a0884f98c9515f1a405fb707776",
+        "lpn_assembly_explode_well_tip": "039065a85ad92d4d01846bf812f04b0162499ccf",
+        "lpn_assembly_explode_welltank_tip": "ec0dcfc3ebdb888433d4a7c02235c00fff831620",
+        "lpn_assembly_exploded": "56cdcbc2f85eec5ad4a0d31d41278748d6b91a8d",
+        "lpn_assembly_up_head": "a6cba4432d397c325bbf25bf3e03b09cc7cc8e3d",
         "lpn_backdrop_add": "61cc55aa0453184734c3fa0b621eda6fa874bd83",
         "lpn_backdrop_busy": "f6742e3fbeb962cfd3c34b9fb0c16845aceb6592",
         "lpn_backdrop_continue": "2e02623966f9391facf6eaefc8b079ed5b630bee",
@@ -7286,6 +7464,7 @@
         "lpn_crit_minpressure_tip": "20db3a2f6384bff67dce92ee82ba85fa1b4254a9",
         "lpn_crit_no_links": "390cdff7dac5069ac79d4525b6d2c210ba3dd453",
         "lpn_crit_no_selection": "18902c9862073c2a598539997048b2df742eac59",
+        "lpn_crit_nosupply": "673ec79e985cc9a7d76f80d85b1acd359019e994",
         "lpn_crit_run_note": "fb2b0aa4b265f396b3d013e4dbf11e47b319326f",
         "lpn_crit_scope": "bcf7b6421b575b83c34ef0b3543828ff25f738ca",
         "lpn_crit_scope_all": "9d44af3248c401c569a966b112d609b62eeb482f",
@@ -7316,6 +7495,28 @@
         "lpn_crs_unplaceable_mark": "c742e8815d9e5f9fe2edb3b0737b53eef7de545e",
         "lpn_crs_view": "dc1bac0d38317f34e3253544be338c1e7c5ee88d",
         "lpn_crs_view_tip": "346f4ca2535b2063c5e3b274efb05b83737af6c1",
+        "lpn_ctlset_copy": "7f5a49237e7630db95a3dfc8b2154189e4e82235",
+        "lpn_ctlset_copy_prompt": "2edf8b233369644b8a237dd89845e1bcc5bd38fd",
+        "lpn_ctlset_copy_tip": "8436137ca6a250cc6843d6251023f74b65366e22",
+        "lpn_ctlset_delete": "45fc82316d39b18bf9f4742b010768b346d2791c",
+        "lpn_ctlset_delete_confirm": "618c9a44a7e82ebbd936644dafdbc58ad18013c8",
+        "lpn_ctlset_delete_first_tip": "0bda28d9622fab1676166a996999c44e7f67a663",
+        "lpn_ctlset_delete_tip": "37a57a9646f0f4fd9938bf817df766841c4ee84a",
+        "lpn_ctlset_delete_users": "d2e64bb85ebb5cd73b94b8e6f4a596cb32896809",
+        "lpn_ctlset_import": "17bcd7436678e78f09680a6ae576bc4b7ad59ad8",
+        "lpn_ctlset_import_made": "6add5f93c260c60e84d7006ac9a1233b2836fdb6",
+        "lpn_ctlset_import_renamed": "c635398df1aae6ce0877d62c8953cc6b7476b7c6",
+        "lpn_ctlset_load_renamed": "9cfabf9704e0ef0091deb3a9e082df6fcf366b05",
+        "lpn_ctlset_missing": "2d1997dc1c75fcd4aa30c9fdd4b252a95711f365",
+        "lpn_ctlset_name_empty": "7b848da3105b7bd4dd4e072c3982606fa6c447ef",
+        "lpn_ctlset_name_taken": "a6acedd858027f01e6908efb93f89a1e5148e928",
+        "lpn_ctlset_new": "b17b1b3426d904708ddb1cf51b1cc0497431b96b",
+        "lpn_ctlset_new_prompt": "13bb9d3f0071be8fab6c266486810ec0354d8bc0",
+        "lpn_ctlset_new_tip": "671bc19c8fab83d58f5e412f3c438dd01ab40672",
+        "lpn_ctlset_rename": "2c4870ad0e32650d7eac7104bd00c36636303a18",
+        "lpn_ctlset_rename_prompt": "08bf3d777dd382310aad32aff7b7384970c56534",
+        "lpn_ctlset_rename_tip": "f3fe760b12110a734b514e7801f8efd3629fab5c",
+        "lpn_ctlset_runs_note": "f426707745cb56821c098a9d70d4ee242567f1e9",
         "lpn_ctx_edit_text": "6597b9e38708468a6ada223bbd324b34dd9b8d23",
         "lpn_ctx_reset_position": "9f6a8a5da40fde23f7e5ac67566b19714b118d24",
         "lpn_ctx_reset_position_off_tip": "1dd06633bfed0886094f8ad74f59abd32e58eaea",
@@ -7346,6 +7547,7 @@
         "lpn_diag_builtin_stopped_at": "ca0ade7e7bcef5d7bd096f1530837e038605eac0",
         "lpn_diag_control_refused": "74748c389c2899629c22153a6bc2ab4907f7b264",
         "lpn_diag_dangling_link": "3e707f064fe4a646d36fefce9ca038ef743be5f6",
+        "lpn_diag_demand_pattern_refused": "b84624651695ca3a4fc130892a043672635d19cf",
         "lpn_diag_energy_refused": "5c70877c38268354c4110c716dc4af6d8cf7f173",
         "lpn_diag_gpv_curve_order": "7c04e8009f7e8b4d744cb117a7e6a680f8cc2183",
         "lpn_diag_no_fixed_head": "db0f2f80d2029f28447b4f0bfc931dc32e18e8b8",
@@ -7355,6 +7557,7 @@
         "lpn_diag_not_converged_trials": "3dc4d15aacde0500578a4163bfffdb31ae317739",
         "lpn_diag_pda_pressure_gap": "05248f13a4ff138db298da7684992b102323cc7c",
         "lpn_diag_pda_pressures": "7400b020caeb54c651f793fa38655345276bda59",
+        "lpn_diag_pump_power_invalid": "90983d3df6ffbbfc64311771c7d7f3196c2542e9",
         "lpn_diag_quality_refused": "386e6c54351339b9bd3b7342f2b39a26f0082765",
         "lpn_diag_rule_step_refused": "9a2fed7042d60eeca5425c089cc74f42f26a7aec",
         "lpn_diag_rules_refused": "350da7605483a33a2e802c173ca2f5f5849462e8",
@@ -7364,6 +7567,8 @@
         "lpn_diag_unreachable": "47ac0fa90c300d4af6030cbe9d66684201016f97",
         "lpn_diag_valve_conflict": "dae9e3d4836df50df959a8545af2f2e1ceb4fea5",
         "lpn_diag_valve_on_fixed_head": "ca4afb96939b4b294b11a1a01010c4afb1a43d78",
+        "lpn_diag_well_levels": "6dd2ee3a1ee37b97147b62f0a62874da1c3dc3f2",
+        "lpn_diag_well_no_curve": "2d84f7b76839bfc7a4faace49888f75b14d5a745",
         "lpn_dialog_ok": "9ce3bd4224c8c1780db56b4125ecf3f24bf748b7",
         "lpn_dock_autohide": "1324b5e5830c7095ad383f315048178acda018fb",
         "lpn_dock_float": "64435fd82de7b1d614dfb9844848a48b14c6cd2c",
@@ -7499,6 +7704,7 @@
         "lpn_edit_delete_network": "54a5ed21b23a4160bde2d86b22750824c8ee6b16",
         "lpn_edit_fittings": "afd87b2c9cec8adfd967e7603720998a786397bd",
         "lpn_edit_pipetypes": "7d4b7c428eb86e63c52bfbb13c27b88b9d96635f",
+        "lpn_edit_reverse": "c5dbffb3ee97626c2f90254ad4db9a7798121d5d",
         "lpn_elev_dem_none": "550a10f0d44b34b3f49cc073117b7c4d611bfb70",
         "lpn_elev_dem_said": "a6abd268190628ba72136e5ef9f7f3cc99d27a30",
         "lpn_elev_dem_sample": "a7898467ff2a1ea8cac1bb94c411974b95caed16",
@@ -7709,6 +7915,8 @@
         "lpn_field_coord_tip": "5dbf87bfe2c61a820c161d0761f88536544f36e2",
         "lpn_field_cv_short": "cc5bfa51b333398960b29e3a84a19c05a6c9608d",
         "lpn_field_cv_tip": "2aab4efd89837f9ad5df883e94d7d790b62efc4b",
+        "lpn_field_dem_follow": "2801191c6e4340ce7644abf9278c8e64f3c62004",
+        "lpn_field_dem_follow_tip": "e34ac90e12ba3a914eceb8cd07952fb172f3543e",
         "lpn_field_demand_pattern": "6462eca1e16244ec2bf0210e3fffb44b7d8e5bdc",
         "lpn_field_desc": "55f8ebc805e65b5b71ddafdae390e3be2bcd69af",
         "lpn_field_diameter": "8314fd7f3668393803a7ab4d1434731a5b296c40",
@@ -7754,6 +7962,10 @@
         "lpn_field_northing_abbr": "b51a60734da64be0e618bacbea2865a8a7dcd669",
         "lpn_field_pipetype": "f1bb418f0eb5967ca93575394d768449fcf420e5",
         "lpn_field_pipetype_tip": "c10ab4083c04ac984d91e1fac6d8a4a6cd96c3e8",
+        "lpn_field_pump_power": "6295c0c0f732942938e90b0346559e43a81a808a",
+        "lpn_field_pump_power_hp": "d5fd602f76a492611338cba1c0a37145eedaf8b8",
+        "lpn_field_pump_power_kw": "a70540be0c0c24c5b7e750ab02016986814ce1c3",
+        "lpn_field_pump_power_tip": "198a75654b6a7f159c6f759b9f9f8b219218cfed",
         "lpn_field_pump_speed": "e1931659f5d413c03265e42aa1e1005ea21f8462",
         "lpn_field_pump_speed_tip": "4af8c899b104798c82c585e57efe9b8a1b2a94cd",
         "lpn_field_roughness": "739872ac999742e4fd6353b653f29608ebfd0710",
@@ -7766,6 +7978,7 @@
         "lpn_field_tank_base_elev_tip": "df9fe0118d7969a869eb59d2998936837a190dc1",
         "lpn_field_tank_diameter": "d7b3a67283171012d47bb726872af8e9473eb526",
         "lpn_field_tank_diameter_tip": "b978e0a647b3fd981a6a7a911ff0126f709e561b",
+        "lpn_field_tank_initvol": "ba4d7bc4747d2c779ce3766a011665b15d2c0952",
         "lpn_field_tank_level": "253f95edfff1b86f5f02965c476067cdd288f666",
         "lpn_field_tank_level_short": "7861e0de72d77a76dad022dbf74fc25f81034e28",
         "lpn_field_tank_level_short_tip": "85b0fbc2ffafc8b2011797d91644c6ecbd87dde0",
@@ -7816,6 +8029,23 @@
         "lpn_field_valve_setting_pressure_tip": "8db16e7991f2c9007e1738f0bc89e5e0af2a0b5c",
         "lpn_field_valve_type": "83f6f906aa5ec1ed9a453fbc2a8e076c5bbe0002",
         "lpn_field_valve_type_tip": "596a8f7b11d517b6e696705073e3fc0e8bad1108",
+        "lpn_field_virtual_length0": "fa6e0102bf07c899027477686f63fcc9c3c8b7fc",
+        "lpn_field_virtual_tip": "f11d133c61b08153d9723ebd0a38392fe3919a9f",
+        "lpn_field_well_pt_empty": "5a03687e27a48a5b7356a8c4f59b2c10297b8ac5",
+        "lpn_field_well_pt_empty_tip": "70d4babcd91c43e0b351a2011450ba169ea29785",
+        "lpn_field_well_pt_head_tip": "d3f206e40048ef2c75d3b7880b1d5c55c91b1871",
+        "lpn_field_well_pt_off_head": "a137c6431602c0c14bf62d2bceeaffb6dde5258f",
+        "lpn_field_well_pt_off_tip": "4433b70a20f62d4c3235f0ddf5dc94ca6ac046c5",
+        "lpn_field_well_pt_on_head": "1e60d57444448eb6c4c1e2ee4aa150d039a46606",
+        "lpn_field_well_pt_on_tip": "1efc1906d72970a50c1a986da7003e015a6340b7",
+        "lpn_field_well_pt_volume": "41abe3c25fd62ce56f1271c0f8fb026d81b82b83",
+        "lpn_field_well_pt_volume_tip": "9da86419c6fff08497ef9d9e0a9a8d9626fb135a",
+        "lpn_field_well_pump_off": "97928c5cc7549d134a8ab8c8c2c674b207afb9cf",
+        "lpn_field_well_pump_off_tip": "ad18cc82066c7ecb6fd9a23cb5ba0811061547c6",
+        "lpn_field_well_pump_on": "81ddea8f7bff137f3b9a888706602fd95c3146b4",
+        "lpn_field_well_pump_on_tip": "caf710a1b64ce9bc98e57f4cd52abec3d37b06a0",
+        "lpn_field_well_static": "63ea51431d37490d1b952f6c9e2382461675505c",
+        "lpn_field_well_static_tip": "19bc229906f923e42171d467ccd43d067b0d7188",
         "lpn_field_x": "c032adc1ff629c9b66f22749ad667e6beadf144b",
         "lpn_field_y": "23eb4d3f4155395a74e9d534f97ff4c1908f5aac",
         "lpn_file_changed_elsewhere": "93e60ec8f7234cfdbe4a52e55bdc7dbc396edf7a",
@@ -7951,6 +8181,9 @@
         "lpn_fitting_tee_run": "8f87a3ae1107517ca5abeb0bb217b04edf288cd7",
         "lpn_fitting_total": "27c2822089b223d29d6b92410ab784e0f1db5d5b",
         "lpn_fittings_none": "ec1ddb13d4a952063b4e36ee5f18b9c4f82ed543",
+        "lpn_follow_kept": "c715b11293b6f8a1326c716ba95067113b978e53",
+        "lpn_follow_opened": "347fee00b583e6401e946e1738cb2b3dac97083b",
+        "lpn_follow_unavailable": "b9bcccc128c1ca8e160179a525cbaa63cfbfbd6b",
         "lpn_freq_axis_percent": "825f972465f35b56c1f66781f7582e17ab71e22d",
         "lpn_freq_menu": "89836a870e44fb467d13116254b39e2482f5cdf1",
         "lpn_freq_none": "76213bc7a420a8066d8a06a82d38823867b713c2",
@@ -8183,6 +8416,8 @@
         "lpn_guide_how_popup": "ca6daa3e6a1f410c7c9480cd7dfce4be6081a9ed",
         "lpn_guide_keys_def": "743366dc09422061e51935c7929da37a836cb6d5",
         "lpn_guide_keys_term": "492b1a791405840195fd20f3db6581a9e4d42f1c",
+        "lpn_guide_lib_cset_def": "b959e090cb69576dd3493441e30f8172035baa88",
+        "lpn_guide_lib_cset_term": "0960aeae079ec7a7320eda8561e56c746c2da80b",
         "lpn_guide_lib_ctl_def": "865dfd631cec93af9439bbc0d6b6cf040493bd3a",
         "lpn_guide_lib_ctl_term": "1e06de606e5123e8571477e26728f2149831fb4e",
         "lpn_guide_lib_example_def": "a9493329dcfcd895f12409232b563ce3b815b646",
@@ -8227,6 +8462,8 @@
         "lpn_guide_prop_open_term": "64256b2cdf7adc4d239781418b258cedef439091",
         "lpn_guide_prop_scn_def": "d5c14d76448d6aca70f19fc73736c4baca6cf38c",
         "lpn_guide_prop_scn_term": "97f696a350c5fe3c7e2f734f001e3a26e344fadc",
+        "lpn_guide_prop_virtual_def": "ec7bc4b8330fdc73e81e78cf7e48bdda0c047a44",
+        "lpn_guide_prop_virtual_term": "6e5107946aa0df54b3b243931cbf1a16ca3b9317",
         "lpn_guide_rail_hide": "18c436da80f26630c3cbd6213841b5496b80612c",
         "lpn_guide_rail_show": "0d66dcc281f7ece2fea4946ad11bf178de894c91",
         "lpn_guide_rr_example_def": "405de9f2ef4f1c4e23920e7190dbb708d1a2c04e",
@@ -8324,6 +8561,10 @@
         "lpn_inp_backdrop_attached_other": "db2664ff96d4c7a1c01ac5cc92d84f75427ecf9d",
         "lpn_inp_bad_file": "4c44d8c2fd5a6162a15695b4f671d271f01cd3c3",
         "lpn_inp_drop_anchor_missing": "1aec59fae090a5a3af46496f9171c7799879009a",
+        "lpn_inp_drop_assembly": "34f94b17bdaf66e76a797834b88eef88c6ec264c",
+        "lpn_inp_drop_assembly_id": "d81ab071d6a3c57c9abb4875bf9ffc51bb417a3b",
+        "lpn_inp_drop_assembly_kind": "5310bc51714dfbfc7e7c245aa440fe14b37c867c",
+        "lpn_inp_drop_assembly_malformed": "e420dba86c5b30bd68da28949c21e273504f9ba1",
         "lpn_inp_drop_backdrop": "94e5a8aa28dfe204309465c4d1fe0c39dd33c6ff",
         "lpn_inp_drop_comments": "9ac5caf634d700e00ff6505871df8f913f4446ff",
         "lpn_inp_drop_control_comments": "330701e39126be62387fb3482c0c0da29167ca2d",
@@ -8342,10 +8583,13 @@
         "lpn_inp_drop_gpv_curve": "15e73f9f83fad332d50c0cb4dd6d8e15fc672071",
         "lpn_inp_drop_head_pattern": "61e4da9e3855c198d8fd12af69344492194b3346",
         "lpn_inp_drop_headloss": "dac262e212cf2a4953e2884a82154ddf7f565d7e",
+        "lpn_inp_drop_missing_default_pattern": "5714cac2dc381e76b1ae6b20f69bfed09cc50f6e",
         "lpn_inp_drop_net_options": "a66cfe0bae0dbe632ea2d192d4552f24fd09369a",
         "lpn_inp_drop_other_options": "ce4331153ea32e205034738833ac9ec5015d09bd",
         "lpn_inp_drop_patterns": "2023ec860a58a38523522c27a8584810ee33837e",
         "lpn_inp_drop_pressure_unit": "e97ea2dfdd993e5f3f4f60b932babe790d8af19d",
+        "lpn_inp_drop_pump_power_curve": "9dd548814b95fccadeb4175fea395ec5ba79d1d0",
+        "lpn_inp_drop_pump_power_invalid": "ce140d8509a552f699315e211c33d94408b48529",
         "lpn_inp_drop_pump_speed": "9ed560116830e6d68418e5149383f1b3d5d318e8",
         "lpn_inp_drop_quality": "e7408141ab44188aa2d1696ba7a7bb55be926a84",
         "lpn_inp_drop_quality_options": "bc1077ac6e9ead437fd1bae600eda5bd23050398",
@@ -8360,6 +8604,7 @@
         "lpn_inp_drop_units": "e2ae4812128f0acc13e322910ad497811d995755",
         "lpn_inp_drop_valve": "54b47e1faae48670561521831352cac72e42e827",
         "lpn_inp_drop_valve_active": "05585a5b9687f7faf3795cb933bbb267d07709a1",
+        "lpn_inp_drop_well_tank": "f46fac0da8564c82bc5240ed29f00e0018831ea7",
         "lpn_inp_dup_and": "4f413364b490793f121a5a95d48bf83ba3b39b30",
         "lpn_inp_dup_comma": "d3bc9a378daaa1dddba1b19c1aa641d3e9683c46",
         "lpn_inp_dup_curve_entry": "d309e59056f0b4bd7f17e932bd042914e7927b3b",
@@ -8633,15 +8878,22 @@
         "lpn_mode_add_meter": "e974c8a5969fcf7457ad45cacf41881b773aab92",
         "lpn_mode_add_pipe": "99d1f8dd0e6b3ccd1167ad375e5195a4f4bbbe02",
         "lpn_mode_add_pump": "2897bddd1c21431396c33487b095dcdae4b35854",
+        "lpn_mode_add_pumpplus": "648268c79570de68a7fab6adc2e19df0db61f0bf",
         "lpn_mode_add_reservoir": "4e3f00eae23384896812cda32b73ab665a53fd6c",
         "lpn_mode_add_shape": "cd6d7f1facd925200b777f49034aaa6406b3af7c",
         "lpn_mode_add_tank": "2b707da3d5a8eed16d2a5c44a50f1a98118205ca",
         "lpn_mode_add_text": "f2f7b0e2bcdf1dc84ab7ff29b1134d7405dc79ee",
         "lpn_mode_add_valve": "1dfb0310087ba90a4cd0900934a1d27dc6d1df58",
+        "lpn_mode_add_valveplus": "ee831601bdea1909d01dd7ba1bac5c2472f734dd",
+        "lpn_mode_add_virtual": "f9e02e4a6120c1244bd3b3650cc12acde5208f31",
+        "lpn_mode_add_well": "8fb56bf65a76ab08f92bf0cc5dc4115dc2569ef2",
+        "lpn_mode_add_welltank": "969931839067d60fb6a70440ac436e458f708674",
+        "lpn_mode_add_welltankp": "664bf2d1460df9c735835c3ebb2a597a98d9d8e0",
         "lpn_mode_delete": "a14528e197c91241534c7e8fb38e1c5c7d9bb56f",
         "lpn_mode_select": "23c5299f790bfec04b9deddfcc0790d28b60b731",
         "lpn_mode_vertices": "8298c93b26c27d3c742f8a9cbe0c0bd62c960c9e",
         "lpn_mode_zoom_window": "3778cfeba9d6f45e1ad0c14fdd109a7631a657db",
+        "lpn_morph_exploded": "1ad9af57cbae6a70b10c55d2cd7aa860f5363f28",
         "lpn_morph_menu": "a97d869780087909061b60d507e5e585659aea03",
         "lpn_morph_ok": "a97d869780087909061b60d507e5e585659aea03",
         "lpn_morph_other_kind": "243a4e701419887c5e8687ecd5165ac7eeec6a3c",
@@ -8782,12 +9034,14 @@
         "lpn_pane_paste_armed": "4fa28b6e4ec9edd3af2dfb677059c84286ece16a",
         "lpn_pane_paste_bad_cell": "409b4e6a9356b8b539d2e6e25a7fa522079715d6",
         "lpn_pane_paste_bad_id": "e51f72975b6dc1e485e94676b870e23257c07379",
+        "lpn_pane_paste_cols_past": "f9f0fc69f645f3b7766a5b319337eaa5ea4dce59",
         "lpn_pane_paste_customer_no_position": "346fc4b7ee7d3c5a9ac438a6c4bb55d1f27c77e0",
         "lpn_pane_paste_customer_node_no_pipe": "b1d1cc9200c9e1ff938b14df24789435df2dabb9",
         "lpn_pane_paste_here": "aad527e42c14c39f23ae5261e04cb8a09dd28078",
         "lpn_pane_paste_id_taken": "0c391a83bd73fe9db41b1d7ee9cf4f1c1dbdbc93",
         "lpn_pane_paste_id_twice": "0243c60fbaa046aa37c65abf0314273c36a86fa5",
         "lpn_pane_paste_ids_differ": "b9b36595ede4ff6c971de1a6912a3c49eb5a4b0f",
+        "lpn_pane_paste_mix": "19db730d06cacfe5a632733ffbffec3c21703d3d",
         "lpn_pane_paste_more": "daa4370f69195434bc8c997044a77ef156af0233",
         "lpn_pane_paste_no_anchor": "2815d4e61b632eaa7b509d45e368bf184c255a49",
         "lpn_pane_paste_no_customer_node": "902aaf99dd18f9105c0a454d31f5bab55ac1aa1f",
@@ -8801,14 +9055,19 @@
         "lpn_pane_paste_overflow_add": "1084e6d2c5093a68a8b0c2429f087589e5365070",
         "lpn_pane_paste_overflow_bad": "171e81bba2723b4366dad5a28be60648b3719414",
         "lpn_pane_paste_overflow_fit": "66b606870b10ccce04a001ec9a0c97d5a7a5f64d",
+        "lpn_pane_paste_refs_unknown": "f1ed51414241c1797630794f3f2d53a2e23a0189",
         "lpn_pane_paste_refused": "b0ba9a2ab0a855a6955a20f48f44cedfebad33f0",
+        "lpn_pane_paste_rows_past": "a0eb0b87e6c5615935d578194e85c6f9191da1a6",
         "lpn_pane_paste_same_ends": "3d92fe0135979e9f0e75f85717b8be0c851c6420",
         "lpn_pane_paste_shape_bad_points": "51ae4445d930adb257c121604e52988879fa879b",
         "lpn_pane_paste_shape_closed_few": "f2126d5a7ca3c3666a68a4c89831ccf30391c16a",
         "lpn_pane_paste_shape_no_points": "60142d2d76b9309c3ffa2a6c6266f5851b5a0d81",
         "lpn_pane_paste_text_no_position": "c6dd94bfefaa069b8c371477aa2837deb97da24c",
         "lpn_pane_paste_text_no_words": "e6a0f66254423a450d5a94a038fddc763822c7b9",
+        "lpn_pane_paste_units_asis": "b3b1f34b806b88a118749c6015357b36a19aa37a",
         "lpn_pane_pasted": "5bfcafd382a2601df88719683f2d467e86b0b951",
+        "lpn_pane_pasted_by_id": "a0d3856141c07f6e81fe339cfe9c91b343340e47",
+        "lpn_pane_pasted_by_id_skipped": "642997e8272e9c32fc87cecf164eef1d239cbb1c",
         "lpn_pane_pasted_overrides": "1f9ee7f843bc6f9ab1a060fc99bdd98dd8ba1e80",
         "lpn_pane_pasted_rows": "013b364c2d7545c1bad375abfba0ab31ae397df4",
         "lpn_pane_pasted_rows_skipped": "04388a5060a217d89138227a64e71d4a481c0338",
@@ -8853,16 +9112,20 @@
         "lpn_paste_props_off_none": "f2b8a6ae7ed33c5ef3d65c3537fdc16cd9d292fb",
         "lpn_paste_props_off_select": "1ac758fa19c2d26d4b5da6143b3fa5b891164d1a",
         "lpn_paste_skip_breakdown": "788341c7765811d21f27b1dc972849459d62672f",
+        "lpn_paste_skip_pattern": "441c9ea89d5f5c2d70c5b3c2ccd2380796e0e272",
         "lpn_paste_skip_valve": "e0bf44fe3e25103ca8e40a072a15a58513469b42",
         "lpn_pda_deficit_note": "2656dff6a803674b5e86170bc20c7eaebf2ea775",
         "lpn_pgraph_none": "35c19cea9f08df3d55c81325759305a651ed7d07",
         "lpn_pgraph_source_share_from": "e0ecc19c6ea5ec330188b9ff4fc9523269d931e4",
+        "lpn_pgraph_which": "27f36d1838751b8d89d06dbb13f85bee4b909eeb",
+        "lpn_pick_chooser_label": "1eb275916bdf2de48ab7d2804e0efc792c390964",
         "lpn_pipetype_detach": "50e1884e26e70bce848ff8f8a11fef32079a33a8",
         "lpn_pipetype_detach_tip": "4fdd1467c5f5944112b0ad3a429f2c4ce149c616",
         "lpn_pipetype_none": "fdf13f2dba3bf41ae33754050ee69d86c05f3375",
         "lpn_popup_boxtitle": "bc6c88db2f0703a9e2461a4a8060ccf1cb881998",
         "lpn_popup_boxtitle_of": "14209071b0c851bea3ce5a87c62d818a35883498",
         "lpn_popup_none": "576dc076a8fe56a2048f556be44837242e1060f1",
+        "lpn_popup_pressure_tank": "1fec3d91403c11bff315522a88a3c0659aefb255",
         "lpn_prefix_applied": "70b5b76376ed0818179f7e483dac7162a6b8dbe7",
         "lpn_profile_axis_elev": "7d1d90562d4adffec18f5da636ce1016c2936bf7",
         "lpn_profile_axis_station": "fc104d39ccc1784de2c1460271884f73e03414de",
@@ -9030,6 +9293,11 @@
         "lpn_result_velocity": "d80a548eda6c0e81c84db1aa2c1099cc803abddd",
         "lpn_result_water_age": "cb6b492862a4f949c0cb6df6d7f32b649f47d45c",
         "lpn_result_water_age_tip": "31d9e9667a5fa6ba9be8363bf54abc3d0c6dd58a",
+        "lpn_reverse_cv": "49eb16e52dae6b8b5744f9205dce098d32e0eb7f",
+        "lpn_reverse_done": "bebc962566c1e12a3237bc8afb51e156c9f69cba",
+        "lpn_reverse_none": "c7b7b3b27be383cb4a5939651de626e660a79d69",
+        "lpn_reverse_off_tip": "d5dd3b5b871c08fabcce79b5036427f62d5e3832",
+        "lpn_reverse_skipped": "79e33fc90c31c217aeae4c82113de9dba13037f3",
         "lpn_revert_confirm": "53ee993e277e5d465b1307a28dc7dc1435b7e6ea",
         "lpn_roughness_method_note": "ffd5a1674c39c6306381ea1b90dc7be8bad5dff2",
         "lpn_rpane_empty": "31f4c65fa677aa1ffe257f883996ea5b665480bb",
@@ -9165,6 +9433,8 @@
         "lpn_settings_color_ramp": "9407f901e4875a2c899fc55ea230fa4a17391265",
         "lpn_settings_color_ramp_node_tip": "5b9e119accb38d0983dcf24cbd6dcce5dc8f9089",
         "lpn_settings_color_reverse": "7958ae65e734c4a1caeb622830a6af88042bfd5d",
+        "lpn_settings_control_set": "9ac286ef8237dffa342400c0a49c855145ba355b",
+        "lpn_settings_control_set_tip": "a7592e75e7ece5255a0fa8c013edc95915ec8515",
         "lpn_settings_custom_props": "07daf13a314add9a92c0f8e5564d81ce72e4937c",
         "lpn_settings_custom_props_note": "935ee4bee6b5849420cde20da98bc2bc34a793ad",
         "lpn_settings_damp_limit": "c9ef1ed06c0c523d723024e32788e319afdaa4f6",
@@ -9182,6 +9452,7 @@
         "lpn_settings_demand_multiplier_tip": "3798a7ac9f3a345d84f1c13c47d3c1c492bfaf04",
         "lpn_settings_elev_source": "a6184303dc3859332582c3901729eb9d50454f73",
         "lpn_settings_elev_source_dem": "ab6684562f9284bbacef9f2c2b5a23bef67d54ab",
+        "lpn_settings_elev_source_follow": "fcd7a5c4da9042d43e69a8358c078814fbacdc1c",
         "lpn_settings_elev_source_tip": "bc3c098b105aa0ff3ff9c9e9947d372160696723",
         "lpn_settings_elev_source_typed": "065a85dcaab0b35d83a089a1c2ae349916bd5769",
         "lpn_settings_emitter_exponent": "1d8660383db35f7b4b2754b1f2451fddc60c0a03",
@@ -9550,6 +9821,7 @@
         "lpn_tab_unsaved": "b3c7270ccae3543a687dce9dd7f731425c01ba63",
         "lpn_tables_menu": "193daf137ed8b89de36d47c3df5fd8f66c0e1d14",
         "lpn_tables_menu_tip": "9f9a7292498e5378c0080a0c5ca0defcfe79dd3c",
+        "lpn_tank_associated": "49293fab5cfc7401003333ef003e2734d32f53b1",
         "lpn_tank_ground_elev_tip": "93c28f7976c06e32be0f83801e4aa73c41a2fd3f",
         "lpn_tank_head_tip": "5138a8e5760057360be3908b26b4d3f0a6e21dc6",
         "lpn_terrain_accuracy": "de3b50fba938c86712d54f2b9872a0d8e7c94610",
@@ -9663,16 +9935,29 @@
         "lpn_tool_add_meter_tip": "583faccaeb547cb3e959366c072ebfde66f312a6",
         "lpn_tool_add_pipe": "00dae071c082bb73eaed17b4bb3429280e110e8c",
         "lpn_tool_add_pump": "e8bd8201473a0e0c20662af1aadbccb008935117",
+        "lpn_tool_add_pumpplus": "eb4dcdef067407793b6d863ef082ce3669135214",
+        "lpn_tool_add_pumpplus_tip": "2b60e2d9cb9bbec606c791b11201ddf84f180734",
         "lpn_tool_add_reservoir": "f19a9f3c642c3432a0ae8f11048615265ce9d630",
         "lpn_tool_add_shape": "ea5c1a20b7cfcfec8a35fb4c6a419a1314233755",
         "lpn_tool_add_shape_tip": "33132abb1bd26bdd2e49f2b491b8d7e4e68a5551",
         "lpn_tool_add_tank": "0ba4d1aee6f233efc1f3b78141b4af7d08b86c3c",
         "lpn_tool_add_text": "c3328c39b0e29f78e9ff45db674248b1d245887d",
         "lpn_tool_add_valve": "986d2de2ea6df1a0d235545dd8de4dfa8c2d9ae3",
+        "lpn_tool_add_valveplus": "6c9aefaf690e45283a8509432207bbf02f27037f",
+        "lpn_tool_add_valveplus_tip": "36e83886fff8c737bc6ae419b620b703a6d59834",
+        "lpn_tool_add_virtual": "6e97d4396486f0b999a12c59b69c5411f7cca2f2",
+        "lpn_tool_add_virtual_tip": "d4da25cd36c11acc099026f69d544f0846b0711b",
+        "lpn_tool_add_well": "682d1263bfc88174474308eeaa739cdfc9c2efa1",
+        "lpn_tool_add_well_tip": "00ba931221c9cce932a62cba98080d5e71c247cd",
+        "lpn_tool_add_welltank": "4b1568ea1b8012cf1b6960ec14ce6b2dd08b4856",
+        "lpn_tool_add_welltank_tip": "58797a9a28d420f448650818ab6dffa40f821309",
+        "lpn_tool_add_welltankp": "321cbcc9a0b2330ab712e0d574468f1d3bd4ed51",
+        "lpn_tool_add_welltankp_tip": "a332bb225c0b122c1231172a5b98e9fa36a23ade",
         "lpn_tool_area_lasso": "2f26c6c3991ad5c545fcc1919552fccd2a89c153",
         "lpn_tool_area_polygon": "32fdf9e65bad50324ceffe0f455c387d5772e5a3",
         "lpn_tool_area_tip": "94fe2db1889c2fd0a7a957e94f86bbb7158a948d",
         "lpn_tool_area_window": "af85da15ae7b5b594cee869e908871ca9b424e54",
+        "lpn_tool_cycle_to": "1ea2511de9eb145f2fac4a21dfc4c02bf7aa358d",
         "lpn_tool_delete": "f6fdbe48dc54dd86f63097a03bd24094dedd713a",
         "lpn_tool_file": "2c3cafa4db3f3e1e51b3dff4303502dbe42b7a89",
         "lpn_tool_labels": "2228985493d9e43e461c7be5525529248735ad9c",
@@ -9708,18 +9993,25 @@
         "lpn_tsb_quantity": "3b85a69869ded9d3e0f4b571055a8ba22824f502",
         "lpn_tsb_resize": "01f90cde1025cc1c22b40217be2da7150f87f26d",
         "lpn_unit_unknown": "11f7f60db8990ffe8ecf08b9ac137c2ded5a8a24",
+        "lpn_units_convert_drawn": "a10d184140baacba8e37977ec18031d2521a145f",
+        "lpn_units_convert_note": "119504cce150cb493b7e60a3a0714f3836e57109",
+        "lpn_units_convert_q": "880d5033956d60fed8e6f97958de4207c83c0af2",
         "lpn_units_destructive": "f58c8364768192a30c9e69789ccc3926aaf93f04",
         "lpn_units_destructive_desc": "765704f8d854911eb83557979d11f1fe53efc587",
         "lpn_units_elevhead": "d598eb6ae61be7df39ca3031a75a1303d809aa5c",
+        "lpn_units_keep": "466fc492747ca98312d409e81f2b1df4f2931346",
         "lpn_units_length": "3bade34ecbc5d996b2f301ebd4ba689e81c7c9ea",
+        "lpn_units_length_stayed": "b45e5166023d62e5485a2d628e1a028f04ee2d12",
         "lpn_units_mapcoords": "7cde82bd0e716b73b131441f5680f24352735af4",
         "lpn_units_mapcoords_deg": "a63788ba696d6741f5302dafe2a279905f77e186",
         "lpn_units_nondestructive": "b9af42de567deb49606a9c1e44aa6b304eacb323",
         "lpn_units_nondestructive_desc": "d09cbb2994769f1d175d61d6713bc36eec0b9f5a",
         "lpn_units_options_head": "82fe01e90beb77b23815204fa483d8d673a4ca2c",
+        "lpn_units_scn_settings": "c34dfb8e089d2f453b6355f5cc215da095687aa0",
         "lpn_units_usft": "0d8c38e2dbd77ab22d052bdbb6ea9022be4302bc",
         "lpn_units_warn_lead": "d79c196707ff6d95e7d518747ed7bc455da2ee86",
         "lpn_units_warn_title": "bf96b1ad91677a0e57fe9937a7e2fe2864b39201",
+        "lpn_units_zero_warn": "6b259b3c4974795dece1c486c9ea3a4ba357bcd2",
         "lpn_v2_restore_confirm": "d26631431bd4c562b976bd95365923b33ea08bd0",
         "lpn_v2_restore_never": "f3e5ca94b1f392f437b6fc85bf3f03c306c23e5d",
         "lpn_v2_restore_no": "1f7f368c6d34c41f570dfe461879617ad1c695af",
@@ -9741,6 +10033,17 @@
         "lpn_velocity_warn_more": "97a8a68ee7ad39ab7aaae5898adb1c41e9accc48",
         "lpn_velocity_warn_steady": "fc0dd14c673f9db1c0a9fd63265b790f73abb5fc",
         "lpn_view_units": "12748281e0f02357f2a2f65c1c6a7d01ee122506",
+        "lpn_well_drawdown_curve": "5c7ed9fed00c7b795fb2c754a3af16aa60166a58",
+        "lpn_well_drawdown_curve_tip": "ed5d8f96edf73b1d7b96d61ab59b6c3df2e20fbb",
+        "lpn_well_drawdown_valve": "3926324c9d30a845f430d98d6f8659312888e2fc",
+        "lpn_well_identity_tip": "9fef702c664d8864338212c01da11d0b93b81b20",
+        "lpn_well_pump_curve_tip": "e2547cdd615711be6465d3bcc4a0f26204eb30a8",
+        "lpn_welltank_tank_prompt": "dff2f2d4676e90ef2156ac157cb6dfa3daefb0c0",
+        "lpn_welltank_tank_refused": "607c537b0c7c08c12e34b2a74dbb507081b868ed",
+        "lpn_welltank_tee_prompt": "46a5534bf58d9470fbdfe6be6c8fa6a63615dd09",
+        "lpn_welltank_tee_refused": "8cbd6f3e933be3a7992ee45f929ec05070be6a5e",
+        "lpn_welltankp_tank_prompt": "24f798ba07df5db567c1350e921338282d4da48b",
+        "lpn_welltankp_tank_refused": "5e1fbdd4123ef0cc023ea140e1e5e97f294bc494",
         "lpn_when": "8a131c0cb044a463058a4c818fed33b4584d54e6",
         "lpn_when_all": "d0f9ec3aa0bcf02e3a8693fb4899bfe22a59eb8a",
         "lpn_when_hour": "c3b65fc687465d534e05781bf0a7aeee39c5d634",
@@ -9762,6 +10065,7 @@
         "lpn_wtg_export_exported": "4957910370c0dafb81cc447babc3cdf0dc774f63",
         "lpn_wtg_export_extract": "c2dcb32796871ddded417e246962ba4fa62f9beb",
         "lpn_wtg_export_failed": "742f3e2736c83fc36d87ecd28b45686a6905dfb1",
+        "lpn_wtg_export_holds_children": "d47b3ecf0e9aef7896cad2c39c399407ba74a6e8",
         "lpn_wtg_export_left_out": "c89fea01fb1ad110f218fc67cfc451b2fdf62de5",
         "lpn_wtg_export_lost_backdrop": "c2e33204b779e20d87dedcb7db1797061073bb57",
         "lpn_wtg_export_lost_controls_pressure": "145a3a4c1f7722c093eaf9c59ef792011c20bf06",
@@ -9772,6 +10076,7 @@
         "lpn_wtg_export_lost_positions": "8649a10c5fd38f7850b659dcf93218311560a34b",
         "lpn_wtg_export_lost_quality": "1a72b40a21a2a74cd4602414748dea656cae7ec5",
         "lpn_wtg_export_lost_rules": "7edc38cb02b7ac3c2090d272d8020ffaa0bccdb9",
+        "lpn_wtg_export_lost_scenario": "f82d1dfa890bc670e4a68509bc2ea947580eb611",
         "lpn_wtg_export_lost_tank_mixing": "b8965330d6da66ad1fed09b0e513cde000158095",
         "lpn_wtg_export_lost_texts": "6731d126ea2086e99c36d7dd29c05e851741f78a",
         "lpn_wtg_export_no_empty": "b05b60d6fa721523ef7e856dae47e5d769c048d9",
@@ -9779,6 +10084,21 @@
         "lpn_wtg_export_no_pump_curve": "113370a211cc4e3b19a4d644ee8d858d9ee3c43f",
         "lpn_wtg_export_no_units": "0510c1fbe7570502ce0fd3f27b921c6fe3afa703",
         "lpn_wtg_export_refused": "2e304651b37f69048a0f31beb04bfd40403b8fbb",
+        "lpn_wtg_export_scn_autolength": "e47e499b6757f0f0ceb33667a77a9b75d6cef623",
+        "lpn_wtg_export_scn_layout": "f9ff8b0412d374d68e87a73d776efc1ab8911dc2",
+        "lpn_wtg_export_scn_name": "e59e7c3794f6e5ad08c4de5d47d4973c62555609",
+        "lpn_wtg_export_scn_nested": "b0f48fecd32f43441cebe58d3e89ae7053f72c9a",
+        "lpn_wtg_export_scn_root": "4a70ddc2048c1e8f8ab8cdf7e537a384f9766651",
+        "lpn_wtg_export_scn_rule": "6f12110d41764e2cfeb79e8a55aa36729929d567",
+        "lpn_wtg_export_scn_switching": "f0c46227bdbc7db0b23f3380ca3d9227925f9b43",
+        "lpn_wtg_export_scn_unreadable": "de834a3033d4f15afb56756fc5ff58011c0da412",
+        "lpn_wtg_export_scn_unsupported": "92c71e22dcea532ae96078e9ed851556257de350",
+        "lpn_wtg_export_scn_what_assets": "6d8752f5c302db74e1c1b5fb362d962753293e49",
+        "lpn_wtg_export_scn_what_auto_length": "417a40152a224049ea45465888b0a471c87fcdcb",
+        "lpn_wtg_export_scn_what_demand_rows": "59f4f060c8cbec64c941eb74f7234dd8ca10b5c6",
+        "lpn_wtg_export_scn_what_file": "95590645e1aac6068a614f2f94ed6e4a7b9f3192",
+        "lpn_wtg_export_scn_what_other": "ebe6018e98731e126f80812a6b4853d5ee2275d6",
+        "lpn_wtg_export_scn_what_pv_elev": "edd15a81eed6574e77eb9957b6d7dc096db5063d",
         "lpn_wtg_export_t_asset_kind": "ce30a3d386cfbecc927dc4bda92c1e2acb19aa81",
         "lpn_wtg_export_t_gpv_curve": "2e3fb5a30b5c1fa905717c8302b46052a4b356eb",
         "lpn_wtg_export_t_head_pattern": "fabf816df3782c7798145f717e3f5c54b15690ad",
@@ -10078,6 +10398,7 @@
         "u_ft3ps": "241b89a90d8dd62132455cb18100a2169caa6719",
         "u_fth2o": "265d0dec5f76ae45696c4d7d9758de6407169e54",
         "u_ftps": "e36c91e3cb55ce2f311b508934941a7106794c54",
+        "u_gal": "03ec648cb18edbb55cf61dfeb3c750ae56081e72",
         "u_gph": "22ffe79654bdd60f6170ca2dac9624a62147dc15",
         "u_gpm": "553eed44ea1a72ca9d3c9339dd03ec3d3f6fdc85",
         "u_grade": "b82db5f0a739d1a31079093a265b89ce11d69b22",
@@ -10095,6 +10416,7 @@
         "u_kpa": "e755ab56f3c0e0c1425fc5d74008acefcbd2d175",
         "u_kw": "c3207cad0aee58d68a0d2eea3c2d5c2680e2eff0",
         "u_kwh_yr": "279444d322cc9e5285c607ebf4e1434b89e80c82",
+        "u_l": "d160e0986aca4714714a16f29ec605af90be704d",
         "u_lph": "d40aa52e5abfcb4e8f47981bea6b1bf104c2edf3",
         "u_lpm": "a9e11aee948d3057a0efdd49808c265c7b9961be",
         "u_lps": "82b2f3fd94fc95a771828728a97f5a304caf7571",
@@ -10103,6 +10425,8 @@
         "u_m2ps": "149773dba1929432ae94b2b34282e93c1c340786",
         "u_m3": "7fc8b4671557557f887576af43f43c43a39a965b",
         "u_m3ps": "a12c90847a2636a7416372ead5cab9f677719a9b",
+        "u_megaliter": "7058849d4ff0e3150b247cf2d3e39bb52e9ec9a1",
+        "u_mgal": "bd62be75218df6c5083b334231b86e13ce40799b",
         "u_mgd": "2c4f9872be3f30ce77dabf44654022f285141a2e",
         "u_mh2o": "07031eb59e84c9cd95fb038c14e0848c99a41deb",
         "u_millifeet": "704056787abd901eb0b6c90db6f88b5a2ec839b1",
@@ -10282,6 +10606,22 @@
         "bpn_p_min_tip": {
             "words": 12,
             "ends_sentence": true
+        },
+        "bpn_p_static": {
+            "words": 2,
+            "ends_sentence": true
+        },
+        "bpn_p_static_tip": {
+            "words": 47,
+            "ends_sentence": true
+        },
+        "bpn_pressure_static_high": {
+            "words": 19,
+            "ends_sentence": true
+        },
+        "bpn_pressure_static_high_short": {
+            "words": 2,
+            "ends_sentence": false
         },
         "bpn_pressure_warn": {
             "words": 6,
@@ -11182,6 +11522,42 @@
         "lpn_area_selected": {
             "words": 2,
             "ends_sentence": true
+        },
+        "lpn_assembly_deleted": {
+            "words": 7,
+            "ends_sentence": true
+        },
+        "lpn_assembly_down_head": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_assembly_explode": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "lpn_assembly_explode_tip": {
+            "words": 17,
+            "ends_sentence": true
+        },
+        "lpn_assembly_explode_valve_tip": {
+            "words": 17,
+            "ends_sentence": true
+        },
+        "lpn_assembly_explode_well_tip": {
+            "words": 21,
+            "ends_sentence": true
+        },
+        "lpn_assembly_explode_welltank_tip": {
+            "words": 24,
+            "ends_sentence": true
+        },
+        "lpn_assembly_exploded": {
+            "words": 8,
+            "ends_sentence": true
+        },
+        "lpn_assembly_up_head": {
+            "words": 2,
+            "ends_sentence": false
         },
         "lpn_backdrop_add": {
             "words": 1,
@@ -12243,6 +12619,10 @@
             "words": 10,
             "ends_sentence": true
         },
+        "lpn_crit_nosupply": {
+            "words": 4,
+            "ends_sentence": false
+        },
         "lpn_crit_run_note": {
             "words": 11,
             "ends_sentence": true
@@ -12361,6 +12741,94 @@
         },
         "lpn_crs_view_tip": {
             "words": 21,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_copy": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_ctlset_copy_prompt": {
+            "words": 8,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_copy_tip": {
+            "words": 11,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_delete": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_ctlset_delete_confirm": {
+            "words": 14,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_delete_first_tip": {
+            "words": 12,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_delete_tip": {
+            "words": 10,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_delete_users": {
+            "words": 13,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_import": {
+            "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_ctlset_import_made": {
+            "words": 26,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_import_renamed": {
+            "words": 13,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_load_renamed": {
+            "words": 14,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_missing": {
+            "words": 12,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_name_empty": {
+            "words": 6,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_name_taken": {
+            "words": 7,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_new": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_ctlset_new_prompt": {
+            "words": 6,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_new_tip": {
+            "words": 5,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_rename": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_ctlset_rename_prompt": {
+            "words": 6,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_rename_tip": {
+            "words": 16,
+            "ends_sentence": true
+        },
+        "lpn_ctlset_runs_note": {
+            "words": 9,
             "ends_sentence": true
         },
         "lpn_ctx_edit_text": {
@@ -12483,6 +12951,10 @@
             "words": 12,
             "ends_sentence": true
         },
+        "lpn_diag_demand_pattern_refused": {
+            "words": 28,
+            "ends_sentence": true
+        },
         "lpn_diag_energy_refused": {
             "words": 37,
             "ends_sentence": true
@@ -12519,6 +12991,10 @@
             "words": 14,
             "ends_sentence": true
         },
+        "lpn_diag_pump_power_invalid": {
+            "words": 21,
+            "ends_sentence": true
+        },
         "lpn_diag_quality_refused": {
             "words": 50,
             "ends_sentence": true
@@ -12553,6 +13029,14 @@
         },
         "lpn_diag_valve_on_fixed_head": {
             "words": 36,
+            "ends_sentence": true
+        },
+        "lpn_diag_well_levels": {
+            "words": 29,
+            "ends_sentence": true
+        },
+        "lpn_diag_well_no_curve": {
+            "words": 20,
             "ends_sentence": true
         },
         "lpn_dialog_ok": {
@@ -13092,6 +13576,10 @@
             "ends_sentence": false
         },
         "lpn_edit_pipetypes": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_edit_reverse": {
             "words": 2,
             "ends_sentence": false
         },
@@ -13935,6 +14423,14 @@
             "words": 37,
             "ends_sentence": true
         },
+        "lpn_field_dem_follow": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_field_dem_follow_tip": {
+            "words": 31,
+            "ends_sentence": true
+        },
         "lpn_field_demand_pattern": {
             "words": 2,
             "ends_sentence": false
@@ -14115,6 +14611,22 @@
             "words": 30,
             "ends_sentence": true
         },
+        "lpn_field_pump_power": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_field_pump_power_hp": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_field_pump_power_kw": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_field_pump_power_tip": {
+            "words": 39,
+            "ends_sentence": true
+        },
         "lpn_field_pump_speed": {
             "words": 2,
             "ends_sentence": false
@@ -14162,6 +14674,10 @@
         "lpn_field_tank_diameter_tip": {
             "words": 20,
             "ends_sentence": true
+        },
+        "lpn_field_tank_initvol": {
+            "words": 2,
+            "ends_sentence": false
         },
         "lpn_field_tank_level": {
             "words": 2,
@@ -14361,6 +14877,74 @@
         },
         "lpn_field_valve_type_tip": {
             "words": 61,
+            "ends_sentence": true
+        },
+        "lpn_field_virtual_length0": {
+            "words": 5,
+            "ends_sentence": false
+        },
+        "lpn_field_virtual_tip": {
+            "words": 31,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pt_empty": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pt_empty_tip": {
+            "words": 24,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pt_head_tip": {
+            "words": 22,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pt_off_head": {
+            "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pt_off_tip": {
+            "words": 16,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pt_on_head": {
+            "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pt_on_tip": {
+            "words": 27,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pt_volume": {
+            "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pt_volume_tip": {
+            "words": 51,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pump_off": {
+            "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pump_off_tip": {
+            "words": 29,
+            "ends_sentence": true
+        },
+        "lpn_field_well_pump_on": {
+            "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_field_well_pump_on_tip": {
+            "words": 36,
+            "ends_sentence": true
+        },
+        "lpn_field_well_static": {
+            "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_field_well_static_tip": {
+            "words": 24,
             "ends_sentence": true
         },
         "lpn_field_x": {
@@ -14902,6 +15486,18 @@
         "lpn_fittings_none": {
             "words": 4,
             "ends_sentence": false
+        },
+        "lpn_follow_kept": {
+            "words": 13,
+            "ends_sentence": true
+        },
+        "lpn_follow_opened": {
+            "words": 9,
+            "ends_sentence": true
+        },
+        "lpn_follow_unavailable": {
+            "words": 14,
+            "ends_sentence": true
         },
         "lpn_freq_axis_percent": {
             "words": 3,
@@ -15831,6 +16427,14 @@
             "words": 4,
             "ends_sentence": false
         },
+        "lpn_guide_lib_cset_def": {
+            "words": 204,
+            "ends_sentence": true
+        },
+        "lpn_guide_lib_cset_term": {
+            "words": 2,
+            "ends_sentence": false
+        },
         "lpn_guide_lib_ctl_def": {
             "words": 101,
             "ends_sentence": true
@@ -16005,6 +16609,14 @@
         },
         "lpn_guide_prop_scn_term": {
             "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_guide_prop_virtual_def": {
+            "words": 113,
+            "ends_sentence": true
+        },
+        "lpn_guide_prop_virtual_term": {
+            "words": 2,
             "ends_sentence": false
         },
         "lpn_guide_rail_hide": {
@@ -16395,6 +17007,22 @@
             "words": 36,
             "ends_sentence": true
         },
+        "lpn_inp_drop_assembly": {
+            "words": 24,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_assembly_id": {
+            "words": 22,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_assembly_kind": {
+            "words": 44,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_assembly_malformed": {
+            "words": 18,
+            "ends_sentence": true
+        },
         "lpn_inp_drop_backdrop": {
             "words": 22,
             "ends_sentence": true
@@ -16467,6 +17095,10 @@
             "words": 33,
             "ends_sentence": true
         },
+        "lpn_inp_drop_missing_default_pattern": {
+            "words": 36,
+            "ends_sentence": true
+        },
         "lpn_inp_drop_net_options": {
             "words": 51,
             "ends_sentence": true
@@ -16481,6 +17113,14 @@
         },
         "lpn_inp_drop_pressure_unit": {
             "words": 55,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_pump_power_curve": {
+            "words": 25,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_pump_power_invalid": {
+            "words": 44,
             "ends_sentence": true
         },
         "lpn_inp_drop_pump_speed": {
@@ -16537,6 +17177,10 @@
         },
         "lpn_inp_drop_valve_active": {
             "words": 25,
+            "ends_sentence": true
+        },
+        "lpn_inp_drop_well_tank": {
+            "words": 36,
             "ends_sentence": true
         },
         "lpn_inp_dup_and": {
@@ -17631,6 +18275,10 @@
             "words": 44,
             "ends_sentence": true
         },
+        "lpn_mode_add_pumpplus": {
+            "words": 42,
+            "ends_sentence": true
+        },
         "lpn_mode_add_reservoir": {
             "words": 25,
             "ends_sentence": true
@@ -17651,6 +18299,26 @@
             "words": 44,
             "ends_sentence": true
         },
+        "lpn_mode_add_valveplus": {
+            "words": 42,
+            "ends_sentence": true
+        },
+        "lpn_mode_add_virtual": {
+            "words": 57,
+            "ends_sentence": true
+        },
+        "lpn_mode_add_well": {
+            "words": 48,
+            "ends_sentence": true
+        },
+        "lpn_mode_add_welltank": {
+            "words": 44,
+            "ends_sentence": true
+        },
+        "lpn_mode_add_welltankp": {
+            "words": 45,
+            "ends_sentence": true
+        },
         "lpn_mode_delete": {
             "words": 8,
             "ends_sentence": true
@@ -17665,6 +18333,10 @@
         },
         "lpn_mode_zoom_window": {
             "words": 21,
+            "ends_sentence": true
+        },
+        "lpn_morph_exploded": {
+            "words": 12,
             "ends_sentence": true
         },
         "lpn_morph_menu": {
@@ -18227,6 +18899,10 @@
             "words": 14,
             "ends_sentence": true
         },
+        "lpn_pane_paste_cols_past": {
+            "words": 11,
+            "ends_sentence": true
+        },
         "lpn_pane_paste_customer_no_position": {
             "words": 10,
             "ends_sentence": true
@@ -18249,6 +18925,10 @@
         },
         "lpn_pane_paste_ids_differ": {
             "words": 8,
+            "ends_sentence": true
+        },
+        "lpn_pane_paste_mix": {
+            "words": 48,
             "ends_sentence": true
         },
         "lpn_pane_paste_more": {
@@ -18303,9 +18983,17 @@
             "words": 7,
             "ends_sentence": false
         },
+        "lpn_pane_paste_refs_unknown": {
+            "words": 11,
+            "ends_sentence": true
+        },
         "lpn_pane_paste_refused": {
             "words": 4,
             "ends_sentence": false
+        },
+        "lpn_pane_paste_rows_past": {
+            "words": 11,
+            "ends_sentence": true
         },
         "lpn_pane_paste_same_ends": {
             "words": 9,
@@ -18331,8 +19019,20 @@
             "words": 8,
             "ends_sentence": true
         },
+        "lpn_pane_paste_units_asis": {
+            "words": 17,
+            "ends_sentence": true
+        },
         "lpn_pane_pasted": {
             "words": 7,
+            "ends_sentence": true
+        },
+        "lpn_pane_pasted_by_id": {
+            "words": 9,
+            "ends_sentence": true
+        },
+        "lpn_pane_pasted_by_id_skipped": {
+            "words": 13,
             "ends_sentence": true
         },
         "lpn_pane_pasted_overrides": {
@@ -18511,6 +19211,10 @@
             "words": 9,
             "ends_sentence": true
         },
+        "lpn_paste_skip_pattern": {
+            "words": 10,
+            "ends_sentence": true
+        },
         "lpn_paste_skip_valve": {
             "words": 7,
             "ends_sentence": true
@@ -18525,6 +19229,14 @@
         },
         "lpn_pgraph_source_share_from": {
             "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_pgraph_which": {
+            "words": 3,
+            "ends_sentence": true
+        },
+        "lpn_pick_chooser_label": {
+            "words": 6,
             "ends_sentence": false
         },
         "lpn_pipetype_detach": {
@@ -18550,6 +19262,10 @@
         "lpn_popup_none": {
             "words": 13,
             "ends_sentence": true
+        },
+        "lpn_popup_pressure_tank": {
+            "words": 3,
+            "ends_sentence": false
         },
         "lpn_prefix_applied": {
             "words": 7,
@@ -19219,6 +19935,26 @@
             "words": 72,
             "ends_sentence": true
         },
+        "lpn_reverse_cv": {
+            "words": 9,
+            "ends_sentence": true
+        },
+        "lpn_reverse_done": {
+            "words": 3,
+            "ends_sentence": true
+        },
+        "lpn_reverse_none": {
+            "words": 9,
+            "ends_sentence": true
+        },
+        "lpn_reverse_off_tip": {
+            "words": 7,
+            "ends_sentence": true
+        },
+        "lpn_reverse_skipped": {
+            "words": 10,
+            "ends_sentence": true
+        },
         "lpn_revert_confirm": {
             "words": 12,
             "ends_sentence": true
@@ -19759,6 +20495,14 @@
             "words": 4,
             "ends_sentence": false
         },
+        "lpn_settings_control_set": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_settings_control_set_tip": {
+            "words": 15,
+            "ends_sentence": true
+        },
         "lpn_settings_custom_props": {
             "words": 2,
             "ends_sentence": false
@@ -19825,6 +20569,10 @@
         },
         "lpn_settings_elev_source_dem": {
             "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_settings_elev_source_follow": {
+            "words": 5,
             "ends_sentence": false
         },
         "lpn_settings_elev_source_tip": {
@@ -21299,6 +22047,10 @@
             "words": 9,
             "ends_sentence": true
         },
+        "lpn_tank_associated": {
+            "words": 10,
+            "ends_sentence": true
+        },
         "lpn_tank_ground_elev_tip": {
             "words": 17,
             "ends_sentence": true
@@ -21751,6 +22503,14 @@
             "words": 1,
             "ends_sentence": false
         },
+        "lpn_tool_add_pumpplus": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_pumpplus_tip": {
+            "words": 33,
+            "ends_sentence": true
+        },
         "lpn_tool_add_reservoir": {
             "words": 1,
             "ends_sentence": false
@@ -21775,6 +22535,46 @@
             "words": 1,
             "ends_sentence": false
         },
+        "lpn_tool_add_valveplus": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_valveplus_tip": {
+            "words": 33,
+            "ends_sentence": true
+        },
+        "lpn_tool_add_virtual": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_virtual_tip": {
+            "words": 25,
+            "ends_sentence": true
+        },
+        "lpn_tool_add_well": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_well_tip": {
+            "words": 55,
+            "ends_sentence": true
+        },
+        "lpn_tool_add_welltank": {
+            "words": 3,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_welltank_tip": {
+            "words": 70,
+            "ends_sentence": true
+        },
+        "lpn_tool_add_welltankp": {
+            "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_tool_add_welltankp_tip": {
+            "words": 66,
+            "ends_sentence": true
+        },
         "lpn_tool_area_lasso": {
             "words": 3,
             "ends_sentence": false
@@ -21790,6 +22590,10 @@
         "lpn_tool_area_window": {
             "words": 3,
             "ends_sentence": false
+        },
+        "lpn_tool_cycle_to": {
+            "words": 6,
+            "ends_sentence": true
         },
         "lpn_tool_delete": {
             "words": 1,
@@ -21931,6 +22735,18 @@
             "words": 39,
             "ends_sentence": true
         },
+        "lpn_units_convert_drawn": {
+            "words": 40,
+            "ends_sentence": true
+        },
+        "lpn_units_convert_note": {
+            "words": 35,
+            "ends_sentence": true
+        },
+        "lpn_units_convert_q": {
+            "words": 6,
+            "ends_sentence": true
+        },
         "lpn_units_destructive": {
             "words": 1,
             "ends_sentence": false
@@ -21943,9 +22759,17 @@
             "words": 3,
             "ends_sentence": false
         },
+        "lpn_units_keep": {
+            "words": 1,
+            "ends_sentence": false
+        },
         "lpn_units_length": {
             "words": 1,
             "ends_sentence": false
+        },
+        "lpn_units_length_stayed": {
+            "words": 5,
+            "ends_sentence": true
         },
         "lpn_units_mapcoords": {
             "words": 2,
@@ -21967,6 +22791,10 @@
             "words": 5,
             "ends_sentence": true
         },
+        "lpn_units_scn_settings": {
+            "words": 4,
+            "ends_sentence": false
+        },
         "lpn_units_usft": {
             "words": 3,
             "ends_sentence": false
@@ -21978,6 +22806,10 @@
         "lpn_units_warn_title": {
             "words": 8,
             "ends_sentence": false
+        },
+        "lpn_units_zero_warn": {
+            "words": 11,
+            "ends_sentence": true
         },
         "lpn_v2_restore_confirm": {
             "words": 59,
@@ -22063,6 +22895,50 @@
             "words": 1,
             "ends_sentence": false
         },
+        "lpn_well_drawdown_curve": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_well_drawdown_curve_tip": {
+            "words": 32,
+            "ends_sentence": true
+        },
+        "lpn_well_drawdown_valve": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_well_identity_tip": {
+            "words": 18,
+            "ends_sentence": true
+        },
+        "lpn_well_pump_curve_tip": {
+            "words": 44,
+            "ends_sentence": true
+        },
+        "lpn_welltank_tank_prompt": {
+            "words": 22,
+            "ends_sentence": true
+        },
+        "lpn_welltank_tank_refused": {
+            "words": 17,
+            "ends_sentence": true
+        },
+        "lpn_welltank_tee_prompt": {
+            "words": 24,
+            "ends_sentence": true
+        },
+        "lpn_welltank_tee_refused": {
+            "words": 17,
+            "ends_sentence": true
+        },
+        "lpn_welltankp_tank_prompt": {
+            "words": 20,
+            "ends_sentence": true
+        },
+        "lpn_welltankp_tank_refused": {
+            "words": 16,
+            "ends_sentence": true
+        },
         "lpn_when": {
             "words": 3,
             "ends_sentence": false
@@ -22147,6 +23023,10 @@
             "words": 7,
             "ends_sentence": false
         },
+        "lpn_wtg_export_holds_children": {
+            "words": 13,
+            "ends_sentence": true
+        },
         "lpn_wtg_export_left_out": {
             "words": 3,
             "ends_sentence": false
@@ -22187,6 +23067,10 @@
             "words": 8,
             "ends_sentence": true
         },
+        "lpn_wtg_export_lost_scenario": {
+            "words": 6,
+            "ends_sentence": false
+        },
         "lpn_wtg_export_lost_tank_mixing": {
             "words": 10,
             "ends_sentence": true
@@ -22213,6 +23097,66 @@
         },
         "lpn_wtg_export_refused": {
             "words": 10,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_autolength": {
+            "words": 24,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_layout": {
+            "words": 17,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_name": {
+            "words": 14,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_nested": {
+            "words": 6,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_root": {
+            "words": 14,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_rule": {
+            "words": 20,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_switching": {
+            "words": 19,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_unreadable": {
+            "words": 6,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_unsupported": {
+            "words": 12,
+            "ends_sentence": true
+        },
+        "lpn_wtg_export_scn_what_assets": {
+            "words": 4,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_what_auto_length": {
+            "words": 7,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_what_demand_rows": {
+            "words": 8,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_what_file": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_what_other": {
+            "words": 2,
+            "ends_sentence": false
+        },
+        "lpn_wtg_export_scn_what_pv_elev": {
+            "words": 6,
             "ends_sentence": false
         },
         "lpn_wtg_export_t_asset_kind": {
@@ -23411,6 +24355,10 @@
             "words": 1,
             "ends_sentence": false
         },
+        "u_gal": {
+            "words": 1,
+            "ends_sentence": false
+        },
         "u_gph": {
             "words": 1,
             "ends_sentence": false
@@ -23479,6 +24427,10 @@
             "words": 1,
             "ends_sentence": false
         },
+        "u_l": {
+            "words": 1,
+            "ends_sentence": false
+        },
         "u_lph": {
             "words": 1,
             "ends_sentence": false
@@ -23508,6 +24460,14 @@
             "ends_sentence": false
         },
         "u_m3ps": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "u_megaliter": {
+            "words": 1,
+            "ends_sentence": false
+        },
+        "u_mgal": {
             "words": 1,
             "ends_sentence": false
         },
