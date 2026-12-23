@@ -87756,6 +87756,27 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			.replace('{fire}', String(m.fire))
 			.replace('{design}', String(m.design));
 	}
+	// **THE PASS COUNT UNDER THE STRICT RULE**, so a reviewer can reproduce it (Tom, 2026-12-22): the
+	// junctions and pipes already outside their limits with no fire drawn counted against every
+	// fire. A junction passes strictly only if it passes now and no such element, other than itself,
+	// is left out; a fire only lowers pressures further, so those elements would have been charged
+	// to it. Said only when something was left out.
+	function ffStrictLine(set, host) {
+		var pc = EngCalcs.pageConfig || {}, ar = set.atRest || {}, nIds = Object.keys(ar.nodes || {}), lIds = Object.keys(ar.links || {}), clean = 0, key, tpl;
+		if (!set.design || !(nIds.length + lIds.length)) { return; }
+		set.results.forEach(function (r) {
+			var others = nIds.length - (ar.nodes[r.id] !== undefined ? 1 : 0) + lIds.length;
+			if (r.available >= r.required && !(r.effects && (r.effects.nodes.length || r.effects.links.length)) && !others) { clean++; }
+		});
+		key = nIds.length && lIds.length ? 'both' : (nIds.length ? 'nodes' : 'links');
+		tpl = pc['lpn_ff_summary_strict_' + key] || {
+			nodes: 'Counting the junctions already below the Lowest system pressure allowed with no fire drawn against every fire ({n}): {clean} pass.',
+			links: 'Counting the pipes already above the Highest velocity allowed with no fire drawn against every fire ({n}): {clean} pass.',
+			both: 'Counting the junctions and pipes already outside their limits with no fire drawn against every fire (junctions: {nodes}, pipes: {links}): {clean} pass.'
+		}[key];
+		ffEl('p', 'lpn-ff-summary', tpl.replace('{n}', String(nIds.length || lIds.length)).replace('{nodes}', String(nIds.length))
+			.replace('{links}', String(lIds.length)).replace('{clean}', String(clean)), host);
+	}
 	function ffModesText(rec) {
 		var pc = EngCalcs.pageConfig || {}, modes = [];
 		if (rec.available === undefined || !(rec.available >= rec.required)) {
@@ -88074,6 +88095,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 		ffShownAt = dsNow();
 		ffEl('p', 'lpn-ff-summary', ffSummaryText(set), host);
+		ffStrictLine(set, host);
 		dsTimeLines(host, fireFlowRunT);
 		if (set.at && set.at.none) {
 			ffEl('p', 'lpn-ff-summary', (pc.lpn_ff_no_steps || 'A tank empties at {time}, before the first reporting step could be tested, so no step was tested.')
@@ -88117,13 +88139,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ffEl('p', 'lpn-ff-note', pc.lpn_ff_design_none ||
 					'With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.', host);
 			}
-			// what no fire is counted against, said once (Tom, 2026-12-21)
-			[['nodes', 'lpn_ff_atrest_nodes', 'Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.', 'node'],
-				['links', 'lpn_ff_atrest_links', 'Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.', 'link']].forEach(function (k) {
+			// what no fire is counted against, said once, each with its reading with no fire and the step it was read at (Tom, 2026-12-21)
+			var restT = set.at && typeof set.at.t === 'number' ? set.at.t : (typeof fireFlowRunT === 'number' ? fireFlowRunT : null),
+				when = set.at && set.at.mode === 'all' ? (pc.lpn_ff_atrest_worst || 'at the worst reporting step')
+					: (restT !== null ? (pc.lpn_ff_atrest_at || 'at {time}').replace('{time}', dsTimeText(restT)) : (pc.lpn_ff_atrest_step || 'at the step tested'));
+			[['nodes', 'lpn_ff_atrest_nodes', 'Junctions already below the Lowest system pressure allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.', 'node', 'lpn_u_pressure'],
+				['links', 'lpn_ff_atrest_links', 'Pipes already above the Highest velocity allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.', 'link', 'lpn_u_velocity']].forEach(function (k) {
 				var ids = Object.keys((set.atRest && set.atRest[k[0]]) || {});
 				if (!ids.length) { return; }
-				ffEl('p', 'lpn-ff-note', (pc[k[1]] || k[2]).replace('{n}', String(ids.length))
-					.replace('{ids}', ids.slice(0, 12).map(function (id) { return labelPrefixFor(k[3], 'id') + id; }).join(', ') + (ids.length > 12 ? ', …' : '')), host);
+				ffEl('p', 'lpn-ff-note', (pc[k[1]] || k[2]).replace('{when}', when).replace('{n}', String(ids.length))
+					.replace('{ids}', ids.slice(0, 50).map(function (id) { return labelPrefixFor(k[3], 'id') + id + ' (' + ffQty(set.atRest[k[0]][id], k[4]) + ')'; }).join(', ') + (ids.length > 50 ? ', …' : '')), host);
 			});
 		}
 
@@ -88142,7 +88167,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// are ONE reading, a flow and the pressure the junction still held while delivering it, and
 		// an available flow with no residual beside it is a number without its condition. Required
 		// and its own pressure are the same kind of pair and now sit the same way.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by', limTip = pc.lpn_ff_col_limited_tip || 'The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.';
+		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by', limTip = pc.lpn_ff_col_limited_tip || 'Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow.';
 		body = ffTable(host, [
 			pc.lpn_ff_col_junction || 'Junction',
 			[pc.lpn_ff_col_static || 'Static pressure',
@@ -93444,9 +93469,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (old) { old.parentNode.removeChild(old); }
 			row = document.createElement('div');
 			row.className = 'lpn-box-tools lpn-report-tools';
-			function mk(id, label, fn) {
+			function mk(id, label, fn, tip) {
 				var b = document.createElement('button');
 				b.type = 'button'; b.className = 'lpn-rptbox-copy'; b.id = spec.host.replace(/_report$/, '') + id; b.textContent = label;
+				if (tip) { b.title = tip; }
 				b.addEventListener('click', function () { fn(b); });
 				row.appendChild(b);
 				return b;
@@ -93457,7 +93483,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					downloadTextFile(reportFilename(spec, 'csv'), spec.full ? '\uFEFF' + fullReportCsvText(fullReportRows()) : reportCsvText(blocks), 'text/csv');
 				}
 			});
-			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy HTML', function (b) { reportCopyHtml(spec, b); });
+			// The paste is a formatted table in a word processor, spreadsheet or e-mail, tab-separated text in a plain text editor: both go on the clipboard, so the tip says so.
+			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy HTML', function (b) { reportCopyHtml(spec, b); },
+				pc.lpn_report_copy_html_tip || 'Copies the table for pasting into a word processor, spreadsheet or e-mail as a formatted table. A plain text editor receives it as tab-separated text.');
 			pr = mk('_print', pc.lpn_full_print || 'Print report', function () {
 				var blocks = reportBlocksFor(spec);
 				if (blocks.some(function (b) { return b.heads; })) { printReportArea(reportPrintable(spec, blocks)); }

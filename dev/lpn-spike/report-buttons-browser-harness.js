@@ -98,6 +98,8 @@ async function main() {
 			ok(label + ': Download CSV, Copy HTML and Print report, all enabled',
 				states.every((s) => s && !s[1]) && states.map((s) => s[0]).join('|') ===
 				[await a.lang('lpn_full_download_csv'), await a.lang('lpn_report_copy_html'), await a.lang('lpn_full_print')].map((x) => x.trim()).join('|'), JSON.stringify(states));
+			const copyTip = await page.evaluate((p) => { const b = document.getElementById(p + '_copyhtml'); return b ? b.title : null; }, prefix);
+			ok(label + ': Copy HTML says it pastes a formatted table, and tab-separated text into a plain text editor', copyTip === (await a.lang('lpn_report_copy_html_tip')) && /tab-separated/.test(copyTip || ''), copyTip);
 			const inRow = await page.evaluate((b) => !!document.querySelector('#' + b + ' .lpn-popover-body > .lpn-box-tools #' + b.replace(/_box$/, '') + '_csv'), boxId);
 			ok(label + ': the row sits in the box\'s sticky tools row', inRow);
 

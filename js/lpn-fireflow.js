@@ -833,7 +833,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return sweep(model, o).then(function (set) {
 				solves += set.solves;
 				['nodes', 'links'].forEach(function (k) {
-					Object.keys(set.atRest[k]).forEach(function (id) { atRest[k][id] = set.atRest[k][id]; });
+					Object.keys(set.atRest[k]).forEach(function (id) {
+						var v = set.atRest[k][id], w = atRest[k][id];
+						// the worst reading over the steps: the lowest pressure, the highest velocity
+						if (w === undefined || (k === 'nodes' ? v < w : v > w)) { atRest[k][id] = v; }
+					});
 				});
 				residual = set.residual; maxFlow = set.maxFlow; design = set.design;
 				if (set.stopped) { stopped = true; } else { stepsDone++; }

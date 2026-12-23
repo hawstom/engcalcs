@@ -1189,7 +1189,7 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>At 640 px or narrower, a docked box is al
 $ec_lang['lpn_guide_ff_asks_term']='What is asked of each junction';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Each tested junction gets two tests, on a copy of the network at the time step on screen and in the open scenario. The first asks how much flow the junction can deliver while it holds the residual pressure. A flow is drawn at the junction, and repeated solves narrow it down, up to a ceiling equal to 10000 gpm. A junction that still holds the residual pressure at the ceiling is reported as delivering more than the ceiling. The second test, the design check, draws the required flow at the junction and asks whether any other junction in its scope falls below the <strong>Lowest system pressure allowed</strong>, or any pipe in its scope runs above the <strong>Highest velocity allowed</strong>. The design check is not made when its scope is <strong>None</strong>.</p><p>A junction with its own <strong>Required fire flow</strong> property is tested against that value, and every other junction against the value in the box.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Reading the results';
-$ec_lang['lpn_guide_ff_result_def']='<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table lists, for each junction tested, the <strong>Static pressure</strong> before any fire flow is drawn, the <strong>Required flow</strong>, the <strong>Pressure at required flow</strong>, the <strong>Available flow</strong>, the <strong>Residual held</strong>, the junction that first falls below the lowest system pressure allowed and the flow at which it does, the <strong>Worst effect</strong> and <strong>Design limit</strong> of the design check, the number of <strong>Runs</strong>, which is the number of solves of the whole network, and the <strong>Failure modes</strong>. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.</p>';
+$ec_lang['lpn_guide_ff_result_def']='<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table lists, for each junction tested, the <strong>Static pressure</strong> before any fire flow is drawn, the <strong>Required flow</strong>, the <strong>Pressure at required flow</strong>, the <strong>Available flow</strong>, the <strong>Residual held</strong>, the junction that first falls below the lowest system pressure allowed as the fire flow rises and the flow at which it does (every junction’s available flow stops at some limit, and a junction that passes reached its required flow before it), the <strong>Worst effect</strong> and <strong>Design limit</strong> of the design check, the number of <strong>Runs</strong>, which is the number of solves of the whole network, and the <strong>Failure modes</strong>. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Rings, Stop, and one analysis at a time';
 $ec_lang['lpn_guide_ff_marks_def']='<p>After a run, the circle of each tested junction is outlined on the map according to its result, and the outlines differ in dash pattern as well as in color. Choose <strong>Selected junctions</strong> to test only the junctions selected on the map; anything else that is selected is counted and not tested. <strong>Stop</strong> ends a run and keeps the junctions already finished. Only one of the fire flow, criticality, and demand scaling analyses runs at a time.</p>';
 $ec_lang['lpn_guide_ff_dur_def']='<p>When the project has an extended-period simulation, choose <strong>A fire for a stated duration</strong> under <strong>Reporting step tested</strong>. The <strong>Required fire flow</strong> is then drawn at the one junction selected on the map, starting at the time in <strong>Fire starts at</strong> and lasting for the <strong>Fire duration</strong>, both whole multiples of the pattern time step. The whole simulation is run on a copy of the network and compared with the same simulation without the fire. The summary states whether the junction holds the <strong>Residual pressure to hold</strong> during the fire, the lowest pressure anywhere, whether any tank empties, and whether the system recovers after the fire. One table gives the lowest level of each tank, and another gives the pressure at the fire junction at every reporting step.</p>';
@@ -4408,6 +4408,7 @@ $ec_lang['lpn_full_step_label']='Time step';
 $ec_lang['lpn_full_download_csv']='Download CSV';
 $ec_lang['lpn_full_print']='Print report';
 $ec_lang['lpn_report_copy_html']='Copy HTML';
+$ec_lang['lpn_report_copy_html_tip']='Copies the table for pasting into a word processor, spreadsheet or e-mail as a formatted table. A plain text editor receives it as tab-separated text.';
 $ec_lang['lpn_full_col_time']='Time (hr)';
 $ec_lang['lpn_full_col_type']='Type';
 $ec_lang['lpn_heading_unit']='{label} ({unit})';
@@ -5045,7 +5046,7 @@ $ec_lang['lpn_ff_col_more']='How many others';
 $ec_lang['lpn_ff_col_limit']='Design limit';
 // The group over the two columns that name the junction giving out first, and the flow (Tom, 2026-12-21).
 $ec_lang['lpn_ff_col_limited']='Limited by';
-$ec_lang['lpn_ff_col_limited_tip']='The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.';
+$ec_lang['lpn_ff_col_limited_tip']='Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow.';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
 // flow that cannot be drawn (js/lpn-fireflow.js). That cell used to print the same dash a PASSING
@@ -5078,8 +5079,15 @@ $ec_lang['lpn_ff_more']='and {n} more affected';
 $ec_lang['lpn_ff_rows_more']='Junctions not shown: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Links not shown: {n}.';
 $ec_lang['lpn_ff_design_none']='With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.';
-$ec_lang['lpn_ff_atrest_nodes']='Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.';
-$ec_lang['lpn_ff_atrest_links']='Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.';
+$ec_lang['lpn_ff_atrest_nodes']='Junctions already below the Lowest system pressure allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.';
+$ec_lang['lpn_ff_atrest_links']='Pipes already above the Highest velocity allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.';
+$ec_lang['lpn_ff_atrest_at']='at {time}';
+$ec_lang['lpn_ff_atrest_worst']='at the worst reporting step';
+$ec_lang['lpn_ff_atrest_step']='at the step tested';
+// The pass count under the strict rule, so a reviewer can reproduce it (Tom, 2026-12-22); said only when something was left out.
+$ec_lang['lpn_ff_summary_strict_nodes']='Counting the junctions already below the Lowest system pressure allowed with no fire drawn against every fire ({n}): {clean} pass.';
+$ec_lang['lpn_ff_summary_strict_links']='Counting the pipes already above the Highest velocity allowed with no fire drawn against every fire ({n}): {clean} pass.';
+$ec_lang['lpn_ff_summary_strict_both']='Counting the junctions and pipes already outside their limits with no fire drawn against every fire (junctions: {nodes}, pipes: {links}): {clean} pass.';
 $ec_lang['lpn_ff_design_off_note']='The effect on the rest of the system was not checked in this run.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

@@ -329,6 +329,12 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	ok('...and it is the tip written for this column',
 		!!(staticTh && staticTh.title === PC.lpn_ff_col_static_tip),
 		staticTh ? staticTh.title : '');
+	// **A PASSING JUNCTION STILL HAS A LIMIT** (Tom, 2026-12-22: N139 passes yet says it is limited by N15). The heading's tip says so.
+	const withTitle = (e, t) => (e.title === t) || (e.children || []).some((c) => withTitle(c, t));
+	const limTh = withTitle(byId.lpn_ff_report, PC.lpn_ff_col_limited_tip);
+	ok('the Limited by heading carries the tip written for it, which says a passing junction reached its required flow before the limit',
+		limTh && /A junction that passes reached its required flow before that limit/.test(PC.lpn_ff_col_limited_tip),
+		limTh ? 'found' : 'no element carries it');
 	ok('the summary counts the two failure modes and the clean junctions',
 		SUMMARY_RE.test(report));
 	ok('the ISO credit limit is said behind the box\'s `?`, in this project\'s flow unit, and not in the report',
