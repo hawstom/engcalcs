@@ -51,10 +51,10 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Static press.
   @@ NEEDS RULING
 - **`bpn_p_static_tip`**
-  > Shut-in pressure head: every tap closed, so the hydraulic grade is flat at the source water surface. Measured at the lower end of this line, in the unit chosen for DS press. Compared with the max. allow. pipe pressure.
+  > Shut-in pressure head: the pressure when every tap is closed, so the hydraulic grade is level at the water surface of the source. Measured at the downstream end of this pipe line, in the unit chosen for DS press, and compared with the maximum allowable pipe pressure.
   @@ NEEDS RULING
 - **`bpn_pressure_static_high`**
-  > Shut-in pressure exceeds the max. allow. pipe pressure; a pipe is loaded most with every tap closed
+  > Shut-in pressure exceeds the maximum allowable pipe pressure. Pressure in a pipe is highest when every tap is closed.
   @@ NEEDS RULING
 - **`bpn_pressure_static_high_short`**
   > High, shut-in
@@ -411,7 +411,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > Press again to cycle to {forms}.
   _Ruled 2026-12-12: Reservoir: Press again to cycle to Well, Well with tank, and Well with pressure tank._
 - **`lpn_units_convert_drawn`**
-  > Pipe lengths, tank diameters and the wall coefficient stay as typed, because the drawing is in the Length unit. Keep reads those numbers in the new unit. To convert them together with the drawing, use File, Convert as.
+  > Pipe lengths, tank diameters, and the wall coefficient stay as typed, because the drawing is in the Length unit. The Keep button reinterprets those numbers in the new unit. To convert them together with the drawing, choose File, Convert as.
   @@ NEEDS RULING
 - **`lpn_units_convert_note`**
   > Convert rewrites each number in the new unit, rounded to the Decimals given; blank means no rounding. Keep leaves each number as typed and reads it in the new unit. Undo puts back a conversion.
@@ -426,7 +426,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   > The Length unit stayed {unit}.
   @@ NEEDS RULING
 - **`lpn_units_scn_settings`**
-  > Scenario settings
+  > Settings overridden in scenarios
   @@ NEEDS RULING
 - **`lpn_units_zero_warn`**
   > ⚠ There are values ({n}) that would be converted to 0.
@@ -535,7 +535,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**0 still to read**, of 0 new keys across 6 unmerged branch(es).
+**14 still to read**, of 14 new keys across 8 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -546,14 +546,63 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/batch-1221b (`b0f224891`) — already merged into chore/merge-1221c; its strings are listed there
+### chore/name-wording (`a301ff182`) — adds no English strings
 
-### chore/merge-1221c (`b8c6a2ed8`) — adds no English strings
+### chore/roadmap-1222 (`08a364d3c`) — adds no English strings
 
-### chore/name-wording (`2a8cc021a`) — adds no English strings
+### chore/sprint-1222 (`27a478bc4`) — adds no English strings
 
-### feat/wtg-scenario-more (`503659ef9`) — adds no English strings
+### feat/criticality-outage (`10ff473b8`) — 8 new, 8 to read @@ NEEDS RULING
 
-### fix/bpn-shutin (`e93a79608`) — already merged into chore/merge-1221c; its strings are listed there
+- **`lpn_crit_baseline_nosupply`**
+  > Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.
+  @@ NEEDS RULING
+- **`lpn_crit_outage`**
+  > Outage duration (hours)
+  @@ NEEDS RULING
+- **`lpn_crit_outage_bad`**
+  > Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_run`**
+  > Outage duration (hours): {n}. Each outage was judged only up to that time in the run. A tank counts as a source until it empties.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_snap`**
+  > Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_tip`**
+  > How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit: every tank counts as a source, which answers whether the system works right now. For the whole run, each outage is judged for the first hours entered and a tank that empties within them leaves its junctions without a supply. For one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate.
+  @@ NEEDS RULING
+- **`lpn_crit_outage_unlimited`**
+  > Outage duration: no limit. A tank counts as a source.
+  @@ NEEDS RULING
+- **`lpn_crit_run_note_clipped`**
+  > Each outage was judged over the first {n} reporting steps of the simulation, up to the outage duration.
+  @@ NEEDS RULING
 
-### fix/paste-elev (`24a447d02`) — already merged into chore/merge-1221c; its strings are listed there
+### feat/fireflow-design (`0120a620e`) — 4 new, 4 to read @@ NEEDS RULING
+
+- **`lpn_ff_atrest_links`**
+  > Pipes already above the Highest velocity allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.
+  @@ NEEDS RULING
+- **`lpn_ff_atrest_nodes`**
+  > Junctions already below the Lowest system pressure allowed with no fire drawn, at the step tested, are not counted against any fire ({n}): {ids}.
+  @@ NEEDS RULING
+- **`lpn_ff_col_limited`**
+  > Limited by
+  @@ NEEDS RULING
+- **`lpn_ff_col_limited_tip`**
+  > The junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A dash means no other junction falls below it before this junction reaches its available flow.
+  @@ NEEDS RULING
+
+### feat/theme-arcade (`086e2c247`) — adds no English strings
+
+### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
+
+### fix/weir-audit (`2d60bc87d`) — 2 new, 2 to read @@ NEEDS RULING
+
+- **`ws_notes_cw_def`**
+  > C<sub>w</sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1/20 and 1/2 of the crest length in the flow direction.
+  @@ NEEDS RULING
+- **`ws_notes_cw_term`**
+  > Weir coefficient
+  @@ NEEDS RULING
