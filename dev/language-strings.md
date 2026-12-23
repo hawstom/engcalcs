@@ -181,12 +181,8 @@ Mary's three recommendations; Tom: *"Adopt all three style guide recommendations
    demand.*); a How/What opener only for a real question. An instruction during a tool is
    imperative, one step. A message (result, error, status) is indicative about the system. Never
    *You can...*.
-2. **Device verbs.** *Specify* a point or location on the map; *Select* an existing object, a
-   button, a menu item or a checkbox; *Choose* from a list or option; *Enter* a typed value. Never
-   *Click* or *tap* for these, and never *Specify* a button. A gesture with no device-neutral
-   equivalent keeps its name (double-click, double-tap, press and hold, Shift+click, right-click).
-3. **Checkboxes.** *Select* and *Clear* for the action, *selected* and *cleared* for the state;
-   never tick, untick, check or uncheck. Suite-wide.
+2. **Device verbs.** A button is *Clicked*; a key is *Pressed*; map objects are *Selected*; a menu or dialog option is *Chosen*; a typed value is *Entered*; a point or location on the map is *Specified*. Never *Specify* a button. A gesture with no device-neutral equivalent keeps its name (double-click, double-tap, press and hold, Shift+click, right-click). Tom's 2026-11-01 call "Keep Click." stands over *Use* and *Press* for buttons (Task 759, 2026-10-11/12, superseded the 2026-10-04 *Select* a button).
+3. **Checkboxes.** A single checkbox is *Checked* and *Cleared*, and its state is *checked* (Task 759, 2026-10-11/12); never tick, untick or uncheck. Suite-wide.
 
 Translators render an English command imperative in their own language's menu-label convention
 (the infinitive in es, pt, fr, it); see `dev/translation-process.md`, standing content rules.
