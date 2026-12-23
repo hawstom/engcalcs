@@ -1,7 +1,7 @@
 {
     "meta": {
         "language": "ar",
-        "expected_key_count": 3521,
+        "expected_key_count": 3523,
         "delta_key_count": 0,
         "english_changed_key_count": 0,
         "exempt_key_count": 40,
@@ -47,7 +47,7 @@
             "lpn_gis_kind_arcgis",
             "lpn_prop_label_unit"
         ],
-        "out_of_scope_key_count": 11,
+        "out_of_scope_key_count": 13,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [],
         "requested_prefix": null,

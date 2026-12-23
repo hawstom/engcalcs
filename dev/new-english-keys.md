@@ -12,7 +12,7 @@ What to do with it: read the English, and say where it is wrong. A ruling is a s
 conversation, not an edit — the wording is Tom's and the editing is AI's. Once the wording is
 settled these go into the next translation sprint as a batch.
 
-**0 still to read on master**, of 0 untranslated keys, of 3521 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
+**2 still to read on master**, of 2 untranslated keys, of 3523 English keys. **A branch section follows if anything is waiting there.** A key already marked _Ruled OK_ below needs nothing from you;
 the ruling lapses by itself if the wording changes.
 
 **Search for `@@ NEEDS RULING` to jump to every key that still needs you.** It sits
@@ -45,13 +45,20 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
   *Current plain sentence:* Relative viscosity: how thick the fluid is compared with water at 20 °C. It changes the friction factor under Darcy-Weisbach and nothing else.
   _Answered 2026-12-21: OK_
 
-None on master. Every English key here is present in at least one other language.
+## ws_  (2, 2 to read @@ NEEDS RULING)
+
+- **`ws_notes_cw_def`**
+  > C<sub>w</sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1/20 and 1/2 of the crest length in the flow direction.
+  @@ NEEDS RULING
+- **`ws_notes_cw_term`**
+  > Weir coefficient
+  @@ NEEDS RULING
 
 ---
 
 # Strings waiting on a branch
 
-**23 still to read**, of 23 new keys across 9 unmerged branch(es).
+**21 still to read**, of 21 new keys across 10 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -62,11 +69,13 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
+### chore/merge-1222 (`d77a222dd`) — adds no English strings
+
 ### chore/name-wording (`8ae6c2361`) — adds no English strings
 
-### chore/roadmap-1222 (`08a364d3c`) — adds no English strings
+### chore/roadmap-1222 (`2145d2717`) — already merged into chore/merge-1222; its strings are listed there
 
-### chore/sprint-1222 (`d776fd55f`) — adds no English strings
+### chore/sprint-1222 (`eb1cceebf`) — already merged into chore/merge-1222; its strings are listed there
 
 ### feat/criticality-outage (`3bf6e8af0`) — 10 new, 10 to read @@ NEEDS RULING
 
@@ -143,11 +152,4 @@ build for that would be a gate nobody keeps. Refresh it with
 
 ### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
 
-### fix/weir-audit (`2d60bc87d`) — 2 new, 2 to read @@ NEEDS RULING
-
-- **`ws_notes_cw_def`**
-  > C<sub>w</sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1/20 and 1/2 of the crest length in the flow direction.
-  @@ NEEDS RULING
-- **`ws_notes_cw_term`**
-  > Weir coefficient
-  @@ NEEDS RULING
+### fix/weir-audit (`2d60bc87d`) — already merged into chore/merge-1222; its strings are listed there

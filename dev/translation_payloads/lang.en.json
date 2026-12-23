@@ -250,6 +250,8 @@
         "ws_weirCoefficient": "Weir coefficient, C<sub>w<\/sub>",
         "ws_notes_heading": "Notes",
         "ws_notes_we_term": "Weir Equation",
+        "ws_notes_cw_term": "Weir coefficient",
+        "ws_notes_cw_def": "C<sub>w<\/sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1\/20 and 1\/2 of the crest length in the flow direction.",
         "wi_menu": "Weir Flow Irregular",
         "wi_main_title": "Free Online Segmented, Variable Depth, Irregular Weir Flow Calculator",
         "wi_main_desc": "Irregular Weir Flow Calculator",
@@ -3523,7 +3525,7 @@
         "lpn_field_auto_length_tip": "Auto length: when checked, the slope length is calculated along the drawn line, and follows the drawing when a node is moved or an end elevation changes. Clear the box to type a length of your own.",
         "lpn_prop_label_symbol": "{label}, {symbol}"
     },
-    "count": 3521,
+    "count": 3523,
     "active_prefixes": [
         "about",
         "bpn",

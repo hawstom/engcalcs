@@ -1,7 +1,7 @@
 {
     "meta": {
         "language": "my",
-        "expected_key_count": 3521,
+        "expected_key_count": 3523,
         "delta_key_count": 0,
         "english_changed_key_count": 0,
         "exempt_key_count": 56,
@@ -63,7 +63,7 @@
             "lpn_prop_label_symbol_unit",
             "lpn_prop_label_symbol"
         ],
-        "out_of_scope_key_count": 11,
+        "out_of_scope_key_count": 13,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [],
         "requested_prefix": null,
