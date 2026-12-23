@@ -88965,9 +88965,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (set.wholeRun && set.window) {
 			// The outage began at the time step on screen and lasted the hours entered (blank or 0: to the end of the run).
 			ffEl('p', 'lpn-ff-note', (set.outageHours > 0
-				? (pc.lpn_crit_run_note_window || 'Each outage began at {start} and ended at {end}. Reporting steps judged ({start} to {end}): {n}.')
-				: (pc.lpn_crit_run_note_toend || 'Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({start} to {end}): {n}.'))
-				.split('{start}').join(dsTimeText(set.window.start)).split('{end}').join(dsTimeText(set.window.end))
+				? (pc.lpn_crit_run_note_window || 'Each outage began at {start} and ended at {end}. Reporting steps judged ({first} to {last}): {n}.')
+				: (pc.lpn_crit_run_note_toend || 'Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({first} to {last}): {n}.'))
+				.replace('{start}', dsTimeText(set.window.start)).replace('{end}', dsTimeText(set.window.end))
+				.replace('{first}', dsTimeText(set.window.start)).replace('{last}', dsTimeText(set.window.end))
 				.replace('{n}', String(set.wholeRun)), host);
 			if (set.window.extended) {
 				ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note_extended || 'The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.')
