@@ -375,6 +375,7 @@ run_check "unit select name selftest"    blocking php dev/scripts/unit_select_na
 
 # --- Language integrity: the part of this suite that costs 27x --------------------------------
 run_check "lang syntax rules A-D"        blocking php dev/scripts/lang_syntax_validate.php
+run_check "name word in English strings"   blocking php dev/scripts/name_word_check.php
 # Task 322. The mechanical half of key hygiene, and the only half with no judgement in it: a
 # literal $ec_lang['typo'] renders as the EMPTY STRING in all 27 languages with no warning in
 # production. Its advisory sibling below asks whether a key is debt; this one asks whether it
