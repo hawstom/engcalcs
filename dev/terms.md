@@ -798,3 +798,38 @@ Tree, parent, child and inherit are the words of a family tree. Use the everyday
 - English: halo
 - id: `halo`
 - Definition: Halo, aura, or background mask applied to every stroke.
+
+### Named collection, group, or bundle of controls and rules that a run uses
+
+- English: control set
+- id: `control-set`
+- Definition: A named collection of a project's controls and rules. A run uses one control set, and a scenario chooses which. Every project has at least one. "Set" here means a group kept together under one name.
+- Draft: for Tom to edit (Draft for Tom, 2026-12-29)
+
+### Fall, drop, or lowering of the water level in a well below its resting level while pumping
+
+- English: drawdown
+- id: `drawdown`
+- Definition: How far the water level in a well falls below the static water level when the well is pumped. It grows with the pumping rate. A drawdown curve gives it at each flow.
+- Draft: for Tom to edit (Draft for Tom, 2026-12-29)
+
+### Valve, or stand-in valve, that takes away the head the drawdown costs between the groundwater and the pump
+
+- English: drawdown valve
+- id: `drawdown-valve`
+- Definition: The valve in a Well that sits between the groundwater reservoir and the pump node. Its head loss follows the drawdown curve, so the head at the pump node is the static water level less the drawdown at that flow.
+- Draft: for Tom to edit (Draft for Tom, 2026-12-29)
+
+### Pipe of no length that only joins, connects, or ties two nodes together
+
+- English: virtual pipe
+- id: `virtual-pipe`
+- Definition: A pipe with zero length, volume, travel time, velocity and head loss, which joins two nodes at the same head. "Virtual" means it stands for a connection that is not a physical pipe.
+- Draft: for Tom to edit (Draft for Tom, 2026-12-29)
+
+### Node or link, any one part of the network that sits on the map
+
+- English: element
+- id: `element`
+- Definition: One node (a junction, reservoir, or tank) or one link (a pipe, pump, or valve) of the network. A Text or a Customer is attached to an element and is not itself one.
+- Draft: for Tom to edit (Draft for Tom, 2026-12-29)
