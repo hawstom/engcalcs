@@ -2,7 +2,7 @@
 //   node dev/lpn-spike/theme-of-day-browser-harness.js
 //
 // Tom, 2026-10-30: "Days of the week starting at noon UTC, Newspaper on Sunday, Desktop on Monday, Prairie on
-// Tuesday, System on Wednesday, Platinum on Thursday, Rounded on Friday, Space on Saturday." A browser that has
+// Tuesday, System on Wednesday, Platinum on Thursday, Rounded on Friday, Space on Saturday." Saturday became Arcade on 2026-12-21. A browser that has
 // never picked a theme sees the day's; any pick, System included (stored as the word "system"), ends the show.
 //
 // WHAT IT PROVES, with the page's clock injected as window.EC_NOW (milliseconds):
@@ -10,7 +10,7 @@
 //   2. The boundary: at 11:59:59.999 UTC the day before's theme stands, at 12:00:00.000 UTC the new day's,
 //      for all seven noons.
 //   3. A stored pick beats the day (Dark on a Newspaper Sunday); a stored "system" ends the show (System on
-//      a Space Saturday follows the device); an unreadable stored value is System.
+//      an Arcade Saturday follows the device); an unreadable stored value is System.
 //   4. Settings > Page > Theme shows the theme in force; choosing System stores "system" and survives a
 //      reload on a day whose theme is Rounded; choosing the very theme in force stores it too, and a
 //      later day does not move it.
@@ -49,7 +49,7 @@ function ok(label, cond, detail) {
 }
 
 // 2026-10-25 is a Sunday. DAYS[i] is the theme from (that Sunday + i) 12:00 UTC to the next day's 12:00 UTC.
-const DAYS = ['newspaper', 'desktop', 'prairie', 'system', 'platinum', 'rounded', 'space'];
+const DAYS = ['newspaper', 'desktop', 'prairie', 'system', 'platinum', 'rounded', 'arcade'];
 const NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SUN = Date.UTC(2026, 9, 25, 0, 0, 0);
 const HOUR = 3600e3;
@@ -118,7 +118,7 @@ async function main() {
 			const c2 = await browser.newContext({ colorScheme: 'light' });
 			try {
 				const st = await read(await pageAt(c2, SUN + 6 * 24 * HOUR + 15 * HOUR, 'system'));
-				ok('3. a stored "system" on Space Saturday is System, light here', st.get === 'system' && st.theme === 'light' && st.picked === true, JSON.stringify(st));
+				ok('3. a stored "system" on Arcade Saturday is System, light here', st.get === 'system' && st.theme === 'light' && st.picked === true, JSON.stringify(st));
 			} finally { await c2.close(); }
 			const c3 = await browser.newContext({ colorScheme: 'light' });
 			try {
@@ -135,7 +135,7 @@ async function main() {
 				await pg.evaluate((n) => { window.EC_NOW = n; window.dispatchEvent(new Event('ec-theme')); }, SUN + 13 * HOUR);
 				await pg.waitForTimeout(300);
 				const after = await read(pg);
-				ok('5. the clock crossing noon with the page open changes nothing', before.get === 'space' && after.get === 'space' && after.theme === 'space', JSON.stringify([before, after]));
+				ok('5. the clock crossing noon with the page open changes nothing', before.get === 'arcade' && after.get === 'arcade' && after.theme === 'arcade', JSON.stringify([before, after]));
 			} finally { await ctx.close(); }
 		}
 		// 6. the rescue

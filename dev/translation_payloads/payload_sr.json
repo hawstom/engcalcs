@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "sr",
-        "expected_key_count": 3532,
-        "delta_key_count": 13,
-        "english_changed_key_count": 3,
+        "expected_key_count": 3546,
+        "delta_key_count": 62,
+        "english_changed_key_count": 36,
         "exempt_key_count": 53,
         "exempt_keys": [
             "u_gal",
@@ -63,6 +63,7 @@
         "out_of_scope_key_count": 11,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
+            "bpn",
             "lpn"
         ],
         "requested_prefix": null,
@@ -84,41 +85,288 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: проток\n- flow used, taken, or consumed\n    English: demand\n    Your language: Потрошња\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Притисак\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: (no preferred translation yet: use your language's standard term)\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: веза\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Тенк\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: критичност",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: проток\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: напор\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: губитак напора\n- toward where the water comes from\n    English: upstream\n    Your language: узводно\n- flow used, taken, or consumed\n    English: demand\n    Your language: Потрошња\n- one stretch, length, or run of pipe\n    English: pipe line\n    Your language: Цевне линије\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Притисак\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Кота\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: (no preferred translation yet: use your language's standard term)\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: (no preferred translation yet: use your language's standard term)\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: (no preferred translation yet: use your language's standard term)\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: веза\n- bend, corner, or turning point in a drawn pipe\n    English: vertex\n    Your language: тачка прегиба\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: (no preferred translation yet: use your language's standard term)\n- water network project, file, or model\n    English: project (saved network)\n    Your language: (no preferred translation yet: use your language's standard term)\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: (no preferred translation yet: use your language's standard term)\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: подразумевано\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Тенк\n- valve, device, or fitting that controls flow or pressure\n    English: valve\n    Your language: Вентил\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Властите вредности\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: (no preferred translation yet: use your language's standard term)\n- side view, cut, or section along a route\n    English: profile (long section)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: (no preferred translation yet: use your language's standard term)\n- leave a value off the map when there is no room or space\n    English: drop (a label)\n    Your language: (no preferred translation yet: use your language's standard term)\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- route, way, or line the side view follows\n    English: path (profile route)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Таг\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Потрошач\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: (no preferred translation yet: use your language's standard term)\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Калибрација\n- how much is lost, or how much it matters, if one piece fails or breaks\n    English: criticality\n    Your language: критичност\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree\n    English: tree\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree child\n    English: child\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
-        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank counts as a source only for as long as the outage lasts, which is the Outage duration box, 24 hours when the box opens. Leave it blank, or enter 0, for no time limit: every tank counts as a source, and the question is whether the system works right now. At one time step, a tank counts when its volume above its minimum level, divided by its outflow in that case, is at least the outage duration; this is an estimate, because the outflow is taken as it is at that time step. Over the whole simulation, each outage begins at the time step on screen and lasts the outage duration; blank or 0 lasts to the end of the simulation. The network runs with nothing broken from 0:00 to that time, so each tank starts the outage at the level it has then. Every reporting step from the start to the end of the outage is judged, and a tank counts until it empties, which the tank-empty column reports. An outage that ends after the simulation does is judged by extending the simulation, with the patterns repeating as in EPANET. A link whose loss leaves a junction with demand with no open path to a reservoir, a supply junction (a junction with a negative demand), or a tank that counts is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
-        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so with the outage duration at its 24 hours each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
-        "lpn_crit_intro": "Each asset is taken out of the network in turn, and the network is solved at the time step on screen in the active scenario. Nothing in the project is changed; the whole run is made on a copy.\\n\\nWhen the project has an extended-period simulation, Reporting step tested can be set to The whole run. Each outage then begins at the time step on screen and lasts the outage duration, to the end of the simulation when the duration is blank or 0, and the table reports the lowest pressure and the reporting step at which it occurs, the hours any junction spends below the lowest pressure allowed, the reporting step at which a tank first empties, and the largest demand not served over the run. Lowest pressures are read only before a tank empties.",
+        "bpn_id_tip": "ID of this pipe line. Other lines refer to it in the Upstream column.",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. At one time step, a tank counts as a source when its volume above its minimum level, divided by its outflow in that case, is at least the hours in <strong>Tank must supply for (hours)<\/strong>, 24 when the box opens; this is an estimate, because the outflow is taken as it is at that time step. With 0 hours every tank counts, and the question is whether the system works right now. With <strong>Extended period<\/strong>, each outage begins at the <strong>Outage start<\/strong>, which opens at 0:00, and lasts the <strong>Outage duration (hours)<\/strong>, which opens as the simulation length minus the start, so the defaults are the whole simulation. The duration cannot be blank or 0. The network runs with nothing broken from 0:00 to the start, so each tank starts the outage at the level it has then. Every reporting step from the start to the end of the outage is judged, and a tank counts until it empties, which the tank-empty column reports. An outage that ends after the simulation does is judged by extending the simulation, with the patterns repeating as in EPANET. A link whose loss leaves a junction with demand with no open path to a reservoir, a supply junction (a junction with a negative demand), or a tank that counts is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so with the tank supply time at its 24 hours each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
+        "lpn_cp_key_tip": "Key: The key a property is stored under. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_crit_intro": "Each asset is taken out of the network in turn, and the network is solved at the time step on screen in the active scenario. Nothing in the project is changed; the whole run is made on a copy.\\n\\nWhen the project has an extended-period simulation, Reporting step tested can be set to Extended period. Each outage then begins at the Outage start and lasts the Outage duration, which opens as the whole simulation. The table reports the lowest pressure and the reporting step at which it occurs, the hours any junction spends below the lowest pressure allowed, the reporting step at which a tank first empties, and the largest demand not served over the outage. Lowest pressures are read only before a tank empties.",
         "lpn_crit_outage": "Outage duration (hours)",
-        "lpn_crit_outage_tip": "How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit.\\n\\nFor the whole run, each outage begins at the time step on screen and lasts the hours entered, or to the end of the simulation when the box is blank or 0. A tank that empties within the outage leaves its junctions without a supply.\\n\\nFor one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate. Blank or 0 counts every tank as a source, which answers whether the system works right now.",
-        "lpn_crit_outage_bad": "Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.",
-        "lpn_crit_baseline_nosupply": "Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.",
-        "lpn_crit_outage_unlimited": "Outage duration: no limit. A tank counts as a source.",
-        "lpn_crit_run_note_window": "Each outage began at {start} and ended at {end}. Reporting steps judged ({first} to {last}): {n}.",
-        "lpn_crit_run_note_toend": "Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({first} to {last}): {n}.",
+        "lpn_crit_outage_tip": "How long each pipe, pump, or valve stays out, in hours from the outage start. It opens as the simulation length minus the outage start, so the outage covers the rest of the simulation. A longer outage extends the simulation, with the patterns repeating as in EPANET. A tank supplies junctions until it empties; a tank that empties during the outage leaves its junctions without a supply.",
+        "lpn_crit_outage_bad": "Outage duration must be a number of hours greater than 0.",
+        "lpn_crit_outage_blank": "Enter the outage duration in hours.",
+        "lpn_crit_outage_zero": "An outage of 0 hours tests nothing.",
+        "lpn_crit_start": "Outage start",
+        "lpn_crit_start_tip": "The time, in hours and minutes from the start of the simulation, at which each pipe, pump, or valve goes out of service. The network runs with nothing broken from 0:00 to that time.",
+        "lpn_crit_start_bad": "Enter the outage start as a time, such as 6:00.",
+        "lpn_crit_start_end": "The outage start is at or after the end of the simulation ({end}).",
+        "lpn_crit_start_step": "The outage start must be a whole number of pattern time steps ({step} each) after 0:00, so that the demand of any area cut off stops at the moment the pipe closes.",
+        "lpn_crit_no_steps": "No reporting step falls inside the outage. Lengthen the outage or change the reporting times.",
+        "lpn_crit_supply": "Tank must supply for (hours)",
+        "lpn_crit_supply_tip": "A tank counts as a source if its volume above the minimum level, divided by its outflow in that case, lasts at least this many hours; this is an estimate. With 0 hours, every tank counts as a source, which answers whether the system works right now.",
+        "lpn_crit_supply_bad": "Tank supply time must be a number of hours, 0 or more.",
+        "lpn_crit_when_run": "Extended period",
+        "lpn_crit_baseline_nosupply": "Junctions already without a supply with nothing broken, because no tank can supply for the hours entered: {n}. They are not counted.",
+        "lpn_crit_outage_unlimited": "Tank must supply for 0 hours, so every tank counts as a source.",
+        "lpn_crit_run_note_window": "Each pipe, pump, or valve was out from {start} to {end} ({hours} h). Pressures were judged at every reporting step in that time: {steps}.",
+        "lpn_crit_run_note_toend": "Each pipe, pump, or valve was out from {start} to {end} ({hours} h), the whole simulation. Pressures were judged at every reporting step in that time.",
+        "lpn_crit_steps_and": "{list} and {last}",
+        "lpn_crit_steps_range": "{first} through {last}",
         "lpn_crit_run_note_extended": "The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.",
         "lpn_crit_run_tank": "A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.",
-        "lpn_crit_outage_snap": "Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested."
+        "lpn_crit_outage_snap": "Tank must supply for {n} hours. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
+        "lpn_survey_note_id_duplicate": "ID already used earlier in this file, new ID assigned.",
+        "lpn_survey_note_id_taken": "ID already in project, new ID assigned.",
+        "lpn_survey_note_id_invalid": "ID cannot be used here, new ID assigned.",
+        "lpn_survey_codes_tip": "Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
+        "lpn_survey_note_vertices": "Points that became pipe vertices: {detail}. A vertex keeps no ID, elevation, or description.",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "keys": {
-        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. A tank counts as a source only for as long as the outage lasts, which is the Outage duration box, 24 hours when the box opens. Leave it blank, or enter 0, for no time limit: every tank counts as a source, and the question is whether the system works right now. At one time step, a tank counts when its volume above its minimum level, divided by its outflow in that case, is at least the outage duration; this is an estimate, because the outflow is taken as it is at that time step. Over the whole simulation, each outage begins at the time step on screen and lasts the outage duration; blank or 0 lasts to the end of the simulation. The network runs with nothing broken from 0:00 to that time, so each tank starts the outage at the level it has then. Every reporting step from the start to the end of the outage is judged, and a tank counts until it empties, which the tank-empty column reports. An outage that ends after the simulation does is judged by extending the simulation, with the patterns repeating as in EPANET. A link whose loss leaves a junction with demand with no open path to a reservoir, a supply junction (a junction with a negative demand), or a tank that counts is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
-        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so with the outage duration at its 24 hours each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
-        "lpn_crit_intro": "Each asset is taken out of the network in turn, and the network is solved at the time step on screen in the active scenario. Nothing in the project is changed; the whole run is made on a copy.\\n\\nWhen the project has an extended-period simulation, Reporting step tested can be set to The whole run. Each outage then begins at the time step on screen and lasts the outage duration, to the end of the simulation when the duration is blank or 0, and the table reports the lowest pressure and the reporting step at which it occurs, the hours any junction spends below the lowest pressure allowed, the reporting step at which a tank first empties, and the largest demand not served over the run. Lowest pressures are read only before a tank empties.",
+        "bpn_id_tip": "ID of this pipe line. Other lines refer to it in the Upstream column.",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
+        "lpn_guide_cr_case_def": "<p>For each link in the scope, the link is made inactive on a copy of the network, and the copy is solved at the time step on screen in the open scenario. A run is one solve for each link and one more with nothing broken. A junction left with no open path to a reservoir or tank is cut off: it is removed before the solve, and its demand is counted as <strong>Demand not served<\/strong>. At one time step, a tank counts as a source when its volume above its minimum level, divided by its outflow in that case, is at least the hours in <strong>Tank must supply for (hours)<\/strong>, 24 when the box opens; this is an estimate, because the outflow is taken as it is at that time step. With 0 hours every tank counts, and the question is whether the system works right now. With <strong>Extended period<\/strong>, each outage begins at the <strong>Outage start<\/strong>, which opens at 0:00, and lasts the <strong>Outage duration (hours)<\/strong>, which opens as the simulation length minus the start, so the defaults are the whole simulation. The duration cannot be blank or 0. The network runs with nothing broken from 0:00 to the start, so each tank starts the outage at the level it has then. Every reporting step from the start to the end of the outage is judged, and a tank counts until it empties, which the tank-empty column reports. An outage that ends after the simulation does is judged by extending the simulation, with the patterns repeating as in EPANET. A link whose loss leaves a junction with demand with no open path to a reservoir, a supply junction (a junction with a negative demand), or a tank that counts is rated fail, whatever the pressures, and those junctions are listed in the cut-off column after the words left without a supply; a supply junction that is itself cut off is listed there too. Of the junctions still connected, <strong>Junctions below minimum<\/strong> lists those whose pressure falls below the <strong>Lowest pressure allowed<\/strong>. A junction that is already below it with nothing broken is not counted against any link, and the summary states how many there are. <strong>Lowest pressure allowed<\/strong> is the same setting as the <strong>Lowest system pressure allowed<\/strong> box of the <strong>Fire flow analysis<\/strong>.<\/p>",
+        "lpn_guide_cr_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Criticality analysis…<\/strong>, enter 116 for <strong>Lowest pressure allowed<\/strong>, and click <strong>Run<\/strong>. The time step is 0:00, and the run solves the whole network 14 times. L9 (the pump) and L10 leave only the tank to supply the network, so with the tank supply time at its 24 hours each is rated fail and lists the junctions as left without a supply. Four of the 13 links drop a junction below 116 psi when they are out: L9 (N10, N11, and N21), L10 (N11 and N21), L111 (N21 and N22), and L112 (N21 and N22). Two junctions are already below 116 psi with nothing broken and are not counted. Because Net1 is looped, losing one link never cuts a junction off.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
+        "lpn_cp_key_tip": "Key: The key a property is stored under. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_crit_intro": "Each asset is taken out of the network in turn, and the network is solved at the time step on screen in the active scenario. Nothing in the project is changed; the whole run is made on a copy.\\n\\nWhen the project has an extended-period simulation, Reporting step tested can be set to Extended period. Each outage then begins at the Outage start and lasts the Outage duration, which opens as the whole simulation. The table reports the lowest pressure and the reporting step at which it occurs, the hours any junction spends below the lowest pressure allowed, the reporting step at which a tank first empties, and the largest demand not served over the outage. Lowest pressures are read only before a tank empties.",
         "lpn_crit_outage": "Outage duration (hours)",
-        "lpn_crit_outage_tip": "How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit.\\n\\nFor the whole run, each outage begins at the time step on screen and lasts the hours entered, or to the end of the simulation when the box is blank or 0. A tank that empties within the outage leaves its junctions without a supply.\\n\\nFor one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate. Blank or 0 counts every tank as a source, which answers whether the system works right now.",
-        "lpn_crit_outage_bad": "Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.",
-        "lpn_crit_baseline_nosupply": "Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.",
-        "lpn_crit_outage_unlimited": "Outage duration: no limit. A tank counts as a source.",
-        "lpn_crit_run_note_window": "Each outage began at {start} and ended at {end}. Reporting steps judged ({first} to {last}): {n}.",
-        "lpn_crit_run_note_toend": "Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({first} to {last}): {n}.",
+        "lpn_crit_outage_tip": "How long each pipe, pump, or valve stays out, in hours from the outage start. It opens as the simulation length minus the outage start, so the outage covers the rest of the simulation. A longer outage extends the simulation, with the patterns repeating as in EPANET. A tank supplies junctions until it empties; a tank that empties during the outage leaves its junctions without a supply.",
+        "lpn_crit_outage_bad": "Outage duration must be a number of hours greater than 0.",
+        "lpn_crit_outage_blank": "Enter the outage duration in hours.",
+        "lpn_crit_outage_zero": "An outage of 0 hours tests nothing.",
+        "lpn_crit_start": "Outage start",
+        "lpn_crit_start_tip": "The time, in hours and minutes from the start of the simulation, at which each pipe, pump, or valve goes out of service. The network runs with nothing broken from 0:00 to that time.",
+        "lpn_crit_start_bad": "Enter the outage start as a time, such as 6:00.",
+        "lpn_crit_start_end": "The outage start is at or after the end of the simulation ({end}).",
+        "lpn_crit_start_step": "The outage start must be a whole number of pattern time steps ({step} each) after 0:00, so that the demand of any area cut off stops at the moment the pipe closes.",
+        "lpn_crit_no_steps": "No reporting step falls inside the outage. Lengthen the outage or change the reporting times.",
+        "lpn_crit_supply": "Tank must supply for (hours)",
+        "lpn_crit_supply_tip": "A tank counts as a source if its volume above the minimum level, divided by its outflow in that case, lasts at least this many hours; this is an estimate. With 0 hours, every tank counts as a source, which answers whether the system works right now.",
+        "lpn_crit_supply_bad": "Tank supply time must be a number of hours, 0 or more.",
+        "lpn_crit_when_run": "Extended period",
+        "lpn_crit_baseline_nosupply": "Junctions already without a supply with nothing broken, because no tank can supply for the hours entered: {n}. They are not counted.",
+        "lpn_crit_outage_unlimited": "Tank must supply for 0 hours, so every tank counts as a source.",
+        "lpn_crit_run_note_window": "Each pipe, pump, or valve was out from {start} to {end} ({hours} h). Pressures were judged at every reporting step in that time: {steps}.",
+        "lpn_crit_run_note_toend": "Each pipe, pump, or valve was out from {start} to {end} ({hours} h), the whole simulation. Pressures were judged at every reporting step in that time.",
+        "lpn_crit_steps_and": "{list} and {last}",
+        "lpn_crit_steps_range": "{first} through {last}",
         "lpn_crit_run_note_extended": "The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.",
         "lpn_crit_run_tank": "A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.",
-        "lpn_crit_outage_snap": "Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested."
+        "lpn_crit_outage_snap": "Tank must supply for {n} hours. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
+        "lpn_survey_note_id_duplicate": "ID already used earlier in this file, new ID assigned.",
+        "lpn_survey_note_id_taken": "ID already in project, new ID assigned.",
+        "lpn_survey_note_id_invalid": "ID cannot be used here, new ID assigned.",
+        "lpn_survey_codes_tip": "Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
+        "lpn_survey_note_vertices": "Points that became pipe vertices: {detail}. A vertex keeps no ID, elevation, or description.",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "key_context": {
-        "lpn_guide_cr_case_def": {
+        "bpn_id_tip": {
             "reason": "english_changed",
-            "current_value": "<p>За сваку везу у обиму, веза се чини неактивном на копији мреже, а копија се решава у временском кораку на екрану у отвореном сценарију. Један прорачун је једно решавање за сваку везу и још једно без прекида. Чвор остављен без отвореног пута до резервоара или тенка је одсечен: уклања се пре решавања, а његова потрошња се броји као <strong>Непокривена потрошња<\/strong>. Тенк није извор. Веза чији губитак оставља чвор са потрошњом без отвореног пута до резервоара или снабдевачког чвора (чвора са негативном потрошњом) оцењује се као неуспех, без обзира на притиске, а ти чворови су наведени у колони Одсечени чворови после речи „Остављено без снабдевања“; снабдевачки чвор који је и сам одсечен такође је ту наведен. Током целе симулације тенк снабдева док се не испразни, што пријављује колона Тенк се празни, па чвор који храни само тенк није наведен као остављен без снабдевања. Од чворова који су и даље повезани, <strong>Чворови испод минимума<\/strong> наводи оне чији притисак пада испод <strong>Најнижи дозвољени притисак<\/strong>. Чвор који је већ испод њега без прекида не рачуна се против ниједне везе, а сажетак наводи колико их има. <strong>Најнижи дозвољени притисак<\/strong> је исто подешавање као оквир <strong>Најнижи дозвољени притисак у систему<\/strong> у <strong>Анализа противпожарног протока<\/strong>.<\/p>",
+            "current_value": "Назив ове цевне линије. Друге линије је наводе у колони Узводни ID.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_line_table_heading",
+                    "value": "Цевне линије",
+                    "english": "Pipe lines"
+                },
+                "next_translated": {
+                    "key": "bpn_upstream",
+                    "value": "Узводни ID",
+                    "english": "Upstream ID"
+                }
+            }
+        },
+        "lpn_field_meter_total_tip": {
+            "reason": "english_changed",
+            "current_value": "Укупно додато чвору наведеном испод.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_total",
+                    "value": "Укупна потрошња",
+                    "english": "Total demand"
+                },
+                "next_translated": {
+                    "key": "lpn_field_meter_pipe",
+                    "value": "Повезани елемент",
+                    "english": "Connected element"
+                }
+            },
+            "label": {
+                "key": "lpn_field_meter_total",
+                "english": "Total demand",
+                "value": "Укупна потрошња"
+            }
+        },
+        "lpn_meter_pipe_unknown": {
+            "reason": "english_changed",
+            "current_value": "Ништа у овом пројекту се не зове {id}, па је потрошач остављен тамо где је био.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_node_tip",
+                    "value": "Чвор на који је овај потрошач прикључен. Превуците прикључну тачку на цев да бисте га уместо тога опслужили са станице дуж те цеви.",
+                    "english": "The junction this customer is connected to. Drag the connection point onto a pipe to serve it from a station along that pipe instead."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_pattern_unknown",
+                    "value": "Ниједан образац у овом пројекту се не зове {id}, па је потрошач остављен какав је био.",
+                    "english": "No pattern in this project has the ID {id}, so the customer was left as it was."
+                }
+            }
+        },
+        "lpn_meter_pattern_unknown": {
+            "reason": "english_changed",
+            "current_value": "Ниједан образац у овом пројекту се не зове {id}, па је потрошач остављен какав је био.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pipe_unknown",
+                    "value": "Ништа у овом пројекту се не зове {id}, па је потрошач остављен тамо где је био.",
+                    "english": "Nothing in this project has the ID {id}, so the customer was left where it was."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_placed",
+                    "value": "Потрошач {id} је додат. Унесите његов опис и потрошњу у табели Потрошачи, или га изаберите у режиму Избор да отворите оквир његових својстава.",
+                    "english": "Customer {id} added. Enter its description and demand in the Customers table, or select it in Select mode to open its properties box."
+                }
+            }
+        },
+        "lpn_inp_export_flat_customers": {
+            "reason": "english_changed",
+            "current_value": "EPANET датотека нема потрошаче. Потрошња потрошача у овом пројекту ({n}) улази у датотеку као ред потрошње на чвору коме је сваки од њих додељен, а сваки ред се именује тагом потрошача. Оно што датотека не може да сачува јесте сам потрошач: где стоји, која цев га опслужује, где дуж те цеви се услуга прикључује, и колико услуга један потрошач представља. Ваша сопствена пројектна датотека чува све то.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pick_pipe",
+                    "value": "Сада изаберите цев или чвор који опслужује овог потрошача. Потрошач остаје тамо где сте га поставили. Притисните Esc да откажете.",
+                    "english": "Now select the pipe or the node that serves this customer. The customer stays where you put it. Press Escape to cancel."
+                },
+                "next_translated": {
+                    "key": "lpn_area_hint_window_start",
+                    "value": "Одредите један угао прозора.",
+                    "english": "Specify one corner of the window."
+                }
+            }
+        },
+        "lpn_guide_scn_open_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Дугме <strong>Сценарио<\/strong> у траци стања испод мапе именује отворени сценарио и броји његове сопствене вредности, као у Сценарио: Основа | <strong>Бр. својих вредности<\/strong>: 0. Кликните на њега, или изаберите <strong>Вода<\/strong>, <strong>Сценарији<\/strong>, да промените сценарио или да додате, копирате, преименујете или обришете један. Сваки сценарио у листи приказује број својих сопствених вредности у загради, а ознака потврде је код отвореног. Ред <strong>Менаџер сценарија<\/strong> отвара стабло сценарија и алтернатива, или само листу сценарија док је означен <strong>Основни режим<\/strong>.<\/p><p>Цртеж, ознаке, <strong>Својства<\/strong>, <strong>Табеле<\/strong> и резултати припадају отвореном сценарију, а страница решава само отворени сценарио. <strong>Поређење сценарија<\/strong>, описано у својој ставци, решава остале са копија. Отворени сценарио чува се са пројектом.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_scn_open_term",
+                    "value": "Отворени сценарио",
+                    "english": "The open scenario"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_scn_marks_term",
+                    "value": "Где се виде сопствене вредности",
+                    "english": "Where overrides show"
+                }
+            }
+        },
+        "lpn_guide_lib_refs_def": {
+            "reason": "english_changed",
+            "current_value": "<p>ID се мења у свом одељку. Празан ID, или ID који је већ употребљен у истом одељку, не прихвата се. Преименовање ставке премешта свако упућивање на њу, у Основи и у сваком сценарију. За образац, упућивања су образац потрошње чвора и образац сваке његове категорије потрошње, образац потрошње потрошача, образац напора резервоара, образац брзине пумпе и подразумевани образац потрошње.<\/p><p>Образац који је у употреби може се обрисати, а свако упућивање на њега се уклања. Ако је био подразумевани образац потрошње, обавештење наводи шта сада користе чворови без обрасца. Крива, тип цеви или листа фитинга који су у употреби не бришу се. Порука именује елементе који их користе, а сваком прво треба доделити другу криву или га одвојити од типа или листе.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_refs_term",
+                    "value": "Преименовање, брисање и шта упућује на ставку",
+                    "english": "Renaming, deleting, and what refers to an item"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_scn_term",
+                    "value": "Библиотеке и сценарији",
+                    "english": "Libraries and scenarios"
+                }
+            }
+        },
+        "lpn_guide_prop_edit_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Вредност ступа на снагу када се поље потврди, напуштањем или притиском на Enter. Чита се у јединици наведеној у њеној ознаци, без претварања, а ознака на мапи, <strong>Табеле<\/strong> и резултати је прате. Израчунате вредности су редови само за читање без поља за куцање. За везу прате њене улазне вредности, а за чвор стоје међу њима. То су резултати последњег прорачуна, у приказано време, а са искљученим <strong>Аутоматски израчунавај<\/strong> то су резултати последњег <strong>Израчунај<\/strong>.<\/p><p>Цев која користи тип цеви приказује вредности које тип наводи као онемогућене. Кликните <strong>Одвоји од типа цеви<\/strong> да те вредности копирате у цев и тамо их уређујете.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_prop_edit_term",
+                    "value": "Уређивање вредности",
+                    "english": "Editing a value"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_prop_id_term",
+                    "value": "ID",
+                    "english": "The ID"
+                }
+            }
+        },
+        "lpn_guide_mn_list_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Листа је извучена из самих менија: <strong>Датотека<\/strong>, <strong>Уреди<\/strong>, <strong>Мапа<\/strong>, <strong>Вода<\/strong> и <strong>Помоћ<\/strong>, сваки под својим насловом, са редовима падајућег подменија увученим испод реда који га отвара и цртом између група. Изоставља редове који су тренутно скривени, наслове унутар менија и редове именоване према пројекту или прегледачу, као што су називи сценарија. Иде један падајући подмени дубоко и нема ставку за мени Језик. Ред који је тренутно онемогућен је ипак наведен, без ознаке да је онемогућен. Клик на ред отвара мени и подмени са тим редом означеним. Никада не покреће ред.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_mn_list_term",
+                    "value": "Читање листе менија",
+                    "english": "Reading the menu list"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_mn_kbd_term",
+                    "value": "Менији са тастатуре",
+                    "english": "Menus from the keyboard"
+                }
+            }
+        },
+        "lpn_guide_cr_case_def": {
+            "reason": "missing",
+            "current_value": null,
             "neighbors": {
                 "previous_translated": {
                     "key": "lpn_guide_cr_case_term",
@@ -148,9 +396,264 @@
                 }
             }
         },
-        "lpn_crit_intro": {
+        "lpn_guide_cal_example_def": {
             "reason": "english_changed",
-            "current_value": "Сваки елемент се редом уклања из мреже, а мрежа се решава у временском кораку на екрану у активном сценарију. Ништа у пројекту се не мења; цео прорачун се обавља на копији.\\n\\nКада пројекат има симулацију током продуженог периода, Испитивани извештајни корак може се поставити на Цео прорачун. Сваки испад се тада симулира током целог прорачуна, а табела приказује најнижи притисак и извештајни корак у коме се јавља, сате које било који чвор проведе испод најнижег дозвољеног притиска, извештајни корак у коме се тенк први пут испразни и највећу непокривену потрошњу током прорачуна. Најнижи притисци се читају само пре него што се тенк испразни.",
+            "current_value": "<p>Отворите пример Net1, израчунајте га и изаберите <strong>Вода<\/strong>, <strong>Извештаји<\/strong>, <strong>Калибрација<\/strong>. Са изабраним <strong>Притисак<\/strong>, учитајте датотеку која даје Чвор 11 као 118.5 psi у 0:00 и 121.0 psi у 12:00, Чвор 31 као 110.2 psi у 6:00 и 108.7 psi у 18:00, и Чвор 99 као 50 psi у 0:00, праћено редом који није податак. Извештај каже да датотека има 5 мерења на 3 локације, именује Чвор 99 као да није у мрежи са 1 прескоченим мерењем и наводи нечитљив ред. <strong>Статистика<\/strong> приказује Чвор 11 са 2 посматрања, измереном средњом вредношћу 119.75 psi, израчунатом средњом вредношћу 116.53 psi, средњом грешком 3.98 и вредношћу <strong>RMS грешка<\/strong> 5.12. Чвор 31 има 109.45, 118.71, 9.26 и 9.79. Ред <strong>Мрежа<\/strong> има 4 посматрања, средњу грешку 6.62 и вредност <strong>RMS грешка<\/strong> 7.81.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cal_file_def",
+                    "value": "<p>Текстуална датотека са ID-ом локације, временом и измереном вредношћу у сваком реду. Време се мери од почетка симулације, у децималним часовима или часовима:минутима. Тачка-зарез започиње коментар. Ред са само временом и вредношћу припада локацији изнад. Вредности се читају у јединицама пројекта, а извештај каже у којој јединици. Локација која није у мрежи је наведена, а њена мерења се броје као прескочена, ред који се не може прочитати наведен је по броју реда, а остатак датотеке се користи. Датотека се држи у меморији за отворени пројекат и само за ово учитавање странице. Не чува се са пројектом нити на овом уређају. Када графикон <strong>Временски низ<\/strong> приказује исту величину, измерене вредности се на њему цртају као прстенови.<\/p>",
+                    "english": "<p>A text file with a location ID, a time, and a measured value on each line. The time is measured from the start of the simulation, in decimal hours or hours:minutes. A semicolon starts a comment. A line with only a time and a value belongs to the location above it. The values are read in the project's units, and the report says which unit. A location that is not in the network is listed and its measurements are counted as skipped, a line that cannot be read is listed by line number, and the rest of the file is used. A file is held in memory for the open project and this page load only. It is not saved with the project or on this device. When the <strong>Time series<\/strong> chart shows the same quantity, the measured values are drawn on it as rings.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_using_heading",
+                    "value": "Коришћење водича",
+                    "english": "Using the user manual"
+                }
+            }
+        },
+        "lpn_change_type_rules": {
+            "reason": "english_changed",
+            "current_value": "Ови редови правила именују везу по њеној врсти, а именоваће је по њеној новој врсти:",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_change_type_setting",
+                    "value": "Ове контроле и правила задају или проверавају подешавање везе која се мења. Подешавање је друга величина на цеви, пумпи и вентилу, па ће ове читати другачије:",
+                    "english": "These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:"
+                },
+                "next_translated": {
+                    "key": "lpn_tables_menu_tip",
+                    "value": "Прегледајте и уређујте елементе у табелама у доњем панелу.",
+                    "english": "View and edit elements in tables in the bottom pane."
+                }
+            }
+        },
+        "lpn_profile_file_missing": {
+            "reason": "english_changed",
+            "current_value": "Наведено у датотеци, али није у овој мрежи: {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_done",
+                    "value": "Профил је прочитан из датотеке: у овој мрежи је пронађено {used} од {total} чворова.",
+                    "english": "Profile read from the file: {used} of {total} nodes found in this network."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_file_short",
+                    "value": "Датотека именује мање од два чвора у овој мрежи, па нема профила за цртање.",
+                    "english": "The file lists fewer than two nodes in this network, so there is no profile to draw."
+                }
+            }
+        },
+        "lpn_profile_file_short": {
+            "reason": "english_changed",
+            "current_value": "Датотека именује мање од два чвора у овој мрежи, па нема профила за цртање.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_missing",
+                    "value": "Наведено у датотеци, али није у овој мрежи: {ids}.",
+                    "english": "Listed in the file but not in this network: {ids}."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_prompt_name",
+                    "value": "Назив ове путање",
+                    "english": "Name for this path"
+                }
+            }
+        },
+        "lpn_status_inp_exported_no_picture": {
+            "reason": "english_changed",
+            "current_value": "Извезено: {file}. Позадинска слика није могла да се сачува, па .inp не именује ниједну; у EPANET-у је додајте преко View > Backdrop > Load.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_status_inp_exported_picture",
+                    "value": "Извезено: {zip}, који садржи EPANET датотеку {file}, њену позадинску слику {picture} и ворлд-фајл {world}. Распакујте сва три у исти фолдер, а затим тамо отворите .inp у EPANET-у; слика долази уз њега.",
+                    "english": "Exported {zip}, holding the EPANET file {file}, its background picture {picture}, and the world file {world}. Extract all three into one folder, then open the .inp there in EPANET; the picture comes with it."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_export_flat_customers_inactive",
+                    "value": "{n} од ових потрошача је придружено чвору који је неактиван у овом сценарију, па њихова потрошња није у датотеци.",
+                    "english": "{n} of these customers are assigned to a junction that is inactive in this scenario, so their demand is not in the file."
+                }
+            }
+        },
+        "lpn_inp_backdrop_attached_other": {
+            "reason": "english_changed",
+            "current_value": "Прикачено: {picked}, постављено тамо где датотека каже да припада. Датотека именује {file}, што је другачији назив.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_backdrop_attached",
+                    "value": "Прикачено: {file}, постављено тамо где датотека каже да припада.",
+                    "english": "Attached {file}, placed where the file says it belongs."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Ова страница не користи све што EPANET користи, али ништа у вашој датотеци се не одбацује. Испод је оно што ваша датотека садржи а ова страница чува без коришћења, и оно што је измењено приликом учитавања датотеке:",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                }
+            }
+        },
+        "lpn_inp_drop_headloss": {
+            "reason": "english_changed",
+            "current_value": "Ова датотека не користи Hazen-Williamsову формулу. Ова страница израчунава по Hazen-Williamsu, па су бројеви храпавости цеви задржани тачно онако како су написани, али резултати овде се неће подударати са резултатима у EPANET-у.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Ова страница не користи све што EPANET користи, али ништа у вашој датотеци се не одбацује. Испод је оно што ваша датотека садржи а ова страница чува без коришћења, и оно што је измењено приликом учитавања датотеке:",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_tank_curve",
+                    "value": "Ови тенкови немају праве (равне) стране: датотека даје њихов облик као криву. Крива се чува у оквиру Библиотеке, тенк и даље упућује на њу, а симулација током продуженог периода пуни и празни тенк по распореду који та крива даје. Један тренутак је исти у оба случаја, јер је водена површина ниво који датотека поставља. Пречник уписан у датотеци чува се уз криву и то је оно чиме се тенк без криве црта и решава.",
+                    "english": "These tanks are not straight-sided: the file gives their shape as a volume curve. The curve is kept in the Libraries box, the tank still refers to it, and an extended period simulation uses it to compute the level as the tank fills and drains. A single-period analysis is unaffected, because the water surface is at the level stated in the file. The diameter in the file is kept beside the curve and is used to draw and solve a tank with no curve."
+                }
+            }
+        },
+        "lpn_inp_drop_backdrop": {
+            "reason": "english_changed",
+            "current_value": "Ова датотека наводи назив позадинске слике, али не садржи саму слику. Додајте је сами преко Датотека, Позадинска слика, Додај слику.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_net_emergency",
+                    "value": "Ово је била EPANET .net датотека. То је сопствена пројектна датотека EPANET-а, нема објављен опис, а ова страница је чита тако што формат открива из примера датотека, па је користите само када немате ништа друго, а не као поуздан пут. .inp датотека је документован формат који чита сваки други програм: у EPANET-у користите Датотека, Извоз, Мрежа да бисте је записали, и увезите њу кад год можете.",
+                    "english": "This was an EPANET .net file, the native EPANET project format. The format has no published specification; this page reads it using a format inferred from example files, so use it only when no .inp file is available. The .inp file is the documented format that other programs read: in EPANET use File, Export, Network to write one, and import that file instead whenever possible."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ове цеви наводе чвор којег нема у датотеци, па су изостављене.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                }
+            }
+        },
+        "lpn_inp_drop_dangling": {
+            "reason": "english_changed",
+            "current_value": "Ове цеви наводе чвор којег нема у датотеци, па су изостављене.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_backdrop",
+                    "value": "Ова датотека наводи назив позадинске слике, али не садржи саму слику. Додајте је сами преко Датотека, Позадинска слика, Додај слику.",
+                    "english": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_units",
+                    "value": "Јединица протока наведена у овој датотеци није позната овој страници, па је сваки број прочитан као галони у минути. Проверите сваки број пре него што користите резултате.",
+                    "english": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results."
+                }
+            }
+        },
+        "lpn_inp_drop_units": {
+            "reason": "english_changed",
+            "current_value": "Јединица протока наведена у овој датотеци није позната овој страници, па је сваки број прочитан као галони у минути. Проверите сваки број пре него што користите резултате.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ове цеви наводе чвор којег нема у датотеци, па су изостављене.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_anchor_missing",
+                    "value": "Овај текст је био прикачен за чвор, резервоар или тенк који није у датотеци. Унет је као слободан текст на месту где га је датотека поставила, и сада ништа не прати.",
+                    "english": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element."
+                }
+            }
+        },
+        "lpn_cp_design_tip": {
+            "reason": "english_changed",
+            "current_value": "По један ред за свако прилагођено својство, и сваки се отвара да прикаже: Кључ, Ознака, Односи се на, Провери као, Дозволи или ограничи, поље за карактере именовано тим избором, Доњу границу дужине, Горњу границу дужине, Доњу границу, Горњу границу.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_cp_design",
+                    "value": "Дизајн",
+                    "english": "Design"
+                },
+                "next_translated": {
+                    "key": "lpn_cp_add",
+                    "value": "Додај прилагођено својство",
+                    "english": "Add custom property"
+                }
+            },
+            "label": {
+                "key": "lpn_cp_design",
+                "english": "Design",
+                "value": "Дизајн"
+            }
+        },
+        "lpn_cp_key_tip": {
+            "reason": "english_changed",
+            "current_value": "Кључ: Својство се чува под овим називом. Размаци нису дозвољени, а префикс се додаје аутоматски како ваш кључ никада не би сукобио с уграђеним пољем.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_cp_key",
+                    "value": "Кључ",
+                    "english": "Key"
+                },
+                "next_translated": {
+                    "key": "lpn_cp_label",
+                    "value": "Ознака",
+                    "english": "Label"
+                }
+            },
+            "label": {
+                "key": "lpn_cp_key",
+                "english": "Key",
+                "value": "Кључ"
+            }
+        },
+        "lpn_sm_help": {
+            "reason": "english_changed",
+            "current_value": "Како раде сценарији и алтернативе:\\n\\nУ Основном режиму, алтернативе су сакривене и аутоматске, а сви нови сценарији су деца сценарија Основа.\\n\\nКада је Основни режим искључен, доступно је сложено стабло наслеђивања, а алтернативе се могу делити међу сценаријима. Али подразумевано понашање измена када је потребна нова веза са алтернативом (у одсуству проактивног управљања од стране корисника) јесте да се направи алтернатива названа као тренутни сценарио, што даје сваком сценарију његов јединствен скуп алтернатива.\\n\\nСвојства и подешавања припадају категоријама алтернатива које се појављују као колоне табеле сценарија и алтернатива и као опције управљања у Менаџеру сценарија.\\n\\nСопствене вредности се праве у сценаријима, али стварно припадају одговарајућим алтернативама придруженим сценарију; сценарио је дакле као прозор ка својим алтернативама. Придруживањима алтернатива сценаријима управља се у другом панелу Менаџера сценарија или у табели Сценарији у доњем панелу. Прављење новог сценарија не прави никакве алтернативе; нови сценарио користи алтернативе свог родитеља док се не направе сопствене вредности којима су потребне нове алтернативе. Када се сопствене вредности праве у сценарију, чувају се у одговарајућој алтернативи за сценарио; ако сценарио нема такву алтернативу, прави се нова алтернатива са називом сценарија.\\n\\nПример: правите сценарио „Слика: ID-ови чворова и веза“ и мењате Текст да гласи „ID-ови чворова и веза“. Када правите сценарио, не праве се никакве алтернативе. Али у тренутку када сачувате Текст, прави се алтернатива Текста названа „Слика: ID-ови чворова и веза“ са сопственом вредношћу за Текст. У Основном режиму то видите једноставно као сопствену вредност у самом сценарију.\\n\\nКопирај својства копира само сопствене вредности. У сваком сценарију осим Основе, копира само сопствене вредности које елемент има у том сценарију.\\n\\nКако управљати сценаријима:\\n\\n- Изаберите Сценарији или категорију алтернатива у листи на врху да прикажете њено стабло.\\n\\n- Направите дете изабране ставке командом Додај подређени. Додај основу додаје још једну Основу, која почиње као копија Основе каква је сада; касније измене Основе је не мењају. Ново дете добија назив по свом родитељу; укуцајте назив да га преименујете. Копирај копира изабрану алтернативу. Споји навише премешта сопствене вредности изабране алтернативе у алтернативу изнад ње, изабрану по називу, а изабрана алтернатива их затим наслеђује; прво именује сваку вредност коју замењује и нека алтернатива коју прескаче, а та вредност се не мења. Да копирате сценарио, у Основном режиму користите Копирај сценарио у менију Сценарији; он копира сопствене вредности сценарија, са алтернативама које их садрже. Додај основу и Копирај сценарио свако прави алтернативе: Додај основу прави алтернативу Основа за нову Основу у свакој категорији која садржи вредности, а Копирај сценарио прави нову алтернативу, названу као копија, за сваку алтернативу која садржи сопствене вредности сценарија.\\n\\n- Превуците ставку на другу да постане њено дете. Сценарио премештен под новог родитеља од њега наслеђује све што није заменио; оно што је заменио се не мења. Превуците ставку између две ставке да их преуредите.\\n\\n- Кликните на ставку да је изаберете. Притисните F2 или изаберите Преименуј да преименујете изабрану ставку. Преименовање сценарија пита да ли да се преименују алтернативе које носе његов назив; у Основном режиму се преименују заједно с њим, без питања. Двокликните сценарио или притисните Enter да постане текући. Кликните на стрелицу поред ставке или притисните Лево или Десно да је сажмете или проширите. Кликните десним тастером на ставку за исте команде као дугмад.\\n\\n- Притисните Delete или кликните на дугме минус да обришете изабрану ставку. Ставка у употреби се не брише, а порука именује оно што је користи. Брисање сценарија са искљученим Основним режимом задржава алтернативе које користи. Брисање сценарија са укљученим Основним режимом брише и сваку његову алтернативу коју не користи ниједан други сценарио.\\n\\n- Да сценарио користи другу алтернативу, укључујући Основу, изаберите је у реду сценарија у другом панелу Менаџера сценарија или у табели Сценарији. Сопствена вредност направљена у дељеној алтернативи мења сваки сценарио који је користи.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ovl_same_tip",
+                    "value": "Једнако наслеђеној вредности. И даље је сопствена вредност и броји се.",
+                    "english": "Equal to the inherited value. It is still an override, and it is counted."
+                },
+                "next_translated": {
+                    "key": "lpn_sm_delete_alt_ask",
+                    "value": "Обрисати алтернативу {name}?",
+                    "english": "Delete the alternative {name}?"
+                }
+            }
+        },
+        "lpn_source_quality_tip": {
+            "reason": "english_changed",
+            "current_value": "Јачина дозе. За сваку врсту осим појачивача масе ово је концентрација, у јединицама наведеним уз хемикалију под Подешавања, Прорачун, Квалитет; за појачивач масе то је проток масе по минуту. Празно значи без извора хемикалије, функционално једнако 0.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_source_quality",
+                    "value": "Квалитет извора",
+                    "english": "Source quality"
+                },
+                "next_translated": {
+                    "key": "lpn_source_pattern",
+                    "value": "Образац извора",
+                    "english": "Source pattern"
+                }
+            },
+            "label": {
+                "key": "lpn_source_quality",
+                "english": "Source quality",
+                "value": "Квалитет извора"
+            }
+        },
+        "lpn_calib_missing": {
+            "reason": "english_changed",
+            "current_value": "Наведено у датотеци, али није у овој мрежи: {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_calib_units",
+                    "value": "Вредности из датотеке се читају у јединицама овог пројекта: {unit}.",
+                    "english": "The file's values are read in this project's units: {unit}."
+                },
+                "next_translated": {
+                    "key": "lpn_calib_missing_count",
+                    "value": "Мерења прескочена јер њихова локација није у овој мрежи: {n}.",
+                    "english": "Measurements skipped because their location is not in this network: {n}."
+                }
+            }
+        },
+        "lpn_crit_intro": {
+            "reason": "missing",
+            "current_value": null,
             "neighbors": {
                 "previous_translated": {
                     "key": "lpn_crit_title",
@@ -181,7 +684,7 @@
             },
             "tip": {
                 "key": "lpn_crit_outage_tip",
-                "english": "How long each outage lasts. A tank counts as a source of supply only while it still holds water above its minimum level for the hours entered. Leave it blank, or enter 0, for no time limit.\\n\\nFor the whole run, each outage begins at the time step on screen and lasts the hours entered, or to the end of the simulation when the box is blank or 0. A tank that empties within the outage leaves its junctions without a supply.\\n\\nFor one time step, a tank counts if its volume above the minimum level, divided by its outflow in that case, is at least the hours entered; this is an estimate. Blank or 0 counts every tank as a source, which answers whether the system works right now."
+                "english": "How long each pipe, pump, or valve stays out, in hours from the outage start. It opens as the simulation length minus the outage start, so the outage covers the rest of the simulation. A longer outage extends the simulation, with the patterns repeating as in EPANET. A tank supplies junctions until it empties; a tank that empties during the outage leaves its junctions without a supply."
             }
         },
         "lpn_crit_outage_tip": {
@@ -205,6 +708,214 @@
             }
         },
         "lpn_crit_outage_bad": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_outage_blank": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_outage_zero": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_start": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            },
+            "tip": {
+                "key": "lpn_crit_start_tip",
+                "english": "The time, in hours and minutes from the start of the simulation, at which each pipe, pump, or valve goes out of service. The network runs with nothing broken from 0:00 to that time."
+            }
+        },
+        "lpn_crit_start_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            },
+            "label": {
+                "key": "lpn_crit_start",
+                "english": "Outage start"
+            }
+        },
+        "lpn_crit_start_bad": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_start_end": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_start_step": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_no_steps": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_supply": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            },
+            "tip": {
+                "key": "lpn_crit_supply_tip",
+                "english": "A tank counts as a source if its volume above the minimum level, divided by its outflow in that case, lasts at least this many hours; this is an estimate. With 0 hours, every tank counts as a source, which answers whether the system works right now."
+            }
+        },
+        "lpn_crit_supply_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            },
+            "label": {
+                "key": "lpn_crit_supply",
+                "english": "Tank must supply for (hours)"
+            }
+        },
+        "lpn_crit_supply_bad": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_when_run": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
@@ -284,6 +995,38 @@
                 }
             }
         },
+        "lpn_crit_steps_and": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
+        "lpn_crit_steps_range": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_crit_minpressure_tip",
+                    "value": "Ово је исти број као оквир Најнижи дозвољени притисак у систему у анализи противпожарног протока. Измена овде мења га и тамо.",
+                    "english": "This is the same number as the Lowest system pressure allowed box of the Fire flow analysis. Changing it here changes it there."
+                },
+                "next_translated": {
+                    "key": "lpn_crit_col_asset",
+                    "value": "Елемент",
+                    "english": "Asset"
+                }
+            }
+        },
         "lpn_crit_run_note_extended": {
             "reason": "missing",
             "current_value": null,
@@ -331,11 +1074,222 @@
                     "english": "Asset"
                 }
             }
+        },
+        "lpn_ds_intro": {
+            "reason": "english_changed",
+            "current_value": "Притисните дугме Покрени да помножите потрошњу у изабраним чворовима размером потрошње и видите притиске и брзине.\\n\\nПритисните дугме Пронађи да пронађете највећу размеру потрошње, на најближих {step}, при којој сви ови чворови задржавају бар најнижи дозвољени притисак; претражује се од 0 до {max}.\\n\\nОба раде на копији мреже, решеној у временском кораку на екрану у активном сценарију, па се ништа у пројекту не мења. Подразумевано се скалира само временски корак на екрану, а нивои и стања се узимају из њега. Када пројекат има симулацију током продуженог периода, поставите Испитивани извештајни корак на Цео прорачун да бисте скалирали потрошњу током целог прорачуна: процењује се сваки извештајни корак, тенк који се испразни не задовољава размеру, а одговор именује ограничавајући извештајни корак.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ds_title",
+                    "value": "Скалирање потрошње",
+                    "english": "Demand scaling"
+                },
+                "next_translated": {
+                    "key": "lpn_ds_scope",
+                    "value": "Чворови за скалирање",
+                    "english": "Junctions to scale"
+                }
+            }
+        },
+        "lpn_gjnet_note_skip_no_node": {
+            "reason": "english_changed",
+            "current_value": "Није увезено: наведени почетни или крајњи чвор није у датотеци.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gjnet_note_skip_id",
+                    "value": "Није увезено: назив није исправан ID, или га већ има други елемент исте врсте.",
+                    "english": "Not imported: the name is not a valid ID, or another element of the same kind has it."
+                },
+                "next_translated": {
+                    "key": "lpn_gjnet_note_skip_loop",
+                    "value": "Није увезено: оба краја линије спајају исти чвор.",
+                    "english": "Not imported: both ends of the line join the same node."
+                }
+            }
+        },
+        "lpn_survey_err_ambiguous_coord": {
+            "reason": "english_changed",
+            "current_value": "Више од једне колоне у тој датотеци могло би бити {axis} ({detail}), а ова страница неће бирати између њих. Оставите само једну од њих названу као {axis} и покушајте поново.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_err_unreadable",
+                    "value": "Та датотека није могла бити прочитана као списак снимљених тачака.",
+                    "english": "That file could not be read as a surveyed point list."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_err_no_points",
+                    "value": "Ниједан ред те датотеке није могао бити прочитан као снимљена тачка. Прочитаних редова: {detail}",
+                    "english": "Not one row of that file could be read as a surveyed point. Rows read: {detail}"
+                }
+            }
+        },
+        "lpn_survey_note_header_unread": {
+            "reason": "english_changed",
+            "current_value": "Први ред је прескочен: не именује ниједну колону коју ова страница познаје.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_create",
+                    "value": "Направи чворове",
+                    "english": "Create nodes"
+                },
+                "next_translated": {
+                    "key": "lpn_survey_type_label",
+                    "value": "Врста чвора:",
+                    "english": "Node type:"
+                }
+            }
+        },
+        "lpn_survey_note_id_duplicate": {
+            "reason": "english_changed",
+            "current_value": "Име је већ коришћено раније у овој датотеци, додељено је ново име.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_blank_rows",
+                    "value": "Прескочени празни редови: {detail}.",
+                    "english": "Blank lines skipped: {detail}."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_id_taken",
+                    "value": "Име је већ у пројекту, додељено је ново име.",
+                    "english": "ID already in project, new ID assigned."
+                }
+            }
+        },
+        "lpn_survey_note_id_taken": {
+            "reason": "english_changed",
+            "current_value": "Име је већ у пројекту, додељено је ново име.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_id_duplicate",
+                    "value": "Име је већ коришћено раније у овој датотеци, додељено је ново име.",
+                    "english": "ID already used earlier in this file, new ID assigned."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_id_invalid",
+                    "value": "Име не може да се користи овде, додељено је ново име.",
+                    "english": "ID cannot be used here, new ID assigned."
+                }
+            }
+        },
+        "lpn_survey_note_id_invalid": {
+            "reason": "english_changed",
+            "current_value": "Име не може да се користи овде, додељено је ново име.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_id_taken",
+                    "value": "Име је већ у пројекту, додељено је ново име.",
+                    "english": "ID already in project, new ID assigned."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_codes_toggle",
+                    "value": "Читај опис као теренске шифре",
+                    "english": "Read the description as field codes"
+                }
+            }
+        },
+        "lpn_survey_codes_tip": {
+            "reason": "english_changed",
+            "current_value": "Прочитајте прву реч сваког описа као шифру из табеле. Тачке са истом шифром линије спајају се у једну цев по редоследу у датотеци, а WL1 и WL2 су засебне линије. +0 започиње линију, -0 је завршава, а CLO је затвара. JPN иза којег следи назив тачке спаја се са том тачком (Carlson), а Civil 3D га записује као CPN.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_codes_toggle",
+                    "value": "Читај опис као теренске шифре",
+                    "english": "Read the description as field codes"
+                },
+                "next_translated": {
+                    "key": "lpn_survey_codes_col_code",
+                    "value": "Шифра",
+                    "english": "Code"
+                }
+            }
+        },
+        "lpn_survey_note_join_missing": {
+            "reason": "english_changed",
+            "current_value": "JPN или CPN именује тачку која није у овој датотеци или пројекту, цев за њу није нацртана.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_vertex_text",
+                    "value": "Није свака реч шифра коју ова страница чита, а тачка прегиба не чува опис.",
+                    "english": "Not every word is a code this page reads, and a vertex keeps no description."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_join_no_line",
+                    "value": "JPN или CPN на тачки без шифре линије, цев за њу није нацртана.",
+                    "english": "JPN or CPN on a point with no line code, no pipe drawn for it."
+                }
+            }
+        },
+        "lpn_survey_note_vertices": {
+            "reason": "english_changed",
+            "current_value": "Тачке које су постале тачке прегиба цеви: {detail}. Тачка прегиба не чува назив, коту ни опис.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_line_one_point",
+                    "value": "Једина тачка на својој линији, из ње није нацртана цев.",
+                    "english": "Only point on its line, no pipe drawn from it."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_no_desc",
+                    "value": "Теренске шифре су укључене, али ова датотека нема колону описа, па ниједна шифра није прочитана.",
+                    "english": "Field codes are on, but this file has no description column, so no codes were read."
+                }
+            }
+        },
+        "lpn_gis_note": {
+            "reason": "english_changed",
+            "current_value": "Додавање слоја шаље област на екрану и вашу IP адресу серверу који наведете. Отварање пројекта који садржи слој шаље их поново.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gis_opacity",
+                    "value": "Непровидност",
+                    "english": "Opacity"
+                },
+                "next_translated": {
+                    "key": "lpn_gis_err_address",
+                    "value": "Адреса сервера мора почињати са https:\/\/.",
+                    "english": "The server address must start with https:\/\/."
+                }
+            }
         }
     },
     "key_plain": [],
     "key_notes": [],
-    "key_concepts": [],
+    "key_concepts": {
+        "lpn_guide_scn_open_def": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
+            }
+        ],
+        "lpn_sm_help": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-parent",
+                "plain_name": "A family tree parent",
+                "english_rendering": "parent",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-child",
+                "plain_name": "A family tree child",
+                "english_rendering": "child",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-inherit",
+                "plain_name": "A family tree inherit-",
+                "english_rendering": "inherit",
+                "preferred_translation": ""
+            }
+        ]
+    },
     "uniqueness_attention": [
         {
             "instruction": "Find unique names for each.",
@@ -348,6 +1302,36 @@
                 {
                     "plain_name": "state of a link at a moment, open, closed, or active",
                     "english_rendering": "status",
+                    "preferred_translation": ""
+                }
+            ]
+        },
+        {
+            "instruction": "Find unique names for each.",
+            "members": [
+                {
+                    "plain_name": "short word, name, or tag stuck on a pipe or point",
+                    "english_rendering": "Tag",
+                    "preferred_translation": "Таг"
+                },
+                {
+                    "plain_name": "words, values, or names the program writes beside a pipe or point",
+                    "english_rendering": "Label",
+                    "preferred_translation": ""
+                },
+                {
+                    "plain_name": "words, notes, or captions you type onto the map",
+                    "english_rendering": "Text",
+                    "preferred_translation": ""
+                },
+                {
+                    "plain_name": "note, remark, or description for people about one item",
+                    "english_rendering": "Description",
+                    "preferred_translation": ""
+                },
+                {
+                    "plain_name": "short code that names one item, like J-1 or P-12",
+                    "english_rendering": "ID",
                     "preferred_translation": ""
                 }
             ]
