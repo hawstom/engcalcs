@@ -2321,10 +2321,6 @@
             "on": "Result",
             "ruled": "2026-09-02"
         },
-        "lpn_ff_col_solves": {
-            "on": "Runs",
-            "ruled": "2026-09-02"
-        },
         "lpn_ff_col_static": {
             "on": "Static pressure",
             "ruled": "2026-09-02"
@@ -6358,6 +6354,11 @@
         "lpn_replace_source": {
             "on": "New value from",
             "ruled": "2026-08-29"
+        },
+        "lpn_report_copy_html": {
+            "on": "Copy table",
+            "ruled": "2026-12-29",
+            "answer": "Approved. Change it."
         },
         "lpn_report_pump_head": {
             "on": "Pump head",
