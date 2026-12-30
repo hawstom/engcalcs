@@ -1,9 +1,9 @@
 {
     "meta": {
         "language": "fr",
-        "expected_key_count": 3534,
-        "delta_key_count": 15,
-        "english_changed_key_count": 2,
+        "expected_key_count": 3537,
+        "delta_key_count": 58,
+        "english_changed_key_count": 35,
         "exempt_key_count": 83,
         "exempt_keys": [
             "u_depthFrac",
@@ -93,6 +93,7 @@
         "out_of_scope_key_count": 0,
         "coverage": "coverage: core calculators [mpf, mtc, lpn] x core languages [es, pt, fr, tr] (in scope iff calculator OR language is core; identity strings always)",
         "active_prefixes": [
+            "bpn",
             "lpn",
             "ws"
         ],
@@ -115,15 +116,47 @@
     },
     "suggestion_box": "## Suggestion box — file a grievance about the English\n\nIf any English string made you guess, file it. You are the only person who will ever\nnotice, and a string that made you guess will make the next 25 translators guess too.\n\nFile an entry when: the English has more than one plausible reading; a verb or adjective\nhas no stated object; a word's intended sense is not its most common sense; a term maps\nonto a dangerous second sense in your language; a claim in the text looks false or stale;\nor the tooling handed you a preferred_translation that is wrong for the context.\n\nReport them in your final message as a JSON array, separate from your prose:\n\nFRICTION: [\n  {\"key\": \"<lang key>\", \"complaint\": \"<what made you guess, in one sentence>\",\n   \"readings\": [\"<reading you chose>\", \"<reading you rejected>\"]}\n]\n\nAn empty array is a fine and useful answer. Do NOT invent entries -- a false one costs a\nhuman's attention. But do not stay quiet to be agreeable either: this channel exists\nbecause real complaints were previously buried in prose and never acted on.\n\nWhere it goes and what happens next: the orchestrator copies each entry into\ndev\/english-friction\/<sprint>.json, adds \"source\": \"translator\" and \"lang\": \"<your\nlanguage code>\", and answers it with a \"disposition\" plus a written \"resolution\" --\nenglish (the English was rewritten), intent, glossary, dismissed (with the reason), or\nrefer-to-human. refer-to-human is a real answer and does NOT close the entry: escalating\nis not resolving, and it stays visible until Tom rules on it. friction_check.php blocks\nthe sprint from CLOSING while any entry of yours is unanswered, so filing one is expected\nwork that the sprint waits on -- not a complaint about the sprint.",
     "concept_source": "## Concepts are the source\n\nEach concept is named in plain words, with its synonyms joined by \"or\". That plain name\nis the authoritative source; the English term is one rendering of it, as yours will be.\nWhere key_concepts lists a concept for a key, translate the thing the plain name\ndescribes, and give that concept the same word in every key that cites it. Where a\nconcept also has a definition, it is the author's own and outranks everything else.\nWhere a key has no key_concepts entry, the English is the source, as before.\n\nuniqueness_attention lists the few groups of concepts that sit side by side on one\nscreen. Find unique names for each.",
-    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: débit\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: vitesse\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: charge\n- wall, dam, or barrier that water spills, pours, or overflows over\n    English: weir\n    Your language: déversoir\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: tronçon\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Pression\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: jonction\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: nœud\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: liaison\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: débit d'incendie\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- pressure before the fire-fighting water is drawn, taken, or used\n    English: static pressure (fire flow)\n    Your language: pression statique\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)",
+    "glossary": "Technical terms used by the strings in this batch. Each is named first in plain words, with synonyms joined by \"or\"; that name is what the term means. Then its English rendering and your language's preferred translation.\n- flow quantity or amount of water passing per time\n    English: flow (Q)\n    Your language: débit\n- speed quantity or how fast the water moves\n    English: velocity (v)\n    Your language: vitesse\n- energy per weight of water as an elevation, height, or level\n    English: head (H)\n    Your language: charge\n- energy per weight of water lost along the way, as a drop in elevation, height, or level\n    English: head loss (h_L)\n    Your language: perte de charge\n- wall, dam, or barrier that water spills, pours, or overflows over\n    English: weir\n    Your language: déversoir\n- part, stretch, or section of the channel length\n    English: reach\n    Your language: tronçon\n- toward where the water comes from\n    English: upstream\n    Your language: amont\n- flow used, taken, or consumed\n    English: demand\n    Your language: Demande\n- one stretch, length, or run of pipe\n    English: pipe line\n    Your language: Tronçons de conduite\n- pressure or how hard the water presses, pushes, or squeezes\n    English: pressure (p)\n    Your language: Pression\n- elevation, height, or level of a point\n    English: elevation (z)\n    Your language: Cote\n- make a picture, drawing, or diagram of the network\n    English: draw (a diagram)\n    Your language: dessiner\n- junction or node where pipes meet, join, or connect and water can be taken out\n    English: junction\n    Your language: jonction\n- node that is a water source whose level never moves, stays fixed, or holds constant\n    English: reservoir\n    Your language: réservoir\n- pipe network connection, meeting, or joining point\n    English: node\n    Your language: nœud\n- pipe network connector, such as a pipe, pump, or valve\n    English: link\n    Your language: liaison\n- bend, corner, or turning point in a drawn pipe\n    English: vertex\n    Your language: sommet\n- image, picture, or photo behind the drawing\n    English: background image\n    Your language: image de fond\n- water network project, file, or model\n    English: project (saved network)\n    Your language: projet\n- what-if version, case, scenario, or arrangement of circumstances\n    English: scenario\n    Your language: scénario\n    Definition: Project state as a collection of contributing overrides.\n- starting or preset value, before anyone changes it\n    English: default (setting)\n    Your language: par défaut\n- tank, basin, vessel, or storage whose water rises and falls\n    English: tank\n    Your language: Bâche\n- value that this what-if version changes or replaces\n    English: override (scenario value)\n    Your language: Valeurs personnalisées\n- water needed to fight or put out a fire\n    English: fire flow\n    Your language: débit d'incendie\n- side view, cut, or section along a route\n    English: profile (long section)\n    Your language: (no preferred translation yet: use your language's standard term)\n- time-step by time-step multipliers or factors for water use\n    English: demand pattern\n    Your language: courbe de modulation\n- simulation run or one go of working out the network\n    English: run (a simulation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- open, letting water through, passing, or flowing\n    English: open (link status)\n    Your language: (no preferred translation yet: use your language's standard term)\n- pressure before the fire-fighting water is drawn, taken, or used\n    English: static pressure (fire flow)\n    Your language: pression statique\n- short word, name, or tag stuck on a pipe or point\n    English: tag (EPANET)\n    Your language: Balise\n- someone, a home, or a business that gets water from a pipe\n    English: customer\n    Your language: Client\n- potential energy per weight of water from elevation and pressure, as an elevation, height, or level\n    English: hydraulic head (node value)\n    Your language: (no preferred translation yet: use your language's standard term)\n- words, values, or names the program writes beside a pipe or point\n    English: label (map annotation)\n    Your language: étiquette\n- words, notes, or captions you type onto the map\n    English: text (map annotation)\n    Your language: (no preferred translation yet: use your language's standard term)\n- note, remark, or description for people about one item\n    English: description (asset notes)\n    Your language: description\n- checking, adjusting, or tuning the model against field readings or measurements\n    English: calibration\n    Your language: Calage\n- short code that names one item, like J-1 or P-12\n    English: ID (element identifier)\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree\n    English: tree\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree parent\n    English: parent\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree child\n    English: child\n    Your language: (no preferred translation yet: use your language's standard term)\n- A family tree inherit-\n    English: inherit\n    Your language: (no preferred translation yet: use your language's standard term)",
     "keys_to_translate": {
         "ws_notes_cw_term": "Weir coefficient",
         "ws_notes_cw_def": "C<sub>w<\/sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1\/20 and 1\/2 of the crest length in the flow direction.",
-        "lpn_guide_ff_result_def": "<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table lists, for each junction tested, the <strong>Static pressure<\/strong> before any fire flow is drawn, the <strong>Required flow<\/strong>, the <strong>Pressure at required flow<\/strong>, the <strong>Available flow<\/strong>, the <strong>Residual held<\/strong>, the junction that first falls below the lowest system pressure allowed as the fire flow rises and the flow at which it does (every junction’s available flow stops at some limit, and a junction that passes reached its required flow before it), the <strong>Worst effect<\/strong> and <strong>Design limit<\/strong> of the design check, the number of <strong>Runs<\/strong>, which is the number of solves of the whole network, and the <strong>Failure modes<\/strong>. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.<\/p>",
+        "bpn_id_tip": "ID of this pipe line. Other lines refer to it in the Upstream column.",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
+        "lpn_guide_ff_result_def": "<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table has two groups of columns, with a vertical divider between them. The table states once, under it, how many times the whole network was solved.<\/p><p>Under <strong>Fire flow at this junction<\/strong>, the table lists for each junction tested its <strong>Result<\/strong>: <strong>Fire<\/strong> when the available flow is less than the required flow, <strong>Design<\/strong> when the flow drawn there pulls down the rest of the system, <strong>Fire<\/strong>, <strong>Design<\/strong> when both apply, and <strong>None<\/strong> when neither does. Then come the <strong>Static pressure<\/strong> before any fire flow is drawn, the <strong>Required flow<\/strong>, the <strong>Available flow<\/strong> (the largest flow at which the junction still holds the residual pressure), the <strong>Residual held<\/strong> (the pressure it holds at the available flow), and the <strong>Pressure at required flow<\/strong>.<\/p><p>Under <strong>Effect on the rest of the system<\/strong>, <strong>Available flow limited by<\/strong> shows the junction that falls below the <strong>Lowest system pressure allowed<\/strong> first as the flow drawn at this junction is raised, and the flow at which it does. This can be at a flow less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the <strong>Highest velocity allowed<\/strong>. A dash means no other junction falls below that pressure before this junction reaches its available flow. <strong>Worst effect on others<\/strong> shows, with the required flow drawn at this junction, the junction or pipe most affected and its pressure or velocity. <strong>How many others<\/strong> counts the other junctions and pipes affected, and <strong>Design limit<\/strong> names the limit they exceeded. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.<\/p>",
         "lpn_guide_ff_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Fire flow analysis…<\/strong>, and click <strong>Run<\/strong> with the box as it opens. The time step is 0:00, and the run solves the whole network 144 times. Eight of the nine junctions pass all checks. Junction N32 fails the fire flow: its static pressure is 111 psi, only 1.19 psi remains at the required 1000 gpm, and its available flow is 892 gpm. Junction N31 can deliver 1339 gpm, and Junction N12 more than 10000 gpm.<\/p>",
+        "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy table<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
+        "lpn_cp_key_tip": "Key: The key a property is stored under. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
+        "lpn_report_copy_html": "Copy table",
         "lpn_report_copy_html_tip": "Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.",
-        "lpn_ff_col_limited": "Limited by",
-        "lpn_ff_col_limited_tip": "Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_ff_col_affected": "Worst effect on others",
+        "lpn_ff_col_limited": "Available flow limited by",
+        "lpn_ff_col_limited_tip": "Available flow is the largest flow at which this junction still holds its residual pressure. As the flow drawn here is raised, this column shows the junction that first falls below the Lowest system pressure allowed, and the flow at which it does, which can be less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the Highest velocity allowed. A dash means no other junction falls below that pressure before this junction reaches its available flow.",
+        "lpn_ff_group_fire": "Fire flow at this junction",
+        "lpn_ff_group_effect": "Effect on the rest of the system",
+        "lpn_ff_col_modes": "Result",
+        "lpn_ff_col_modes_tip": "Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes.",
+        "lpn_ff_col_more_tip": "The number of other junctions and pipes affected, beyond the one shown in Worst effect on others: junctions that fall below the Lowest system pressure allowed and pipes that run above the Highest velocity allowed with the required flow drawn here. The tested junction, and anything already outside its limit with no fire drawn, is not counted.",
         "lpn_ff_atrest_nodes": "Junctions already below the Lowest system pressure allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.",
         "lpn_ff_atrest_links": "Pipes already above the Highest velocity allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.",
         "lpn_ff_atrest_at": "at {time}",
@@ -131,16 +164,59 @@
         "lpn_ff_atrest_step": "at the step tested",
         "lpn_ff_summary_strict_nodes": "If the junctions already below the Lowest system pressure allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.",
         "lpn_ff_summary_strict_links": "If the pipes already above the Highest velocity allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.",
-        "lpn_ff_summary_strict_both": "If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass."
+        "lpn_ff_summary_strict_both": "If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
+        "lpn_survey_note_id_duplicate": "ID already used earlier in this file, new ID assigned.",
+        "lpn_survey_note_id_taken": "ID already in project, new ID assigned.",
+        "lpn_survey_note_id_invalid": "ID cannot be used here, new ID assigned.",
+        "lpn_survey_codes_tip": "Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
+        "lpn_survey_note_vertices": "Points that became pipe vertices: {detail}. A vertex keeps no ID, elevation, or description.",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "keys": {
         "ws_notes_cw_term": "Weir coefficient",
         "ws_notes_cw_def": "C<sub>w<\/sub> is not dimensionless, so enter it for the units you use. The ideal broad-crested value is 3.09 with feet and cubic feet per second and 1.70 with meters and cubic meters per second (multiply a feet value by 0.552). A real crest runs a little lower. The equation holds for free flow with a head between 1\/20 and 1\/2 of the crest length in the flow direction.",
-        "lpn_guide_ff_result_def": "<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table lists, for each junction tested, the <strong>Static pressure<\/strong> before any fire flow is drawn, the <strong>Required flow<\/strong>, the <strong>Pressure at required flow<\/strong>, the <strong>Available flow<\/strong>, the <strong>Residual held<\/strong>, the junction that first falls below the lowest system pressure allowed as the fire flow rises and the flow at which it does (every junction’s available flow stops at some limit, and a junction that passes reached its required flow before it), the <strong>Worst effect<\/strong> and <strong>Design limit<\/strong> of the design check, the number of <strong>Runs<\/strong>, which is the number of solves of the whole network, and the <strong>Failure modes<\/strong>. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.<\/p>",
+        "bpn_id_tip": "ID of this pipe line. Other lines refer to it in the Upstream column.",
+        "lpn_field_meter_total_tip": "Total added to the junction stated below.",
+        "lpn_meter_pipe_unknown": "Nothing in this project has the ID {id}, so the customer was left where it was.",
+        "lpn_meter_pattern_unknown": "No pattern in this project has the ID {id}, so the customer was left as it was.",
+        "lpn_inp_export_flat_customers": "An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer's tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.",
+        "lpn_guide_scn_open_def": "<p>The <strong>Scenario<\/strong> button in the status strip below the map shows the open scenario and counts its overrides, as in Scenario: Base | <strong>No. of overrides<\/strong>: 0. Click it, or choose <strong>Water<\/strong>, <strong>Scenarios<\/strong>, to switch scenarios or to add, copy, rename, or delete one. Each scenario in the list shows its number of overrides in parentheses, and a check mark is at the open one. The <strong>Scenario manager<\/strong> row opens the tree of scenarios and alternatives, or only the list of scenarios while <strong>Basic mode<\/strong> is checked.<\/p><p>The drawing, the labels, <strong>Properties<\/strong>, <strong>Tables<\/strong>, and the results all belong to the open scenario, and the page solves the open scenario only. <strong>Scenario comparison<\/strong>, described in its own entry, solves the others from copies. The open scenario is saved with the project.<\/p>",
+        "lpn_guide_lib_refs_def": "<p>An ID is changed in its section. A blank ID, or an ID already used in the same section, is not accepted. Renaming an item moves every reference to it, in Base and in every scenario. For a pattern, the references are a junction's demand pattern and the pattern of each of its demand categories, a Customer's demand pattern, a reservoir's head pattern, a pump's speed pattern, and the default demand pattern.<\/p><p>A pattern that is in use can be deleted, and each reference to it is cleared. If it was the default demand pattern, a notice states what junctions with no pattern use now. A curve, pipe type, or fittings list that is in use is not deleted. The message lists the elements that use it, and each must be given another curve, or detached from the type or list, first.<\/p>",
+        "lpn_guide_prop_edit_def": "<p>A value takes effect when the field is committed, by leaving it or pressing Enter. It is read in the unit stated in its label, with no conversion, and the map label, <strong>Tables<\/strong>, and the results follow. Calculated values are read-only rows with no box to type in. For a link they follow its inputs, and for a node they sit among them. They are the results of the last calculation, at the time shown, and with <strong>Recalculate automatically<\/strong> cleared they are those of the last <strong>Calculate<\/strong>.<\/p><p>A pipe that uses a pipe type shows the values the type states as disabled. Click <strong>Detach from pipe type<\/strong> to copy those values into the pipe and edit them there.<\/p>",
+        "lpn_guide_mn_list_def": "<p>The list is drawn from the menus themselves: <strong>File<\/strong>, <strong>Edit<\/strong>, <strong>Map<\/strong>, <strong>Water<\/strong>, and <strong>Help<\/strong>, each under its own heading, with the rows of a fly-out indented under the row that opens it and a rule between groups. It leaves out rows that are hidden now, headings inside a menu, and rows whose text comes from the project or the browser, such as scenario names. It goes one fly-out deep, and it has no entry for the Language menu. A row that is disabled now is still listed, with no mark to show that it is disabled. Clicking a row opens the menu and fly-out with that row pointed at. It never runs the row.<\/p>",
+        "lpn_guide_ff_result_def": "<p>The summary counts the junctions that passed all checks, the junctions that failed the fire flow, and the junctions that affected the rest of the system. The table has two groups of columns, with a vertical divider between them. The table states once, under it, how many times the whole network was solved.<\/p><p>Under <strong>Fire flow at this junction<\/strong>, the table lists for each junction tested its <strong>Result<\/strong>: <strong>Fire<\/strong> when the available flow is less than the required flow, <strong>Design<\/strong> when the flow drawn there pulls down the rest of the system, <strong>Fire<\/strong>, <strong>Design<\/strong> when both apply, and <strong>None<\/strong> when neither does. Then come the <strong>Static pressure<\/strong> before any fire flow is drawn, the <strong>Required flow<\/strong>, the <strong>Available flow<\/strong> (the largest flow at which the junction still holds the residual pressure), the <strong>Residual held<\/strong> (the pressure it holds at the available flow), and the <strong>Pressure at required flow<\/strong>.<\/p><p>Under <strong>Effect on the rest of the system<\/strong>, <strong>Available flow limited by<\/strong> shows the junction that falls below the <strong>Lowest system pressure allowed<\/strong> first as the flow drawn at this junction is raised, and the flow at which it does. This can be at a flow less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the <strong>Highest velocity allowed<\/strong>. A dash means no other junction falls below that pressure before this junction reaches its available flow. <strong>Worst effect on others<\/strong> shows, with the required flow drawn at this junction, the junction or pipe most affected and its pressure or velocity. <strong>How many others<\/strong> counts the other junctions and pipes affected, and <strong>Design limit<\/strong> names the limit they exceeded. A cell with no number shows a dash, never a zero. A junction that could not be solved shows its reason in place of numbers. The table prints at most 200 junctions and states how many it did not print.<\/p>",
         "lpn_guide_ff_example_def": "<p>Open the Net1 example, choose <strong>Water<\/strong>, <strong>Analyze<\/strong>, <strong>Fire flow analysis…<\/strong>, and click <strong>Run<\/strong> with the box as it opens. The time step is 0:00, and the run solves the whole network 144 times. Eight of the nine junctions pass all checks. Junction N32 fails the fire flow: its static pressure is 111 psi, only 1.19 psi remains at the required 1000 gpm, and its available flow is 892 gpm. Junction N31 can deliver 1339 gpm, and Junction N12 more than 10000 gpm.<\/p>",
+        "lpn_guide_fr_what_def": "<p>Choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The table has one row for each node and link at each reporting time step, in the units of the <strong>Tables<\/strong> pane. Its columns are <strong>Type<\/strong>, <strong>ID<\/strong>, <strong>Demand<\/strong>, <strong>Head<\/strong>, <strong>Pressure<\/strong>, <strong>Chlorine concentration<\/strong>, <strong>Flow<\/strong>, <strong>Velocity<\/strong>, <strong>Head loss<\/strong>, <strong>Pump head<\/strong>, and <strong>Status<\/strong>, and a cell is blank where the element has no such quantity. The <strong>Time step<\/strong> list chooses the step shown, and <strong>Download CSV<\/strong>, <strong>Copy table<\/strong>, and <strong>Print report<\/strong> carry every step. Without an extended period simulation, the table shows the current solution at one instant.<\/p>",
+        "lpn_guide_cal_example_def": "<p>Open the Net1 example, calculate it, and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Calibration<\/strong>. With <strong>Pressure<\/strong> chosen, load a file that gives Junction 11 as 118.5 psi at 0:00 and 121.0 psi at 12:00, Junction 31 as 110.2 psi at 6:00 and 108.7 psi at 18:00, and Junction 99 as 50 psi at 0:00, followed by a line that is not data. The report says the file has 5 measurements at 3 locations, reports Junction 99 as not in the network with 1 measurement skipped, and lists the unreadable line. <strong>Statistics<\/strong> shows Junction 11 with 2 observations, an observed mean of 119.75 psi, a computed mean of 116.53 psi, a mean error of 3.98, and an <strong>RMS error<\/strong> of 5.12. Junction 31 has 109.45, 118.71, 9.26, and 9.79. The <strong>Network<\/strong> row has 4 observations, a mean error of 6.62, and an <strong>RMS error<\/strong> of 7.81.<\/p>",
+        "lpn_change_type_rules": "These rule lines refer to a link by its kind, and will refer to its new kind instead:",
+        "lpn_profile_file_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_profile_file_short": "The file lists fewer than two nodes in this network, so there is no profile to draw.",
+        "lpn_status_inp_exported_no_picture": "Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.",
+        "lpn_inp_backdrop_attached_other": "Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.",
+        "lpn_inp_drop_headloss": "This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.",
+        "lpn_inp_drop_backdrop": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.",
+        "lpn_inp_drop_dangling": "These pipes refer to a junction that is not in the file, so they were left out.",
+        "lpn_inp_drop_units": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.",
+        "lpn_cp_design_tip": "One row per custom property, and each opens to show: Key, Label, Applies to, Validate as, Allow or restrict, the characters field selected by that choice, Length lower limit, Length upper limit, Low limit, High limit.",
+        "lpn_cp_key_tip": "Key: The key a property is stored under. Spaces are not allowed, and a prefix is added for you so that your key can never collide with a built-in field.",
+        "lpn_sm_help": "How scenarios and alternatives work:\\n\\nIn Basic mode, alternatives are hidden and automatic, and all new scenarios are children of the Base scenario.\\n\\nWith Basic mode off, a complex inheritance tree is available, and alternatives can be shared among scenarios. But the default behavior of edits when a new alternative association is needed (in the absence of proactive user management) is to create an alternative named like the current scenario, which gives each scenario its unique set of alternatives.\\n\\nProperties and settings belong to alternatives categories that appear as columns of the scenarios and alternatives table and as management options in Scenario manager.\\n\\nOverrides are created in scenarios, but they really belong to the respective alternatives associated with the scenario; so a scenario is like a window to its alternatives. Associations of alternatives to scenarios are managed in the second pane of the Scenario manager or in the Scenarios table in the bottom pane. Creating a new scenario creates no alternatives; the new scenario uses its parent's alternatives until overrides are created that need new alternatives. When overrides are created in a scenario, they are stored in their respective alternative for the scenario; if the scenario has no such alternative, a new alternative is created using the name of the scenario.\\n\\nExample: You create a \"Figure: Node and link IDs\" scenario and edit a Text to say \"Node and Link IDs.\" When you create the scenario, no alternatives are created. But at the moment you save the Text, a Text alternative called \"Figure: Node and link IDs\" is created with the override for the Text value. In Basic mode, you see this as simply an override in the scenario itself.\\n\\nCopy properties copies only overrides. In any scenario other than Base, it copies only the overrides the asset has in that scenario.\\n\\nHow to manage scenarios:\\n\\n- Choose Scenarios or an alternatives category in the list at the top to show its tree.\\n\\n- Create a child of the selected item with Add child. Add base adds another Base, which starts as a copy of Base as it is now; later edits to Base do not change it. A new child is named after its parent; type a name to rename it. Copy copies the selected alternative. Merge upward moves the overrides of the selected alternative into an alternative above it, chosen by name, and the selected alternative then inherits them; it first lists any value an alternative it skips also overrides, which is not changed. To copy a scenario, use Copy scenario in the Scenarios menu, in Basic mode; it copies the scenario's overrides, with the alternatives that hold them. Add base and Copy scenario each create alternatives: Add base creates a Base alternative for the new Base in each category that holds values, and Copy scenario creates a new alternative, named like the copy, for each alternative that holds the scenario's overrides.\\n\\n- Drag an item onto another to make it a child of that item. A scenario moved to a new parent inherits from it everything it has not overridden; what it has overridden does not change. Drag an item between two items to reorder them.\\n\\n- Click an item to select it. Press F2 or choose Rename to rename the selected item. Renaming a scenario asks whether to rename the alternatives that carry its name; in Basic mode they are renamed with it, without asking. Double-click a scenario or press Enter to make it current. Click the arrow beside an item or press Left or Right to collapse or expand it. Right-click an item for the same commands as the buttons.\\n\\n- Press Delete or click the minus button to delete the selected item. An item in use is not deleted, and the message lists what uses it. Deleting a scenario with Basic mode off keeps the alternatives it uses. Deleting a scenario with Basic mode on also deletes each of its alternatives that no other scenario uses.\\n\\n- To make a scenario use another alternative, including Base, choose it in the scenario's row of the second pane of the Scenario manager or the Scenarios table. An override made in a shared alternative changes every scenario that uses it.",
+        "lpn_source_quality_tip": "Strength of the dose. For every type but the mass booster this is a concentration, in the units stated beside the chemical under Settings, Calculation, Quality; for a mass booster it is a mass flow per minute. Blank means no chemical source, functionally equivalent to 0.",
+        "lpn_report_copy_html": "Copy table",
         "lpn_report_copy_html_tip": "Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.",
-        "lpn_ff_col_limited": "Limited by",
-        "lpn_ff_col_limited_tip": "Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow.",
+        "lpn_calib_missing": "Listed in the file but not in this network: {ids}.",
+        "lpn_ff_col_affected": "Worst effect on others",
+        "lpn_ff_col_limited": "Available flow limited by",
+        "lpn_ff_col_limited_tip": "Available flow is the largest flow at which this junction still holds its residual pressure. As the flow drawn here is raised, this column shows the junction that first falls below the Lowest system pressure allowed, and the flow at which it does, which can be less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the Highest velocity allowed. A dash means no other junction falls below that pressure before this junction reaches its available flow.",
+        "lpn_ff_group_fire": "Fire flow at this junction",
+        "lpn_ff_group_effect": "Effect on the rest of the system",
+        "lpn_ff_col_modes": "Result",
+        "lpn_ff_col_modes_tip": "Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes.",
+        "lpn_ff_col_more_tip": "The number of other junctions and pipes affected, beyond the one shown in Worst effect on others: junctions that fall below the Lowest system pressure allowed and pipes that run above the Highest velocity allowed with the required flow drawn here. The tested junction, and anything already outside its limit with no fire drawn, is not counted.",
         "lpn_ff_atrest_nodes": "Junctions already below the Lowest system pressure allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.",
         "lpn_ff_atrest_links": "Pipes already above the Highest velocity allowed with no fire drawn, {when}, are not counted against any fire ({n}): {ids}.",
         "lpn_ff_atrest_at": "at {time}",
@@ -148,7 +224,18 @@
         "lpn_ff_atrest_step": "at the step tested",
         "lpn_ff_summary_strict_nodes": "If the junctions already below the Lowest system pressure allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.",
         "lpn_ff_summary_strict_links": "If the pipes already above the Highest velocity allowed with no fire drawn ({n}) are counted against every fire, {clean} pass.",
-        "lpn_ff_summary_strict_both": "If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass."
+        "lpn_ff_summary_strict_both": "If the junctions and pipes already outside their limits with no fire drawn (junctions: {nodes}, pipes: {links}) are counted against every fire, {clean} pass.",
+        "lpn_ds_intro": "Click the Run button to multiply the demands at the chosen junctions by the demand scale and see the pressures and velocities.\\n\\nClick the Find button to find the largest demand scale, to the nearest {step}, at which all these junctions keep at least the lowest pressure allowed; it searches from 0 to {max}.\\n\\nBoth work on a copy of the network, solved at the time step on screen in the active scenario, so nothing in your project is changed. By default only the time step on screen is scaled, and levels and statuses are taken from it. When the project has an extended-period simulation, set Reporting step tested to The whole run to scale the demands over the entire run: every reporting step is judged, a tank that empties fails the scale, and the answer states the limiting reporting step.",
+        "lpn_gjnet_note_skip_no_node": "Not imported: the start or end node it refers to is not in the file.",
+        "lpn_survey_err_ambiguous_coord": "More than one column in that file could be the {axis} ({detail}), and this page does not choose between them. Leave only one of them set as the {axis} and try again.",
+        "lpn_survey_note_header_unread": "The first line was skipped: it contains no column names this page knows.",
+        "lpn_survey_note_id_duplicate": "ID already used earlier in this file, new ID assigned.",
+        "lpn_survey_note_id_taken": "ID already in project, new ID assigned.",
+        "lpn_survey_note_id_invalid": "ID cannot be used here, new ID assigned.",
+        "lpn_survey_codes_tip": "Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.",
+        "lpn_survey_note_join_missing": "JPN or CPN refers to a point not in this file or project, no pipe drawn for it.",
+        "lpn_survey_note_vertices": "Points that became pipe vertices: {detail}. A vertex keeps no ID, elevation, or description.",
+        "lpn_gis_note": "Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again."
     },
     "key_context": {
         "ws_notes_cw_term": {
@@ -183,9 +270,158 @@
                 }
             }
         },
-        "lpn_guide_ff_result_def": {
+        "bpn_id_tip": {
             "reason": "english_changed",
-            "current_value": "<p>Le résumé compte les jonctions qui ont satisfait toutes les vérifications, les jonctions qui ont échoué au débit d'incendie et les jonctions qui ont affecté le reste du système. Le tableau liste, pour chaque jonction testée, la <strong>Pression statique<\/strong> avant tout prélèvement de débit d'incendie, le <strong>Débit requis<\/strong>, la <strong>Pression au débit requis<\/strong>, le <strong>Débit disponible<\/strong>, la <strong>Résiduelle maintenue<\/strong>, le <strong>Pire effet<\/strong> et la <strong>Limite de conception<\/strong> de la vérification de conception, le nombre de <strong>Calculs<\/strong>, c'est-à-dire le nombre de résolutions du réseau entier, et les <strong>Modes de défaillance<\/strong>. Une cellule sans nombre affiche un tiret, jamais un zéro. Une jonction qui n'a pas pu être résolue affiche sa raison à la place des nombres. Le tableau imprime au plus 200 jonctions et indique combien il n'en a pas imprimé.<\/p>",
+            "current_value": "Nom de ce tronçon de conduite. Les autres tronçons s'y réfèrent dans la colonne Amont.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "bpn_line_table_heading",
+                    "value": "Tronçons de conduite",
+                    "english": "Pipe lines"
+                },
+                "next_translated": {
+                    "key": "bpn_upstream",
+                    "value": "ID amont",
+                    "english": "Upstream ID"
+                }
+            }
+        },
+        "lpn_field_meter_total_tip": {
+            "reason": "english_changed",
+            "current_value": "Total ajouté à la jonction nommée ci-dessous.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_total",
+                    "value": "Demande totale",
+                    "english": "Total demand"
+                },
+                "next_translated": {
+                    "key": "lpn_field_meter_pipe",
+                    "value": "Élément connecté",
+                    "english": "Connected element"
+                }
+            },
+            "label": {
+                "key": "lpn_field_meter_total",
+                "english": "Total demand",
+                "value": "Demande totale"
+            }
+        },
+        "lpn_meter_pipe_unknown": {
+            "reason": "english_changed",
+            "current_value": "Rien dans ce projet ne s'appelle {id}, le client a donc été laissé où il était.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_field_meter_node_tip",
+                    "value": "La jonction à laquelle ce client est connecté. Faites glisser le point de raccordement sur une conduite pour le desservir plutôt depuis une station le long de cette conduite.",
+                    "english": "The junction this customer is connected to. Drag the connection point onto a pipe to serve it from a station along that pipe instead."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_pattern_unknown",
+                    "value": "Aucune courbe de modulation de ce projet ne s'appelle {id}, le client a donc été laissé tel qu'il était.",
+                    "english": "No pattern in this project has the ID {id}, so the customer was left as it was."
+                }
+            }
+        },
+        "lpn_meter_pattern_unknown": {
+            "reason": "english_changed",
+            "current_value": "Aucune courbe de modulation de ce projet ne s'appelle {id}, le client a donc été laissé tel qu'il était.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pipe_unknown",
+                    "value": "Rien dans ce projet ne s'appelle {id}, le client a donc été laissé où il était.",
+                    "english": "Nothing in this project has the ID {id}, so the customer was left where it was."
+                },
+                "next_translated": {
+                    "key": "lpn_meter_placed",
+                    "value": "Client {id} ajouté. Sa description et sa demande se saisissent dans le tableau Clients, ou appuyez dessus en mode Sélectionner pour ouvrir sa boîte de propriétés.",
+                    "english": "Customer {id} added. Enter its description and demand in the Customers table, or select it in Select mode to open its properties box."
+                }
+            }
+        },
+        "lpn_inp_export_flat_customers": {
+            "reason": "english_changed",
+            "current_value": "Un fichier EPANET ne contient pas de clients. La demande des clients de ce projet ({n}) est inscrite comme une ligne de demande sur la jonction à laquelle chaque client est affecté, nommée avec l'étiquette du client. Le fichier n'enregistre pas le client lui-même : son emplacement, la conduite qui le dessert, l'endroit de cette conduite où le branchement se raccorde, ni le nombre de branchements qu'il représente. Ces informations restent dans le projet ; enregistrez le fichier de projet pour les conserver.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_meter_pick_pipe",
+                    "value": "Sélectionnez maintenant la conduite ou le nœud qui dessert ce client. Le client reste là où vous l'avez placé. Appuyez sur Échap pour annuler.",
+                    "english": "Now select the pipe or the node that serves this customer. The customer stays where you put it. Press Escape to cancel."
+                },
+                "next_translated": {
+                    "key": "lpn_area_hint_window_start",
+                    "value": "Indiquez un coin de la fenêtre.",
+                    "english": "Specify one corner of the window."
+                }
+            }
+        },
+        "lpn_guide_scn_open_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Le bouton <strong>Scénario<\/strong>, dans la barre d'état sous la carte, nomme le scénario ouvert et compte ses valeurs personnalisées, comme dans Scénario : Base | <strong>Nb de valeurs personnalisées<\/strong> : 0. Cliquez dessus, ou choisissez <strong>Eau<\/strong>, <strong>Scénarios<\/strong>, pour changer de scénario ou pour en ajouter, copier, renommer ou supprimer un. Chaque scénario de la liste indique entre parenthèses son nombre de valeurs personnalisées, et une coche marque celui qui est ouvert. La ligne <strong>Gestionnaire de scénarios<\/strong> ouvre l'arborescence des scénarios et des alternatives, ou seulement la liste des scénarios tant que le <strong>Mode de base<\/strong> est coché.<\/p><p>Le dessin, les étiquettes, les <strong>Propriétés<\/strong>, les <strong>Tableaux<\/strong> et les résultats appartiennent tous au scénario ouvert, et la page ne résout que le scénario ouvert. La <strong>Comparaison des scénarios<\/strong>, décrite dans son entrée, résout les autres à partir de copies. Le scénario ouvert est enregistré avec le projet.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_scn_open_term",
+                    "value": "Le scénario ouvert",
+                    "english": "The open scenario"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_scn_marks_term",
+                    "value": "Où s'affichent les valeurs personnalisées",
+                    "english": "Where overrides show"
+                }
+            }
+        },
+        "lpn_guide_lib_refs_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Un ID se change dans sa section. Un ID vide, ou un ID déjà utilisé dans la même section, n'est pas accepté. Renommer un objet déplace toutes les références qui y renvoient, dans Base et dans chaque scénario. Pour une courbe de modulation, les références sont la courbe de modulation de demande d'une jonction et celle de chacune de ses catégories de demande, la courbe de modulation de demande d'un Client, la courbe de modulation de charge d'un réservoir, la courbe de modulation de vitesse d'une pompe et la courbe de modulation de demande par défaut.<\/p><p>Une courbe de modulation utilisée peut être supprimée, et chaque référence qui y renvoie est effacée. S'il s'agissait de la courbe de modulation de demande par défaut, un avis indique ce qu'utilisent maintenant les jonctions sans courbe de modulation. Une courbe, un type de conduite ou une liste de raccords utilisé n'est pas supprimé. Le message indique les éléments qui l'utilisent, et chacun doit d'abord recevoir une autre courbe, ou être détaché du type ou de la liste.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_lib_refs_term",
+                    "value": "Renommer, supprimer, et ce qui renvoie à un objet",
+                    "english": "Renaming, deleting, and what refers to an item"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_lib_scn_term",
+                    "value": "Bibliothèques et scénarios",
+                    "english": "Libraries and scenarios"
+                }
+            }
+        },
+        "lpn_guide_prop_edit_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Une valeur prend effet lorsque le champ est validé, en le quittant ou en appuyant sur Entrée. Elle est lue dans l'unité nommée dans son libellé, sans conversion, et l'étiquette de la carte, <strong>Tableaux<\/strong> et les résultats suivent. Les valeurs calculées sont des lignes en lecture seule, sans zone de saisie. Pour une liaison, elles suivent ses données d'entrée, et pour un nœud, elles s'y mêlent. Ce sont les résultats du dernier calcul, à l'heure affichée, et lorsque <strong>Calculer automatiquement<\/strong> est décoché, ceux du dernier <strong>Calculer<\/strong>.<\/p><p>Une conduite qui utilise un type de conduite affiche comme désactivées les valeurs que le type indique. Cliquez sur <strong>Détacher du type de conduite<\/strong> pour copier ces valeurs dans la conduite et les y modifier.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_prop_edit_term",
+                    "value": "Modifier une valeur",
+                    "english": "Editing a value"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_prop_id_term",
+                    "value": "L'ID",
+                    "english": "The ID"
+                }
+            }
+        },
+        "lpn_guide_mn_list_def": {
+            "reason": "english_changed",
+            "current_value": "<p>La liste est tirée des menus eux-mêmes : <strong>Fichier<\/strong>, <strong>Édition<\/strong>, <strong>Carte<\/strong>, <strong>Eau<\/strong> et <strong>Aide<\/strong>, chacun sous son propre titre, avec les lignes d'un sous-menu en retrait sous la ligne qui l'ouvre et un filet entre les groupes. Elle omet les lignes masquées en ce moment, les titres à l'intérieur d'un menu et les lignes nommées d'après le projet ou le navigateur, comme les noms de scénarios. Elle descend d'un sous-menu en profondeur, et n'a aucune entrée pour le menu Langue. Une ligne désactivée en ce moment est quand même listée, sans marque indiquant qu'elle est désactivée. Cliquer sur une ligne ouvre le menu et le sous-menu en désignant cette ligne. Cela n'exécute jamais la ligne.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_mn_list_term",
+                    "value": "Lire la liste des menus",
+                    "english": "Reading the menu list"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_mn_kbd_term",
+                    "value": "Les menus au clavier",
+                    "english": "Menus from the keyboard"
+                }
+            }
+        },
+        "lpn_guide_ff_result_def": {
+            "reason": "missing",
+            "current_value": null,
             "neighbors": {
                 "previous_translated": {
                     "key": "lpn_guide_ff_result_term",
@@ -200,8 +436,8 @@
             }
         },
         "lpn_guide_ff_example_def": {
-            "reason": "english_changed",
-            "current_value": "<p>Ouvrez l'exemple Net1, choisissez <strong>Eau<\/strong>, <strong>Analyser<\/strong>, <strong>Débit d'incendie…<\/strong>, et cliquez sur <strong>Lancer<\/strong> avec la boîte telle qu'elle s'ouvre. Le pas de temps est 0:00, et le calcul résout le réseau entier 135 fois. Huit des neuf jonctions satisfont toutes les vérifications. La jonction N32 échoue au débit d'incendie : sa pression statique est de 111 psi, il ne reste que 1.19 psi au débit requis de 1000 gpm, et son débit disponible est de 892 gpm. La jonction N31 peut fournir 1339 gpm, et la jonction N12 plus de 10000 gpm.<\/p>",
+            "reason": "missing",
+            "current_value": null,
             "neighbors": {
                 "previous_translated": {
                     "key": "lpn_guide_ff_dur_def",
@@ -215,14 +451,289 @@
                 }
             }
         },
+        "lpn_guide_fr_what_def": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_st_example_def",
+                    "value": "<p>Ouvrez l'exemple Net1 et choisissez <strong>Eau<\/strong>, <strong>Rapports<\/strong>, <strong>Changements d'état<\/strong>. La bâche N2 est maintenant en remplissage à 1:00, en vidange à 11:00, en remplissage à 16:00 et en vidange à 22:00. La pompe L9 est maintenant fermée à 10:00, maintenant ouverte à 15:00 et maintenant fermée à 21:00.<\/p>",
+                    "english": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Status changes<\/strong>. Tank N2 is now filling at 1:00, emptying at 11:00, filling at 16:00, and emptying at 22:00. Pump L9 is now closed at 10:00, now open at 15:00, and now closed at 21:00.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_fr_example_def",
+                    "value": "<p>Ouvrez l'exemple Net1 et choisissez <strong>Eau<\/strong>, <strong>Rapports<\/strong>, <strong>Complet<\/strong>. Les 24 éléments sont listés à 25 pas de rapport, de 0:00 à 24:00, soit 600 lignes. À 0:00, la jonction 11 a une demande de 150 gpm, une charge de 985.23 ft H2O et une pression de 119.26 psi.<\/p>",
+                    "english": "<p>Open the Net1 example and choose <strong>Water<\/strong>, <strong>Reports<\/strong>, <strong>Full<\/strong>. The 24 elements are listed at 25 reporting steps, 0:00 to 24:00, which is 600 rows. At 0:00, Junction 11 has a demand of 150 gpm, a head of 985.23 ft H2O, and a pressure of 119.26 psi.<\/p>"
+                }
+            }
+        },
+        "lpn_guide_cal_example_def": {
+            "reason": "english_changed",
+            "current_value": "<p>Ouvrez l'exemple Net1, calculez-le et choisissez <strong>Eau<\/strong>, <strong>Rapports<\/strong>, <strong>Calage<\/strong>. Avec <strong>Pression<\/strong> choisie, chargez un fichier qui donne la jonction 11 à 118.5 psi à 0:00 et à 121.0 psi à 12:00, la jonction 31 à 110.2 psi à 6:00 et à 108.7 psi à 18:00, et la jonction 99 à 50 psi à 0:00, suivies d'une ligne qui n'est pas une donnée. Le rapport indique que le fichier contient 5 mesures en 3 emplacements, nomme la jonction 99 comme absente du réseau avec 1 mesure ignorée, et liste la ligne illisible. <strong>Statistiques<\/strong> montre la jonction 11 avec 2 observations, une moyenne observée de 119.75 psi, une moyenne calculée de 116.53 psi, une erreur moyenne de 3.98 et une <strong>Erreur RMS<\/strong> de 5.12. La jonction 31 a 109.45, 118.71, 9.26 et 9.79. La ligne <strong>Réseau<\/strong> a 4 observations, une erreur moyenne de 6.62 et une <strong>Erreur RMS<\/strong> de 7.81.<\/p>",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_guide_cal_file_def",
+                    "value": "<p>Un fichier texte avec, sur chaque ligne, un ID d'emplacement, une heure et une valeur mesurée. L'heure se compte à partir du début de la simulation, en heures décimales ou en heures:minutes. Un point-virgule commence un commentaire. Une ligne qui ne contient qu'une heure et une valeur appartient à l'emplacement situé au-dessus. Les valeurs sont lues dans les unités du projet, et le rapport indique l'unité. Un emplacement qui n'est pas dans le réseau est listé et ses mesures sont comptées comme ignorées, une ligne illisible est listée par son numéro de ligne, et le reste du fichier est utilisé. Un fichier est conservé en mémoire pour le projet ouvert et pour ce chargement de page seulement. Il n'est enregistré ni avec le projet ni sur cet appareil. Lorsque le graphique <strong>Série temporelle<\/strong> affiche la même grandeur, les valeurs mesurées y sont tracées sous forme d'anneaux.<\/p>",
+                    "english": "<p>A text file with a location ID, a time, and a measured value on each line. The time is measured from the start of the simulation, in decimal hours or hours:minutes. A semicolon starts a comment. A line with only a time and a value belongs to the location above it. The values are read in the project's units, and the report says which unit. A location that is not in the network is listed and its measurements are counted as skipped, a line that cannot be read is listed by line number, and the rest of the file is used. A file is held in memory for the open project and this page load only. It is not saved with the project or on this device. When the <strong>Time series<\/strong> chart shows the same quantity, the measured values are drawn on it as rings.<\/p>"
+                },
+                "next_translated": {
+                    "key": "lpn_guide_using_heading",
+                    "value": "Utilisation du manuel",
+                    "english": "Using the user manual"
+                }
+            }
+        },
+        "lpn_change_type_rules": {
+            "reason": "english_changed",
+            "current_value": "Ces lignes de règle désignent une liaison par son genre et désigneront son nouveau genre à la place :",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_change_type_setting",
+                    "value": "Ces commandes et règles donnent ou testent le réglage d'une liaison en cours de changement. Un réglage est une grandeur différente sur une conduite, une pompe et une vanne ; elles le liront donc différemment :",
+                    "english": "These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:"
+                },
+                "next_translated": {
+                    "key": "lpn_tables_menu_tip",
+                    "value": "Affiche et modifie les éléments dans des tableaux du panneau inférieur.",
+                    "english": "View and edit elements in tables in the bottom pane."
+                }
+            }
+        },
+        "lpn_profile_file_missing": {
+            "reason": "english_changed",
+            "current_value": "Nommés dans le fichier mais absents de ce réseau : {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_done",
+                    "value": "Profil lu depuis le fichier : {used} nœuds sur {total} trouvés dans ce réseau.",
+                    "english": "Profile read from the file: {used} of {total} nodes found in this network."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_file_short",
+                    "value": "Le fichier nomme moins de deux nœuds de ce réseau ; il n'y a donc aucun profil à tracer.",
+                    "english": "The file lists fewer than two nodes in this network, so there is no profile to draw."
+                }
+            }
+        },
+        "lpn_profile_file_short": {
+            "reason": "english_changed",
+            "current_value": "Le fichier nomme moins de deux nœuds de ce réseau ; il n'y a donc aucun profil à tracer.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_profile_file_missing",
+                    "value": "Nommés dans le fichier mais absents de ce réseau : {ids}.",
+                    "english": "Listed in the file but not in this network: {ids}."
+                },
+                "next_translated": {
+                    "key": "lpn_profile_prompt_name",
+                    "value": "Nom de ce trajet",
+                    "english": "Name for this path"
+                }
+            }
+        },
+        "lpn_status_inp_exported_no_picture": {
+            "reason": "english_changed",
+            "current_value": "{file} exporté. L'image de fond n'a pas pu être enregistrée ; le fichier .inp n'en cite donc aucune. Dans EPANET, ajoutez-la avec Affichage > Fond de plan > Charger.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_status_inp_exported_picture",
+                    "value": "{zip} exporté, contenant le fichier EPANET {file}, son image de fond {picture} et le fichier de géoréférencement {world}. Extrayez les trois dans un même dossier, puis ouvrez-y le fichier .inp dans EPANET ; l'image suit.",
+                    "english": "Exported {zip}, holding the EPANET file {file}, its background picture {picture}, and the world file {world}. Extract all three into one folder, then open the .inp there in EPANET; the picture comes with it."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_export_flat_customers_inactive",
+                    "value": "{n} de ces clients sont affectés à une jonction inactive dans ce scénario ; leur demande n'est donc pas dans le fichier.",
+                    "english": "{n} of these customers are assigned to a junction that is inactive in this scenario, so their demand is not in the file."
+                }
+            }
+        },
+        "lpn_inp_backdrop_attached_other": {
+            "reason": "english_changed",
+            "current_value": "{picked} attaché, placé là où le fichier indique qu'il va. Le fichier cite {file}, qui est un nom différent.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_backdrop_attached",
+                    "value": "{file} attaché, placé là où le fichier indique qu'il va.",
+                    "english": "Attached {file}, placed where the file says it belongs."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Cette page n'utilise pas toutes les fonctions d'EPANET, mais aucune donnée du fichier n'est supprimée. La liste ci-dessous indique les données du fichier qui sont conservées sans être utilisées, ainsi que les modifications faites lors de l'importation :",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                }
+            }
+        },
+        "lpn_inp_drop_headloss": {
+            "reason": "english_changed",
+            "current_value": "Ce fichier n'utilise pas la formule de Hazen-Williams. Cette page calcule avec Hazen-Williams, les valeurs de rugosité des conduites ont donc été conservées telles quelles, mais les résultats obtenus ici ne correspondront pas à ceux d'EPANET.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_report_lead",
+                    "value": "Cette page n'utilise pas toutes les fonctions d'EPANET, mais aucune donnée du fichier n'est supprimée. La liste ci-dessous indique les données du fichier qui sont conservées sans être utilisées, ainsi que les modifications faites lors de l'importation :",
+                    "english": "This page does not use every EPANET feature, but no data in the file is discarded. The list below shows data in the file that is retained but not used, and any changes made during import:"
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_tank_curve",
+                    "value": "Ces bâches ne sont pas à parois verticales droites : le fichier donne leur forme sous forme de courbe de volume. La courbe est conservée dans la fenêtre Bibliothèques, la bâche continue de la désigner, et une simulation en période étendue l'utilise pour calculer le niveau pendant que la bâche se remplit et se vide. Une analyse sur une seule période n'est pas affectée, car la surface de l'eau est au niveau indiqué dans le fichier. Le diamètre indiqué dans le fichier est conservé à côté de la courbe et sert à dessiner et à calculer une bâche sans courbe.",
+                    "english": "These tanks are not straight-sided: the file gives their shape as a volume curve. The curve is kept in the Libraries box, the tank still refers to it, and an extended period simulation uses it to compute the level as the tank fills and drains. A single-period analysis is unaffected, because the water surface is at the level stated in the file. The diameter in the file is kept beside the curve and is used to draw and solve a tank with no curve."
+                }
+            }
+        },
+        "lpn_inp_drop_backdrop": {
+            "reason": "english_changed",
+            "current_value": "Ce fichier nomme une image de fond mais ne contient pas l'image elle-même. Ajoutez-la vous-même avec Fichier, Image de fond, Ajouter une image.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_net_emergency",
+                    "value": "Ceci était un fichier EPANET .net, le format de projet natif d'EPANET. Le format n'a pas de spécification publiée ; cette page le lit selon un format déduit de fichiers d'exemple, utilisez-le donc uniquement lorsqu'aucun fichier .inp n'est disponible. Le fichier .inp est le format documenté que lisent les autres programmes : dans EPANET, utilisez Fichier, Exporter, Réseau pour en écrire un, et importez ce fichier à la place dès que possible.",
+                    "english": "This was an EPANET .net file, the native EPANET project format. The format has no published specification; this page reads it using a format inferred from example files, so use it only when no .inp file is available. The .inp file is the documented format that other programs read: in EPANET use File, Export, Network to write one, and import that file instead whenever possible."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ces conduites désignent une jonction absente du fichier, elles ont donc été laissées de côté.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                }
+            }
+        },
+        "lpn_inp_drop_dangling": {
+            "reason": "english_changed",
+            "current_value": "Ces conduites désignent une jonction absente du fichier, elles ont donc été laissées de côté.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_backdrop",
+                    "value": "Ce fichier nomme une image de fond mais ne contient pas l'image elle-même. Ajoutez-la vous-même avec Fichier, Image de fond, Ajouter une image.",
+                    "english": "This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_units",
+                    "value": "L'unité de débit indiquée dans ce fichier n'est pas une unité que cette page connaît, donc chaque nombre a été lu en gallons par minute. Vérifiez chaque nombre avant d'utiliser les résultats.",
+                    "english": "The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results."
+                }
+            }
+        },
+        "lpn_inp_drop_units": {
+            "reason": "english_changed",
+            "current_value": "L'unité de débit indiquée dans ce fichier n'est pas une unité que cette page connaît, donc chaque nombre a été lu en gallons par minute. Vérifiez chaque nombre avant d'utiliser les résultats.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_inp_drop_dangling",
+                    "value": "Ces conduites désignent une jonction absente du fichier, elles ont donc été laissées de côté.",
+                    "english": "These pipes refer to a junction that is not in the file, so they were left out."
+                },
+                "next_translated": {
+                    "key": "lpn_inp_drop_anchor_missing",
+                    "value": "Ce texte était attaché à une jonction, un réservoir ou une bâche absent du fichier. Il a été importé comme texte libre, à l'emplacement indiqué dans le fichier, et n'est attaché à aucun élément.",
+                    "english": "This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element."
+                }
+            }
+        },
+        "lpn_cp_design_tip": {
+            "reason": "english_changed",
+            "current_value": "Une ligne par propriété personnalisée ; chacune s'ouvre pour afficher : Clé, Étiquette, S'applique à, Valider comme, Autoriser ou restreindre, le champ de caractères nommé par ce choix, Limite inférieure de longueur, Limite supérieure de longueur, Limite basse, Limite haute.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_cp_design",
+                    "value": "Conception",
+                    "english": "Design"
+                },
+                "next_translated": {
+                    "key": "lpn_cp_add",
+                    "value": "Ajouter une propriété personnalisée",
+                    "english": "Add custom property"
+                }
+            },
+            "label": {
+                "key": "lpn_cp_design",
+                "english": "Design",
+                "value": "Conception"
+            }
+        },
+        "lpn_cp_key_tip": {
+            "reason": "english_changed",
+            "current_value": "Clé : une propriété est enregistrée sous ce nom. Les espaces ne sont pas autorisés, et un préfixe est ajouté automatiquement pour que votre clé ne puisse jamais entrer en collision avec un champ intégré.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_cp_key",
+                    "value": "Clé",
+                    "english": "Key"
+                },
+                "next_translated": {
+                    "key": "lpn_cp_label",
+                    "value": "Étiquette",
+                    "english": "Label"
+                }
+            },
+            "label": {
+                "key": "lpn_cp_key",
+                "english": "Key",
+                "value": "Clé"
+            }
+        },
+        "lpn_sm_help": {
+            "reason": "english_changed",
+            "current_value": "Comment fonctionnent les scénarios et les alternatives :\\n\\nEn Mode de base, les alternatives sont masquées et automatiques, et tous les nouveaux scénarios sont des enfants du scénario Base.\\n\\nAvec le Mode de base désactivé, une arborescence d'héritage complexe est disponible, et les alternatives peuvent être partagées entre scénarios. Mais le comportement par défaut des modifications lorsqu'une nouvelle association d'alternative est nécessaire (en l'absence de gestion proactive par l'utilisateur) est de créer une alternative nommée comme le scénario actuel, ce qui donne à chaque scénario son propre ensemble d'alternatives.\\n\\nLes propriétés et les paramètres appartiennent à des catégories d'alternatives qui apparaissent comme colonnes du tableau des scénarios et des alternatives et comme options de gestion dans le Gestionnaire de scénarios.\\n\\nLes valeurs personnalisées sont créées dans les scénarios, mais elles appartiennent en réalité aux alternatives associées au scénario ; un scénario est donc comme une fenêtre sur ses alternatives. Les associations d'alternatives à des scénarios se gèrent dans le deuxième volet du Gestionnaire de scénarios ou dans le tableau Scénarios du volet inférieur. Créer un nouveau scénario ne crée aucune alternative ; le nouveau scénario utilise les alternatives de son parent jusqu'à ce que des valeurs personnalisées soient créées qui exigent de nouvelles alternatives. Lorsque des valeurs personnalisées sont créées dans un scénario, elles sont enregistrées dans leur alternative respective pour le scénario ; si le scénario n'a pas une telle alternative, une nouvelle alternative est créée avec le nom du scénario.\\n\\nExemple : vous créez un scénario « Figure : ID des nœuds et des liaisons » et vous modifiez un Texte pour qu'il dise « ID des nœuds et des liaisons ». Quand vous créez le scénario, aucune alternative n'est créée. Mais au moment où vous enregistrez le Texte, une alternative de Texte appelée « Figure : ID des nœuds et des liaisons » est créée avec la valeur personnalisée du Texte. En Mode de base, vous voyez cela simplement comme une valeur personnalisée dans le scénario lui-même.\\n\\nCopier les propriétés ne copie que les valeurs personnalisées. Dans tout scénario autre que Base, elle ne copie que les valeurs personnalisées que l'élément a dans ce scénario.\\n\\nComment gérer les scénarios :\\n\\n- Choisissez Scénarios ou une catégorie d'alternatives dans la liste du haut pour afficher son arborescence.\\n\\n- Créez un enfant de l'élément sélectionné avec Ajouter un enfant. Ajouter une base ajoute une autre Base, qui commence comme une copie de Base telle qu'elle est maintenant ; les modifications ultérieures de Base ne la changent pas. Un nouvel enfant porte le nom de son parent ; tapez un nom pour le renommer. Copier copie l'alternative sélectionnée. Fusionner vers le haut déplace les valeurs personnalisées de l'alternative sélectionnée dans une alternative située au-dessus, choisie par son nom, et l'alternative sélectionnée en hérite alors ; il nomme d'abord toute valeur qu'une alternative qu'il saute personnalise aussi, et qui n'est pas modifiée. Pour copier un scénario, utilisez Copier le scénario dans le menu Scénarios, en Mode de base ; il copie les valeurs personnalisées du scénario, avec les alternatives qui les contiennent. Ajouter une base et Copier le scénario créent chacun des alternatives : Ajouter une base crée une alternative Base pour la nouvelle Base dans chaque catégorie qui contient des valeurs, et Copier le scénario crée une nouvelle alternative, nommée comme la copie, pour chaque alternative qui contient les valeurs personnalisées du scénario.\\n\\n- Faites glisser un élément sur un autre pour en faire un enfant de cet élément. Un scénario déplacé sous un nouveau parent hérite de lui tout ce qu'il n'a pas personnalisé ; ce qu'il a personnalisé ne change pas. Faites glisser un élément entre deux éléments pour les réordonner.\\n\\n- Cliquez sur un élément pour le sélectionner. Appuyez sur F2 ou choisissez Renommer pour renommer l'élément sélectionné. Renommer un scénario demande s'il faut renommer les alternatives qui portent son nom ; en Mode de base, elles sont renommées avec lui, sans demander. Double-cliquez sur un scénario ou appuyez sur Entrée pour le rendre actuel. Cliquez sur la flèche à côté d'un élément ou appuyez sur Gauche ou Droite pour le réduire ou le développer. Faites un clic droit sur un élément pour les mêmes commandes que les boutons.\\n\\n- Appuyez sur Suppr ou cliquez sur le bouton moins pour supprimer l'élément sélectionné. Un élément utilisé n'est pas supprimé, et le message nomme ce qui l'utilise. Supprimer un scénario avec le Mode de base désactivé conserve les alternatives qu'il utilise. Supprimer un scénario avec le Mode de base activé supprime aussi chacune de ses alternatives qu'aucun autre scénario n'utilise.\\n\\n- Pour qu'un scénario utilise une autre alternative, y compris Base, choisissez-la dans la ligne du scénario dans le deuxième volet du Gestionnaire de scénarios ou dans le tableau Scénarios. Une valeur personnalisée faite dans une alternative partagée change tous les scénarios qui l'utilisent.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ovl_same_tip",
+                    "value": "Égale à la valeur héritée. C'est quand même une valeur personnalisée, et elle est comptée.",
+                    "english": "Equal to the inherited value. It is still an override, and it is counted."
+                },
+                "next_translated": {
+                    "key": "lpn_sm_delete_alt_ask",
+                    "value": "Supprimer l'alternative {name} ?",
+                    "english": "Delete the alternative {name}?"
+                }
+            }
+        },
+        "lpn_source_quality_tip": {
+            "reason": "english_changed",
+            "current_value": "Intensité de la dose. Pour tous les types sauf l'injection massique, c'est une concentration, dans les unités indiquées à côté du produit chimique sous Paramètres, Calcul, Qualité ; pour une injection massique, c'est un débit massique par minute. Vide signifie aucune source de produit chimique, ce qui équivaut fonctionnellement à 0.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_source_quality",
+                    "value": "Qualité de la source",
+                    "english": "Source quality"
+                },
+                "next_translated": {
+                    "key": "lpn_source_pattern",
+                    "value": "Courbe de modulation de la source",
+                    "english": "Source pattern"
+                }
+            },
+            "label": {
+                "key": "lpn_source_quality",
+                "english": "Source quality",
+                "value": "Qualité de la source"
+            }
+        },
+        "lpn_report_copy_html": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_full_print",
+                    "value": "Imprimer le rapport",
+                    "english": "Print report"
+                },
+                "next_translated": {
+                    "key": "lpn_full_col_time",
+                    "value": "Temps (hr)",
+                    "english": "Time (hr)"
+                }
+            },
+            "tip": {
+                "key": "lpn_report_copy_html_tip",
+                "english": "Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text."
+            }
+        },
         "lpn_report_copy_html_tip": {
             "reason": "missing",
             "current_value": null,
             "neighbors": {
                 "previous_translated": {
-                    "key": "lpn_report_copy_html",
-                    "value": "Copier le HTML",
-                    "english": "Copy HTML"
+                    "key": "lpn_full_print",
+                    "value": "Imprimer le rapport",
+                    "english": "Print report"
                 },
                 "next_translated": {
                     "key": "lpn_full_col_time",
@@ -232,8 +743,39 @@
             },
             "label": {
                 "key": "lpn_report_copy_html",
-                "english": "Copy HTML",
-                "value": "Copier le HTML"
+                "english": "Copy table"
+            }
+        },
+        "lpn_calib_missing": {
+            "reason": "english_changed",
+            "current_value": "Nommés dans le fichier mais absents de ce réseau : {ids}.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_calib_units",
+                    "value": "Les valeurs du fichier sont lues dans les unités de ce projet : {unit}.",
+                    "english": "The file's values are read in this project's units: {unit}."
+                },
+                "next_translated": {
+                    "key": "lpn_calib_missing_count",
+                    "value": "Mesures ignorées parce que leur emplacement n'est pas dans ce réseau : {n}.",
+                    "english": "Measurements skipped because their location is not in this network: {n}."
+                }
+            }
+        },
+        "lpn_ff_col_affected": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_col_atrequired",
+                    "value": "Pression au débit requis",
+                    "english": "Pressure at required flow"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_col_more",
+                    "value": "Combien d'autres",
+                    "english": "How many others"
+                }
             }
         },
         "lpn_ff_col_limited": {
@@ -253,7 +795,7 @@
             },
             "tip": {
                 "key": "lpn_ff_col_limited_tip",
-                "english": "Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow."
+                "english": "Available flow is the largest flow at which this junction still holds its residual pressure. As the flow drawn here is raised, this column shows the junction that first falls below the Lowest system pressure allowed, and the flow at which it does, which can be less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the Highest velocity allowed. A dash means no other junction falls below that pressure before this junction reaches its available flow."
             }
         },
         "lpn_ff_col_limited_tip": {
@@ -273,7 +815,100 @@
             },
             "label": {
                 "key": "lpn_ff_col_limited",
-                "english": "Limited by"
+                "english": "Available flow limited by"
+            }
+        },
+        "lpn_ff_group_fire": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_col_limit",
+                    "value": "Limite de conception",
+                    "english": "Design limit"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_not_checked",
+                    "value": "Non vérifié",
+                    "english": "Not checked"
+                }
+            }
+        },
+        "lpn_ff_group_effect": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_col_limit",
+                    "value": "Limite de conception",
+                    "english": "Design limit"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_not_checked",
+                    "value": "Non vérifié",
+                    "english": "Not checked"
+                }
+            }
+        },
+        "lpn_ff_col_modes": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_static_failed",
+                    "value": "Échec en statique, donc non vérifié",
+                    "english": "Static failed, so not checked"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_mode_fire",
+                    "value": "Incendie",
+                    "english": "Fire"
+                }
+            },
+            "tip": {
+                "key": "lpn_ff_col_modes_tip",
+                "english": "Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes."
+            }
+        },
+        "lpn_ff_col_modes_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_static_failed",
+                    "value": "Échec en statique, donc non vérifié",
+                    "english": "Static failed, so not checked"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_mode_fire",
+                    "value": "Incendie",
+                    "english": "Fire"
+                }
+            },
+            "label": {
+                "key": "lpn_ff_col_modes",
+                "english": "Result"
+            }
+        },
+        "lpn_ff_col_more_tip": {
+            "reason": "missing",
+            "current_value": null,
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ff_static_failed",
+                    "value": "Échec en statique, donc non vérifié",
+                    "english": "Static failed, so not checked"
+                },
+                "next_translated": {
+                    "key": "lpn_ff_mode_fire",
+                    "value": "Incendie",
+                    "english": "Fire"
+                }
+            },
+            "label": {
+                "key": "lpn_ff_col_more",
+                "english": "How many others",
+                "value": "Combien d'autres"
             }
         },
         "lpn_ff_atrest_nodes": {
@@ -403,12 +1038,238 @@
                     "english": "The effect on the rest of the system was not checked in this run."
                 }
             }
+        },
+        "lpn_ds_intro": {
+            "reason": "english_changed",
+            "current_value": "Cliquez sur le bouton Lancer pour multiplier les demandes des jonctions choisies par le facteur d'échelle de la demande et voir les pressions et les vitesses.\\n\\nCliquez sur le bouton Rechercher pour trouver le plus grand facteur d'échelle de la demande, à {step} près, pour lequel toutes ces jonctions conservent au moins la pression minimale admise ; la recherche va de 0 à {max}.\\n\\nLes deux agissent sur une copie du réseau, résolue au pas de temps affiché à l'écran dans le scénario actif ; rien dans votre projet n'est donc modifié. Par défaut, seul le pas de temps affiché à l'écran est mis à l'échelle, et les niveaux et les états en sont tirés. Lorsque le projet comporte une simulation en période étendue, réglez Pas de rapport testé sur Toute la simulation pour mettre les demandes à l'échelle sur toute la durée : chaque pas de rapport est jugé, une bâche qui se vide fait échouer le facteur d'échelle, et la réponse nomme le pas de rapport limitant.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_ds_title",
+                    "value": "Demandes : mise à l'échelle",
+                    "english": "Demand scaling"
+                },
+                "next_translated": {
+                    "key": "lpn_ds_scope",
+                    "value": "Jonctions à mettre à l'échelle",
+                    "english": "Junctions to scale"
+                }
+            }
+        },
+        "lpn_gjnet_note_skip_no_node": {
+            "reason": "english_changed",
+            "current_value": "Non importée : le nœud de départ ou d'arrivée nommé n'est pas dans le fichier.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gjnet_note_skip_id",
+                    "value": "Non importée : le nom n'est pas un ID valide, ou un autre élément du même genre le porte.",
+                    "english": "Not imported: the name is not a valid ID, or another element of the same kind has it."
+                },
+                "next_translated": {
+                    "key": "lpn_gjnet_note_skip_loop",
+                    "value": "Non importée : les deux extrémités de la ligne rejoignent le même nœud.",
+                    "english": "Not imported: both ends of the line join the same node."
+                }
+            }
+        },
+        "lpn_survey_err_ambiguous_coord": {
+            "reason": "english_changed",
+            "current_value": "Plusieurs colonnes de ce fichier pourraient être le {axis} ({detail}), et cette page ne choisira pas parmi elles. Laissez une seule d'entre elles nommée comme le {axis} et réessayez.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_err_unreadable",
+                    "value": "Ce fichier n'a pas pu être lu comme une liste de points relevés.",
+                    "english": "That file could not be read as a surveyed point list."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_err_no_points",
+                    "value": "Aucune ligne de ce fichier n'a pu être lue comme un point relevé. Lignes lues : {detail}",
+                    "english": "Not one row of that file could be read as a surveyed point. Rows read: {detail}"
+                }
+            }
+        },
+        "lpn_survey_note_header_unread": {
+            "reason": "english_changed",
+            "current_value": "La première ligne a été ignorée : elle ne nomme aucune colonne connue de cette page.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_create",
+                    "value": "Créer des nœuds",
+                    "english": "Create nodes"
+                },
+                "next_translated": {
+                    "key": "lpn_survey_type_label",
+                    "value": "Type de nœud :",
+                    "english": "Node type:"
+                }
+            }
+        },
+        "lpn_survey_note_id_duplicate": {
+            "reason": "english_changed",
+            "current_value": "Nom déjà utilisé plus tôt dans ce fichier, un nouveau nom a été attribué.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_blank_rows",
+                    "value": "Lignes vides ignorées : {detail}.",
+                    "english": "Blank lines skipped: {detail}."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_id_taken",
+                    "value": "Nom déjà présent dans le projet, un nouveau nom a été attribué.",
+                    "english": "ID already in project, new ID assigned."
+                }
+            }
+        },
+        "lpn_survey_note_id_taken": {
+            "reason": "english_changed",
+            "current_value": "Nom déjà présent dans le projet, un nouveau nom a été attribué.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_id_duplicate",
+                    "value": "Nom déjà utilisé plus tôt dans ce fichier, un nouveau nom a été attribué.",
+                    "english": "ID already used earlier in this file, new ID assigned."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_id_invalid",
+                    "value": "Nom inutilisable ici, un nouveau nom a été attribué.",
+                    "english": "ID cannot be used here, new ID assigned."
+                }
+            }
+        },
+        "lpn_survey_note_id_invalid": {
+            "reason": "english_changed",
+            "current_value": "Nom inutilisable ici, un nouveau nom a été attribué.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_id_taken",
+                    "value": "Nom déjà présent dans le projet, un nouveau nom a été attribué.",
+                    "english": "ID already in project, new ID assigned."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_codes_toggle",
+                    "value": "Lire la description comme des codes de terrain",
+                    "english": "Read the description as field codes"
+                }
+            }
+        },
+        "lpn_survey_codes_tip": {
+            "reason": "english_changed",
+            "current_value": "Lit le premier mot de chaque description comme un code du tableau. Les points ayant le même code de ligne se joignent en une seule conduite dans l'ordre du fichier ; WL1 et WL2 sont des lignes distinctes. +0 commence une ligne, -0 en termine une, et CLO en ferme une. JPN suivi d'un nom de point se joint à ce point (Carlson), et Civil 3D l'écrit CPN.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_codes_toggle",
+                    "value": "Lire la description comme des codes de terrain",
+                    "english": "Read the description as field codes"
+                },
+                "next_translated": {
+                    "key": "lpn_survey_codes_col_type",
+                    "value": "Type d'élément",
+                    "english": "Element type"
+                }
+            }
+        },
+        "lpn_survey_note_join_missing": {
+            "reason": "english_changed",
+            "current_value": "JPN ou CPN désigne un point absent de ce fichier ou de ce projet ; aucune conduite n'est tracée pour lui.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_vertex_text",
+                    "value": "Tous les mots ne sont pas des codes que cette page lit, et un sommet ne conserve aucune description.",
+                    "english": "Not every word is a code this page reads, and a vertex keeps no description."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_join_no_line",
+                    "value": "JPN ou CPN sur un point sans code de ligne ; aucune conduite n'est tracée pour lui.",
+                    "english": "JPN or CPN on a point with no line code, no pipe drawn for it."
+                }
+            }
+        },
+        "lpn_survey_note_vertices": {
+            "reason": "english_changed",
+            "current_value": "Points devenus des sommets de conduite : {detail}. Un sommet ne conserve ni nom, ni cote, ni description.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_survey_note_line_one_point",
+                    "value": "Seul point de sa ligne ; aucune conduite n'est tracée à partir de lui.",
+                    "english": "Only point on its line, no pipe drawn from it."
+                },
+                "next_translated": {
+                    "key": "lpn_survey_note_no_desc",
+                    "value": "Les codes de terrain sont activés, mais ce fichier n'a pas de colonne de description ; aucun code n'a donc été lu.",
+                    "english": "Field codes are on, but this file has no description column, so no codes were read."
+                }
+            }
+        },
+        "lpn_gis_note": {
+            "reason": "english_changed",
+            "current_value": "Ajouter une couche envoie la zone affichée à l'écran, et votre adresse IP, au serveur que vous indiquez. Ouvrir un projet qui contient une couche les envoie de nouveau.",
+            "neighbors": {
+                "previous_translated": {
+                    "key": "lpn_gis_opacity",
+                    "value": "Opacité",
+                    "english": "Opacity"
+                },
+                "next_translated": {
+                    "key": "lpn_gis_err_address",
+                    "value": "L'adresse du serveur doit commencer par https:\/\/.",
+                    "english": "The server address must start with https:\/\/."
+                }
+            }
         }
     },
     "key_plain": [],
     "key_notes": [],
-    "key_concepts": [],
+    "key_concepts": {
+        "lpn_guide_scn_open_def": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
+            }
+        ],
+        "lpn_sm_help": [
+            {
+                "concept": "family-tree",
+                "plain_name": "A family tree",
+                "english_rendering": "tree",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-parent",
+                "plain_name": "A family tree parent",
+                "english_rendering": "parent",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-child",
+                "plain_name": "A family tree child",
+                "english_rendering": "child",
+                "preferred_translation": ""
+            },
+            {
+                "concept": "family-tree-inherit",
+                "plain_name": "A family tree inherit-",
+                "english_rendering": "inherit",
+                "preferred_translation": ""
+            }
+        ]
+    },
     "uniqueness_attention": [
+        {
+            "instruction": "Find unique names for each.",
+            "members": [
+                {
+                    "plain_name": "what-if version, case, scenario, or arrangement of circumstances",
+                    "english_rendering": "scenario",
+                    "preferred_translation": "scénario"
+                },
+                {
+                    "plain_name": "state of a link at a moment, open, closed, or active",
+                    "english_rendering": "status",
+                    "preferred_translation": ""
+                }
+            ]
+        },
         {
             "instruction": "Find unique names for each.",
             "members": [

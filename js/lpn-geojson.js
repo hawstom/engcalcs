@@ -388,7 +388,7 @@
 			// The unit names every quantity in this file is in. A feature's own `units` repeats the
 			// ones it carries, so a feature copied out of the file still says what it is in.
 			units: units,
-			unit_note: 'Values are in this project\'s own units, named in units, exactly as typed. They are not SI and not converted to WNTR\'s units. Gusnet reads a layer in the units of its flow unit (traditional for gpm and cfs, SI for L/s); this file matches that for a US project (ft, in, gpm, psi) except Darcy-Weisbach roughness (this project: ft, Gusnet: 0.001 ft) and unit_headloss (this project: the gradient unit named in units, for example percent; Gusnet: ft per 1000 ft or m per km); an SI project differs where its pressure is in m of water or kPa, and its roughness is in m or mm.',
+			unit_note: 'Values are in this project\'s own units, stated in units, exactly as typed. They are not SI and not converted to WNTR\'s units. Gusnet reads a layer in the units of its flow unit (traditional for gpm and cfs, SI for L/s); this file matches that for a US project (ft, in, gpm, psi) except Darcy-Weisbach roughness (this project: ft, Gusnet: 0.001 ft) and unit_headloss (this project: the gradient unit stated in units, for example percent; Gusnet: ft per 1000 ft or m per km); an SI project differs where its pressure is in m of water or kPa, and its roughness is in m or mm.',
 			headloss_sign: 'headloss is as the map shows it. EPANET and WNTR report the headloss of a pump as negative.',
 			result_precision: 'Result numbers are rounded to 6 significant figures; typed inputs are never rounded.',
 			coordinates: geographic

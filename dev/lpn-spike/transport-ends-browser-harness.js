@@ -331,6 +331,10 @@ async function main() {
 			await s.page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
 			await s.settle(900);
 			const frames = await s.page.evaluate(() => EngCalcs.lpnTimeRunFrames().map((f) => f.t));
+			// The swipe needs a box that has something to scroll. At 844 px high the Properties box now holds all of its content
+			// (the 15 px shape), so the phone is made a little shorter, as a phone with a toolbar showing is.
+			await s.page.setViewportSize({ width: 390, height: 640 });
+			await s.settle(600);
 			await s.page.evaluate(() => { const e = document.querySelector('#lpn_pgraph_chart .lpn-ts-now'); if (e) { e.scrollIntoView({ block: 'center' }); } });
 			await s.settle(400);
 			const cdp = await s.context.newCDPSession(s.page);
@@ -355,6 +359,9 @@ async function main() {
 				const p1 = await pg();
 				ok('phone: a vertical swipe on the plot scrolls the box', p1 && (p1.scroll !== sc0 || Math.abs(p1.top - p0.top) > 5), 'scroll ' + sc0 + ' -> ' + (p1 && p1.scroll) + ', top ' + Math.round(p0.top) + ' -> ' + Math.round(p1 && p1.top));
 				ok('phone: ...and it set no time', p1 && p1.now === 0, String(p1 && p1.now));
+				// The swipe moved the box by up to 80 px; bring the plot back to the middle of the box before the sideways drag.
+				await s.page.evaluate(() => { const e = document.querySelector('#lpn_pgraph_chart .lpn-ts-now'); if (e) { e.scrollIntoView({ block: 'center' }); } });
+				await s.settle(400);
 				const p2 = await pg(), y1 = Math.min(p2.top + p2.h * 0.5, p2.vh - 20), xs = p2.left + (p2.right - p2.left) * 0.1, xe = p2.left + (p2.right - p2.left) * 0.8;
 				await tp('touchStart', [{ x: xs, y: y1 }]);
 				for (let k = 1; k <= 12; k++) { await tp('touchMove', [{ x: xs + (xe - xs) * k / 12, y: y1 }]); await s.settle(50); }
@@ -447,6 +454,8 @@ async function main() {
 			const fr4 = await s.page.evaluate(() => { const f = document.querySelector('#lpn_ts_chart .lpn-profile-frame').getBoundingClientRect(); return { l: f.left, r: f.right, y: f.top + f.height / 2, h: f.height }; });
 			console.log('   small chart: ' + nSeries + ' series, plot ' + Math.round(fr4.h) + ' px high');
 			ok('small: five series are plotted on a short chart', nSeries >= 5 && fr4.h > 20 && fr4.h < 140, nSeries + ' series, ' + Math.round(fr4.h));
+			// The Run box floats over the right of a short pane (fixed, bottom right); it is closed so the pointer reaches the plot at 97%.
+			await s.page.evaluate(() => { const r = document.getElementById('lpn_runbox'); if (r) { r.style.display = 'none'; } });
 			for (const f of [0.05, 0.5, 0.97]) {
 				await s.page.mouse.move(fr4.l + (fr4.r - fr4.l) * f, fr4.y);
 				await s.settle(250);
