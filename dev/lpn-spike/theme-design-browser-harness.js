@@ -364,6 +364,9 @@ async function main() {
 					const sz = await s.page.evaluate(() => getComputedStyle(document.querySelector('#lpn_menubar')).backgroundSize);
 					const tiles = sz.split(/,\s*/).filter((x, i, a) => a.indexOf(x) === i);
 					ok('space: the stars are layered in at least 3 distinct tile sizes (' + tiles.length + ')', tiles.length >= 3, sz.slice(0, 120));
+					// Laid against the window, so the three chrome rows show different slices of the sky, never the same strip thrice.
+					const att = await s.page.evaluate(() => ['#lpn_menubar', '#lpn_toolbar', '#lpn_tabs'].map((q) => getComputedStyle(document.querySelector(q)).backgroundAttachment.split(',')[0].trim()));
+					ok('space: the stars are fixed to the window in all three chrome rows, and in at least 20 layers', att.every((a) => a === 'fixed') && sz.split(/,\s*/).length >= 20, att.join() + ' / ' + sz.split(/,\s*/).length);
 				}
 				const darkMap = ['dark', 'amber', 'green', 'arcade', 'space'].indexOf(t) >= 0;
 				ok(t + ': the map\'s paper is ' + (darkMap ? 'dark' : 'light') + ' (luminance ' + mp.paperLum.toFixed(3) + ')', darkMap ? mp.paperLum < 0.1 : mp.paperLum > 0.8);
