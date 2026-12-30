@@ -28,7 +28,7 @@ async function main() {
 	const { chromium } = require(path.join(L.REPO, 'dev', 'browser-pass', 'node_modules', 'playwright-core'));
 	console.log('\n1. Every interface name the chapter quotes is the language file\'s');
 	checkQuotes({
-		lpn_guide_cr_case_def: ['lpn_crit_col_unserved', 'lpn_crit_col_below', 'lpn_crit_minpressure', 'lpn_ff_minpressure'],
+		lpn_guide_cr_case_def: ['lpn_crit_col_unserved', 'lpn_crit_col_below', 'lpn_crit_minpressure', 'lpn_ff_minpressure', 'lpn_crit_supply', 'lpn_crit_when_run', 'lpn_crit_start', 'lpn_crit_outage'],
 		lpn_guide_cr_dead_def: ['lpn_crit_skipdead', 'lpn_crit_col_unserved', 'lpn_crit_col_cutoff', 'lpn_crit_col_below', 'lpn_crit_scope_selected'],
 		lpn_guide_cr_example_def: ['lpn_menu_project', 'lpn_analyze_menu', 'lpn_crit_minpressure', 'lpn_ff_calculate']
 	});

@@ -250,7 +250,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   startSeconds a whole run only: the time, in seconds into the run, at which each outage BEGINS. Each case runs
 	 *                from 0:00 on the network as the project states it, with the broken link taken out at that time
 	 *                (closed by a timed control on a connector in series with it), and every reporting step from then
-	 *                to the end of the outage is judged. `outageHours` blank or 0: to the end of the run. A window
+	 *                to the end of the outage is judged, the step at the end too. `outageHours` blank or 0: to the end of the run. A window
 	 *                that ends after the run's own end extends the run (the patterns repeat). `solve` is called with
 	 *                a model whose `time.times.duration` is the end of the window. Omitted: the older reading, the
 	 *                first N hours of the run's frames.
@@ -712,6 +712,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						if (n.type === 'tank' && tankEmptyAt(baseFrames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
 					});
 					baseRun = runDigest(r, base, Object.keys(baseNoSource));
+					baseRun.times = baseFrames.map(function (f) { return f.t; });
 				}());
 			} else { baseGood = tankGoodIn(r, base); }
 			src0 = reachable(model.nodes, model.links, seedFor(baseGood));
@@ -738,6 +739,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						start: start,
 						end: horizon !== Infinity ? windowEnd : Math.max(simEnd, start),
 						simEnd: simEnd,
+						steps: baseRun ? baseRun.times : [],
 						extended: horizon !== Infinity && simEnd > 0 && windowEnd > simEnd
 					},
 					baselineNoSupply: baseNoSupply,

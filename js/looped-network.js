@@ -88802,7 +88802,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// localStorage; this one remembers only until the page is reloaded, so this feature stores
 	// nothing on a visitor's device. Adding the memory is a new `lpn_critbox` key and a line in
 	// dev/cookie-storage-inventory.md.
-	var critAsk = { scope: 'all', skipDeadEnds: false, outageHours: '24' };
+	// outageHours is the one-time-step mode's tank supply time (24 opens); epsStart and epsHours are the extended period
+	// mode's outage start (a time, 0:00 opens) and duration (null: not typed, so it is the simulation length minus the start).
+	var critAsk = { scope: 'all', skipDeadEnds: false, outageHours: '24', epsStart: '0:00', epsHours: null };
 	var critRun = null;
 	var critRunT = null;
 	var critShownAt = null;
@@ -88814,6 +88816,33 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function critOutageValue() {
 		var t = String(critAsk.outageHours === undefined || critAsk.outageHours === null ? '' : critAsk.outageHours).trim().replace(/^(\d+),(\d+)$/, '$1.$2');
 		if (t === '') { return 0; }
+		return (/^(\d+\.?\d*|\.\d+)$/.test(t)) ? +t : NaN;
+	}
+	// The outage start in seconds, or NaN when the text is not a time.
+	function critEpsStartValue() {
+		var t = String(critAsk.epsStart === undefined || critAsk.epsStart === null ? '' : critAsk.epsStart).trim(), sec;
+		if (t === '' || !EngCalcs.lpnParseTime) { return NaN; }
+		sec = EngCalcs.lpnParseTime(t.split(/\s+/), { typed: true });
+		return (sec === null || !isFinite(sec) || sec < 0) ? NaN : sec;
+	}
+	// What the duration box shows when nobody has typed in it: the simulation length minus the start, in hours.
+	function critEpsDefaultHours() {
+		var start = critEpsStartValue(), dur = (effectiveTimes() || {}).duration || 0, h;
+		if (isNaN(start) || !(dur > start)) { return ''; }
+		h = Math.round((dur - start) / 36) / 100;
+		return String(h);
+	}
+	function critEpsHoursText() { return critAsk.epsHours === null || critAsk.epsHours === undefined ? critEpsDefaultHours() : String(critAsk.epsHours); }
+	// The extended period duration as hours: NaN for text that is no number of 0 or more, '' for blank.
+	function critEpsHoursValue() {
+		var t, start, dur;
+		if (critAsk.epsHours === null || critAsk.epsHours === undefined) {
+			// untyped: exactly the rest of the simulation, not the rounded text
+			start = critEpsStartValue(); dur = (effectiveTimes() || {}).duration || 0;
+			return (!isNaN(start) && dur > start) ? (dur - start) / 3600 : '';
+		}
+		t = critEpsHoursText().trim().replace(/^(\d+),(\d+)$/, '$1.$2');
+		if (t === '') { return ''; }
 		return (/^(\d+\.?\d*|\.\d+)$/.test(t)) ? +t : NaN;
 	}
 	function critWhen() { return (critAsk.when === 'run' && analysisCanRun()) ? 'run' : 'now'; }
@@ -88830,7 +88859,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function buildCriticalityControls() {
 		var pc = EngCalcs.pageConfig || {},
 			host = document.getElementById('lpn_crit_controls'),
-			scope, minP, skip, buttons, run, stop, engine, when, outage;
+			scope, minP, skip, buttons, run, stop, engine, when, outage, outageStart;
 		if (!host) { return; }
 		host.innerHTML = '';
 		scope = ffSelect([
@@ -88843,9 +88872,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (analysisCanRun()) {
 			when = ffSelect([
 				['now', pc.lpn_when_now || 'The reporting step on screen'],
-				['run', pc.lpn_when_run || 'The whole run']
+				['run', pc.lpn_crit_when_run || 'Extended period']
 			], critAsk.when || 'now');
-			when.addEventListener('change', function () { critAsk.when = when.value; });
+			when.addEventListener('change', function () { critAsk.when = when.value; buildCriticalityControls(); });
 			ffRow(host, pc.lpn_when || 'Reporting step tested', null, when, '');
 		}
 		skip = document.createElement('input');
@@ -88857,11 +88886,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		minP.addEventListener('change', function () { critFireFlowAsk().minPressure = minP.value; });
 		ffRow(host, pc.lpn_crit_minpressure || 'Lowest pressure allowed', pc.lpn_crit_minpressure_tip,
 			minP, unitLabel('lpn_u_pressure'));
-		// **HOW LONG THE OUTAGE LASTS** (Sue's proposal, Tom 2026-12-21: "0 duration should be forever credit").
-		// Blank or 0: a tank counts as a source with no time limit. N hours: only while it holds water that long.
-		outage = ffInput(critAsk.outageHours);
-		outage.addEventListener('change', function () { critAsk.outageHours = outage.value; });
-		ffRow(host, pc.lpn_crit_outage || 'Outage duration (hours)', pc.lpn_crit_outage_tip, outage, '');
+		// **ONE TIME STEP: HOW LONG A TANK MUST SUPPLY.** 0 (or blank): every tank counts. N hours: only if it holds water that long.
+		// **EXTENDED PERIOD: WHEN THE OUTAGE STARTS AND HOW LONG IT LASTS** (Tom, 2026-12-29: the defaults are the whole simulation;
+		// a blank or 0 duration is refused by name). The duration follows the start until somebody types in it.
+		if (critWhen() === 'run') {
+			outageStart = ffInput(critAsk.epsStart);
+			outageStart.addEventListener('change', function () { critAsk.epsStart = outageStart.value; if (critAsk.epsHours === null) { outage.value = critEpsDefaultHours(); } });
+			ffRow(host, pc.lpn_crit_start || 'Outage start', pc.lpn_crit_start_tip, outageStart, '');
+			outage = ffInput(critEpsHoursText());
+			outage.addEventListener('change', function () { critAsk.epsHours = outage.value; });
+			ffRow(host, pc.lpn_crit_outage || 'Outage duration (hours)', pc.lpn_crit_outage_tip, outage, '');
+		} else {
+			outage = ffInput(critAsk.outageHours);
+			outage.addEventListener('change', function () { critAsk.outageHours = outage.value; });
+			ffRow(host, pc.lpn_crit_supply || 'Tank must supply for (hours)', pc.lpn_crit_supply_tip, outage, '');
+		}
 		engine = engineFor(assembleModel());
 		ffEl('p', 'lpn-ff-note', engine.epanet ? pc.lpn_ff_engine_epanet : pc.lpn_ff_engine_native, host);
 		buttons = ffEl('div', 'lpn-ff-buttons', null, host);
@@ -88874,7 +88913,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			critAsk.skipDeadEnds = skip.checked;
 			if (when) { critAsk.when = when.value; }
 			critFireFlowAsk().minPressure = minP.value;
-			critAsk.outageHours = outage.value;
+			if (outageStart) { critAsk.epsStart = outageStart.value; }
+			if (critWhen() === 'run') {
+				if (outage.value !== critEpsDefaultHours() || critAsk.epsHours !== null) { critAsk.epsHours = outage.value; }
+			} else { critAsk.outageHours = outage.value; }
 			runCriticality();
 		});
 		stop = ffEl('button', 'lpn-ff-stopbtn', pc.lpn_ff_stop || 'Stop', buttons);
@@ -88935,7 +88977,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function rebuildCriticalityReport() {
 		var pc = EngCalcs.pageConfig || {},
 			host = document.getElementById('lpn_crit_report'),
-			set = critRun, body, sorted, shown, hit;
+			set = critRun, body, sorted, shown, hit, steps, whole, text;
 		if (!host) { return; }
 		host.innerHTML = '';
 		if (!set) { return; }
@@ -88953,23 +88995,27 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		ffEl('p', 'lpn-ff-summary', (pc.lpn_crit_summary || 'Assets that leave demand unserved, a junction without a supply, or a junction below {pressure} ({n} of {total}).')
 			.replace('{n}', String(hit)).replace('{total}', String(set.results.length))
 			.split('{pressure}').join(ffQty(set.minPressure, 'lpn_u_pressure')), host);
-		// A whole run states its own start in the note below; only the warning that the clock has moved since is kept.
-		if (set.wholeRun && typeof critRunT === 'number') {
-			if (dsExtended() && dsNow() !== critRunT) {
-				ffEl('p', 'lpn-ff-summary lpn-ds-stale', (pc.lpn_analyze_time_moved ||
-					'⚠ This was computed at {time}, and the clock is now at {now}. Run it again for the time step on screen.')
-					.replace('{time}', dsTimeText(critRunT)).replace('{now}', dsTimeText(dsNow())), host);
-			}
-		} else { dsTimeLines(host, critRunT); }
+		// An extended period run states its own window in the note below.
+		if (!set.wholeRun) { dsTimeLines(host, critRunT); }
 		// What a tank was allowed to count for, said where the result is read: the number, and for one instant that it is an estimate.
 		if (set.wholeRun && set.window) {
-			// The outage began at the time step on screen and lasted the hours entered (blank or 0: to the end of the run).
-			ffEl('p', 'lpn-ff-note', (set.outageHours > 0
-				? (pc.lpn_crit_run_note_window || 'Each outage began at {start} and ended at {end}. Reporting steps judged ({first} to {last}): {n}.')
-				: (pc.lpn_crit_run_note_toend || 'Each outage began at {start} and lasted to the end of the simulation, at {end}. Reporting steps judged ({first} to {last}): {n}.'))
+			// The window, the rule, and the reporting steps judged. The steps at both ends are judged with the pipe out: the
+			// timed control closes it at the start, and the last step is the one at the end of the window.
+			steps = set.window.steps || [];
+			whole = set.window.start === 0 && !set.window.extended && set.window.end === set.window.simEnd;
+			if (whole) {
+				text = pc.lpn_crit_run_note_toend || 'Each pipe was out from {start} to {end} ({hours} h), the whole simulation. Pressures were judged at every reporting step in that time.';
+			} else {
+				text = (steps.length <= 6
+					? (steps.length > 1
+						? (pc.lpn_crit_steps_and || '{list} and {last}').replace('{list}', steps.slice(0, -1).map(dsTimeText).join(', ')).replace('{last}', dsTimeText(steps[steps.length - 1]))
+						: steps.map(dsTimeText).join(''))
+					: (pc.lpn_crit_steps_range || '{first} through {last}').replace('{first}', dsTimeText(steps[0])).replace('{last}', dsTimeText(steps[steps.length - 1])));
+				text = (pc.lpn_crit_run_note_window || 'Each pipe was out from {start} to {end} ({hours} h). Pressures were judged at every reporting step in that time: {steps}.').replace('{steps}', text);
+			}
+			ffEl('p', 'lpn-ff-note', text
 				.replace('{start}', dsTimeText(set.window.start)).replace('{end}', dsTimeText(set.window.end))
-				.replace('{first}', dsTimeText(set.window.start)).replace('{last}', dsTimeText(set.window.end))
-				.replace('{n}', String(set.wholeRun)), host);
+				.replace('{hours}', String(Math.round((set.window.end - set.window.start) / 36) / 100)), host);
 			if (set.window.extended) {
 				ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note_extended || 'The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.')
 					.replace('{sim}', dsTimeText(set.window.simEnd)).replace('{end}', dsTimeText(set.window.end)), host);
@@ -88977,8 +89023,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			ffEl('p', 'lpn-ff-note', pc.lpn_crit_run_tank || 'A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.', host);
 		} else {
 			ffEl('p', 'lpn-ff-note', !(set.outageHours > 0)
-				? (pc.lpn_crit_outage_unlimited || 'Outage duration: no limit. A tank counts as a source.')
-				: (pc.lpn_crit_outage_snap || 'Outage duration (hours): {n}. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.')
+				? (pc.lpn_crit_outage_unlimited || 'Tank must supply for 0 hours, so every tank counts as a source.')
+				: (pc.lpn_crit_outage_snap || 'Tank must supply for {n} hours. A tank counts as a source if its volume above its minimum level, divided by its outflow in that case, lasts that long. This is an estimate: the outflow is taken as it is at the time step tested.')
 					.replace('{n}', String(set.outageHours)), host);
 		}
 		if (set.wholeRun && set.results.some(function (r) { return r.run && r.run.emptyAt; })) {
@@ -88989,7 +89035,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', String(set.skippedDeadEnds.length)), host);
 		}
 		if (set.baselineNoSupply && set.baselineNoSupply.length) {
-			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_baseline_nosupply || 'Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.')
+			ffEl('p', 'lpn-ff-note', (pc.lpn_crit_baseline_nosupply || 'Junctions already without a supply with nothing broken, because no tank can supply for the hours entered: {n}. They are not counted.')
 				.replace('{n}', String(set.baselineNoSupply.length)), host);
 		}
 		if (set.baselineBelow) {
@@ -89097,18 +89143,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return { ids: ids, skipped: skipped };
 	}
 	function runCriticality() {
-		var pc = EngCalcs.pageConfig || {}, model, engine, pick, minPressure, before, whole, sweepSolve;
+		var pc = EngCalcs.pageConfig || {}, model, engine, pick, minPressure, before, whole, sweepSolve, refusal;
 		if (critBusy || !EngCalcs.lpnCriticalitySweep) { return Promise.resolve(null); }
 		if (fireFlowBusy || dsBusy) {
 			setNotice(pc.lpn_crit_busy || 'Another analysis is running. Stop it, or wait for it to finish.');
 			return Promise.resolve(null);
 		}
-		if (isNaN(critOutageValue())) {
+		whole = critWhen() === 'run';
+		refusal = null;
+		if (whole) {
+			if (isNaN(critEpsStartValue())) { refusal = pc.lpn_crit_start_bad || 'Enter the outage start as a time, such as 6:00.'; }
+			else if (critEpsHoursValue() === '') { refusal = pc.lpn_crit_outage_blank || 'Enter the outage duration in hours.'; }
+			else if (isNaN(critEpsHoursValue())) { refusal = pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours greater than 0.'; }
+			else if (critEpsHoursValue() === 0) { refusal = pc.lpn_crit_outage_zero || 'An outage of 0 hours tests nothing.'; }
+		} else if (isNaN(critOutageValue())) { refusal = pc.lpn_crit_supply_bad || 'Tank supply time must be a number of hours, 0 or more.'; }
+		if (refusal) {
 			clearCriticalityRun(true);
-			analysisRefused(document.getElementById('lpn_crit_report'), pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours, 0 or more. Leave it blank for no time limit.');
+			analysisRefused(document.getElementById('lpn_crit_report'), refusal);
 			return Promise.resolve(null);
 		}
-		whole = critWhen() === 'run';
 		model = assembleModel();
 		// The whole run starts from the project's own starting state; the step on screen is laid over
 		// the model only when that step is what is being asked about.
@@ -89128,8 +89181,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			return EngCalcs.lpnTimeRunModel(m, {}).then(function (run) { return EngCalcs.lpnEpsRunResult(run, m); });
 		} : engine.solve;
 		before = JSON.stringify(doc);
-		// A whole run's outage begins at the time step on screen; a snapshot is judged at it.
-		critRunT = modelTimeSeconds();
+		// A snapshot is judged at the time step on screen; an extended period outage begins at the outage start.
+		critRunT = whole ? critEpsStartValue() : modelTimeSeconds();
 		critBusy = true;
 		critStop = false;
 		critRun = null;
@@ -89151,7 +89204,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			links: pick.ids,
 			skipDeadEnds: !!critAsk.skipDeadEnds,
 			minPressure: minPressure > 0 ? minPressure : 0,
-			outageHours: critOutageValue(),
+			outageHours: whole ? critEpsHoursValue() : critOutageValue(),
 			startSeconds: whole ? critRunT : undefined,
 			onProgress: function (p) { updateCriticalityRunBox(p.done); },
 			shouldStop: function () { return critStop; }

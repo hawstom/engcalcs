@@ -133,12 +133,47 @@ async function main() {
 		await openTool('lpn_crit_menu', 'lpn_crit_box');
 		const critWhen = '#lpn_crit_controls select:has(option[value="run"])';
 		ok('the box offers the whole run on a project with a clock', !!(await a.page.$(critWhen)));
+		// the one-time-step mode names its box for what it is
+		const supplyLabel = await a.lang('lpn_crit_supply');
+		const labelsOf = () => a.page.$$eval('#lpn_crit_controls .lpn-ff-row', (rs) => rs.map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
+		ok('the one-time-step mode has "' + supplyLabel + '" and no outage start', (await labelsOf()).some((t) => t.indexOf(supplyLabel) === 0) );
 		await a.page.selectOption(critWhen, 'run');
-		await a.settle(200);
+		await a.settle(300);
+		const modeOptions = await a.page.$$eval(critWhen + ' option', (os) => os.map((o) => o.textContent.trim()));
+		ok('the mode is named "' + (await a.lang('lpn_crit_when_run')) + '" (' + modeOptions.join(' | ') + ')', modeOptions.indexOf(await a.lang('lpn_crit_when_run')) >= 0 && modeOptions.indexOf('The whole run') < 0);
+		const inputs = () => a.page.$$eval('#lpn_crit_controls input[type=text]', (is) => is.map((i) => i.value));
+		const startLabel = await a.lang('lpn_crit_start'), durLabel = await a.lang('lpn_crit_outage');
+		const rowsNow = await labelsOf();
+		ok('extended period shows "' + startLabel + '" and "' + durLabel + '", and not "' + supplyLabel + '"', rowsNow.some((t) => t.indexOf(startLabel) === 0) && rowsNow.some((t) => t.indexOf(durLabel) === 0) && !rowsNow.some((t) => t.indexOf(supplyLabel) === 0), JSON.stringify(rowsNow));
+		const vals = await inputs();
+		ok('the defaults are the whole run: start 0:00, duration 24 (the simulation length)', vals.indexOf('0:00') >= 0 && vals.indexOf('24') >= 0, JSON.stringify(vals));
+		const setBox = async (idx, v) => { await a.page.evaluate(([i, t]) => { const e = document.querySelectorAll('#lpn_crit_controls input[type=text]')[i]; e.value = t; e.dispatchEvent(new Event('change', { bubbles: true })); }, [idx, v]); await a.settle(150); };
+		const startIdx = vals.indexOf('0:00'), durIdx = vals.indexOf('24');
+		const reportText = () => txt('#lpn_crit_report');
+		const refuse = async (idx, v, msgKey) => {
+			await setBox(idx, v);
+			await pressRun('#lpn_crit_controls', runLabel);
+			await a.settle(500);
+			const t = await reportText();
+			ok('"' + v + '" in the box is refused: ' + (await a.lang(msgKey)), t.indexOf(await a.lang(msgKey)) >= 0, t.slice(0, 120));
+		};
+		await refuse(durIdx, '', 'lpn_crit_outage_blank');
+		await refuse(durIdx, '0', 'lpn_crit_outage_zero');
+		await setBox(durIdx, '24'); await refuse(startIdx, 'later', 'lpn_crit_start_bad');
+		await setBox(startIdx, '6:00');
+		const afterStart = await inputs();
+		ok('after typing the outage start 6:00 the duration is typed as 24 (a typed number stays)', afterStart[durIdx] === '24', JSON.stringify(afterStart));
+		await setBox(durIdx, '2');
+		await pressRun('#lpn_crit_controls', runLabel);
+		await waitDone('#lpn_crit_report', 'the 6:00 to 8:00 extended period answer');
+		const note2 = await reportText();
+		ok('the note for 6:00, 2 hours: Each pipe was out from 6:00 to 8:00 (2 h). ... 6:00, 7:00 and 8:00.', note2.indexOf('Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, note2.slice(0, 300));
+		await setBox(startIdx, '0:00'); await setBox(durIdx, '24');
 		await pressRun('#lpn_crit_controls', runLabel);
 		await waitDone('#lpn_crit_report', 'the whole-run Criticality answer');
 		const chL = await leaves('#lpn_crit_report'), ch = (await heads('#lpn_crit_report'));
 		const emptyHead = await a.lang('lpn_crit_col_empty'), timeHead = await a.lang('lpn_full_col_time');
+		ok('the whole-run note: Each pipe was out from 0:00 to 24:00 (24 h), the whole simulation.', (await reportText()).indexOf('Each pipe was out from 0:00 to 24:00 (24 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0);
 		ok('the table has the columns "' + emptyHead + '" and "' + await a.lang('lpn_crit_col_hours') + '"',
 			ch.indexOf(emptyHead) >= 0 && ch.indexOf(await a.lang('lpn_crit_col_hours')) >= 0, ch.join(' | '));
 		const crows = await a.page.$$eval('#lpn_crit_report tbody tr', (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));

@@ -630,10 +630,10 @@ function openNet1() {
 		ok('"1,5" is read as 1.5 hours', !!L.run() && L.run().outageHours === 1.5, L.run() && L.run().outageHours);
 		for (const bad of ['24h', '-5', 'abc']) {
 			L.setOutage(bad); await L.runCrit();
-			ok('"' + bad + '" is refused with a message and runs nothing', L.run() === null && text(byId.lpn_crit_report).indexOf(PC.lpn_crit_outage_bad) >= 0, text(byId.lpn_crit_report).slice(0, 80));
+			ok('"' + bad + '" is refused with a message and runs nothing', L.run() === null && text(byId.lpn_crit_report).indexOf(PC.lpn_crit_supply_bad) >= 0, text(byId.lpn_crit_report).slice(0, 80));
 		}
 		L.setOutage('36');
-		ok('the label is "' + PC.lpn_crit_outage + '"', /Outage duration \(hours\)/.test(text(byId.lpn_crit_controls)));
+		ok('the one-time-step label is "' + PC.lpn_crit_supply + '"', text(byId.lpn_crit_controls).indexOf(PC.lpn_crit_supply) >= 0 && !/Outage duration/.test(text(byId.lpn_crit_controls)));
 		const failIds = (st) => st.results.filter((r) => E.lpnCriticalitySeverity(r) === 'fail').map((r) => r.id).sort().join();
 		// Net1 at 116 psi: Tom's check, "(4 of 13)" with pipe 110 untinted, under the default and under no limit.
 		for (const [lab, v] of [['24 hours', '24'], ['blank', ''], ['0', '0']]) {

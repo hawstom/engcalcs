@@ -33,10 +33,15 @@ function check(ok, msg) {
 	console.log((ok ? '  ok   ' : '  FAIL ') + msg);
 	if (!ok) { failures++; }
 }
+function startAt(t) { EC.lpnTimeGoTo(t); START(t); }
 function head(t) { console.log('\n' + t); }
 // The box's required flow goes through the unit converter, the plain sweep's does not: same to rounding.
 const same = (a, b) => (a === undefined && b === undefined) || Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The outage start is its own box now (default 0:00), not the clock. These sections once moved the clock to set the start, so the
+// helper moves both; section 6c checks that the clock alone no longer matters.
+const START = (t) => { L.critSet('epsStart', EC.lpnFormatTime(t)); };
 
 const L = loadLoopedNetwork(
 	EXAMPLE_EXPORTS +
@@ -227,18 +232,30 @@ async function sweepSelected(ids, when, extra) {
 		// OUTAGE DURATION (Sue, Tom 2026-12-21): a tank counts as a source only for the first N hours of the run.
 		const t9 = cr.byId['9'].run.emptyAt.t, h = t9 / 3600;
 		check(cr.outageHours === 24 && h < 24, 'the default outage duration is 24 hours and the tank empties inside it (' + h + ' h)');
-		L.critSet('outageHours', String(h / 2));
+		L.critSet('epsHours', String(h / 2));
 		const ca = await L.runcrit();
 		check(ca.byId['9'].run.emptyAt === null && EC.lpnCriticalitySeverity(ca.byId['9']) !== 'fail' && ca.byId['9'].run.steps < 25,
 			'an outage shorter than the tank lasts (' + h / 2 + ' h): pump 9 passes, and only the first steps are judged (' + ca.byId['9'].run.steps + ')');
-		L.critSet('outageHours', String(h + 1));
+		L.critSet('epsHours', String(h + 1));
 		const cb = await L.runcrit();
 		check(cb.byId['9'].run.emptyAt && cb.byId['9'].run.emptyAt.t === t9 && EC.lpnCriticalitySeverity(cb.byId['9']) === 'fail',
 			'an outage longer than the tank lasts (' + (h + 1) + ' h): pump 9 fails, the tank empties at the same step');
-		L.critSet('outageHours', '');
+		// the defaults are the whole run: start 0:00, duration the simulation length (24 h), never the clock
+		L.critSet('epsStart', '0:00'); L.critSet('epsHours', null);
 		const cc = await L.runcrit();
-		check(cc.outageHours === 0 && cc.byId['9'].run.emptyAt && cc.byId['9'].run.emptyAt.t === t9, 'blank: no limit, the whole run is judged, as before');
-		L.critSet('outageHours', '24');
+		check(cc.outageHours === 24 && cc.window.start === 0 && cc.window.end === 86400 && !cc.window.extended && cc.byId['9'].run.emptyAt && cc.byId['9'].run.emptyAt.t === t9 && cc.wholeRun === 25,
+			'untouched boxes: start 0:00, duration 24 h (the simulation length), the whole run judged over 25 steps');
+		// refused by name, with nothing run
+		const noteNow = () => { const k = (n) => (n && (n.childNodes || n.children)) || []; const t = (n) => (!n ? '' : (k(n).length ? k(n).map(t).join('') : String(n.textContent || n._text || ''))); return t(byId.lpn_crit_report); };
+		for (const [v, msg] of [['', 'Enter the outage duration in hours.'], ['0', 'An outage of 0 hours tests nothing.'], ['0.0', 'An outage of 0 hours tests nothing.'], ['abc', 'Outage duration must be a number of hours greater than 0.'], ['-2', 'Outage duration must be a number of hours greater than 0.']]) {
+			L.critSet('epsHours', v);
+			const rr = await L.runcrit();
+			check(rr === null && L.critRun() === null && noteNow().indexOf(msg) >= 0, `duration "${v}" is refused with: ${msg}`);
+		}
+		L.critSet('epsHours', '24'); L.critSet('epsStart', 'soon');
+		check((await L.runcrit()) === null && noteNow().indexOf('Enter the outage start as a time, such as 6:00.') >= 0, 'an outage start that is no time is refused: "Enter the outage start as a time, such as 6:00."');
+		L.critSet('epsStart', '0:00');
+		L.critSet('epsHours', '24');
 	}
 	L.critSet('when', 'now');
 	const cn = await L.runcrit();
@@ -268,7 +285,7 @@ async function sweepSelected(ids, when, extra) {
 	});
 	L.critSet('when', 'now');
 
-	head('6c. CRITICALITY WHOLE RUN: THE OUTAGE BEGINS AT THE TIME STEP ON SCREEN (Net2, 55 hours, Tom 2026-12-22)');
+	head('6c. CRITICALITY EXTENDED PERIOD: THE OUTAGE BEGINS AT THE OUTAGE START, NOT THE CLOCK (Net2, 55 hours, Tom 2026-12-29)');
 	// Tom: "I assume that we want the break to begin at the time in question and to continue from then for the
 	// specified duration." The independent reading: the intact Net2 run once, with a control that closes the link
 	// at the start time (EPANET's own AT TIME control), and the window judged from its frames. Nothing of the
@@ -304,7 +321,7 @@ async function sweepSelected(ids, when, extra) {
 		}
 		// which links to try: those whose loss cuts nothing off and moves the lowest pressure the most when out from 0:00
 		L.critSet('scope', 'all');
-		L.critSet('outageHours', '24');
+		L.critSet('epsHours', '24');
 		const all0 = await L.runcrit();
 		const cand = all0.results.filter((r) => r.state !== 'error' && (!r.cutOff || !r.cutOff.length) && r.run && r.run.lowest).slice(0, 400);
 		const bl = all0.baselineRun.lowest.pressure;
@@ -314,9 +331,9 @@ async function sweepSelected(ids, when, extra) {
 		L.setSelectionList([{ kind: 'link', id: pick.id }]);
 
 		// (a) begins at 6:00, lasts 24 hours
-		EC.lpnTimeGoTo(6 * 3600);
+		startAt(6 * 3600);
 		check(EC.lpnTimeNow() === 6 * 3600, 'the clock is at 6:00');
-		L.critSet('outageHours', '24');
+		L.critSet('epsHours', '24');
 		const a = await L.runcrit();
 		const ra = a.byId[pick.id], ia = await independent(pick.id, 6 * 3600, 24);
 		check(a.window && a.window.start === 21600 && a.window.end === 108000 && !a.window.extended, 'the window is 6:00 to 30:00, not extended');
@@ -325,28 +342,31 @@ async function sweepSelected(ids, when, extra) {
 			`link ${pick.id}: lowest pressure ${(ra.run.lowest.pressure).toFixed(5)} m at ${hh(ra.run.lowest.t)}; the independent timed-control run says ${ia.lowest.toFixed(5)} m at ${hh(ia.at)}`);
 		check(JSON.stringify(ra.run.emptyAt) === JSON.stringify(ia.empty), 'the tank-empty answer is the same as the independent run (' + JSON.stringify(ia.empty) + ')');
 		check(a.baselineRun.steps === 25, 'the nothing-broken baseline was judged over the same 25 steps');
-		check(noteText().indexOf('Each outage began at 6:00 and ended at 30:00. Reporting steps judged (6:00 to 30:00): 25.') >= 0, 'the note: "Each outage began at 6:00 and ended at 30:00. Reporting steps judged (6:00 to 30:00): 25."');
-		check(noteText().indexOf('first') < 0 && noteText().indexOf('up to that time') < 0, 'the old "first N reporting steps" and "up to that time" wording is gone');
+		check(noteText().indexOf('Each pipe was out from 6:00 to 30:00 (24 h). Pressures were judged at every reporting step in that time: 6:00 through 30:00.') >= 0, 'the note: "Each pipe was out from 6:00 to 30:00 (24 h). ... in that time: 6:00 through 30:00."');
+		check(noteText().indexOf('Reporting steps judged') < 0 && noteText().indexOf('began at') < 0 && noteText().indexOf('first') < 0, 'the bare count and the old wording are gone');
 		// a short outage, 2 hours from 6:00: judged on 6:00 to 8:00, not on the run's first 2 hours (which is what the older reading did)
-		L.critSet('outageHours', '2');
+		L.critSet('epsHours', '2');
 		const s6 = await L.runcrit(), i6 = await independent(pick.id, 6 * 3600, 2);
+		check(noteText().indexOf('Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, 'the note: "Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00."');
 		check(s6.window.start === 21600 && s6.window.end === 28800 && s6.byId[pick.id].run.steps === 3 && i6.steps === 3 &&
 			Math.abs(s6.byId[pick.id].run.lowest.pressure - i6.lowest) < 1e-3 && s6.byId[pick.id].run.lowest.t === i6.at,
 			`2 hours from 6:00: 3 steps, lowest ${s6.byId[pick.id].run.lowest.pressure.toFixed(4)} m at ${hh(s6.byId[pick.id].run.lowest.t)}; the independent run says ${i6.lowest.toFixed(4)} m at ${hh(i6.at)}`);
-		EC.lpnTimeGoTo(0);
+		// the clock does not set the start: the same box with the clock moved elsewhere is the same answer
+		EC.lpnTimeGoTo(20 * 3600);
+		startAt(0); EC.lpnTimeGoTo(20 * 3600);
 		const s0 = await L.runcrit();
 		check(s0.window.start === 0 && s0.window.end === 7200 && Math.abs(s0.byId[pick.id].run.lowest.pressure - s6.byId[pick.id].run.lowest.pressure) > 0.01,
 			`2 hours from 0:00 is another answer (${s0.byId[pick.id].run.lowest.pressure.toFixed(4)} m), so the start time matters`);
-		L.critSet('outageHours', '24');
+		L.critSet('epsHours', '24');
 		// the built-in solver gives the same answer as EPANET for the same outage (6:00, 24 hours)
 		L.setEngine('native');
-		EC.lpnTimeGoTo(6 * 3600);
+		startAt(6 * 3600);
 		const an = await L.runcrit();
 		L.setEngine('epanet');
 		check(an.ok && an.byId[pick.id].run.steps === 25 && Math.abs(an.byId[pick.id].run.lowest.pressure - ra.run.lowest.pressure) < 1e-2,
 			`the built-in solver gives the same outage (6:00 for 24 hours): lowest ${an.byId[pick.id].run.lowest.pressure.toFixed(4)} m against EPANET's ${ra.run.lowest.pressure.toFixed(4)} m`);
 		// (b) begins at 50:00, lasts 24 hours: runs past the 55:00 end
-		EC.lpnTimeGoTo(50 * 3600);
+		startAt(50 * 3600);
 		check(EC.lpnTimeNow() === 50 * 3600, 'the clock is at 50:00');
 		const b = await L.runcrit();
 		const rb = b.byId[pick.id], ib = await independent(pick.id, 50 * 3600, 24);
@@ -355,23 +375,41 @@ async function sweepSelected(ids, when, extra) {
 		check(Math.abs(rb.run.lowest.pressure - ib.lowest) < 1e-3 && rb.run.lowest.t === ib.at,
 			`extended: lowest ${rb.run.lowest.pressure.toFixed(5)} m at ${hh(rb.run.lowest.t)}; independent (duration set to 74:00, patterns repeating) ${ib.lowest.toFixed(5)} m at ${hh(ib.at)}`);
 		check(noteText().indexOf('The simulation lasts 55:00, so it was extended to 74:00 to cover the outage. The patterns repeat, as in EPANET.') >= 0, 'the note says the simulation was extended from 55:00 to 74:00');
-		// (c) blank duration from 50:00: to the end of the simulation, 55:00
-		L.critSet('outageHours', '');
+		// (c) the duration left at its default from 50:00: to the end of the simulation, 55:00
+		L.critSet('epsHours', null);
 		const c = await L.runcrit();
 		const rc = c.byId[pick.id], ic = await independent(pick.id, 50 * 3600, 0);
-		check(c.window.end === 198000 && !c.window.extended && rc.run.steps === 6 && ic.steps === 6, 'blank duration: 50:00 to the end at 55:00, 6 steps');
-		check(Math.abs(rc.run.lowest.pressure - ic.lowest) < 1e-3 && rc.run.lowest.t === ic.at, 'blank duration: the lowest pressure is the independent run\'s (' + ic.lowest.toFixed(5) + ' m at ' + hh(ic.at) + ')');
-		check(noteText().indexOf('Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged (50:00 to 55:00): 6.') >= 0, 'the note: "Each outage began at 50:00 and lasted to the end of the simulation, at 55:00. Reporting steps judged (50:00 to 55:00): 6."');
-		L.critSet('outageHours', '0');
-		const c0 = await L.runcrit();
-		check(c0.window.end === 198000 && c0.byId[pick.id].run.steps === 6, '0 is the same as blank');
+		check(c.outageHours === 5 && c.window.end === 198000 && !c.window.extended && rc.run.steps === 6 && ic.steps === 6, 'default duration from 50:00 is 5 h: to the end at 55:00, 6 steps');
+		check(Math.abs(rc.run.lowest.pressure - ic.lowest) < 1e-3 && rc.run.lowest.t === ic.at, 'default duration: the lowest pressure is the independent run\'s (' + ic.lowest.toFixed(5) + ' m at ' + hh(ic.at) + ')');
+		check(noteText().indexOf('Each pipe was out from 50:00 to 55:00 (5 h). Pressures were judged at every reporting step in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00.') >= 0, 'the note lists the six steps: "... in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00."');
+		// the last step, at the end of the window, is judged with the pipe out (the control stays closed): the independent run reads it too
+		check(c.window.steps[c.window.steps.length - 1] === 198000 && ic.steps === c.window.steps.length, 'the step at the end of the outage (55:00) is among those judged, as in the independent run');
+		// the whole run: 0:00 to the end, 24 h on Net2 is not the whole run (55 h); the whole 55 h is
+		L.critSet('epsStart', '0:00'); L.critSet('epsHours', null);
+		const cw = await L.runcrit();
+		check(cw.window.start === 0 && cw.window.end === 198000 && noteText().indexOf('Each pipe was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0,
+			'the whole run: "Each pipe was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time."');
+		L.critSet('epsStart', '50:00');
+		L.critSet('epsHours', '0');
+		check((await L.runcrit()) === null, '0 hours is refused on Net2 as well');
 		// one time step: unchanged, and says the time step it tested
 		L.critSet('when', 'now');
-		EC.lpnTimeGoTo(6 * 3600);
+		startAt(6 * 3600);
 		L.critSet('outageHours', '24');
 		const n = await L.runcrit();
 		check(n.ok && !n.wholeRun && !n.window && noteText().indexOf('Time step: 6:00.') >= 0, 'one time step: no window, and the report says "Time step: 6:00."');
-		EC.lpnTimeGoTo(0);
+		// the one-time-step mode is unchanged: "Tank must supply for" 24 hours leaves 33 junctions without a supply when pipe 1 (L1) is out
+		L.critSet('scope', 'all');
+		const n24 = await L.runcrit();
+		check(n24.byId['1'].noSupply && n24.byId['1'].noSupply.length === 33 && n24.outageHours === 24, 'one time step, tank must supply for 24 hours: pipe 1 leaves ' + (n24.byId['1'].noSupply || []).length + ' junctions without a supply (33 on master)');
+		check(noteText().indexOf('Tank must supply for 24 hours.') >= 0, 'the note reads "Tank must supply for 24 hours. ..."');
+		L.critSet('outageHours', '0');
+		const n0 = await L.runcrit();
+		check(n0.outageHours === 0 && n0.byId['1'].noSupply.length === 1 && noteText().indexOf('Tank must supply for 0 hours, so every tank counts as a source.') >= 0, 'tank must supply for 0 hours: every tank counts, so only the one junction no tank can serve is left without a supply (' + n0.byId['1'].noSupply.length + ')');
+		L.critSet('outageHours', 'x');
+		check((await L.runcrit()) === null && noteText().indexOf('Tank supply time must be a number of hours, 0 or more.') >= 0, 'a tank supply time that is no number is refused by name');
+		L.critSet('outageHours', '24'); L.critSet('scope', 'selected');
+		startAt(0);
 		L.critSet('when', 'now');
 		L.critSet('outageHours', '24');
 		L.critSet('scope', 'all');
@@ -439,10 +477,10 @@ async function sweepSelected(ids, when, extra) {
 		open('Net3.lwn');
 		L.setEngine('epanet');
 		L.minPressureSet('20');
-		L.critSet('when', 'run'); L.critSet('scope', 'all'); L.critSet('outageHours', '4');
+		L.critSet('when', 'run'); L.critSet('scope', 'all'); L.critSet('epsHours', '4');
 		const T = 6 * 3600, END = 10 * 3600;
 		EC.lpnTimeRunNow(); await wait(3000);
-		EC.lpnTimeGoTo(T);
+		startAt(T);
 		const real = EC.lpnTimeRunModel; let lastFrames = null;
 		EC.lpnTimeRunModel = function (m, o) { return real(m, o).then((run) => { lastFrames = run.frames; return run; }); };
 		let set;
@@ -486,7 +524,7 @@ async function sweepSelected(ids, when, extra) {
 		console.log('    (EPANET leaves a closed link out of its equations: the drawn and the zeroed runs differ by more than 1 mm for ' + discriminated + ' of ' + Math.min(4, bridges.length) + ' of these bridges)');
 		// the built-in solver, same outages
 		L.setEngine('native');
-		EC.lpnTimeGoTo(T);
+		startAt(T);
 		const setN = await L.runcrit();
 		L.setEngine('epanet');
 		for (const id of Object.keys(zeroLo)) {
@@ -509,7 +547,7 @@ async function sweepSelected(ids, when, extra) {
 			const worstP = Math.max(...supplied.map((n) => Math.abs(ours.pressures[n.id] - ind.last.pressures[n.id])));
 			check(worstP < 1e-2, `  and every supplied junction's pressure at 10:00 is (worst difference ${worstP.toExponential(2)} m)`);
 		}
-		EC.lpnTimeGoTo(0);
+		startAt(0);
 		L.critSet('when', 'now'); L.critSet('scope', 'all'); L.critSet('outageHours', '24');
 	}
 
@@ -521,13 +559,13 @@ async function sweepSelected(ids, when, extra) {
 		const hh = (t) => EC.lpnFormatTime(t);
 		for (const eng of ['epanet', 'native']) {
 			L.setEngine(eng);
-			for (const hours of ['2', '', '0']) {
-				EC.lpnTimeGoTo(0);
-				L.critSet('outageHours', hours);
+			for (const hours of ['2', null]) {
+				startAt(0);
+				L.critSet('epsHours', hours);
 				const set = await L.runcrit();
 				const bad = set.results.filter((r) => r.state === 'error');
 				check(set.ok && set.results.length === 40 && bad.length === 0 && set.window.start === 0,
-					`${eng}, from 0:00, duration "${hours}": all ${set.results.length} links solve, ${bad.length} give no answer ${bad.map((r) => r.id + ' ' + r.code).join(',')}`);
+					`${eng}, from 0:00, duration ${hours === null ? 'at its default (the whole run)' : '"' + hours + '"'}: all ${set.results.length} links solve, ${bad.length} give no answer ${bad.map((r) => r.id + ' ' + r.code).join(',')}`);
 				if (eng === 'epanet' && hours === '2') {
 					// the independent reading: EPANET run once with the link closed by a control at time 0, judged on 0:00 to 2:00
 					const m = L.assembleModel();
@@ -546,7 +584,7 @@ async function sweepSelected(ids, when, extra) {
 			}
 		}
 		L.setEngine('epanet');
-		EC.lpnTimeGoTo(0);
+		startAt(0);
 		L.critSet('when', 'now'); L.critSet('outageHours', '24');
 	}
 
@@ -580,8 +618,8 @@ async function sweepSelected(ids, when, extra) {
 			return { steps: win.length, lowest: lo, pump: win.map((f) => f.statuses['WP-1']), pump0: win[0].statuses['WP-1'] };
 		}
 		// a pipe that does not feed the well: breaking it cuts nothing off
-		L.critSet('scope', 'all'); L.critSet('outageHours', '3');
-		EC.lpnTimeGoTo(0);
+		L.critSet('scope', 'all'); L.critSet('epsHours', '3');
+		startAt(0);
 		const all0 = await L.runcrit();
 		const cand = all0.results.filter((r) => r.id !== 'WP-1' && r.id !== 'CV-1' && r.state !== 'error' && (!r.cutOff || !r.cutOff.length));
 		check(cand.length > 0, 'a pipe that does not feed the well and cuts nothing off exists (' + (cand[0] && cand[0].id) + ')');
@@ -596,10 +634,10 @@ async function sweepSelected(ids, when, extra) {
 		};
 		try {
 			for (const [label, T, want] of [['ON', onT, 'open'], ['OFF', offT, 'closed']]) {
-				EC.lpnTimeGoTo(T); curT = T;
+				startAt(T); curT = T;
 				check(EC.lpnTimeNow() === T, `the clock is at ${hh(T)}, pump ${label} in the intact run`);
 				spy.length = 0;
-				L.critSet('outageHours', '3');
+				L.critSet('epsHours', '3');
 				const set = await L.runcrit();
 				const rec = set.byId[pid], ind = await independent(pid, T, 3);
 				const caseRun = spy[spy.length - 1];
@@ -610,7 +648,7 @@ async function sweepSelected(ids, when, extra) {
 				check(set.window.start === T && set.window.end === T + 3 * 3600, `pump ${label}: the window is ${hh(T)} to ${hh(T + 3 * 3600)}`);
 			}
 		} finally { EC.lpnTimeRunModel = real; }
-		EC.lpnTimeGoTo(0);
+		startAt(0);
 		L.critSet('when', 'now'); L.critSet('scope', 'all'); L.critSet('outageHours', '24');
 		open('Net3.lwn');
 		L.setEngine('epanet');
