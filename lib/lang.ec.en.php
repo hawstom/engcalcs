@@ -5067,6 +5067,8 @@ $ec_lang['lpn_ff_static_failed']='Static failed, so not checked';
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
 $ec_lang['lpn_ff_col_modes']='Result';
+$ec_lang['lpn_ff_col_modes_tip']='Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes.';
+$ec_lang['lpn_ff_col_more_tip']='The number of other junctions and pipes affected, beyond the one shown in Worst effect on others: junctions that fall below the Lowest system pressure allowed and pipes that run above the Highest velocity allowed with the required flow drawn here. The tested junction, and anything already outside its limit with no fire drawn, is not counted.';
 $ec_lang['lpn_ff_mode_fire']='Fire';
 $ec_lang['lpn_ff_mode_design']='Design';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".

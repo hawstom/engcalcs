@@ -107,6 +107,11 @@ async function main() {
 			await lg('lpn_ff_col_available'), await lg('lpn_ff_col_residual'), await lg('lpn_ff_col_atrequired'), await lg('lpn_ff_col_limited'),
 			await lg('lpn_ff_col_affected'), await lg('lpn_ff_col_more'), await lg('lpn_ff_col_limit')];
 		ok('the headings are in the new order with Result second', JSON.stringify(midNames) === JSON.stringify(want), JSON.stringify(midNames));
+		const tips = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report thead th')).reduce((o, th) => { o[th.textContent.replace(/\s*\?$/, '').trim()] = th.title || (th.querySelector('[title]') || {}).title || ''; return o; }, {}));
+		ok('Result carries its tip', tips['Result'] === await lg('lpn_ff_col_modes_tip') && tips['Result'].length > 40, tips['Result']);
+		ok('How many others carries its tip', tips['How many others'] === await lg('lpn_ff_col_more_tip') && tips['How many others'].length > 40, tips['How many others']);
+		const n60 = await P.evaluate(() => { const r = Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).find((tr) => tr.firstElementChild.textContent.trim().replace(/^\D*/, '') === '60'); return r ? r.children[12].textContent.trim() : null; });
+		ok('N60 How many others reads a dash, not a blank', n60 === '\u2013', JSON.stringify(n60));
 		ok('Result is the second heading', midNames[1] === 'Result');
 		ok('there is no Runs column', midNames.indexOf('Runs') < 0 && shape.sub.indexOf('Runs') < 0);
 		const cost = (await lg('lpn_ff_cost')).replace('{solves}', '');

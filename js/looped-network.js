@@ -87809,7 +87809,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		ffCell(row, parts.plain === undefined && parts.kind === 'node' ? ffQty(parts.value, 'lpn_u_pressure') : '');
 		ffCell(row, parts.plain === undefined && parts.kind === 'link' ? ffQty(parts.value, 'lpn_u_velocity') : '');
 		if (allSteps) { ffCell(row, parts.plain === undefined && typeof when === 'number' ? dsTimeText(when) : ''); }
-		ffCell(row, parts.extra > 0 ? String(parts.extra) : '');
+		ffCell(row, parts.extra > 0 ? String(parts.extra) : FF_DASH);
 	}
 	// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21, after the
 	// audit: "Yes. Good research and initiative."; WaterGEMS's system pressure limit). Filled only
@@ -88192,7 +88192,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// [heading, tip, tip shown, sub-group, sub-group tip, top group]
 		body = ffTable(host, [
 			[pc.lpn_ff_col_junction || 'Junction', null, false, null, null, gFire],
-			[pc.lpn_ff_col_modes || 'Result', null, false, null, null, gFire],
+			[pc.lpn_ff_col_modes || 'Result', pc.lpn_ff_col_modes_tip || 'Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes.', false, null, null, gFire],
 			[pc.lpn_ff_col_static || 'Static pressure',
 				pc.lpn_ff_col_static_tip || 'The pressure at this junction before any fire flow is drawn, with the system’s ordinary demands still running. Nothing is shut off to measure it, so this is not a zero-flow pressure for the system; it is the same pressure the map shows at this junction. AWWA M31 and NFPA 291 both call this reading the static pressure, and it is where a fire flow test starts.', false, null, null, gFire],
 			[pc.lpn_ff_col_required || 'Required flow', null, false, null, null, gFire],
@@ -88205,7 +88205,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			[pc.lpn_result_pressure || 'Pressure', null, false, worstG, null, gEffect],
 			[pc.lpn_result_velocity || 'Velocity', null, false, worstG, null, gEffect]
 		].concat(allSteps ? [[pc.lpn_full_col_time || 'Time (hr)', null, false, worstG, null, gEffect]] : []).concat([
-			[pc.lpn_ff_col_more || 'How many others', null, false, null, null, gEffect],
+			[pc.lpn_ff_col_more || 'How many others', pc.lpn_ff_col_more_tip || 'The number of other junctions and pipes affected, beyond the one shown in Worst effect on others: junctions that fall below the Lowest system pressure allowed and pipes that run above the Highest velocity allowed with the required flow drawn here. The tested junction, and anything already outside its limit with no fire drawn, is not counted.', false, null, null, gEffect],
 			[pc.lpn_ff_col_limit || 'Design limit', null, false, null, null, gEffect]
 		]).concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gEffect]] : []));
 		shown.forEach(function (rec) {
