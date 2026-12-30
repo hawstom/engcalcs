@@ -48287,6 +48287,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// builds its models (scenarioCompareModels()): the one resolver, put back in a `finally`.
 			if (scenarios.length > 1) { project.activeScenario = baseScenario().id; morphViewFollow(); }
 			planned = withLightMap(function () { return EngCalcs.lpnWtgExportPlan(inpExportDocument(), inpExportOptions()); });
+			// A tank range that excludes a control's or rule's tank-level threshold: WaterGEMS computes no results for that scenario.
+			if (planned.ok) {
+				planned.noCompute = EngCalcs.lpnWtgTankRange(planned.parsed).map(function (r) { return wtgNoComputeLine(scenarioDisplayName(baseScenario()), r); });
+			}
 			if (planned.ok && scenarios.length > 1) { list = wtgScenarioList(); wtgJudgeScenarios(planned, list, taken); }
 		} finally {
 			project.activeScenario = was;
@@ -48324,9 +48328,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var key = String(s.name || '').trim().toLowerCase(), j;
 			if (!key || used[key]) { planned.notCarried.push(wtgScenarioLeftOut(s.name, 'name')); return; }
 			j = EngCalcs.lpnWtgScenarioJudge(planned.parsed, s);
-			if (!j.reason) { used[key] = 1; planned.scenarioWritten.push(s.name); return; }
+			if (!j.reason) {
+				used[key] = 1; planned.scenarioWritten.push(s.name);
+				EngCalcs.lpnWtgTankRange(s.parsed).forEach(function (r) { planned.noCompute.push(wtgNoComputeLine(s.name, r)); });
+				return;
+			}
 			planned.notCarried.push(wtgScenarioLeftOut(s.name, j.reason, j.ov && j.ov.unsupported));
 		});
+	}
+	// The sentence for one tank-level threshold outside its tank's range, in the scenario that holds it.
+	function wtgNoComputeLine(scenarioName, r) {
+		return wtgFill('lpn_wtg_export_scn_no_compute', 'The program that opens this file will not compute scenario {scenario}: tank {tank} holds water from {min} to {max} ft, and a control or rule tests its water depth at {value} ft, outside that range.',
+			{ scenario: scenarioName, tank: r.tank, min: String(r.min), max: String(r.max), value: String(r.value) });
 	}
 	// What a difference between a scenario and Base is called to a visitor: the label the Properties box uses.
 	function wtgDifferenceLabel(u) {
@@ -48480,6 +48493,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			body.appendChild(ul);
 			if (wtgScenarioRule(planned.notCarried)) { p(wtgScenarioRule(planned.notCarried)); }
+			(planned.noCompute || []).forEach(function (text) { p(text); });
 		}, [
 			{ label: pcX.lpn_export_table_go || 'Export', isDefault: true, fn: function () { runWtgExport(planned); } },
 			{ label: pcX.lpn_cancel || 'Cancel', cancel: true, fn: function () { } }
@@ -48529,7 +48543,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		setNotice(wtgFill('lpn_wtg_export_exported', 'Exported {zip}, holding {wtg} and {sqlite}.',
 			{ zip: out.zipName, wtg: out.wtgName, sqlite: out.sqliteName }) + ' ' + extract + (holds ? ' ' + holds : ''));
 		left = wtgNotCarriedLines(items).join(' ');
-		showExportReceipt(out.zipName, [], [extract, wtgFill('lpn_wtg_export_left_out', 'Not written: {items}', { items: left }) + (wtgScenarioRule(items) ? ' ' + wtgScenarioRule(items) : '')], { scenario: baseScenario(), holds: holds });
+		showExportReceipt(out.zipName, [], [extract, wtgFill('lpn_wtg_export_left_out', 'Not written: {items}', { items: left }) + (wtgScenarioRule(items) ? ' ' + wtgScenarioRule(items) : '')].concat(out.planned.noCompute || []), { scenario: baseScenario(), holds: holds });
 	}
 	/**
 	 * **EXPORT GeoJSON (ROADMAP Task 728, Tom 2026-10-06, approving Mary's order: GeoJSON out

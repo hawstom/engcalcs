@@ -1672,6 +1672,28 @@ function judgeScenario(base, s) {
 	return { reason: ov.unsupported.length ? (ov.unsupported.every((u) => u.scope === 'auto_length') ? 'autolength' : 'unsupported') : '', ov: ov };
 }
 
+/**
+ * Tank-level thresholds a tank's range of water depth excludes. WaterGEMS REFUSES TO COMPUTE a scenario whose tank minimum or
+ * maximum level lies on the wrong side of a control's tank-level threshold ("Tank control condition is outside tank operating
+ * range"; Tom, 2026-12-22: "No. There are no results."). Reads the tank-level controls and the rules the writer writes.
+ * `parsed` is the lpnInpParse() of one scenario's network. Returns [{ tank, min, max, value }], one per tank and threshold.
+ * A threshold equal to a limit is inside (the one case no save has shown).
+ */
+function tankRangeProblems(parsed) {
+	const out = [], tanks = {};
+	(parsed.nodes || []).forEach((n) => { if (n.type === 'tank') { tanks[n.id] = n; } });
+	const seen = {};
+	const test = (node, value) => {
+		const t = tanks[node];
+		if (!t || typeof value !== 'number' || !(value < t.minLevel || value > t.maxLevel) || seen[node + ' ' + value]) { return; }
+		seen[node + ' ' + value] = 1;
+		out.push({ tank: node, min: t.minLevel, max: t.maxLevel, value: value });
+	};
+	(parsed.controls || []).forEach((c) => { const k = c.condition || {}; if (k.kind === 'node' && (k.cmp === 'below' || k.cmp === 'above')) { test(k.node, k.value); } });
+	carriableRules(parsed).written.forEach((r) => { (r.conds || []).forEach((k) => { test(k.node, k.value); }); });
+	return out;
+}
+
 function plan(doc, opts) {
 	const out = EngCalcs.lpnExportInp(doc, opts || {});
 	if (!out || !out.ok) { return { ok: false, error: out && out.error, detail: out && out.detail }; }
@@ -1868,6 +1890,7 @@ async function build(planned, o) {
 
 EngCalcs.lpnWtgExportPlan = plan;
 EngCalcs.lpnWtgScenarioJudge = judgeScenario;
+EngCalcs.lpnWtgTankRange = tankRangeProblems;
 // The scenario and alternative labels the template already holds (lower case), so the plan can say a name is taken before the box opens.
 EngCalcs.lpnWtgTakenLabels = async function () {
 	const tpl = templateInjected || await loadTemplate();

@@ -97,6 +97,14 @@ async function pagePath() {
 	const was = planned.parsed;
 	ok('the plan leaves the project\'s scenarios as they were (4 scenarios)', L.getScenarios().length === 8);
 
+	// WaterGEMS computes nothing for a scenario whose tank range excludes a control's or rule's tank-level threshold (Tom, 2026-12-22).
+	ok('Base\'s tank range 2 to 25 holds every threshold (14, 20, 22): nothing is said', planned.noCompute.length === 0, JSON.stringify(planned.noCompute));
+	L.setProp(L.nodeById('T1'), 'maxLevel', 14);
+	const narrow = L.wtgPlan();
+	const nb = narrow.noCompute.filter((x) => /^The program that opens this file will not compute scenario Base: tank T1 holds water from 2 to 14 ft/.test(x));
+	ok('Base\'s maximum level cut to 14 puts 20 and 22 outside: the plan names Base, tank T1, the range and each threshold; each written child that inherits it is named too (3 scenarios x 2)', nb.length === 2 && /at 20 ft/.test(nb.join()) && /at 22 ft/.test(nb.join()) && narrow.noCompute.length === 6, JSON.stringify(narrow.noCompute.map((x) => x.slice(0, 60))));
+	L.setProp(L.nodeById('T1'), 'maxLevel', 25);
+
 	// The box the menu opens, from inside Wet year: Base is still the file's Base.
 	L.switchScenario(wet.id);
 	L.exportWtg();
@@ -451,12 +459,25 @@ async function pagePath() {
 		}
 	}
 
-	console.log('\n6b. The test file for Tom, 2026-12-21 (dev/lpn-spike/wtg-scenario-more-test.js)');
+	console.log('\n6b. The test file for Tom (2026-12-21 kinds, tank range redesigned 2026-12-29) (dev/lpn-spike/wtg-scenario-more-test.js)');
 	{
 		const mt = require('./wtg-scenario-more-test.js');
 		const b = await mt.build(env);
 		ok('four children written, one per kind, integrity ok', b.report.scenarios.length === 4 && b.report.scenarios.every((x) => x.written) && b.report.integrity === 'ok' && b.report.foreignKeyViolations === 0, JSON.stringify(b.report.scenarios.map((x) => [x.name, x.written, x.reason])));
+		const st = require('./wtg-scenario-test.js'), tr = (net) => EC.lpnWtgTankRange(EC.lpnInpParse(net)).map((x) => x.value).join();
+		const old = st.baseNet().replace(/ T1\s+120\s+12\s+2\s+25\s+30 /, ' T1 120 12 10 14 30 ');
+		ok('every threshold on T1 (14, 20, 22) lies inside Base and every child of the test file: no tank range problem', [st.baseNet()].concat(mt.SCENARIOS.map((x) => x.inp())).every((n) => tr(n) === ''), mt.SCENARIOS.map((x) => tr(x.inp())).join('|'));
+		ok('the first design of Tank levels (10 to 14 ft), which WaterGEMS refused, is found: thresholds 20 and 22', tr(old) === '20,22', tr(old));
+		ok('Tank levels reaches 24, above the highest threshold (22) and below Base\'s 25, and its minimum 10 is below the lowest (14)', /T1\s+120\s+12\s+10\s+24\s+30/.test(mt.SCENARIOS[3].inp()));
 		ok('each scenario overrides exactly its one kind', ['pipeLengths', 'pipeMinorLosses', 'tanks', 'tanks'].every((k, i) => b.report.scenarios[i][k] === 1 && ['pipeDiameters', 'junctionDemands', 'pipeRoughness', 'junctionElevations', 'pipeLengths', 'pipeMinorLosses', 'tanks'].filter((x) => x !== k).every((x) => !b.report.scenarios[i][x])));
+		const mdir = path.join(process.env.HOME || '', 'tom-files', '2026-12-29', 'wtg-scenario-more-test'), mfile = path.join(mdir, mt.NAME + '.wtg.sqlite');
+		if (!fs.existsSync(mfile)) { console.log('   (the folder for Tom is not on this machine: the comparison is skipped)'); } else {
+			const dump = require('./wtg-dump.js').dump;
+			const a = dump(SQL, fs.readFileSync(mfile)), c = dump(SQL, Buffer.from(b.sqlite));
+			const bad = Object.keys(Object.assign({}, a, c)).filter((t) => JSON.stringify(a[t]) !== JSON.stringify(c[t]));
+			ok('the .wtg.sqlite in Tom\'s 2026-12-29 folder is what the writer produces now (every table, ids and times masked)', bad.length === 0, bad.join(', '));
+			ok('and its README holds no expected number', !/\b(35\.6|17\.4|13\.6|11\.5)/.test(fs.readFileSync(path.join(mdir, 'README.md'), 'utf8')));
+		}
 	}
 
 	console.log('\n7. Review fixes (2026-11-14)');
