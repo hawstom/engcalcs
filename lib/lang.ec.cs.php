@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Při šířce 640 px nebo méně je ukotv
 $ec_lang['lpn_guide_ff_asks_term']='Co se zjišťuje u každého uzlu';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Každý testovaný uzel dostane dva testy, na kopii sítě v časovém kroku na obrazovce a v otevřeném scénáři. První zjišťuje, kolik průtoku uzel dokáže dodat, zatímco udrží zbytkový tlak. V uzlu se odebírá průtok a opakovaná řešení jej zužují, až do stropu rovného 10000 gpm. Uzel, který udrží zbytkový tlak i na stropu, je uveden jako dodávající více než strop. Druhý test, návrhová kontrola, odebírá v uzlu požadovaný průtok a zjišťuje, zda některý jiný uzel v jeho rozsahu klesne pod <strong>Nejnižší povolený tlak v síti</strong>, nebo některé potrubí v jeho rozsahu překročí <strong>Nejvyšší povolenou rychlost</strong>. Návrhová kontrola se neprovádí, je-li její rozsah <strong>Žádný</strong>.</p><p>Uzel s vlastní vlastností <strong>Požadovaný požární průtok</strong> se testuje podle této hodnoty a každý další uzel podle hodnoty v okně.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Čtení výsledků';
-$ec_lang['lpn_guide_ff_result_def']='<p>Shrnutí počítá uzly, které prošly všemi kontrolami, uzly, které selhaly při požárním průtoku, a uzly, které ovlivnily zbytek soustavy. Tabulka uvádí pro každý testovaný uzel <strong>Statický tlak</strong> před odběrem jakéhokoli požárního průtoku, <strong>Požadovaný průtok</strong>, <strong>Tlak při požadovaném průtoku</strong>, <strong>Dostupný průtok</strong>, <strong>Udržený zbytkový tlak</strong>, <strong>Nejhorší vliv</strong> a <strong>Návrhový limit</strong> návrhové kontroly, počet <strong>Výpočtů</strong>, což je počet řešení celé sítě, a <strong>Způsoby selhání</strong>. Buňka bez čísla ukazuje pomlčku, nikdy nulu. Uzel, který nešlo vyřešit, ukazuje místo čísel svůj důvod. Tabulka vytiskne nejvýše 200 uzlů a uvede, kolik jich nevytiskla.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Kroužky, Zastavit a jedna analýza najednou';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Po výpočtu je kruh každého testovaného uzlu na mapě orámován podle jeho výsledku a obrysy se liší vzorem čárkování i barvou. Zvolte <strong>Vybrané uzly</strong>, chcete-li testovat jen uzly vybrané na mapě; cokoli jiného, co je vybráno, se započítá a netestuje se. <strong>Zastavit</strong> ukončí výpočet a ponechá již dokončené uzly. Najednou běží pouze jedna z analýz požárního průtoku, kritičnosti a škálování odběru.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Otevřete příklad Net1, zvolte <strong>Voda</strong>, <strong>Analýza</strong>, <strong>Požární průtok: analýza…</strong> a klikněte na <strong>Spustit</strong> s oknem tak, jak se otevřelo. Časový krok je 0:00 a výpočet řeší celou síť 135krát. Osm z devíti uzlů projde všemi kontrolami. Uzel N32 při požárním průtoku selže: jeho statický tlak je 111 psi, při požadovaných 1000 gpm zůstává jen 1,19 psi a jeho dostupný průtok je 892 gpm. Uzel N31 dokáže dodat 1339 gpm a Uzel N12 více než 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Dostupný průtok';
 $ec_lang['lpn_ff_col_required']='Požadovaný průtok';
 $ec_lang['lpn_ff_col_residual']='Udržený zbytkový tlak';
 $ec_lang['lpn_ff_col_atrequired']='Tlak při požadovaném průtoku';
-$ec_lang['lpn_ff_col_affected']='Nejhorší vliv';
 $ec_lang['lpn_ff_col_limit']='Návrhový limit';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statický tlak neuspěl, proto nekontrolováno
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Způsoby selhání';
 $ec_lang['lpn_ff_mode_fire']='Požár';
 $ec_lang['lpn_ff_mode_design']='Návrh';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Sloupec označený {mark} ukazuje pos
 $ec_lang['lpn_scnres_failed']='Scénář {scenario} nelze vyřešit, takže jeho sloupce jsou prázdné. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Znaménko průtoku je interní znaménko směru řešiče. Mimo řešič nemá využití, jen zde ukazuje, zda průtok mezi scénáři změnil směr.';
 $ec_lang['lpn_scnres_stale']='Přepočet je vypnutý, takže výsledky na mapě a v panelu Tabulky pocházejí z dřívějšího řešení. Sloupce scénáře {scenario} zde jsou vyřešeny z aktuálních vstupů a mohou se od nich lišit.';
-$ec_lang['lpn_report_copy_html']='Kopírovat HTML';
 $ec_lang['lpn_demand_cats']='Kategorie odběru';
 $ec_lang['lpn_demand_total_tip']='Součet základních odběrů všech kategorií odběru v tomto uzlu. Chcete-li kategorii změnit, otevřete okno Kategorie odběru.';
 $ec_lang['lpn_when']='Testovaný krok hlášení';

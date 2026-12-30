@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Kwa upana wa px 640 au chini, kisanduku k
 $ec_lang['lpn_guide_ff_asks_term']='Kinachoulizwa kwa kila muunganiko';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Kila muunganiko unaojaribiwa hupata majaribio mawili, kwenye nakala ya mtandao katika hatua ya muda iliyo kwenye skrini na katika senario iliyo wazi. La kwanza huuliza muunganiko unaweza kutoa mtiririko kiasi gani huku ukishikilia shinikizo linalobaki. Mtiririko huchotwa kwenye muunganiko, na utatuzi unaorudiwa huupunguza, hadi kikomo sawa na 10000 gpm. Muunganiko unaoendelea kushikilia shinikizo linalobaki kwenye kikomo huripotiwa kama unaotoa zaidi ya kikomo. Jaribio la pili, ukaguzi wa kubuni, huchota mtiririko unaohitajika kwenye muunganiko na kuuliza kama muunganiko mwingine wowote ulio katika wigo wake unashuka chini ya <strong>Shinikizo la chini kabisa la mfumo linaloruhusiwa</strong>, au bomba lolote lililo katika wigo wake linapita <strong>Kasi ya juu kabisa inayoruhusiwa</strong>. Ukaguzi wa kubuni haufanywi wigo wake ukiwa <strong>Hakuna</strong>.</p><p>Muunganiko wenye sifa yake yenyewe ya <strong>Mtiririko wa moto unaohitajika</strong> hujaribiwa dhidi ya thamani hiyo, na kila muunganiko mwingine dhidi ya thamani iliyo kwenye kisanduku.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Kusoma matokeo';
-$ec_lang['lpn_guide_ff_result_def']='<p>Muhtasari huhesabu miunganiko iliyofaulu ukaguzi wote, miunganiko iliyofeli mtiririko wa moto, na miunganiko iliyoathiri sehemu nyingine ya mfumo. Jedwali huorodhesha, kwa kila muunganiko uliojaribiwa, <strong>Shinikizo tuli</strong> kabla ya mtiririko wowote wa moto kuchotwa, <strong>Mtiririko unaohitajika</strong>, <strong>Shinikizo kwa mtiririko unaohitajika</strong>, <strong>Mtiririko unaopatikana</strong>, <strong>Lililobaki</strong>, <strong>Athari mbaya zaidi</strong> na <strong>Kikomo cha kubuni</strong> cha ukaguzi wa kubuni, idadi ya <strong>Utatuzi</strong>, ambayo ni idadi ya utatuzi wa mtandao mzima, na <strong>Aina za kushindwa</strong>. Seli isiyo na namba huonyesha kistari, kamwe sifuri. Muunganiko ambao haukuweza kutatuliwa huonyesha sababu yake badala ya namba. Jedwali huchapisha miunganiko 200 kwa kiwango cha juu na kueleza ngapi haikuchapishwa.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Pete, Simamisha, na uchambuzi mmoja kwa wakati';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Baada ya uendeshaji, duara la kila muunganiko uliojaribiwa huwekewa mstari wa nje kwenye ramani kulingana na matokeo yake, na mistari ya nje hutofautiana kwa mtindo wa vipande kama ilivyo kwa rangi. Chagua <strong>Miunganiko iliyochaguliwa</strong> ili kujaribu miunganiko iliyochaguliwa kwenye ramani tu; kitu kingine chochote kilichochaguliwa huhesabiwa na hakijaribiwi. <strong>Simamisha</strong> humaliza uendeshaji na kuhifadhi miunganiko iliyokwisha kukamilika. Mmoja tu kati ya uchambuzi wa mtiririko wa moto, umuhimu, na upimaji wa mahitaji huendeshwa kwa wakati mmoja.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Fungua mfano wa Net1, chagua <strong>Maji</strong>, <strong>Changanua</strong>, <strong>Uchambuzi wa mtiririko wa moto…</strong>, na ubofye <strong>Endesha</strong> ukiwa na kisanduku kama kilivyofunguka. Hatua ya muda ni 0:00, na uendeshaji hutatua mtandao mzima mara 135. Miunganiko minane kati ya tisa inafaulu ukaguzi wote. Muunganiko N32 unafeli mtiririko wa moto: shinikizo lake tuli ni 111 psi, 1.19 psi tu inabaki kwenye 1000 gpm zinazohitajika, na mtiririko wake unaopatikana ni 892 gpm. Muunganiko N31 unaweza kutoa 1339 gpm, na Muunganiko N12 zaidi ya 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Mtiririko unaopatikana';
 $ec_lang['lpn_ff_col_required']='Mtiririko unaohitajika';
 $ec_lang['lpn_ff_col_residual']='Lililobaki';
 $ec_lang['lpn_ff_col_atrequired']='Shinikizo kwa mtiririko unaohitajika';
-$ec_lang['lpn_ff_col_affected']='Athari mbaya zaidi';
 $ec_lang['lpn_ff_col_limit']='Kikomo cha kubuni';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Tuli ilishindwa, hivyo haikukaguliwa';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Aina za kushindwa';
 $ec_lang['lpn_ff_mode_fire']='Moto';
 $ec_lang['lpn_ff_mode_design']='Kubuni';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Safu wima iliyowekewa alama {mark} in
 $ec_lang['lpn_scnres_failed']='{scenario} haikuweza kutatuliwa, kwa hiyo safu wima zake ni tupu. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Ishara ya mtiririko ni ishara ya mwelekeo wa ndani ya kitatuzi. Haina matumizi nje ya kitatuzi isipokuwa kuonyesha hapa kama mtiririko ulibadilisha mwelekeo kati ya senario.';
 $ec_lang['lpn_scnres_stale']='Kokotoa upya kiotomatiki imezimwa, kwa hiyo matokeo kwenye ramani na kwenye kidirisha cha Majedwali ni ya utatuzi wa awali. Safu wima za {scenario} hapa zimetatuliwa kutoka ingizo za sasa na zinaweza kutofautiana nayo.';
-$ec_lang['lpn_report_copy_html']='Nakili HTML';
 $ec_lang['lpn_demand_cats']='Kategoria za mahitaji';
 $ec_lang['lpn_demand_total_tip']='Jumla ya mahitaji ya msingi ya kategoria zote za mahitaji kwenye muunganiko huu. Ili kubadilisha kategoria, fungua kisanduku cha Kategoria za mahitaji.';
 $ec_lang['lpn_when']='Hatua ya kuripoti inayojaribiwa';

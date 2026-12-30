@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Bei 640 px oder weniger Breite ist ein an
 $ec_lang['lpn_guide_ff_asks_term']='Was für jeden Entnahmeknoten geprüft wird';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Jeder getestete Entnahmeknoten erhält zwei Tests, an einer Kopie des Netzes zum Zeitschritt auf dem Bildschirm und im geöffneten Szenario. Der erste fragt, wie viel Durchfluss der Entnahmeknoten liefern kann, während er den Restdruck hält. Am Entnahmeknoten wird ein Durchfluss entnommen, und wiederholte Berechnungen grenzen ihn ein, bis zu einer Obergrenze von 10000 gpm. Ein Entnahmeknoten, der an der Obergrenze noch den Restdruck hält, wird als mehr als die Obergrenze liefernd gemeldet. Der zweite Test, die Systemprüfung, entnimmt am Entnahmeknoten den erforderlichen Durchfluss und fragt, ob ein anderer Entnahmeknoten in ihrem Bereich unter den <strong>niedrigsten zulässigen Systemdruck</strong> fällt oder ein Rohr in ihrem Bereich über der <strong>höchsten zulässigen Geschwindigkeit</strong> läuft. Die Systemprüfung entfällt, wenn ihr Bereich <strong>Keine</strong> ist.</p><p>Ein Entnahmeknoten mit einer eigenen Eigenschaft <strong>Löschwasserbedarf</strong> wird gegen diesen Wert getestet, jeder andere Entnahmeknoten gegen den Wert im Feld.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Die Ergebnisse lesen';
-$ec_lang['lpn_guide_ff_result_def']='<p>Die Zusammenfassung zählt die Entnahmeknoten, die alle Prüfungen bestanden haben, die Entnahmeknoten, bei denen die Löschwasserprüfung fehlgeschlagen ist, und die Entnahmeknoten, die den Rest des Systems beeinträchtigt haben. Die Tabelle listet für jeden getesteten Entnahmeknoten den <strong>Statischen Druck</strong>, bevor ein Löschwasserbedarf entnommen wird, die <strong>Erforderliche Menge</strong>, den <strong>Druck bei Bedarf</strong>, die <strong>Verfügbare Menge</strong>, den <strong>Gehaltenen Restdruck</strong>, die <strong>Stärkste Auswirkung</strong> und den <strong>Grenzwert</strong> der Systemprüfung, die Anzahl der <strong>Läufe</strong>, also die Anzahl der Berechnungen des ganzen Netzes, und die <strong>Fehlerarten</strong>. Eine Zelle ohne Zahl zeigt einen Strich, nie eine Null. Ein Entnahmeknoten, der nicht berechnet werden konnte, zeigt anstelle von Zahlen seinen Grund. Die Tabelle gibt höchstens 200 Entnahmeknoten aus und nennt, wie viele sie nicht ausgegeben hat.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Ringe, Anhalten und jeweils eine Analyse';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Nach einem Lauf wird der Kreis jedes getesteten Entnahmeknotens auf der Karte nach seinem Ergebnis umrandet, und die Umrandungen unterscheiden sich im Strichmuster ebenso wie in der Farbe. Wählen Sie <strong>Ausgewählte Entnahmeknoten</strong>, um nur die auf der Karte ausgewählten Entnahmeknoten zu testen; alles andere, was ausgewählt ist, wird gezählt und nicht getestet. <strong>Anhalten</strong> beendet einen Lauf und behält die bereits fertigen Entnahmeknoten. Von den Analysen Löschwasserprüfung, Kritikalitätsanalyse und Entnahmeskalierung läuft jeweils nur eine.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Öffnen Sie das Beispiel Net1, wählen Sie <strong>Wasser</strong>, <strong>Analysieren</strong>, <strong>Löschwasserprüfung…</strong> und klicken Sie auf <strong>Starten</strong>, wobei das Feld so bleibt, wie es sich öffnet. Der Zeitschritt ist 0:00, und der Lauf berechnet das ganze Netz 135 Mal. Acht der neun Entnahmeknoten bestehen alle Prüfungen. Entnahmeknoten N32 besteht die Löschwasserprüfung nicht: Sein statischer Druck beträgt 111 psi, beim erforderlichen Durchfluss von 1000 gpm bleiben nur 1,19 psi, und sein verfügbarer Durchfluss beträgt 892 gpm. Entnahmeknoten N31 kann 1339 gpm liefern und Entnahmeknoten N12 mehr als 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Verfügbare Menge';
 $ec_lang['lpn_ff_col_required']='Erforderliche Menge';
 $ec_lang['lpn_ff_col_residual']='Gehaltener Restdruck';
 $ec_lang['lpn_ff_col_atrequired']='Druck bei Bedarf';
-$ec_lang['lpn_ff_col_affected']='Stärkste Auswirkung';
 $ec_lang['lpn_ff_col_limit']='Grenzwert';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statisch fehlgeschlagen, daher nicht geprüft'
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Fehlerarten';
 $ec_lang['lpn_ff_mode_fire']='Löschwasser';
 $ec_lang['lpn_ff_mode_design']='System';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Eine mit {mark} markierte Spalte zeig
 $ec_lang['lpn_scnres_failed']='{scenario} konnte nicht gelöst werden, daher sind seine Spalten leer. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Das Vorzeichen eines Durchflusses ist das interne Richtungsvorzeichen des Lösers. Außerhalb des Lösers hat es keinen Nutzen, außer hier zu zeigen, ob ein Durchfluss zwischen Szenarien die Richtung gewechselt hat.';
 $ec_lang['lpn_scnres_stale']='Neu berechnen ist ausgeschaltet, daher stammen die Ergebnisse auf der Karte und im Bereich Tabellen aus einer früheren Berechnung. Die Spalten von {scenario} hier werden aus den aktuellen Eingaben gelöst und können davon abweichen.';
-$ec_lang['lpn_report_copy_html']='HTML kopieren';
 $ec_lang['lpn_demand_cats']='Entnahmekategorien';
 $ec_lang['lpn_demand_total_tip']='Die Summe der Basisentnahmen aller Entnahmekategorien an diesem Entnahmeknoten. Um eine Kategorie zu ändern, öffnen Sie das Feld Entnahmekategorien.';
 $ec_lang['lpn_when']='Geprüfter Berichtsschritt';

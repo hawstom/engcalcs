@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Com 640 px ou menos, uma caixa acoplada �
 $ec_lang['lpn_guide_ff_asks_term']='O que se pergunta a cada junção';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Cada junção testada recebe dois testes, em uma cópia da rede no passo de tempo na tela e no cenário aberto. O primeiro pergunta quanta vazão a junção consegue fornecer enquanto mantém a pressão residual. Uma vazão é retirada na junção, e cálculos repetidos a vão delimitando, até um teto igual a 10000 gpm. Uma junção que ainda mantém a pressão residual no teto é registrada como fornecendo mais que o teto. O segundo teste, a verificação de projeto, retira a vazão exigida na junção e pergunta se alguma outra junção do seu escopo cai abaixo da <strong>Menor pressão permitida no sistema</strong>, ou se algum tubo do seu escopo passa da <strong>Maior velocidade permitida</strong>. A verificação de projeto não é feita quando seu escopo é <strong>Nenhum</strong>.</p><p>Uma junção com sua própria propriedade <strong>Vazão de incêndio exigida</strong> é testada contra esse valor, e toda outra junção contra o valor da caixa.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Ler os resultados';
-$ec_lang['lpn_guide_ff_result_def']='<p>O resumo conta as junções que passaram em todas as verificações, as junções que falharam na vazão de incêndio e as junções que afetaram o resto do sistema. A tabela lista, para cada junção testada, a <strong>Pressão estática</strong> antes de qualquer vazão de incêndio ser retirada, a <strong>Vazão exigida</strong>, a <strong>Pressão na vazão exigida</strong>, a <strong>Vazão disponível</strong>, o <strong>Residual mantido</strong>, o <strong>Pior efeito</strong> e o <strong>Limite de projeto</strong> da verificação de projeto, o número de <strong>Cálculos</strong>, que é o número de resoluções da rede inteira, e os <strong>Modos de falha</strong>. Uma célula sem número mostra um traço, nunca um zero. Uma junção que não pôde ser resolvida mostra o motivo no lugar dos números. A tabela imprime no máximo 200 junções e informa quantas não imprimiu.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Anéis, Parar e uma análise de cada vez';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Após uma execução, o círculo de cada junção testada é contornado no mapa de acordo com o seu resultado, e os contornos diferem no padrão de traço além da cor. Escolha <strong>Junções selecionadas</strong> para testar apenas as junções selecionadas no mapa; qualquer outra coisa selecionada é contada e não testada. <strong>Parar</strong> encerra uma execução e mantém as junções já concluídas. Apenas uma das análises de vazão de incêndio, criticidade e escala de demanda é executada de cada vez.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Abra o exemplo Net1, escolha <strong>Água</strong>, <strong>Analisar</strong>, <strong>Análise de vazão de incêndio…</strong> e clique em <strong>Executar</strong> com a caixa como ela abre. O passo de tempo é 0:00, e a execução resolve a rede inteira 135 vezes. Oito das nove junções passam em todas as verificações. A Junção N32 falha na vazão de incêndio: sua pressão estática é 111 psi, restam apenas 1,19 psi na vazão exigida de 1000 gpm, e sua vazão disponível é 892 gpm. A Junção N31 consegue fornecer 1339 gpm, e a Junção N12 mais de 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Vazão disponível';
 $ec_lang['lpn_ff_col_required']='Vazão exigida';
 $ec_lang['lpn_ff_col_residual']='Residual mantido';
 $ec_lang['lpn_ff_col_atrequired']='Pressão na vazão exigida';
-$ec_lang['lpn_ff_col_affected']='Pior efeito';
 $ec_lang['lpn_ff_col_limit']='Limite de projeto';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Estática falhou, não verificado';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Modos de falha';
 $ec_lang['lpn_ff_mode_fire']='Incêndio';
 $ec_lang['lpn_ff_mode_design']='Projeto';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Uma coluna marcada com {mark} mostra 
 $ec_lang['lpn_scnres_failed']='{scenario} não pôde ser resolvido, de modo que suas colunas estão em branco. {why}';
 $ec_lang['lpn_scnres_flow_tip']='O sinal de uma vazão é o sinal de direção interno do solucionador. Ele não tem uso fora do solucionador, exceto para mostrar aqui se uma vazão mudou de direção entre cenários.';
 $ec_lang['lpn_scnres_stale']='Recalcular está desligado, de modo que os resultados no mapa e no painel Tabelas são de uma resolução anterior. As colunas de {scenario} aqui são resolvidas a partir das entradas atuais e podem diferir deles.';
-$ec_lang['lpn_report_copy_html']='Copiar HTML';
 $ec_lang['lpn_demand_cats']='Demanda: categorias';
 $ec_lang['lpn_demand_total_tip']='O total das demandas base de todas as categorias de demanda desta junção. Para alterar uma categoria, abra a caixa Demanda: categorias.';
 $ec_lang['lpn_when']='Passo do relatório testado';

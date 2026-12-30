@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Pri 640 px ili užem usidreni je okvir uv
 $ec_lang['lpn_guide_ff_asks_term']='Što se traži od svakog čvora';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Svaki ispitani čvor dobiva dva ispitivanja, na kopiji mreže u prikazanom vremenskom koraku i u otvorenom scenariju. Prvo pita koliki protok čvor može isporučiti dok održava preostali tlak. Protok se povlači na čvoru, a ponovljena rješavanja ga sužavaju, do gornje granice jednake 10000 gpm. Čvor koji i pri gornjoj granici održava preostali tlak prijavljuje se kao čvor koji isporučuje više od gornje granice. Drugo ispitivanje, provjera projektnih uvjeta, povlači potrebni protok na čvoru i pita pada li bilo koji drugi čvor u njegovu opsegu ispod <strong>Najniži dopušteni tlak u sustavu</strong> ili radi li bilo koja cijev u njegovu opsegu iznad <strong>Najveća dopuštena brzina</strong>. Provjera projektnih uvjeta ne provodi se kad je njezin opseg <strong>Nijedan</strong>.</p><p>Čvor s vlastitim svojstvom <strong>Potrebni protupožarni protok</strong> ispituje se prema toj vrijednosti, a svaki drugi čvor prema vrijednosti u okviru.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Čitanje rezultata';
-$ec_lang['lpn_guide_ff_result_def']='<p>Sažetak broji čvorove koji su zadovoljili sve provjere, čvorove koji nisu zadovoljili protupožarni protok i čvorove koji su utjecali na ostatak sustava. Tablica navodi, za svaki ispitani čvor, <strong>Statički tlak</strong> prije povlačenja bilo kakvog protupožarnog protoka, <strong>Potrebni protok</strong>, <strong>Tlak pri potr. protoku</strong>, <strong>Raspoloživi protok</strong>, <strong>Preostalo</strong>, <strong>Najgori učinak</strong> i <strong>Projektna granica</strong> provjere projektnih uvjeta, broj <strong>Pokretanja</strong>, što je broj rješavanja cijele mreže, i <strong>Vrste neuspjeha</strong>. Ćelija bez broja prikazuje crticu, nikad nulu. Čvor koji se nije mogao riješiti prikazuje svoj razlog umjesto brojeva. Tablica ispisuje najviše 200 čvorova i navodi koliko ih nije ispisala.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Prstenovi, Zaustavi i jedna analiza odjednom';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Nakon pokretanja krug svakog ispitanog čvora na karti dobiva obris prema rezultatu, a obrisi se razlikuju po uzorku crtkanja kao i po boji. Odaberite <strong>Odabrani čvorovi</strong> da ispitate samo čvorove odabrane na karti; sve ostalo što je odabrano broji se i ne ispituje. <strong>Zaustavi</strong> prekida pokretanje i zadržava već završene čvorove. Istodobno se izvodi samo jedna od analiza protupožarnog protoka, kritičnosti i skaliranja potražnje.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Otvorite primjer Net1, odaberite <strong>Voda</strong>, <strong>Analiza</strong>, <strong>Analiza protupožarnog protoka…</strong> i kliknite <strong>Pokreni</strong> s okvirom kakav se otvara. Vremenski korak je 0:00, a pokretanje rješava cijelu mrežu 135 puta. Osam od devet čvorova zadovoljava sve provjere. Čvor N32 ne zadovoljava protupožarni protok: njegov statički tlak je 111 psi, pri potrebnih 1000 gpm preostaje samo 1,19 psi, a njegov raspoloživi protok je 892 gpm. Čvor N31 može isporučiti 1339 gpm, a Čvor N12 više od 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Raspoloživi protok';
 $ec_lang['lpn_ff_col_required']='Potrebni protok';
 $ec_lang['lpn_ff_col_residual']='Preostalo';
 $ec_lang['lpn_ff_col_atrequired']='Tlak pri potr. protoku';
-$ec_lang['lpn_ff_col_affected']='Najgori učinak';
 $ec_lang['lpn_ff_col_limit']='Projektna granica';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statički nije zadovoljen, pa nije provjereno'
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Vrste neuspjeha';
 $ec_lang['lpn_ff_mode_fire']='Požar';
 $ec_lang['lpn_ff_mode_design']='Projekt';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Stupac označen s {mark} prikazuje po
 $ec_lang['lpn_scnres_failed']='{scenario} nije bilo moguće riješiti, pa su njegovi stupci prazni. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Predznak protoka unutarnji je predznak smjera rješavača. Izvan rješavača služi samo za prikaz ovdje je li protok promijenio smjer među scenarijima.';
 $ec_lang['lpn_scnres_stale']='Izračunavaj automatski je isključeno, pa su rezultati na karti i u ploči Tablice iz ranijeg rješavanja. Stupci za {scenario} ovdje riješeni su iz trenutnih ulaznih podataka i mogu se od njih razlikovati.';
-$ec_lang['lpn_report_copy_html']='Kopiraj HTML';
 $ec_lang['lpn_demand_cats']='Potražnja: kategorije';
 $ec_lang['lpn_demand_total_tip']='Zbroj osnovnih potražnji svih kategorija potražnje u ovom čvoru. Da biste promijenili kategoriju, otvorite okvir Potražnja: kategorije.';
 $ec_lang['lpn_when']='Ispitani korak izvještavanja';

@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>په 640 px یا کم پلنوالي کې
 $ec_lang['lpn_guide_ff_asks_term']='له هر جنکشن نه څه پوښتل کیږي';
 $ec_lang['lpn_guide_ff_asks_def']='<p>هر ازمول شوی جنکشن دوه ازموینې ترلاسه کوي، د شبکې په کاپي کې په هغه وخت ګام کې چې په سکرین کې دی او په پرانیستې سناریو کې. لومړی پوښتي چې جنکشن څومره بهاو رسولی شي پداسې حال کې چې پاتې فشار ساتي. بهاو په جنکشن کې ایستل کیږي، او تکراري حلونه یې تنګوي، تر هغه چې چت د 10000 gpm سره برابر وي. جنکشن چې په چت کې هم پاتې فشار ساتي د چت نه ډیر رسول راپور کیږي. دویمه ازموینه، د ډیزاین ازموینه، په جنکشن کې اړین بهاو ایستي او پوښتي چې ایا بل جنکشن په خپله ساحه کې له <strong>اجازه شوی ټیټ ترین سیسټم فشار</strong> نه ښکته کیږي، یا کوم پایپ په خپله ساحه کې له <strong>لوړ ترین سرعت چې اجازه لري</strong> نه پورته چلیږي. د ډیزاین ازموینه نه کیږي کله چې ساحه یې <strong>هیڅ</strong> نه وي.</p><p>هغه جنکشن چې خپله <strong>اړینه اور بهاو</strong> ځانتیا لري د هغې ارزښت په مقابل کې ازمویل کیږي، او هر بل جنکشن په بکس کې ارزښت په مقابل کې.</p>';
 $ec_lang['lpn_guide_ff_result_term']='پایلې لوستل';
-$ec_lang['lpn_guide_ff_result_def']='<p>لنډیز هغه جنکشنونه شمیري چې ټولې ازموینې یې تېرې کړې، هغه جنکشنونه چې اور بهاو یې ناکام شو، او هغه جنکشنونه چې پاتې سیسټم یې اغیزمن کړ. جدول، د هر ازمول شوي جنکشن لپاره، دا لیست کوي: د اور بهاو له ایستلو مخکې <strong>ثابت فشار</strong>، <strong>اړین بهاو</strong>، <strong>د اړین بهاو پر فشار</strong>، <strong>شتون لرونکی بهاو</strong>، <strong>وساتل شوی پاتې فشار</strong>، د ډیزاین ازموینې <strong>بدترین اغیز</strong> او <strong>د ډیزاین حد</strong>، د <strong>چلونه</strong> شمېر، چې د ټولې شبکې حلونو شمېر دی، او <strong>د پاتې راتلو ډولونه</strong>. هغه حجره چې شمېره نه لري داش ښیي، هیڅکله صفر نه. جنکشن چې نشي حل کیدی د شمیرو پر ځای خپل دلیل ښیي. جدول اعظمي 200 جنکشنونه چاپوي او وایي چې څو یې نه دي چاپ کړي.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='حلقې، ودرول، او په یو وخت کې یو شننه';
 $ec_lang['lpn_guide_ff_marks_def']='<p>د چلولو وروسته، د هر ازمول شوي جنکشن دایره د هغې پایلې له مخې په نقشه کې بهرنۍ کرښه لري، او کرښې د کرښې بڼې او رنګ دواړه کې توپیر لري. یوازې هغه جنکشنونه ازمويلو لپاره <strong>ټاکل شوي جنکشنونه</strong> وټاکئ چې په نقشه کې ټاکل شوي؛ هر بل ټاکل شوی شمیرل کیږي او نه ازمویل کیږي. <strong>ودرول</strong> چلول پای ته رسوي او هغه جنکشنونه ساتي چې بشپړ شوي. په یو وخت کې یوازې یو د اور بهاو، مهمیت، او د غوښتنې پیمانه کولو شننې چلیږي.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>د Net1 بېلګه پرانیزئ، <strong>اوبه</strong>، <strong>تحلیل</strong>، <strong>د اور بهاو شننه…</strong> غوره کړئ، او <strong>چلول</strong> کلیک کړئ لکه چې بکس پرانیستل کیږي. د وخت ګام 0:00 دی، او چلول ټوله شبکه 135 ځله حلوي. له نهو جنکشنونو اته ټولې ازموینې تیروي. جنکشن N32 اور بهاو ناکامیږي: د هغې ستاتیک فشار 111 psi دی، په اړین 1000 gpm کې یوازې 1.19 psi پاتې کیږي، او شته بهاو یې 892 gpm دی. جنکشن N31 کولی شي 1339 gpm ورسوي، او جنکشن N12 له 10000 gpm نه ډیر.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='شتون لرونکی بهاو';
 $ec_lang['lpn_ff_col_required']='اړین بهاو';
 $ec_lang['lpn_ff_col_residual']='وساتل شوی پاتې فشار';
 $ec_lang['lpn_ff_col_atrequired']='د اړین بهاو پر فشار';
-$ec_lang['lpn_ff_col_affected']='بدترین اغیز';
 $ec_lang['lpn_ff_col_limit']='د ډیزاین حد';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='ثابت پاتې راغلی، نو چک شو�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='د پاتې راتلو ډولونه';
 $ec_lang['lpn_ff_mode_fire']='اور';
 $ec_lang['lpn_ff_mode_design']='ډیزاین';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='هغه کالم چې {mark} نښه ل
 $ec_lang['lpn_scnres_failed']='{scenario} نشو حل کیدی، نو د هغې کالمونه تش دي. {why}';
 $ec_lang['lpn_scnres_flow_tip']='د بهاو نښه د حل کوونکي داخلي لوري نښه ده. له حل کوونکي بهر یې هیڅ کار نشته پرته له دې چې دلته وښيي چې ایا بهاو د سناریوګانو ترمنځ لوری بدل کړ.';
 $ec_lang['lpn_scnres_stale']='بیا محاسبه کول بند دی، نو په نقشه او د جدولونو په برخه کې پایلې له پخوانی حل نه دي. دلته د {scenario} کالمونه له اوسنیو داخلونو حل شوي او ښايي له هغوی سره توپیر ولري.';
-$ec_lang['lpn_report_copy_html']='HTML کاپي کول';
 $ec_lang['lpn_demand_cats']='کټګورۍ: غوښتنه';
 $ec_lang['lpn_demand_total_tip']='په دې جنکشن کې د ټولو غوښتنې کټګوریو د اساسي غوښتنو مجموعه. د کټګورۍ د بدلولو لپاره، د غوښتنې کټګورۍ بکس پرانیزئ.';
 $ec_lang['lpn_when']='ازمول شوی راپور ګام';

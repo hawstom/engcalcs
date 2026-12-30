@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>A 640 px o meno di larghezza, un riquadro
 $ec_lang['lpn_guide_ff_asks_term']='Cosa si chiede a ogni nodo';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Ogni nodo verificato è sottoposto a due verifiche, su una copia della rete al passo temporale sullo schermo e nello scenario aperto. La prima chiede quanta portata il nodo può erogare mantenendo la pressione residua. Una portata viene prelevata dal nodo, e calcoli ripetuti la restringono, fino a un tetto pari a 10000 gpm. Un nodo che mantiene ancora la pressione residua al tetto viene riportato come erogante più del tetto. La seconda verifica, il controllo di progetto, preleva la portata richiesta dal nodo e chiede se un altro nodo nel suo ambito scende sotto la <strong>Pressione minima di sistema consentita</strong>, o se una tubazione nel suo ambito supera la <strong>Velocità massima consentita</strong>. Il controllo di progetto non viene eseguito quando il suo ambito è <strong>Nessuna</strong>.</p><p>Un nodo con una propria proprietà <strong>Portata antincendio richiesta</strong> è verificato rispetto a quel valore, e ogni altro nodo rispetto al valore nel riquadro.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Leggere i risultati';
-$ec_lang['lpn_guide_ff_result_def']='<p>Il riepilogo conta i nodi che hanno superato tutte le verifiche, i nodi che non hanno superato la portata antincendio e i nodi che hanno influito sul resto del sistema. La tabella elenca, per ogni nodo verificato, la <strong>Pressione statica</strong> prima che venga prelevata una portata antincendio, la <strong>Portata richiesta</strong>, la <strong>Pressione alla portata richiesta</strong>, la <strong>Portata disponibile</strong>, la <strong>Residua mantenuta</strong>, l\'<strong>Effetto peggiore</strong> e il <strong>Limite di progetto</strong> del controllo di progetto, il numero di <strong>Calcoli</strong>, cioè il numero di soluzioni dell\'intera rete, e i <strong>Modi di insuccesso</strong>. Una cella senza numero mostra un trattino, mai uno zero. Un nodo che non è stato possibile risolvere mostra il motivo al posto dei numeri. La tabella stampa al massimo 200 nodi e indica quanti non ne ha stampati.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Anelli, Ferma e un\'analisi alla volta';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Dopo un calcolo, il cerchio di ogni nodo verificato è delineato sulla mappa in base al suo risultato, e i contorni differiscono per tratteggio oltre che per colore. Scegli <strong>Nodi selezionati</strong> per verificare solo i nodi selezionati sulla mappa; qualsiasi altra cosa selezionata viene contata e non verificata. <strong>Ferma</strong> termina un calcolo e conserva i nodi già completati. Solo una delle analisi della portata antincendio, della criticità e della scala della richiesta viene eseguita alla volta.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Apri l\'esempio Net1, scegli <strong>Acqua</strong>, <strong>Analizza</strong>, <strong>Analisi della portata antincendio…</strong> e fai clic su <strong>Calcola</strong> con il riquadro così com\'è all\'apertura. Il passo temporale è 0:00, e il calcolo risolve l\'intera rete 135 volte. Otto dei nove nodi superano tutte le verifiche. Il nodo N32 non supera la portata antincendio: la sua pressione statica è 111 psi, restano solo 1,19 psi alla portata richiesta di 1000 gpm, e la sua portata disponibile è 892 gpm. Il nodo N31 può erogare 1339 gpm, e il nodo N12 più di 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Portata disponibile';
 $ec_lang['lpn_ff_col_required']='Portata richiesta';
 $ec_lang['lpn_ff_col_residual']='Residua mantenuta';
 $ec_lang['lpn_ff_col_atrequired']='Pressione alla portata richiesta';
-$ec_lang['lpn_ff_col_affected']='Effetto peggiore';
 $ec_lang['lpn_ff_col_limit']='Limite di progetto';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Pressione statica insufficiente, quindi non ve
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Modi di insuccesso';
 $ec_lang['lpn_ff_mode_fire']='Antincendio';
 $ec_lang['lpn_ff_mode_design']='Progetto';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Una colonna contrassegnata {mark} mos
 $ec_lang['lpn_scnres_failed']='{scenario} non ha potuto essere risolto, quindi le sue colonne sono vuote. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Il segno di una portata è il segno di direzione interno del risolutore. Non ha alcun uso al di fuori del risolutore, se non per mostrare qui se una portata ha cambiato direzione tra gli scenari.';
 $ec_lang['lpn_scnres_stale']='Il ricalcolo automatico è disattivato, quindi i risultati sulla mappa e nel pannello Tabelle derivano da una soluzione precedente. Le colonne di {scenario} qui sono risolte dai dati correnti e possono differire da essi.';
-$ec_lang['lpn_report_copy_html']='Copia HTML';
 $ec_lang['lpn_demand_cats']='Categorie di richiesta';
 $ec_lang['lpn_demand_total_tip']='Il totale delle richieste base di tutte le categorie di richiesta di questo nodo. Per modificare una categoria, apri il riquadro Categorie di richiesta.';
 $ec_lang['lpn_when']='Passo di rapporto verificato';

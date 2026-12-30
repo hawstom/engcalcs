@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>À 640 px ou moins de largeur, une boîte
 $ec_lang['lpn_guide_ff_asks_term']='Ce qui est demandé à chaque jonction';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Chaque jonction testée subit deux tests, sur une copie du réseau au pas de temps affiché et dans le scénario ouvert. Le premier demande quel débit la jonction peut fournir tout en maintenant la pression résiduelle. Un débit est prélevé à la jonction, et des résolutions répétées le cernent, jusqu\'à un plafond égal à 10000 gpm. Une jonction qui maintient encore la pression résiduelle au plafond est signalée comme fournissant plus que le plafond. Le second test, la vérification de conception, prélève le débit requis à la jonction et demande si une autre jonction de son périmètre tombe sous la <strong>Pression minimale admise dans le réseau</strong>, ou si une conduite de son périmètre dépasse la <strong>Vitesse maximale admise</strong>. La vérification de conception n\'est pas faite lorsque son périmètre est <strong>Aucune vérification</strong>.</p><p>Une jonction qui a sa propre propriété <strong>Débit d\'incendie requis</strong> est testée avec cette valeur, et toute autre jonction avec la valeur de la boîte.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Lire les résultats';
-$ec_lang['lpn_guide_ff_result_def']='<p>Le résumé compte les jonctions qui ont satisfait toutes les vérifications, les jonctions qui ont échoué au débit d\'incendie et les jonctions qui ont affecté le reste du système. Le tableau liste, pour chaque jonction testée, la <strong>Pression statique</strong> avant tout prélèvement de débit d\'incendie, le <strong>Débit requis</strong>, la <strong>Pression au débit requis</strong>, le <strong>Débit disponible</strong>, la <strong>Résiduelle maintenue</strong>, le <strong>Pire effet</strong> et la <strong>Limite de conception</strong> de la vérification de conception, le nombre de <strong>Calculs</strong>, c\'est-à-dire le nombre de résolutions du réseau entier, et les <strong>Modes de défaillance</strong>. Une cellule sans nombre affiche un tiret, jamais un zéro. Une jonction qui n\'a pas pu être résolue affiche sa raison à la place des nombres. Le tableau imprime au plus 200 jonctions et indique combien il n\'en a pas imprimé.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Anneaux, Arrêter, et une seule analyse à la fois';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Après un calcul, le cercle de chaque jonction testée est entouré sur la carte selon son résultat, et les contours diffèrent par le motif de tirets autant que par la couleur. Choisissez <strong>Jonctions sélectionnées</strong> pour ne tester que les jonctions sélectionnées sur la carte ; tout le reste de ce qui est sélectionné est compté et non testé. <strong>Arrêter</strong> met fin à un calcul et conserve les jonctions déjà terminées. Une seule des analyses de débit d\'incendie, de criticité et de mise à l\'échelle des demandes s\'exécute à la fois.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Ouvrez l\'exemple Net1, choisissez <strong>Eau</strong>, <strong>Analyser</strong>, <strong>Débit d\'incendie…</strong>, et cliquez sur <strong>Lancer</strong> avec la boîte telle qu\'elle s\'ouvre. Le pas de temps est 0:00, et le calcul résout le réseau entier 135 fois. Huit des neuf jonctions satisfont toutes les vérifications. La jonction N32 échoue au débit d\'incendie : sa pression statique est de 111 psi, il ne reste que 1.19 psi au débit requis de 1000 gpm, et son débit disponible est de 892 gpm. La jonction N31 peut fournir 1339 gpm, et la jonction N12 plus de 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Débit disponible';
 $ec_lang['lpn_ff_col_required']='Débit requis';
 $ec_lang['lpn_ff_col_residual']='Résiduelle maintenue';
 $ec_lang['lpn_ff_col_atrequired']='Pression au débit requis';
-$ec_lang['lpn_ff_col_affected']='Pire effet';
 $ec_lang['lpn_ff_col_limit']='Limite de conception';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Échec en statique, donc non vérifié';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Modes de défaillance';
 $ec_lang['lpn_ff_mode_fire']='Incendie';
 $ec_lang['lpn_ff_mode_design']='Conception';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Une colonne marquée {mark} affiche l
 $ec_lang['lpn_scnres_failed']='{scenario} n\'a pas pu être résolu ; ses colonnes sont donc vides. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Le signe d\'un débit est le signe de sens interne du solveur. Il ne sert à rien en dehors du solveur, sauf à montrer ici si un débit a changé de sens d\'un scénario à l\'autre.';
 $ec_lang['lpn_scnres_stale']='Recalculer est désactivé ; les résultats de la carte et du volet Tableaux proviennent donc d\'une résolution antérieure. Les colonnes de {scenario} ici sont résolues à partir des données d\'entrée actuelles et peuvent en différer.';
-$ec_lang['lpn_report_copy_html']='Copier le HTML';
 $ec_lang['lpn_demand_cats']='Catégories de demande';
 $ec_lang['lpn_demand_total_tip']='Le total des demandes de base de toutes les catégories de demande de cette jonction. Pour modifier une catégorie, ouvrez la boîte Catégories de demande.';
 $ec_lang['lpn_when']='Pas de rapport testé';

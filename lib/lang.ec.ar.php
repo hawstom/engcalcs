@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>عند عرض 640 px أو أقل، يكو
 $ec_lang['lpn_guide_ff_asks_term']='ما يُسأل عن كل ملتقى';
 $ec_lang['lpn_guide_ff_asks_def']='<p>يخضع كل ملتقى مختبَر لاختبارين، على نسخة من الشبكة عند الخطوة الزمنية الظاهرة وفي السيناريو المفتوح. يسأل الأول كم تدفقاً يستطيع الملتقى تسليمه وهو يحافظ على الضغط المتبقي. يُسحب تدفق عند الملتقى، وتضيّقه حلول متكررة، حتى حد أقصى يساوي 10000 gpm. ويُبلَّغ عن الملتقى الذي ما زال يحافظ على الضغط المتبقي عند الحد الأقصى بأنه يسلّم أكثر من الحد الأقصى. أما الاختبار الثاني، فحص التصميم، فيسحب التدفق المطلوب عند الملتقى ويسأل هل ينخفض أي ملتقى آخر في نطاقه دون <strong>أدنى ضغط مسموح به في النظام</strong>، أو يجري أي أنبوب في نطاقه فوق <strong>أقصى سرعة مسموح بها</strong>. ولا يُجرى فحص التصميم حين يكون نطاقه <strong>لا شيء</strong>.</p><p>الملتقى الذي له خاصية <strong>تدفق الحريق المطلوب</strong> الخاصة به يُختبر بتلك القيمة، وكل ملتقى آخر بالقيمة في المربع.</p>';
 $ec_lang['lpn_guide_ff_result_term']='قراءة النتائج';
-$ec_lang['lpn_guide_ff_result_def']='<p>يعدّ الملخص الملتقيات التي اجتازت كل الفحوص والملتقيات التي أخفقت في تدفق الحريق والملتقيات التي أثرت في بقية النظام. ويدرج الجدول، لكل ملتقى مختبَر، <strong>الضغط الساكن</strong> قبل سحب أي تدفق حريق، و<strong>التدفق المطلوب</strong>، و<strong>الضغط عند المطلوب</strong>، و<strong>التدفق المتاح</strong>، و<strong>المتبقي المحفوظ</strong>، و<strong>أسوأ أثر</strong> و<strong>حد التصميم</strong> لفحص التصميم، وعدد <strong>الحلول</strong>، وهو عدد حلول الشبكة كلها، و<strong>أنماط الفشل</strong>. والخلية التي لا رقم فيها تعرض شرطة، لا صفراً. والملتقى الذي تعذّر حلّه يعرض سببه بدلاً من الأرقام. ويطبع الجدول 200 ملتقى على الأكثر ويذكر كم لم يطبع.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='الحلقات وإيقاف وتحليل واحد في كل مرة';
 $ec_lang['lpn_guide_ff_marks_def']='<p>بعد التشغيل، يُحدَّد محيط دائرة كل ملتقى مختبَر على الخريطة حسب نتيجته، وتختلف المحيطات في نمط التقطيع كما في اللون. اختر <strong>الملتقيات المحددة</strong> لاختبار الملتقيات المحددة على الخريطة وحدها؛ وكل ما عداها مما هو محدد يُعدّ ولا يُختبر. ويُنهي <strong>إيقاف</strong> التشغيل ويبقي الملتقيات التي انتهت. ولا يعمل إلا واحد من تحليلات تدفق الحريق والأهمية الحرجة وتحجيم الطلب في كل مرة.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>افتح المثال Net1، واختر <strong>المياه</strong>، <strong>تحليل</strong>، <strong>تحليل تدفق الحريق…</strong>، وانقر <strong>تشغيل</strong> والمربع كما فُتح. الخطوة الزمنية 0:00، ويحل التشغيل الشبكة كلها 135 مرة. تجتاز ثمانية من الملتقيات التسعة كل الفحوص. ويخفق الملتقى N32 في تدفق الحريق: ضغطه الساكن 111 psi، ولا يتبقى إلا 1.19 psi عند 1000 gpm المطلوبة، وتدفقه المتاح 892 gpm. ويستطيع الملتقى N31 تسليم 1339 gpm، والملتقى N12 أكثر من 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='التدفق المتاح';
 $ec_lang['lpn_ff_col_required']='التدفق المطلوب';
 $ec_lang['lpn_ff_col_residual']='المتبقي المحفوظ';
 $ec_lang['lpn_ff_col_atrequired']='الضغط عند المطلوب';
-$ec_lang['lpn_ff_col_affected']='أسوأ أثر';
 $ec_lang['lpn_ff_col_limit']='حد التصميم';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='فشل الضغط الساكن، فلم يُف
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='أنماط الفشل';
 $ec_lang['lpn_ff_mode_fire']='الحريق';
 $ec_lang['lpn_ff_mode_design']='التصميم';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='يعرض العمود المعلَّ�
 $ec_lang['lpn_scnres_failed']='تعذّر حل {scenario}، لذا أعمدته فارغة. {why}';
 $ec_lang['lpn_scnres_flow_tip']='إشارة التدفق هي إشارة الاتجاه الداخلية للحلّال. ولا فائدة منها خارج الحلّال إلا لتبيّن هنا هل تغيّر اتجاه تدفق بين السيناريوهات.';
 $ec_lang['lpn_scnres_stale']='إعادة الحساب متوقفة، لذا فنتائج الخريطة ولوحة الجداول من حل سابق. وأعمدة {scenario} هنا محلولة من المدخلات الحالية وقد تختلف عنها.';
-$ec_lang['lpn_report_copy_html']='نسخ HTML';
 $ec_lang['lpn_demand_cats']='فئات الطلب';
 $ec_lang['lpn_demand_total_tip']='مجموع الطلبات الأساسية لكل فئات الطلب عند هذا الملتقى. لتغيير فئة، افتح مربع فئات الطلب.';
 $ec_lang['lpn_when']='خطوة التقرير المختبَرة';

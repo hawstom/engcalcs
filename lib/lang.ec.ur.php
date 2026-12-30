@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>640 px یا اس سے تنگ پر، ڈا�
 $ec_lang['lpn_guide_ff_asks_term']='ہر جنکشن سے کیا پوچھا جاتا ہے';
 $ec_lang['lpn_guide_ff_asks_def']='<p>ہر آزمائے گئے جنکشن کے دو ٹیسٹ ہوتے ہیں، نیٹ ورک کی ایک کاپی پر، اسکرین پر دکھائے گئے ٹائم اسٹیپ پر اور کھلے ہوئے منظرنامے میں۔ پہلا پوچھتا ہے کہ جنکشن بقایا دباؤ برقرار رکھتے ہوئے کتنا بہاؤ دے سکتا ہے۔ جنکشن پر ایک بہاؤ نکالا جاتا ہے، اور بار بار حل اسے تنگ کرتے ہیں، 10000 gpm کے برابر بالائی حد تک۔ جو جنکشن بالائی حد پر بھی بقایا دباؤ برقرار رکھے اسے بالائی حد سے زیادہ بہاؤ دینے والا رپورٹ کیا جاتا ہے۔ دوسرا ٹیسٹ، ڈیزائن کی جانچ، جنکشن پر درکار بہاؤ نکالتا ہے اور پوچھتا ہے کہ کیا اس کی حد میں کوئی دوسرا جنکشن <strong>نظام میں اجازت شدہ کم ترین دباؤ</strong> سے نیچے آتا ہے، یا اس کی حد میں کوئی پائپ <strong>اجازت شدہ زیادہ سے زیادہ رفتار</strong> سے اوپر چلتا ہے۔ جب اس کی حد <strong>کوئی نہیں</strong> ہو تو ڈیزائن کی جانچ نہیں کی جاتی۔</p><p>جس جنکشن کی اپنی <strong>درکار فائر فلو</strong> خاصیت ہو اسے اسی قدر کے مقابل آزمایا جاتا ہے، اور ہر دوسرے جنکشن کو باکس کی قدر کے مقابل۔</p>';
 $ec_lang['lpn_guide_ff_result_term']='نتائج پڑھنا';
-$ec_lang['lpn_guide_ff_result_def']='<p>خلاصہ ان جنکشنز کو گنتا ہے جو تمام جانچوں میں پاس ہوئے، جو فائر فلو میں ناکام ہوئے، اور جنہوں نے باقی نظام کو متاثر کیا۔ جدول ہر آزمائے گئے جنکشن کے لیے درج کرتا ہے: کوئی فائر فلو نکالے جانے سے پہلے <strong>جامد دباؤ</strong>، <strong>درکار بہاؤ</strong>، <strong>درکار بہاؤ پر دباؤ</strong>، <strong>دستیاب بہاؤ</strong>، <strong>برقرار رکھا گیا بقایا دباؤ</strong>، ڈیزائن کی جانچ کا <strong>بدترین اثر</strong> اور <strong>ڈیزائن حد</strong>، <strong>حل</strong> کی تعداد، جو پورے نیٹ ورک کے حلوں کی تعداد ہے، اور <strong>ناکامی کی اقسام</strong>۔ جس خانے میں عدد نہ ہو وہ ڈیش دکھاتا ہے، کبھی صفر نہیں۔ جو جنکشن حل نہ ہو سکا وہ اعداد کی جگہ اپنی وجہ دکھاتا ہے۔ جدول زیادہ سے زیادہ 200 جنکشنز چھاپتا ہے اور بتاتا ہے کہ کتنے نہیں چھاپے۔</p>';
 $ec_lang['lpn_guide_ff_marks_term']='حلقے، روکیں، اور ایک وقت میں ایک تجزیہ';
 $ec_lang['lpn_guide_ff_marks_def']='<p>رن کے بعد، ہر آزمائے گئے جنکشن کے دائرے کا خاکہ نقشے پر اس کے نتیجے کے مطابق بنتا ہے، اور خاکے رنگ کے ساتھ ڈیش کے نمونے میں بھی مختلف ہوتے ہیں۔ صرف نقشے پر منتخب جنکشنز کو آزمانے کے لیے <strong>منتخب جنکشنز</strong> چنیں؛ جو کچھ اور منتخب ہو اسے گنا جاتا ہے اور آزمایا نہیں جاتا۔ <strong>روکیں</strong> رن ختم کرتا ہے اور مکمل ہو چکے جنکشنز کو رکھتا ہے۔ فائر فلو، نازکی، اور اسکیلنگ طلب کے تجزیوں میں سے ایک وقت میں صرف ایک چلتا ہے۔</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Net1 کی مثال کھولیں، <strong>پانی</strong>، <strong>تجزیہ</strong>، <strong>فائر فلو تجزیہ…</strong> چنیں، اور باکس جیسے کھلا ہے ویسے ہی <strong>چلائیں</strong> پر کلک کریں۔ ٹائم اسٹیپ 0:00 ہے، اور رن پورے نیٹ ورک کو 135 بار حل کرتا ہے۔ نو میں سے آٹھ جنکشنز تمام جانچوں میں پاس ہوتے ہیں۔ جنکشن N32 فائر فلو میں ناکام ہوتا ہے: اس کا جامد دباؤ 111 psi ہے، درکار 1000 gpm پر صرف 1.19 psi باقی رہتا ہے، اور اس کا دستیاب بہاؤ 892 gpm ہے۔ جنکشن N31 1339 gpm دے سکتا ہے، اور جنکشن N12 10000 gpm سے زیادہ۔</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='دستیاب بہاؤ';
 $ec_lang['lpn_ff_col_required']='درکار بہاؤ';
 $ec_lang['lpn_ff_col_residual']='برقرار رکھا گیا بقایا دباؤ';
 $ec_lang['lpn_ff_col_atrequired']='درکار بہاؤ پر دباؤ';
-$ec_lang['lpn_ff_col_affected']='بدترین اثر';
 $ec_lang['lpn_ff_col_limit']='ڈیزائن حد';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='جامد ناکام، اس لیے جانچا �
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='ناکامی کی اقسام';
 $ec_lang['lpn_ff_mode_fire']='فائر';
 $ec_lang['lpn_ff_mode_design']='ڈیزائن';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='جس کالم پر {mark} کا نشا
 $ec_lang['lpn_scnres_failed']='{scenario} حل نہیں ہو سکا، اس لیے اس کے کالم خالی ہیں۔ {why}';
 $ec_lang['lpn_scnres_flow_tip']='بہاؤ کی علامت سولور کی اندرونی سمت کی علامت ہے۔ سولور کے باہر اس کا کوئی استعمال نہیں، سوائے اس کے کہ یہاں دکھائے کہ منظرناموں کے درمیان بہاؤ کی سمت بدلی یا نہیں۔';
 $ec_lang['lpn_scnres_stale']='خود بخود دوبارہ حل بند ہے، اس لیے نقشے اور جدولوں کے پینل کے نتائج پہلے کے حل کے ہیں۔ یہاں {scenario} کے کالم موجودہ ان پٹ سے حل کیے گئے ہیں اور ان سے مختلف ہو سکتے ہیں۔';
-$ec_lang['lpn_report_copy_html']='HTML کاپی کریں';
 $ec_lang['lpn_demand_cats']='طلب کے زمرے';
 $ec_lang['lpn_demand_total_tip']='اس جنکشن کے تمام طلب کے زمروں کی بنیادی طلب کا کل۔ کسی زمرے کو بدلنے کے لیے طلب کے زمرے کا باکس کھولیں۔';
 $ec_lang['lpn_when']='آزمایا جانے والا رپورٹنگ مرحلہ';

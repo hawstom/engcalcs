@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>宽度为 640 px 或更窄时，停靠的
 $ec_lang['lpn_guide_ff_asks_term']='对每个节点提出什么要求';
 $ec_lang['lpn_guide_ff_asks_def']='<p>每个被测试的节点要经过两项测试，在管网的副本上，按屏幕上的时间步并在打开的方案中进行。第一项测试问：节点在维持余压的同时能输出多少流量。在节点处抽取一个流量，并反复求解来缩小范围，上限为 10000 gpm。在上限处仍能维持余压的节点，报告为输出流量超过上限。第二项测试即设计校核，在节点处抽取所需流量，并检查其范围内是否有其他节点低于“<strong>系统允许的最低压力</strong>”，或其范围内是否有管道的流速高于“<strong>允许的最高流速</strong>”。当范围为“<strong>无</strong>”时，不进行设计校核。</p><p>具有自己“<strong>所需消防流量</strong>”属性的节点，按该值测试；其他每个节点则按框中的值测试。</p>';
 $ec_lang['lpn_guide_ff_result_term']='阅读结果';
-$ec_lang['lpn_guide_ff_result_def']='<p>摘要统计通过所有校核的节点数、消防流量不合格的节点数，以及影响系统其余部分的节点数。表格为每个被测试的节点列出：抽取任何消防流量之前的<strong>静态压力</strong>、<strong>所需流量</strong>、<strong>所需流量下的压力</strong>、<strong>可提供流量</strong>、<strong>实际余压</strong>、设计校核的<strong>最严重影响</strong>和<strong>设计限值</strong>、<strong>求解次数</strong>（即对整个管网的求解次数）以及<strong>失败方式</strong>。没有数字的单元格显示短横线，绝不显示零。无法求解的节点以原因代替数字。表格最多打印 200 个节点，并说明有多少个未打印。</p>';
 $ec_lang['lpn_guide_ff_marks_term']='圆环、停止，以及一次只做一项分析';
 $ec_lang['lpn_guide_ff_marks_def']='<p>运行之后，每个被测试节点的圆圈会按其结果在地图上勾出轮廓，轮廓除颜色外，虚线样式也不相同。选择“<strong>所选节点</strong>”只测试在地图上选中的节点；所选的其他任何内容会被计数，但不被测试。“<strong>停止</strong>”结束运行，并保留已经完成的节点。消防流量、关键性和需水量缩放三项分析一次只能运行一项。</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>打开 Net1 示例，选择“<strong>水务</strong>”、“<strong>分析</strong>”、“<strong>消防流量分析…</strong>”，保持框打开时的原样点击“<strong>运行</strong>”。时间步为 0:00，该运行对整个管网求解 135 次。九个节点中有八个通过所有校核。节点 N32 的消防流量不合格：其静态压力为 111 psi，在所需的 1000 gpm 时仅剩 1.19 psi，可用流量为 892 gpm。节点 N31 可输出 1339 gpm，节点 N12 可输出超过 10000 gpm。</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='可提供流量';
 $ec_lang['lpn_ff_col_required']='所需流量';
 $ec_lang['lpn_ff_col_residual']='实际余压';
 $ec_lang['lpn_ff_col_atrequired']='所需流量下的压力';
-$ec_lang['lpn_ff_col_affected']='最严重影响';
 $ec_lang['lpn_ff_col_limit']='设计限值';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='静态压力未达标，因此未检查';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='失败方式';
 $ec_lang['lpn_ff_mode_fire']='消防';
 $ec_lang['lpn_ff_mode_design']='设计';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='标有 {mark} 的列，显示求解�
 $ec_lang['lpn_scnres_failed']='{scenario} 无法求解，因此其各列为空白。{why}';
 $ec_lang['lpn_scnres_flow_tip']='流量的符号是求解器内部的方向符号，在求解器之外没有用处，只是在此处显示某个流量的方向在各方案之间是否发生了变化。';
 $ec_lang['lpn_scnres_stale']='“自动重新计算”已关闭，因此地图和“表格”窗格中的结果来自较早的一次求解。此处 {scenario} 的各列是按当前输入求解的，可能与它们不同。';
-$ec_lang['lpn_report_copy_html']='复制 HTML';
 $ec_lang['lpn_demand_cats']='需水类别';
 $ec_lang['lpn_demand_total_tip']='此节点所有需水类别的基本需水量之和。要更改某个类别，请打开“需水类别”框。';
 $ec_lang['lpn_when']='测试的报告时间步';

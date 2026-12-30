@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>640 px veya daha darda yerleştirilmiş b
 $ec_lang['lpn_guide_ff_asks_term']='Her düğümden ne istenir';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Sınanan her düğüm, şebekenin ekrandaki zaman adımında ve açık senaryodaki bir kopyası üzerinde iki sınav alır. Birincisi, düğümün kalıntı basıncı korurken ne kadar debi verebileceğini sorar. Düğümden bir debi çekilir ve tekrarlanan çözümler onu daraltır; üst sınır 10000 gpm\'e eşittir. Üst sınırda hâlâ kalıntı basıncı koruyan bir düğüm, üst sınırdan fazlasını verdiği şeklinde bildirilir. İkinci sınav, tasarım denetimi, düğümden gereken debiyi çeker ve kapsamındaki başka bir düğümün <strong>İzin verilen en düşük sistem basıncının</strong> altına düşüp düşmediğini ya da kapsamındaki herhangi bir borunun <strong>İzin verilen en yüksek hızın</strong> üstünde çalışıp çalışmadığını sorar. Kapsamı <strong>Yok</strong> olduğunda tasarım denetimi yapılmaz.</p><p>Kendi <strong>Gereken yangın debisi</strong> özelliği olan bir düğüm bu değere göre, diğer her düğüm ise kutudaki değere göre sınanır.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Sonuçları okuma';
-$ec_lang['lpn_guide_ff_result_def']='<p>Özet, tüm denetimleri geçen düğümleri, yangın debisinde başarısız olan düğümleri ve sistemin geri kalanını etkileyen düğümleri sayar. Tablo, sınanan her düğüm için şunları listeler: herhangi bir yangın debisi çekilmeden önceki <strong>Statik basınç</strong>, <strong>Gereken debi</strong>, <strong>Gereken debideki basınç</strong>, <strong>Mevcut debi</strong>, <strong>Korunan kalıntı</strong>, tasarım denetiminin <strong>En kötü etkisi</strong> ve <strong>Tasarım sınırı</strong>, tüm şebekenin çözüm sayısı olan <strong>Çözümler</strong> sayısı ve <strong>Başarısızlık türleri</strong>. Sayısı olmayan bir hücre asla sıfır değil, tire gösterir. Çözülemeyen bir düğüm, sayıların yerinde nedenini gösterir. Tablo en fazla 200 düğüm yazdırır ve kaçını yazdırmadığını bildirir.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Halkalar, Durdur ve aynı anda tek bir analiz';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Bir çalıştırmadan sonra, sınanan her düğümün çemberi haritada sonucuna göre dış çizgiyle çevrilir ve çizgiler renkte olduğu kadar kesik deseninde de farklıdır. Yalnızca haritada seçili düğümleri sınamak için <strong>Seçili düğümler</strong>\'i seçin; seçili olan başka her şey sayılır ve sınanmaz. <strong>Durdur</strong> bir çalıştırmayı bitirir ve tamamlanmış düğümleri korur. Yangın debisi, kritiklik ve talep ölçekleme analizlerinden yalnızca biri aynı anda çalışır.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Net1 örneğini açın, <strong>Su</strong>, <strong>Analiz</strong>, <strong>Yangın debisi analizi…</strong> öğesini seçin ve kutu açıldığı gibi <strong>Çalıştır</strong>\'a tıklayın. Zaman adımı 0:00\'dır ve çalıştırma tüm şebekeyi 135 kez çözer. Dokuz düğümün sekizi tüm denetimleri geçer. N32 düğümü yangın debisinde başarısız olur: statik basıncı 111 psi\'dir, gereken 1000 gpm\'de yalnızca 1,19 psi kalır ve mevcut debisi 892 gpm\'dir. N31 düğümü 1339 gpm verebilir, N12 düğümü ise 10000 gpm\'den fazla.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Mevcut debi';
 $ec_lang['lpn_ff_col_required']='Gereken debi';
 $ec_lang['lpn_ff_col_residual']='Korunan kalıntı';
 $ec_lang['lpn_ff_col_atrequired']='Gereken debideki basınç';
-$ec_lang['lpn_ff_col_affected']='En kötü etki';
 $ec_lang['lpn_ff_col_limit']='Tasarım sınırı';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statik başarısız oldu, bu yüzden kontrol e
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Başarısızlık türleri';
 $ec_lang['lpn_ff_mode_fire']='Yangın';
 $ec_lang['lpn_ff_mode_design']='Tasarım';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='{mark} ile işaretlenen bir sütun, �
 $ec_lang['lpn_scnres_failed']='{scenario} çözülemedi; bu yüzden sütunları boştur. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Bir debinin işareti çözücünün iç yön işaretidir. Çözücünün dışında, bir debinin senaryolar arasında yön değiştirip değiştirmediğini burada göstermek dışında hiçbir işe yaramaz.';
 $ec_lang['lpn_scnres_stale']='Yeniden hesaplama kapalı; bu yüzden haritadaki ve Tablolar panelindeki sonuçlar daha önceki bir çözümden. Buradaki {scenario} sütunları geçerli girdilerden çözülür ve onlardan farklı olabilir.';
-$ec_lang['lpn_report_copy_html']='HTML\'yi kopyala';
 $ec_lang['lpn_demand_cats']='Talep: kategoriler';
 $ec_lang['lpn_demand_total_tip']='Bu düğümdeki tüm talep kategorilerinin baz taleplerinin toplamı. Bir kategoriyi değiştirmek için Kategoriler: talep kutusunu açın.';
 $ec_lang['lpn_when']='Sınanan raporlama adımı';

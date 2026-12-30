@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Con 640 px o menos de ancho, un cuadro ac
 $ec_lang['lpn_guide_ff_asks_term']='Qué se pide de cada nudo';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Cada nudo probado se somete a dos pruebas, sobre una copia de la red en el paso de tiempo que está en pantalla y en el escenario abierto. La primera pregunta cuánto caudal puede entregar el nudo mientras mantiene la presión residual. Se extrae un caudal en el nudo, y cálculos repetidos lo van acotando, hasta un tope igual a 10000 gpm. Un nudo que aún mantiene la presión residual en el tope se informa como que entrega más que el tope. La segunda prueba, la verificación de diseño, extrae el caudal requerido en el nudo y pregunta si algún otro nudo de su alcance cae por debajo de la <strong>Presión mínima permitida en el sistema</strong>, o si alguna tubería de su alcance supera la <strong>Velocidad máxima permitida</strong>. La verificación de diseño no se hace cuando su alcance es <strong>Ninguno</strong>.</p><p>Un nudo con su propia propiedad <strong>Caudal contra incendios requerido</strong> se prueba con ese valor, y todos los demás nudos con el valor del cuadro.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Cómo leer los resultados';
-$ec_lang['lpn_guide_ff_result_def']='<p>El resumen cuenta los nudos que pasaron todas las verificaciones, los nudos que no cumplieron el caudal contra incendios y los nudos que afectaron al resto del sistema. La tabla enumera, para cada nudo probado, la <strong>Presión estática</strong> antes de extraer cualquier caudal contra incendios, el <strong>Caudal requerido</strong>, la <strong>Presión al caudal requerido</strong>, el <strong>Caudal disponible</strong>, la <strong>Residual mantenida</strong>, el <strong>Peor efecto</strong> y el <strong>Límite de diseño</strong> de la verificación de diseño, el número de <strong>Cálculos</strong>, que es el número de resoluciones de toda la red, y los <strong>Modos de falla</strong>. Una celda sin número muestra un guion, nunca un cero. Un nudo que no se pudo resolver muestra su motivo en lugar de números. La tabla imprime como máximo 200 nudos e indica cuántos no imprimió.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Anillos, Detener y un análisis a la vez';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Después de un cálculo, el círculo de cada nudo probado se delinea en el mapa según su resultado, y los contornos difieren en el patrón de trazos además del color. Elija <strong>Nudos seleccionados</strong> para probar solo los nudos seleccionados en el mapa; todo lo demás que esté seleccionado se cuenta y no se prueba. <strong>Detener</strong> termina un cálculo y conserva los nudos ya terminados. Solo uno de los análisis de caudal contra incendios, criticidad y escalado de demanda se ejecuta a la vez.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Abra el ejemplo Net1, elija <strong>Agua</strong>, <strong>Analizar</strong>, <strong>Caudal contra incendios…</strong> y haga clic en <strong>Ejecutar</strong> con el cuadro tal como se abre. El paso de tiempo es 0:00, y la ejecución resuelve toda la red 135 veces. Ocho de los nueve nudos pasan todas las verificaciones. El nudo N32 no cumple el caudal contra incendios: su presión estática es de 111 psi, queda solo 1.19 psi con los 1000 gpm requeridos, y su caudal disponible es de 892 gpm. El nudo N31 puede entregar 1339 gpm, y el nudo N12 más de 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Caudal disponible';
 $ec_lang['lpn_ff_col_required']='Caudal requerido';
 $ec_lang['lpn_ff_col_residual']='Residual mantenida';
 $ec_lang['lpn_ff_col_atrequired']='Presión al caudal requerido';
-$ec_lang['lpn_ff_col_affected']='Peor efecto';
 $ec_lang['lpn_ff_col_limit']='Límite de diseño';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Falló en estático, así que no se verificó'
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Modos de falla';
 $ec_lang['lpn_ff_mode_fire']='Incendio';
 $ec_lang['lpn_ff_mode_design']='Diseño';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Una columna marcada con {mark} muestr
 $ec_lang['lpn_scnres_failed']='No se pudo resolver {scenario}, por lo que sus columnas están en blanco. {why}';
 $ec_lang['lpn_scnres_flow_tip']='El signo de un caudal es el signo de dirección interno del solucionador. No tiene uso fuera del solucionador, salvo mostrar aquí si un caudal cambió de dirección entre escenarios.';
 $ec_lang['lpn_scnres_stale']='Recalcular está desactivado, por lo que los resultados del mapa y del panel Tablas son de un cálculo anterior. Las columnas de {scenario} que se muestran aquí se resuelven con los datos de entrada actuales y pueden diferir de ellos.';
-$ec_lang['lpn_report_copy_html']='Copiar HTML';
 $ec_lang['lpn_demand_cats']='Categorías de demanda';
 $ec_lang['lpn_demand_total_tip']='El total de las demandas base de todas las categorías de demanda de este nudo. Para cambiar una categoría, abra el cuadro Categorías de demanda.';
 $ec_lang['lpn_when']='Paso de informe probado';

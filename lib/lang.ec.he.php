@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>ברוחב של 640 px או פחות, ת�
 $ec_lang['lpn_guide_ff_asks_term']='מה נשאל לגבי כל צומת';
 $ec_lang['lpn_guide_ff_asks_def']='<p>כל צומת שנבדק מקבל שתי בדיקות, על עותק של הרשת בצעד הזמן שעל המסך ובתרחיש הפתוח. הראשונה שואלת כמה ספיקה הצומת יכול לספק תוך שהוא שומר על הלחץ השארי. ספיקה נמשכת בצומת, ופתרונות חוזרים מצמצמים אותה, עד תקרה השווה ל-10000 gpm. צומת ששומר עדיין על הלחץ השארי בתקרה מדווח כמספק יותר מהתקרה. הבדיקה השנייה, בדיקת התכן, מושכת את הספיקה הנדרשת בצומת ושואלת אם צומת אחר בתחום שלו יורד מתחת לערך <strong>הלחץ הנמוך ביותר המותר במערכת</strong>, או אם צינור בתחום שלו פועל מעל <strong>המהירות הגבוהה ביותר המותרת</strong>. בדיקת התכן אינה נעשית כשהתחום שלה הוא <strong>ללא</strong>.</p><p>צומת עם מאפיין <strong>ספיקת כיבוי אש נדרשת</strong> משלו נבדק מול הערך הזה, וכל צומת אחר מול הערך שבתיבה.</p>';
 $ec_lang['lpn_guide_ff_result_term']='קריאת התוצאות';
-$ec_lang['lpn_guide_ff_result_def']='<p>הסיכום סופר את הצמתים שעברו את כל הבדיקות, את הצמתים שנכשלו בספיקת כיבוי האש ואת הצמתים שהשפיעו על שאר המערכת. הטבלה מפרטת, לכל צומת שנבדק, את <strong>לחץ סטטי</strong> לפני שנמשכת ספיקת כיבוי אש, <strong>ספיקה נדרשת</strong>, <strong>לחץ בספיקה הנדרשת</strong>, <strong>ספיקה זמינה</strong>, <strong>שארי מוחזק</strong>, <strong>ההשפעה הגרועה ביותר</strong> ו<strong>מגבלת תכן</strong> של בדיקת התכן, <strong>הרצות</strong>, שהוא מספר הפתרונות של הרשת כולה, ו<strong>אופני כשל</strong>. תא ללא מספר מציג מקף, אף פעם לא אפס. צומת שלא ניתן היה לפתור מציג את הסיבה במקום מספרים. הטבלה מדפיסה לכל היותר 200 צמתים ומציינת כמה לא הודפסו.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='טבעות, עצירה וניתוח אחד בכל פעם';
 $ec_lang['lpn_guide_ff_marks_def']='<p>לאחר הרצה, העיגול של כל צומת שנבדק מוקף במפה לפי התוצאה שלו, וקווי המתאר נבדלים בדגם הקו ולא רק בצבע. בחרו <strong>צמתי החיבור שנבחרו</strong> כדי לבדוק רק את הצמתים שנבחרו במפה; כל דבר אחר שנבחר נספר ואינו נבדק. <strong>עצירה</strong> מסיימת הרצה ושומרת את הצמתים שכבר הסתיימו. רק אחד מניתוח ספיקת כיבוי האש, ניתוח הקריטיות וקנה המידה לדרישות רץ בכל פעם.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>פתחו את הדוגמה Net1, בחרו <strong>מים</strong>, <strong>ניתוח</strong>, <strong>ניתוח ספיקת כיבוי אש…</strong> ולחצו <strong>הרצה</strong> כשהתיבה כפי שנפתחה. צעד הזמן הוא 0:00, והריצה פותרת את הרשת כולה 135 פעמים. שמונה מתשעת הצמתים עוברים את כל הבדיקות. צומת N32 נכשל בספיקת כיבוי האש: הלחץ הסטטי שלו הוא 111 psi, נותרו רק 1.19 psi בספיקה הנדרשת של 1000 gpm, והספיקה הזמינה שלו היא 892 gpm. צומת N31 יכול לספק 1339 gpm, וצומת N12 יותר מ-10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='ספיקה זמינה';
 $ec_lang['lpn_ff_col_required']='ספיקה נדרשת';
 $ec_lang['lpn_ff_col_residual']='שארי מוחזק';
 $ec_lang['lpn_ff_col_atrequired']='לחץ בספיקה הנדרשת';
-$ec_lang['lpn_ff_col_affected']='ההשפעה הגרועה ביותר';
 $ec_lang['lpn_ff_col_limit']='מגבלת תכן';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='לחץ סטטי נכשל, ולכן לא נבד
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='אופני כשל';
 $ec_lang['lpn_ff_mode_fire']='אש';
 $ec_lang['lpn_ff_mode_design']='תכן';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='עמודה המסומנת {mark} מצ
 $ec_lang['lpn_scnres_failed']='התרחיש {scenario} לא היה ניתן לפתרון, ולכן העמודות שלו ריקות. {why}';
 $ec_lang['lpn_scnres_flow_tip']='סימן הספיקה הוא סימן הכיוון הפנימי של הפותר. אין לו שימוש מחוץ לפותר, פרט להצגה כאן אם ספיקה שינתה כיוון בין תרחישים.';
 $ec_lang['lpn_scnres_stale']='חישוב מחדש כבוי, ולכן התוצאות במפה ובחלונית הטבלאות הן מפתרון קודם. העמודות של {scenario} כאן נפתרו מהקלטים הנוכחיים ועשויות להיות שונות מהן.';
-$ec_lang['lpn_report_copy_html']='העתקת HTML';
 $ec_lang['lpn_demand_cats']='קטגוריות דרישה';
 $ec_lang['lpn_demand_total_tip']='סכום הדרישות הבסיסיות של כל קטגוריות הדרישה בצומת הזה. כדי לשנות קטגוריה, פתחו את התיבה קטגוריות דרישה.';
 $ec_lang['lpn_when']='צעד הדיווח הנבדק';

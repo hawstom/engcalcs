@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>در 640 px یا باریک‌تر، جع
 $ec_lang['lpn_guide_ff_asks_term']='آنچه از هر گره پرسیده می‌شود';
 $ec_lang['lpn_guide_ff_asks_def']='<p>هر گره آزمایش‌شده دو آزمون می‌گیرد، روی یک نسخه از شبکه در گام زمانی روی صفحه و در سناریوی باز. نخستین می‌پرسد گره در حالی که فشار باقی‌مانده را نگه می‌دارد چه دبی‌ای می‌تواند تحویل دهد. دبی‌ای در گره کشیده می‌شود، و حل‌های مکرر آن را محدود می‌کنند، تا سقفی برابر با 10000 gpm. گرهی که در سقف هنوز فشار باقی‌مانده را نگه می‌دارد به‌عنوان تحویل‌دهندهٔ بیش از سقف گزارش می‌شود. آزمون دوم، بررسی طراحی، دبی موردنیاز را در گره می‌کشد و می‌پرسد آیا گره دیگری در حوزهٔ آن زیر <strong>کمترین فشار مجاز در سامانه</strong> می‌افتد، یا لوله‌ای در حوزهٔ آن بالاتر از <strong>بیشترین سرعت مجاز</strong> کار می‌کند. وقتی حوزهٔ آن <strong>هیچ</strong> است بررسی طراحی انجام نمی‌شود.</p><p>گرهی که ویژگی <strong>جریان آتش‌نشانی موردنیاز</strong> خود را دارد در برابر آن مقدار آزمایش می‌شود، و هر گره دیگر در برابر مقدار موجود در جعبه.</p>';
 $ec_lang['lpn_guide_ff_result_term']='خواندن نتیجه‌ها';
-$ec_lang['lpn_guide_ff_result_def']='<p>خلاصه گره‌هایی را که همهٔ بررسی‌ها را گذراندند، گره‌هایی را که در جریان آتش‌نشانی رد شدند، و گره‌هایی را که بر بقیهٔ سامانه اثر گذاشتند می‌شمارد. جدول برای هر گره آزمایش‌شده فهرست می‌کند <strong>فشار استاتیک</strong> پیش از کشیده شدن هر جریان آتش‌نشانی، <strong>دبی موردنیاز</strong>، <strong>فشار در دبی موردنیاز</strong>، <strong>دبی موجود</strong>، <strong>باقی‌ماندهٔ نگه‌داشته</strong>، <strong>بدترین اثر</strong> و <strong>حد طراحی</strong> بررسی طراحی، شمار <strong>اجراها</strong> که شمار حل‌های کل شبکه است، و <strong>حالت‌های خرابی</strong>. سلول بدون عدد خط تیره نشان می‌دهد، هرگز صفر. گرهی که حل نشد دلیلش را به‌جای عددها نشان می‌دهد. جدول حداکثر 200 گره را چاپ می‌کند و می‌گوید چند گره را چاپ نکرد.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='حلقه‌ها، توقف، و یک تحلیل در هر زمان';
 $ec_lang['lpn_guide_ff_marks_def']='<p>پس از یک اجرا، دایرهٔ هر گره آزمایش‌شده روی نقشه بر حسب نتیجه‌اش دورگیری می‌شود، و دورگیری‌ها در الگوی خط‌چین و نیز در رنگ فرق دارند. <strong>گره‌های انتخاب‌شده</strong> را انتخاب کنید تا فقط گره‌های انتخاب‌شده روی نقشه آزمایش شوند؛ هر چیز دیگر که انتخاب شده شمرده می‌شود و آزمایش نمی‌شود. <strong>توقف</strong> یک اجرا را پایان می‌دهد و گره‌هایی را که پیش‌تر تمام شده‌اند نگه می‌دارد. تنها یکی از تحلیل‌های جریان آتش‌نشانی، بحرانی بودن و مقیاس‌دهی مصرف در هر زمان اجرا می‌شود.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>مثال Net1 را باز کنید، <strong>آب</strong>، <strong>تحلیل</strong>، <strong>تحلیل جریان آتش‌نشانی…</strong> را انتخاب کنید، و با جعبه همان‌طور که باز می‌شود روی <strong>اجرا</strong> کلیک کنید. گام زمانی 0:00 است، و اجرا کل شبکه را 135 بار حل می‌کند. هشت گره از نه گره همهٔ بررسی‌ها را می‌گذرانند. گره N32 در جریان آتش‌نشانی رد می‌شود: فشار ایستای آن 111 psi است، در 1000 gpm موردنیاز فقط 1.19 psi می‌ماند، و دبی در دسترس آن 892 gpm است. گره N31 می‌تواند 1339 gpm تحویل دهد، و گره N12 بیش از 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='دبی موجود';
 $ec_lang['lpn_ff_col_required']='دبی موردنیاز';
 $ec_lang['lpn_ff_col_residual']='باقی‌ماندهٔ نگه‌داشته';
 $ec_lang['lpn_ff_col_atrequired']='فشار در دبی موردنیاز';
-$ec_lang['lpn_ff_col_affected']='بدترین اثر';
 $ec_lang['lpn_ff_col_limit']='حد طراحی';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='استاتیک رد شد، پس بررسی ن�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='حالت‌های خرابی';
 $ec_lang['lpn_ff_mode_fire']='آتش‌نشانی';
 $ec_lang['lpn_ff_mode_design']='طراحی';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='ستونی که با {mark} نشان�
 $ec_lang['lpn_scnres_failed']='{scenario} حل نشد، پس ستون‌هایش خالی است. {why}';
 $ec_lang['lpn_scnres_flow_tip']='علامت یک دبی علامت جهت درونی حل‌کننده است. بیرون از حل‌کننده فقط برای نشان دادن در اینجا به کار می‌آید که آیا دبی میان سناریوها جهتش را عوض کرده است یا نه.';
 $ec_lang['lpn_scnres_stale']='محاسبهٔ خودکار خاموش است، پس نتیجه‌های روی نقشه و در پنل جدول‌ها از حل پیشین‌اند. ستون‌های {scenario} در اینجا از ورودی‌های کنونی حل شده‌اند و ممکن است با آن‌ها فرق داشته باشند.';
-$ec_lang['lpn_report_copy_html']='کپی HTML';
 $ec_lang['lpn_demand_cats']='مصرف: دسته‌ها';
 $ec_lang['lpn_demand_total_tip']='مجموع مصرف‌های پایهٔ همهٔ دسته‌های مصرف در این گره. برای تغییر یک دسته، جعبهٔ مصرف: دسته‌ها را باز کنید.';
 $ec_lang['lpn_when']='گام گزارش آزمایش‌شده';

@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>Pada lebar 640 px atau kurang, kotak yang
 $ec_lang['lpn_guide_ff_asks_term']='Apa yang diminta dari setiap simpul';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Setiap simpul yang diuji menjalani dua pengujian, pada salinan jaringan pada langkah waktu di layar dan dalam skenario yang terbuka. Pengujian pertama menanyakan berapa debit yang dapat dialirkan simpul sambil mempertahankan tekanan sisa. Sebuah debit diambil pada simpul, dan penyelesaian berulang mempersempitnya, hingga batas atas sebesar 10000 gpm. Simpul yang masih mempertahankan tekanan sisa pada batas atas dilaporkan mengalirkan lebih dari batas atas itu. Pengujian kedua, pemeriksaan desain, mengambil debit yang diperlukan pada simpul dan menanyakan apakah simpul lain dalam cakupannya turun di bawah <strong>Tekanan sistem terendah yang diizinkan</strong>, atau pipa mana pun dalam cakupannya berjalan di atas <strong>Kecepatan tertinggi yang diizinkan</strong>. Pemeriksaan desain tidak dilakukan bila cakupannya <strong>Tidak ada</strong>.</p><p>Simpul dengan properti <strong>Debit kebakaran yang diperlukan</strong> sendiri diuji terhadap nilai itu, dan setiap simpul lain terhadap nilai di dalam kotak.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Membaca hasil';
-$ec_lang['lpn_guide_ff_result_def']='<p>Ringkasan menghitung simpul yang lolos semua pemeriksaan, simpul yang gagal memenuhi debit kebakaran, dan simpul yang memengaruhi sisa sistem. Tabel mendaftar, untuk setiap simpul yang diuji, <strong>Tekanan statis</strong> sebelum debit kebakaran apa pun diambil, <strong>Debit diperlukan</strong>, <strong>Tekanan pada debit diperlukan</strong>, <strong>Debit tersedia</strong>, <strong>Sisa dipertahankan</strong>, <strong>Dampak terburuk</strong> dan <strong>Batas desain</strong> dari pemeriksaan desain, jumlah <strong>Proses</strong>, yaitu jumlah penyelesaian seluruh jaringan, dan <strong>Modus kegagalan</strong>. Sel tanpa angka menampilkan tanda hubung, tidak pernah nol. Simpul yang tidak dapat diselesaikan menampilkan alasannya sebagai pengganti angka. Tabel mencetak paling banyak 200 simpul dan menyatakan berapa yang tidak dicetak.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Cincin, Berhenti, dan satu analisis pada satu waktu';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Setelah proses, lingkaran setiap simpul yang diuji diberi garis tepi di peta sesuai hasilnya, dan garis tepi itu berbeda pada pola garis putus-putus maupun warna. Pilih <strong>Simpul terpilih</strong> untuk menguji hanya simpul yang dipilih di peta; apa pun yang dipilih selain itu dihitung dan tidak diuji. <strong>Berhenti</strong> mengakhiri proses dan mempertahankan simpul yang sudah selesai. Hanya satu dari analisis debit kebakaran, kekritisan, dan penskalaan kebutuhan yang berjalan pada satu waktu.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Buka contoh Net1, pilih <strong>Air</strong>, <strong>Analisis</strong>, <strong>Analisis debit kebakaran…</strong>, dan klik <strong>Jalankan</strong> dengan kotak seperti saat terbuka. Langkah waktunya 0:00, dan proses menyelesaikan seluruh jaringan 135 kali. Delapan dari sembilan simpul lolos semua pemeriksaan. Simpul N32 gagal memenuhi debit kebakaran: tekanan statisnya 111 psi, hanya tersisa 1,19 psi pada 1000 gpm yang diperlukan, dan debit tersedianya 892 gpm. Simpul N31 dapat mengalirkan 1339 gpm, dan Simpul N12 lebih dari 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Debit tersedia';
 $ec_lang['lpn_ff_col_required']='Debit diperlukan';
 $ec_lang['lpn_ff_col_residual']='Sisa dipertahankan';
 $ec_lang['lpn_ff_col_atrequired']='Tekanan pada debit diperlukan';
-$ec_lang['lpn_ff_col_affected']='Dampak terburuk';
 $ec_lang['lpn_ff_col_limit']='Batas desain';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statis gagal, sehingga tidak diperiksa';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Modus kegagalan';
 $ec_lang['lpn_ff_mode_fire']='Kebakaran';
 $ec_lang['lpn_ff_mode_design']='Desain';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='Kolom yang ditandai {mark} menunjukka
 $ec_lang['lpn_scnres_failed']='{scenario} tidak dapat diselesaikan, sehingga kolomnya kosong. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Tanda debit adalah tanda arah internal penyelesai. Tanda itu tidak berguna di luar penyelesai kecuali untuk menunjukkan di sini apakah arah debit berubah antarskenario.';
 $ec_lang['lpn_scnres_stale']='Hitung ulang mati, sehingga hasil di peta dan di panel Tabel berasal dari penyelesaian sebelumnya. Kolom {scenario} di sini diselesaikan dari masukan saat ini dan mungkin berbeda dari hasil tersebut.';
-$ec_lang['lpn_report_copy_html']='Salin HTML';
 $ec_lang['lpn_demand_cats']='Kategori kebutuhan';
 $ec_lang['lpn_demand_total_tip']='Jumlah kebutuhan dasar semua kategori kebutuhan pada simpul ini. Untuk mengubah sebuah kategori, buka kotak Kategori kebutuhan.';
 $ec_lang['lpn_when']='Langkah pelaporan yang diuji';

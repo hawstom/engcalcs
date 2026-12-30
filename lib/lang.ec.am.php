@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>በ640 px ወይም ከዚያ ባነሰ �
 $ec_lang['lpn_guide_ff_asks_term']='ከእያንዳንዱ መገናኛ የሚጠየቀው';
 $ec_lang['lpn_guide_ff_asks_def']='<p>እያንዳንዱ የተፈተነ መገናኛ ሁለት ፈተናዎች ያገኛል፣ በማያ ገጹ ላይ ባለው የጊዜ ደረጃ እና በተከፈተው ሁኔታ ውስጥ በመረቡ ቅጂ ላይ። የመጀመሪያው ቀሪ ግፊቱን እየያዘ መገናኛው ምን ያህል ፍሰት ማድረስ እንደሚችል ይጠይቃል። በመገናኛው ላይ ፍሰት ይወሰዳል፣ ተደጋጋሚ መፍትሄዎችም ከ10000 gpm ጣሪያ ድረስ ያጠባሉታል። በጣሪያው ላይም ቀሪ ግፊቱን የሚይዝ መገናኛ ከጣሪያው በላይ እንደሚያደርስ ሪፖርት ይደረጋል። ሁለተኛው ፈተና፣ የንድፍ ማረጋገጫ፣ በመገናኛው ላይ የሚያስፈልገውን ፍሰት ይወስዳል፣ በስፋቱ ውስጥ ያለ ሌላ መገናኛ ከ<strong>የሚፈቀድ ዝቅተኛ የስርዓት ግፊት</strong> በታች ይወድቃል ወይም በስፋቱ ውስጥ ያለ ቧንቧ ከ<strong>የሚፈቀድ ከፍተኛ ፍጥነት</strong> በላይ ይሮጣል ወይ ብሎም ይጠይቃል። ስፋቱ <strong>ምንም</strong> ሲሆን የንድፍ ማረጋገጫ አይደረግም።</p><p>የራሱ <strong>የሚያስፈልግ የእሳት ፍሰት</strong> ንብረት ያለው መገናኛ በዚያ ዋጋ ይፈተናል፣ ሌሎቹ መገናኛዎች ሁሉ በሳጥኑ ውስጥ ባለው ዋጋ።</p>';
 $ec_lang['lpn_guide_ff_result_term']='ውጤቶቹን ማንበብ';
-$ec_lang['lpn_guide_ff_result_def']='<p>ማጠቃለያው ሁሉንም ምርመራዎች ያለፉ መገናኛዎችን፣ የእሳት ፍሰቱን ያልፈጸሙ መገናኛዎችን፣ እና የቀረውን ስርዓት የነኩ መገናኛዎችን ይቆጥራል። ሠንጠረዡ ለእያንዳንዱ የተፈተነ መገናኛ ይዘረዝራል፦ ምንም የእሳት ፍሰት ሳይወሰድ ያለውን <strong>ስታቲክ ግፊት</strong>፣ <strong>የሚያስፈልግ ፍሰት</strong>፣ <strong>በሚያስፈልገው ፍሰት ላይ ያለ ግፊት</strong>፣ <strong>የሚገኝ ፍሰት</strong>፣ <strong>የተያዘ ቀሪ ግፊት</strong>፣ የንድፍ ምርመራው <strong>ትልቁ ተጽዕኖ</strong> እና <strong>የንድፍ ገደብ</strong>፣ የ<strong>ሩጫዎች</strong> ብዛት ይህም የመላው መረብ መፍትሔዎች ብዛት ነው፣ እና <strong>የውድቀት ዓይነቶች</strong>። ቁጥር የሌለው ክፍል ሰረዝ ያሳያል፣ ዜሮ በጭራሽ። ሊፈታ ያልቻለ መገናኛ ከቁጥሮች ይልቅ ምክንያቱን ያሳያል። ሠንጠረዡ ቢበዛ 200 መገናኛዎችን ያትማል እና ስንቱን እንዳላተመ ይናገራል።</p>';
 $ec_lang['lpn_guide_ff_marks_term']='ቀለበቶች፣ አቁም እና በአንድ ጊዜ አንድ ትንተና';
 $ec_lang['lpn_guide_ff_marks_def']='<p>ከሩጫ በኋላ፣ የእያንዳንዱ የተፈተነ መገናኛ ክብ በውጤቱ መሠረት በካርታው ላይ ይከበባል፣ ከበቦቹም በቀለም ብቻ ሳይሆን በመስመር ዘይቤም ይለያያሉ። በካርታው ላይ የተመረጡትን መገናኛዎች ብቻ ለመፈተን <strong>የተመረጡ መገናኛዎች</strong>ን ይምረጡ፤ የተመረጠ ሌላ ማንኛውም ነገር ይቆጠራል እና አይፈተንም። <strong>አቁም</strong> ሩጫን ያቆማል እና ቀድሞ የተጠናቀቁትን መገናኛዎች ይይዛል። ከእሳት ፍሰት፣ ወሳኝነት እና የፍላጎት ማመጣጠኛ ትንተናዎች አንዱ ብቻ በአንድ ጊዜ ይሮጣል።</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>የNet1 ምሳሌን ይክፈቱ፣ <strong>ውሃ</strong>፣ <strong>ተንትን</strong>፣ <strong>የእሳት ፍሰት ትንተና…</strong>ን ይምረጡ፣ እና ሳጥኑ እንደተከፈተ <strong>አሩጥ</strong>ን ይጫኑ። የጊዜ ደረጃው 0:00 ነው፣ ሩጫውም መላውን መረብ 135 ጊዜ ይፈታል። ከዘጠኙ መገናኛዎች ስምንቱ ሁሉንም ምርመራዎች ያልፋሉ። መገናኛ N32 የእሳት ፍሰቱን ይወድቃል፦ ስታቲክ ግፊቱ 111 psi ነው፣ በሚያስፈልገው 1000 gpm 1.19 psi ብቻ ይቀራል፣ የሚገኘው ፍሰቱም 892 gpm ነው። መገናኛ N31 1339 gpm ማድረስ ይችላል፣ መገናኛ N12 ደግሞ ከ10000 gpm በላይ።</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='የሚገኝ ፍሰት';
 $ec_lang['lpn_ff_col_required']='የሚያስፈልግ ፍሰት';
 $ec_lang['lpn_ff_col_residual']='የተያዘ ቀሪ ግፊት';
 $ec_lang['lpn_ff_col_atrequired']='በሚያስፈልገው ፍሰት ላይ ያለ ግፊት';
-$ec_lang['lpn_ff_col_affected']='ትልቁ ተጽዕኖ';
 $ec_lang['lpn_ff_col_limit']='የንድፍ ገደብ';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='ስታቲኩ አልተሳካም፣ ስለዚ�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='የውድቀት ዓይነቶች';
 $ec_lang['lpn_ff_mode_fire']='እሳት';
 $ec_lang['lpn_ff_mode_design']='ንድፍ';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='በ{mark} ምልክት የተደረ�
 $ec_lang['lpn_scnres_failed']='{scenario} መፍታት አልተቻለም፣ ስለዚህ አምዶቹ ባዶ ናቸው። {why}';
 $ec_lang['lpn_scnres_flow_tip']='የፍሰት ምልክት የፈቺው ውስጣዊ የአቅጣጫ ምልክት ነው። ፍሰት በሁኔታዎች መካከል አቅጣጫ መቀየሩን እዚህ ከማሳየት ውጪ ከፈቺው ውጭ ጥቅም የለውም።';
 $ec_lang['lpn_scnres_stale']='እንደገና አስላ ጠፍቷል፣ ስለዚህ በካርታው ላይና በሠንጠረዦች ፓነል ውስጥ ያሉት ውጤቶች ከቀድሞ መፍትሄ ናቸው። እዚህ ያሉት የ{scenario} አምዶች ከአሁኑ ግብዓቶች የተፈቱ ናቸው፣ ከእነሱ ሊለያዩም ይችላሉ።';
-$ec_lang['lpn_report_copy_html']='HTML ቅዳ';
 $ec_lang['lpn_demand_cats']='ፍላጎት፦ ምድቦች';
 $ec_lang['lpn_demand_total_tip']='በዚህ መገናኛ ላይ ያሉ የሁሉም የፍላጎት ምድቦች መሠረታዊ ፍላጎቶች ድምር። ምድብን ለመቀየር የፍላጎት ምድቦች ሳጥንን ይክፈቱ።';
 $ec_lang['lpn_when']='የተፈተነ የሪፖርት ደረጃ';

@@ -1095,7 +1095,6 @@ $ec_lang['lpn_guide_bx_phone_def']='<p>La 640 px sau mai îngust, o casetă anco
 $ec_lang['lpn_guide_ff_asks_term']='Ce se cere de la fiecare joncțiune';
 $ec_lang['lpn_guide_ff_asks_def']='<p>Fiecare joncțiune testată primește două teste, pe o copie a rețelei la pasul de timp de pe ecran și în scenariul deschis. Primul întreabă cât debit poate livra joncțiunea cât timp menține presiunea reziduală. Un debit este preluat la joncțiune, iar rezolvările repetate îl restrâng, până la un plafon egal cu 10000 gpm. O joncțiune care menține totuși presiunea reziduală la plafon este raportată ca livrând mai mult decât plafonul. Al doilea test, verificarea de proiectare, preia debitul necesar la joncțiune și întreabă dacă vreo altă joncțiune din domeniul ei scade sub <strong>Cea mai mică presiune permisă în sistem</strong> sau dacă vreo conductă din domeniul ei depășește <strong>Cea mai mare viteză permisă</strong>. Verificarea de proiectare nu se face când domeniul ei este <strong>Niciuna</strong>.</p><p>O joncțiune cu propria proprietate <strong>Debit de incendiu necesar</strong> este testată față de acea valoare, iar fiecare altă joncțiune față de valoarea din casetă.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Citirea rezultatelor';
-$ec_lang['lpn_guide_ff_result_def']='<p>Rezumatul numără joncțiunile care au trecut toate verificările, joncțiunile care au picat la debitul de incendiu și joncțiunile care au afectat restul sistemului. Tabelul listează, pentru fiecare joncțiune testată, <strong>Presiunea statică</strong> înainte de preluarea oricărui debit de incendiu, <strong>Debitul necesar</strong>, <strong>Presiunea la debit necesar</strong>, <strong>Debitul disponibil</strong>, <strong>Reziduala menținută</strong>, <strong>Cel mai grav efect</strong> și <strong>Limita de proiectare</strong> ale verificării de proiectare, numărul de <strong>Rulări</strong>, adică numărul de rezolvări ale întregii rețele, și <strong>Modurile de eșec</strong>. O celulă fără număr arată o liniuță, niciodată un zero. O joncțiune care nu a putut fi rezolvată arată motivul ei în locul numerelor. Tabelul tipărește cel mult 200 de joncțiuni și spune câte nu a tipărit.</p>';
 $ec_lang['lpn_guide_ff_marks_term']='Inelele, Oprește și o singură analiză la un moment dat';
 $ec_lang['lpn_guide_ff_marks_def']='<p>După o rulare, cercul fiecărei joncțiuni testate este conturat pe hartă după rezultatul ei, iar conturele diferă prin modelul liniei întrerupte, nu doar prin culoare. Alegeți <strong>Joncțiunile selectate</strong> pentru a testa doar joncțiunile selectate pe hartă; orice altceva selectat este numărat și nu este testat. <strong>Oprește</strong> încheie o rulare și păstrează joncțiunile deja terminate. Doar una dintre analizele debit de incendiu, criticitate și scalarea cerinței rulează la un moment dat.</p>';
 $ec_lang['lpn_guide_ff_example_def']='<p>Deschideți exemplul Net1, alegeți <strong>Apă</strong>, <strong>Analiză</strong>, <strong>Analiza debitului de incendiu…</strong> și faceți clic pe <strong>Rulează</strong> cu caseta așa cum se deschide. Pasul de timp este 0:00, iar rularea rezolvă întreaga rețea de 135 de ori. Opt din cele nouă joncțiuni trec toate verificările. Joncțiunea N32 pică la debitul de incendiu: presiunea ei statică este 111 psi, rămân doar 1,19 psi la cei 1000 gpm necesari, iar debitul ei disponibil este 892 gpm. Joncțiunea N31 poate livra 1339 gpm, iar Joncțiunea N12 mai mult de 10000 gpm.</p>';
@@ -4528,7 +4527,6 @@ $ec_lang['lpn_ff_col_available']='Debit disponibil';
 $ec_lang['lpn_ff_col_required']='Debit necesar';
 $ec_lang['lpn_ff_col_residual']='Reziduală menținută';
 $ec_lang['lpn_ff_col_atrequired']='Presiune la debit necesar';
-$ec_lang['lpn_ff_col_affected']='Cel mai grav efect';
 $ec_lang['lpn_ff_col_limit']='Limită de proiectare';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4545,7 +4543,6 @@ $ec_lang['lpn_ff_static_failed']='Statică eșuată, deci neverificat';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_col_modes']='Moduri de eșec';
 $ec_lang['lpn_ff_mode_fire']='Incendiu';
 $ec_lang['lpn_ff_mode_design']='Proiectare';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
@@ -5087,7 +5084,6 @@ $ec_lang['lpn_scnres_not_converged_note']='O coloană marcată {mark} arată ult
 $ec_lang['lpn_scnres_failed']='{scenario} nu a putut fi rezolvat, deci coloanele lui sunt goale. {why}';
 $ec_lang['lpn_scnres_flow_tip']='Semnul unui debit este semnul intern de direcție al rezolvitorului. Nu are altă utilizare în afara rezolvitorului decât să arate aici dacă un debit și-a schimbat direcția între scenarii.';
 $ec_lang['lpn_scnres_stale']='Recalcularea este dezactivată, deci rezultatele de pe hartă și din panoul Tabele provin dintr-o rezolvare anterioară. Coloanele {scenario} de aici sunt rezolvate din datele de intrare curente și pot diferi de ele.';
-$ec_lang['lpn_report_copy_html']='Copiază HTML';
 $ec_lang['lpn_demand_cats']='Categorii de cerință';
 $ec_lang['lpn_demand_total_tip']='Totalul cerințelor de bază ale tuturor categoriilor de cerință de la această joncțiune. Pentru a schimba o categorie, deschideți caseta Categorii de cerință.';
 $ec_lang['lpn_when']='Pas de raportare testat';
