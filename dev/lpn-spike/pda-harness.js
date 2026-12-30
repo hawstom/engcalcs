@@ -159,6 +159,14 @@ console.log('\n=== 3. the delivered flow is the hand-worked one ===');
 	ok('the node label prints both lines when ticked', L.nodeLines('J1').indexOf('demandDelivered') >= 0 && L.nodeLines('J1').indexOf('demandDeficit') >= 0, L.nodeLines('J1').join());
 	ok('the Time series tab offers both', L.tsFieldOptions('node').map((o) => o[0]).join().indexOf('demandDelivered,demandDeficit') > 0);
 	ok('the Properties graph lists both', L.pgFields().node.indexOf('demandDelivered') >= 0 && L.pgFields().node.indexOf('demandDeficit') >= 0);
+	// Recalculate OFF is a snapshot: switching the Demand model back with no new solve leaves the kept PDA result on show.
+	const nodeJ1 = L.getDoc().nodes.filter((n) => n.id === 'J1')[0], keptHyd = L.settings().hydraulics;
+	L.settings().hydraulics = {};
+	ok('a kept pressure driven result still reads, offers and labels both fields after the setting is switched off',
+		L.colorNodeValue(nodeJ1, 'demandDelivered') === dd && L.colorNodeValue(nodeJ1, 'demandDeficit') === df &&
+		L.nodeFieldDefs().map((f) => f[0]).indexOf('demandDeficit') >= 0 && L.tsFieldOptions('node').map((o) => o[0]).indexOf('demandDeficit') >= 0 &&
+		L.nodeLines('J1').indexOf('demandDelivered') >= 0);
+	L.settings().hydraulics = keptHyd;
 	// A different exponent moves it, so the number is not a coincidence of the defaults.
 	L.settings().hydraulics = { demandModel: 'PDA', minPressure: 0, reqPressure: 20, pressureExponent: 1 };
 	const r2 = await solved();
@@ -171,6 +179,8 @@ console.log('\n=== 3. the delivered flow is the hand-worked one ===');
 console.log('\n=== 4. demand driven is unchanged ===');
 {
 	L.settings().hydraulics = {};
+	const rDda = await solved();
+	ok('a demand driven solve writes no deficits', !!rDda && !rDda.demandDeficits);
 	ok('demand driven: neither field is offered, drawn or graphed',
 		L.nodeFieldDefs().every((f) => f[0] !== 'demandDelivered' && f[0] !== 'demandDeficit') &&
 		L.tsFieldOptions('node').every((o) => o[0] !== 'demandDelivered') &&
@@ -182,6 +192,12 @@ console.log('\n=== 4. demand driven is unchanged ===');
 	ok('every demand is delivered in full', Math.abs(r.flows.L1 - D) < 1e-7, r.flows.L1);
 	ok('...the junction pressure is the same low number, with no deficit stated', !r.demandDeficits && r.pressures.J1 < 20, JSON.stringify(r.demandDeficits));
 	ok('...and the pressure is below what PDA would need, so section 3 was a real test', r.pressures.J1 < 20 && r.pressures.J1 > -50, r.pressures.J1);
+	// The other direction: the setting says pressure driven but the kept result is demand driven, so no delivered demand is invented.
+	L.settings().hydraulics = { demandModel: 'PDA' };
+	const nj = L.getDoc().nodes.filter((n) => n.id === 'J1')[0];
+	ok('a kept demand driven result prints no delivered demand or deficit under a pressure driven setting',
+		L.colorNodeValue(nj, 'demandDelivered') === undefined && L.colorNodeValue(nj, 'demandDeficit') === undefined);
+	L.settings().hydraulics = {};
 }
 
 console.log('\n=== 5. pressures are typed in the project unit and cross at the solver ===');

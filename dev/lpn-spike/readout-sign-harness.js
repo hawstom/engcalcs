@@ -162,21 +162,23 @@ ok('...and arrowFactor() is 75% of the symbol size',
 	Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12,
 	L.arrowFactor() + ' vs ' + L.symbolFactor());
 
-// ---- 5. ARROW SIZE: blank keeps the 75% drawing, a number is the arrow's own pixels ----------
-// (Maurizio, for Tom, 2026-12-29.) The setting rides in serializeProject() with the other drawing settings.
-const symPx = L.settings().symbolSize;
+// ---- 5. ARROW SIZE: blank keeps the 75% drawing, a number is the arrow's own LENGTH in pixels ------
+// (Maurizio, for Tom, 2026-12-29.) A chevron is 1.6 units long and a unit of arrowFactor() is symbolSize / (2 x 0.704) px.
+// The setting rides in serializeProject() with the other drawing settings.
+const symPx = L.settings().symbolSize, UNIT_PX = symPx / (2 * 0.704);
 ok('Arrow size is blank by default', L.settings().arrowSize === undefined);
-L.settings().arrowSize = symPx * 2;
+const defaultLenPx = 1.6 * L.arrowFactor() / L.symbolFactor() * UNIT_PX;
+L.settings().arrowSize = 30;
 doc.links.forEach(function (l) { L.updateArrow(l.id); });
 const big = [];
 doc.links.forEach(function (l) { L.arrowTransforms(l.id).forEach(function (t) { if (t !== null) { big.push(scaleOf(t)); } }); });
-ok('an Arrow size of twice the symbol size draws every arrow at twice its symbol factor',
-	big.length > 0 && big.every(function (v) { return Math.abs(v - 2 * L.symbolFactor()) < 1e-9; }),
-	JSON.stringify(big.slice(0, 3)) + ' vs ' + 2 * L.symbolFactor());
-ok('the arrow size is saved with the project', L.serialize().settings.arrowSize === symPx * 2);
-L.settings().arrowSize = symPx * 0.75;
-ok('an Arrow size equal to the default 75% draws exactly the default',
-	Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12);
+ok('a typed Arrow size of 30 draws every arrow 30 px long (1.6 units x scale x unit pixels)',
+	big.length > 0 && big.every(function (v) { return Math.abs(1.6 * (v / L.symbolFactor()) * UNIT_PX - 30) < 1e-6; }),
+	JSON.stringify(big.slice(0, 3)));
+ok('the arrow size is saved with the project', L.serialize().settings.arrowSize === 30);
+L.settings().arrowSize = defaultLenPx;
+ok('an Arrow size equal to the default length draws exactly the default',
+	Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-9);
 delete L.settings().arrowSize;
 doc.links.forEach(function (l) { L.updateArrow(l.id); });
 ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12 && !('arrowSize' in L.serialize().settings));

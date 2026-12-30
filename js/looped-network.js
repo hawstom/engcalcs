@@ -13136,7 +13136,7 @@ var EngCalcs = EngCalcs || {};
 		// Junctions table's two columns), read from the same arrays, in the Flow result unit.
 		if (field === 'demandDelivered' || field === 'demandDeficit') {
 			var pdaMap = lastSolveResult && lastSolveResult[field === 'demandDelivered' ? 'demands' : 'demandDeficits'],
-				pdaV = pdaDemandOn() && !isFixedHeadNode(n) && pdaMap ? pdaMap[n.id] : undefined;
+				pdaV = pdaResultOn() && !isFixedHeadNode(n) && pdaMap ? pdaMap[n.id] : undefined;
 			return typeof pdaV === 'number' ? toDisplay(pdaV, resultUnit('flow')) : undefined;
 		}
 		if (field === 'head') {
@@ -15029,14 +15029,23 @@ var EngCalcs = EngCalcs || {};
 	// measures the arrow goes through arrowFactor() -- the fit test, the label's dodge clearance and
 	// the drawing itself -- or a 75% arrow would still reserve 100% of the space.
 	var ARROW_SIZE_MULT = 0.75;
-	// **ARROW SIZE** (Tom, 2026-12-29, for Maurizio): `settings.arrowSize`, screen pixels like Symbol
-	// size. Blank (undefined/null/not positive) keeps the drawing above: 75% of the symbol size, so
-	// the arrow's pixel size is then symbolSize x ARROW_SIZE_MULT. A number replaces that product.
-	function arrowSizePx() {
+	// **ARROW SIZE** (Tom, 2026-12-29, for Maurizio): `settings.arrowSize`, the arrow's LENGTH in screen pixels,
+	// as drawn at the capped scale like Symbol size. The chevron is ARROW_NOMINAL_LEN units long and one unit of
+	// arrowFactor() is symbolSize / (2 x JUNCTION_R) pixels. Blank (not a positive number) keeps the drawing above,
+	// 75% of the symbol size, and arrowSizePx() then reports the length that drawing has.
+	function arrowSizeTyped() {
 		var a = scnSetting('arrowSize');
-		return (typeof a === 'number' && isFinite(a) && a > 0) ? a : scnSetting('symbolSize') * ARROW_SIZE_MULT;
+		return (typeof a === 'number' && isFinite(a) && a > 0) ? a : null;
 	}
-	function arrowFactor() { return symbolFactor() * arrowSizePx() / scnSetting('symbolSize'); }
+	function arrowSizePx() {
+		var a = arrowSizeTyped();
+		return a !== null ? a : scnSetting('symbolSize') * ARROW_SIZE_MULT * ARROW_NOMINAL_LEN / (2 * JUNCTION_R);
+	}
+	function arrowFactor() {
+		var a = arrowSizeTyped();
+		return a === null ? symbolFactor() * ARROW_SIZE_MULT
+			: symbolFactor() * a * 2 * JUNCTION_R / (ARROW_NOMINAL_LEN * scnSetting('symbolSize'));
+	}
 	// Where an arrow sits on its run (see updateArrow()), and whether a check valve's mark is on it: an arrow
 	// standing in the mark's box is not drawn, and arrowAlongDistances() says the same.
 	function arrowRunPoint(m, flow) {
@@ -30273,9 +30282,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// Pressure driven demand model in force (the scenario's own setting): the one test for every
 	// venue of Delivered demand and Demand deficit.
 	function pdaDemandOn() { return String((scnSetting('hydraulics') || {}).demandModel || '').toUpperCase() === 'PDA'; }
+	// **THE KEPT RESULT DECIDES WHAT A NUMBER IS, NOT THE SETTING** (Recalculate OFF is a snapshot): only a pressure
+	// driven solve writes `demandDeficits`, so a snapshot keeps showing (or never shows) them whatever the Demand
+	// model says now. pdaDemandOn() is the setting, which is all a venue has before any solve.
+	function pdaResultOn() { return !!(lastSolveResult && lastSolveResult.demandDeficits); }
+	function pdaShown() { return pdaResultOn() || pdaDemandOn(); }
 	function paneColPdaResult(key, label, field) {
 		return { key: key, label: label, result: true, unit: paneUnitFlow, em: 3.5,
-			when: pdaDemandOn,
+			when: pdaShown,
 			get: function (n) {
 				var r = lastSolveResult, v = r && r[field] ? r[field][n.id] : undefined;
 				return typeof v === 'number' ? toDisplay(v, resultUnit('flow')) : undefined;
@@ -39860,7 +39874,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A tank's depth and usable volume (Task 783): graphable, but neither a map colour nor a label.
 		if (group === 'node') {
 			TANK_RESULT_FIELDS.forEach(function (f) { out.push([f, colorFieldLabel('node', f)]); });
-			if (pdaDemandOn()) { PDA_RESULT_FIELDS.forEach(function (f) { out.push([f, colorFieldLabel('node', f)]); }); }
+			if (pdaShown()) { PDA_RESULT_FIELDS.forEach(function (f) { out.push([f, colorFieldLabel('node', f)]); }); }
 		}
 		return out;
 	}
@@ -48605,7 +48619,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				demand: colorNodeValue(n, 'demandActual') };
 		});
 		doc.links.forEach(function (l) {
-			out.links[l.id] = { flowrate: colorLinkValue(l, 'flow'), headloss: colorLinkValue(l, 'headloss'),
+			out.links[l.id] = { flowrate: signedFlowRead(function () { return colorLinkValue(l, 'flow'); }), headloss: colorLinkValue(l, 'headloss'),
 				unit_headloss: colorLinkValue(l, 'gradient'), velocity: colorLinkValue(l, 'velocity') };
 		});
 		return out;
@@ -66342,7 +66356,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// **THE NUMBER THE NODE STARTS WITH, under EPANET's own name for it** (Task 638). An
 			// INPUT, so it sits with the inputs.
 			['initQuality', (pc.lpn_quality_initial || 'Initial quality')],
-			['demandActual', pc.bpn_demand || 'Demand']].concat(every || pdaDemandOn() ? [
+			['demandActual', pc.bpn_demand || 'Demand']].concat(every || pdaShown() ? [
 			// Pressure driven analysis only, as the Junctions table offers them.
 			['demandDelivered', pc.lpn_result_delivered_demand || 'Delivered demand'],
 			['demandDeficit', pc.lpn_result_demand_deficit || 'Demand deficit']] : [],
@@ -68742,7 +68756,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		symInput.type = 'number'; symInput.className = 'lpn-digit';
 		symInput.step = '1'; symInput.min = '1'; symInput.value = settings.symbolSize;
 		symInput.addEventListener('change', function () {
-			if (+symInput.value > 0) { settings.symbolSize = +symInput.value; refreshSymbolSizes(); relayoutLabels(); saveToStorage(); }
+			if (+symInput.value > 0) {
+				settings.symbolSize = +symInput.value; refreshSymbolSizes(); relayoutLabels(); saveToStorage();
+				if (arrowSizeInput) { arrowSizeInput.placeholder = String(Math.round(arrowSizePx() * 10) / 10); }
+			}
 			else { symInput.value = settings.symbolSize; }
 		});
 		setboxTag(row(sizeBody, pc.lpn_settings_symbol_size || 'Symbol size (pixels)', symInput), [['settings', 'symbolSize']]);

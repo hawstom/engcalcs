@@ -211,9 +211,10 @@ L.buildLayers();
 	ok('a pipe has flowrate, headloss, unit_headloss and velocity with unit names',
 		['flowrate', 'headloss', 'unit_headloss', 'velocity'].every((k) => typeof pp[k] === 'number') &&
 		pp.units.flowrate === L.unitKey('lpn_u_flow') && pp.units.velocity === L.unitKey('lpn_u_velocity'), JSON.stringify(pp));
-	ok('the written pressure and flow are the map colouring\'s own values (the screen\'s), exactly',
+	// The flow is the map colouring's magnitude with EPANET's sign (negative = end node to start node), as the Tables carry it.
+	ok('the written pressure and flow are the screen\'s values, the flow signed (negative here: pipe 20 runs end to start)',
 		jn.pressure === r6(L.nodeValue(L.getDoc().nodes.find((n) => n.id === '10'), 'pressure')) &&
-		pp.flowrate === r6(L.linkValue(L.getDoc().links.find((l) => l.id === '20'), 'flow')) && isFinite(jn.pressure),
+		Math.abs(pp.flowrate) === r6(L.linkValue(L.getDoc().links.find((l) => l.id === '20'), 'flow')) && pp.flowrate < 0 && isFinite(jn.pressure),
 		jn.pressure + ' ' + pp.flowrate);
 	ok('still RFC 7946 with results', validateRfc7946(o.text).length === 0);
 	ok('the file says its results are those on the screen',

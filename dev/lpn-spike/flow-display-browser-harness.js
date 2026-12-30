@@ -41,9 +41,10 @@ async function main() {
 		await a.toolbarClick(await a.lang('lpn_tool_settings'));
 		await a.settle(500);
 
+		// The drawn length of each visible arrow in screen pixels: its 1.6-unit chevron through the page's own matrix.
 		const arrowScales = () => a.page.evaluate(() => Array.from(document.querySelectorAll('path.lpn-arrow'))
 			.filter((p) => p.style.display !== 'none')
-			.map((p) => +(/scale\(([-\d.e]+)\)/.exec(p.getAttribute('transform') || '') || [0, NaN])[1]));
+			.map((p) => { const m = p.getScreenCTM(); return 1.6 * Math.hypot(m.a, m.b); }));
 		const rowInput = (label) => a.page.evaluate((l) => {
 			const row = Array.from(document.querySelectorAll('.lpn-set-row')).find((r) => (r.textContent || '').indexOf(l) >= 0);
 			const i = row && row.querySelector('input'); if (!i) { return null; }
@@ -65,18 +66,25 @@ async function main() {
 		ok('the Net1 drawing has arrows', base.length > 0, base.length);
 		const box = await rowInput(sizeLabel);
 		ok('Settings has an Arrow size box, blank, showing the default as its hint', box && box.type === 'number' && box.v === '' && +box.ph > 0, JSON.stringify(box));
-		ok('the default hint is 75% of the symbol size', box && Math.abs(+box.ph - 0.75 * +sym.v) < 0.06, box && box.ph + ' vs ' + 0.75 * +sym.v);
+		ok('the hint is the default arrow length, as drawn', box && base.every((v) => Math.abs(v - +box.ph) < 0.06 * +box.ph), box && box.ph + ' vs ' + base[0]);
 		await rowInput(sizeLabel);
-		await type(String(2 * +sym.v));
+		await type('20');
 		const big = await arrowScales();
-		ok('a typed Arrow size of twice the symbol size draws every arrow at 8/3 of the default scale',
-			big.length > 0 && big.every((s) => Math.abs(s / base[0] - 2 / 0.75) < 1e-3), JSON.stringify([base[0], big[0]]));
+		ok('a typed Arrow size of 20 draws every arrow 20 pixels long', big.length > 0 && big.every((v) => Math.abs(v - 20) < 0.5), JSON.stringify(big.slice(0, 3)));
 		const stored = await a.page.evaluate(() => Object.keys(localStorage).some((k) => /^lpn_/.test(k) && /"arrowSize":\d/.test(localStorage.getItem(k) || '')));
 		ok('...and it is stored with the project settings', stored);
 		await rowInput(sizeLabel);
 		await type('');
 		const back = await arrowScales();
 		ok('blank again: the arrows return to the default size', back.length === base.length && back.every((s, i) => Math.abs(s - base[i]) < 1e-6), JSON.stringify([base[0], back[0]]));
+
+		await rowInput(sizeLabel); await type('10');
+		await rowInput(symLabel); await type(String(2 * +sym.v));
+		await rowInput(sizeLabel);
+		await type('');
+		const box2 = await rowInput(sizeLabel);
+		ok('the hint follows a changed Symbol size', Math.abs(+box2.ph - 2 * +box.ph) < 0.2, box.ph + ' -> ' + box2.ph);
+		await rowInput(symLabel); await type(sym.v);
 
 		// ---- 2. Delivered demand ----
 		const names = [await a.lang('lpn_result_delivered_demand'), await a.lang('lpn_result_demand_deficit')];
