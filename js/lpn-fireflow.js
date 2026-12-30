@@ -497,6 +497,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				});
 			}
 			function step() {
+				// Stop is honoured here too: a stopped junction keeps its own answer and no limit
+				if (ctx.shouldStop && ctx.shouldStop()) { return Promise.resolve(); }
 				if (hi - lo <= tol) {
 					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure }; }
 					r.limitChecked = true;
@@ -550,7 +552,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   onProgress   function({ done, total, id, result, modes }) after every junction. `modes`
 	 *                is the running INDEPENDENT tally the report reads; see the note at its
 	 *                increment for why it is not `counts`.
-	 *   shouldStop   function() -> true to abandon the sweep between junctions. The results already
+	 *   shouldStop   function() -> true to abandon the sweep between junctions, and between the solves of one junction's limit search. The results already
 	 *                taken are returned, and `stopped` says so -- a stopped sweep is a partial
 	 *                answer, never a discarded one.
 	 *   yield        function() -> Promise, called between junctions. See defaultYield().
@@ -607,6 +609,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			omitted: (function () { var o = {}; (m.omitted || []).forEach(function (id) { o[id] = true; }); return o; }()),
 			design: design,
 			limitOff: opts.limitSearch === false,
+			shouldStop: opts.shouldStop,
 			floorFor: typeof opts.floorFor === 'function' ? opts.floorFor : null,
 			requiredFor: typeof opts.required === 'function'
 				? opts.required

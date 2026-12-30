@@ -1097,7 +1097,6 @@ $ec_lang['lpn_guide_ff_asks_def']='<p>每个被测试的节点要经过两项测
 $ec_lang['lpn_guide_ff_result_term']='阅读结果';
 $ec_lang['lpn_guide_ff_marks_term']='圆环、停止，以及一次只做一项分析';
 $ec_lang['lpn_guide_ff_marks_def']='<p>运行之后，每个被测试节点的圆圈会按其结果在地图上勾出轮廓，轮廓除颜色外，虚线样式也不相同。选择“<strong>所选节点</strong>”只测试在地图上选中的节点；所选的其他任何内容会被计数，但不被测试。“<strong>停止</strong>”结束运行，并保留已经完成的节点。消防流量、关键性和需水量缩放三项分析一次只能运行一项。</p>';
-$ec_lang['lpn_guide_ff_example_def']='<p>打开 Net1 示例，选择“<strong>水务</strong>”、“<strong>分析</strong>”、“<strong>消防流量分析…</strong>”，保持框打开时的原样点击“<strong>运行</strong>”。时间步为 0:00，该运行对整个管网求解 135 次。九个节点中有八个通过所有校核。节点 N32 的消防流量不合格：其静态压力为 111 psi，在所需的 1000 gpm 时仅剩 1.19 psi，可用流量为 892 gpm。节点 N31 可输出 1339 gpm，节点 N12 可输出超过 10000 gpm。</p>';
 // The Criticality analysis chapter (Task 785). Held by dev/lpn-spike/user-guide-criticality-harness.js.
 $ec_lang['lpn_guide_cr_case_term']='每种情形做什么';
 $ec_lang['lpn_guide_cr_case_def']='<p>对范围内的每条连接线，在管网的副本上将该连接线停用，并在打开的方案中按屏幕上的时间步求解该副本。一次运行是对每条连接线求解一次，再加一次不断开任何连接线的求解。没有开放路径通往水库或水箱的节点被视为断供：它在求解前被移除，其需水量计入“<strong>未满足的需水量</strong>”。水箱不是水源。若某条连接线的损失使有需水量的节点没有开放路径通往水库或供水节点（需水量为负的节点），则无论压力如何，该连接线都判为不合格，这些节点列在断供列中“失去供水”字样之后；本身被切断的供水节点也列在那里。在整个模拟期间，水箱供水直到放空，这由“水箱放空”列报告，因此仅由水箱供水的节点不会被列为失去供水。在仍然连通的节点中，“<strong>低于最低压力的节点</strong>”列出压力降到“<strong>允许的最低压力</strong>”以下的节点。在不断开任何连接线时就已经低于该值的节点，不计入任何连接线，摘要会说明有多少个。“<strong>允许的最低压力</strong>”与“<strong>消防流量分析</strong>”的“<strong>系统允许的最低压力</strong>”框是同一项设置。</p>';
@@ -1129,7 +1128,6 @@ $ec_lang['lpn_guide_rr_example_def']='<p>打开已经计算过的 Net1 示例，
 $ec_lang['lpn_guide_st_what_term']='列出什么';
 $ec_lang['lpn_guide_st_what_def']='<p>选择“<strong>水务</strong>”、“<strong>报告</strong>”、“<strong>状态变化</strong>”。每一行给出一次变化的时间和变化内容：水泵、阀门或管道现已打开或现已关闭，或水箱现正在充水、放空、已满或已空。未完全收敛的时间步也会列出。该列表按时间顺序排列，只含变化，而不是每一步。它读取自与“<strong>表格</strong>”窗格和“<strong>完整报告</strong>”相同的那次延时运行。</p>';
 $ec_lang['lpn_guide_st_example_def']='<p>打开 Net1 示例并选择“<strong>水务</strong>”、“<strong>报告</strong>”、“<strong>状态变化</strong>”。水箱 N2 在 1:00 现正在充水，11:00 放空，16:00 充水，22:00 放空。水泵 L9 在 10:00 现已关闭，15:00 现已打开，21:00 现已关闭。</p>';
-$ec_lang['lpn_guide_fr_what_def']='<p>选择“<strong>水务</strong>”、“<strong>报告</strong>”、“<strong>完整</strong>”。该表在每个报告时间步为每个节点和连接线各设一行，采用“<strong>表格</strong>”窗格的单位。其列为：<strong>类型</strong>、<strong>ID</strong>、<strong>需水量</strong>、<strong>水头</strong>、<strong>压力</strong>、<strong>氯浓度</strong>、<strong>流量</strong>、<strong>流速</strong>、<strong>水头损失</strong>、<strong>水泵水头</strong>和<strong>状态</strong>，若元件没有某个量，则该单元格为空白。“<strong>时刻</strong>”列表选择所显示的时间步，“<strong>下载 CSV</strong>”、“<strong>复制 HTML</strong>”和“<strong>打印报告</strong>”则包含每一个时间步。没有延时模拟时，该表显示某一时刻的当前解。</p>';
 $ec_lang['lpn_guide_fr_example_def']='<p>打开 Net1 示例并选择“<strong>水务</strong>”、“<strong>报告</strong>”、“<strong>完整</strong>”。24 个元件在 25 个报告时间步（0:00 到 24:00）列出，共 600 行。在 0:00，节点 11 的需水量为 150 gpm，水头为 985.23 ft H2O，压力为 119.26 psi。</p>';
 // The Calibration chapter (Task 785). Held by dev/lpn-spike/user-guide-calibration-harness.js.
 $ec_lang['lpn_guide_cal_what_term']='报告对比什么';

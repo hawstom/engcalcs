@@ -137,10 +137,12 @@ async function main() {
 			await a.settle(300);
 			const clip = await page.evaluate(() => window.__clip), html = (clip && clip['text/html']) || '';
 			const thead = (/<thead>([\s\S]*?)<\/thead>/.exec(html) || [])[1] || '';
-			ok(label + ': Copy HTML has a thead of two <tr>', (thead.match(/<tr>/g) || []).length === 2, thead.slice(0, 120));
-			groups.forEach(([g, subs]) => ok(label + ': ...colspan="' + subs.length + '" over "' + g + '"',
-				new RegExp('<th colspan="' + subs.length + '"[^>]*>' + g.replace(/[()]/g, '\\$&') + '</th>').test(thead)));
-			ok(label + ': ...rowspan="2" on a heading with no group', deep ? !/<th rowspan="2"/.test(thead) : /<th rowspan="2"/.test(thead));
+			ok(label + ': Copy HTML has a thead of ' + (deep ? 'three' : 'two') + ' <tr>', (thead.match(/<tr>/g) || []).length === (deep ? 3 : 2), thead.slice(0, 120));
+			// a box with a group over the whole table: one span per group in each tier, as the box draws it
+			(deep ? deep.out : groups.map(([g, subs]) => [g, subs.length])).forEach(([g, n]) => ok(label + ': ...colspan="' + n + '" over "' + g + '"',
+				new RegExp('<th colspan="' + n + '"[^>]*>' + g.replace(/[()]/g, '\\$&') + '</th>').test(thead)));
+			ok(label + ': ...rowspan on a heading with fewer groups above it', /<th rowspan="\d"/.test(thead));
+			if (deep) { ok(label + ': ...the group divider is drawn in the copy (a 2 px rule on a head and on body cells)', /<th[^>]*border-left:2px solid/.test(thead) && /<td[^>]*border-left:2px solid/.test(html)); }
 			ok(label + ': ...no sentence in a cell', !sentence.test(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')), (html.replace(/<[^>]+>/g, ' ').match(sentence) || [])[0]);
 			ok(label + ': ...the plain-text copy has "Group: Heading" headings', !!clip && groups.every(([g]) => clip['text/plain'].indexOf(g + ': ') >= 0));
 
@@ -150,9 +152,10 @@ async function main() {
 			const pr = await page.evaluate(() => {
 				const t = document.querySelector('#lpn_print_area table'); if (!t) { return null; }
 				const rows = Array.from(t.querySelectorAll('thead tr'));
-				return { n: rows.length, top: Array.from(rows[0].children).map((th) => [th.textContent.trim(), th.colSpan, th.rowSpan]) };
+				return { n: rows.length, top: Array.from(rows[0].children).map((th) => [th.textContent.trim(), th.colSpan, th.rowSpan]), all: rows.flatMap((r) => Array.from(r.children).map((th) => [th.textContent.trim(), th.colSpan, th.rowSpan])) };
 			});
-			ok(label + ': Print report has a two-row head with the groups spanning', !!pr && pr.n === 2 && groups.every(([g, subs]) => pr.top.some((x) => x[0] === g && x[1] === subs.length)), JSON.stringify(pr));
+			ok(label + ': Print report has a ' + (deep ? 'three' : 'two') + '-row head with the groups spanning', !!pr && pr.n === (deep ? 3 : 2) && (deep ? deep.out : groups.map(([g, subs]) => [g, subs.length])).every(([g, n]) => pr.all.some((x) => x[0] === g && x[1] === n)), JSON.stringify(pr));
+			if (deep) { ok(label + ': ...and Print carries the group divider', await page.evaluate(() => !!document.querySelector('#lpn_print_area .lpn-ff-divider')) ); }
 			await page.evaluate(() => { const b = document.getElementById('lpn_print_area'); if (b) { b.remove(); } document.body.classList.remove('lpn-printing-table'); });
 
 			// Download CSV: one header row, "Group: Heading".
@@ -221,7 +224,8 @@ async function main() {
 		const ff = await checkBox('Fire flow', 'lpn_ff_box', 'lpn_ff', [
 			[gE + ': ' + lim, [L.junction, L.flow]],
 			[gE + ': ' + L.worst, [L.asset, L.pressure, L.velocity]]
-		], sentence, 'lpn_ff_title', { screen: [[lim, [L.junction, L.flow]], [L.worst, [L.asset, L.pressure, L.velocity]]] });
+		], sentence, 'lpn_ff_title', { screen: [[lim, [L.junction, L.flow]], [L.worst, [L.asset, L.pressure, L.velocity]]],
+			out: [[gF, 7], [gE, 7], [lim, 2], [L.worst, 3]] });
 		const wp = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.pressure).test(h)), wa = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.asset).test(h));
 		ok('Fire flow: a junction\'s worst effect is an asset and a pressure in its own columns', ff.csv.slice(1).some((r) => r[wa] && /^-?\d+(\.\d+)?$/.test(r[wp])), (ff.csv.find((r) => r[wp]) || []).join('|'));
 		ok('Fire flow: the Worst effect pressure heading carries (psi)', /\(psi\)/.test(ff.head[wp]), ff.head[wp]);

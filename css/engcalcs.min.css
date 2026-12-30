@@ -2532,6 +2532,7 @@ table.lpn-notes-table td:first-child { font-weight: bold; width: 40%; }
 		position: static; box-shadow: none; border: 1px solid #ddd; border-bottom-color: #ccc;
 	}
 	#lpn_print_area .lpn-print-table tbody td { box-shadow: none; border: 1px solid #ddd; }
+	#lpn_print_area .lpn-print-table .lpn-ff-divider { border-left: 2px solid #333; }
 	#lpn_print_area .lpn-print-table tbody td.lpn-pane-first { padding: .07em .42em .07em .28em; }
 	.lpn-print-table tr { page-break-inside: avoid; }
 	body.lpn-printing-table #lpn_print_area { container-type: inline-size; }

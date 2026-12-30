@@ -72,6 +72,11 @@
 			},
 			{
 				"file": "js/looped-network.js",
+				"match": "DIV = 'border-left:2px solid #333;'",
+				"reason": "Copy table writes the group divider for another program's clipboard, where this page's tokens do not exist: a dark rule on white, the same in every theme"
+			},
+			{
+				"file": "js/looped-network.js",
 				"match": "SNIP_PEN_INK =",
 				"reason": "annotation ink drawn into the exported picture"
 			},

@@ -982,6 +982,10 @@
             {
                 "key": "lpn_ff_mode_none",
                 "bold": 1
+            },
+            {
+                "key": "lpn_ff_maxvelocity",
+                "bold": 1
             }
         ],
         "lpn_guide_find_examples_def": [

@@ -87817,10 +87817,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// flow; `rec.limit` and `rec.limitChecked` come from js/lpn-fireflow.js. A run with the design check off never asked,
 	// and says so in one cell across the two columns, as the other design columns do.
 	function ffLimitedCells(row, rec) {
-		var pc = EngCalcs.pageConfig || {}, td;
+		var pc = EngCalcs.pageConfig || {}, C = EngCalcs.lpnFireFlowCodes || {}, td;
 		// a dash says the question was asked and nobody falls below; anything else says it was not asked
 		if (!rec.limitChecked) {
-			ffCell(row, rec.code === 'below-residual-at-rest' ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked')).colSpan = 2;
+			ffCell(row, rec.code === C.BELOW_AT_REST ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked')).colSpan = 2;
 			return;
 		}
 		td = ffCell(row, rec.limit ? '' : FF_DASH, 'lpn-rpt-id');
@@ -87989,7 +87989,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// column heading that does not say so leaves the reader to pick.
 		headings.forEach(function (h, i) {
 			var text = h, tip = null, shown = false, help, glyph, th, arrow, pc = EngCalcs.pageConfig || {}, on = sortState.col === i;
-			var group = null, groupTip = null, gth, cell = hr, gh, gg, top = null;
+			var group = null, groupTip = null, gth, cell = hr, top = null;
 			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; top = h[5] || null; }
 			if (top) {
 				if (top !== lastTop) {
@@ -88006,13 +88006,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// a group heading may carry the visible `?` too, as a labelled heading does (a title alone never shows on touch)
 					if (groupTip) {
 						gth.textContent = '';
-						gh = document.createElement('span');
-						gh.className = 'ec-help'; gh.title = groupTip;
-						gh.appendChild(document.createTextNode(group + ' '));
-						gg = document.createElement('span');
-						gg.className = 'ec-tip'; gg.textContent = '?';
-						gh.appendChild(gg);
-						gth.appendChild(gh);
+						gth.appendChild(findHelpLabel(group, groupTip));
 					}
 				} else { lastGth.colSpan += 1; }
 				cell = hr2;
@@ -88193,7 +88187,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// and WaterGEMS put a PASS/FAIL verdict beside the required and available flow). The first group is the fire flow
 		// at this junction, the second its effect on the rest of the system, a 2 px divider between them; "fire flow" names
 		// the draw applied, never the Available flow or the Required flow, which are named as flows.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect on others', limG = pc.lpn_ff_col_limited || 'Available flow limited by', limTip = pc.lpn_ff_col_limited_tip || 'Raise the flow drawn at this junction until something gives out. Available flow is the largest flow at which this junction still holds its residual pressure and no other junction falls below the Lowest system pressure allowed. This column shows the junction that falls below that pressure first, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below that pressure before this junction reaches its available flow.',
+		var worstG = pc.lpn_ff_col_affected || 'Worst effect on others', limG = pc.lpn_ff_col_limited || 'Available flow limited by', limTip = pc.lpn_ff_col_limited_tip || 'Available flow is the largest flow at which this junction still holds its residual pressure. As the flow drawn here is raised, this column shows the junction that first falls below the Lowest system pressure allowed, and the flow at which it does, which can be less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the Highest velocity allowed. A dash means no other junction falls below that pressure before this junction reaches its available flow.',
 			gFire = pc.lpn_ff_group_fire || 'Fire flow at this junction', gEffect = pc.lpn_ff_group_effect || 'Effect on the rest of the system';
 		// [heading, tip, tip shown, sub-group, sub-group tip, top group]
 		body = ffTable(host, [
@@ -88232,7 +88226,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				resid = ffQtyOrWhy(rec, rec.residualAt, 'lpn_u_pressure'), why = pc.lpn_ff_static_failed || 'Static failed, so not checked';
 			if (atReq === why && avail === why && resid === why) {
 				ffCell(tr, why).colSpan = 3;
-				if (rec.code === 'below-residual-at-rest') { ffCell(tr, why).colSpan = 2; } else { ffLimitedCells(tr, rec); }
+				if (rec.code === (EngCalcs.lpnFireFlowCodes || {}).BELOW_AT_REST) { ffCell(tr, why).colSpan = 2; } else { ffLimitedCells(tr, rec); }
 			} else {
 				ffCell(tr, avail); ffCell(tr, resid); ffCell(tr, atReq);
 				ffLimitedCells(tr, rec);
@@ -92906,8 +92900,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * ('' where there is none). A one-row head is its own leaves.
 	 */
 	function reportTableHeads(table) {
-		var rows = table.querySelectorAll('thead tr'), leaf = [], paths = [], grp = [], occ = [], r, i, th, c, n, m, j, k, cs, rs;
-		if (!rows.length) { return { leaf: leaf, grp: grp }; }
+		var rows = table.querySelectorAll('thead tr'), leaf = [], paths = [], grp = [], tiers = [], all = [], occ = [], r, i, th, c, n, m, j, k, cs, rs;
+		if (!rows.length) { return { leaf: leaf, grp: grp, tiers: tiers }; }
 		// every heading cell goes at the first free column of its row, over the columns and rows it spans;
 		// a column's leaf is the lowest cell over it and the cells above it are its group (outermost first)
 		for (r = 0; r < rows.length; r++) {
@@ -92923,17 +92917,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				for (j = 0; j < cs; j++) {
 					if (!paths[c + j]) { paths[c + j] = []; }
-					paths[c + j].push(th);
+					paths[c + j].push({ th: th, key: all.length });
 				}
+				all.push(th);
 				c += cs;
 			}
 		}
 		for (n = 0; n < paths.length; n++) {
 			m = paths[n];
-			leaf[n] = m[m.length - 1];
-			grp[n] = m.slice(0, -1).map(function (g) { return reportCellText(g, false); }).join(': ');
+			leaf[n] = m[m.length - 1].th;
+			grp[n] = m.slice(0, -1).map(function (g) { return reportCellText(g.th, false); }).join(': ');
+			// the cells above the column, outermost first, each with the identity that lets a neighbour share it
+			tiers[n] = m.slice(0, -1).map(function (g) { return { text: reportCellText(g.th, false), key: g.key, div: g.th.classList.contains('lpn-ff-divider') }; });
 		}
-		return { leaf: leaf, grp: grp };
+		return { leaf: leaf, grp: grp, tiers: tiers };
 	}
 	/** A row's cell for each column, a cell that spans columns standing at its first and `null` at the rest. */
 	function reportRowCells(tr) {
@@ -93172,7 +93169,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				continue;
 			}
 			heads = []; hl = []; hu = []; ids = [];
-			var th2 = reportTableHeads(el), grp = th2.grp;
+			var th2 = reportTableHeads(el), grp = th2.grp, tiers = th2.tiers, divs = th2.leaf.map(function (th) { return th.classList.contains('lpn-ff-divider'); });
 			th2.leaf.forEach(function (th) {
 				heads.push(reportCellText(th, false));
 				hl.push(th.getAttribute('data-ec-hl') || ''); hu.push(th.getAttribute('data-ec-hu') || '');
@@ -93191,7 +93188,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 				rows.push(row); frow.push(fr); urow.push(ur);
 			}
-			if (heads.length || rows.length) { out.push({ heads: heads, rows: rows, full: frow, unit: urow, hl: hl, hu: hu, ids: ids, grp: grp }); }
+			if (heads.length || rows.length) { out.push({ heads: heads, rows: rows, full: frow, unit: urow, hl: hl, hu: hu, ids: ids, grp: grp, tiers: tiers, div: divs }); }
 		}
 		return out;
 	}
@@ -93295,16 +93292,30 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function reportFlatHeads(b, heads) {
 		return heads.map(function (h, c) { return b.grp && b.grp[c] ? b.grp[c] + ': ' + h : h; });
 	}
-	/** The compound heading's first-row cells: `{ text, from, n }` for a group, `{ from, n: 1, both: true }` for a heading over both rows; null for a plain one-row head. */
-	function reportHeadRuns(b) {
-		var runs = [], c, last = null;
-		if (!b.grp || !b.grp.some(function (g) { return g; })) { return null; }
-		for (c = 0; c < b.heads.length; c++) {
-			if (!b.grp[c]) { runs.push({ from: c, n: 1, both: true }); last = null; }
-			else if (last && last.text === b.grp[c]) { last.n++; }
-			else { last = { text: b.grp[c], from: c, n: 1 }; runs.push(last); }
+	/**
+	 * The head of a report table as rows of cells, for the copy and the print to draw as the box does:
+	 * `[[{ text, from, n, rows, leaf, div }, ...], ...]`, or null for a plain one-row head. A column's
+	 * `tiers` (the group cells above it, outermost first) share a cell with a neighbour that has the same
+	 * one (same `key`); the column's own heading sits under them and spans the rows left below.
+	 */
+	function reportHeadRows(b) {
+		var depth, H = 1, rows = [], r, c, last, t, d;
+		if (!b.tiers || !b.tiers.some(function (x) { return x && x.length; })) { return null; }
+		depth = b.heads.map(function (h, i) { return (b.tiers[i] || []).length; });
+		depth.forEach(function (x) { if (x + 1 > H) { H = x + 1; } });
+		for (r = 0; r < H; r++) {
+			rows[r] = []; last = null;
+			for (c = 0; c < b.heads.length; c++) {
+				d = depth[c];
+				if (r < d) {
+					t = b.tiers[c][r];
+					if (last && last.key === t.key) { last.n++; }
+					else { last = { text: t.text, key: t.key, from: c, n: 1, rows: 1, leaf: false, div: t.div }; rows[r].push(last); }
+				} else if (r === d) { last = null; rows[r].push({ from: c, n: 1, rows: H - d, leaf: true, div: !!(b.div && b.div[c]) }); }
+				else { last = null; }
+			}
 		}
-		return runs;
+		return rows;
 	}
 	function reportCsvText(blocks) {
 		var parts = [];
@@ -93346,21 +93357,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				return '<col width="' + pct + '" style="width:' + pct + ';">';
 			}).join('');
 			keep = function (t, c) { return (b.ids && b.ids[c]) || String(reportFigureUnitKept(t)).replace(/\u00A0/g, '').length <= 24 && !/ .* /.test(String(reportFigureUnitKept(t))); };
-			var headCell = function (c, span) {
-				return '<th' + (span ? ' ' + span : '') + ' style="' + headStyle + '">' + (b.hu && b.hu[c] ? reportHeadHtml((b.ph && b.ph[c]) || b.hl[c], b.hu[c]) : reportEsc(b.heads[c])) + '</th>';
-			}, runs = reportHeadRuns(b), thead;
-			// **A COMPOUND HEADING IS A REAL TWO-ROW HEAD** (Task 840): colspan over the group, rowspan 2
-			// on a heading that has no group, so a word processor keeps the structure when it is pasted.
-			if (runs) {
-				thead = '<tr>' + runs.map(function (r) {
-					return r.both ? headCell(r.from, 'rowspan="2"')
-						: '<th colspan="' + r.n + '" style="' + headStyle + 'text-align:center;">' + reportEsc(r.text) + '</th>';
-				}).join('') + '</tr><tr>' + b.heads.map(function (h, c) { return b.grp[c] ? headCell(c, '') : ''; }).join('') + '</tr>';
-			} else { thead = '<tr>' + b.heads.map(function (h, c) { return headCell(c, ''); }).join('') + '</tr>'; }
+			var headCell = function (c, span, extra) {
+				return '<th' + (span ? ' ' + span : '') + ' style="' + headStyle + (extra || '') + '">' + (b.hu && b.hu[c] ? reportHeadHtml((b.ph && b.ph[c]) || b.hl[c], b.hu[c]) : reportEsc(b.heads[c])) + '</th>';
+			}, hrows = reportHeadRows(b), thead, DIV = 'border-left:2px solid #333;';
+			// **A COMPOUND HEADING IS A REAL MULTI-ROW HEAD** (Task 840): one cell per group over its columns in each tier, rowspan on a
+			// heading with fewer groups above it, a 2 px rule at a divider, so a word processor keeps the structure when it is pasted.
+			if (hrows) {
+				thead = hrows.map(function (row) {
+					return '<tr>' + row.map(function (x) {
+						if (x.leaf) { return headCell(x.from, (x.rows > 1 ? 'rowspan="' + x.rows + '"' : ''), x.div ? DIV : ''); }
+						return '<th colspan="' + x.n + '" style="' + headStyle + 'text-align:center;' + (x.div ? DIV : '') + '">' + reportEsc(x.text) + '</th>';
+					}).join('') + '</tr>';
+				}).join('');
+			} else { thead = '<tr>' + b.heads.map(function (h, c) { return headCell(c, '', b.div && b.div[c] ? DIV : ''); }).join('') + '</tr>'; }
 			out.push('<table style="' + NORMAL + 'border-collapse:collapse;font-family:sans-serif;font-size:' + pt + 'pt;width:100%;"><colgroup>' + cols + '</colgroup><thead>' + thead +
 				'</thead><tbody>' +
 				b.rows.map(function (r) {
-					return '<tr>' + r.map(function (c, k) { return '<td style="' + cell + NORMAL + (keep(c, k) ? 'white-space:nowrap;' : '') + '">' + reportEsc(reportFigureUnitKept(c)) + '</td>'; }).join('') + '</tr>';
+					return '<tr>' + r.map(function (c, k) { return '<td style="' + cell + NORMAL + (keep(c, k) ? 'white-space:nowrap;' : '') + (b.div && b.div[k] ? DIV : '') + '">' + reportEsc(reportFigureUnitKept(c)) + '</td>'; }).join('') + '</tr>';
 				}).join('') + '</tbody></table>');
 		});
 		out.push('</div>');
@@ -93441,24 +93454,25 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			thead = document.createElement('thead');
 			tr = document.createElement('tr');
 			printHeads = b.heads.map(function (t, c) { return b.ph && b.ph[c] ? reportHeadText(b.ph[c], b.hu && b.hu[c]) : t; });
-			var runs = reportHeadRuns(b), tr2 = null;
-			var mkHead = function (c, row, both) {
+			var hrows = reportHeadRows(b);
+			var mkHead = function (c, row, rowSpan, div) {
 				e = document.createElement('th');
 				if (b.hu && b.hu[c]) { e.appendChild(reportHeadNodes((b.ph && b.ph[c]) || b.hl[c], b.hu[c])); } else { e.textContent = b.heads[c]; }
-				if (b.ids && b.ids[c]) { e.className = 'lpn-rpt-id'; }
-				if (both) { e.rowSpan = 2; }
+				e.className = (b.ids && b.ids[c] ? 'lpn-rpt-id' : '') + (div ? ' lpn-ff-divider' : '');
+				if (!e.className) { e.removeAttribute('class'); }
+				if (rowSpan > 1) { e.rowSpan = rowSpan; }
 				row.appendChild(e);
 			};
-			if (runs) {
-				tr2 = document.createElement('tr');
-				runs.forEach(function (r) {
-					if (r.both) { mkHead(r.from, tr, true); return; }
-					e = document.createElement('th'); e.colSpan = r.n; e.className = 'lpn-print-grouphead'; e.textContent = r.text; tr.appendChild(e);
-					for (var q = r.from; q < r.from + r.n; q++) { mkHead(q, tr2, false); }
+			if (hrows) {
+				hrows.forEach(function (row, ri) {
+					tr = ri === 0 ? tr : document.createElement('tr');
+					row.forEach(function (x) {
+						if (x.leaf) { mkHead(x.from, tr, x.rows, x.div); return; }
+						e = document.createElement('th'); e.colSpan = x.n; e.className = 'lpn-print-grouphead' + (x.div ? ' lpn-ff-divider' : ''); e.textContent = x.text; tr.appendChild(e);
+					});
+					thead.appendChild(tr);
 				});
-			} else { b.heads.forEach(function (t, c) { mkHead(c, tr, false); }); }
-			thead.appendChild(tr);
-			if (tr2) { thead.appendChild(tr2); }
+			} else { b.heads.forEach(function (t, c) { mkHead(c, tr, 1, b.div && b.div[c]); }); thead.appendChild(tr); }
 			table.appendChild(thead);
 			tbody = document.createElement('tbody');
 			b.rows.forEach(function (r) {
@@ -93470,6 +93484,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 						inner = document.createElement('span'); inner.className = 'lpn-rpt-trunc'; inner.title = t; inner.textContent = t; e.appendChild(inner);
 					} else { e.textContent = reportFigureUnitKept(t); }
 					if (b.ids && b.ids[c]) { e.className = 'lpn-rpt-id'; }
+					if (b.div && b.div[c]) { e.className = (e.className ? e.className + ' ' : '') + 'lpn-ff-divider'; }
 					tr.appendChild(e);
 				});
 				tbody.appendChild(tr);
@@ -93535,11 +93550,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy table', function (b) { reportCopyHtml(spec, b); });
 			// a `?` beside the button, because a title alone never shows on a touch screen where a tap just copies
 			(function () {
-				var help = document.createElement('span'), glyph = document.createElement('span');
-				help.className = 'ec-help lpn-rpt-copyhelp'; help.id = html.id + '_help';
-				help.title = pc.lpn_report_copy_html_tip || 'Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.';
-				glyph.className = 'ec-tip'; glyph.textContent = '?';
-				help.appendChild(glyph); row.appendChild(help);
+				var help = findHelpLabel('', pc.lpn_report_copy_html_tip || 'Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.');
+				help.className += ' lpn-rpt-copyhelp'; help.id = html.id + '_help';
+				row.appendChild(help);
 			}());
 			pr = mk('_print', pc.lpn_full_print || 'Print report', function () {
 				var blocks = reportBlocksFor(spec);
