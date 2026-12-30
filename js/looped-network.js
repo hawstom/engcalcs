@@ -88921,8 +88921,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (when) { critAsk.when = when.value; }
 			critFireFlowAsk().minPressure = minP.value;
 			if (outageStart) { critAsk.epsStart = outageStart.value; }
-			if (critWhen() === 'run') {
-			} else { critAsk.outageHours = outage.value; }
+			if (critWhen() !== 'run') { critAsk.outageHours = outage.value; }
 			runCriticality();
 		});
 		stop = ffEl('button', 'lpn-ff-stopbtn', pc.lpn_ff_stop || 'Stop', buttons);
@@ -89162,7 +89161,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			else if (critAsk.epsHours === null && critEpsHoursValue() === '') {
 				refusal = (pc.lpn_crit_start_end || 'The outage start is at or after the end of the simulation ({end}).').replace('{end}', dsTimeText((effectiveTimes() || {}).duration || 0));
 			} else if (!critStartOnPatternStep()) {
-				refusal = (pc.lpn_crit_start_step || 'The outage start must fall on a pattern time step ({step}), so that demand stops exactly when the pipe closes.').replace('{step}', dsTimeText(((effectiveTimes() || {}).patternStep) > 0 ? effectiveTimes().patternStep : 3600));
+				refusal = (pc.lpn_crit_start_step || 'The outage start must be a whole number of pattern time steps ({step} each) after 0:00, so that the demand of any area cut off stops at the moment the pipe closes.').replace('{step}', dsTimeText(((effectiveTimes() || {}).patternStep) > 0 ? effectiveTimes().patternStep : 3600));
 			}
 			else if (critEpsHoursValue() === '') { refusal = pc.lpn_crit_outage_blank || 'Enter the outage duration in hours.'; }
 			else if (isNaN(critEpsHoursValue())) { refusal = pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours greater than 0.'; }

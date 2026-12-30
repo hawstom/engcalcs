@@ -397,7 +397,7 @@ async function sweepSelected(ids, when, extra) {
 			const T2 = L.getDoc().times || (L.getDoc().time && L.getDoc().time.times);
 			// a start inside a pattern period would leave the cut demand on until the period ends: refused by name
 			L.critSet('epsHours', '2'); L.critSet('epsStart', '6:30');
-			check((await L.runcrit()) === null && noteNow().indexOf('The outage start must fall on a pattern time step (1:00), so that demand stops exactly when the pipe closes.') >= 0, 'a start of 6:30 on hourly patterns is refused: "The outage start must fall on a pattern time step (1:00), so that demand stops exactly when the pipe closes."');
+			check((await L.runcrit()) === null && noteNow().indexOf('The outage start must be a whole number of pattern time steps (1:00 each) after 0:00, so that the demand of any area cut off stops at the moment the pipe closes.') >= 0, 'a start of 6:30 on hourly patterns is refused: "The outage start must fall on a pattern time step (1:00), so that demand stops exactly when the pipe closes."');
 			L.critSet('epsStart', '6:00');
 			check((await L.runcrit()) !== null, 'a start of 6:00 on the same patterns runs');
 			// a start at or after the end, duration untouched: the refusal names the start
