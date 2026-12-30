@@ -167,13 +167,13 @@ async function main() {
 		await pressRun('#lpn_crit_controls', runLabel);
 		await waitDone('#lpn_crit_report', 'the 6:00 to 8:00 extended period answer');
 		const note2 = await reportText();
-		ok('the note for 6:00, 2 hours: Each pipe was out from 6:00 to 8:00 (2 h). ... 6:00, 7:00 and 8:00.', note2.indexOf('Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, note2.slice(0, 300));
+		ok('the note for 6:00, 2 hours: Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). ... 6:00, 7:00 and 8:00.', note2.indexOf('Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, note2.slice(0, 300));
 		await setBox(startIdx, '0:00'); await setBox(durIdx, '24');
 		await pressRun('#lpn_crit_controls', runLabel);
 		await waitDone('#lpn_crit_report', 'the whole-run Criticality answer');
 		const chL = await leaves('#lpn_crit_report'), ch = (await heads('#lpn_crit_report'));
 		const emptyHead = await a.lang('lpn_crit_col_empty'), timeHead = await a.lang('lpn_full_col_time');
-		ok('the whole-run note: Each pipe was out from 0:00 to 24:00 (24 h), the whole simulation.', (await reportText()).indexOf('Each pipe was out from 0:00 to 24:00 (24 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0);
+		ok('the whole-run note: Each pipe, pump, or valve was out from 0:00 to 24:00 (24 h), the whole simulation.', (await reportText()).indexOf('Each pipe, pump, or valve was out from 0:00 to 24:00 (24 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0);
 		ok('the table has the columns "' + emptyHead + '" and "' + await a.lang('lpn_crit_col_hours') + '"',
 			ch.indexOf(emptyHead) >= 0 && ch.indexOf(await a.lang('lpn_crit_col_hours')) >= 0, ch.join(' | '));
 		const crows = await a.page.$$eval('#lpn_crit_report tbody tr', (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));

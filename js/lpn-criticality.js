@@ -364,17 +364,19 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		model.nodes.forEach(function (n) { usedIds[String(n.id)] = true; });
 		model.links.forEach(function (l) { usedIds[String(l.id)] = true; });
 		((model.time && model.time.patterns) || []).forEach(function (q) { usedIds[String(q.id)] = true; });
+		var idCount = {};
 		function freshId(prefix) {
-			var k = 1;
+			var k = (idCount[prefix] || 0) + 1;
 			while (usedIds[prefix + k]) { k++; }
+			idCount[prefix] = k;
 			usedIds[prefix + k] = true;
 			return prefix + k;
 		}
 		// Water is no longer supplied to these junctions from the start time on, and the water they would have drawn
 		// must not be drawn through the closed link (it moves every pressure around it). Each gets a pattern of its own
 		// that is its demand as the project states it up to the start and 0 from the first pattern period that begins at
-		// or after it, laid out over the whole run so it never wraps back. (A start inside a pattern period cuts the
-		// demand at the end of that period: the period is the smallest time the engines hold a demand for.)
+		// or after it, laid out over the whole run so it never wraps back. (The page refuses a start that is not on a
+		// pattern time step: a period is the smallest time the engines hold a demand for, so it could not cut mid-period.)
 		function cutDemandFrom(m, ids) {
 			var tm = Object.assign({}, m.time || {}), times = tm.times || {}, pats = (tm.patterns || []).slice(),
 				pStep = times.patternStep > 0 ? times.patternStep : 3600, pStart = times.patternStart > 0 ? times.patternStart : 0,
@@ -402,7 +404,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				pid = freshId('__d');
 				for (j = 0; j < np; j++) {
 					tj = j * pStep - pStart;
-					vals.push(tj >= start ? 0 : eff(n, Math.max(0, tj)));
+					// from 0:00 nothing is drawn at all, whatever period the clock is in; otherwise from the period that begins at the start
+					vals.push((tj >= start || start === 0) ? 0 : eff(n, Math.max(0, tj)));
 				}
 				pats.push({ id: pid, multipliers: vals });
 				return Object.assign({}, n, { demands: null, demandBase: 1, demandPattern: pid });
@@ -452,13 +455,18 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// frames inside the outage only, so what happens after N hours is judged nowhere.
 		function solveClipped(m) {
 			return Promise.resolve(opts.solve(m)).then(function (r) {
-				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f;
+				var fr, emptied, pressures = {}, hour = {}, bad = false, i, id, p, f, already = {};
 				if (!windowed || !r || !r.frames) { return r; }
 				fr = clip(r.frames);
-				emptied = tankEmptyAt(fr, m, null);
+				// a tank already at its minimum at the window's first frame was emptied before the outage: it is not this outage's
+				// doing, and it must not stop the reading at that first frame
+				m.nodes.forEach(function (n) {
+					if (n.type === 'tank' && fr.length && tankEmptyAt([fr[0]], { nodes: [n] }, null)) { already[n.id] = true; }
+				});
+				emptied = tankEmptyAt(fr, m, already);
 				for (i = 0; i < fr.length; i++) {
 					f = fr[i];
-					if (emptied && f.t >= emptied.t) { break; }
+					if (emptied && f.t >= emptied.t && i > 0) { break; }
 					if (f.converged === false) { bad = true; }
 					for (id in f.pressures) {
 						if (!Object.prototype.hasOwnProperty.call(f.pressures, id)) { continue; }
@@ -472,7 +480,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		function runDigest(r, m, skip) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
 			out.emptyAt = tankEmptyAt(fr, m, baseEmpty);
-			if (r.stopped && !(r.stopped.t > (start !== null ? windowEnd : horizon))) {
+			if (r.stopped && !(start !== null ? r.stopped.t > windowEnd : (r.stopped.t - (r.frames && r.frames.length ? r.frames[0].t : 0)) > horizon)) {
 				out.stoppedAt = r.stopped.t;
 				if (!out.emptyAt && r.stopped.tank && !baseEmpty[r.stopped.tank]) {
 					out.emptyAt = { id: r.stopped.tank, t: r.stopped.t };

@@ -527,6 +527,15 @@ function openNet1() {
 		seen.length = 0;
 		await win(2, 0);
 		ok('begun at 0:00 the connector is open in the input and closes by a control at time 0', seen[1].connOpen === true && seen[1].ctl === '10800,28800,0', JSON.stringify(seen[1]));
+		// A tank that emptied before a late start must not stop the reading at the window's first frame: pressures are still judged.
+		const engDryT = (m) => {
+			const frames = [], cased = m.links.some((l) => /^__cc/.test(l.id));
+			for (let s = 0; s <= m.time.times.duration; s += 3600) { frames.push({ t: s, pressures: { A: 30, B: cased ? 5 : 30, E: 30 }, converged: true, levels: { T: 0 }, demands: {} }); }
+			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 3600, pressures: {}, stopped: null };
+		};
+		const dry = await E.lpnCriticalitySweep(modelT, { solve: engDryT, links: ['AB'], minPressure: 10, outageHours: 2, startSeconds: 6 * 3600 });
+		ok('a tank already empty at the start of the window: the pressures are still judged, junction B (5 m) is below minimum', dry.byId.AB.below && dry.byId.AB.below.some((b) => b.id === 'B'), JSON.stringify(dry.byId.AB.below));
+		ok('...and the tank that was empty before the outage is not blamed on this outage', !dry.byId.AB.run.emptyAt, JSON.stringify(dry.byId.AB.run.emptyAt));
 		// (g) The intact network's own no-supply check is read at the START of the window, not at 0:00: junction E has water until
 		// 3:00 and none (a head of minus millions) from then on, so it is left out of every case that begins at 4:00 and kept
 		// in one that begins at 0:00.

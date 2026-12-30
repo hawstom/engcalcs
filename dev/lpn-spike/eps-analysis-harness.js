@@ -342,12 +342,12 @@ async function sweepSelected(ids, when, extra) {
 			`link ${pick.id}: lowest pressure ${(ra.run.lowest.pressure).toFixed(5)} m at ${hh(ra.run.lowest.t)}; the independent timed-control run says ${ia.lowest.toFixed(5)} m at ${hh(ia.at)}`);
 		check(JSON.stringify(ra.run.emptyAt) === JSON.stringify(ia.empty), 'the tank-empty answer is the same as the independent run (' + JSON.stringify(ia.empty) + ')');
 		check(a.baselineRun.steps === 25, 'the nothing-broken baseline was judged over the same 25 steps');
-		check(noteText().indexOf('Each pipe was out from 6:00 to 30:00 (24 h). Pressures were judged at every reporting step in that time: 6:00 through 30:00.') >= 0, 'the note: "Each pipe was out from 6:00 to 30:00 (24 h). ... in that time: 6:00 through 30:00."');
+		check(noteText().indexOf('Each pipe, pump, or valve was out from 6:00 to 30:00 (24 h). Pressures were judged at every reporting step in that time: 6:00 through 30:00.') >= 0, 'the note: "Each pipe, pump, or valve was out from 6:00 to 30:00 (24 h). ... in that time: 6:00 through 30:00."');
 		check(noteText().indexOf('Reporting steps judged') < 0 && noteText().indexOf('began at') < 0 && noteText().indexOf('first') < 0, 'the bare count and the old wording are gone');
 		// a short outage, 2 hours from 6:00: judged on 6:00 to 8:00, not on the run's first 2 hours (which is what the older reading did)
 		L.critSet('epsHours', '2');
 		const s6 = await L.runcrit(), i6 = await independent(pick.id, 6 * 3600, 2);
-		check(noteText().indexOf('Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, 'the note: "Each pipe was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00."');
+		check(noteText().indexOf('Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, 'the note: "Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00."');
 		check(s6.window.start === 21600 && s6.window.end === 28800 && s6.byId[pick.id].run.steps === 3 && i6.steps === 3 &&
 			Math.abs(s6.byId[pick.id].run.lowest.pressure - i6.lowest) < 1e-3 && s6.byId[pick.id].run.lowest.t === i6.at,
 			`2 hours from 6:00: 3 steps, lowest ${s6.byId[pick.id].run.lowest.pressure.toFixed(4)} m at ${hh(s6.byId[pick.id].run.lowest.t)}; the independent run says ${i6.lowest.toFixed(4)} m at ${hh(i6.at)}`);
@@ -381,17 +381,49 @@ async function sweepSelected(ids, when, extra) {
 		const rc = c.byId[pick.id], ic = await independent(pick.id, 50 * 3600, 0);
 		check(c.outageHours === 5 && c.window.end === 198000 && !c.window.extended && rc.run.steps === 6 && ic.steps === 6, 'default duration from 50:00 is 5 h: to the end at 55:00, 6 steps');
 		check(Math.abs(rc.run.lowest.pressure - ic.lowest) < 1e-3 && rc.run.lowest.t === ic.at, 'default duration: the lowest pressure is the independent run\'s (' + ic.lowest.toFixed(5) + ' m at ' + hh(ic.at) + ')');
-		check(noteText().indexOf('Each pipe was out from 50:00 to 55:00 (5 h). Pressures were judged at every reporting step in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00.') >= 0, 'the note lists the six steps: "... in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00."');
+		check(noteText().indexOf('Each pipe, pump, or valve was out from 50:00 to 55:00 (5 h). Pressures were judged at every reporting step in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00.') >= 0, 'the note lists the six steps: "... in that time: 50:00, 51:00, 52:00, 53:00, 54:00 and 55:00."');
 		// the last step, at the end of the window, is judged with the pipe out (the control stays closed): the independent run reads it too
 		check(c.window.steps[c.window.steps.length - 1] === 198000 && ic.steps === c.window.steps.length, 'the step at the end of the outage (55:00) is among those judged, as in the independent run');
 		// the whole run: 0:00 to the end, 24 h on Net2 is not the whole run (55 h); the whole 55 h is
 		L.critSet('epsStart', '0:00'); L.critSet('epsHours', null);
 		const cw = await L.runcrit();
-		check(cw.window.start === 0 && cw.window.end === 198000 && noteText().indexOf('Each pipe was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0,
-			'the whole run: "Each pipe was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time."');
+		check(cw.window.start === 0 && cw.window.end === 198000 && noteText().indexOf('Each pipe, pump, or valve was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time.') >= 0,
+			'the whole run: "Each pipe, pump, or valve was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time."');
 		L.critSet('epsStart', '50:00');
 		L.critSet('epsHours', '0');
 		check((await L.runcrit()) === null, '0 hours is refused on Net2 as well');
+		{
+			const noteNow = () => noteText();
+			const T2 = L.getDoc().times || (L.getDoc().time && L.getDoc().time.times);
+			// a start inside a pattern period would leave the cut demand on until the period ends: refused by name
+			L.critSet('epsHours', '2'); L.critSet('epsStart', '6:30');
+			check((await L.runcrit()) === null && noteNow().indexOf('The outage start must fall on a pattern time step (1:00), so that demand stops exactly when the pipe closes.') >= 0, 'a start of 6:30 on hourly patterns is refused: "The outage start must fall on a pattern time step (1:00), so that demand stops exactly when the pipe closes."');
+			L.critSet('epsStart', '6:00');
+			check((await L.runcrit()) !== null, 'a start of 6:00 on the same patterns runs');
+			// a start at or after the end, duration untouched: the refusal names the start
+			L.critSet('epsHours', null); L.critSet('epsStart', '55:00');
+			check((await L.runcrit()) === null && noteNow().indexOf('The outage start is at or after the end of the simulation (55:00).') >= 0, 'a start at the end with the duration untouched: "The outage start is at or after the end of the simulation (55:00)."');
+			L.critSet('epsStart', '60:00');
+			check((await L.runcrit()) === null && noteNow().indexOf('(55:00)') >= 0, 'a start past the end is refused the same way');
+			// an untouched duration follows the simulation: lengthen it and the default follows, it is not a stale number
+			L.critSet('epsStart', '50:00');
+			const dur0 = T2 && T2.duration;
+			const r55 = await L.runcrit();
+			check(r55.outageHours === 5, 'untouched duration from 50:00 on a 55:00 simulation is 5 h');
+			if (T2 && dur0) {
+				T2.duration = 58 * 3600;
+				const r58 = await L.runcrit();
+				T2.duration = dur0;
+				check(r58 && r58.outageHours === 8, 'the simulation lengthened to 58:00 with the box untouched: the duration is 8 h, not a stale 5 (' + (r58 && r58.outageHours) + ')');
+			}
+			// a window with no reporting step judges nothing and says so
+			L.critSet('epsStart', '6:00'); L.critSet('epsHours', '2');
+			const realRun = EC.lpnTimeRunModel;
+			EC.lpnTimeRunModel = (m, o) => realRun(m, o).then((run) => Object.assign({}, run, { frames: run.frames.filter((f) => f.t < 21600) }));
+			let none; try { none = await L.runcrit(); } finally { EC.lpnTimeRunModel = realRun; }
+			check(L.critRun() === null && noteNow().indexOf('No reporting step falls inside the outage. Lengthen the outage or change the reporting times.') >= 0, 'no reporting step in the window: "No reporting step falls inside the outage. Lengthen the outage or change the reporting times."');
+			L.critSet('epsStart', '50:00'); L.critSet('epsHours', '0');
+		}
 		// one time step: unchanged, and says the time step it tested
 		L.critSet('when', 'now');
 		startAt(6 * 3600);
