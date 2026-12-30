@@ -1,4 +1,4 @@
-// Cw is unit-system-specific: ideal broad-crested 3.09 (US customary) = 1.70 (SI); a real crest runs a little under (default 3.0 US).
+// Cw is unit-system-specific: ideal broad-crested 3.09 (US customary) = 1.70 (SI); a real crest runs a little under (default 3 US, 1.66 SI = 3 / sqrt(3.2808)).
 // All inputs are left unconverted; the external reference link covers Cw selection.
 // The argument f is not used here.
 EngCalcs.pageCalculator = function (objForm) {

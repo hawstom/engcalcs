@@ -319,7 +319,7 @@ async function main() {
 			ok('cell: padding 4px 6px, left-aligned, numbers included', c.pad === '6px' && c.align !== 'right' && c.numAlign !== 'right', c.pad + ' ' + c.align + ' ' + c.numAlign);
 			ok('cell: an editable value and a computed value start at one x', c.roLeft === null || near(c.roLeft, c.inLeft, 1.5), c.roLeft + ' vs ' + c.inLeft);
 			ok('cell: a one-line row is 28 px (was 34)', c.rowHs.filter((h) => h <= 30).length >= 3 && c.rowHs.filter((h) => h <= 30).every((h) => h >= 27), c.rowHs.join(','));
-			ok('cell: focus draws the inset accent outline (2 px solid, offset -2px)', /^solid 2px off -2px/.test(c.outline), c.outline);
+			ok('cell: focus draws the inset accent outline (--ec-focus-w solid, 2 px by default, 3 px in Desktop and the four default themes; offset -2px)', /^solid [23]px off -2px/.test(c.outline), c.outline);
 			ok('cell: no sideways scroll in the box', !c.hscroll);
 			ok('Properties (Base): no empty filler cell', await page.evaluate(`document.querySelectorAll('#lpn_popup_fields .lpn-ovm-none').length === 0`));
 		} finally { await a.close(); }

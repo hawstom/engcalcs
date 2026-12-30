@@ -44,6 +44,8 @@ const CHANGED = {
 	'--ec-warn-ink': [154, 68, 0, 1],       // #9a4400, was #c60 (3.69:1 on the notice)
 	'--ec-help-ink': [58, 119, 168, 1]      // #3a77a8, was steelblue (4.11:1 on white)
 };
+// Darkened on the looped page's frosted Light so they read 4.5:1 on a box over black (2026-12-22); the calculator page keeps the old.
+const FROSTED = { '--ec-bad-ink': [194, 0, 0, 1], '--ec-ok-ink': [36, 110, 36, 1], '--ec-held-ink': [132, 86, 0, 1] };
 // New tokens: not in the old block, so nothing to compare; their light values are stated here.
 const ADDED = {
 	'--ec-chrome-bg': [238, 241, 245, 1],   // #eef1f5, "better" #1: the menu bar, toolbar and tab strip
@@ -118,17 +120,25 @@ async function main() {
 			let same = 0;
 			names.forEach((n) => {
 				const was = before[n], now = after[n];
+				if (!CHANGED[n] && FROSTED[n] && label !== 'calculator page') {
+					ok(label + ': ' + n + ' is the frosted Light value', !!now.c && JSON.stringify(now.c) === JSON.stringify(FROSTED[n]), JSON.stringify(now));
+					return;
+				}
 				if (CHANGED[n]) {
-					ok(label + ': ' + n + ' is the deliberate new value', !!now.c && JSON.stringify(now.c) === JSON.stringify(CHANGED[n]),
-						JSON.stringify(now) + ' wanted ' + JSON.stringify(CHANGED[n]) + ' (was ' + JSON.stringify(was) + ')');
+					// The looped page's frosted Light darkens its help "?" to #215a87 so it reads 4.5:1 over a translucent box (2026-12-22).
+					const want = (n === '--ec-help-ink' && label !== 'calculator page') ? [33, 90, 135, 1] : CHANGED[n];
+					ok(label + ': ' + n + ' is the deliberate new value', !!now.c && JSON.stringify(now.c) === JSON.stringify(want),
+						JSON.stringify(now) + ' wanted ' + JSON.stringify(want) + ' (was ' + JSON.stringify(was) + ')');
 					return;
 				}
 				const eq = was.c ? (!!now.c && was.c.every((v, i) => (i < 3 ? v === now.c[i] : Math.abs(v - now.c[i]) < 0.0015))) : was.raw === now.raw;
 				if (eq) { same++; }
 				ok(label + ': ' + n + ' is unchanged', eq, 'was ' + JSON.stringify(was) + ', now ' + JSON.stringify(now));
 			});
+			// The looped-network page's Light is frosted since Desktop's shape (2026-12-22): its chrome is translucent grey.
+			const wantOf = (n) => (n === '--ec-chrome-bg' && label !== 'calculator page') ? [236, 236, 238, 0.82] : ADDED[n];
 			Object.keys(ADDED).forEach((n) => ok(label + ': new token ' + n + ' has its stated light value',
-				!!after[n].c && JSON.stringify(after[n].c) === JSON.stringify(ADDED[n]), JSON.stringify(after[n])));
+				!!after[n].c && JSON.stringify(after[n].c) === JSON.stringify(wantOf(n)), JSON.stringify(after[n])));
 			console.log('  ' + label + ': ' + same + ' of ' + (names.length - Object.keys(CHANGED).length) + ' tokens identical to ' + BASE_SHA.slice(0, 9) +
 				', ' + Object.keys(CHANGED).length + ' changed on purpose, ' + Object.keys(ADDED).length + ' added');
 		};
@@ -145,7 +155,7 @@ async function main() {
 			compare('Light chosen', await s.page.evaluate(resolveAll, allNames));
 			// The chrome surface is the one place "better" #1 shows: the menu bar, toolbar and tab strip.
 			const chrome = await s.page.evaluate(() => ['lpn_menubar', 'lpn_toolbar', 'lpn_tabs'].map((id) => getComputedStyle(document.getElementById(id)).backgroundColor));
-			ok('the menu bar, toolbar and tab strip sit on the chrome surface', chrome.every((c) => /238, 241, 245|0\.933333 0\.945098 0\.960784/.test(c)), JSON.stringify(chrome));
+			ok('the menu bar, toolbar and tab strip sit on the chrome surface', chrome.every((c) => /236, 236, 238/.test(c)), JSON.stringify(chrome));
 			await s.page.evaluate(() => window.ecTheme.set('system'));
 			await s.goto('Manning-Pipe-Flow.php');
 			const attr = await s.page.evaluate(() => document.documentElement.getAttribute('data-theme'));
