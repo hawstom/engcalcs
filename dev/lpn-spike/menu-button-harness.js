@@ -137,8 +137,10 @@ async function main() {
 			ok('toolbar button background is still "none" (transparent)',
 				toolbarSample.bg === 'rgba(0, 0, 0, 0)', toolbarSample.bg);
 			// The radius joined the menu bar's on purpose (feat/button-base, one button base: --ec-btn-radius).
-			ok('toolbar button border-radius is the shared button base, 5px',
-				toolbarSample.radius === '5px', toolbarSample.radius);
+			// The shared button base is --ec-btn-radius: 5px by default, 7px in Desktop, Light, Dark and High contrast.
+			const baseRadius = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ec-btn-radius').trim());
+			ok('toolbar button border-radius is the shared button base (--ec-btn-radius, 5px or 7px)',
+				(baseRadius === '5px' || baseRadius === '7px') && toolbarSample.radius === baseRadius, toolbarSample.radius + ' vs ' + baseRadius);
 			ok('toolbar button padding is still master\'s "3px 5px"',
 				/padding: 3px 5px/.test(masterToolbar.base) && toolbarSample.padding === '3px 5px', toolbarSample.padding);
 

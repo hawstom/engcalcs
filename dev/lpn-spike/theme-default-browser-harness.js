@@ -28,7 +28,7 @@ if (process.env[LOCK_ENV] !== '1') {
 }
 let fails = 0;
 function ok(label, cond, detail) { console.log((cond ? 'PASS ' : 'FAIL ') + label + (cond ? '' : '  ' + (detail || ''))); if (!cond) { fails++; } }
-const SQUARE = ['hc', 'hc-dark', 'amber', 'green', 'platinum', 'newspaper'];
+const SQUARE = ['amber', 'green', 'platinum', 'newspaper'];
 
 function readBox() {
 	const cs = (e) => getComputedStyle(e);
@@ -82,8 +82,8 @@ async function main() {
 			ok(scheme + '/' + t + ': the box wears its tokens (surface, corner, ink)', r.boxBg === r.wantBg && r.radius === r.wantRadius && (t === 'light' || t === 'dark' || r.ink === r.wantInk), JSON.stringify(r));
 			if (SQUARE.indexOf(t) >= 0) { ok(t + ': square boxes', r.radius === '0px', r.radius); }
 			if (t === 'light' || (t === 'dark')) {
-				ok(t + ': box corner 6 px, a 1 px hairline, a two-layer shadow', r.radius === '6px' && r.borderW === '1px' && (r.shadow.match(/rgba?\(/g) || []).length === 2, JSON.stringify(r));
-				ok(t + ': a text box has the small corner', r.inputRadius === '4px', r.inputRadius);
+				ok(t + ': box corner 12 px (Desktop\'s shape), a 1 px hairline, a layered shadow', r.radius === '12px' && r.borderW === '1px' && (r.shadow.match(/rgba?\(/g) || []).length >= 2, JSON.stringify(r));
+				ok(t + ': a text box has the small corner', r.inputRadius === '8px', r.inputRadius);
 			}
 			if (t === scheme) {
 				for (const sel of ['.lpn-setbox-search input', '#lpn_toolbar select', '#lpn_toolbar_run .lpn-transport-btn', '.lpn-menubar-item', '#lpn_toolbar button:not(.lpn-transport-btn)', 'a[href]']) {

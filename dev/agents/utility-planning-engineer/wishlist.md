@@ -1059,3 +1059,7 @@ The items under "For my wish list" in `assemblies-2026-10-23.md` (this folder), 
 ## 2026-12-22 additions (fire flow exclusions; criticality outage default)
 - (low-mid) Fire flow report block: print the pass count both ways (strict, with baseline failures counted; and with them excluded) plus the list of excluded junctions/pipes and the limit. Size: small. Reason: a reviewer must be able to reproduce the strict figure. SPECULATION.
 - (low) Criticality: outage duration default stays visible in the printed report; consider per-run default blank/none or by pipe diameter. SPECULATION.
+
+## 2026-12-29 additions
+- (low) Criticality: a separate "Worst of several start times" study, labelled as its own study, never the default (runs multiply by the number of starts). SPECULATION.
+- (low) Fire flow: move the solve count out of the table into a footer line. SPECULATION.

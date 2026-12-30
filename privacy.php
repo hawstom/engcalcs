@@ -51,7 +51,7 @@ and what else reaches us, and it gives the legal details the law requires.</p>
 	<li>The web server keeps an ordinary access log, and that log does record IP addresses. The
 		access log and the usage counts are kept apart, and we never join them.</li>
 	<li>Five optional features on one page make third-party requests: four to OpenStreetMap or
-		Mapbox, and one to a GIS server named in the project. The street map shows on the first, empty project that
+		Mapbox, and one to a GIS server whose address is stored in the project. The street map shows on the first, empty project that
 		page opens, and you can hide it. Of the other four, three ask first, and the GIS server is
 		contacted only at an address saved in the project.</li>
 </ul>
@@ -202,7 +202,7 @@ on screen, and again as you pan and zoom. That server sees your IP address, the 
 looking at, and that the request came from this site. Nothing is sent to it until you add a layer or open a project that holds one,
 and removing the layer ends the requests. A layer is saved in your project file, so when you open
 that project later the page makes requests to the server again. A project file someone else made
-works the same way: opening it makes requests to the server it names. What the server does with the request is governed by its own
+works the same way: opening it makes requests to the server whose address it holds. What the server does with the request is governed by its own
 privacy policy.</p>
 
 <h2>Where it goes</h2>
