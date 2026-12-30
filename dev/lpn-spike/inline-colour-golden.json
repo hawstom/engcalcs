@@ -9,17 +9,17 @@
 		{
 			"sel": "#lpn_label_bench",
 			"prop": "border-top-color",
-			"value": "rgb(204, 204, 204)"
+			"value": "rgba(0, 0, 0, 0.14)"
 		},
 		{
 			"sel": "#lpn_label_bench",
 			"prop": "border-left-color",
-			"value": "rgb(204, 204, 204)"
+			"value": "rgba(0, 0, 0, 0.14)"
 		},
 		{
 			"sel": "#lpn_label_bench",
 			"prop": "box-shadow",
-			"value": "rgba(0, 0, 0, 0.14) 0px 1px 3px 0px, rgba(0, 0, 0, 0.16) 0px 6px 20px 0px"
+			"value": "rgba(0, 0, 0, 0.1) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.08) 0px 2px 6px 0px, rgba(0, 0, 0, 0.16) 0px 10px 30px 0px"
 		},
 		{
 			"sel": "#lpn_label_bench_out",
@@ -39,17 +39,18 @@
 		{
 			"sel": "#lpn_tile_bench",
 			"prop": "border-top-color",
-			"value": "rgb(204, 204, 204)"
+			"value": "rgba(0, 0, 0, 0.14)"
 		},
 		{
 			"sel": "#lpn_tile_bench",
 			"prop": "box-shadow",
-			"value": "rgba(0, 0, 0, 0.14) 0px 1px 3px 0px, rgba(0, 0, 0, 0.16) 0px 6px 20px 0px"
+			"value": "rgba(0, 0, 0, 0.1) 0px 0px 0px 0.5px, rgba(0, 0, 0, 0.08) 0px 2px 6px 0px, rgba(0, 0, 0, 0.16) 0px 10px 30px 0px"
 		},
 		{
 			"sel": "#lpn_menu_popup hr",
 			"prop": "border-top-color",
 			"value": "rgb(204, 204, 204)"
 		}
-	]
+	],
+	"note": "The two bench boxes' frame and shadow are the box tokens (--ec-box-border, --ec-box-shadow) as Light, Dark and Desktop draw them since the Desktop shape (2026-12-22); the rest is as captured on the pinned SHA."
 }

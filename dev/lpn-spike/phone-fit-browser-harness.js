@@ -126,11 +126,13 @@ async function main() {
 	// stack that turns to a line, leaders from 3.4 text-sizes), and the fit frames the lettering: Net3 (gpm) 0.02720 ->
 	// 0.02853, Net2 (L/s) 0.1722 -> 0.1653, Net2 0.05249 -> 0.05092, Net1 (L/s) 26.11 -> 26.98, Net1 7.960 -> 8.224
 	// (-4% to +5%, both ways). Checked by screenshot on Net3 and Net1: every label inside the map, the network filling it.
+	// 2026-12-23: re-pinned to the Desktop shape's chrome (15 px text, taller bars), which Light, Dark and High contrast now share:
+	// the map pane is a little different in size, and Desktop on master gives these same numbers.
 	const DESK = {
-		lpn_ex_net3_si_title: 0.09285952936161293, lpn_ex_net3_title: 0.028533478934342323,
-		lpn_ex_net2_si_title: 0.16527172379778893, lpn_ex_net2_title: 0.05091865060723511,
-		lpn_ex_elm_street_title: 1.4334291332773326, lpn_ex_net1_si_title: 26.981426524874188,
-		lpn_ex_net1_title: 8.223938814099792
+		lpn_ex_net3_si_title: 0.09417018757777375, lpn_ex_net3_title: 0.02870313057996655,
+		lpn_ex_net2_si_title: 0.17085831608085056, lpn_ex_net2_title: 0.052372453882976525,
+		lpn_ex_elm_street_title: 1.4414712087801327, lpn_ex_net1_si_title: 27.158804080780584,
+		lpn_ex_net1_title: 8.278003493201322
 	};
 	try {
 		for (const [w, h] of [[360, 800], [390, 844], [412, 915]]) {

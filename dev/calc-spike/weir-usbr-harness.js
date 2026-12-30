@@ -71,4 +71,17 @@ printed(wi([0, 10], [0, 0.5], 1, 3), wi([10, 0], [0.5, 0], 1, 3), 2, 'a sloping 
 printed(wi([10, 0], [0, 0.5], 1, 3), wi([0, 10], [0.5, 0], 1, 3), 2, 'descending stations, sloping crest, other tilt');
 printed(wi([0, 6.097], [0, 0], 0.46 * FT, 1.705 * 1.0), Q(6.097, 0.46 * FT, 1.705), 2, 'wi_ and ws_ agree in SI');
 
+r.section('Default Cw: 3 in feet and seconds, 1.66 in metres and seconds (3 / sqrt(3.2808) = 1.656)');
+['Weir-Flow-Simple.php', 'Weir-Flow-Irregular.php'].forEach(function (pg) {
+	r.report(loadCalculator(pg).input('cw') === '3', pg + ' US default Cw is 3', 'got ' + loadCalculator(pg).input('cw'));
+	r.report(loadCalculator(pg, { lang: 'es' }).input('cw') === '1.66', pg + ' SI default Cw is 1.66', 'got ' + loadCalculator(pg, { lang: 'es' }).input('cw'));
+});
+{
+	// The same physical weir: 1 m by 1 m at the SI default, and 3.2808 ft by 3.2808 ft at the US default.
+	const siQ = loadCalculator('Weir-Flow-Simple.php', { lang: 'es' }).run().num('q');
+	const usQ = Q(1 / FT, 1 / FT, 3) * FT * FT * FT;
+	r.report(Math.abs(siQ / usQ - 1) < 0.01, 'the two default coefficients describe the same weir within 1 percent', `SI ${siQ} m3/s, US ${usQ} m3/s`);
+	r.report(siQ > 1.5 && siQ < 1.8, 'the SI default opens on a sensible flow (1 m, 1 m)', `${siQ} m3/s`);
+}
+
 r.finish();

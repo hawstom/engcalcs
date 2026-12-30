@@ -216,7 +216,12 @@ async function main() {
 			await a.page.click('.ec-consent-btn').catch(() => {});
 			await a.page.evaluate(() => window.ecTheme.set('light'));
 			await a.settle(200);
+			// Light's reference is what it PRINTS (the frosted screen surfaces of Desktop's shape do not print).
+			await a.page.emulateMedia({ media: 'print' });
+			await a.settle(150);
 			lightRef = await a.page.evaluate(resolveTokens, allTokens);
+			await a.page.emulateMedia({ media: 'screen' });
+			await a.settle(150);
 			lightLegend = await a.page.evaluate(() => { const l = document.getElementById('lpn_labels_legend'); return l ? getComputedStyle(l).backgroundColor : null; });
 			for (const t of ['light', 'dark', 'hc', 'rounded', 'platinum', 'desktop', 'newspaper', 'amber', 'green', 'arcade', 'space', 'prairie']) { await measure(a, t, t); }
 			ok('no page errors (light device)', !a.errors.length, (a.errors[0] || '').slice(0, 200));

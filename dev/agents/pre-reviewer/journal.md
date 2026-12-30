@@ -5347,3 +5347,36 @@ NOT CHECKED: mutation test of the new harness checks; the baseline-no-supply not
 - OBSERVED: print emulation identical master vs branch (Light, Dark); map face still sans-serif in all four.
 - OBSERVED: worst-backdrop contrast over frosted boxes all >=4.5 except Light link blue #0d6efd over a black backdrop (3.25; 4.50 over white, same as master).
 - Not checked: satellite basemap, real screenshot export file, real print dialog.
+
+# Perry journal, feat/flow-display, 2026-12-29
+OBSERVED: flow-display-browser-harness, readout-sign, pda, geojson-export all pass in worktree (Chromium).
+OBSERVED: Net3 Pipes table, pipe 110 shows -766.2 (en and es); map link label L10 Q=1866.2 unsigned.
+OBSERVED: PDA on Net3: Delivered demand and Demand deficit in Labels list and in Time series node field list (en: yes, es: Demanda entregada / Déficit de demanda).
+OBSERVED: es shows "Arrow size (pixels)" untranslated (new key, payloads not regenerated); check_all --fast fails only payload freshness (expected).
+OBSERVED: lpn_scnres_flow_tip and guide_cmp_byasset_def removed from 26 non-en files, so they fall back to English until translated.
+SPECULATION: Tables file export (CSV) not driven by me; relies on harness claim that Copy/files/print read the same cell.
+
+## 2026-12-29 feat/criticality-outage @ 24ac0fc61 (Perry)
+OBSERVED (Net2 gpm, headless, own php -S from the worktree; 8101 returned 403):
+- Extended period defaults: start 0:00, duration 55 (Net2 sim length); note "out from 0:00 to 55:00 (55 h), the whole simulation."
+- Start 0:00 dur 1: L29 demand not served 407 at 0:00 = one-time-step run at 0:00 (407): the run really breaks from 0:00.
+- Start 6:00 dur 2: note lists 6:00, 7:00 and 8:00. Untyped duration follows start (6:00 -> 49).
+- Blank / 0 duration refused: "Enter the outage duration in hours." / "An outage of 0 hours tests nothing."
+- 6:30 refused: "...must fall on a pattern time step (1:00)..." (EPANET vocabulary).
+- One time step, 24 h: L1 row = "Left without a supply (33)". 0 h and 1 h: only N1.
+- Phone 390: rows fit (13..377 of 390), no overflow.
+- Spanish: new strings (mode name, Outage start/duration, Tank must supply, notes, tips) show in English; rest Spanish. Not broken.
+- eps-analysis-browser-harness (Net1) passes.
+- Start 60:00 on a 55 h sim with a TYPED duration runs (extended to 63 h) instead of refusing; the "at or after the end" refusal only fires with untyped duration.
+SPECULATION: Tom may still ask why the manual says "cannot be blank or 0" without a reason.
+
+
+## 2026-12-29 feat/fireflow-design (Perry), HEAD 51e60c394
+- OBSERVED (Net3, defaults, Run, 1400px): 85/5/3, strict line "(4) ... 0 pass", at-rest note N10/N20/N40/N50; head is three rows, groups 7+7, Result second, 2px divider; no Runs column, cost line under table.
+- OBSERVED: N139 None, avail 1850, limited by N15 at 1585 (>1000 required), agrees with tip; N143 limited by N15 at 624 (<1000) is Design; consistent.
+- OBSERVED: Result column head has no tip; Fire/Design/None explained only in the User Manual. How many others blank (not dash) when zero extra (N60).
+- OBSERVED: Copy table clipboard: text/plain now carries title, summary, strict and at-rest lines, tab-separated table with "Group: Column" headers, cost line (the 12-22 gap is closed); text/html has 18 th, 2px border-left on 95 rows. CSV same flattened heads.
+- OBSERVED: print (emulated, window.print stubbed): three header tiers, divider 2px, readable. Dark via window.ecTheme.set needs ~1s to settle; a screenshot at 300ms after setAttribute showed half-transitioned dark (artefact, not a defect).
+- OBSERVED: es page: group heads, Result, strict/at-rest sentences, tip, Copy table are English (stale translations dropped by design). 
+- OBSERVED: harnesses pass: user-guide-fireflow, fireflow-groups-browser, fireflow-box, goto-link.
+- NOT CHECKED: mutation of new harness checks; Stop button in limit search; Copy table on the other seven boxes (shared code path REPORT_TOOL_BOXES); real print dialog; Net1 "144 times" figure in manual only via harness.

@@ -67,18 +67,21 @@ async function main() {
 					return { w: Math.round(tr.width), left: left, right: tr.right, top: tr.top, textRight: textRight, ellipsis: cs.textOverflow === 'ellipsis', n: ctl.length, text: t.textContent.trim().slice(0, 40) };
 				}, [id, wpx]);
 				if (!isFinite(g.left) || g.right - g.left < 3) { ok(lang + ' ' + id + ' @' + (wpx === 1 ? 'min' : wpx) + ': no control inside the bar to clash with', true, g.n + ' controls, bar ' + g.w + ' px'); continue; }
-				const png = await P.screenshot({ path: SHOTS ? path.join(SHOTS, 'strip-' + lang + '-' + id + '.png') : undefined, clip: { x: Math.floor(g.left) + 2, y: Math.floor(g.top) + 2, width: Math.max(1, Math.floor(g.right - g.left) - 4), height: 34 } });
-				const ink = await P.evaluate(async (b64) => {
-					const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-					const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-					const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-					const d = x.getImageData(0, 0, c.width, c.height).data, seen = {};
-					let best = 0, r0 = 0, g0 = 0, b0 = 0;
-					for (let i = 0; i < d.length; i += 4) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; seen[k] = (seen[k] || 0) + 1; if (seen[k] > best) { best = seen[k]; r0 = d[i]; g0 = d[i + 1]; b0 = d[i + 2]; } }
+				// The strip also holds the box's own rounded corner and frame (a 12 px radius in the default themes), which is not text.
+				// So take the strip twice, once as drawn and once with the title's text made transparent, and count only the pixels that differ:
+				// those are the title's ink, and nothing else.
+				const clip = { x: Math.floor(g.left) + 2, y: Math.floor(g.top) + 2, width: Math.max(1, Math.floor(g.right - g.left) - 4), height: 34 };
+				const png = await P.screenshot({ path: SHOTS ? path.join(SHOTS, 'strip-' + lang + '-' + id + '.png') : undefined, clip: clip });
+				await P.evaluate((boxId) => { const t = document.getElementById(boxId).querySelector(':scope > .lpn-setbox-title'); t.style.setProperty('color', 'transparent', 'important'); t.style.setProperty('text-shadow', 'none', 'important'); }, id);
+				const png0 = await P.screenshot({ clip: clip });
+				await P.evaluate((boxId) => { const t = document.getElementById(boxId).querySelector(':scope > .lpn-setbox-title'); t.style.removeProperty('color'); t.style.removeProperty('text-shadow'); }, id);
+				const ink = await P.evaluate(async ([b64, b640]) => {
+					const load = async (b) => { const img = new Image(); img.src = 'data:image/png;base64,' + b; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d'); x.drawImage(img, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+					const d = await load(b64), d0 = await load(b640);
 					let n = 0;
-					for (let i = 0; i < d.length; i += 4) { if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 60) { n++; } }
+					for (let i = 0; i < d.length; i += 4) { if (Math.abs(d[i] - d0[i]) + Math.abs(d[i + 1] - d0[i + 1]) + Math.abs(d[i + 2] - d0[i + 2]) > 60) { n++; } }
 					return n;
-				}, png.toString('base64'));
+				}, [png.toString('base64'), png0.toString('base64')]);
 				const cut = g.textRight > g.left;
 				ok(lang + ' ' + id + ' @' + (wpx === 1 ? 'min' : wpx) + ' (' + g.w + ' px, "' + g.text + '"' + (cut ? ', text reaches the controls' : '') + '): no text ink under the controls, no ellipsis', ink === 0 && !g.ellipsis, ink + ' ink pixels' + (g.ellipsis ? ', ELLIPSIS' : ''));
 				if (SHOTS && cut && lang === 'es') { await P.screenshot({ path: path.join(SHOTS, 'boxtitle-' + id + '.png'), clip: { x: 0, y: 90, width: 400, height: 60 } }); }

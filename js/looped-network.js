@@ -8033,7 +8033,7 @@ var EngCalcs = EngCalcs || {};
 		para('lpn_change_type_customers', 'Only a pipe serves customers, so these customers are connected instead to the node shown in parentheses, where their demand is already applied. They stay where they are drawn, and their demand is unchanged:', moved);
 		para('lpn_change_type_meaning', 'These controls and rules test a node being changed, and will read it differently: a junction is tested by its pressure, and a tank or reservoir by its water level.', meaning);
 		para('lpn_change_type_setting', 'These controls and rules give or test the setting of a link being changed. A setting is a different quantity on a pipe, a pump, and a valve, so these will read it differently:', setting);
-		para('lpn_change_type_rules', 'These rule lines name a link by its kind, and will name its new kind instead:', rules);
+		para('lpn_change_type_rules', 'These rule lines refer to a link by its kind, and will refer to its new kind instead:', rules);
 		return text;
 	}
 	// **A SAVED VIEW MERGED INTO BASE BECOMES BASE'S VIEW**: the map as Base shows it. Where the open
@@ -13441,7 +13441,7 @@ var EngCalcs = EngCalcs || {};
 		// The third quality unit (Task 652). Its own function for the same reason qualityUnitText()
 		// is one: the mark follows the document's chemical label, so it cannot be a table entry.
 		if (group === 'link' && field === 'rate') { return reactionRateUnitText(); }
-		// A starting concentration is written in the units named beside the chemical, so this
+		// A starting concentration is written in the units stated beside the chemical, so this
 		// answers the document's own characters and never a unit of ours (Task 638). Under water
 		// age or a source trace the document states no chemical and this is '', which is honest:
 		// nobody has said what the number is in.
@@ -16681,7 +16681,7 @@ var EngCalcs = EngCalcs || {};
 			// typing slip takes its demand out of the answers with nothing on screen to say so.
 			if (c.link && customersByLink[c.link]) { customersByLink[c.link].push(c.id); }
 			setNotice(String(pc.lpn_meter_pipe_unknown ||
-				'Nothing in this project is named {id}, so the customer was left where it was.')
+				'Nothing in this project has the ID {id}, so the customer was left where it was.')
 				.split('{id}').join(id));
 			return false;
 		}
@@ -19735,7 +19735,7 @@ var EngCalcs = EngCalcs || {};
 				placeBackdropByDimensions(bd.dimensions, bd.offset);
 				var msg = (file.name.toLowerCase() === named.toLowerCase()
 					? (pc.lpn_inp_backdrop_attached || 'Attached {file}, placed where the file says it belongs.')
-					: (pc.lpn_inp_backdrop_attached_other || 'Attached {picked}, placed where the file says it belongs. The file names {file}, which is a different name.'))
+					: (pc.lpn_inp_backdrop_attached_other || 'Attached {picked}, placed where the file says it belongs. The file refers to {file}, which has a different name.'))
 					.replace('{picked}', file.name).replace('{file}', named);
 				say(msg);
 			});
@@ -30926,7 +30926,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					if (!id) { delete c.pattern; customerEdited(c); return; }
 					if (!libPatternsRead().some(function (p) { return p.id === id; })) {
 						setNotice(String(pc.lpn_meter_pattern_unknown ||
-							'No pattern in this project is named {id}, so the customer was left as it was.')
+							'No pattern in this project has the ID {id}, so the customer was left as it was.')
 							.split('{id}').join(id));
 						return;
 					}
@@ -39148,9 +39148,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (n && profileNodeUsable(n)) { usable.push(id); } else if (missing.indexOf(id) < 0) { missing.push(id); }
 		});
 		if (usable.length < 2) {
-			msg = pc.lpn_profile_file_short || 'The file names fewer than two nodes in this network, so there is no profile to draw.';
+			msg = pc.lpn_profile_file_short || 'The file lists fewer than two nodes in this network, so there is no profile to draw.';
 			if (missing.length) {
-				msg += ' ' + (pc.lpn_profile_file_missing || 'Named in the file but not in this network: {ids}.').replace('{ids}', missing.join(', '));
+				msg += ' ' + (pc.lpn_profile_file_missing || 'Listed in the file but not in this network: {ids}.').replace('{ids}', missing.join(', '));
 			}
 			setNotice(msg);
 			return false;
@@ -39161,7 +39161,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		msg = (pc.lpn_profile_file_done || 'Profile read from the file: {used} of {total} nodes found in this network.')
 			.replace('{used}', String(usable.length)).replace('{total}', String(parsed.ids.length));
 		if (missing.length) {
-			msg += ' ' + (pc.lpn_profile_file_missing || 'Named in the file but not in this network: {ids}.').replace('{ids}', missing.join(', '));
+			msg += ' ' + (pc.lpn_profile_file_missing || 'Listed in the file but not in this network: {ids}.').replace('{ids}', missing.join(', '));
 		}
 		setNotice(msg);
 		rebuildProfileForm();
@@ -44161,7 +44161,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.concat(capped(setting)).join('\n'));
 		}
 		if (rules.length) {
-			text.push([pc.lpn_change_type_rules || 'These rule lines name a link by its kind, and will name its new kind instead:']
+			text.push([pc.lpn_change_type_rules || 'These rule lines refer to a link by its kind, and will refer to its new kind instead:']
 				.concat(capped(rules)).join('\n'));
 		}
 		askDialog({ kind: 'confirm', title: pc.lpn_morph_menu || 'Morph',
@@ -48235,7 +48235,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!pic) {
 				downloadBlob(new Blob([out.inp], { type: 'text/plain' }), inpName);
 				setNotice((pic === false
-					? (pcX.lpn_status_inp_exported_no_picture || 'Exported {file}. The background picture could not be saved, so the .inp names none; in EPANET, add it with View > Backdrop > Load.')
+					? (pcX.lpn_status_inp_exported_no_picture || 'Exported {file}. The background picture could not be saved, so the .inp refers to none; in EPANET, add it with View > Backdrop > Load.')
 					: (pcX.lpn_status_inp_exported || 'Exported {file}.')).split('{file}').join(inpName) + tail);
 				showExportReceipt(inpName, inpFlatteningLines(out.differences));
 				return;
@@ -48442,8 +48442,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			layout: 'The export template does not match the layout this export writes.',
 			gpv_curve: 'Valve {id} has no headloss curve in this project.',
 			vol_range: 'The volume curve of tank {id} does not cover the tank\'s range of water depth.',
-			head_pattern: 'Reservoir {id} names a head pattern that this project does not define.',
-			vol_missing: 'Tank {id} names a volume curve that this project does not define.',
+			head_pattern: 'Reservoir {id} refers to a head pattern that this project does not define.',
+			vol_missing: 'Tank {id} refers to a volume curve that this project does not define.',
 			asset_kind: 'Element {id} is of a kind this export does not write.',
 			offline: 'The export needs a connection to this site the first time, to load its template and the database and EPANET engines. Check the connection and try again.',
 			integrity: 'The files written failed their own check, so they were not offered.'
@@ -50009,7 +50009,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				.replace('{n}', String(types.ids.length)).replace('{t}', String(types.detail || '?')));
 		}
 		if (custs) {
-			said.push((pc.lpn_inp_export_flat_customers || 'An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, named with the customer\'s tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.')
+			said.push((pc.lpn_inp_export_flat_customers || 'An EPANET file has no customers. The demand of the customers in this project ({n}) is written as a demand row on the junction each customer is assigned to, identified by the customer\'s tag. The file does not record the customer itself: its location, the pipe that serves it, where along that pipe the service connects, or how many services it represents. That information remains in the project; save the project file to keep it.')
 				.replace('{n}', String(custs.ids.length)) +
 				(offCust ? ' ' + (pc.lpn_inp_export_flat_customers_inactive || '{n} of these customers are assigned to a junction that is inactive in this scenario, so their demand is not in the file.')
 					.replace('{n}', String(offCust.ids.length)) : ''));
@@ -50845,7 +50845,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function inpDropText(code) {
 		var pc = EngCalcs.pageConfig || {};
 		switch (code) {
-			case 'headloss-formula': return pc.lpn_inp_drop_headloss || 'This file names a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.';
+			case 'headloss-formula': return pc.lpn_inp_drop_headloss || 'This file specifies a head loss formula EPANET does not accept, so the pipe roughness numbers were kept as written and read as Hazen-Williams.';
 			// 'tanks' and 'links-on-tanks' are gone (Task 248): tanks are imported now, so neither
 			// case can be reported. The lang keys are retired with them.
 			// The fallback is kept in step with the key on purpose: it is what a page whose
@@ -50946,8 +50946,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// has no name for has nothing it could be called in the file we convert to.
 			case 'net-options': return pc.lpn_inp_drop_net_options || 'This EPANET .net file states settings that this page has no control for, so their values are listed here rather than carried across. Everything else came over. If you need them, open the file in EPANET and use File, Export, Network to save it as an .inp file, then import that.';
 			case 'file-options': return pc.lpn_inp_drop_file_options || 'This file refers to an auxiliary file: Map, which holds coordinates, or Hydraulics, which holds previously computed hydraulics. This page cannot open either, so the lines are kept as they are and written back if you save an EPANET file.';
-			case 'backdrop-not-embedded': return pc.lpn_inp_drop_backdrop || 'This file names a background picture but does not contain the picture itself. Add it yourself with File, Background image, Add image.';
-			case 'dangling-link': return pc.lpn_inp_drop_dangling || 'These pipes name a junction that is not in the file, so they were left out.';
+			case 'backdrop-not-embedded': return pc.lpn_inp_drop_backdrop || 'This file refers to a background picture but does not contain it. Add it yourself with File, Background image, Add image.';
+			case 'dangling-link': return pc.lpn_inp_drop_dangling || 'These pipes refer to a junction that is not in the file, so they were left out.';
 			// OUR VOCABULARY, NOT EPANET'S: what EPANET calls a Label is our Text object, so the
 			// sentence names the Text and never the other word.
 			case 'label-anchor-missing': return pc.lpn_inp_drop_anchor_missing || 'This text was attached to a junction, reservoir, or tank that is not in the file. It was imported as free text at the location stated in the file and is not attached to any element.';
@@ -50956,7 +50956,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			case 'assembly-malformed': return pc.lpn_inp_drop_assembly_malformed || 'These ;ASSEMBLY lines are not in a form this page writes, so no group was restored from them.';
 			case 'assembly-id-clash': return pc.lpn_inp_drop_assembly_id || 'These groups share an ID with another group, so they were not restored. Their nodes and links were imported as plain elements.';
 			case 'assembly-unresolved': return pc.lpn_inp_drop_assembly || 'The file groups these pumps with non-existent nodes, so the group was not restored. The other nodes and pumps were imported as plain elements.';
-			case 'unknown-flow-units': return pc.lpn_inp_drop_units || 'The flow unit named in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
+			case 'unknown-flow-units': return pc.lpn_inp_drop_units || 'The flow unit stated in this file is not one this page knows, so every number was read as gallons per minute. Check every value before using the results.';
 			default: return code;
 		}
 	}
@@ -52473,7 +52473,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			'skip-kind': ['lpn_gjnet_note_skip_kind', 'Not imported: the feature states no node_type or link_type.'],
 			'skip-position': ['lpn_gjnet_note_skip_position', 'Not imported: a position is not a valid latitude and longitude.'],
 			'skip-id': ['lpn_gjnet_note_skip_id', 'Not imported: the name is not a valid ID, or another element of the same kind has it.'],
-			'skip-no-node': ['lpn_gjnet_note_skip_no_node', 'Not imported: the start or end node named is not in the file.'],
+			'skip-no-node': ['lpn_gjnet_note_skip_no_node', 'Not imported: the start or end node it refers to is not in the file.'],
 			'skip-loop': ['lpn_gjnet_note_skip_loop', 'Not imported: both ends of the line join the same node.'],
 			'id-new': ['lpn_gjnet_note_id_new', 'These features state no valid ID and were assigned the ID shown in parentheses.'],
 			'id-dup': ['lpn_gjnet_note_id_dup', 'These IDs are stated by more than one feature of the same kind. Each later feature was assigned the ID shown in parentheses.'],
@@ -52738,7 +52738,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			codesBox.id = 'lpn_survey_codes';
 			codesLabel.htmlFor = 'lpn_survey_codes';
 			setFieldLabel(codesLabel, pc.lpn_survey_codes_toggle || 'Read the description as field codes',
-				pc.lpn_survey_codes_tip || 'Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point name joins to that point (Carlson), and Civil 3D writes it CPN.');
+				pc.lpn_survey_codes_tip || 'Read the first word of each description as a code from the table. Points with the same line code join into one pipe in file order, and WL1 and WL2 are separate lines. +0 starts a line, -0 ends one, and CLO closes one. JPN followed by a point ID joins to that point (Carlson), and Civil 3D writes it CPN.');
 			codesRow.appendChild(codesBox);
 			codesRow.appendChild(document.createTextNode(' '));
 			codesRow.appendChild(codesLabel);
@@ -69006,7 +69006,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			kindSel.addEventListener('change', showLayersRow);
 			showLayersRow();
 			gisBody.appendChild(addBtn);
-			note(gisBody, pc.lpn_gis_note || 'Adding a layer sends the area on screen, and your IP address, to the server you name. Opening a project that holds a layer sends them again.');
+			note(gisBody, pc.lpn_gis_note || 'Adding a layer sends the area on screen, and your IP address, to the server whose address you typed. Opening a project that holds a layer sends them again.');
 			addBtn.addEventListener('click', function (e) {
 				var res = EngCalcs.lpnGis.normalise({ kind: kindSel.value, url: urlIn.value, layers: layersIn.value });
 				if (e && e.preventDefault) { e.preventDefault(); }
@@ -85866,7 +85866,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * geometry**: a label set in a wider face is a wider label, so where a theme changes the map's face or
 	 * weight the widths are measured again and the labels placed again, ONCE (requestLabelRefresh()
 	 * coalesces a run of changes, so sweeping the pointer across the gallery is one pass at the end).
-	 * A theme with Light's face (Dark, High contrast) moves nothing and runs no pass.
+	 * A theme with Light's MAP face (Light, Dark, High contrast; their chrome face is the interface face, not the map's) moves nothing and runs no pass.
 	 *
 	 * **WHAT LEAVES THE PAGE IS LIGHT.** Paper prints Light by the stylesheet (the theme blocks are
 	 * screen-only), and the screenshot copies the map as Light (snipCloneSvg()). Both must also be
@@ -93699,7 +93699,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// **SKIPPED IS SAID, WITH WHAT AND HOW MANY** -- each reason its own line, so a reader can
 		// tell a typo in an ID from a time outside the run from a line that was not data at all.
 		if (res.unknown.length) {
-			ffEl('p', 'lpn-ff-note', String(pc.lpn_calib_missing || 'Named in the file but not in this network: {ids}.')
+			ffEl('p', 'lpn-ff-note', String(pc.lpn_calib_missing || 'Listed in the file but not in this network: {ids}.')
 				.replace('{ids}', res.unknown.join(', ')), host).id = 'lpn_calib_missing';
 			ffEl('p', 'lpn-ff-note', String(pc.lpn_calib_missing_count || 'Measurements skipped because their location is not in this network: {n}.')
 				.replace('{n}', String(res.unknownCount)), host);
@@ -94171,14 +94171,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			droppedNote('gpv-one-point', 'lpn_gpv_one_point_note',
 				'\u26a0 These general purpose valves have a head loss curve with only one point, so their head loss was taken as proportional to flow, through that point: {ids}'),
 			droppedNote('control-dangling', 'lpn_control_dangling_note',
-				'These controls name an element that is no longer in this project, so they were left out: {ids}'),
+				'These controls refer to an element that is no longer in this project, so they were left out: {ids}'),
 			droppedNote('control-unreadable', 'lpn_control_unreadable_note',
 				'These controls could not be read, so they were left out: {ids}'),
 			// The same pair of sentences for rule-based controls (Task 248.03). Two messages rather
 			// than one shared with the simple controls above: a user who wrote a sentence and a user
 			// who wrote a rule are looking in two different places for the thing to fix.
 			droppedNote('rule-dangling', 'lpn_rule_dangling_note',
-				'These rules name an element that is no longer in this project, so they were ignored in this run: {ids}'),
+				'These rules refer to an element that is no longer in this project, so they were ignored in this run: {ids}'),
 			droppedNote('rule-unreadable', 'lpn_rule_unreadable_note',
 				'These rules could not be read, so they were ignored in this run: {ids}'),
 			// Task 781: a control or rule referring to an asset inactive in this scenario is NOT said
