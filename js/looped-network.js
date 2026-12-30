@@ -85852,7 +85852,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * geometry**: a label set in a wider face is a wider label, so where a theme changes the map's face or
 	 * weight the widths are measured again and the labels placed again, ONCE (requestLabelRefresh()
 	 * coalesces a run of changes, so sweeping the pointer across the gallery is one pass at the end).
-	 * A theme with Light's face (Dark, High contrast) moves nothing and runs no pass.
+	 * A theme with Light's MAP face (Light, Dark, High contrast; their chrome face is the interface face, not the map's) moves nothing and runs no pass.
 	 *
 	 * **WHAT LEAVES THE PAGE IS LIGHT.** Paper prints Light by the stylesheet (the theme blocks are
 	 * screen-only), and the screenshot copies the map as Light (snipCloneSvg()). Both must also be

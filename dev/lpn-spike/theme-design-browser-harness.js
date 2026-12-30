@@ -81,10 +81,12 @@ if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); }
 const LIGHT = { face: 'sans-serif', size: '16px', menuCase: 'none', menuCaps: 'normal', menuWeight: '400', btnRadius: '5px',
 	boxRadius: '6px', boxFrame: '1px solid', shadow: 'some', titleCase: 'none', tabsRule: '1px solid', iconStroke: 2,
 	iconCap: 'round', picture: 'none', glow: 'none' };
+const DESKTOP_SHAPE = { face: '-apple-system', size: '15px', menuWeight: '500', btnRadius: '7px', boxRadius: '12px', iconStroke: 1.6 };
 const DESIGN = {
-	light: {},
-	dark: {},
-	hc: { boxRadius: '0px', boxFrame: '2px solid', shadow: 'none', tabsRule: '2px solid', iconStroke: 2.5 },
+	// Desktop's shape (Tom, 2026-12-22): Light and Dark take all of it; High contrast the face and corners only.
+	light: DESKTOP_SHAPE,
+	dark: DESKTOP_SHAPE,
+	hc: { face: '-apple-system', btnRadius: '7px', boxRadius: '12px', boxFrame: '2px solid', shadow: 'none', tabsRule: '2px solid', iconStroke: 2.5 },
 	rounded: { face: '-apple-system', menuWeight: '500', btnRadius: '999px', boxRadius: '14px', iconStroke: 1.75 },
 	platinum: { boxRadius: '0px', face: 'Charcoal', size: '14px', menuWeight: '700', btnRadius: '2px', iconStroke: 1.75, iconCap: 'square', titlePicture: 'some' },
 	desktop: { face: '-apple-system', size: '15px', menuWeight: '500', btnRadius: '7px', boxRadius: '12px', iconStroke: 1.6, frosted: true },
@@ -240,15 +242,52 @@ async function main() {
 					ok(t + ': ' + k + ' is ' + want[k], got[k] === want[k], 'got ' + JSON.stringify(got[k]) + (k === 'face' ? ' (' + got.faceFull + ')' : ''));
 				});
 				if (t === 'light') { lightGot = got; }
-				if (t !== 'light' && t !== 'dark' && lightGot) {
+				if (t !== 'light' && t !== 'dark' && t !== 'desktop' && lightGot) {
 					const differ = KEYS.filter((k) => got[k] !== lightGot[k]);
 					ok(t + ': differs from Light in at least three design properties beyond colour (' + differ.join(', ') + ')', differ.length >= 3);
 				}
 				if (t === 'desktop') {
 					ok('desktop: the boxes and the menu bar are frosted (a blur of what is behind them)', /blur/.test(got.frost) && /blur/.test(got.chromeFrost), got.frost + ' / ' + got.chromeFrost);
 					ok('desktop: a frosted box\'s words read at 4.5:1 even over black or the network\'s ink behind it (' + got.frostWorst.toFixed(2) + ')', got.frostWorst >= 4.5);
+				} else if (t === 'light' || t === 'dark') {
+					ok(t + ': the boxes and the menu bar are frosted, as Desktop\'s are', /blur/.test(got.frost) && /blur/.test(got.chromeFrost), got.frost + ' / ' + got.chromeFrost);
+					ok(t + ': a frosted box\'s words read at 4.5:1 even over black or the network\'s ink behind it (' + got.frostWorst.toFixed(2) + ')', got.frostWorst >= 4.5);
+					// The chrome is translucent too: its words over the worst backdrop (pure black and pure white), not the page's flat colour.
+					const ch = await s.page.evaluate(() => {
+						const parse = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); const q = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [q[0], q[1], q[2], q.length > 3 ? q[3] : 1]; };
+						const lum = (c) => { const f = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+						const bar = getComputedStyle(document.getElementById('lpn_menubar')), item = getComputedStyle(document.querySelector('.lpn-menubar-item'));
+						const bg = parse(bar.backgroundColor), ink = lum(parse(item.color));
+						const worst = [0, 255].map((u) => { const l = lum([0, 1, 2].map((i) => bg[i] * bg[3] + u * (1 - bg[3]))); return (Math.max(l, ink) + 0.05) / (Math.min(l, ink) + 0.05); });
+						return Math.min(worst[0], worst[1]);
+					});
+					ok(t + ': the chrome\'s words read at 4.5:1 over a black or a white backdrop (' + ch.toFixed(2) + ')', ch >= 4.5);
+					// Every ink a box can carry (status, link, help), over the box laid on black and on white.
+					const inks = await s.page.evaluate(() => {
+						const parse = (c) => { let m = /rgba?\(([^)]+)\)/.exec(c); let k = 1; if (!m) { m = /color\(srgb ([^)]*)\)/.exec(c); k = 255; } const q = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [q[0] * k, q[1] * k, q[2] * k, q.length > 3 ? q[3] : 1]; };
+						const lum = (c) => { const f = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+						const bg = parse(getComputedStyle(document.getElementById('lpn_settings_box')).backgroundColor);
+						const probe = document.createElement('i'); document.body.appendChild(probe);
+						const out = {};
+						['--ec-ink', '--ec-ink-muted', '--ec-accent', '--ec-bad-ink', '--ec-ok-ink', '--ec-held-ink', '--ec-warn-ink', '--ec-error-ink', '--ec-help-ink'].forEach((n) => {
+							probe.style.color = 'var(' + n + ')'; const fg = lum(parse(getComputedStyle(probe).color));
+							out[n] = Math.min.apply(null, [0, 255].map((u) => { const l = lum([0, 1, 2].map((i) => bg[i] * bg[3] + u * (1 - bg[3]))); return (Math.max(l, fg) + 0.05) / (Math.min(l, fg) + 0.05); }));
+						});
+						probe.remove(); return out;
+					});
+					Object.keys(inks).forEach((n) => ok(t + ': ' + n + ' on a frosted box reads at 4.5:1 over black or white behind it (' + inks[n].toFixed(2) + ')', inks[n] >= 4.5));
+					console.log('  info ' + t + ': frosted frame text ' + got.frostWorst.toFixed(2) + ':1, chrome text worst backdrop ' + ch.toFixed(2) + ':1');
 				} else {
 					ok(t + ': nothing is frosted', got.frost === 'none' && got.chromeFrost === 'none', got.frost);
+				}
+				// The Settings box's index column and jump bar draw as they did before the Desktop shape in every theme but Light, Dark and High contrast.
+				{
+					const ij = await s.page.evaluate(() => ['.lpn-setbox-index', '.lpn-setbox-jump'].map((q) => { const e = document.querySelector('#lpn_settings_box ' + q); if (!e) { return null; } const c = getComputedStyle(e); return [c.borderTopLeftRadius, c.backdropFilter]; }));
+					if (['desktop', 'arcade', 'space', 'rounded', 'prairie'].indexOf(t) >= 0) {
+						ok(t + ': the Settings index column and jump bar are square and unblurred, as before', JSON.stringify(ij) === '[["0px","none"],["0px","none"]]', JSON.stringify(ij));
+					} else if (t === 'hc') {
+						ok(t + ': the Settings index column is round but not blurred', !!ij[0] && ij[0][0] === '12px' && ij[0][1] === 'none' && ij[1][1] === 'none', JSON.stringify(ij));
+					}
 				}
 				// 3: readable
 				const need = /^hc/.test(attr) ? 7 : 4.5;
@@ -328,7 +367,7 @@ async function main() {
 				}
 				const darkMap = ['dark', 'amber', 'green', 'arcade', 'space'].indexOf(t) >= 0;
 				ok(t + ': the map\'s paper is ' + (darkMap ? 'dark' : 'light') + ' (luminance ' + mp.paperLum.toFixed(3) + ')', darkMap ? mp.paperLum < 0.1 : mp.paperLum > 0.8);
-				const wantFace = (['light', 'dark', 'hc'].indexOf(t) >= 0) ? 'sans-serif' : got.face;
+				const wantFace = (['light', 'dark', 'hc'].indexOf(t) >= 0) ? 'sans-serif' : got.face;   // the map keeps its own face; only the chrome took Desktop's
 				ok(t + ': the map\'s lettering is set in ' + wantFace + ', at 16 px, with no glow', mp.face.split(',')[0].replace(/"/g, '').trim() === wantFace && mp.size === '16px' && mp.glow === 'none', mp.face);
 				ok(t + ': a label reads at ' + need + ':1 on its halo (' + mp.onHalo.toFixed(2) + ') and on the paper (' + mp.onPaper.toFixed(2) + ')', mp.onHalo >= need && mp.onPaper >= need);
 				const own = await s.page.evaluate(() => { const n = document.querySelector('#lpn_canvas .lpn-node'); const was = n.style.color; n.style.color = 'rgb(200, 0, 0)'; const st = getComputedStyle(n).stroke; n.style.color = was; return st; });

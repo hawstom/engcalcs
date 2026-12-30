@@ -47,7 +47,8 @@ const ROWS = [
 	['#lpn_toolbar', 'background-color', 'ec-chrome-bg'],
 	['#lpn_tabs', 'background-color', 'ec-chrome-bg'],
 	['#lpn_set_theme', 'border-top-color', 'ec-control-border'],
-	['#lpn_tabs', 'border-bottom-color', 'ec-gray-999'],
+	// Light, Dark and Desktop draw the tab strip's rule from --ec-tabs-rule = 1px solid --ec-border; the other themes keep gray-999 or their own.
+	['#lpn_tabs', 'border-bottom-color', 'ec-border'],
 	['#lpn_tabs .lpn-tab', 'background-color', 'ec-gray-ececec'],
 	['#lpn_tabs .lpn-tab', 'border-top-color', 'ec-gray-999'],
 	['#lpn_tabs .lpn-tab-current', 'background-color', 'ec-bg'],
@@ -56,8 +57,9 @@ const ROWS = [
 	// .lpn-pane-grip is a transparent hit strip since b1c19252c (pill grabber, no grey slab): nothing of its own to follow a token.
 	['.lpn-pane-head', 'border-bottom-color', 'ec-border'],
 	['.lpn-pane-tab:not([aria-selected="true"])', 'background-color', 'ec-gray-f0f0f0'],
-	['#lpn_settings_box', 'background-color', 'ec-bg'],
-	['.lpn-findbox', 'background-color', 'ec-bg'],
+	// A box, the find box and the menu popup are frosted (--ec-box-bg, translucent) in Light, Dark and Desktop, not the solid --ec-bg.
+	['#lpn_settings_box', 'background-color', 'ec-box-bg'],
+	['.lpn-findbox', 'background-color', 'ec-box-bg'],
 	['#lpn_map_notice', 'background-color', 'ec-warn-bg'],
 	['#lpn_map_notice', 'border-top-color', 'ec-warn-border'],
 	['#lpn_status', 'background-color', 'ec-warn-bg'],
@@ -65,7 +67,7 @@ const ROWS = [
 	['#lpn_lock_banner', 'background-color', 'ec-warn-bg'],
 	['#lpn_lock_banner', 'border-top-color', 'ec-warn-border'],
 	['#lpn_mode_hint', 'background-color', 'ec-map-overlay-bg'],
-	['#lpn_menu_popup', 'background-color', 'ec-bg'],
+	['#lpn_menu_popup', 'background-color', 'ec-box-bg'],
 	['.ec-consent', 'background-color', 'ec-bg'],
 	['.ec-consent', 'border-top-color', 'ec-brand'],
 	['.ec-consent-btn', 'background-color', 'ec-brand']
