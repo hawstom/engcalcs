@@ -335,6 +335,22 @@
                 "key": "lpn_ff_menu",
                 "stripEllipsis": true,
                 "bold": 1
+            },
+            {
+                "key": "lpn_crit_supply",
+                "bold": 1
+            },
+            {
+                "key": "lpn_crit_when_run",
+                "bold": 1
+            },
+            {
+                "key": "lpn_crit_start",
+                "bold": 1
+            },
+            {
+                "key": "lpn_crit_outage",
+                "bold": 1
             }
         ],
         "lpn_guide_cr_dead_def": [
