@@ -8271,7 +8271,7 @@ var EngCalcs = EngCalcs || {};
 	// (leader-angle-harness.js counts the leader snap's) does not count this table.
 	[['presentation', ['textSize', 'symbolSize', 'linkWidth', 'symbolOpacity', 'symbolCapMultiple',
 		'symbolCapPercentile', 'labelMaxWidth', 'alignPipeLabels', 'labelFlipLeftOfVertical',
-		'maskLabels', 'textHalo', 'showArrows', 'leaderSnapDeg', 'legendPosition', 'basemapStyle', 'backdropOpacity',
+		'maskLabels', 'textHalo', 'showArrows', 'arrowSize', 'leaderSnapDeg', 'legendPosition', 'basemapStyle', 'backdropOpacity',
 		'colorNodeField', 'colorLinkField', 'colorRampNode', 'colorRampLink', 'colorClassesNode',
 		'colorClassesLink', 'colorReverseNode', 'colorReverseLink', 'colorBreaks', 'colorModes',
 		'colorLegendPosition', 'contourShow', 'contourFill', 'contourLines', 'contourLabels', 'contourOpacity',
@@ -9383,6 +9383,10 @@ var EngCalcs = EngCalcs || {};
 			elev: { on: true, before: 'Z=', show: 5, drop: 8, dec: 'u' },
 			initQuality: { on: false, before: 'Init. ', show: 6, drop: 16, dec: 2, units: true },
 			demandActual: { on: false, before: 'Q=', show: 7, drop: 26, dec: 'u' },
+			// Pressure driven analysis only (the Junctions table's two result columns): what the run
+			// delivered, and the part of the demand it did not.
+			demandDelivered: { on: false, before: 'Qd=', show: 16, drop: 25, dec: 'u' },
+			demandDeficit: { on: false, before: 'Qdef=', show: 17, drop: 27, dec: 'u' },
 			level: { on: false, before: 'Y=', show: 9, drop: 12, dec: 'u' },
 			initVolume: { on: false, before: 'Vi=', show: 15, drop: 11, dec: 'u' },
 			head: { on: false, before: 'H=', show: 10, drop: 14, dec: 'u' },
@@ -9427,7 +9431,7 @@ var EngCalcs = EngCalcs || {};
 	// labelUnitSuffix() both read, so a field's decimals and its "Use units" text cannot come from
 	// two different units. Head loss is an Elevation/Head quantity (resultUnit('elevhead')).
 	var LPN_LABEL_FIELD_UNIT = {
-		node: { demand: 'lpn_u_flow', demandActual: 'lpn_u_flow', elev: 'lpn_u_elevhead',
+		node: { demand: 'lpn_u_flow', demandActual: 'lpn_u_flow', demandDelivered: 'lpn_u_flow', demandDeficit: 'lpn_u_flow', elev: 'lpn_u_elevhead',
 			level: 'lpn_u_elevhead', initVolume: 'lpn_u_volume', head: 'lpn_u_elevhead', pressure: 'lpn_u_pressure' },
 		link: { length: 'lpn_u_length', diameter: 'lpn_u_diameter', flow: 'lpn_u_flow',
 			velocity: 'lpn_u_velocity', headloss: 'lpn_u_elevhead', gradient: 'lpn_u_gradient' },
@@ -13128,6 +13132,13 @@ var EngCalcs = EngCalcs || {};
 		// writes it, it moves with the clock and with the scenario, and it never reaches the
 		// document.
 		if (field === 'demandActual') { return isFixedHeadNode(n) ? undefined : resolvedDemand(n); }
+		// Pressure driven analysis only: what the run delivered and the demand it did not (the
+		// Junctions table's two columns), read from the same arrays, in the Flow result unit.
+		if (field === 'demandDelivered' || field === 'demandDeficit') {
+			var pdaMap = lastSolveResult && lastSolveResult[field === 'demandDelivered' ? 'demands' : 'demandDeficits'],
+				pdaV = pdaDemandOn() && !isFixedHeadNode(n) && pdaMap ? pdaMap[n.id] : undefined;
+			return typeof pdaV === 'number' ? toDisplay(pdaV, resultUnit('flow')) : undefined;
+		}
 		if (field === 'head') {
 			// Derived from typed numbers, so it crosses into the RESULT unit like every other head.
 			//
@@ -13452,6 +13463,7 @@ var EngCalcs = EngCalcs || {};
 		// unit like the three typed levels; volume in the Volume unit.
 		if (group === 'node' && field === 'volume') { return tankVolumeUnitText(); }
 		if (group === 'node' && field === 'depth') { return unitLabel(resultUnit('elevhead')); }
+		if (group === 'node' && (field === 'demandDelivered' || field === 'demandDeficit')) { return unitLabel(resultUnit('flow')); }
 		id = colorFieldUnit(group, field);
 		if (id) { return unitLabel(id); }
 		// A friction factor is dimensionless and a status is not a quantity at all; both print
@@ -13776,13 +13788,15 @@ var EngCalcs = EngCalcs || {};
 		for (i = 0; i < defs.length; i++) { if (defs[i][0] === field) { return defs[i][1]; } }
 		// Tank-only results with no Labels row (Task 783): offered to the ramp, Find and the graph.
 		if (group === 'node' && field === 'depth') { return pc.lpn_result_depth || 'Depth'; }
+		if (group === 'node' && field === 'demandDelivered') { return pc.lpn_result_delivered_demand || 'Delivered demand'; }
+		if (group === 'node' && field === 'demandDeficit') { return pc.lpn_result_demand_deficit || 'Demand deficit'; }
 		if (group === 'node' && field === 'volume') { return pc.lpn_result_tank_volume || 'Available volume'; }
 		return field;
 	}
 	// **A STATISTIC VIEW SAYS SO IN THE HEADING** (Task 735): with the transport on Averaged, the map's
 	// "Pressure" is not an instant, and the label "P=124.88" cannot say so. Result fields only; an
 	// input (elevation, diameter) is the same in every view.
-	var STATISTIC_RESULT_FIELDS = { demandActual: 1, level: 1, depth: 1, volume: 1, head: 1, pressure: 1, quality: 1,
+	var STATISTIC_RESULT_FIELDS = { demandActual: 1, demandDelivered: 1, demandDeficit: 1, level: 1, depth: 1, volume: 1, head: 1, pressure: 1, quality: 1,
 		flow: 1, velocity: 1, headloss: 1, rate: 1 };
 	function colorHeadingText(group, field, unit, labelOverride) {
 		var stat = EngCalcs.lpnTimeStatisticLabel && !labelOverride && STATISTIC_RESULT_FIELDS[field] ?
@@ -15015,7 +15029,14 @@ var EngCalcs = EngCalcs || {};
 	// measures the arrow goes through arrowFactor() -- the fit test, the label's dodge clearance and
 	// the drawing itself -- or a 75% arrow would still reserve 100% of the space.
 	var ARROW_SIZE_MULT = 0.75;
-	function arrowFactor() { return symbolFactor() * ARROW_SIZE_MULT; }
+	// **ARROW SIZE** (Tom, 2026-12-29, for Maurizio): `settings.arrowSize`, screen pixels like Symbol
+	// size. Blank (undefined/null/not positive) keeps the drawing above: 75% of the symbol size, so
+	// the arrow's pixel size is then symbolSize x ARROW_SIZE_MULT. A number replaces that product.
+	function arrowSizePx() {
+		var a = scnSetting('arrowSize');
+		return (typeof a === 'number' && isFinite(a) && a > 0) ? a : scnSetting('symbolSize') * ARROW_SIZE_MULT;
+	}
+	function arrowFactor() { return symbolFactor() * arrowSizePx() / scnSetting('symbolSize'); }
 	// Where an arrow sits on its run (see updateArrow()), and whether a check valve's mark is on it: an arrow
 	// standing in the mark's box is not drawn, and arrowAlongDistances() says the same.
 	function arrowRunPoint(m, flow) {
@@ -15110,11 +15131,15 @@ var EngCalcs = EngCalcs || {};
 	// those two stay as they are). Set only around a graph read by graphValueOf(); the map, Tables,
 	// Properties and every statistic keep the magnitude and the arrow.
 	var graphSignedFlow = false;
-	function graphValueOf(frame, group, e, field) {
+	// Runs fn with a link's flow read signed (the Time series graphs, the Tables' Flow columns, the Full report).
+	function signedFlowRead(fn, on) {
 		var was = graphSignedFlow;
-		graphSignedFlow = group === 'link' && field === 'flow';
-		try { return tsAsOfFrame(frame, function () { return colorValueOf(group, e, field); }); }
+		graphSignedFlow = on !== false;
+		try { return fn(); }
 		finally { graphSignedFlow = was; }
+	}
+	function graphValueOf(frame, group, e, field) {
+		return signedFlowRead(function () { return tsAsOfFrame(frame, function () { return colorValueOf(group, e, field); }); }, group === 'link' && field === 'flow');
 	}
 	// Head loss is a LOSS, so it is a magnitude on a pipe or a valve for the same reason. A PUMP's is
 	// the head it ADDS, and it is shown as one, POSITIVE, under the name "Head" (Tom, 2026-10-02:
@@ -23705,7 +23730,7 @@ var EngCalcs = EngCalcs || {};
 	// threshold and the shed cascade act on drawn glyphs after the composers have run, and the card
 	// never calls them.
 	var LPN_CARD_FIELDS = {
-		node: ['id', 'desc', 'tag', 'demandActual', 'demand', 'head', 'pressure', 'elev', 'level', 'initVolume', 'quality', 'initQuality'],
+		node: ['id', 'desc', 'tag', 'demandActual', 'demandDelivered', 'demandDeficit', 'demand', 'head', 'pressure', 'elev', 'level', 'initVolume', 'quality', 'initQuality'],
 		link: ['id', 'desc', 'tag', 'initStatus', 'diameter', 'length', 'roughness', 'km', 'bulkCoeff', 'wallCoeff',
 			'flow', 'velocity', 'headloss', 'gradient', 'friction', 'status', 'quality', 'rate'],
 		customer: ['id', 'demandActual', 'demand', 'desc', 'tag', 'count']
@@ -30206,6 +30231,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// The results a link has. Velocity is pipe-and-valve only (a pump has no diameter, so its stored
 	// velocity is a fallback 0 that reads as "no flow"), so it is declared by the tables that can
 	// show it rather than filtered out of a shared list at render time.
+	// **THE TABLES' FLOW IS EPANET'S, SIGNED** (Tom, 2026-12-29: "I am okay with showing negative sign for the
+	// flows in the Pipes table", for Maurizio, whose spreadsheet needs the sign). Positive runs from the link's
+	// start node to its end node, negative the other way; a pump and a valve are signed the same way, as in
+	// EPANET's tables. Copy, Copy HTML, the table files and the printed sheet all read this cell, so all
+	// carry the sign. The map, the Properties box and the labels keep the magnitude and the arrow.
+	function paneColLinkFlow() {
+		var c = paneColLinkResult('flow', 'lpn_result_flow', paneUnitFlow);
+		c.get = function (l) { return signedFlowRead(function () { return colorLinkValue(l, 'flow'); }); };
+		return c;
+	}
 	function paneColLinkResult(key, label, unit) {
 		return { key: key, label: label, result: true, unit: unit, dec: paneResultDecimals('link', key),
 			get: function (l) { return colorLinkValue(l, key); } };
@@ -30235,9 +30270,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **WHAT A JUNCTION RECEIVES UNDER PRESSURE-DRIVEN ANALYSIS** (Task 762), as two result
 	// columns that exist only while the Demand model is PDA, the way the quality columns exist only
 	// while a chemical is tracked. Read off the solve result in SI and shown in the result flow unit.
+	// Pressure driven demand model in force (the scenario's own setting): the one test for every
+	// venue of Delivered demand and Demand deficit.
+	function pdaDemandOn() { return String((scnSetting('hydraulics') || {}).demandModel || '').toUpperCase() === 'PDA'; }
 	function paneColPdaResult(key, label, field) {
 		return { key: key, label: label, result: true, unit: paneUnitFlow, em: 3.5,
-			when: function () { return String((scnSetting('hydraulics') || {}).demandModel || '').toUpperCase() === 'PDA'; },
+			when: pdaDemandOn,
 			get: function (n) {
 				var r = lastSolveResult, v = r && r[field] ? r[field][n.id] : undefined;
 				return typeof v === 'number' ? toDisplay(v, resultUnit('flow')) : undefined;
@@ -31276,7 +31314,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					paneColReaction('bulkCoeff', 'lpn_reaction_bulk_short', paneReactionPerDay),
 					paneColReaction('wallCoeff', 'lpn_reaction_wall_short', paneReactionWallUnit),
 					paneColVerts(),
-					paneColLinkResult('flow', 'lpn_result_flow', paneUnitFlow),
+					paneColLinkFlow(),
 					paneColLinkResult('velocity', 'lpn_result_velocity', paneUnitVelocity),
 					paneColLinkResult('headloss', 'lpn_result_headloss', paneUnitHead),
 					paneColLinkResult('gradient', 'lpn_result_gradient', paneUnitGradient),
@@ -31305,7 +31343,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					paneColCurveRef('efficCurveId', 'effic', 'lpn_pump_effic_curve', true),
 					paneColEnergyPrice(), paneColEnergyPattern(),
 					paneColVerts(),
-					paneColLinkResult('flow', 'lpn_result_flow', paneUnitFlow),
+					paneColLinkFlow(),
 					paneColLinkResult('headloss', 'lpn_field_head', paneUnitHead),
 					paneColLinkStatus(),
 					paneColLinkQuality()
@@ -31333,7 +31371,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 					// headloss curves the popup's does.
 					paneColCurveRef('curveId', 'headloss', 'lpn_gpv_curve_source'),
 					paneColVerts(),
-					paneColLinkResult('flow', 'lpn_result_flow', paneUnitFlow),
+					paneColLinkFlow(),
 					paneColLinkResult('velocity', 'lpn_result_velocity', paneUnitVelocity),
 					paneColLinkResult('headloss', 'lpn_result_headloss', paneUnitHead),
 					paneColLinkResult('gradient', 'lpn_result_gradient', paneUnitGradient),
@@ -32800,7 +32838,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		linkWidth: 'lpn_settings_link_width', symbolOpacity: 'lpn_settings_symbol_opacity',
 		velocityLimit: 'lpn_settings_velocity_limit', labelMaxWidth: 'lpn_settings_label_max_width', alignPipeLabels: 'lpn_settings_align_labels',
 		labelFlipLeftOfVertical: 'lpn_settings_readability_bias', maskLabels: 'lpn_settings_mask_labels', textHalo: 'lpn_settings_text_halo',
-		showArrows: 'lpn_settings_show_arrows', leaderSnapDeg: 'lpn_settings_leader_snap',
+		showArrows: 'lpn_settings_show_arrows', arrowSize: 'lpn_settings_arrow_size', leaderSnapDeg: 'lpn_settings_leader_snap',
 		legendPosition: 'lpn_settings_legend_position', basemapStyle: 'lpn_settings_basemap_style',
 		backdropOpacity: 'lpn_settings_backdrop_opacity', colorNodeField: 'lpn_settings_color_node_field',
 		colorLinkField: 'lpn_settings_color_link_field', colorRampNode: 'lpn_settings_color_ramp',
@@ -32943,7 +32981,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var pc = EngCalcs.pageConfig || {}, parts = String(key).split(':'), defs, i, word = null,
 			modes = { age: pc.lpn_result_water_age || 'Water age', trace: pc.lpn_quality_trace || 'Source trace',
 				chemical: pc.lpn_quality_chemical_name || 'Chemical' };
-		defs = group === 'link' ? linkFieldDefs(pc) : group === 'customer' ? customerFieldDefs(pc) : nodeFieldDefs(pc);
+		defs = group === 'link' ? linkFieldDefs(pc) : group === 'customer' ? customerFieldDefs(pc) : nodeFieldDefs(pc, true);
 		for (i = 0; i < defs.length; i++) { if (defs[i][0] === parts[0]) { word = defs[i][1]; } }
 		if (word === null) { return null; }
 		return parts[1] ? word + ' (' + (modes[parts[1]] || parts[1]) + ')' : word;
@@ -39814,12 +39852,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// graphs read: the Time series tab below (tsFieldOptions) and the Properties box's own graph
 	// (PG_FIELDS), so a result offered by one is never missing from the other (Task 857, Tom 2026-11-16).
 	var TANK_RESULT_FIELDS = ['depth', 'volume'];
+	// Pressure driven analysis only (Junctions table: Delivered demand, Demand deficit); both graphs offer them under that model alone.
+	var PDA_RESULT_FIELDS = ['demandDelivered', 'demandDeficit'];
 	function tsFieldOptions(group) {
 		var skip = TS_FIELD_SKIP[group] || {},
 			out = colorFieldOptions(group).filter(function (o) { return !skip[o[0]]; });
 		// A tank's depth and usable volume (Task 783): graphable, but neither a map colour nor a label.
 		if (group === 'node') {
 			TANK_RESULT_FIELDS.forEach(function (f) { out.push([f, colorFieldLabel('node', f)]); });
+			if (pdaDemandOn()) { PDA_RESULT_FIELDS.forEach(function (f) { out.push([f, colorFieldLabel('node', f)]); }); }
 		}
 		return out;
 	}
@@ -40580,7 +40621,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// A tank's depth and Available volume are tank-only results (Task 783): pgAvailable() keeps a
 		// candidate only if the run has a number for this element, so a junction, a reservoir and every
 		// link never offer them.
-		node: ['pressure', 'head'].concat(TANK_RESULT_FIELDS, ['demandActual', 'quality']),
+		node: ['pressure', 'head'].concat(TANK_RESULT_FIELDS, ['demandActual'], PDA_RESULT_FIELDS, ['quality']),
 		link: ['velocity', 'flow', 'headloss', 'gradient', 'friction', 'status', 'quality', 'rate']
 	};
 	var PG_SKIP_BY_TYPE = { tank: { pressure: 1 } };
@@ -65985,7 +66026,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// Tom: *"The status bar counts the junctions that are short. [If the status bar is at the
 		// bottom, this is missing.]"*). The count follows the latest solve and is dropped when there
 		// is none; it is the same sentence the message box above the map carries.
-		if (String((scnSetting('hydraulics') || {}).demandModel || '').toUpperCase() === 'PDA') {
+		if (pdaDemandOn()) {
 			parts.push((pc.lpn_settings_demand_model || 'Demand model') + ': ' + (pc.lpn_settings_demand_model_pda || 'Pressure driven'));
 			short = pdaShortCount(lastSolveResult);
 			if (short > 0) { parts.push((pc.lpn_pda_deficit_note || 'Junctions receiving less than their demand: {n}.').replace('{n}', String(short)).replace(/\.$/, '')); }
@@ -66288,7 +66329,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE ROWS RUN IN TOM'S TABLE'S ORDER** (dev/symbology-defaults.csv, R-334), which is also the
 	// default Show order: identity, then what you typed, then what the model worked out. What a
 	// label prints first is the Show column's answer, not this list's (R-329).
-	function nodeFieldDefs(pc) {
+	// `every`: the two pressure driven rows even under another model (a stored setting still needs its words).
+	function nodeFieldDefs(pc, every) {
 		return [
 			['id', pc.lpn_field_id || 'ID'],
 			['desc', pc.lpn_field_desc || 'Description'],
@@ -66300,7 +66342,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// **THE NUMBER THE NODE STARTS WITH, under EPANET's own name for it** (Task 638). An
 			// INPUT, so it sits with the inputs.
 			['initQuality', (pc.lpn_quality_initial || 'Initial quality')],
-			['demandActual', pc.bpn_demand || 'Demand'],
+			['demandActual', pc.bpn_demand || 'Demand']].concat(every || pdaDemandOn() ? [
+			// Pressure driven analysis only, as the Junctions table offers them.
+			['demandDelivered', pc.lpn_result_delivered_demand || 'Delivered demand'],
+			['demandDeficit', pc.lpn_result_demand_deficit || 'Demand deficit']] : [],
+			[
 			// **TANK WATER DEPTH** (Task 696). A tank is the one node type that has it, and the node
 			// loop prints it only where one is typed.
 			['level', pc.lpn_field_tank_level || 'Initial depth'],
@@ -66311,7 +66357,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// on, and its heading follows that switch -- the name comes from qualityLabel(), never a
 			// literal, so a chemical's own name reaches this row the day the resolver gives one.
 			['quality', qualityLabel()]
-		];
+		]);
 	}
 	function linkFieldDefs(pc) {
 		return [
@@ -68726,6 +68772,21 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		setboxTag(row(showBody, pc.lpn_settings_show_arrows || 'Flow direction arrows', arrowInput,
 			pc.lpn_settings_show_arrows_tip), [['settings', 'showArrows']]);
+		// Arrow size: blank follows the symbol size (75% of it), a number is the arrow's own pixels.
+		var arrowSizeInput = document.createElement('input');
+		arrowSizeInput.type = 'number'; arrowSizeInput.className = 'lpn-digit';
+		arrowSizeInput.step = '1'; arrowSizeInput.min = '1';
+		arrowSizeInput.value = (typeof settings.arrowSize === 'number') ? settings.arrowSize : '';
+		arrowSizeInput.placeholder = String(Math.round(arrowSizePx() * 10) / 10);
+		arrowSizeInput.addEventListener('change', function () {
+			if (arrowSizeInput.value === '') { delete settings.arrowSize; }
+			else if (+arrowSizeInput.value >= 1) { settings.arrowSize = +arrowSizeInput.value; }
+			else { arrowSizeInput.value = (typeof settings.arrowSize === 'number') ? settings.arrowSize : ''; return; }
+			arrowSizeInput.placeholder = String(Math.round(arrowSizePx() * 10) / 10);
+			applyShowArrows(); saveToStorage();
+		});
+		setboxTag(row(showBody, pc.lpn_settings_arrow_size || 'Arrow size (pixels)', arrowSizeInput,
+			pc.lpn_settings_arrow_size_tip), [['settings', 'arrowSize']]);
 		// Task 329, and it ships OFF: aligned-vs-horizontal is a visual judgement, and turning it on
 		// by default would be making that judgement for the user rather than offering it to them.
 		var alignInput = document.createElement('input');
@@ -85984,6 +86045,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// resolvedDemand(). rawLine() for both: neither number ever crossed into SI.
 			// **THE ACTUAL DEMAND IS A RESULT OF THE KEPT RUN** (Task 820): read it in the scenario that run was solved in, as the Full report does (inRunScenario()).
 			if (!isFixedHeadNode(n) && ls.node.demandActual) { var rd = inRunScenario(function () { return resolvedDemand(n); }); if (typeof rd === 'number') { lines.push(affix('node', 'demandActual', rawLine(rd, ex.demandActual, nd.demandActual))); } }
+			// Pressure driven analysis only: colorNodeValue() answers nothing under any other model.
+			if (ls.node.demandDelivered && typeof colorNodeValue(n, 'demandDelivered') === 'number') { lines.push(affix('node', 'demandDelivered', rawLine(colorNodeValue(n, 'demandDelivered'), ex.demandDelivered, nd.demandDelivered))); }
+			if (ls.node.demandDeficit && typeof colorNodeValue(n, 'demandDeficit') === 'number') { lines.push(affix('node', 'demandDeficit', rawLine(colorNodeValue(n, 'demandDeficit'), ex.demandDeficit, nd.demandDeficit))); }
 			if (!isFixedHeadNode(n) && ls.node.demand && typeof baseDemandTotal(n) === 'number') { lines.push(affix('node', 'demand', rawLine(baseDemandTotal(n), ex.demand, nd.demand))); }
 			// Both are already IN Elevation/Head and Pressure units by the time they get here -- the
 			// fixed-head branch because those are declared inputs, the junction branch because the
@@ -86133,6 +86197,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// plainRound(), not displayRound(): a resolved demand is a typed number times a
 			// dimensionless multiplier, so it is already in the displayed unit and never crossed SI.
 			demandActual: nodeValueMap(function (n) { return !isFixedHeadNode(n) ? plainRound(inRunScenario(function () { return resolvedDemand(n); }), nd.demandActual) : undefined; }),
+			// plainRound(): colorNodeValue() has already crossed into the Flow result unit.
+			demandDelivered: nodeValueMap(function (n) { return plainRound(colorNodeValue(n, 'demandDelivered'), nd.demandDelivered); }),
+			demandDeficit: nodeValueMap(function (n) { return plainRound(colorNodeValue(n, 'demandDeficit'), nd.demandDeficit); }),
 			head: nodeValueMap(function (n) {
 				// Head is DERIVED on a reservoir or tank and SOLVED on a junction, so the two halves
 				// of this one field reach the RESULT unit by different roads -- one across the input
@@ -86181,6 +86248,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			initVolume: fieldExtrema(nodeVal.initVolume.list),
 			demand: fieldExtrema(nodeVal.demand.list),
 			demandActual: fieldExtrema(nodeVal.demandActual.list),
+			demandDelivered: fieldExtrema(nodeVal.demandDelivered.list),
+			demandDeficit: fieldExtrema(nodeVal.demandDeficit.list),
 			head: fieldExtrema(nodeVal.head.list),
 			pressure: fieldExtrema(nodeVal.pressure.list),
 			quality: fieldExtrema(nodeVal.quality.list),
@@ -90439,7 +90508,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 		}
 		var flowTip = pc.lpn_scnres_flow_tip ||
-			'The sign of a flow is the solver\'s internal direction sign. It has no use outside the solver except to show here whether a flow changed direction between scenarios.';
+			'A positive flow runs from the start node of the element to its end node and a negative flow runs the other way, so a change of sign between scenarios shows a reversal.';
 		var hasFlow = t.kind.group === 'link' && t.cols.some(function (c) { return c.q === 'flow'; });
 		body = ffTable(sec, t.heads.map(function (h, i) {
 			return (hasFlow && i > 0 && t.cols[i - 1].q === 'flow') ? [h, flowTip] : h;
@@ -92610,7 +92679,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				doc.links.forEach(function (l) {
 					rows.push({
 						t: t, group: 'link', type: reportTypeNoun('link', l.type), id: l.id,
-						flow: colorLinkValue(l, 'flow'),
+						flow: signedFlowRead(function () { return colorLinkValue(l, 'flow'); }),
 						velocity: colorLinkValue(l, 'velocity'),
 						headloss: l.type === 'pump' ? undefined : colorLinkValue(l, 'headloss'),
 						pumphead: l.type === 'pump' ? colorLinkValue(l, 'headloss') : undefined,

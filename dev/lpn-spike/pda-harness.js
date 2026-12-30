@@ -45,6 +45,10 @@ const L = loadLoopedNetwork(
 	"\t\texportInp: function () { return EngCalcs.lpnExportInp(serializeProject(), { effective: effective }); },\n" +
 	"\t\trebuildSettings: rebuildSettingsFields, convert: convertUnitValues,\n" +
 	"\t\trenderNodeFields: renderNodeFields,\n" +
+	"\t\tcolorNodeValue: colorNodeValue, nodeFieldDefs: function () { return nodeFieldDefs(EngCalcs.pageConfig || {}); },\n" +
+	"\t\ttsFieldOptions: tsFieldOptions, pgFields: function () { return PG_FIELDS; },\n" +
+	"\t\tnodeLines: function (id) { var ls = allFieldsLabelSettings(); return nodeLabelFieldLines(nodeById(id), ls, {}).map(function (x) { return x.field; }); },\n" +
+	"\t\tlabelRound: function (v) { return plainRound(v, 6); },\n" +
 	"\t\tpopupFields: function () { return document.getElementById('lpn_popup_fields'); },\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
@@ -144,6 +148,17 @@ console.log('\n=== 3. the delivered flow is the hand-worked one ===');
 	const text = global.JSON.stringify(Array.from((L.popupFields().children || [])).map((c) => c.textContent || ''));
 	ok('the Properties box shows what it receives and what it was refused',
 		/Delivered demand/.test(text) && /Demand deficit/.test(text), text.slice(0, 200));
+	// Delivered demand and Demand deficit, beyond the Junctions table: the node label and both graphs.
+	const dd = L.colorNodeValue(L.getDoc().nodes.filter((n) => n.id === 'J1')[0], 'demandDelivered');
+	const df = L.colorNodeValue(L.getDoc().nodes.filter((n) => n.id === 'J1')[0], 'demandDeficit');
+	ok('the node reads its delivered demand and its deficit in the Flow unit',
+		typeof dd === 'number' && typeof df === 'number' && Math.abs(dd + df - D * 1000) < 1e-6 && df > 0,
+		dd + ' / ' + df);
+	ok('the Labels list offers both under pressure driven analysis',
+		L.nodeFieldDefs().map((f) => f[0]).join().indexOf('demandDelivered,demandDeficit') > 0);
+	ok('the node label prints both lines when ticked', L.nodeLines('J1').indexOf('demandDelivered') >= 0 && L.nodeLines('J1').indexOf('demandDeficit') >= 0, L.nodeLines('J1').join());
+	ok('the Time series tab offers both', L.tsFieldOptions('node').map((o) => o[0]).join().indexOf('demandDelivered,demandDeficit') > 0);
+	ok('the Properties graph lists both', L.pgFields().node.indexOf('demandDelivered') >= 0 && L.pgFields().node.indexOf('demandDeficit') >= 0);
 	// A different exponent moves it, so the number is not a coincidence of the defaults.
 	L.settings().hydraulics = { demandModel: 'PDA', minPressure: 0, reqPressure: 20, pressureExponent: 1 };
 	const r2 = await solved();
@@ -155,6 +170,11 @@ console.log('\n=== 3. the delivered flow is the hand-worked one ===');
 
 console.log('\n=== 4. demand driven is unchanged ===');
 {
+	L.settings().hydraulics = {};
+	ok('demand driven: neither field is offered, drawn or graphed',
+		L.nodeFieldDefs().every((f) => f[0] !== 'demandDelivered' && f[0] !== 'demandDeficit') &&
+		L.tsFieldOptions('node').every((o) => o[0] !== 'demandDelivered') &&
+		L.colorNodeValue(L.getDoc().nodes.filter((n) => n.id === 'J1')[0], 'demandDelivered') === undefined);
 	network();
 	L.settings().engine = 'epanet';
 	L.settings().hydraulics = {};

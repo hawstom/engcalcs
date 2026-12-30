@@ -37,6 +37,7 @@ const L = loadLoopedNetwork(
 	"\t\tsegAngles: function (id) { return segmentMidpoints(linkById(id)).map(function (m) { return m.angle; }); },\n" +
 	"\t\tsymbolFactor: symbolFactor, arrowFactor: arrowFactor,\n" +
 	"\t\tsettings: function () { return settings; },\n" +
+	"\t\tpaneTables: paneTables, paneSheetData: paneSheetData, fullReportRows: fullReportRows, serialize: serializeProject,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -160,6 +161,50 @@ ok('every arrow is drawn at arrowFactor(), not symbolFactor()',
 ok('...and arrowFactor() is 75% of the symbol size',
 	Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12,
 	L.arrowFactor() + ' vs ' + L.symbolFactor());
+
+// ---- 5. ARROW SIZE: blank keeps the 75% drawing, a number is the arrow's own pixels ----------
+// (Maurizio, for Tom, 2026-12-29.) The setting rides in serializeProject() with the other drawing settings.
+const symPx = L.settings().symbolSize;
+ok('Arrow size is blank by default', L.settings().arrowSize === undefined);
+L.settings().arrowSize = symPx * 2;
+doc.links.forEach(function (l) { L.updateArrow(l.id); });
+const big = [];
+doc.links.forEach(function (l) { L.arrowTransforms(l.id).forEach(function (t) { if (t !== null) { big.push(scaleOf(t)); } }); });
+ok('an Arrow size of twice the symbol size draws every arrow at twice its symbol factor',
+	big.length > 0 && big.every(function (v) { return Math.abs(v - 2 * L.symbolFactor()) < 1e-9; }),
+	JSON.stringify(big.slice(0, 3)) + ' vs ' + 2 * L.symbolFactor());
+ok('the arrow size is saved with the project', L.serialize().settings.arrowSize === symPx * 2);
+L.settings().arrowSize = symPx * 0.75;
+ok('an Arrow size equal to the default 75% draws exactly the default',
+	Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12);
+delete L.settings().arrowSize;
+doc.links.forEach(function (l) { L.updateArrow(l.id); });
+ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.75 * L.symbolFactor()) < 1e-12 && !('arrowSize' in L.serialize().settings));
+
+// ---- 6. THE TABLES CARRY EPANET'S SIGN (Tom, 2026-12-29: the Pipes table shows negative flows) ----
+// Every way out of a table reads the cell, so the sheet data (Copy, Copy HTML, table files) is checked through it.
+{
+	const sheet = L.paneSheetData(L.paneTables().filter(function (t) { return t.id === 'pipes'; })[0]);
+	const fi = sheet.heads.findIndex(function (h) { return /^Flow/.test(h); }), ii = sheet.heads.findIndex(function (h) { return /^ID/.test(h); });
+	ok('the Pipes table has a Flow column', fi >= 0 && ii >= 0, sheet.heads.join('|'));
+	const bad = [];
+	reversed.forEach(function (l) {
+		const row = sheet.cells.filter(function (r) { return r[ii] === l.id; })[0];
+		if (!row || !/^-\d/.test(row[fi])) { bad.push(l.id + ':' + (row && row[fi])); }
+	});
+	ok('a pipe that runs end to start shows a negative flow in the Pipes table', reversed.length > 0 && bad.length === 0, bad.join(' '));
+	const fwd = pipes.filter(function (l) { return raw.flows[l.id] > 0; });
+	ok('...and a forward pipe shows a positive one', fwd.every(function (l) {
+		const row = sheet.cells.filter(function (r) { return r[ii] === l.id; })[0]; return row && /^\d/.test(row[fi]); }));
+	const pump = L.paneSheetData(L.paneTables().filter(function (t) { return t.id === 'pumps'; })[0]);
+	const pf = pump.heads.findIndex(function (h) { return /^Flow/.test(h); });
+	ok('a pump shows its flow signed as EPANET does (positive when it pumps from start to end)',
+		pump.cells.length > 0 && pump.cells.every(function (r) { return /^\d/.test(r[pf]); }), JSON.stringify(pump.cells.map(function (r) { return r[pf]; })));
+	const rep = L.fullReportRows().filter(function (r) { return r.group === 'link' && r.id === back.id; })[0];
+	ok('the Full report carries the same sign', rep && rep.flow < 0, rep && rep.flow);
+	// The map still shows the magnitude (Tom has not decided what the map shows).
+	ok('the map label of the same pipe is still a magnitude', L.linkLabel(back.id).every(function (t) { return !/^[^0-9]*-\d/.test(t); }));
+}
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
 process.exit(fails ? 1 : 0);

@@ -15,6 +15,8 @@ Concentration	0		 mg/L	 mg/L	1	1	12	22	node:quality:chemical
 Source share	0		%	%	0	0	13	20	node:quality:trace
 Water age	0		 hr	 hr	1	1	14	18	node:quality:age
 Initial volume	0	Vi=			0	1	15	11	node:initVolume
+Delivered demand	0	Qd=			1	2	16	25	node:demandDelivered
+Demand deficit	0	Qdef=			1	2	17	27	node:demandDeficit
 									
 ## Link									
 ID	1						1	2	link:id
