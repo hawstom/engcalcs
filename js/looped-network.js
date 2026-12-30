@@ -87908,7 +87908,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var ffSortState = { col: null, dir: 1 };
 	// The columns in the order drawn; the Worst-effect group's Time and the last step column appear
 	// only when the report shows every step (set by rebuildFireFlowReport).
-	var ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel', 'wMore', 'limit', 'solves', 'modes'];
+	var ffColKeys = ['id', 'modes', 'static', 'required', 'available', 'residual', 'atreq', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel', 'wMore', 'limit'];
 	function ffSortKey(rec, col) {
 		var w;
 		switch (ffColKeys[col]) {
@@ -87926,7 +87926,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'wTime': return rec.effects ? (typeof rec.designT === 'number' ? rec.designT : rec.t) : undefined;
 		case 'wMore': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.extra > 0 ? w.extra : undefined;
 		case 'limit': return rec.effects ? ffLimitText(rec) : undefined;
-		case 'solves': return rec.solves;
 		case 'modes': return ffModesText(rec);
 		case 'hour': return rec.t;
 		}
@@ -87968,8 +87967,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var wrap = ffEl('div', 'lpn-ff-tablewrap', null, parent),
 			table = ffEl('table', 'lpn-ff-table', null, wrap),
 			head = ffEl('thead', null, null, table),
+			hrTop = headings.some(function (h) { return typeof h !== 'string' && h && h[5]; }) ? ffEl('tr', null, null, head) : null,
 			hr = ffEl('tr', null, null, head),
-			hr2 = null, lastGroup = null, lastGth = null;
+			hr2 = null, lastGroup = null, lastGth = null, lastTop = null, lastTopTh = null, dividerAt = -1, body;
+		// **A TOP TIER OVER THE WHOLE TABLE** (Tom, 2026-12-29: "Would a vertical divider between fire flow
+		// analysis and system check help?"): a heading's sixth member names the group it sits under, every
+		// leaf under one. The group's cell spans its consecutive columns in a row of its own, and the first
+		// column of each group after the first carries the divider (`lpn-ff-divider`, drawn on the cells in
+		// the body too, ffMarkDivider()).
+		if (hrTop) { hrTop.className = 'lpn-ff-tierrow'; }
 		// **A COMPOUND HEADING** (Task 840; Tom, 2026-10-27: "split the sentence into two columns with a
 		// compound heading"). A heading `[text, tip, shown, group]` with a `group` sits in a second
 		// header row under that group's heading, which spans its consecutive columns; every other
@@ -87983,11 +87989,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// column heading that does not say so leaves the reader to pick.
 		headings.forEach(function (h, i) {
 			var text = h, tip = null, shown = false, help, glyph, th, arrow, pc = EngCalcs.pageConfig || {}, on = sortState.col === i;
-			var group = null, groupTip = null, gth, cell = hr, gh, gg;
-			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; }
+			var group = null, groupTip = null, gth, cell = hr, gh, gg, top = null;
+			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; top = h[5] || null; }
+			if (top) {
+				if (top !== lastTop) {
+					lastTopTh = ffEl('th', 'lpn-ff-grouphead lpn-ff-tierhead' + (lastTop ? ' lpn-ff-divider' : ''), top, hrTop);
+					lastTopTh.colSpan = 1;
+				} else { lastTopTh.colSpan += 1; }
+				if (lastTop && top !== lastTop) { dividerAt = i; }
+			}
+			lastTop = top;
 			if (group) {
 				if (group !== lastGroup) {
-					gth = lastGth = ffEl('th', 'lpn-ff-grouphead', group, hr);
+					gth = lastGth = ffEl('th', 'lpn-ff-grouphead' + (dividerAt === i ? ' lpn-ff-divider' : ''), group, hr);
 					gth.colSpan = 1;
 					// a group heading may carry the visible `?` too, as a labelled heading does (a title alone never shows on touch)
 					if (groupTip) {
@@ -88004,7 +88018,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				cell = hr2;
 			}
 			lastGroup = group;
-			th = ffEl('th', 'lpn-ff-sortable', text, cell);
+			th = ffEl('th', 'lpn-ff-sortable' + (dividerAt === i ? ' lpn-ff-divider' : ''), text, cell);
 			if (hr2 && !group) { th.rowSpan = 2; }
 			if (tip) { th.title = tip; }
 			// A third member says the tip must be SEEN: the `?` the labels carry, because a `title`
@@ -88039,7 +88053,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			th.setAttribute('aria-sort', on ? (sortState.dir < 0 ? 'descending' : 'ascending') : 'none');
 			th.addEventListener('click', function () { sortBy(i); });
 		});
-		return ffEl('tbody', null, null, table);
+		body = ffEl('tbody', null, null, table);
+		body._lpnDividerAt = dividerAt;
+		return body;
+	}
+	// The group divider on a body row: the cell that STARTS at column `at` (a cell spanning columns
+	// is counted by its span), so the line is drawn the whole height of the table.
+	function ffMarkDivider(tr, at) {
+		var c = 0, i, td;
+		if (at < 0) { return; }
+		for (i = 0; i < tr.children.length; i++) {
+			td = tr.children[i];
+			if (c === at) { td.className = (td.className ? td.className + ' ' : '') + 'lpn-ff-divider'; return; }
+			c += td.colSpan || 1;
+		}
 	}
 	// The reading order: what is wrong first. Failing, then design issues, then the junctions with
 	// no answer, then the passes -- and inside each group the smallest available flow first, which
@@ -88118,8 +88145,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			ffEl('p', 'lpn-ff-note', (pc.lpn_ff_summary_error || 'Junctions that could not be solved ({n}).')
 				.replace('{n}', String(set.counts.error)), host);
 		}
-		ffEl('p', 'lpn-ff-note', (pc.lpn_ff_cost || 'This run solved the whole network {solves} times.')
-			.replace('{solves}', String(set.solves)), host);
 		// The ISO credit limit is never applied to these numbers; the box's `?` says so (ffBoxTip()).
 		// The two design columns are still drawn when the design half was turned off -- as dashes,
 		// with the reason said above the table. A column that appears and disappears makes two runs
@@ -88150,8 +88175,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 
 		ffEl('div', 'lpn-ff-head', pc.lpn_ff_report_all || 'Every junction tested', host);
-		ffColKeys = ['id', 'static', 'required', 'atreq', 'available', 'residual', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel']
-			.concat(allSteps ? ['wTime'] : []).concat(['wMore', 'limit', 'solves', 'modes']).concat(allSteps ? ['hour'] : []);
+		ffColKeys = ['id', 'modes', 'static', 'required', 'available', 'residual', 'atreq', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel']
+			.concat(allSteps ? ['wTime'] : []).concat(['wMore', 'limit']).concat(allSteps ? ['hour'] : []);
 		sorted = ffSortResults(set.results);
 		shown = sorted.slice(0, FF_MAX_ROWS);
 		// **THE ORDER IS THE ORDER A PERSON READS THE ANSWER IN** (Tom, 2026-09-02, once the
@@ -88164,26 +88189,31 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// are ONE reading, a flow and the pressure the junction still held while delivering it, and
 		// an available flow with no residual beside it is a number without its condition. Required
 		// and its own pressure are the same kind of pair and now sit the same way.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect', limG = pc.lpn_ff_col_limited || 'Limited by', limTip = pc.lpn_ff_col_limited_tip || 'Every junction’s available flow stops at some limit. This column gives the junction whose pressure first falls below the Lowest system pressure allowed as the fire flow here is raised, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below it before this junction reaches its available flow.';
+		// **TWO GROUPS, THE VERDICT SECOND** (Tom, 2026-12-29: the table was "very confusing and unconvincing"; Mary: InfoWater
+		// and WaterGEMS put a PASS/FAIL verdict beside the required and available flow). The first group is the fire flow
+		// at this junction, the second its effect on the rest of the system, a 2 px divider between them; "fire flow" names
+		// the draw applied, never the Available flow or the Required flow, which are named as flows.
+		var worstG = pc.lpn_ff_col_affected || 'Worst effect on others', limG = pc.lpn_ff_col_limited || 'Available flow limited by', limTip = pc.lpn_ff_col_limited_tip || 'Raise the flow drawn at this junction until something gives out. Available flow is the largest flow at which this junction still holds its residual pressure and no other junction falls below the Lowest system pressure allowed. This column shows the junction that falls below that pressure first, and the flow at which it does. A junction that passes reached its required flow before that limit. A dash means no other junction falls below that pressure before this junction reaches its available flow.',
+			gFire = pc.lpn_ff_group_fire || 'Fire flow at this junction', gEffect = pc.lpn_ff_group_effect || 'Effect on the rest of the system';
+		// [heading, tip, tip shown, sub-group, sub-group tip, top group]
 		body = ffTable(host, [
-			pc.lpn_ff_col_junction || 'Junction',
+			[pc.lpn_ff_col_junction || 'Junction', null, false, null, null, gFire],
+			[pc.lpn_ff_col_modes || 'Result', null, false, null, null, gFire],
 			[pc.lpn_ff_col_static || 'Static pressure',
-				pc.lpn_ff_col_static_tip || 'The pressure at this junction before any fire flow is drawn, with the system’s ordinary demands still running. Nothing is shut off to measure it, so this is not a zero-flow pressure for the system; it is the same pressure the map shows at this junction. AWWA M31 and NFPA 291 both call this reading the static pressure, and it is where a fire flow test starts.'],
-			pc.lpn_ff_col_required || 'Required flow',
-			pc.lpn_ff_col_atrequired || 'Pressure at required flow',
-			pc.lpn_ff_col_available || 'Available flow',
-			pc.lpn_ff_col_residual || 'Residual held',
-			[pc.lpn_ff_col_junction || 'Junction', null, false, limG, limTip],
-			[pc.lpn_result_flow || 'Flow', null, false, limG],
-			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG],
-			[pc.lpn_result_pressure || 'Pressure', null, false, worstG],
-			[pc.lpn_result_velocity || 'Velocity', null, false, worstG]
-		].concat(allSteps ? [[pc.lpn_full_col_time || 'Time (hr)', null, false, worstG]] : []).concat([
-			[pc.lpn_ff_col_more || 'How many others', null, false, worstG],
-			pc.lpn_ff_col_limit || 'Design limit',
-			pc.lpn_ff_col_solves || 'Runs',
-			pc.lpn_ff_col_modes || 'Failure modes'
-		]).concat(allSteps ? [pc.lpn_ff_col_hour || 'Step of lowest flow'] : []));
+				pc.lpn_ff_col_static_tip || 'The pressure at this junction before any fire flow is drawn, with the system’s ordinary demands still running. Nothing is shut off to measure it, so this is not a zero-flow pressure for the system; it is the same pressure the map shows at this junction. AWWA M31 and NFPA 291 both call this reading the static pressure, and it is where a fire flow test starts.', false, null, null, gFire],
+			[pc.lpn_ff_col_required || 'Required flow', null, false, null, null, gFire],
+			[pc.lpn_ff_col_available || 'Available flow', null, false, null, null, gFire],
+			[pc.lpn_ff_col_residual || 'Residual held', null, false, null, null, gFire],
+			[pc.lpn_ff_col_atrequired || 'Pressure at required flow', null, false, null, null, gFire],
+			[pc.lpn_ff_col_junction || 'Junction', null, false, limG, limTip, gEffect],
+			[pc.lpn_result_flow || 'Flow', null, false, limG, null, gEffect],
+			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG, null, gEffect],
+			[pc.lpn_result_pressure || 'Pressure', null, false, worstG, null, gEffect],
+			[pc.lpn_result_velocity || 'Velocity', null, false, worstG, null, gEffect]
+		].concat(allSteps ? [[pc.lpn_full_col_time || 'Time (hr)', null, false, worstG, null, gEffect]] : []).concat([
+			[pc.lpn_ff_col_more || 'How many others', null, false, null, null, gEffect],
+			[pc.lpn_ff_col_limit || 'Design limit', null, false, null, null, gEffect]
+		]).concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gEffect]] : []));
 		shown.forEach(function (rec) {
 			var tr = ffEl('tr', 'lpn-ff-' + rec.state, null, body);
 			// **THE ID WEARS THE USER'S OWN LABEL PREFIX** (Tom, 2026-09-02: *"we need to apply here
@@ -88191,26 +88221,31 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// labelPrefixFor(), so an id printed here without it is the same element under a second
 			// name -- and this table exists to send somebody to those elements.
 			ffGotoLink(ffCell(tr, '', 'lpn-rpt-id'), 'node', rec.id, labelPrefixFor('node', 'id') + rec.id);
+			ffCell(tr, ffModesText(rec));
 			ffCell(tr, ffMaybeQty(rec.staticPressure, 'lpn_u_pressure'));
 			ffCell(tr, rec.required === undefined ? FF_DASH : ffQty(rec.required, 'lpn_u_flow'));
 			// **ONE SENTENCE SPANS THE THREE COLUMNS IT WOULD OTHERWISE REPEAT** (Tom, 2026-10-27: "Static
 			// failed, so not checked" in three adjacent cells wasted width and height). Each of the three
 			// still counts as a column in a copy and the CSV (reportDomBlocksOf()); the sort reads records.
+			// It stops at the group divider: the two Limited by columns say the same in a cell of their own.
 			var atReq = ffQtyOrWhy(rec, rec.pressureAtRequired, 'lpn_u_pressure'), avail = ffAvailableText(rec),
 				resid = ffQtyOrWhy(rec, rec.residualAt, 'lpn_u_pressure'), why = pc.lpn_ff_static_failed || 'Static failed, so not checked';
-			if (atReq === why && avail === why && resid === why && rec.code === 'below-residual-at-rest') { ffCell(tr, why).colSpan = 5; }   // through the two Limited by columns, which say the same
-			else {
-				if (atReq === why && avail === why && resid === why) { ffCell(tr, why).colSpan = 3; }
-				else { ffCell(tr, atReq); ffCell(tr, avail); ffCell(tr, resid); }
+			if (atReq === why && avail === why && resid === why) {
+				ffCell(tr, why).colSpan = 3;
+				if (rec.code === 'below-residual-at-rest') { ffCell(tr, why).colSpan = 2; } else { ffLimitedCells(tr, rec); }
+			} else {
+				ffCell(tr, avail); ffCell(tr, resid); ffCell(tr, atReq);
 				ffLimitedCells(tr, rec);
 			}
 			ffCriticalCells(tr, rec, allSteps);
 			ffCell(tr, ffLimitText(rec));
-			ffCell(tr, rec.solves === undefined ? FF_DASH : String(rec.solves));
-			ffCell(tr, ffModesText(rec));
 			if (allSteps) { ffCell(tr, typeof rec.t === 'number' ? dsTimeText(rec.t) : FF_DASH); }
+			ffMarkDivider(tr, body._lpnDividerAt);
 		});
 		ffMoreLine(host, sorted.length - shown.length);
+		// the cost of the run, once, under the table (it was a Runs column of the same number on every row)
+		ffEl('p', 'lpn-ff-note', (pc.lpn_ff_cost || 'This run solved the whole network {solves} times.')
+			.replace('{solves}', String(set.solves)), host);
 	}
 
 	// ---- THE RUN'S OWN DIALOG ---------------------------------------------------------------------
@@ -92871,18 +92906,32 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	 * ('' where there is none). A one-row head is its own leaves.
 	 */
 	function reportTableHeads(table) {
-		var rows = table.querySelectorAll('thead tr'), leaf = [], grp = [], c = 0, second, k, i, j, n;
+		var rows = table.querySelectorAll('thead tr'), leaf = [], paths = [], grp = [], occ = [], r, i, th, c, n, m, j, k, cs, rs;
 		if (!rows.length) { return { leaf: leaf, grp: grp }; }
-		if (rows.length === 1) {
-			Array.prototype.forEach.call(rows[0].children, function (th) { leaf.push(th); grp.push(''); });
-			return { leaf: leaf, grp: grp };
+		// every heading cell goes at the first free column of its row, over the columns and rows it spans;
+		// a column's leaf is the lowest cell over it and the cells above it are its group (outermost first)
+		for (r = 0; r < rows.length; r++) {
+			occ[r] = occ[r] || [];
+			c = 0;
+			for (i = 0; i < rows[r].children.length; i++) {
+				th = rows[r].children[i];
+				while (occ[r][c]) { c++; }
+				cs = th.colSpan || 1; rs = th.rowSpan || 1;
+				for (k = 0; k < rs && r + k < rows.length; k++) {
+					occ[r + k] = occ[r + k] || [];
+					for (j = 0; j < cs; j++) { occ[r + k][c + j] = th; }
+				}
+				for (j = 0; j < cs; j++) {
+					if (!paths[c + j]) { paths[c + j] = []; }
+					paths[c + j].push(th);
+				}
+				c += cs;
+			}
 		}
-		second = Array.prototype.slice.call(rows[1].children); k = 0;
-		for (i = 0; i < rows[0].children.length; i++) {
-			var th = rows[0].children[i];
-			n = th.colSpan || 1;
-			if (n === 1 && (th.rowSpan || 1) > 1) { leaf[c] = th; grp[c] = ''; c++; continue; }
-			for (j = 0; j < n; j++) { leaf[c] = second[k++]; grp[c] = reportCellText(th, false); c++; }
+		for (n = 0; n < paths.length; n++) {
+			m = paths[n];
+			leaf[n] = m[m.length - 1];
+			grp[n] = m.slice(0, -1).map(function (g) { return reportCellText(g, false); }).join(': ');
 		}
 		return { leaf: leaf, grp: grp };
 	}
@@ -93483,7 +93532,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				}
 			});
 			// The paste is a formatted table in a word processor, spreadsheet, or e-mail, tab-separated text in a plain text editor: both go on the clipboard, so the tip says so.
-			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy HTML', function (b) { reportCopyHtml(spec, b); });
+			html = mk('_copyhtml', pc.lpn_report_copy_html || 'Copy table', function (b) { reportCopyHtml(spec, b); });
 			// a `?` beside the button, because a title alone never shows on a touch screen where a tap just copies
 			(function () {
 				var help = document.createElement('span'), glyph = document.createElement('span');

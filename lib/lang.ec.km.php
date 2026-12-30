@@ -4550,7 +4550,6 @@ $ec_lang['lpn_ff_mode_fire']='អគ្គីភ័យ';
 $ec_lang['lpn_ff_mode_design']='រចនា';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='គ្មាន';
-$ec_lang['lpn_ff_col_solves']='ការដំណើរការ';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
 // shows a dash, never one of these words.
 $ec_lang['lpn_ff_limit_both']='សម្ពាធ និងល្បឿន';

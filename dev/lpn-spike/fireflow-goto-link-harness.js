@@ -90,11 +90,11 @@ function click(b) { ((b._listeners && b._listeners.click) || []).forEach((f) => 
 	ok('...naming its junction with the node label prefix',
 		set.results.every((r) => shownIds.indexOf('NODE-' + r.id) >= 0), JSON.stringify(shownIds.slice(0, 4)));
 	ok('...and each carries the Go to on map tip', firstLinks.every((l) => l[0].title === PC.lpn_goto_on_map), firstLinks[0][0].title);
-	const effectLinks = body.map((tds) => links(tds[8])).filter((l) => l.length);
+	const effectLinks = body.map((tds) => links(tds[9])).filter((l) => l.length);
 	const withEffects = set.results.filter((r) => r.effects && (r.effects.nodes.length || r.effects.links.length)).length;
 	ok('every Worst-effect cell that names an element names it as a link', effectLinks.length === withEffects && withEffects > 0,
 		effectLinks.length + ' / ' + withEffects);
-	const limitLinks = body.map((tds) => links(tds[6])).filter((l) => l.length);
+	const limitLinks = body.map((tds) => links(tds[7])).filter((l) => l.length);
 	const withLimit = set.results.filter((r) => r.limit).length;
 	ok('every junction named as the first to give out is a link, with the label prefix', limitLinks.length === withLimit && limitLinks.every((l) => l[0].textContent.indexOf('NODE-') === 0),
 		limitLinks.length + ' / ' + withLimit);

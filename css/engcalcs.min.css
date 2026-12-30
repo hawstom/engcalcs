@@ -132,6 +132,7 @@
 	--ec-hairline: color-mix(in srgb, var(--ec-bg), var(--ec-border-strong) 60%);
 	--ec-neutral-ink: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 62.2549%);
 	--ec-border: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 16.6667%);
+	--ec-group-tint: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 7%);
 	--ec-gray-444: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 91.6667%);
 	--ec-gray-767676: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 67.1569%);
 	--ec-gray-777: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 66.6667%);
@@ -3324,6 +3325,8 @@ html[dir="rtl"] .lpn-sm-icon svg { transform: scaleX(-1); }
 .lpn-ff-table th { overflow-wrap: normal; }
 .lpn-ff-table td.lpn-ff-fit { white-space: nowrap; overflow-wrap: normal; }
 .lpn-ff-table th.lpn-ff-grouphead, .lpn-print-grouphead { text-align: center; }
+.lpn-ff-table th.lpn-ff-tierhead { background: var(--ec-group-tint); border-bottom: 2px solid var(--ec-control-border); }
+.lpn-ff-table th.lpn-ff-divider, .lpn-ff-table td.lpn-ff-divider { border-left: 2px solid var(--ec-control-border); }
 .lpn-rpt-id { min-width: 7.5ch; overflow-wrap: normal; word-break: normal; }
 .lpn-ff-table th.lpn-rpt-gripth { position: relative; }
 .lpn-rpt-colgrip { width: 4px; touch-action: none; }

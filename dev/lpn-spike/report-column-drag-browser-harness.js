@@ -88,7 +88,8 @@ async function main() {
 		const ffState = () => page.evaluate(() => {
 			const t = document.querySelector('#lpn_ff_report table.lpn-ff-table'), wrap = t.closest('.lpn-ff-tablewrap');
 			const rows = Array.from(t.querySelectorAll('thead tr')), lf = [];
-			if (rows.length < 2) { lf.push(...rows[0].children); } else { const sec = Array.from(rows[1].children); let k = 0; Array.from(rows[0].children).forEach((th) => { if (th.colSpan > 1) { for (let q = 0; q < th.colSpan; q++) { lf.push(sec[k++]); } } else { lf.push(th); } }); }
+			// the lowest head cell over each column, in a head of any number of rows
+			{ const occ = []; rows.forEach((tr, r) => { let c = 0; Array.from(tr.children).forEach((th) => { while (occ[c] && occ[c].r >= r) { c++; } for (let q = 0; q < th.colSpan; q++) { occ[c + q] = { r: r + th.rowSpan - 1, th }; } c += th.colSpan; }); }); occ.forEach((o) => lf.push(o.th)); }
 			let stored = null; try { stored = localStorage.getItem('lpn_rptcols'); } catch (e) { /* none */ }
 			return { widths: lf.map((th) => Math.round(th.getBoundingClientRect().width * 10) / 10), grips: lf.filter((th) => th.querySelector('.lpn-rpt-colgrip')).length, nleaf: lf.length,
 				scroll: wrap.scrollWidth - wrap.clientWidth, tableW: Math.round(t.getBoundingClientRect().width), boxW: wrap.clientWidth,
@@ -96,7 +97,8 @@ async function main() {
 		});
 		const gripBox = (i) => page.evaluate((idx) => {
 			const t = document.querySelector('#lpn_ff_report table.lpn-ff-table'), rows = Array.from(t.querySelectorAll('thead tr')), lf = [];
-			if (rows.length < 2) { lf.push(...rows[0].children); } else { const sec = Array.from(rows[1].children); let k = 0; Array.from(rows[0].children).forEach((th) => { if (th.colSpan > 1) { for (let q = 0; q < th.colSpan; q++) { lf.push(sec[k++]); } } else { lf.push(th); } }); }
+			// the lowest head cell over each column, in a head of any number of rows
+			{ const occ = []; rows.forEach((tr, r) => { let c = 0; Array.from(tr.children).forEach((th) => { while (occ[c] && occ[c].r >= r) { c++; } for (let q = 0; q < th.colSpan; q++) { occ[c + q] = { r: r + th.rowSpan - 1, th }; } c += th.colSpan; }); }); occ.forEach((o) => lf.push(o.th)); }
 			const r = lf[idx].querySelector('.lpn-rpt-colgrip').getBoundingClientRect();
 			return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 		}, i);

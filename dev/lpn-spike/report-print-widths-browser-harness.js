@@ -99,7 +99,7 @@ async function main() {
 				const r = t.getBoundingClientRect();
 				out.heads = (out.heads || []).concat(Array.from(t.querySelectorAll('thead th')).map((h) => h.textContent.trim()));
 				out.tables.push({ i: ti, width: r.width, right: r.right - area.getBoundingClientRect().left, cols: t.rows[0] ? t.rows[0].cells.length : 0 });
-				const ths = ((tb) => { const rs = Array.from(tb.querySelectorAll('thead tr')); if (rs.length < 2) { return Array.from(tb.querySelectorAll('thead th')); } const sec = Array.from(rs[1].children), lf = []; let k = 0; Array.from(rs[0].children).forEach((th) => { if (th.colSpan > 1) { for (let i = 0; i < th.colSpan; i++) { lf.push(sec[k++]); } } else { lf.push(th); } }); return lf; })(t), trs = Array.from(t.querySelectorAll('tbody tr'));
+				const ths = ((tb) => { const rows = Array.from(tb.querySelectorAll('thead tr')), lf = []; { const occ = []; rows.forEach((tr, r) => { let c = 0; Array.from(tr.children).forEach((th) => { while (occ[c] && occ[c].r >= r) { c++; } for (let q = 0; q < th.colSpan; q++) { occ[c + q] = { r: r + th.rowSpan - 1, th }; } c += th.colSpan; }); }); occ.forEach((o) => lf.push(o.th)); } return lf; })(t), trs = Array.from(t.querySelectorAll('tbody tr'));
 				ths.forEach((th, c) => {
 					const cells = trs.map((tr) => tr.children[c]).filter(Boolean);
 					if (th.classList.contains('lpn-rpt-id')) {
@@ -150,7 +150,7 @@ async function main() {
 				const out = { tables: 0, headed: [], leftover: [], noParen: [], idBad: [], mixed: [], ids: 0 };
 				document.querySelectorAll('#' + id + ' table.lpn-ff-table').forEach((t, ti) => {
 					out.tables++;
-					const ths = ((tb) => { const rs = Array.from(tb.querySelectorAll('thead tr')); if (rs.length < 2) { return Array.from(tb.querySelectorAll('thead th')); } const sec = Array.from(rs[1].children), lf = []; let k = 0; Array.from(rs[0].children).forEach((th) => { if (th.colSpan > 1) { for (let i = 0; i < th.colSpan; i++) { lf.push(sec[k++]); } } else { lf.push(th); } }); return lf; })(t), trs = Array.from(t.querySelectorAll('tbody tr'));
+					const ths = ((tb) => { const rows = Array.from(tb.querySelectorAll('thead tr')), lf = []; { const occ = []; rows.forEach((tr, r) => { let c = 0; Array.from(tr.children).forEach((th) => { while (occ[c] && occ[c].r >= r) { c++; } for (let q = 0; q < th.colSpan; q++) { occ[c + q] = { r: r + th.rowSpan - 1, th }; } c += th.colSpan; }); }); occ.forEach((o) => lf.push(o.th)); } return lf; })(t), trs = Array.from(t.querySelectorAll('tbody tr'));
 					ths.forEach((th, c) => {
 						const cells = trs.map((tr) => tr.children[c]).filter(Boolean), hu = th.getAttribute('data-ec-hu');
 						const probe = (el, text) => { const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;'; sp.textContent = text; el.appendChild(sp); const w = sp.getBoundingClientRect().width; el.removeChild(sp); return w; };

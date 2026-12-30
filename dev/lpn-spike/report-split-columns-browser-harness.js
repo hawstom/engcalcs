@@ -98,34 +98,37 @@ async function main() {
 		}, [controls, label, value]);
 
 		// What the three outputs say, for one box. `groups` is [heading, [its sub-headings]].
-		const checkBox = async (label, boxId, prefix, groups, sentence, titleKey) => {
+		const checkBox = async (label, boxId, prefix, groups, sentence, titleKey, deep) => {
+			// `deep`: the screen head has a group row over the whole table (Fire flow), so its groups sit one row down; `groups` are the names the copy, print and CSV give ("Top group: Group").
+			const screenGroups = deep ? deep.screen : groups;
 			console.log('\n--- ' + label + ' ---');
 			const title = (await a.lang(titleKey)).trim();
-			const scr = await page.evaluate((b) => {
+			const scr = await page.evaluate(([b, d]) => {
 				const t = document.querySelector('#' + b + ' .lpn-popover-body table.lpn-ff-table');
 				const rows = Array.from(t.querySelectorAll('thead tr'));
 				return {
 					nrows: rows.length,
-					top: Array.from(rows[0].children).map((th) => ({ text: th.textContent.trim(), cs: th.colSpan, rs: th.rowSpan })),
-					sub: rows[1] ? Array.from(rows[1].children).map((th) => th.textContent.trim()) : [],
+					top: Array.from(rows[d ? 1 : 0].children).map((th) => ({ text: th.textContent.trim(), cs: th.colSpan, rs: th.rowSpan })),
+					sub: rows[d ? 2 : 1] ? Array.from(rows[d ? 2 : 1].children).map((th) => th.textContent.trim()) : [],
+					tier: d ? Array.from(rows[0].children).map((th) => th.colSpan) : [],
 					cells: Array.from(t.querySelectorAll('tbody td')).map((td) => td.textContent.trim()),
 					nbsp: !!t.querySelector('th bdi[style*="nowrap"]'),
 					bdiNowrap: Array.from(t.querySelectorAll('th bdi')).map((x) => getComputedStyle(x).whiteSpace),
 					cols: t.querySelector('tbody tr').children.length
 				};
-			}, boxId);
-			ok(label + ': the screen table has a two-row head', scr.nrows === 2, String(scr.nrows));
-			groups.forEach(([g, subs]) => {
-				const th = scr.top.find((x) => x.text === g);
+			}, [boxId, !!deep]);
+			ok(label + ': the screen table has a ' + (deep ? 'three' : 'two') + '-row head', scr.nrows === (deep ? 3 : 2), String(scr.nrows));
+			screenGroups.forEach(([g, subs]) => {
+				const th = scr.top.find((x) => x.text === g || x.text.replace(/\s*\?$/, '') === g);
 				ok(label + ': "' + g + '" spans ' + subs.length + ' columns on screen', !!th && th.cs === subs.length && th.rs === 1, JSON.stringify(th));
 			});
 			ok(label + ': a heading with no group spans both rows', scr.top.some((x) => x.rs === 2), JSON.stringify(scr.top.map((x) => x.rs)));
 			const subJoined = scr.sub.join('|');
-			groups.forEach(([g, subs]) => ok(label + ': under "' + g + '": ' + subs.join(', '),
+			screenGroups.forEach(([g, subs]) => ok(label + ': under "' + g + '": ' + subs.join(', '),
 				subs.every((s) => scr.sub.some((x) => x === s || x.indexOf(s) === 0)), subJoined));
 			ok(label + ': no cell on screen is a sentence', !scr.cells.some((c) => sentence.test(c)), scr.cells.filter((c) => sentence.test(c))[0]);
 			ok(label + ': the head spans as many columns as a body row has cells (' + scr.cols + ')',
-				scr.top.reduce((n, x) => n + x.cs, 0) === scr.cols, String(scr.top.reduce((n, x) => n + x.cs, 0)));
+				scr.top.reduce((n, x) => n + x.cs, 0) === scr.cols && (!deep || scr.tier.reduce((n, x) => n + x, 0) === scr.cols), String(scr.top.reduce((n, x) => n + x.cs, 0)));
 			ok(label + ': a heading\'s unit has no nowrap holding it whole', scr.bdiNowrap.every((w) => w !== 'nowrap'), scr.bdiNowrap.join(','));
 
 			// Copy HTML: a real two-row thead, colspan over each group, rowspan 2 on the rest.
@@ -137,7 +140,7 @@ async function main() {
 			ok(label + ': Copy HTML has a thead of two <tr>', (thead.match(/<tr>/g) || []).length === 2, thead.slice(0, 120));
 			groups.forEach(([g, subs]) => ok(label + ': ...colspan="' + subs.length + '" over "' + g + '"',
 				new RegExp('<th colspan="' + subs.length + '"[^>]*>' + g.replace(/[()]/g, '\\$&') + '</th>').test(thead)));
-			ok(label + ': ...rowspan="2" on a heading with no group', /<th rowspan="2"/.test(thead));
+			ok(label + ': ...rowspan="2" on a heading with no group', deep ? !/<th rowspan="2"/.test(thead) : /<th rowspan="2"/.test(thead));
 			ok(label + ': ...no sentence in a cell', !sentence.test(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')), (html.replace(/<[^>]+>/g, ' ').match(sentence) || [])[0]);
 			ok(label + ': ...the plain-text copy has "Group: Heading" headings', !!clip && groups.every(([g]) => clip['text/plain'].indexOf(g + ': ') >= 0));
 
@@ -213,10 +216,13 @@ async function main() {
 		const fbtns = await page.$$('#lpn_ff_controls button.lpn-ff-run');
 		for (const b of fbtns) { if (((await b.textContent()) || '').trim() === runLabel) { await b.click(); break; } }
 		await waitReport('#lpn_ff_report');
+		// Three rows on screen (the two groups, the headings, the sub-headings); in a copy, a print or the CSV a column's heading carries its whole path.
+		const gE = await lg('lpn_ff_group_effect'), gF = await lg('lpn_ff_group_fire'), lim = await lg('lpn_ff_col_limited');
 		const ff = await checkBox('Fire flow', 'lpn_ff_box', 'lpn_ff', [
-			[L.worst, [L.asset, L.pressure, L.velocity, L.more]]
-		], sentence, 'lpn_ff_title');
-		const wp = ff.head.findIndex((h) => new RegExp('^' + L.worst + ': ' + L.pressure).test(h)), wa = ff.head.findIndex((h) => new RegExp('^' + L.worst + ': ' + L.asset).test(h));
+			[gE + ': ' + lim, [L.junction, L.flow]],
+			[gE + ': ' + L.worst, [L.asset, L.pressure, L.velocity]]
+		], sentence, 'lpn_ff_title', { screen: [[lim, [L.junction, L.flow]], [L.worst, [L.asset, L.pressure, L.velocity]]] });
+		const wp = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.pressure).test(h)), wa = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.asset).test(h));
 		ok('Fire flow: a junction\'s worst effect is an asset and a pressure in its own columns', ff.csv.slice(1).some((r) => r[wa] && /^-?\d+(\.\d+)?$/.test(r[wp])), (ff.csv.find((r) => r[wp]) || []).join('|'));
 		ok('Fire flow: the Worst effect pressure heading carries (psi)', /\(psi\)/.test(ff.head[wp]), ff.head[wp]);
 		await closeBox('lpn_ff_box');

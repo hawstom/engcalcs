@@ -230,6 +230,8 @@
 	--ec-neutral-ink: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 62.2549%);
 	/* The grey ladder: each light grey is (255 - v) / 204 of the way from paper (#fff) to ink (#333) */
 	--ec-border: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 16.6667%);
+	/* The tint of a report table's group row (Fire flow's two groups of columns). */
+	--ec-group-tint: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 7%);
 	--ec-gray-444: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 91.6667%);
 	--ec-gray-767676: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 67.1569%);
 	--ec-gray-777: color-mix(in srgb, var(--ec-bg), var(--ec-ink) 66.6667%);
@@ -6779,6 +6781,11 @@ html[dir="rtl"] .lpn-sm-icon svg { transform: scaleX(-1); }
 /* A heading's unit may split across lines (Tom, 2026-10-27: "splitting would be acceptable"), so a
    column can be as narrow as its figures; an id and a figure in a cell still never break. */
 .lpn-ff-table th.lpn-ff-grouphead, .lpn-print-grouphead { text-align: center; }
+/* A TOP TIER OVER A REPORT TABLE (Fire flow: "Fire flow at this junction" | "Effect on the rest of the system"):
+   the group row is tinted and ruled 2 px under its span, and the first column of each group after the first
+   has a 2 px divider the whole height of the table. Both are tokens, so every theme draws them. */
+.lpn-ff-table th.lpn-ff-tierhead { background: var(--ec-group-tint); border-bottom: 2px solid var(--ec-control-border); }
+.lpn-ff-table th.lpn-ff-divider, .lpn-ff-table td.lpn-ff-divider { border-left: 2px solid var(--ec-control-border); }
 .lpn-rpt-id { min-width: 7.5ch; overflow-wrap: normal; word-break: normal; }
 /* Report column dividers (Task 848): the Tables pane's grip on each heading, a 4 px strip at the very edge so
    the whole sort arrow (moved 5 px in) stays clickable. A dragged column is fixed on screen only (Print and

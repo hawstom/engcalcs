@@ -948,11 +948,39 @@
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_solves",
+                "key": "lpn_ff_col_modes",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_modes",
+                "key": "lpn_ff_group_fire",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_group_effect",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_limited",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_more",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_minpressure",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_mode_fire",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ff_mode_design",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ff_mode_none",
                 "bold": 1
             }
         ],

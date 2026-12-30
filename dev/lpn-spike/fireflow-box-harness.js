@@ -300,9 +300,11 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// was held at is a number without its condition.
 	// Named by KEY, resolved through the language file: the assertion is about the ORDER of ten
 	// columns, and it must survive any of the ten being reworded.
-	const wantOrder = ['lpn_ff_col_junction', 'lpn_ff_col_static', 'lpn_ff_col_required',
-		'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual',
-		'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes']
+	// The order after Tom's 2026-12-29 redesign: two groups, the Result second, and the group of system effects after the divider.
+	// (read in the document's order: the group row first, then the headings row)
+	const wantOrder = ['lpn_ff_group_fire', 'lpn_ff_group_effect', 'lpn_ff_col_junction', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required',
+		'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired',
+		'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit']
 		.map(function (k) { return PC[k]; });
 	let cursor = -1, inOrder = true;
 	wantOrder.forEach(function (h) {
@@ -314,7 +316,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	ok('...and they appear in exactly that order', inOrder, wantOrder.join(' | '));
 	// Task 840: Worst effect is a compound heading over four columns (asset, pressure, velocity, more
 	// affected), so the head has nine plain headings, the group, and the four under it, and the Limited by group with its two (junction, flow): sixteen columns, seventeen head cells.
-	ok('and it is seventeen head cells wide: nine headings, the Limited by group and its two, the Worst effect group and its four', headCells(byId.lpn_ff_report) === 17,
+	ok('and it is eighteen head cells: the two groups, eleven headings under them (the Limited by and Worst effect groups among them), and the sub-columns of those two (two and three)', headCells(byId.lpn_ff_report) === 18,
 		String(headCells(byId.lpn_ff_report)));
 	// **STATIC PRESSURE DISCLOSES WHICH ZERO IT MEANS.** Tom, 2026-09-02: *"Zero flow from this
 	// hydrant? Zero flow in the system?"* -- and he had read the numbers as though it were the
@@ -342,8 +344,8 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// The table has a heading row plus one row per junction, capped -- the example is well under
 	// the cap, so every junction is printed.
 	ok('the table prints one row per tested junction, plus the heading',
-		rowCount(byId.lpn_ff_report) === set.results.length + 2,
-		rowCount(byId.lpn_ff_report) + ' rows for ' + set.results.length + ' junctions (two head rows)');
+		rowCount(byId.lpn_ff_report) === set.results.length + 3,
+		rowCount(byId.lpn_ff_report) + ' rows for ' + set.results.length + ' junctions (three head rows)');
 	// The design half is on the SAME row now, so a junction that pulled something down says so
 	// beside its own flow rather than in a second table further down.
 	const pulled = set.results.filter(r => r.effects && (r.effects.nodes.length || r.effects.links.length));
@@ -399,7 +401,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// is exclusive -- js/lpn-fireflow.js returns FAIL before it looks at the effects -- so a junction
 	// that missed its fire flow AND pulled its neighbours down used to be printed "Failing" beside a
 	// Drawdowns cell full of the design failure the verdict never mentioned.
-	const modeCells = rowNthCells(byId.lpn_ff_report, 14);
+	const modeCells = rowNthCells(byId.lpn_ff_report, 1);
 	ok('every row names its failure modes',
 		modeCells.length === set.results.length,
 		modeCells.length + ' cells for ' + set.results.length + ' rows');

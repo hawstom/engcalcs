@@ -94,7 +94,8 @@ async function main() {
 			const box = document.getElementById(i), body = box.querySelector('.lpn-popover-body');
 			return Array.from(box.querySelectorAll('table.lpn-ff-table')).map((t) => {
 				const wrap = t.closest('.lpn-ff-tablewrap'), rows = Array.from(t.querySelectorAll('thead tr')), lf = [];
-				if (rows.length < 2) { lf.push(...rows[0].children); } else { const sec = Array.from(rows[1].children); let k = 0; Array.from(rows[0].children).forEach((th) => { if (th.colSpan > 1) { for (let q = 0; q < th.colSpan; q++) { lf.push(sec[k++]); } } else { lf.push(th); } }); }
+				// the leaf heading of each column: the lowest head cell over it, in a head of any number of rows
+				{ const occ = []; rows.forEach((tr, r) => { let c = 0; Array.from(tr.children).forEach((th) => { while (occ[c] && occ[c].r >= r) { c++; } for (let q = 0; q < th.colSpan; q++) { occ[c + q] = { r: r + th.rowSpan - 1, th }; } c += th.colSpan; }); }); occ.forEach((o) => lf.push(o.th)); }
 				const w = t.getBoundingClientRect().width; t.style.width = 'min-content'; const wmin = t.getBoundingClientRect().width; t.style.width = '';
 				const spans = Array.from(t.querySelectorAll('tbody tr')).map((tr) => Array.from(tr.children).reduce((n, td) => n + (td.colSpan || 1), 0));
 				const wide = Array.from(t.querySelectorAll('tbody td')).filter((td) => td.colSpan > 1).map((td) => ({ n: td.colSpan, text: td.textContent.trim() }));
@@ -166,7 +167,7 @@ async function main() {
 		ok('Fire flow: no body cell breaks a word', t0.broken.length === 0, t0.broken.slice(0, 4).join(' / '));
 		console.log('  info Fire flow width ' + t0.w + ' px, narrowest ' + t0.min + ' px, box ' + t0.body);
 		ok('Fire flow: the last Worst effect heading reads the lpn_ff_col_more words', t0.heads.indexOf(await lg('lpn_ff_col_more')) > 0, t0.heads.join(' | '));
-		ok('Fire flow: a junction that failed static has the sentence once, across 5 columns (the three results and the two of Limited by)', t0.wide.length > 0 && t0.wide.every((x) => x.n === 5 && x.text === why), JSON.stringify(t0.wide.slice(0, 2)));
+		ok('Fire flow: a junction that failed static has the sentence once, across 3 columns (Available flow, Residual held and Pressure at required flow) or the 2 of Available flow limited by', t0.wide.length > 0 && t0.wide.every((x) => (x.n === 3 || x.n === 2) && x.text === why), JSON.stringify(t0.wide.slice(0, 2)));
 		ok('Fire flow: every row still spans as many columns as the head has (' + t0.nleaf + ')', t0.spans.every((n) => n === t0.nleaf), Array.from(new Set(t0.spans)).join(','));
 		ok('Fire flow: the unit still moves into the heading with a spanning cell in the table', t0.heads.some((h) => /^Pressure at required flow \(/.test(h)), t0.heads.join(' | '));
 		const fc = await copyHtml('lpn_ff');

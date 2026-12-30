@@ -22,14 +22,15 @@ const NAME = 'user-guide-fireflow-harness';
 U.takeBrowserLock(NAME, 'EC_UGFF_LOCKED');
 
 const TERMS = ['lpn_guide_ff_asks_term', 'lpn_guide_ff_result_term', 'lpn_guide_ff_marks_term', 'lpn_dur_option', 'lpn_guide_scn_example_term'];
-const COLS = ['lpn_ff_col_junction', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes'];
+// The headings row, in the chapter's order (the group row above it and the sub-headings below it are not listed here).
+const COLS = ['lpn_ff_col_junction', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired', 'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit'];
 async function main() {
 	const env = require(path.join(L.REPO, 'dev', 'browser-pass', 'lib', 'env.js'));
 	const { chromium } = require(path.join(L.REPO, 'dev', 'browser-pass', 'node_modules', 'playwright-core'));
 	console.log('\n1. Every interface name the chapter quotes is the language file\'s');
 	checkQuotes({
 		lpn_guide_ff_asks_def: ['lpn_ff_required', 'lpn_ff_minpressure', 'lpn_ff_maxvelocity', 'lpn_ff_design_off'],
-		lpn_guide_ff_result_def: ['lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_atrequired', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_affected', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_modes'],
+		lpn_guide_ff_result_def: ['lpn_ff_group_fire', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired', 'lpn_ff_group_effect', 'lpn_ff_col_limited', 'lpn_ff_minpressure', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit'],
 		lpn_guide_ff_marks_def: ['lpn_ff_selected', 'lpn_ff_stop'],
 		lpn_guide_ff_dur_def: ['lpn_dur_option', 'lpn_when', 'lpn_ff_required', 'lpn_dur_start', 'lpn_dur_length', 'lpn_ff_residual'],
 		lpn_guide_ff_example_def: ['lpn_menu_project', 'lpn_analyze_menu', 'lpn_ff_calculate']
@@ -61,11 +62,11 @@ async function main() {
 		const waitTable = async () => { await a.waitFor(() => P.evaluate(() => !!document.querySelector('#lpn_ff_report table')), 'ff table', 120000); await settle(1200); };
 		await clickRun();
 		await waitTable();
-		// The table has compound headings since 6a7bce3ca (840): Worst effect is a group over Asset | Pressure | Velocity | More affected.
-		// `head` is the top heading row (the chapter's column list); `start` is each one's first column in the body rows' cells.
-		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:first-child th')).map((t) => t.textContent.trim().replace(/\s*\([^)]*\)$/, '').replace(/ \?$/, '')),
-			start: (() => { let c = 0; return Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:first-child th')).map((t) => { const at = c; c += t.colSpan || 1; return at; }); })(),
-			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
+		// The head is three rows: the two groups, the headings (Available flow limited by and Worst effect on others are groups over their sub-columns), and the sub-headings.
+		// `head` is the headings row (the chapter's column list); `start` is each one's first column in the body rows' cells.
+		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => t.textContent.trim().replace(/\s*\([^)]*\)$/, '').replace(/ \?$/, '')),
+			start: (() => { let c = 0; return Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => { const at = c; c += t.colSpan || 1; return at; }); })(),
+			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(3) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
 		const ex = plain(enString('lpn_guide_ff_example_def'));
 		const byJ = {}; rep.rows.forEach((r) => { byJ[r[0]] = r; });
 		const idx = {}; for (const k of COLS) { idx[k] = rep.start[rep.head.indexOf(await T(k))]; }
@@ -81,7 +82,7 @@ async function main() {
 
 		console.log('\n4. Columns, rings, and the selection');
 		ok('the columns are the ones the chapter lists, in its order', JSON.stringify(rep.head) === JSON.stringify(await Promise.all(COLS.map(T))), JSON.stringify(rep.head));
-		ok('...and the Worst effect heading is the group over its four sub-columns (beside the two of Limited by), which the chapter does not list', rep.subs.length === 6 && rep.head.indexOf(await T('lpn_ff_col_affected')) >= 0 && rep.start[rep.head.indexOf(await T('lpn_ff_col_limit'))] - rep.start[rep.head.indexOf(await T('lpn_ff_col_affected'))] === 4, JSON.stringify(rep.subs));
+		ok('...and the two groups of sub-columns are Available flow limited by (two) and Worst effect on others (three), which the chapter explains', rep.subs.length === 5 && rep.start[rep.head.indexOf(await T('lpn_ff_col_more'))] - rep.start[rep.head.indexOf(await T('lpn_ff_col_affected'))] === 3, JSON.stringify(rep.subs));
 		const dashes = await P.evaluate(() => {
 			const q = (c) => { const e = document.querySelector('#lpn_canvas circle.' + c); return e ? getComputedStyle(e).strokeDasharray : null; };
 			return { pass: q('lpn-ff-pass'), fail: q('lpn-ff-fail'), nPass: document.querySelectorAll('#lpn_canvas .lpn-ff-pass').length, nFail: document.querySelectorAll('#lpn_canvas .lpn-ff-fail').length };
