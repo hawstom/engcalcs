@@ -23,6 +23,8 @@
 	/* The menu bar, toolbar and tab strip ("the same, but better" #1, dev/themes-plan.md): a quiet surface
 	   of their own, so the chrome recedes and the drawing comes first. */
 	--ec-chrome-bg: #eef1f5;
+	/* The chrome's colour where a frosted (translucent) one would show the page through, e.g. a grid header row. */
+	--ec-chrome-solid: var(--ec-chrome-bg);
 	--ec-ink: #333;
 	--ec-ink-black: #000;
 	/* Rules and borders */
@@ -495,10 +497,10 @@
 /* HIGH CONTRAST (Task 811): pure ink on pure paper, black rules, every text pair at 7:1 (WCAG AAA). One
    choice, two palettes: this one, and the next when the device is set to dark. System chooses it when the
    device asks for more contrast (prefers-contrast: more). */
-/* THE THEMES THAT KEEP LIGHT'S OLD, SQUARE BOX: Light's boxes now carry a 6 px corner and a grey hairline (the
-   first rule). These themes are square by design, and the three phosphor and desktop ones frame in ink. A theme
+/* THE THEMES WITH A SQUARE BOX: Light's boxes carry a 12 px corner and a grey hairline (the first rule and the
+   Desktop-shape block). These themes are square by design, and the three phosphor and platinum ones frame in
+   ink. High contrast is not among them: it takes the Desktop corner (the shape block after Desktop). A theme
    block after this one that states its own wins, as before. */
-:root[data-theme="hc"], .ec-theme-card[data-theme="hc"], :root[data-theme="hc-dark"], .ec-theme-card[data-theme="hc-dark"],
 :root[data-theme="amber"], .ec-theme-card[data-theme="amber"], :root[data-theme="green"], .ec-theme-card[data-theme="green"],
 :root[data-theme="platinum"], .ec-theme-card[data-theme="platinum"], :root[data-theme="newspaper"], .ec-theme-card[data-theme="newspaper"] {
 	--ec-box-radius: 0;
@@ -542,8 +544,8 @@
 	--ec-gray-d6d6d6: #000;
 	--ec-neutral-ink: var(--ec-ink-muted);
 	--ec-gray-777: var(--ec-ink-muted);
-	/* Shape: the same faces and sizes as Light (a contrast theme must not change how wide a word is), heavier
-	   lines everywhere a control is found by: icons, the focus ring, the tab strip's rule and every box's frame. */
+	/* Shape: Light's text size, and the face and corners of the Desktop shape block below (the face is the
+	   computer's own, not Light's old sans-serif), heavier lines everywhere a control is found by: icons, the focus ring, the tab strip's rule and every box's frame. */
 	--ec-icon-stroke: 2.5;
 	--ec-focus-w: 3px;
 	--ec-box-border: 2px solid var(--ec-ink);
@@ -942,6 +944,53 @@
 	--ec-map-marquee: #0062cc;
 	--ec-map-font: var(--ec-font-ui);
 }
+/* THE DESKTOP SHAPE FOR THE FOUR DEFAULT THEMES (Tom, 2026-12-22: he prefers Desktop's shape). Light, Dark and
+   High contrast (both palettes) take the computer's own interface face and Desktop's corners; Light and Dark
+   take the rest of the shape too (frosted chrome and boxes, hairline frame, layered shadow, one blue accent
+   they already have), each in its own colours. The MAP keeps its own face (--ec-map-font stays out of this
+   block): a label's width must not depend on the theme, so print and the screenshot lay out as Light always did. High contrast takes the face and the corners ONLY: no
+   translucency, no blur, no softened border, its heavy rules and focus ring stay. Written once, here. Desktop
+   keeps its own block above, untouched. A calculator page carries no data-theme and stays as it was. */
+:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"],
+:root[data-theme="hc"], .ec-theme-card[data-theme="hc"], :root[data-theme="hc-dark"], .ec-theme-card[data-theme="hc-dark"] {
+	--ec-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--ec-btn-radius: 7px;
+	--ec-radius-scale: 2;
+	--ec-box-radius: 12px;
+}
+:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
+	--ec-font-size: .9375rem;
+	--ec-menu-weight: 500;
+	--ec-title-weight: 600;
+	--ec-box-blur: saturate(180%) blur(20px);
+	--ec-chrome-blur: saturate(180%) blur(20px);
+	--ec-tabs-rule: 1px solid var(--ec-border);
+	--ec-focus-w: 3px;
+	--ec-icon-stroke: 1.6;
+}
+:root[data-theme="light"], .ec-theme-card[data-theme="light"] {
+	--ec-chrome-bg: rgba(236, 236, 238, .82);
+	--ec-box-bg: rgba(255, 255, 255, .86);
+	--ec-box-border: 1px solid rgba(0, 0, 0, .14);
+	--ec-box-shadow: 0 0 0 .5px rgba(0, 0, 0, .1), 0 2px 6px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .16);
+	--ec-help-ink: #215a87;
+	/* Status inks, darkened just enough to read 4.5:1 on a frosted box over the worst backdrop (a box over black
+	   composites to #dbdbdb); Light's own values were 4.26 to 4.29:1 there. */
+	--ec-bad-ink: #c20000;
+	--ec-ok-ink: #246e24;
+	--ec-held-ink: #845600;
+	--ec-chrome-solid: #eef1f5;
+}
+:root[data-theme="light"] .lpn-saved, .ec-theme-card[data-theme="light"] .lpn-saved { opacity: 1; color: var(--ec-ink); }
+/* Dark frosted: a dark translucent surface (the chrome's own #22262e, the page's own #1e1f22), a light hairline
+   and a deeper shadow, so the frosting reads on a dark page and the words stay at 4.5:1 over anything behind. */
+:root[data-theme="dark"], .ec-theme-card[data-theme="dark"] {
+	--ec-chrome-bg: rgba(34, 38, 46, .92);
+	--ec-box-bg: rgba(30, 31, 34, .88);
+	--ec-box-border: 1px solid rgba(255, 255, 255, .16);
+	--ec-box-shadow: 0 0 0 .5px rgba(255, 255, 255, .08), 0 2px 6px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .5);
+	--ec-chrome-solid: #22262e;
+}
 /* NEWSPAPER (Task 811, round 2): an evocation of a broadsheet of record. Newsprint paper and black ink,
    the serif a newspaper set its columns in, small capitals on the menu bar, capital headlines on the box
    titles, double rules where a page would have them (under the tab strip, round every box), no
@@ -1146,9 +1195,12 @@
 	--ec-box-border: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
 	--ec-box-shadow: 0 14px 40px rgba(0, 0, 0, .85), 0 0 22px rgba(79, 195, 255, .18);
 	--ec-tabs-rule: 1px solid color-mix(in srgb, var(--ec-accent) 55%, var(--ec-bg));
-	/* Fourteen one-star layers, each its own tile (coprime-ish periods), so no lattice shows. */
-	--ec-chrome-image: radial-gradient(1px 1px at 67px 8px, #fff 50%, transparent 100%), radial-gradient(0.8px 0.8px at 74px 23px, #cfd8ff 50%, transparent 100%), radial-gradient(1.6px 1.6px at 122px 24px, #ffe9b0 50%, transparent 100%), radial-gradient(0.9px 0.9px at 183px 20px, #fff 50%, transparent 100%), radial-gradient(1.2px 1.2px at 104px 37px, #cfd8ff 50%, transparent 100%), radial-gradient(1px 1px at 252px 9px, #fff 50%, transparent 100%), radial-gradient(0.7px 0.7px at 124px 51px, #ffe9b0 50%, transparent 100%), radial-gradient(1.4px 1.4px at 260px 18px, #fff 50%, transparent 100%), radial-gradient(0.9px 0.9px at 145px 6px, #cfd8ff 50%, transparent 100%), radial-gradient(1.1px 1.1px at 306px 42px, #fff 50%, transparent 100%), radial-gradient(1.5px 1.5px at 22px 7px, #ffe9b0 50%, transparent 100%), radial-gradient(0.8px 0.8px at 325px 38px, #cfd8ff 50%, transparent 100%), radial-gradient(1.3px 1.3px at 188px 22px, #fff 50%, transparent 100%), radial-gradient(1px 1px at 81px 62px, #fff 50%, transparent 100%);
-	--ec-chrome-image-size: 241px 37px, 257px 41px, 269px 43px, 281px 47px, 293px 53px, 307px 59px, 331px 61px, 347px 67px, 367px 43px, 383px 47px, 401px 53px, 419px 59px, 431px 61px, 449px 67px;
+	/* Twenty-six one-star layers laid against the window (fixed), so the menu bar, toolbar and tab strip each show a different slice
+	   of the sky instead of the same strip three times. Tile widths are distinct primes and heights primes, so the combined repeat is
+	   far wider than any screen; star size and brightness vary. Generated once with a seeded random, then pasted. */
+	--ec-chrome-image: radial-gradient(0.9px 0.9px at 104px 15px, rgba(255,255,255,0.76) 50%, transparent 100%), radial-gradient(1.6px 1.6px at 256px 46px, rgba(255,255,255,0.94) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 153px 35px, rgba(255,255,255,0.84) 50%, transparent 100%), radial-gradient(1.2px 1.2px at 472px 56px, rgba(207,216,255,0.54) 50%, transparent 100%), radial-gradient(1.1px 1.1px at 64px 25px, rgba(190,210,255,0.53) 50%, transparent 100%), radial-gradient(0.9px 0.9px at 350px 12px, rgba(255,233,176,0.70) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 226px 64px, rgba(255,255,255,0.69) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 466px 24px, rgba(255,255,255,0.59) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 300px 68px, rgba(255,255,255,0.90) 50%, transparent 100%), radial-gradient(0.7px 0.7px at 421px 64px, rgba(255,255,255,0.52) 50%, transparent 100%), radial-gradient(0.9px 0.9px at 288px 50px, rgba(255,233,176,0.83) 50%, transparent 100%), radial-gradient(0.8px 0.8px at 160px 32px, rgba(255,255,255,0.59) 50%, transparent 100%), radial-gradient(1.8px 1.8px at 157px 42px, rgba(255,233,176,0.94) 50%, transparent 100%), radial-gradient(0.7px 0.7px at 431px 16px, rgba(255,233,176,0.86) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 547px 46px, rgba(190,210,255,0.86) 50%, transparent 100%), radial-gradient(1.1px 1.1px at 178px 11px, rgba(255,255,255,0.92) 50%, transparent 100%), radial-gradient(1.8px 1.8px at 29px 31px, rgba(190,210,255,0.93) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 39px 74px, rgba(255,255,255,0.62) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 700px 28px, rgba(255,255,255,0.84) 50%, transparent 100%), radial-gradient(1.7px 1.7px at 661px 14px, rgba(190,210,255,0.90) 50%, transparent 100%), radial-gradient(1.6px 1.6px at 282px 40px, rgba(255,255,255,0.99) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 75px 19px, rgba(207,216,255,0.60) 50%, transparent 100%), radial-gradient(0.8px 0.8px at 287px 3px, rgba(190,210,255,0.78) 50%, transparent 100%), radial-gradient(0.6px 0.6px at 373px 29px, rgba(255,255,255,0.66) 50%, transparent 100%), radial-gradient(1.0px 1.0px at 313px 26px, rgba(207,216,255,0.82) 50%, transparent 100%), radial-gradient(1.2px 1.2px at 114px 41px, rgba(255,233,176,0.82) 50%, transparent 100%);
+	--ec-chrome-image-size: 613px 79px, 421px 47px, 499px 73px, 691px 67px, 593px 61px, 373px 67px, 439px 79px, 643px 61px, 653px 79px, 463px 89px, 433px 89px, 307px 97px, 641px 53px, 467px 59px, 661px 67px, 659px 67px, 797px 59px, 317px 83px, 757px 73px, 743px 47px, 449px 67px, 443px 43px, 347px 89px, 773px 71px, 389px 83px, 359px 79px;
+	--ec-chrome-image-attach: fixed;
 	--ec-icon-stroke: 1.5;
 	/* The map (round 3). */
 	--ec-map-paper: #05060b;
@@ -1355,10 +1407,13 @@
    plain translucent one with the drawing showing through the words, so Desktop's boxes and chrome go solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	:root[data-theme="desktop"], .ec-theme-card[data-theme="desktop"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-gray-eee); }
+	:root[data-theme="light"], .ec-theme-card[data-theme="light"], :root[data-theme="dark"], .ec-theme-card[data-theme="dark"] { --ec-box-bg: var(--ec-bg); --ec-chrome-bg: var(--ec-chrome-solid); }
 }
 /* THE DESIGN TOKENS AT WORK (Task 811, round 2). The page's text size and glow, and the corners of every box.
-   In Light each of these is what the page always drew (1rem, no glow, square boxes). THE MAP IS THE DRAWING,
-   NOT CHROME: its lettering keeps the face and size it inherited from the page before themes had either, so
+   Light and Dark take Desktop's shape (15 px text, 12 px boxes; the shape block after Desktop); the defaults
+   above are what a page with no theme draws (1rem, no glow). THE MAP IS THE DRAWING,
+   NOT CHROME (Light, Dark and High contrast keep --ec-map-font: sans-serif though their chrome takes the
+   interface face): its lettering keeps the face and size it inherited from the page before themes had either, so
    a label is the same width, placed in the same spot, and exported the same, whatever the theme; and it
    never glows. */
 body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
@@ -1370,6 +1425,14 @@ body { font-size: var(--ec-font-size); text-shadow: var(--ec-text-glow); }
 .lpn-popover, #lpn_dialog, .lpn-panebox, .lpn-regmode-bar, .lpn-snip-edit-panel, .lpn-snip-menu {
 	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
 }
+/* The surfaces that joined the frosted family with the Desktop shape: Light, Dark and High contrast only (High
+   contrast's blur token is none). Every other theme, Desktop included, draws these as it always did. */
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) :is(#lpn_backdrop_target_panel, #lpn_settings_box .lpn-setbox-index) {
+	border-radius: var(--ec-box-radius); -webkit-backdrop-filter: var(--ec-box-blur); backdrop-filter: var(--ec-box-blur);
+}
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) #lpn_settings_box .lpn-setbox-jump { -webkit-backdrop-filter: var(--ec-chrome-blur); backdrop-filter: var(--ec-chrome-blur); }
+/* The Guide's search field sits in the 15 px type of the boxes round it (its 1rem was 16 px against the body's 15); Desktop keeps 1rem. */
+:root:is([data-theme="light"], [data-theme="dark"], [data-theme="hc"], [data-theme="hc-dark"]) .lpn-guide-railbody input { font-size: var(--ec-font-size); }
 /* PRINT IS LIGHT (Task 811). The theme blocks are screen-only, so the tokens print as Light; Bootstrap's own
    dark switch (data-bs-theme="dark", written for Dark, Amber, Green and High contrast's dark palette) is
    undone here with Bootstrap's light values, so the page's text prints dark on white. */
@@ -3873,7 +3936,7 @@ nav.navbar:has(.dropdown-menu.show) { position: relative; z-index: 1852; }
 	/* The header row. */
 	.lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) .lpn-ghdr {
 		display: grid; grid-template-columns: subgrid; align-items: stretch;
-		box-shadow: inset 0 -1px 0 0 var(--ec-hairline); background: var(--ec-chrome-bg); font-size: .85em; font-weight: 600;
+		box-shadow: inset 0 -1px 0 0 var(--ec-hairline); background: var(--ec-chrome-solid); font-size: .85em; font-weight: 600;
 	}
 	/* A row: a subgrid of the host's two tracks, ruled below and at both sides. */
 	.lpn-gridhost:not(.lpn-gplain):not(.lpn-gnarrow) .lpn-grow:not(.lpn-gspan-row) {

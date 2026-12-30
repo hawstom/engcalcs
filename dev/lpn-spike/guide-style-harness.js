@@ -160,7 +160,9 @@ async function main() {
 		const shown = await b.page.evaluate(() => Array.from(document.querySelectorAll('#lpn_hotkeys_popup .lpn-guide-section')).filter(s => s.getClientRects().length).length);
 		const none = await b.page.evaluate(() => { const n = document.getElementById('lpn_guide_none'); return !!n && n.getClientRects().length > 0; });
 		ok('es: searching narrows to some section', shown > 0 && !none, shown + ' sections, none=' + none);
-		ok('es: body text size is the same as English (14.4px)', !!bs && bs.size === '14.4px', bs && bs.size);
+		// Guide prose is .9em of the page's text size: 14.4 px on a 16 px page, 13.5 px in the themes with 15 px text (Desktop, Light, Dark).
+		const bodyPx = await b.page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
+		ok('es: body text size is the same as English (.9 of the page text size)', !!bs && Math.abs(parseFloat(bs.size) - 0.9 * bodyPx) < 0.05, bs && (bs.size + ' vs ' + (0.9 * bodyPx).toFixed(2) + 'px'));
 		ok('no page errors', b.errors.length === 0, b.errors.slice(0, 2).join(' | '));
 		await b.context.close().catch(() => {});
 	} catch (e) {

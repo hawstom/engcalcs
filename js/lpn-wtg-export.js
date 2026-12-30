@@ -533,7 +533,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			domainElement(id, 56, n.id, notesOf('node', n));
 			const resOv = Object.assign({}, geo, { BaseIdahoNode_Physical_Data: { Physical_NodeElevation: n.head } });
 			if (n.headPattern) {
-				if (patId[n.headPattern] === undefined) { throw fail('data', 'Reservoir ' + n.id + ' names head pattern ' + n.headPattern + ', which the project does not define.', [n.id], 'head_pattern', { id: n.id }); }
+				if (patId[n.headPattern] === undefined) { throw fail('data', 'Reservoir ' + n.id + ' refers to head pattern ' + n.headPattern + ', which the project does not define.', [n.id], 'head_pattern', { id: n.id }); }
 				resOv.IdahoReservoir_Physical_Data = { Physical_HglPattern: patId[n.headPattern] };
 			}
 			cloneRows(proto.reservoir, id, null, resOv);
@@ -546,7 +546,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			// active volume, the inactive volume below the minimum level, and TankSection 2.
 			const vc = n.volCurve ? curveById[n.volCurve] : null;
 			let tankSection = null;
-			if (n.volCurve && !(vc && vc.points && vc.points.length >= 2)) { throw fail('data', 'Tank ' + n.id + ' names volume curve ' + n.volCurve + ', which the project does not define.', [n.id], 'vol_missing', { id: n.id }); }
+			if (n.volCurve && !(vc && vc.points && vc.points.length >= 2)) { throw fail('data', 'Tank ' + n.id + ' refers to volume curve ' + n.volCurve + ', which the project does not define.', [n.id], 'vol_missing', { id: n.id }); }
 			if (vc) { tankSection = volumeCurveRows(n, vc); }
 			cloneRows(proto.tank, id, tankSection ? { ConventionalTank_Physical_DepthRatioVolumeRatioCurve: 1 } : null, Object.assign({}, geo, {
 				BaseIdahoNode_Physical_Data: { Physical_NodeElevation: n.elev },
@@ -936,7 +936,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 		});
 		// -- a pump speed pattern: VSPType 0 is pattern based
 		links.filter((l) => l.type === 'pump' && l.speedPattern).forEach((l) => {
-			if (patId[l.speedPattern] === undefined) { throw fail('data', 'Pump ' + l.id + ' names speed pattern ' + l.speedPattern + ', which the project does not define.', [l.id], 'data'); }
+			if (patId[l.speedPattern] === undefined) { throw fail('data', 'Pump ' + l.id + ' refers to speed pattern ' + l.speedPattern + ', which the project does not define.', [l.id], 'data'); }
 			const id = pumpNodeId[l.id];
 			db.run('UPDATE StandardPump_Physical_Data SET Physical_IsVariableSpeedPump = 1, VSPType = 0 WHERE DomainElementID = ?', [id]);
 			const have = rowsOf(db, 'SELECT COUNT(*) AS c FROM StandardPump_Physical_VSPType_PatternBasedType WHERE DomainElementID = ?', [id])[0].c;
