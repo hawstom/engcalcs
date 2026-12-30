@@ -58,7 +58,7 @@ as is, change it (give the new text), or remove it. CC applies your answer to th
 
 # Strings waiting on a branch
 
-**21 still to read**, of 21 new keys across 10 unmerged branch(es).
+**21 still to read**, of 21 new keys across 7 unmerged branch(es).
 
 A feature waits on its branch until you have used it and said so, so this is where new
 wording lives before it reaches master. **These strings are real and are not on master**,
@@ -69,15 +69,11 @@ fresh by the build — a branch moves whenever anybody commits on it, and failin
 build for that would be a gate nobody keeps. Refresh it with
 `php dev/scripts/new_english_keys.php --write`.
 
-### chore/merge-1222 (`35ad2742b`) — already merged into feat/theme-shape; its strings are listed there
+### chore/merge-1229 (`937920cee`) — adds no English strings
 
-### chore/name-wording (`8ae6c2361`) — adds no English strings
+### chore/name-wording (`b2e94b7fb`) — already merged into chore/merge-1229; its strings are listed there
 
-### chore/roadmap-1222 (`2145d2717`) — already merged into feat/theme-shape; its strings are listed there
-
-### chore/sprint-1222 (`eb1cceebf`) — already merged into feat/theme-shape; its strings are listed there
-
-### feat/criticality-outage (`269c03a8a`) — 10 new, 10 to read @@ NEEDS RULING
+### feat/criticality-outage (`a6acfa0dc`) — 10 new, 10 to read @@ NEEDS RULING
 
 - **`lpn_crit_baseline_nosupply`**
   > Junctions already without a supply with nothing broken, because no tank lasts the outage duration: {n}. They are not counted.
@@ -110,7 +106,7 @@ build for that would be a gate nobody keeps. Refresh it with
   > A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.
   @@ NEEDS RULING
 
-### feat/fireflow-design (`f139a36e3`) — 11 new, 11 to read @@ NEEDS RULING
+### feat/fireflow-design (`8a4db0359`) — 11 new, 11 to read @@ NEEDS RULING
 
 - **`lpn_ff_atrest_at`**
   > at {time}
@@ -146,10 +142,8 @@ build for that would be a gate nobody keeps. Refresh it with
   > Copies the table and its notes for pasting into a word processor, spreadsheet, or e-mail as a formatted table. A plain text editor receives the notes as lines and the table as tab-separated text.
   @@ NEEDS RULING
 
-### feat/theme-arcade (`086e2c247`) — adds no English strings
+### feat/theme-arcade (`d9837989e`) — already merged into chore/merge-1229; its strings are listed there
 
-### feat/theme-shape (`496efbee0`) — adds no English strings
+### feat/theme-shape (`725431c76`) — already merged into chore/merge-1229; its strings are listed there
 
-### feat/wtg-scenario-more (`d5d33a142`) — adds no English strings
-
-### fix/weir-audit (`2d60bc87d`) — already merged into feat/theme-shape; its strings are listed there
+### feat/wtg-scenario-more (`551296568`) — adds no English strings
