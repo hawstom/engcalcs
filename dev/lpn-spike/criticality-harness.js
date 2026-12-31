@@ -626,6 +626,20 @@ function openNet1() {
 		ok('0 hours: the case runs only to 6:00 with the connector closing at 6:00', seen[1].dur === 21600 && seen[1].ctl === '10800,28800,21600', JSON.stringify(seen[1]));
 		ok('0 hours: the tank drawn down by 6:00 (level 0 in this fake) is not reported as emptying', q0.byId.AB.run.emptyAt === null && q0.baselineEmpty.length === 0, JSON.stringify(q0.byId.AB.run));
 		ok('a positive duration is not instant', q.window.instant === false);
+		// off the reporting grid: pattern step 1 h, report step 2 h, start 1:00. The instant is still solved (the case reports from the start).
+		const engGrid = (m) => {
+			const t = m.time.times, rs = t.reportStart || 0, frames = [];
+			for (let s = rs; s <= t.duration; s += 7200) { frames.push({ t: s, pressures: { A: 30, B: 30, E: 30 }, converged: true, levels: { T: 2 }, demands: {} }); }
+			return { ok: true, converged: true, frames, steps: frames.length, reportStep: 7200, pressures: {}, stopped: null };
+		};
+		const qg = await E.lpnCriticalitySweep(modelT, { solve: engGrid, links: ['AB'], minPressure: 0, outageHours: 0, startSeconds: 3600 });
+		ok('0 hours at 1:00 with a 2 h report step: one step is judged, not "no reporting step"', qg.ok && qg.baselineRun.steps === 1 && qg.byId.AB.run.steps === 1 && qg.window.instant && !qg.window.extended, JSON.stringify(qg.window));
+		// a tank that ran out before the start, or a run EPANET stopped there: not tested at one instant, the row is not flagged for it
+		const engStop = (m) => { const r = eng(m); r.stopped = { t: 21600, tank: 'T' }; r.frames.forEach((f) => { f.levels = { T: 0 }; }); return r; };
+		const qs = await E.lpnCriticalitySweep(modelT, { solve: engStop, links: ['AB'], minPressure: 0, outageHours: 0, startSeconds: 6 * 3600 });
+		ok('0 hours: a stopped run or empty tank is no emptyAt, no stoppedAt, and the row is not tinted for it', !qs.byId.AB.run.emptyAt && qs.byId.AB.run.stoppedAt === null && E.lpnCriticalitySeverity(qs.byId.AB) === 'none', JSON.stringify(qs.byId.AB.run));
+		const qe = await E.lpnCriticalitySweep(modelT, { solve: eng, links: ['AB'], minPressure: 0, outageHours: 0, startSeconds: 20 * 3600 });
+		ok('0 hours with a start past the end of the simulation: not "extended"', qe.window.instant === true && qe.window.extended === false, JSON.stringify(qe.window));
 		const q3 = await win(5, 8 * 3600);
 		ok('begins at 8:00, lasts 5 hours: ends at 13:00 past the 10:00 end, so the run is extended and says so', q3.window.end === 46800 && q3.window.extended === true && q3.byId.AB.run.steps === 6, JSON.stringify(q3.window));
 

@@ -402,21 +402,26 @@ async function sweepSelected(ids, when, extra) {
 			check(noteText().indexOf('A tank counts as a source until it empties') < 0, 'the tank-drawdown note is not shown for 0 hours');
 			check(!z.byId[pick.id].run.emptyAt, 'a 0-hour run does not test a tank emptying');
 			// the one-step reading: the page's own snapshot at 6:00 (tank at the unbroken run's 6:00 level, pattern demands and controls as then), the
-			// link out, every tank a source, one solve. The snapshot itself sits 0.02 m from the run's frame on Net2, so it is held to 0.05 m;
-			// the exact check is the independent EPANET run with the link closed by a timed control, which is what the sweep is.
+			// link out, every tank a source, one solve. Held to 1 mm.
 			const unb = await L.analysisRun();
 			const lv = unb.frames.find((f) => f.t === 21600).levels;
 			const m1 = L.analysisModelAt(21600, EC.lpnTimeFrameResult(unb, 21600));
 			m1.links = m1.links.filter((l) => l.id !== pick.id);
-			m1.time = Object.assign({}, m1.time, { times: Object.assign({}, m1.time.times, { duration: 0 }) });
-			const single = await EC.lpnEpanetRun(m1, {});
-			const lo1 = Math.min(...m1.nodes.filter((n) => n.type === 'junction').map((n) => single.frames[0].pressures[n.id]));
-			check(Math.abs(z.byId[pick.id].run.lowest.pressure - lo1) < 0.05, `0 hours at 6:00: lowest pressure ${z.byId[pick.id].run.lowest.pressure.toFixed(4)} m; a one-step solve of the same link out with the tank at its 6:00 level (${lv[tank.id].toFixed(3)} m, not ${tank.level} m at 0:00) says ${lo1.toFixed(4)} m`);
+			// the one-instant entry point, as the Single time step mode uses it (the time-run entry would apply the patterns a second time)
+			const single = await EC.lpnSolveEpanet(m1, {});
+			const lo1 = Math.min(...m1.nodes.filter((n) => n.type === 'junction').map((n) => single.pressures[n.id]));
+			check(Math.abs(z.byId[pick.id].run.lowest.pressure - lo1) < 1e-3, `0 hours at 6:00: lowest pressure ${z.byId[pick.id].run.lowest.pressure.toFixed(4)} m; a one-step solve of the same link out with the tank at its 6:00 level (${lv[tank.id].toFixed(3)} m, not ${tank.level} m at 0:00) says ${lo1.toFixed(4)} m`);
 			const mT = L.assembleModel();
 			mT.time = Object.assign({}, mT.time, { times: Object.assign({}, mT.time.times, { duration: 21600 }), controls: (mT.time.controls || []).concat([{ link: pick.id, condition: { kind: 'time', seconds: 21600 }, action: { status: 'closed' } }]) });
 			const rT = await EC.lpnEpanetRun(mT, {}), fT = rT.frames.find((f) => f.t === 21600);
 			const loT = Math.min(...mT.nodes.filter((n) => n.type === 'junction').map((n) => fT.pressures[n.id]));
 			check(Math.abs(z.byId[pick.id].run.lowest.pressure - loT)< 1e-3, `0 hours at 6:00 equals EPANET run to 6:00 with the link closed there by a timed control: ${loT.toFixed(5)} m`);
+			// the built-in solver gives the same 0-hour answer as EPANET
+			L.setEngine('native');
+			const zn = await L.runcrit();
+			L.setEngine('epanet');
+			check(!!zn && zn.window.instant && zn.byId[pick.id].run.steps === 1 && Math.abs(zn.byId[pick.id].run.lowest.pressure - z.byId[pick.id].run.lowest.pressure) < 1e-2,
+				`0 hours at 6:00, built-in solver: lowest ${zn && zn.byId[pick.id].run ? zn.byId[pick.id].run.lowest.pressure.toFixed(4) : 'none'} m against EPANET's ${z.byId[pick.id].run.lowest.pressure.toFixed(4)} m`);
 			check(Math.abs(lv[tank.id] - tank.level) > 1e-6, 'the tank level at 6:00 differs from 0:00, so the equality above needs the evolved level');
 			L.critSet('scope', 'all');
 		}

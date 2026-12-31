@@ -172,7 +172,7 @@ async function main() {
 
 		// ---- Criticality, the whole run ----
 		await dock.openBox(a, 'lpn_crit_box');
-		ok('Criticality: the whole-run choice is offered', await setRow('#lpn_crit_controls', (await a.lang('lpn_when')).trim(), 'run'));
+		ok('Criticality: the whole-run choice is offered', await setRow('#lpn_crit_controls', (await a.lang('lpn_crit_when')).trim(), 'run'));
 		const btns = await page.$$('#lpn_crit_controls button.lpn-ff-run');
 		for (const b of btns) { if (((await b.textContent()) || '').trim() === runLabel) { await b.click(); break; } }
 		await waitReport('#lpn_crit_report');

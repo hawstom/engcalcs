@@ -448,6 +448,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				base.time = tm;
 			}
 			base = withDuration(base, runEnd());
+			// an instant is always solved: report from the start, so a start off the reporting grid still has its one frame
+			if (instant) { base.time = Object.assign({}, base.time, { times: Object.assign({}, base.time.times, { reportStart: start }) }); }
 			if (cutIds && Object.keys(cutIds).length) { cutDemandFrom(base, cutIds); }
 			return base;
 		}
@@ -487,7 +489,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		function runDigest(r, m, skip) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
 			out.emptyAt = emptyOf(fr, m, baseEmpty);
-			if (r.stopped && !(start !== null ? r.stopped.t > windowEnd : (r.stopped.t - (r.frames && r.frames.length ? r.frames[0].t : 0)) > horizon)) {
+			if (!instant && r.stopped && !(start !== null ? r.stopped.t > windowEnd : (r.stopped.t - (r.frames && r.frames.length ? r.frames[0].t : 0)) > horizon)) {
 				out.stoppedAt = r.stopped.t;
 				if (!out.emptyAt && r.stopped.tank && !baseEmpty[r.stopped.tank]) {
 					out.emptyAt = { id: r.stopped.tank, t: r.stopped.t };
@@ -755,7 +757,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						end: horizon !== Infinity ? windowEnd : Math.max(simEnd, start),
 						simEnd: simEnd,
 						steps: baseRun ? baseRun.times : [],
-						extended: horizon !== Infinity && simEnd > 0 && windowEnd > simEnd,
+						extended: !instant && horizon !== Infinity && simEnd > 0 && windowEnd > simEnd,
 						instant: instant
 					},
 					baselineNoSupply: baseNoSupply,
