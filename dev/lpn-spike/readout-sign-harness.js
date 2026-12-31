@@ -232,7 +232,7 @@ ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.7
 	// Assembly and well label blocks build their link rows with the same linkLabelFieldLines(), so they follow the tick.
 	ok('assembly and well label blocks read flow through linkLabelFieldLines()', /linkLabelFieldLines\(/.test(L.assemblyLabelBlockSrc) && /linkLabelFieldLines\(/.test(L.wellLabelBlockSrc));
 	L.settings().showNegativeFlow = true;
-	const fl = L.linkLabelFieldLines(back, L.labelSettings(), null).filter(function (x) { return x.field === 'flow'; })[0];
+	const fl = L.linkLabelFieldLines(back, L.labelSettings()).filter(function (x) { return x.field === 'flow'; })[0];
 	ok('on: that shared function gives the reversed pipe a negative flow line', fl && /-\d/.test(fl.text), fl && fl.text);
 	L.settings().showNegativeFlow = false;
 	L.refreshLabelText();

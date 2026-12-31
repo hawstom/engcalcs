@@ -17414,7 +17414,7 @@ var EngCalcs = EngCalcs || {};
 		if (group === 'node') {
 			var n = el, ne = nodeEls[n.id];
 			if (!ne) { return; }
-			lines = nodeLabelFieldLines(n, ls, null);
+			lines = nodeLabelFieldLines(n, ls);
 			ne.empty = lines.length === 0;
 			if (lines.length === 0) { lines.push({ text: '' }); }
 			ne.allLines = lines;
@@ -17425,7 +17425,7 @@ var EngCalcs = EngCalcs || {};
 		} else if (group === 'link') {
 			var l = el, le = linkEls[l.id];
 			if (!le) { return; }
-			lines = linkLabelFieldLines(l, ls, null);
+			lines = linkLabelFieldLines(l, ls);
 			le.empty = lines.length === 0;
 			if (lines.length === 0) { lines.push({ text: '' }); }
 			le.allLines = lines;
@@ -23761,8 +23761,8 @@ var EngCalcs = EngCalcs || {};
 	}
 	function hoverCardLinesWith(sel, ls) {
 		var e;
-		if (sel.kind === 'node') { e = nodeById(sel.id); return e ? nodeLabelFieldLines(e, ls, null) : []; }
-		if (sel.kind === 'link') { e = linkById(sel.id); return e ? linkLabelFieldLines(e, ls, null) : []; }
+		if (sel.kind === 'node') { e = nodeById(sel.id); return e ? nodeLabelFieldLines(e, ls) : []; }
+		if (sel.kind === 'link') { e = linkById(sel.id); return e ? linkLabelFieldLines(e, ls) : []; }
 		if (sel.kind === 'customer') { e = customerById(sel.id); return e ? customerLabelLines(e, ls) : []; }
 		if (sel.kind === 'shape') { e = shapeById(sel.id); return e ? [{ text: shapeNoun(e) }] : []; }
 		return [];
@@ -42259,13 +42259,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var assemblyBlockBuilding = false;
 	// Are these label lines an assembly's block (their rows carry a shed rank, which an ordinary node's lines never do)?
 	function assemblyBlockLines(lines) { return !!(lines && lines.length && lines[0] && lines[0].shedRank !== undefined); }
-	function assemblyLabelBlock(e, group, ls, extrema) {
+	function assemblyLabelBlock(e, group, ls) {
 		var a, lines = [], any = false, order, sep;
 		if (assemblyBlockBuilding || !doc.assemblies || !doc.assemblies.length) { return null; }
 		a = group === 'node' ? assemblyOfNode(e.id) : assemblyOfLink(e.id);
 		if (!a) { return null; }
 		if (group === 'link' || assemblyOutNode(a) !== e.id) { return []; }
-		if (a.kind === 'well') { return wellLabelBlock(a, ls, extrema); }
+		if (a.kind === 'well') { return wellLabelBlock(a, ls); }
 		sep = labelSeparator();
 		order = assemblyMembers(a).sort(function (p, q) { return (q.device ? 1 : 0) - (p.device ? 1 : 0); });
 		assemblyBlockBuilding = true;
@@ -42273,7 +42273,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			order.forEach(function (m) {
 				var el2 = m.group === 'link' ? linkById(m.id) : nodeById(m.id), fl, vals;
 				if (!el2) { return; }
-				fl = m.group === 'link' ? linkLabelFieldLines(el2, ls, extrema) : nodeLabelFieldLines(el2, ls, extrema);
+				fl = m.group === 'link' ? linkLabelFieldLines(el2, ls) : nodeLabelFieldLines(el2, ls);
 				vals = fl.filter(function (x) { return x.field !== 'id'; }).map(function (x) { return x.text; });
 				if (vals.length) { any = true; }
 				// Member rows shed in the order they stand and the heading last, the one row a label keeps: a crowded view takes rows off the block before it drops it.
@@ -42290,12 +42290,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// Each number is the ordinary field's, so the label settings' toggles and affixes govern it. The order of the heading's numbers is this array.
 	var WELL_HEADING_FIELDS = ['elev', 'flow', 'pressure'];
 	var WELL_ROW_FIELDS = [[0, ['head']], [1, ['head']]];
-	function wellLabelBlock(a, ls, extrema) {
+	function wellLabelBlock(a, ls) {
 		var sep = labelSeparator(), pump = linkById(a.links[1]), out = nodeById(a.nodes[2]), lines = [], any = false, head = [];
 		if (!pump || !out) { return []; }
 		assemblyBlockBuilding = true;
 		try {
-			var nl = nodeLabelFieldLines(out, ls, extrema), ll = linkLabelFieldLines(pump, ls, extrema);
+			var nl = nodeLabelFieldLines(out, ls), ll = linkLabelFieldLines(pump, ls);
 			WELL_HEADING_FIELDS.forEach(function (f) {
 				var hit = (f === 'flow' ? ll : nl).filter(function (x) { return x.field === f; })[0];
 				if (hit) { head.push(hit.text); }
@@ -42305,7 +42305,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			WELL_ROW_FIELDS.forEach(function (rf) {
 				var n2 = nodeById(a.nodes[rf[0]]), vals;
 				if (!n2) { return; }
-				vals = nodeLabelFieldLines(n2, ls, extrema).filter(function (x) { return rf[1].indexOf(x.field) >= 0; }).map(function (x) { return x.text; });
+				vals = nodeLabelFieldLines(n2, ls).filter(function (x) { return rf[1].indexOf(x.field) >= 0; }).map(function (x) { return x.text; });
 				if (vals.length) { any = true; lines.push({ text: n2.id + sep + vals.join(sep), shedRank: lines.length }); }
 			});
 		} finally { assemblyBlockBuilding = false; }
@@ -85921,7 +85921,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// the units strip on every rebuild rather than stored, because the family also offers plain
 	// rise/run where the same token would be a lie and 0.43 is plausible in BOTH forms. The user's
 	// own suffix lands outside this one, and extrema compare the NUMBER, so neither affects ticks.
-	function numLine(siValue, unitId, extrema, decimals, suffix) {
+	function numLine(siValue, unitId, decimals, suffix) {
 		var displayValue = displayRound(siValue, unitId, decimals);
 		return { text: displayValue.toFixed(fieldDecimals(decimals)) + (suffix || ''), };
 	}
@@ -85929,7 +85929,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// 1 ft or 1 m, whichever is currently selected, by declaration") -- unlike every other field
 	// here, effective(l,'length') is already in the displayed unit, so this must NOT run it through
 	// unitFactor.
-	function rawLine(value, extrema, decimals) {
+	function rawLine(value, decimals) {
 		var displayValue = plainRound(value, decimals);
 		return { text: displayValue.toFixed(fieldDecimals(decimals)), };
 	}
@@ -86095,7 +86095,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	// **THE ONE COMPOSER OF AN ELEMENT'S LABEL FIELDS** (Task 773). The full content pass, the
 	// single-label refresh and the hover card all read their lines from here, so they cannot come to
-	// print different things. `ls` is the label settings to read; `extrema` is the network-wide high/low table, or null for no marks. Returns the lines
+	// print different things. `ls` is the label settings to read; Returns the lines
 	// in show order, possibly none: the empty placeholder is the caller's business.
 	// **A MAP LABEL HAS ROOM FOR ONE LINE OF A DESCRIPTION** (Task 806): the first, with an ellipsis
 	// when the text has more. The whole text is in Properties and the Tables pane's tip.
@@ -86103,8 +86103,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var t = EngCalcs.lpnDescText(d), first = t.split('\n')[0];
 		return t.length > first.length ? first + ' \u2026' : first;
 	}
-	function nodeLabelFieldLines(n, ls, extrema) {
-		var nd = ls.decimals.node, ex = extrema || {}, lines = [], blk = assemblyLabelBlock(n, 'node', ls, extrema);
+	function nodeLabelFieldLines(n, ls) {
+		var nd = ls.decimals.node, lines = [], blk = assemblyLabelBlock(n, 'node', ls);
 		if (blk) { return blk; }
 			// Order (Tom, 2026-07-30, thinking physically): ID, Demand, Head, Pressure, Elevation --
 			// demand is the thing the user set as a design target, head/pressure are what the solve
@@ -86118,11 +86118,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// **DEMAND FIRST, BASE DEMAND UNDER IT.** Two quantities and two rows -- see
 			// resolvedDemand(). rawLine() for both: neither number ever crossed into SI.
 			// **THE ACTUAL DEMAND IS A RESULT OF THE KEPT RUN** (Task 820): read it in the scenario that run was solved in, as the Full report does (inRunScenario()).
-			if (!isFixedHeadNode(n) && ls.node.demandActual) { var rd = inRunScenario(function () { return resolvedDemand(n); }); if (typeof rd === 'number') { lines.push(affix('node', 'demandActual', rawLine(rd, ex.demandActual, nd.demandActual))); } }
+			if (!isFixedHeadNode(n) && ls.node.demandActual) { var rd = inRunScenario(function () { return resolvedDemand(n); }); if (typeof rd === 'number') { lines.push(affix('node', 'demandActual', rawLine(rd, nd.demandActual))); } }
 			// Pressure driven analysis only: colorNodeValue() answers nothing under any other model.
-			if (ls.node.demandDelivered && typeof colorNodeValue(n, 'demandDelivered') === 'number') { lines.push(affix('node', 'demandDelivered', rawLine(colorNodeValue(n, 'demandDelivered'), ex.demandDelivered, nd.demandDelivered))); }
-			if (ls.node.demandDeficit && typeof colorNodeValue(n, 'demandDeficit') === 'number') { lines.push(affix('node', 'demandDeficit', rawLine(colorNodeValue(n, 'demandDeficit'), ex.demandDeficit, nd.demandDeficit))); }
-			if (!isFixedHeadNode(n) && ls.node.demand && typeof baseDemandTotal(n) === 'number') { lines.push(affix('node', 'demand', rawLine(baseDemandTotal(n), ex.demand, nd.demand))); }
+			if (ls.node.demandDelivered && typeof colorNodeValue(n, 'demandDelivered') === 'number') { lines.push(affix('node', 'demandDelivered', rawLine(colorNodeValue(n, 'demandDelivered'), nd.demandDelivered))); }
+			if (ls.node.demandDeficit && typeof colorNodeValue(n, 'demandDeficit') === 'number') { lines.push(affix('node', 'demandDeficit', rawLine(colorNodeValue(n, 'demandDeficit'), nd.demandDeficit))); }
+			if (!isFixedHeadNode(n) && ls.node.demand && typeof baseDemandTotal(n) === 'number') { lines.push(affix('node', 'demand', rawLine(baseDemandTotal(n), nd.demand))); }
 			// Both are already IN Elevation/Head and Pressure units by the time they get here -- the
 			// fixed-head branch because those are declared inputs, the junction branch because the
 			// solve result is converted on the spot. rawLine() then prints what it is given, so the
@@ -86140,36 +86140,36 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var pressVal = isFixedHeadNode(n)
 				? fixedHeadPressure(n)
 				: (lastSolveResult ? toDisplay(lastSolveResult.pressures[n.id], resultUnit('pressure')) : undefined);
-			if (ls.node.head && headVal !== undefined) { lines.push(affix('node', 'head', rawLine(headVal, ex.head, nd.head))); }
-			if (ls.node.pressure && pressVal !== undefined) { lines.push(affix('node', 'pressure', rawLine(pressVal, ex.pressure, nd.pressure))); }
+			if (ls.node.head && headVal !== undefined) { lines.push(affix('node', 'head', rawLine(headVal, nd.head))); }
+			if (ls.node.pressure && pressVal !== undefined) { lines.push(affix('node', 'pressure', rawLine(pressVal, nd.pressure))); }
 			// An elevation nobody stated prints nothing, exactly as an unsolved pressure does -- an
 			// imported reservoir has none (Task 390) and rawLine() would have thrown on it.
-			if (ls.node.elev && typeof effective(n, 'elev') === 'number') { lines.push(affix('node', 'elev', rawLine(effective(n, 'elev'), ex.elev, nd.elev))); }
+			if (ls.node.elev && typeof effective(n, 'elev') === 'number') { lines.push(affix('node', 'elev', rawLine(effective(n, 'elev'), nd.elev))); }
 			// **TANK WATER DEPTH, TANK ONLY** (Task 696): a junction or reservoir has no 'level',
 			// exactly as neither has a diameter, and prints nothing rather than a stray zero. The
 			// raw effective() value, matching how elev above hands rawLine() its own raw n.elev --
 			// nodeVal.level exists only to feed ex.level above, the same division every other
 			// field on this list keeps.
 			var levelVal = n.type === 'tank' ? effective(n, 'level') : undefined;
-			if (ls.node.level && typeof levelVal === 'number') { lines.push(affix('node', 'level', rawLine(levelVal, ex.level, nd.level))); }
+			if (ls.node.level && typeof levelVal === 'number') { lines.push(affix('node', 'level', rawLine(levelVal, nd.level))); }
 			// Tank only, and only when its volume can be worked out (a diameter or a curve); typed inputs, so in the display unit already.
 			var initVolVal = n.type === 'tank' ? tankInitialVolumeDisplay(n) : undefined;
-			if (ls.node.initVolume && typeof initVolVal === 'number') { lines.push(affix('node', 'initVolume', rawLine(initVolVal, ex.initVolume, nd.initVolume))); }
+			if (ls.node.initVolume && typeof initVolVal === 'number') { lines.push(affix('node', 'initVolume', rawLine(initVolVal, nd.initVolume))); }
 			// **LAST, AND ONLY WHERE THERE IS ONE.** A network with the analysis off, or one that has
 			// not been run since it was switched on, prints nothing here rather than a zero -- the
 			// same rule an unsolved pressure and an unstated elevation already follow.
 			var qualVal = nodeQualityValue(n);
-			if (ls.node.quality && qualVal !== undefined) { lines.push(affix('node', 'quality', rawLine(qualVal, ex.quality, qualityDecimals(nd)))); }
+			if (ls.node.quality && qualVal !== undefined) { lines.push(affix('node', 'quality', rawLine(qualVal, qualityDecimals(nd)))); }
 			// **AND ONLY WHERE ONE IS TYPED.** Blank means EPANET's own zero and prints nothing:
 			// "nobody stated a starting concentration" and "the starting concentration is zero" are
 			// different facts, and printing 0.00 for the first is the same defect an unsolved
 			// pressure printed as a zero would be.
 			var initQualVal = nodeInitQuality(n);
-			if (ls.node.initQuality && initQualVal !== undefined) { lines.push(affix('node', 'initQuality', rawLine(initQualVal, ex.initQuality, nd.initQuality))); }
+			if (ls.node.initQuality && initQualVal !== undefined) { lines.push(affix('node', 'initQuality', rawLine(initQualVal, nd.initQuality))); }
 		return nodeDisplayOrder(lines);
 	}
-	function linkLabelFieldLines(l, ls, extrema) {
-		var ld = ls.decimals.link, ex = extrema || {}, lines = [], blk = assemblyLabelBlock(l, 'link', ls, extrema);
+	function linkLabelFieldLines(l, ls) {
+		var ld = ls.decimals.link, lines = [], blk = assemblyLabelBlock(l, 'link', ls);
 		if (blk) { return blk; }
 			if (ls.link.id) { lines.push(affix('link', 'id', { text: l.id })); }
 			if (ls.link.desc && l.desc) { lines.push(affix('link', 'desc', { text: descLabelText(l.desc) })); }
@@ -86179,18 +86179,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// EPANET's own pair of words for a link's starting state.
 			if (ls.link.initStatus) { lines.push(affix('link', 'initStatus', { text: linkInitialStatusText(l) })); }
 			if (l.type === 'pipe') {
-				if (ls.link.diameter) { lines.push(affix('link', 'diameter', rawLine(effective(l, 'diameter'), ex.diameter, ld.diameter))); }
-				if (ls.link.length) { lines.push(affix('link', 'length', rawLine(effective(l, 'length'), ex.length, ld.length))); }
-				if (ls.link.roughness) { lines.push(affix('link', 'roughness', rawLine(effective(l, 'roughness'), ex.roughness, ld.roughness))); }
-				if (ls.link.km) { lines.push(affix('link', 'km', rawLine(pipeK(l), ex.km, ld.km))); }
+				if (ls.link.diameter) { lines.push(affix('link', 'diameter', rawLine(effective(l, 'diameter'), ld.diameter))); }
+				if (ls.link.length) { lines.push(affix('link', 'length', rawLine(effective(l, 'length'), ld.length))); }
+				if (ls.link.roughness) { lines.push(affix('link', 'roughness', rawLine(effective(l, 'roughness'), ld.roughness))); }
+				if (ls.link.km) { lines.push(affix('link', 'km', rawLine(pipeK(l), ld.km))); }
 				// **THE TWO REACTION COEFFICIENTS** (Tom's table, R-327), under the gate every other
 				// place that shows them already asks (reactionFieldsShown()): a coefficient changes
 				// nothing unless a chemical is being tracked. The one in force: the pipe's own, or the
 				// network-wide one it inherits. Typed numbers, so rawLine(), with no high/low mark.
 				if (reactionFieldsShown()) {
 					var bulkVal = linkReactionCoeff(l, 'bulkCoeff'), wallVal = linkReactionCoeff(l, 'wallCoeff');
-					if (ls.link.bulkCoeff && bulkVal !== undefined) { lines.push(affix('link', 'bulkCoeff', rawLine(bulkVal, null, ld.bulkCoeff))); }
-					if (ls.link.wallCoeff && wallVal !== undefined) { lines.push(affix('link', 'wallCoeff', rawLine(wallVal, null, ld.wallCoeff))); }
+					if (ls.link.bulkCoeff && bulkVal !== undefined) { lines.push(affix('link', 'bulkCoeff', rawLine(bulkVal, ld.bulkCoeff))); }
+					if (ls.link.wallCoeff && wallVal !== undefined) { lines.push(affix('link', 'wallCoeff', rawLine(wallVal, ld.wallCoeff))); }
 				}
 			} else if (l.type === 'valve') {
 				// A VALVE PRINTS ITS DIAMETER AND NOTHING ELSE FROM THIS GROUP. Length and
@@ -86198,22 +86198,22 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				// changes with the type -- so a bare number beside a pipe's k would be read as the
 				// same quantity when it is a pressure or a flow. The setting belongs in the popup,
 				// where it is labelled, until a label toggle of its own is worth 26 translations.
-				if (ls.link.diameter) { lines.push(affix('link', 'diameter', rawLine(effective(l, 'diameter'), ex.diameter, ld.diameter))); }
+				if (ls.link.diameter) { lines.push(affix('link', 'diameter', rawLine(effective(l, 'diameter'), ld.diameter))); }
 			}
 			if (lastSolveResult && !linkResultHeld(l) && lastSolveResult.flows[l.id] !== undefined) {
-				if (ls.link.flow) { lines.push(affix('link', 'flow', numLine(labelFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ex.flow, ld.flow))); }
+				if (ls.link.flow) { lines.push(affix('link', 'flow', numLine(labelFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow))); }
 				// Velocity is meaningless for a pump (no diameter -- see renderLinkFields() above).
-				if (ls.link.velocity && l.type !== 'pump') { lines.push(affix('link', 'velocity', numLine(lastSolveResult.velocities[l.id], resultUnit('velocity'), ex.velocity, ld.velocity))); }
-				if (ls.link.headloss) { lines.push(affix('link', 'headloss', numLine(shownHeadloss(l, lastSolveResult.headlosses[l.id]), resultUnit('elevhead'), ex.headloss, ld.headloss), l)); }
+				if (ls.link.velocity && l.type !== 'pump') { lines.push(affix('link', 'velocity', numLine(lastSolveResult.velocities[l.id], resultUnit('velocity'), ld.velocity))); }
+				if (ls.link.headloss) { lines.push(affix('link', 'headloss', numLine(shownHeadloss(l, lastSolveResult.headlosses[l.id]), resultUnit('elevhead'), ld.headloss), l)); }
 				// The '%' is read from the SELECT, not assumed: this family offers rise/run too, and
 				// a "%" on a ratio would be a lie rather than a redundancy. Blank in that form --
 				// there is no token for a bare ratio that is shorter than the ambiguity it fixes.
-				if (ls.link.gradient && l.type !== 'pump' && linkLengthSI(l)) { lines.push(affix('link', 'gradient', numLine(shownHeadloss(l, lastSolveResult.headlosses[l.id]) / linkLengthSI(l), resultUnit('gradient'), ex.gradient, ld.gradient, gradientSuffix()))); }
+				if (ls.link.gradient && l.type !== 'pump' && linkLengthSI(l)) { lines.push(affix('link', 'gradient', numLine(shownHeadloss(l, lastSolveResult.headlosses[l.id]) / linkLengthSI(l), resultUnit('gradient'), ld.gradient, gradientSuffix()))); }
 				// rawLine(), not numLine(): linkFrictionFactor() is already a dimensionless number
 				// and running it through a unit factor would scale it by whatever the unit strip
 				// happened to be showing (Task 638).
 				var fricVal = linkFrictionFactor(l);
-				if (ls.link.friction && fricVal !== undefined) { lines.push(affix('link', 'friction', rawLine(fricVal, ex.friction, ld.friction))); }
+				if (ls.link.friction && fricVal !== undefined) { lines.push(affix('link', 'friction', rawLine(fricVal, ld.friction))); }
 			}
 			// **OUTSIDE THE FLOW GUARD, for the reason colorLinkValue() gives**: a status is a fact
 			// about the link whether or not anything has been solved, and an average quality asks
@@ -86221,11 +86221,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// why it has no entry in the decimals map and gets no spinner.
 			if (ls.link.status) { lines.push(affix('link', 'status', { text: linkStatusText(l) })); }
 			var lqVal = linkQualityValue(l);
-			if (ls.link.quality && lqVal !== undefined) { lines.push(affix('link', 'quality', rawLine(lqVal, ex.linkQuality, qualityDecimals(ld)))); }
+			if (ls.link.quality && lqVal !== undefined) { lines.push(affix('link', 'quality', rawLine(lqVal, qualityDecimals(ld)))); }
 			// rawLine() for the third time on this block, and for the third reason: the number is
 			// already in the unit its heading names and there is no factor to run it through.
 			var lrVal = linkReactionRate(l);
-			if (ls.link.rate && lrVal !== undefined) { lines.push(affix('link', 'rate', rawLine(lrVal, ex.rate, ld.rate))); }
+			if (ls.link.rate && lrVal !== undefined) { lines.push(affix('link', 'rate', rawLine(lrVal, ld.rate))); }
 			// **SHOW ORDER** (R-329), before the full list is banked: the shed cascade and the drawn
 			// label are then the one order, exactly as a node label's are.
 		return labelShowOrder('link', lines);
@@ -86248,7 +86248,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// of the PREFIX is not worth losing a whole comparison.
 		//
 		// `dev/lpn-spike/label-affix-harness.js` asserts the split.
-		// **THE NODE FIELDS ARE COMPUTED ONCE AND READ TWICE**, by the extrema ticks below and by the
+		// **THE NODE FIELDS ARE COMPUTED ONCE AND READ TWICE**, by the node field medians below and by the
 		// local feature context's drop ranking (Task 397). `nodeValueMap()` keeps both shapes from
 		// one walk, so the two consumers read the SAME rounded number and a label's printed value,
 		// its high/low tick and its rank can never disagree.
@@ -86316,69 +86316,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			var e = fieldExtrema(nodeVal[f].list);
 			if (e && isFinite(e.min) && isFinite(e.max)) { nodeFieldMid[f] = (e.min + e.max) / 2; }
 		});
-		var extrema = {
-			elev: fieldExtrema(nodeVal.elev.list),
-			level: fieldExtrema(nodeVal.level.list),
-			initVolume: fieldExtrema(nodeVal.initVolume.list),
-			demand: fieldExtrema(nodeVal.demand.list),
-			demandActual: fieldExtrema(nodeVal.demandActual.list),
-			demandDelivered: fieldExtrema(nodeVal.demandDelivered.list),
-			demandDeficit: fieldExtrema(nodeVal.demandDeficit.list),
-			head: fieldExtrema(nodeVal.head.list),
-			pressure: fieldExtrema(nodeVal.pressure.list),
-			quality: fieldExtrema(nodeVal.quality.list),
-			initQuality: fieldExtrema(nodeVal.initQuality.list),
-			diameter: fieldExtrema(doc.links.map(function (l) { return l.type !== 'pump' ? plainRound(effective(l, 'diameter'), ld.diameter) : undefined; })),
-			// PIPE-ONLY, not merely not-a-pump (Task 248 phase 2). A valve has no length by
-			// definition and no roughness to speak of, so including it would drag the low end of
-			// both ranges to zero and put a "smallest" tick on every valve on the map.
-			length: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(effective(l, 'length'), ld.length) : undefined; })),
-			// Both dimensionless, so they use rawLine()/plainRound() like Length, not displayRound().
-			roughness: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(effective(l, 'roughness'), ld.roughness) : undefined; })),
-			km: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(pipeK(l), ld.km) : undefined; })),
-			flow: fieldExtrema(doc.links.map(function (l) { return (lastSolveResult && !linkResultHeld(l)) ? displayRound(Math.abs(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow) : undefined; })),
-			velocity: fieldExtrema(doc.links.map(function (l) { return (l.type !== 'pump' && lastSolveResult && !linkResultHeld(l)) ? displayRound(lastSolveResult.velocities[l.id], resultUnit('velocity'), ld.velocity) : undefined; })),
-			// Pipes and valves only: a pump's number is the head it adds, a different quantity, and
-			// would otherwise win the "highest head loss" badge (Tom, 2026-10-02: "Yes, pumps left
-			// out of highest head loss").
-			headloss: fieldExtrema(doc.links.map(function (l) {
-				if (l.type === 'pump' || !lastSolveResult || linkResultHeld(l) || lastSolveResult.headlosses[l.id] === undefined) { return undefined; }
-				return displayRound(shownHeadloss(l, lastSolveResult.headlosses[l.id]), resultUnit('elevhead'), ld.headloss);
-			})),
-			// Head loss GRADIENT (Task 177): headloss/length as a dimensionless ratio, reusing
-			// mpf_/mphl_'s grade/gradePercent OPTIONS but its own 'gradient' family so it can default
-			// to gradePercent -- the generic 2-decimal formatter needs the % form to read as anything
-			// but "0.00" for a typical small pipe gradient. NOT a per-1000-length form (EPANET's
-			// convention), matching this suite's own slope convention instead.
-			// linkLengthSI(), NOT effective(l,'length'). A gradient is dimensionless, so BOTH sides
-			// of the division must be in the same system, and the numerator is a solver head loss in
-			// metres. Dividing by the DECLARED length is the Task 255 bug and makes the gradient
-			// wrong by 3.281x in US units, on top of the head loss already being wrong.
-			// Pump-excluded, same as headloss.
-
-			gradient: fieldExtrema(doc.links.map(function (l) {
-				var len = linkLengthSI(l);
-				if (l.type === 'pump' || !len || !lastSolveResult || linkResultHeld(l) || lastSolveResult.headlosses[l.id] === undefined) { return undefined; }
-				return displayRound(shownHeadloss(l, lastSolveResult.headlosses[l.id]) / len, resultUnit('gradient'), ld.gradient);
-			})),
-			// **BOTH DIMENSIONLESS, SO plainRound() AND NOT displayRound()** (Task 638), the same
-			// treatment roughness and km already have. `linkQuality` is spelled out rather than
-			// sharing the `quality` bucket above: this is one flat table keyed on field name, and a
-			// node's water age and a link's average of it are two ranges -- pooling them would put
-			// the network-wide high tick on whichever group happened to hold the bigger number.
-			// **NO STATUS ENTRY**: an extrema tick means "this is the highest in the network", which
-			// is not a thing an open pipe is.
-			friction: fieldExtrema(doc.links.map(function (l) { return plainRound(linkFrictionFactor(l), ld.friction); })),
-			linkQuality: fieldExtrema(doc.links.map(function (l) { return plainRound(linkQualityValue(l), qualityDecimals(ld)); })),
-			// plainRound() again (Task 652): the rate is in the document's own concentration per
-			// day, which is a label and not a factor, so there is no unit to round it through.
-			rate: fieldExtrema(doc.links.map(function (l) { return plainRound(linkReactionRate(l), ld.rate); }))
-		};
 		var nodeLines = {}, linkLines = {};
 		perfDebugLap('  lblValues');
 		doc.nodes.forEach(function (n) {
 			var ne = nodeEls[n.id]; if (!ne) { return; }
-			var lines = nodeLabelFieldLines(n, ls, extrema);
+			var lines = nodeLabelFieldLines(n, ls);
 			// EMPTY IS CAPTURED BEFORE THE PLACEHOLDER BELOW: a label with no fields toggled on still gets
 			// an empty line pushed so getBBox() never throws, and everything downstream (the leader, the
 			// collision box) must know it is really empty rather than really one blank line.
@@ -86417,7 +86359,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var linkWork = [];
 		doc.links.forEach(function (l) {
 			var le = linkEls[l.id]; if (!le) { return; }
-			var lines = linkLabelFieldLines(l, ls, extrema);
+			var lines = linkLabelFieldLines(l, ls);
 			le.empty = lines.length === 0;
 			if (lines.length === 0) { lines.push({ text: '' }); }
 			// **DRAW IT, MEASURE IT, AND IF IT DOES NOT FIT, DROP A VALUE AND DO IT AGAIN.** One
