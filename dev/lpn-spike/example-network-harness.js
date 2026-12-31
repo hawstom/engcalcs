@@ -531,7 +531,8 @@ console.log('\n--- Settings panel stays in sync ---');
     let found;
     (function walk(n) {
       (n.children || []).forEach(c => {
-        if (c.type === 'number' && c.step === '1' && c.min === '1' && found === undefined) { found = c.value; }
+        // The Text size row (Map > Size now opens on Symbol size), found by its label.
+        if (c.type === 'number' && c.step === '1' && c.min === '1' && found === undefined && /^Text size/.test(String(n.textContent || '').trim())) { found = c.value; }
         walk(c);
       });
     })(fieldsEl);

@@ -3189,6 +3189,27 @@
                 "bold": 1
             }
         ],
+        "lpn_guide_tbl_ts_def": [
+            {
+                "key": "lpn_ts_menu",
+                "bold": 1
+            },
+            {
+                "key": "lpn_tool_select",
+                "bold": 0,
+                "plain": {
+                    "noun": 1
+                }
+            },
+            {
+                "key": "lpn_ts_add",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ts_copy",
+                "bold": 1
+            }
+        ],
         "lpn_guide_use_def": [
             {
                 "key": "lpn_crs_search",
