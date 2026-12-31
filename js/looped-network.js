@@ -88861,6 +88861,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		if (!fireFlowAsk && EngCalcs.lpnFireFlowDefaults) { fireFlowAsk = fireFlowDefaults(); }
 		return fireFlowAsk || { minPressure: '' };
 	}
+	var critAtEl = null;
+	function critAtLine() {
+		var pc = EngCalcs.pageConfig || {};
+		if (critAtEl) { critAtEl.textContent = (pc.lpn_crit_at || 'Tested at {time}, the reporting step on screen.').replace('{time}', dsTimeText(dsNow())); }
+	}
 	function buildCriticalityControls() {
 		var pc = EngCalcs.pageConfig || {},
 			host = document.getElementById('lpn_crit_controls'),
@@ -88882,6 +88887,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			when.addEventListener('change', function () { critAsk.when = when.value; buildCriticalityControls(); });
 			ffRow(host, pc.lpn_crit_when || 'Analysis type', pc.lpn_crit_when_tip, when, '');
 		}
+		// The one time a single-step analysis tests, said under the Analysis type row (and kept current by demandScaleClockMoved).
+		if (critWhen() === 'now' && dsExtended()) { critAtEl = ffEl('p', 'lpn-ff-note lpn-crit-at', null, host); critAtLine(); } else { critAtEl = null; }
 		skip = document.createElement('input');
 		skip.type = 'checkbox';
 		skip.checked = !!critAsk.skipDeadEnds;
@@ -89451,6 +89458,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		var now = dsNow();
 		if (fireFlowRun && ffBoxIsOpen() && now !== ffShownAt) { rebuildFireFlowReport(); }
 		if (critRun && critBoxIsOpen() && now !== critShownAt) { rebuildCriticalityReport(); }
+		if (critAtEl && critBoxIsOpen()) { critAtLine(); }
 		if (!(dsRun || dsSearch) || !dsBoxIsOpen()) { return; }
 		if (now === dsShownAt) { return; }
 		rebuildDemandScaleReport();

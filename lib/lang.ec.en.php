@@ -5134,6 +5134,7 @@ $ec_lang['lpn_crit_supply_bad']='Tank supply time must be a number of hours, 0 o
 $ec_lang['lpn_crit_when_run']='Extended period';
 $ec_lang['lpn_crit_when']='Analysis type';
 $ec_lang['lpn_crit_when_now']='Single time step';
+$ec_lang['lpn_crit_at']='Tested at {time}, the reporting step on screen.';
 $ec_lang['lpn_crit_when_tip']='Single time step tests the network as it stands at the reporting step on screen. Extended period runs the network with each pipe, pump, or valve out from the outage start for the outage duration.';
 $ec_lang['lpn_crit_run_note_instant']='Each pipe, pump, or valve went out at {start} and the network was solved at that instant only, so tank drawdown and later changes were not tested.';
 $ec_lang['lpn_crit_baseline_nosupply']='Junctions already without a supply with nothing broken, because no tank can supply for the hours entered: {n}. They are not counted.';

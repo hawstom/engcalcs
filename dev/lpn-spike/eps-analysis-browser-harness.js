@@ -137,8 +137,18 @@ async function main() {
 		const supplyLabel = await a.lang('lpn_crit_supply');
 		const labelsOf = () => a.page.$$eval('#lpn_crit_controls .lpn-ff-row', (rs) => rs.map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
 		ok('the one-time-step mode has "' + supplyLabel + '" and no outage start', (await labelsOf()).some((t) => t.indexOf(supplyLabel) === 0) );
+		// the time tested is said under the Analysis type row, and follows the clock
+		const atText = () => a.page.$eval('#lpn_crit_controls .lpn-crit-at', (e) => e.textContent.trim()).catch(() => null);
+		const atKey = (await a.lang('lpn_crit_at'));
+		const t0 = await a.page.evaluate(() => EngCalcs.lpnTimeElapsedText(EngCalcs.lpnTimeNow()));
+		ok('Single time step says which time it tests: "' + atKey.replace('{time}', t0) + '"', (await atText()) === atKey.replace('{time}', t0), await atText());
+		await a.page.evaluate(() => EngCalcs.lpnTimeGoTo(7 * 3600));
+		await a.settle(300);
+		ok('...and it follows the clock to 7:00', (await atText()) === atKey.replace('{time}', '7:00'), await atText());
+		await a.page.evaluate(() => EngCalcs.lpnTimeGoTo(0));
 		await a.page.selectOption(critWhen, 'run');
 		await a.settle(300);
+		ok('Extended period does not show the line', (await atText()) === null);
 		const modeOptions = await a.page.$$eval(critWhen + ' option', (os) => os.map((o) => o.textContent.trim()));
 		ok('the mode is named "' + (await a.lang('lpn_crit_when_run')) + '" (' + modeOptions.join(' | ') + ')', modeOptions.indexOf(await a.lang('lpn_crit_when_run')) >= 0 && modeOptions.indexOf('The whole run') < 0);
 		const inputs = () => a.page.$$eval('#lpn_crit_controls input[type=text]', (is) => is.map((i) => i.value));

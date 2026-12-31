@@ -3884,6 +3884,7 @@ EngCalcs.pageConfig = {
 	lpn_crit_when_run: <?=json_encode($ec_lang['lpn_crit_when_run'])?>,
 	lpn_crit_when: <?=json_encode($ec_lang['lpn_crit_when'])?>,
 	lpn_crit_when_now: <?=json_encode($ec_lang['lpn_crit_when_now'])?>,
+	lpn_crit_at: <?=json_encode($ec_lang['lpn_crit_at'])?>,
 	lpn_crit_when_tip: <?=json_encode($ec_lang['lpn_crit_when_tip'])?>,
 	lpn_crit_run_note_instant: <?=json_encode($ec_lang['lpn_crit_run_note_instant'])?>,
 	lpn_crit_steps_and: <?=json_encode($ec_lang['lpn_crit_steps_and'])?>,
