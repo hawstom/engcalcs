@@ -262,7 +262,7 @@ async function main() {
 			await showPane('pipes');
 			const fp = await paneCells('pipes', 'flow');
 			const fc = colOf(views.pipes, F, s);
-			ok(s + ': every pipe flow equals the Tables pane', fc > 0 && views.pipes.rows.every((r) => r[fc].replace(/^[+-]/, '') === fp[r[0]]),
+			ok(s + ': every pipe flow equals the Tables pane', fc > 0 && views.pipes.rows.every((r) => r[fc].replace(/^\+/, '') === fp[r[0]]),
 				views.pipes.rows.map((r) => r[0] + '=' + r[fc] + '/' + fp[r[0]]).slice(0, 3).join(' '));
 			ok(s + ': every pipe flow cell leads with + or -, or is a bare zero', views.pipes.rows.every((r) => /^[+-]/.test(r[fc]) || +r[fc] === 0), views.pipes.rows.map((r) => r[fc]).join(' '));
 			await showPane('pumps');

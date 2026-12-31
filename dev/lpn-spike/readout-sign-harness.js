@@ -37,7 +37,7 @@ const L = loadLoopedNetwork(
 	"\t\tsegAngles: function (id) { return segmentMidpoints(linkById(id)).map(function (m) { return m.angle; }); },\n" +
 	"\t\tsymbolFactor: symbolFactor, arrowFactor: arrowFactor,\n" +
 	"\t\tsettings: function () { return settings; },\n" +
-	"\t\tpaneTables: paneTables, paneSheetData: paneSheetData, fullReportRows: fullReportRows, serialize: serializeProject,\n" +
+	"\t\tpaneTables: paneTables, paneSheetData: paneSheetData, fullReportRows: fullReportRows, fullReportBlocks: fullReportBlocks, fullReportCsvText: fullReportCsvText, serialize: serializeProject,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -204,6 +204,13 @@ ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.7
 		pump.cells.length > 0 && pump.cells.every(function (r) { return /^\d/.test(r[pf]); }), JSON.stringify(pump.cells.map(function (r) { return r[pf]; })));
 	const rep = L.fullReportRows().filter(function (r) { return r.group === 'link' && r.id === back.id; })[0];
 	ok('the Full report carries the same sign', rep && rep.flow < 0, rep && rep.flow);
+	// The Full report's other ways out (Copy HTML, Print and the plain-text copy read these blocks; Download CSV reads the text) carry the sign too.
+	const fb = L.fullReportBlocks()[0], fci = fb.heads.findIndex(function (h) { return /^Flow/.test(h); }), fii = 2;
+	const frow = fb.rows.filter(function (r) { return r[fii] === back.id && r[1] === fb.rows.filter(function (q) { return q[fii] === back.id; })[0][1]; })[0];
+	ok('the Full report table (Copy, Print) shows the reversed pipe negative', fci >= 0 && frow && /^-\d/.test(frow[fci]), frow && frow[fci]);
+	const csvLines = L.fullReportCsvText(L.fullReportRows()).split(/\r?\n/), csvHead = csvLines[0].split(','), csvFi = csvHead.findIndex(function (h) { return /^"?Flow/.test(h); });
+	const csvRow = csvLines.filter(function (ln) { return ln.split(',')[2] === back.id || ln.split(',')[2] === '"' + back.id + '"'; })[0];
+	ok('the Full report CSV shows the reversed pipe negative', csvFi >= 0 && csvRow && /^"?-\d/.test(csvRow.split(',')[csvFi]), csvRow);
 	// With Show negative flow off (the default) the map shows the magnitude, and the arrow carries the direction.
 	ok('the map label of the same pipe is still a magnitude', L.linkLabel(back.id).every(function (t) { return !/^[^0-9]*-\d/.test(t); }));
 }

@@ -90439,13 +90439,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 						els.forEach(function (e) {
 							var one = got[e.id] = {};
 							qs.forEach(function (q) {
-								one[q[0]] = kind.group === 'node' ? colorNodeValue(e, q[0]) : colorLinkValue(e, q[0]);
 								// Flow is shown as a magnitude except here and in the Time series graphs (graphValueOf()); here it keeps the solver's sign,
 								// which is the only way to see a reversal between scenarios (Tom, 2026-10-19).
-								if (q[0] === 'flow' && kind.group === 'link' && typeof one[q[0]] === 'number' &&
-									lastSolveResult && lastSolveResult.flows && lastSolveResult.flows[e.id] < 0) {
-									one[q[0]] = -one[q[0]];
-								}
+								one[q[0]] = kind.group === 'node' ? colorNodeValue(e, q[0])
+									: signedFlowRead(function () { return colorLinkValue(e, q[0]); }, q[0] === 'flow');
 							});
 						});
 					});
