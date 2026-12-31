@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Em um telefone';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Com 640 px ou menos, uma caixa acoplada é sempre uma aba de ocultar automaticamente e se abre como um painel sobre o mapa. Nada fica fixado. Uma caixa que não está acoplada ocupa a janela inteira.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='O que se pergunta a cada junção';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Cada junção testada recebe dois testes, em uma cópia da rede no passo de tempo na tela e no cenário aberto. O primeiro pergunta quanta vazão a junção consegue fornecer enquanto mantém a pressão residual. Uma vazão é retirada na junção, e cálculos repetidos a vão delimitando, até um teto igual a 10000 gpm. Uma junção que ainda mantém a pressão residual no teto é registrada como fornecendo mais que o teto. O segundo teste, a verificação de projeto, retira a vazão exigida na junção e pergunta se alguma outra junção do seu escopo cai abaixo da <strong>Menor pressão permitida no sistema</strong>, ou se algum tubo do seu escopo passa da <strong>Maior velocidade permitida</strong>. A verificação de projeto não é feita quando seu escopo é <strong>Nenhum</strong>.</p><p>Uma junção com sua própria propriedade <strong>Vazão de incêndio exigida</strong> é testada contra esse valor, e toda outra junção contra o valor da caixa.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Ler os resultados';
 $ec_lang['lpn_guide_ff_marks_term']='Anéis, Parar e uma análise de cada vez';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Após uma execução, o círculo de cada junção testada é contornado no mapa de acordo com o seu resultado, e os contornos diferem no padrão de traço além da cor. Escolha <strong>Junções selecionadas</strong> para testar apenas as junções selecionadas no mapa; qualquer outra coisa selecionada é contada e não testada. <strong>Parar</strong> encerra uma execução e mantém as junções já concluídas. Apenas uma das análises de vazão de incêndio, criticidade e escala de demanda é executada de cada vez.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Junções com uma vazão de incêndio exigida i
 $ec_lang['lpn_ff_required_node_tip']='A vazão de incêndio exigida nesta junção para o uso do solo que ela atende, conforme o código de incêndio aplicável ou a autoridade de incêndio. Deixe em branco para testar a junção contra o valor da caixa Vazão de incêndio: análise.';
 $ec_lang['lpn_ff_residual']='Pressão residual a manter';
 $ec_lang['lpn_ff_residual_tip']='A pressão que a junção precisa manter enquanto fornece a vazão de incêndio. A AWWA M31 e a NFPA 291 usam 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Verificação de projeto (efeito no sistema)';
 $ec_lang['lpn_ff_design_tip']='Uma pergunta separada de saber se a junção consegue fornecer a vazão: com essa vazão sendo fornecida ali, alguma outra junção cai abaixo de sua pressão mínima ou algum tubo excede seu limite de velocidade? Esta verificação não exige cálculo adicional.';
 $ec_lang['lpn_ff_design_off']='Nenhuma';
 $ec_lang['lpn_ff_design_all']='Todos';
 $ec_lang['lpn_ff_design_selected']='Selecionados';
-$ec_lang['lpn_ff_design_no_selection']='O escopo da verificação de projeto está definido como Junções selecionadas, mas nenhum elemento está selecionado. Selecione elementos no mapa ou escolha Todas as junções.';
 $ec_lang['lpn_ff_minpressure']='Menor pressão permitida no sistema';
-$ec_lang['lpn_ff_minpressure_tip']='Uma junção que cai abaixo deste valor enquanto outra fornece sua vazão de incêndio é reportada como um problema de projeto.';
 $ec_lang['lpn_ff_maxvelocity']='Maior velocidade permitida';
-$ec_lang['lpn_ff_maxvelocity_tip']='Um trecho funcionando acima deste valor enquanto uma vazão de incêndio é fornecida é reportado como um problema de projeto.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='e mais {n} afetados';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} junções a mais não são mostradas.';
 $ec_lang['lpn_ff_rows_more_links']='Trechos não mostrados: {n}.';
-$ec_lang['lpn_ff_design_none']='Com a vazão de incêndio de cada junção testada fornecida, uma de cada vez, nada no escopo da verificação de projeto ficou fora de seus limites.';
 $ec_lang['lpn_ff_design_off_note']='O efeito no resto do sistema não foi verificado neste cálculo.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

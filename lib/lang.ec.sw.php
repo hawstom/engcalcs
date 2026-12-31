@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Kwenye simu';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Kwa upana wa px 640 au chini, kisanduku kilichowekwa kando huwa kichupo cha kujificha kiotomatiki kila wakati, na hufunguka kama paneli juu ya ramani. Hakuna kinachobandikwa. Kisanduku ambacho hakijawekwa kando hujaza dirisha.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Kinachoulizwa kwa kila muunganiko';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Kila muunganiko unaojaribiwa hupata majaribio mawili, kwenye nakala ya mtandao katika hatua ya muda iliyo kwenye skrini na katika senario iliyo wazi. La kwanza huuliza muunganiko unaweza kutoa mtiririko kiasi gani huku ukishikilia shinikizo linalobaki. Mtiririko huchotwa kwenye muunganiko, na utatuzi unaorudiwa huupunguza, hadi kikomo sawa na 10000 gpm. Muunganiko unaoendelea kushikilia shinikizo linalobaki kwenye kikomo huripotiwa kama unaotoa zaidi ya kikomo. Jaribio la pili, ukaguzi wa kubuni, huchota mtiririko unaohitajika kwenye muunganiko na kuuliza kama muunganiko mwingine wowote ulio katika wigo wake unashuka chini ya <strong>Shinikizo la chini kabisa la mfumo linaloruhusiwa</strong>, au bomba lolote lililo katika wigo wake linapita <strong>Kasi ya juu kabisa inayoruhusiwa</strong>. Ukaguzi wa kubuni haufanywi wigo wake ukiwa <strong>Hakuna</strong>.</p><p>Muunganiko wenye sifa yake yenyewe ya <strong>Mtiririko wa moto unaohitajika</strong> hujaribiwa dhidi ya thamani hiyo, na kila muunganiko mwingine dhidi ya thamani iliyo kwenye kisanduku.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Kusoma matokeo';
 $ec_lang['lpn_guide_ff_marks_term']='Pete, Simamisha, na uchambuzi mmoja kwa wakati';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Baada ya uendeshaji, duara la kila muunganiko uliojaribiwa huwekewa mstari wa nje kwenye ramani kulingana na matokeo yake, na mistari ya nje hutofautiana kwa mtindo wa vipande kama ilivyo kwa rangi. Chagua <strong>Miunganiko iliyochaguliwa</strong> ili kujaribu miunganiko iliyochaguliwa kwenye ramani tu; kitu kingine chochote kilichochaguliwa huhesabiwa na hakijaribiwi. <strong>Simamisha</strong> humaliza uendeshaji na kuhifadhi miunganiko iliyokwisha kukamilika. Mmoja tu kati ya uchambuzi wa mtiririko wa moto, umuhimu, na upimaji wa mahitaji huendeshwa kwa wakati mmoja.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Miunganiko yenye mtiririko wa moto unaohitajika
 $ec_lang['lpn_ff_required_node_tip']='Mtiririko wa moto unaohitajika kwenye muunganiko huu kwa matumizi ya ardhi unayohudumia, kutoka kanuni ya moto inayotumika au mamlaka ya zimamoto. Uache wazi ili kujaribu muunganiko dhidi ya thamani iliyo kwenye kisanduku cha Mtiririko wa moto: uchambuzi.';
 $ec_lang['lpn_ff_residual']='Shinikizo linalobaki la kushikilia';
 $ec_lang['lpn_ff_residual_tip']='Shinikizo ambalo muunganiko lazima liendelee kushikilia wakati unatoa mtiririko wa moto. AWWA M31 na NFPA 291 hutumia psi 20 (kPa 140).';
-$ec_lang['lpn_ff_design']='Ukaguzi wa kubuni (athari kwenye mfumo)';
 $ec_lang['lpn_ff_design_tip']='Swali tofauti na kama muunganiko unaweza kutoa mtiririko: mtiririko huo ukichotwa hapo, je, muunganiko mwingine wowote unashuka chini ya shinikizo lake la chini kabisa au bomba lolote linazidi kikomo chake cha kasi? Ukaguzi huu hauhitaji ukokotoaji wa ziada.';
 $ec_lang['lpn_ff_design_off']='Hakuna';
 $ec_lang['lpn_ff_design_all']='Yote';
 $ec_lang['lpn_ff_design_selected']='Iliyochaguliwa';
-$ec_lang['lpn_ff_design_no_selection']='Upeo wa ukaguzi wa muundo umewekwa kuwa Iliyochaguliwa, lakini hakuna vipengele vilivyochaguliwa. Chagua vipengele kwenye ramani au chagua Yote.';
 $ec_lang['lpn_ff_minpressure']='Shinikizo la chini kabisa la mfumo linaloruhusiwa';
-$ec_lang['lpn_ff_minpressure_tip']='Muunganiko unaoshuka chini ya hili wakati mwingine unachota mtiririko wake wa moto huripotiwa kama tatizo la kubuni.';
 $ec_lang['lpn_ff_maxvelocity']='Kasi ya juu kabisa inayoruhusiwa';
-$ec_lang['lpn_ff_maxvelocity_tip']='Bomba linaloendesha juu ya hili wakati mtiririko wa moto unachotwa huripotiwa kama tatizo la kubuni.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='na {n} zaidi zilizoathirika';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Miunganiko {n} zaidi haionyeshwi.';
 $ec_lang['lpn_ff_rows_more_links']='Viungo visivyoonyeshwa: {n}.';
-$ec_lang['lpn_ff_design_none']='Mtiririko wa moto wa kila muunganiko uliojaribiwa ukichotwa kwa zamu, hakuna kitu katika upeo wa ukaguzi wa muundo kilichozidi vikomo vyake.';
 $ec_lang['lpn_ff_design_off_note']='Athari kwenye mfumo uliobaki haikukaguliwa katika utendeshaji huu.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Na telefonu';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Pri 640 px ili užem usidreni je okvir uvijek kartica s automatskim skrivanjem i otvara se kao ploča preko karte. Ništa nije prikvačeno. Okvir koji nije usidren ispunjava prozor.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Što se traži od svakog čvora';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Svaki ispitani čvor dobiva dva ispitivanja, na kopiji mreže u prikazanom vremenskom koraku i u otvorenom scenariju. Prvo pita koliki protok čvor može isporučiti dok održava preostali tlak. Protok se povlači na čvoru, a ponovljena rješavanja ga sužavaju, do gornje granice jednake 10000 gpm. Čvor koji i pri gornjoj granici održava preostali tlak prijavljuje se kao čvor koji isporučuje više od gornje granice. Drugo ispitivanje, provjera projektnih uvjeta, povlači potrebni protok na čvoru i pita pada li bilo koji drugi čvor u njegovu opsegu ispod <strong>Najniži dopušteni tlak u sustavu</strong> ili radi li bilo koja cijev u njegovu opsegu iznad <strong>Najveća dopuštena brzina</strong>. Provjera projektnih uvjeta ne provodi se kad je njezin opseg <strong>Nijedan</strong>.</p><p>Čvor s vlastitim svojstvom <strong>Potrebni protupožarni protok</strong> ispituje se prema toj vrijednosti, a svaki drugi čvor prema vrijednosti u okviru.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Čitanje rezultata';
 $ec_lang['lpn_guide_ff_marks_term']='Prstenovi, Zaustavi i jedna analiza odjednom';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Nakon pokretanja krug svakog ispitanog čvora na karti dobiva obris prema rezultatu, a obrisi se razlikuju po uzorku crtkanja kao i po boji. Odaberite <strong>Odabrani čvorovi</strong> da ispitate samo čvorove odabrane na karti; sve ostalo što je odabrano broji se i ne ispituje. <strong>Zaustavi</strong> prekida pokretanje i zadržava već završene čvorove. Istodobno se izvodi samo jedna od analiza protupožarnog protoka, kritičnosti i skaliranja potražnje.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Čvorovi s pojedinačnim potrebnim protupožarn
 $ec_lang['lpn_ff_required_node_tip']='Protupožarni protok potreban na ovom čvoru za namjenu površine koju opslužuje, prema mjerodavnom protupožarnom propisu ili vatrogasnom tijelu. Ostavite prazno da se čvor ispita prema vrijednosti u okviru Protupožarni protok: analiza.';
 $ec_lang['lpn_ff_residual']='Preostali tlak koji treba održati';
 $ec_lang['lpn_ff_residual_tip']='Tlak koji čvor mora i dalje održavati dok isporučuje protupožarni protok. AWWA M31 i NFPA 291 koriste 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Provjera projektnih uvjeta (učinak na sustav)';
 $ec_lang['lpn_ff_design_tip']='Zasebno pitanje od toga može li čvor isporučiti protok: pada li uz taj protok povučen ondje bilo koji drugi čvor ispod svog minimalnog tlaka ili prelazi li bilo koja cijev svoju graničnu brzinu? Ova provjera ne zahtijeva dodatni izračun.';
 $ec_lang['lpn_ff_design_off']='Nijedan';
 $ec_lang['lpn_ff_design_all']='Svi';
 $ec_lang['lpn_ff_design_selected']='Odabrani';
-$ec_lang['lpn_ff_design_no_selection']='Opseg provjere projektnih uvjeta postavljen je na Odabrano, ali nijedan element nije odabran. Odaberite elemente na karti ili izaberite Svi.';
 $ec_lang['lpn_ff_minpressure']='Najniži dopušteni tlak u sustavu';
-$ec_lang['lpn_ff_minpressure_tip']='Čvor koji padne ispod ovoga dok drugi povlači svoj protupožarni protok prijavljuje se kao problem projektiranja.';
 $ec_lang['lpn_ff_maxvelocity']='Najveća dopuštena brzina';
-$ec_lang['lpn_ff_maxvelocity_tip']='Cijev koja radi iznad ovoga dok se povlači protupožarni protok prijavljuje se kao problem projektiranja.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='i još {n} pogođenih';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Čvorovi koji nisu prikazani: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Vodovi koji nisu prikazani: {n}.';
-$ec_lang['lpn_ff_design_none']='Uz protupožarni protok svakog ispitanog čvora povučen redom, ništa u opsegu provjere projektnih uvjeta nije prešlo svoje granice.';
 $ec_lang['lpn_ff_design_off_note']='Učinak na ostatak sustava nije provjeren u ovom pokretanju.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

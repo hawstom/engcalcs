@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Na telefonu';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Při šířce 640 px nebo méně je ukotvené okno vždy kartou s automatickým skrýváním a otevírá se jako panel přes mapu. Nic se nepřipíná. Okno, které není ukotveno, vyplní celé okno prohlížeče.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Co se zjišťuje u každého uzlu';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Každý testovaný uzel dostane dva testy, na kopii sítě v časovém kroku na obrazovce a v otevřeném scénáři. První zjišťuje, kolik průtoku uzel dokáže dodat, zatímco udrží zbytkový tlak. V uzlu se odebírá průtok a opakovaná řešení jej zužují, až do stropu rovného 10000 gpm. Uzel, který udrží zbytkový tlak i na stropu, je uveden jako dodávající více než strop. Druhý test, návrhová kontrola, odebírá v uzlu požadovaný průtok a zjišťuje, zda některý jiný uzel v jeho rozsahu klesne pod <strong>Nejnižší povolený tlak v síti</strong>, nebo některé potrubí v jeho rozsahu překročí <strong>Nejvyšší povolenou rychlost</strong>. Návrhová kontrola se neprovádí, je-li její rozsah <strong>Žádný</strong>.</p><p>Uzel s vlastní vlastností <strong>Požadovaný požární průtok</strong> se testuje podle této hodnoty a každý další uzel podle hodnoty v okně.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Čtení výsledků';
 $ec_lang['lpn_guide_ff_marks_term']='Kroužky, Zastavit a jedna analýza najednou';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Po výpočtu je kruh každého testovaného uzlu na mapě orámován podle jeho výsledku a obrysy se liší vzorem čárkování i barvou. Zvolte <strong>Vybrané uzly</strong>, chcete-li testovat jen uzly vybrané na mapě; cokoli jiného, co je vybráno, se započítá a netestuje se. <strong>Zastavit</strong> ukončí výpočet a ponechá již dokončené uzly. Najednou běží pouze jedna z analýz požárního průtoku, kritičnosti a škálování odběru.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Uzly s individuálním požadovaným požární
 $ec_lang['lpn_ff_required_node_tip']='Požární průtok požadovaný v tomto uzlu pro využití území, které obsluhuje, podle příslušného požárního předpisu nebo hasičského orgánu. Ponecháte-li pole prázdné, uzel se otestuje proti hodnotě v okně Požární průtok: analýza.';
 $ec_lang['lpn_ff_residual']='Zbytkový tlak k udržení';
 $ec_lang['lpn_ff_residual_tip']='Tlak, který musí uzel stále držet při odběru požárního průtoku. AWWA M31 a NFPA 291 používají 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Návrhová kontrola (vliv na síť)';
 $ec_lang['lpn_ff_design_tip']='Jiná otázka než to, zda uzel dokáže dodat průtok: klesne při odběru tohoto průtoku v něm jiný uzel pod svůj minimální tlak, nebo některé potrubí překročí limit rychlosti? Tato kontrola nevyžaduje žádný další výpočet.';
 $ec_lang['lpn_ff_design_off']='Žádná';
 $ec_lang['lpn_ff_design_all']='Všechny';
 $ec_lang['lpn_ff_design_selected']='Vybrané';
-$ec_lang['lpn_ff_design_no_selection']='Rozsah návrhové kontroly je nastaven na Vybrané, ale nejsou vybrány žádné prvky. Vyberte prvky na mapě, nebo zvolte Všechny.';
 $ec_lang['lpn_ff_minpressure']='Nejnižší povolený tlak v síti';
-$ec_lang['lpn_ff_minpressure_tip']='Uzel, který klesne pod tuto hodnotu, zatímco jiný odebírá svůj požární průtok, je nahlášen jako návrhový problém.';
 $ec_lang['lpn_ff_maxvelocity']='Nejvyšší povolená rychlost';
-$ec_lang['lpn_ff_maxvelocity_tip']='Potrubí běžící nad touto hodnotou, zatímco se odebírá požární průtok, je nahlášeno jako návrhový problém.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='a {n} dalších ovlivněno';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Nezobrazené uzly: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Nezobrazené spoje: {n}.';
-$ec_lang['lpn_ff_design_none']='Při postupném odběru požárního průtoku v každém testovaném uzlu nepřekročil žádný prvek v rozsahu návrhové kontroly své limity.';
 $ec_lang['lpn_ff_design_off_note']='Vliv na zbytek systému nebyl v tomto výpočtu kontrolován.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

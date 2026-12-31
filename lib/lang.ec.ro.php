@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Pe un telefon';
 $ec_lang['lpn_guide_bx_phone_def']='<p>La 640 px sau mai îngust, o casetă ancorată este întotdeauna o filă cu ascundere automată și se deschide ca un panou peste hartă. Nimic nu rămâne fixat. O casetă care nu este ancorată umple fereastra.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Ce se cere de la fiecare joncțiune';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Fiecare joncțiune testată primește două teste, pe o copie a rețelei la pasul de timp de pe ecran și în scenariul deschis. Primul întreabă cât debit poate livra joncțiunea cât timp menține presiunea reziduală. Un debit este preluat la joncțiune, iar rezolvările repetate îl restrâng, până la un plafon egal cu 10000 gpm. O joncțiune care menține totuși presiunea reziduală la plafon este raportată ca livrând mai mult decât plafonul. Al doilea test, verificarea de proiectare, preia debitul necesar la joncțiune și întreabă dacă vreo altă joncțiune din domeniul ei scade sub <strong>Cea mai mică presiune permisă în sistem</strong> sau dacă vreo conductă din domeniul ei depășește <strong>Cea mai mare viteză permisă</strong>. Verificarea de proiectare nu se face când domeniul ei este <strong>Niciuna</strong>.</p><p>O joncțiune cu propria proprietate <strong>Debit de incendiu necesar</strong> este testată față de acea valoare, iar fiecare altă joncțiune față de valoarea din casetă.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Citirea rezultatelor';
 $ec_lang['lpn_guide_ff_marks_term']='Inelele, Oprește și o singură analiză la un moment dat';
 $ec_lang['lpn_guide_ff_marks_def']='<p>După o rulare, cercul fiecărei joncțiuni testate este conturat pe hartă după rezultatul ei, iar conturele diferă prin modelul liniei întrerupte, nu doar prin culoare. Alegeți <strong>Joncțiunile selectate</strong> pentru a testa doar joncțiunile selectate pe hartă; orice altceva selectat este numărat și nu este testat. <strong>Oprește</strong> încheie o rulare și păstrează joncțiunile deja terminate. Doar una dintre analizele debit de incendiu, criticitate și scalarea cerinței rulează la un moment dat.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Joncțiunile cu un debit de incendiu necesar in
 $ec_lang['lpn_ff_required_node_tip']='Debitul de incendiu necesar la această joncțiune pentru destinația terenului pe care o deservește, conform codului de incendiu aplicabil sau autorității pentru incendii. Lăsați gol pentru a testa joncțiunea față de valoarea din caseta Debit de incendiu: analiză.';
 $ec_lang['lpn_ff_residual']='Presiune reziduală de menținut';
 $ec_lang['lpn_ff_residual_tip']='Presiunea pe care joncțiunea trebuie să o mențină în continuare în timp ce livrează debitul de incendiu. AWWA M31 și NFPA 291 folosesc 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Verificare de proiectare (efect asupra sistemului)';
 $ec_lang['lpn_ff_design_tip']='O întrebare separată de dacă joncțiunea poate livra debitul: cu acel debit preluat acolo, scade vreo altă joncțiune sub presiunea sa minimă sau depășește vreo conductă limita sa de viteză? Această verificare nu necesită niciun calcul suplimentar.';
 $ec_lang['lpn_ff_design_off']='Niciuna';
 $ec_lang['lpn_ff_design_all']='Toate';
 $ec_lang['lpn_ff_design_selected']='Selectate';
-$ec_lang['lpn_ff_design_no_selection']='Domeniul verificării de proiectare este setat pe Selectate, dar niciun element nu este selectat. Selectați elemente pe hartă sau alegeți Toate.';
 $ec_lang['lpn_ff_minpressure']='Cea mai mică presiune permisă în sistem';
-$ec_lang['lpn_ff_minpressure_tip']='O joncțiune care scade sub aceasta în timp ce alta își preia debitul de incendiu este raportată ca o problemă de proiectare.';
 $ec_lang['lpn_ff_maxvelocity']='Cea mai mare viteză permisă';
-$ec_lang['lpn_ff_maxvelocity_tip']='O conductă care depășește aceasta în timp ce se preia un debit de incendiu este raportată ca o problemă de proiectare.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='și încă {n} afectate';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Încă {n} joncțiuni nu sunt afișate.';
 $ec_lang['lpn_ff_rows_more_links']='Legături neafișate: {n}.';
-$ec_lang['lpn_ff_design_none']='Cu debitul de incendiu al fiecărei joncțiuni testate preluat pe rând, nimic din domeniul verificării de proiectare nu și-a depășit limitele.';
 $ec_lang['lpn_ff_design_off_note']='Efectul asupra restului sistemului nu a fost verificat în această rulare.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

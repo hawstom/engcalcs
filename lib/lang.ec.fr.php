@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Sur un téléphone';
 $ec_lang['lpn_guide_bx_phone_def']='<p>À 640 px ou moins de largeur, une boîte ancrée est toujours un onglet à masquage automatique, et elle s\'ouvre comme un panneau sur la carte. Rien n\'est épinglé. Une boîte qui n\'est pas ancrée remplit la fenêtre.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Ce qui est demandé à chaque jonction';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Chaque jonction testée subit deux tests, sur une copie du réseau au pas de temps affiché et dans le scénario ouvert. Le premier demande quel débit la jonction peut fournir tout en maintenant la pression résiduelle. Un débit est prélevé à la jonction, et des résolutions répétées le cernent, jusqu\'à un plafond égal à 10000 gpm. Une jonction qui maintient encore la pression résiduelle au plafond est signalée comme fournissant plus que le plafond. Le second test, la vérification de conception, prélève le débit requis à la jonction et demande si une autre jonction de son périmètre tombe sous la <strong>Pression minimale admise dans le réseau</strong>, ou si une conduite de son périmètre dépasse la <strong>Vitesse maximale admise</strong>. La vérification de conception n\'est pas faite lorsque son périmètre est <strong>Aucune vérification</strong>.</p><p>Une jonction qui a sa propre propriété <strong>Débit d\'incendie requis</strong> est testée avec cette valeur, et toute autre jonction avec la valeur de la boîte.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Lire les résultats';
 $ec_lang['lpn_guide_ff_marks_term']='Anneaux, Arrêter, et une seule analyse à la fois';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Après un calcul, le cercle de chaque jonction testée est entouré sur la carte selon son résultat, et les contours diffèrent par le motif de tirets autant que par la couleur. Choisissez <strong>Jonctions sélectionnées</strong> pour ne tester que les jonctions sélectionnées sur la carte ; tout le reste de ce qui est sélectionné est compté et non testé. <strong>Arrêter</strong> met fin à un calcul et conserve les jonctions déjà terminées. Une seule des analyses de débit d\'incendie, de criticité et de mise à l\'échelle des demandes s\'exécute à la fois.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Les jonctions portant leur propre débit d\'inc
 $ec_lang['lpn_ff_required_node_tip']='Le débit d\'incendie requis à cette jonction pour l\'usage du sol qu\'elle dessert, selon le code d\'incendie ou l\'autorité compétente. Laissez vide pour tester la jonction par rapport à la valeur de la case Analyse du débit d\'incendie.';
 $ec_lang['lpn_ff_residual']='Pression résiduelle à maintenir';
 $ec_lang['lpn_ff_residual_tip']='La pression que la jonction doit encore maintenir tout en fournissant le débit d\'incendie. AWWA M31 et NFPA 291 utilisent 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Vérification de conception (effet sur le réseau)';
 $ec_lang['lpn_ff_design_tip']='Une question distincte de celle de savoir si la jonction peut fournir le débit : avec ce débit prélevé à cet endroit, une autre jonction tombe-t-elle sous sa pression minimale, ou une conduite dépasse-t-elle sa limite de vitesse ? Cette vérification n\'exige aucun calcul supplémentaire.';
 $ec_lang['lpn_ff_design_off']='Aucune vérification';
 $ec_lang['lpn_ff_design_all']='Toutes les autres jonctions et toutes les conduites';
 $ec_lang['lpn_ff_design_selected']='Les jonctions sélectionnées et leurs conduites';
-$ec_lang['lpn_ff_design_no_selection']='La portée de la vérification de conception est réglée sur Sélectionnées, mais aucun élément n\'est sélectionné. Sélectionnez des éléments sur la carte ou choisissez Toutes.';
 $ec_lang['lpn_ff_minpressure']='Pression minimale admise dans le réseau';
-$ec_lang['lpn_ff_minpressure_tip']='Une jonction qui descend sous cette valeur pendant qu\'une autre prélève son débit d\'incendie est signalée comme un problème de conception.';
 $ec_lang['lpn_ff_maxvelocity']='Vitesse maximale admise';
-$ec_lang['lpn_ff_maxvelocity_tip']='Une conduite dépassant cette valeur pendant qu\'un débit d\'incendie est prélevé est signalée comme un problème de conception.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='et {n} de plus affectés';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} jonctions supplémentaires ne sont pas affichées.';
 $ec_lang['lpn_ff_rows_more_links']='Liaisons non affichées : {n}.';
-$ec_lang['lpn_ff_design_none']='Le débit d\'incendie de chaque jonction testée étant prélevé tour à tour, rien dans la portée de la vérification de conception n\'a dépassé ses limites.';
 $ec_lang['lpn_ff_design_off_note']='L\'effet sur le reste du réseau n\'a pas été vérifié dans ce calcul.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

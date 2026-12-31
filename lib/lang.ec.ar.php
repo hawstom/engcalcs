@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='على هاتف';
 $ec_lang['lpn_guide_bx_phone_def']='<p>عند عرض 640 px أو أقل، يكون المربع المثبَّت دائماً تبويب إخفاء تلقائي، ويفتح لوحة فوق الخريطة. ولا شيء يُثبَّت. ويملأ المربع غير المثبَّت النافذة.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='ما يُسأل عن كل ملتقى';
-$ec_lang['lpn_guide_ff_asks_def']='<p>يخضع كل ملتقى مختبَر لاختبارين، على نسخة من الشبكة عند الخطوة الزمنية الظاهرة وفي السيناريو المفتوح. يسأل الأول كم تدفقاً يستطيع الملتقى تسليمه وهو يحافظ على الضغط المتبقي. يُسحب تدفق عند الملتقى، وتضيّقه حلول متكررة، حتى حد أقصى يساوي 10000 gpm. ويُبلَّغ عن الملتقى الذي ما زال يحافظ على الضغط المتبقي عند الحد الأقصى بأنه يسلّم أكثر من الحد الأقصى. أما الاختبار الثاني، فحص التصميم، فيسحب التدفق المطلوب عند الملتقى ويسأل هل ينخفض أي ملتقى آخر في نطاقه دون <strong>أدنى ضغط مسموح به في النظام</strong>، أو يجري أي أنبوب في نطاقه فوق <strong>أقصى سرعة مسموح بها</strong>. ولا يُجرى فحص التصميم حين يكون نطاقه <strong>لا شيء</strong>.</p><p>الملتقى الذي له خاصية <strong>تدفق الحريق المطلوب</strong> الخاصة به يُختبر بتلك القيمة، وكل ملتقى آخر بالقيمة في المربع.</p>';
 $ec_lang['lpn_guide_ff_result_term']='قراءة النتائج';
 $ec_lang['lpn_guide_ff_marks_term']='الحلقات وإيقاف وتحليل واحد في كل مرة';
 $ec_lang['lpn_guide_ff_marks_def']='<p>بعد التشغيل، يُحدَّد محيط دائرة كل ملتقى مختبَر على الخريطة حسب نتيجته، وتختلف المحيطات في نمط التقطيع كما في اللون. اختر <strong>الملتقيات المحددة</strong> لاختبار الملتقيات المحددة على الخريطة وحدها؛ وكل ما عداها مما هو محدد يُعدّ ولا يُختبر. ويُنهي <strong>إيقاف</strong> التشغيل ويبقي الملتقيات التي انتهت. ولا يعمل إلا واحد من تحليلات تدفق الحريق والأهمية الحرجة وتحجيم الطلب في كل مرة.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='تُختبر الملتقيات التي تحم
 $ec_lang['lpn_ff_required_node_tip']='تدفق الحريق المطلوب عند هذا الملتقى لاستخدام الأرض الذي يخدمه، وفق كود الحريق المنطبق أو جهة الإطفاء. اتركه فارغاً لاختبار الملتقى مقابل القيمة في مربع تدفق الحريق: تحليل.';
 $ec_lang['lpn_ff_residual']='الضغط المتبقي الواجب الحفاظ عليه';
 $ec_lang['lpn_ff_residual_tip']='الضغط الذي يجب أن يحافظ عليه الملتقى أثناء توصيل تدفق الحريق. يستخدم كل من AWWA M31 و NFPA 291 قيمة 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='فحص التصميم (الأثر على النظام)';
 $ec_lang['lpn_ff_design_tip']='سؤال منفصل عن قدرة الملتقى على توصيل التدفق: مع سحب ذلك التدفق هناك، هل ينخفض أي ملتقى آخر دون أدنى ضغط له أو يتجاوز أي أنبوب حد سرعته؟ لا يتطلب هذا الفحص حساباً إضافياً.';
 $ec_lang['lpn_ff_design_off']='بلا';
 $ec_lang['lpn_ff_design_all']='الكل';
 $ec_lang['lpn_ff_design_selected']='المحددة';
-$ec_lang['lpn_ff_design_no_selection']='نطاق فحص التصميم مضبوط على الملتقيات المحددة، لكن لا عناصر محددة. حدّد عناصر على الخريطة أو اختر كل الملتقيات.';
 $ec_lang['lpn_ff_minpressure']='أدنى ضغط مسموح به في النظام';
-$ec_lang['lpn_ff_minpressure_tip']='يُبلَّغ عن أي ملتقى ينخفض دون هذا الحد بينما يسحب ملتقى آخر تدفق حريقه على أنه مشكلة تصميم.';
 $ec_lang['lpn_ff_maxvelocity']='أقصى سرعة مسموح بها';
-$ec_lang['lpn_ff_maxvelocity_tip']='يُبلَّغ عن أي أنبوب يعمل فوق هذا الحد أثناء سحب تدفق حريق على أنه مشكلة تصميم.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='و{n} أخرى متأثرة';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='الملتقيات غير المعروضة: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='الروابط غير المعروضة: {n}.';
-$ec_lang['lpn_ff_design_none']='مع سحب تدفق الحريق لكل ملتقى مختبَر بالتناوب، لم يتجاوز أي شيء في نطاق فحص التصميم حدوده.';
 $ec_lang['lpn_ff_design_off_note']='لم يُفحص الأثر على بقية النظام في هذا التشغيل.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

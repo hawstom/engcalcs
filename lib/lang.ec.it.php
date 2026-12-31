@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Su un telefono';
 $ec_lang['lpn_guide_bx_phone_def']='<p>A 640 px o meno di larghezza, un riquadro ancorato è sempre una scheda a nascondimento automatico e si apre come pannello sopra la mappa. Nulla è fissato. Un riquadro non ancorato riempie la finestra.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Cosa si chiede a ogni nodo';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Ogni nodo verificato è sottoposto a due verifiche, su una copia della rete al passo temporale sullo schermo e nello scenario aperto. La prima chiede quanta portata il nodo può erogare mantenendo la pressione residua. Una portata viene prelevata dal nodo, e calcoli ripetuti la restringono, fino a un tetto pari a 10000 gpm. Un nodo che mantiene ancora la pressione residua al tetto viene riportato come erogante più del tetto. La seconda verifica, il controllo di progetto, preleva la portata richiesta dal nodo e chiede se un altro nodo nel suo ambito scende sotto la <strong>Pressione minima di sistema consentita</strong>, o se una tubazione nel suo ambito supera la <strong>Velocità massima consentita</strong>. Il controllo di progetto non viene eseguito quando il suo ambito è <strong>Nessuna</strong>.</p><p>Un nodo con una propria proprietà <strong>Portata antincendio richiesta</strong> è verificato rispetto a quel valore, e ogni altro nodo rispetto al valore nel riquadro.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Leggere i risultati';
 $ec_lang['lpn_guide_ff_marks_term']='Anelli, Ferma e un\'analisi alla volta';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Dopo un calcolo, il cerchio di ogni nodo verificato è delineato sulla mappa in base al suo risultato, e i contorni differiscono per tratteggio oltre che per colore. Scegli <strong>Nodi selezionati</strong> per verificare solo i nodi selezionati sulla mappa; qualsiasi altra cosa selezionata viene contata e non verificata. <strong>Ferma</strong> termina un calcolo e conserva i nodi già completati. Solo una delle analisi della portata antincendio, della criticità e della scala della richiesta viene eseguita alla volta.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='I nodi con una portata antincendio richiesta in
 $ec_lang['lpn_ff_required_node_tip']='La portata antincendio richiesta in questo nodo per l\'uso del suolo che serve, secondo il codice antincendio o l\'autorità antincendio applicabile. Lascia vuoto per verificare il nodo rispetto al valore nel riquadro Portata antincendio: analisi.';
 $ec_lang['lpn_ff_residual']='Pressione residua da mantenere';
 $ec_lang['lpn_ff_residual_tip']='La pressione che il nodo deve ancora mantenere mentre eroga la portata antincendio. AWWA M31 e NFPA 291 usano 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Verifica di progetto (effetto sul sistema)';
 $ec_lang['lpn_ff_design_tip']='Una domanda distinta dal fatto che il nodo possa erogare la portata: con quella portata prelevata lì, un altro nodo scende sotto la propria pressione minima o una tubazione supera il proprio limite di velocità? Questa verifica non richiede alcun calcolo aggiuntivo.';
 $ec_lang['lpn_ff_design_off']='Nessuna';
 $ec_lang['lpn_ff_design_all']='Tutti';
 $ec_lang['lpn_ff_design_selected']='Selezionati';
-$ec_lang['lpn_ff_design_no_selection']='L\'ambito della verifica di progetto è impostato su Selezionati, ma nessun elemento è selezionato. Seleziona degli elementi sulla mappa oppure scegli Tutti.';
 $ec_lang['lpn_ff_minpressure']='Pressione minima di sistema consentita';
-$ec_lang['lpn_ff_minpressure_tip']='Un nodo che scende sotto questo valore mentre un altro sta prelevando la propria portata antincendio è segnalato come un problema di progetto.';
 $ec_lang['lpn_ff_maxvelocity']='Velocità massima consentita';
-$ec_lang['lpn_ff_maxvelocity_tip']='Una tubazione che supera questo valore mentre viene prelevata una portata antincendio è segnalata come un problema di progetto.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='e altri {n} interessati';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Nodi non mostrati: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Collegamenti non mostrati: {n}.';
-$ec_lang['lpn_ff_design_none']='Con la portata antincendio di ciascun nodo verificato prelevata a turno, nulla nell\'ambito della verifica di progetto ha superato i propri limiti.';
 $ec_lang['lpn_ff_design_off_note']='L\'effetto sul resto del sistema non è stato verificato in questo calcolo.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

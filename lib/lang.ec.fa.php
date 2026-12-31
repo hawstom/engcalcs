@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='روی تلفن';
 $ec_lang['lpn_guide_bx_phone_def']='<p>در 640 px یا باریک‌تر، جعبهٔ لنگرشده همیشه یک زبانهٔ پنهان‌سازی خودکار است و به‌صورت پنلی روی نقشه باز می‌شود. چیزی ثابت نمی‌ماند. جعبه‌ای که لنگر نشده باشد پنجره را پر می‌کند.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='آنچه از هر گره پرسیده می‌شود';
-$ec_lang['lpn_guide_ff_asks_def']='<p>هر گره آزمایش‌شده دو آزمون می‌گیرد، روی یک نسخه از شبکه در گام زمانی روی صفحه و در سناریوی باز. نخستین می‌پرسد گره در حالی که فشار باقی‌مانده را نگه می‌دارد چه دبی‌ای می‌تواند تحویل دهد. دبی‌ای در گره کشیده می‌شود، و حل‌های مکرر آن را محدود می‌کنند، تا سقفی برابر با 10000 gpm. گرهی که در سقف هنوز فشار باقی‌مانده را نگه می‌دارد به‌عنوان تحویل‌دهندهٔ بیش از سقف گزارش می‌شود. آزمون دوم، بررسی طراحی، دبی موردنیاز را در گره می‌کشد و می‌پرسد آیا گره دیگری در حوزهٔ آن زیر <strong>کمترین فشار مجاز در سامانه</strong> می‌افتد، یا لوله‌ای در حوزهٔ آن بالاتر از <strong>بیشترین سرعت مجاز</strong> کار می‌کند. وقتی حوزهٔ آن <strong>هیچ</strong> است بررسی طراحی انجام نمی‌شود.</p><p>گرهی که ویژگی <strong>جریان آتش‌نشانی موردنیاز</strong> خود را دارد در برابر آن مقدار آزمایش می‌شود، و هر گره دیگر در برابر مقدار موجود در جعبه.</p>';
 $ec_lang['lpn_guide_ff_result_term']='خواندن نتیجه‌ها';
 $ec_lang['lpn_guide_ff_marks_term']='حلقه‌ها، توقف، و یک تحلیل در هر زمان';
 $ec_lang['lpn_guide_ff_marks_def']='<p>پس از یک اجرا، دایرهٔ هر گره آزمایش‌شده روی نقشه بر حسب نتیجه‌اش دورگیری می‌شود، و دورگیری‌ها در الگوی خط‌چین و نیز در رنگ فرق دارند. <strong>گره‌های انتخاب‌شده</strong> را انتخاب کنید تا فقط گره‌های انتخاب‌شده روی نقشه آزمایش شوند؛ هر چیز دیگر که انتخاب شده شمرده می‌شود و آزمایش نمی‌شود. <strong>توقف</strong> یک اجرا را پایان می‌دهد و گره‌هایی را که پیش‌تر تمام شده‌اند نگه می‌دارد. تنها یکی از تحلیل‌های جریان آتش‌نشانی، بحرانی بودن و مقیاس‌دهی مصرف در هر زمان اجرا می‌شود.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='گره‌هایی که جریان آتش‌نش
 $ec_lang['lpn_ff_required_node_tip']='جریان آتش‌نشانی لازم در این گره برای کاربری زمینی که به آن خدمت می‌دهد، بر پایهٔ آیین‌نامهٔ آتش‌نشانی یا مرجع آتش‌نشانی مربوط. برای آزمودن گره در برابر مقدار جعبهٔ جریان آتش‌نشانی: تحلیل، آن را خالی بگذارید.';
 $ec_lang['lpn_ff_residual']='فشار باقی‌مانده برای نگه‌داشتن';
 $ec_lang['lpn_ff_residual_tip']='فشاری که گره باید هنگام تحویل جریان آتش‌نشانی هنوز نگه دارد. AWWA M31 و NFPA 291 از 20 psi (140 kPa) استفاده می‌کنند.';
-$ec_lang['lpn_ff_design']='بررسی طراحی (اثر بر سیستم)';
 $ec_lang['lpn_ff_design_tip']='پرسشی جدا از اینکه گره می‌تواند دبی را تحویل دهد: با برداشت آن دبی در آنجا، آیا گره دیگری زیر کمترین فشار خود می‌افتد یا لوله‌ای از حد سرعت خود فراتر می‌رود؟ این بررسی به هیچ محاسبهٔ اضافی نیاز ندارد.';
 $ec_lang['lpn_ff_design_off']='هیچ‌کدام';
 $ec_lang['lpn_ff_design_all']='همه';
 $ec_lang['lpn_ff_design_selected']='انتخاب‌شده‌ها';
-$ec_lang['lpn_ff_design_no_selection']='دامنهٔ بررسی طراحی روی «انتخاب‌شده» تنظیم شده، اما هیچ المانی انتخاب نشده است. المان‌ها را روی نقشه انتخاب کنید یا «همه» را برگزینید.';
 $ec_lang['lpn_ff_minpressure']='کمترین فشار مجاز در سامانه';
-$ec_lang['lpn_ff_minpressure_tip']='گره‌ای که درحالی‌که گرهٔ دیگری جریان آتش‌نشانی خود را برمی‌دارد زیر این فشار بیفتد، به‌عنوان یک مشکل طراحی گزارش می‌شود.';
 $ec_lang['lpn_ff_maxvelocity']='بیشترین سرعت مجاز';
-$ec_lang['lpn_ff_maxvelocity_tip']='لوله‌ای که هنگام برداشت یک جریان آتش‌نشانی بالاتر از این کار کند، به‌عنوان یک مشکل طراحی گزارش می‌شود.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='و {n} تای دیگر اثر گرفتند';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='گره‌های نمایش‌داده‌نشده: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='اتصال‌های نمایش‌داده‌نشده: {n}.';
-$ec_lang['lpn_ff_design_none']='با برداشت جریان آتش‌نشانی هر گرهٔ آزمون‌شده به نوبت، هیچ‌چیز در دامنهٔ بررسی طراحی از حدهای خود تجاوز نکرد.';
 $ec_lang['lpn_ff_design_off_note']='اثر بر بقیهٔ سیستم در این اجرا بررسی نشد.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

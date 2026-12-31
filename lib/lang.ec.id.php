@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Pada ponsel';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Pada lebar 640 px atau kurang, kotak yang disematkan selalu berupa tab sembunyi otomatis, dan kotak itu terbuka sebagai panel di atas peta. Tidak ada yang disematkan. Kotak yang tidak disematkan memenuhi jendela.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Apa yang diminta dari setiap simpul';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Setiap simpul yang diuji menjalani dua pengujian, pada salinan jaringan pada langkah waktu di layar dan dalam skenario yang terbuka. Pengujian pertama menanyakan berapa debit yang dapat dialirkan simpul sambil mempertahankan tekanan sisa. Sebuah debit diambil pada simpul, dan penyelesaian berulang mempersempitnya, hingga batas atas sebesar 10000 gpm. Simpul yang masih mempertahankan tekanan sisa pada batas atas dilaporkan mengalirkan lebih dari batas atas itu. Pengujian kedua, pemeriksaan desain, mengambil debit yang diperlukan pada simpul dan menanyakan apakah simpul lain dalam cakupannya turun di bawah <strong>Tekanan sistem terendah yang diizinkan</strong>, atau pipa mana pun dalam cakupannya berjalan di atas <strong>Kecepatan tertinggi yang diizinkan</strong>. Pemeriksaan desain tidak dilakukan bila cakupannya <strong>Tidak ada</strong>.</p><p>Simpul dengan properti <strong>Debit kebakaran yang diperlukan</strong> sendiri diuji terhadap nilai itu, dan setiap simpul lain terhadap nilai di dalam kotak.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Membaca hasil';
 $ec_lang['lpn_guide_ff_marks_term']='Cincin, Berhenti, dan satu analisis pada satu waktu';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Setelah proses, lingkaran setiap simpul yang diuji diberi garis tepi di peta sesuai hasilnya, dan garis tepi itu berbeda pada pola garis putus-putus maupun warna. Pilih <strong>Simpul terpilih</strong> untuk menguji hanya simpul yang dipilih di peta; apa pun yang dipilih selain itu dihitung dan tidak diuji. <strong>Berhenti</strong> mengakhiri proses dan mempertahankan simpul yang sudah selesai. Hanya satu dari analisis debit kebakaran, kekritisan, dan penskalaan kebutuhan yang berjalan pada satu waktu.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Simpul yang memiliki debit kebakaran yang disya
 $ec_lang['lpn_ff_required_node_tip']='Debit kebakaran yang disyaratkan pada simpul ini untuk peruntukan lahan yang dilayaninya, dari kode kebakaran atau otoritas pemadam kebakaran yang berlaku. Biarkan kosong untuk menguji simpul terhadap nilai pada kotak Debit kebakaran: analisis.';
 $ec_lang['lpn_ff_residual']='Tekanan sisa yang dipertahankan';
 $ec_lang['lpn_ff_residual_tip']='Tekanan yang harus tetap dipertahankan simpul saat menyalurkan debit kebakaran. AWWA M31 dan NFPA 291 menggunakan 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Pemeriksaan desain (dampak pada sistem)';
 $ec_lang['lpn_ff_design_tip']='Pertanyaan terpisah dari apakah simpul dapat menyalurkan debit tersebut: dengan debit itu diambil di sana, apakah ada simpul lain yang turun di bawah tekanan minimumnya atau pipa mana pun yang melampaui batas kecepatannya? Pemeriksaan ini tidak memerlukan perhitungan tambahan.';
 $ec_lang['lpn_ff_design_off']='Tidak ada';
 $ec_lang['lpn_ff_design_all']='Semua';
 $ec_lang['lpn_ff_design_selected']='Terpilih';
-$ec_lang['lpn_ff_design_no_selection']='Cakupan pemeriksaan desain diatur ke Terpilih, tetapi tidak ada elemen yang dipilih. Pilih elemen atau pilih opsi Semua.';
 $ec_lang['lpn_ff_minpressure']='Tekanan sistem terendah yang diizinkan';
-$ec_lang['lpn_ff_minpressure_tip']='Simpul yang turun di bawah nilai ini saat simpul lain sedang mengambil debit kebakarannya akan dilaporkan sebagai masalah desain.';
 $ec_lang['lpn_ff_maxvelocity']='Kecepatan tertinggi yang diizinkan';
-$ec_lang['lpn_ff_maxvelocity_tip']='Pipa yang mengalir di atas nilai ini saat debit kebakaran sedang diambil akan dilaporkan sebagai masalah desain.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='dan {n} lainnya terdampak';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Simpul yang tidak ditampilkan: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Penghubung yang tidak ditampilkan: {n}.';
-$ec_lang['lpn_ff_design_none']='Dengan debit kebakaran setiap simpul yang diuji diambil bergiliran, tidak ada yang dalam cakupan pemeriksaan desain yang gagal memenuhi batasnya.';
 $ec_lang['lpn_ff_design_off_note']='Dampak pada sisa sistem tidak diperiksa dalam proses ini.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

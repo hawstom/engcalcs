@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='په تلیفون کې';
 $ec_lang['lpn_guide_bx_phone_def']='<p>په 640 px یا کم پلنوالي کې، ځای پر ځای شوی بکس تل د پخپله پټولو ټب دی، او د نقشې پر سر د پینل په توګه پرانیستل کیږي. هیڅ نه ټینګیږي. هغه بکس چې ځای پر ځای شوی نه وي کړکۍ ډکوي.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='له هر جنکشن نه څه پوښتل کیږي';
-$ec_lang['lpn_guide_ff_asks_def']='<p>هر ازمول شوی جنکشن دوه ازموینې ترلاسه کوي، د شبکې په کاپي کې په هغه وخت ګام کې چې په سکرین کې دی او په پرانیستې سناریو کې. لومړی پوښتي چې جنکشن څومره بهاو رسولی شي پداسې حال کې چې پاتې فشار ساتي. بهاو په جنکشن کې ایستل کیږي، او تکراري حلونه یې تنګوي، تر هغه چې چت د 10000 gpm سره برابر وي. جنکشن چې په چت کې هم پاتې فشار ساتي د چت نه ډیر رسول راپور کیږي. دویمه ازموینه، د ډیزاین ازموینه، په جنکشن کې اړین بهاو ایستي او پوښتي چې ایا بل جنکشن په خپله ساحه کې له <strong>اجازه شوی ټیټ ترین سیسټم فشار</strong> نه ښکته کیږي، یا کوم پایپ په خپله ساحه کې له <strong>لوړ ترین سرعت چې اجازه لري</strong> نه پورته چلیږي. د ډیزاین ازموینه نه کیږي کله چې ساحه یې <strong>هیڅ</strong> نه وي.</p><p>هغه جنکشن چې خپله <strong>اړینه اور بهاو</strong> ځانتیا لري د هغې ارزښت په مقابل کې ازمویل کیږي، او هر بل جنکشن په بکس کې ارزښت په مقابل کې.</p>';
 $ec_lang['lpn_guide_ff_result_term']='پایلې لوستل';
 $ec_lang['lpn_guide_ff_marks_term']='حلقې، ودرول، او په یو وخت کې یو شننه';
 $ec_lang['lpn_guide_ff_marks_def']='<p>د چلولو وروسته، د هر ازمول شوي جنکشن دایره د هغې پایلې له مخې په نقشه کې بهرنۍ کرښه لري، او کرښې د کرښې بڼې او رنګ دواړه کې توپیر لري. یوازې هغه جنکشنونه ازمويلو لپاره <strong>ټاکل شوي جنکشنونه</strong> وټاکئ چې په نقشه کې ټاکل شوي؛ هر بل ټاکل شوی شمیرل کیږي او نه ازمویل کیږي. <strong>ودرول</strong> چلول پای ته رسوي او هغه جنکشنونه ساتي چې بشپړ شوي. په یو وخت کې یوازې یو د اور بهاو، مهمیت، او د غوښتنې پیمانه کولو شننې چلیږي.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='هغه جنکشنونه چې انفرادي ا�
 $ec_lang['lpn_ff_required_node_tip']='په دې جنکشن کې د اور بهاو اړتیا د هغې ځمکې کارونې لپاره چې خدمتوي، د پلي کیدونکي اور قانون یا د اور ادارې له مخې. یې خالي پرېږدئ ترڅو جنکشن د اور بهاو: شننه بکس کې د ارزښت پر وړاندې ازمویل شي.';
 $ec_lang['lpn_ff_residual']='پاتې فشار چې وساتل شي';
 $ec_lang['lpn_ff_residual_tip']='هغه فشار چې جنکشن باید لا هم وساتي پداسې حال کې چې اور بهاو وړاندې کوي. AWWA M31 او NFPA 291 20 psi (140 kPa) کاروي.';
-$ec_lang['lpn_ff_design']='ډیزاین چک (پر سیسټم اغیز)';
 $ec_lang['lpn_ff_design_tip']='له دې پوښتنې نه بېله چې آیا جنکشن دا بهاو وړاندې کولی شي: کله چې هلته دا بهاو راایستل کیږي، آیا کوم بل جنکشن له خپل لږ ترلږه فشار نه ټیټیږي یا کوم پایپ د خپل سرعت له حد نه زیاتیږي؟ دا چک هیڅ اضافي محاسبه نه غواړي.';
 $ec_lang['lpn_ff_design_off']='هیڅ';
 $ec_lang['lpn_ff_design_all']='ټول';
 $ec_lang['lpn_ff_design_selected']='ټاکل شوي';
-$ec_lang['lpn_ff_design_no_selection']='د ډیزاین چک ساحه په ټاکل شوي ټاکل شوې ده، خو هیڅ شتمنۍ نه دي ټاکل شوې. په نقشه کې شتمنۍ وټاکئ یا ټول غوره کړئ.';
 $ec_lang['lpn_ff_minpressure']='اجازه شوی ټیټ ترین سیسټم فشار';
-$ec_lang['lpn_ff_minpressure_tip']='یو جنکشن چې له دې نه ټیټ ځي پداسې حال کې چې بل یو خپل اور بهاو راباسي، د ډیزاین ستونزې په توګه راپور کیږي.';
 $ec_lang['lpn_ff_maxvelocity']='لوړ ترین سرعت چې اجازه لري';
-$ec_lang['lpn_ff_maxvelocity_tip']='یو پایپ چې له دې نه پورته چلیږي پداسې حال کې چې اور بهاو راایستل کیږي، د ډیزاین ستونزې په توګه راپور کیږي.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='او {n} نور اغیزمن شوي';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} نور جنکشنونه نه دي ښودل شوي.';
 $ec_lang['lpn_ff_rows_more_links']='نه ښودل شوي تړاوونه: {n}.';
-$ec_lang['lpn_ff_design_none']='کله چې د هر ازمویل شوي جنکشن اور بهاو په نوبت راایستل شو، د ډیزاین چک په ساحه کې هیڅ شی له خپلو حدونو نه ناکام نه شو.';
 $ec_lang['lpn_ff_design_off_note']='پر پاتې سیسټم اغیز پدې محاسبه کې چک شوی نه دی.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

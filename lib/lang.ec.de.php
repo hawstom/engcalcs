@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Auf einem Telefon';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Bei 640 px oder weniger Breite ist ein angedocktes Feld immer eine Registerkarte mit automatischem Ausblenden und öffnet sich als Bereich über der Karte. Nichts wird festgehalten. Ein Feld, das nicht angedockt ist, füllt das Fenster.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Was für jeden Entnahmeknoten geprüft wird';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Jeder getestete Entnahmeknoten erhält zwei Tests, an einer Kopie des Netzes zum Zeitschritt auf dem Bildschirm und im geöffneten Szenario. Der erste fragt, wie viel Durchfluss der Entnahmeknoten liefern kann, während er den Restdruck hält. Am Entnahmeknoten wird ein Durchfluss entnommen, und wiederholte Berechnungen grenzen ihn ein, bis zu einer Obergrenze von 10000 gpm. Ein Entnahmeknoten, der an der Obergrenze noch den Restdruck hält, wird als mehr als die Obergrenze liefernd gemeldet. Der zweite Test, die Systemprüfung, entnimmt am Entnahmeknoten den erforderlichen Durchfluss und fragt, ob ein anderer Entnahmeknoten in ihrem Bereich unter den <strong>niedrigsten zulässigen Systemdruck</strong> fällt oder ein Rohr in ihrem Bereich über der <strong>höchsten zulässigen Geschwindigkeit</strong> läuft. Die Systemprüfung entfällt, wenn ihr Bereich <strong>Keine</strong> ist.</p><p>Ein Entnahmeknoten mit einer eigenen Eigenschaft <strong>Löschwasserbedarf</strong> wird gegen diesen Wert getestet, jeder andere Entnahmeknoten gegen den Wert im Feld.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Die Ergebnisse lesen';
 $ec_lang['lpn_guide_ff_marks_term']='Ringe, Anhalten und jeweils eine Analyse';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Nach einem Lauf wird der Kreis jedes getesteten Entnahmeknotens auf der Karte nach seinem Ergebnis umrandet, und die Umrandungen unterscheiden sich im Strichmuster ebenso wie in der Farbe. Wählen Sie <strong>Ausgewählte Entnahmeknoten</strong>, um nur die auf der Karte ausgewählten Entnahmeknoten zu testen; alles andere, was ausgewählt ist, wird gezählt und nicht getestet. <strong>Anhalten</strong> beendet einen Lauf und behält die bereits fertigen Entnahmeknoten. Von den Analysen Löschwasserprüfung, Kritikalitätsanalyse und Entnahmeskalierung läuft jeweils nur eine.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Entnahmeknoten mit einem individuellen Löschwa
 $ec_lang['lpn_ff_required_node_tip']='Der an diesem Entnahmeknoten erforderliche Löschwasserbedarf für die von ihm versorgte Landnutzung, gemäß der geltenden Feuerschutzvorschrift oder Feuerwehrbehörde. Leer lassen, um den Entnahmeknoten gegen den Wert im Feld Löschwasserprüfung zu testen.';
 $ec_lang['lpn_ff_residual']='Zu haltender Restdruck';
 $ec_lang['lpn_ff_residual_tip']='Der Druck, den der Entnahmeknoten noch halten muss, während er die Löschwassermenge liefert. AWWA M31 und NFPA 291 verwenden 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Systemprüfung (Auswirkung auf das Netz)';
 $ec_lang['lpn_ff_design_tip']='Eine eigene Frage, unabhängig davon, ob der Entnahmeknoten den Durchfluss liefern kann: Fällt bei dieser Entnahme dort irgendein anderer Entnahmeknoten unter seinen Mindestdruck, oder überschreitet ein Rohr seinen Geschwindigkeitsgrenzwert? Diese Prüfung erfordert keine zusätzliche Berechnung.';
 $ec_lang['lpn_ff_design_off']='Keine';
 $ec_lang['lpn_ff_design_all']='Alle';
 $ec_lang['lpn_ff_design_selected']='Ausgewählte';
-$ec_lang['lpn_ff_design_no_selection']='Der Umfang der Systemprüfung ist auf Ausgewählte eingestellt, aber es sind keine Anlagen ausgewählt. Wählen Sie Anlagen auf der Karte aus oder wählen Sie Alle.';
 $ec_lang['lpn_ff_minpressure']='Niedrigster zulässiger Systemdruck';
-$ec_lang['lpn_ff_minpressure_tip']='Ein Entnahmeknoten, der unter diesen Wert fällt, während ein anderer seine Löschwassermenge liefert, wird als Systemproblem gemeldet.';
 $ec_lang['lpn_ff_maxvelocity']='Höchste zulässige Geschwindigkeit';
-$ec_lang['lpn_ff_maxvelocity_tip']='Ein Rohr, das oberhalb dieses Werts läuft, während eine Löschwassermenge entnommen wird, wird als Systemproblem gemeldet.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='und {n} weitere betroffen';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} weitere Entnahmeknoten werden nicht angezeigt.';
 $ec_lang['lpn_ff_rows_more_links']='Nicht angezeigte Verbindungen: {n}.';
-$ec_lang['lpn_ff_design_none']='Während die Löschwassermenge jedes geprüften Entnahmeknotens der Reihe nach entnommen wurde, hat im Umfang der Systemprüfung nichts seine Grenzwerte verletzt.';
 $ec_lang['lpn_ff_design_off_note']='Die Auswirkung auf das übrige Netz wurde in diesem Lauf nicht geprüft.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

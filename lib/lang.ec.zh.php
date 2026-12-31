@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='在手机上';
 $ec_lang['lpn_guide_bx_phone_def']='<p>宽度为 640 px 或更窄时，停靠的框始终是自动隐藏选项卡，并以覆盖在地图上的面板形式打开。没有任何框被固定。未停靠的框铺满窗口。</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='对每个节点提出什么要求';
-$ec_lang['lpn_guide_ff_asks_def']='<p>每个被测试的节点要经过两项测试，在管网的副本上，按屏幕上的时间步并在打开的方案中进行。第一项测试问：节点在维持余压的同时能输出多少流量。在节点处抽取一个流量，并反复求解来缩小范围，上限为 10000 gpm。在上限处仍能维持余压的节点，报告为输出流量超过上限。第二项测试即设计校核，在节点处抽取所需流量，并检查其范围内是否有其他节点低于“<strong>系统允许的最低压力</strong>”，或其范围内是否有管道的流速高于“<strong>允许的最高流速</strong>”。当范围为“<strong>无</strong>”时，不进行设计校核。</p><p>具有自己“<strong>所需消防流量</strong>”属性的节点，按该值测试；其他每个节点则按框中的值测试。</p>';
 $ec_lang['lpn_guide_ff_result_term']='阅读结果';
 $ec_lang['lpn_guide_ff_marks_term']='圆环、停止，以及一次只做一项分析';
 $ec_lang['lpn_guide_ff_marks_def']='<p>运行之后，每个被测试节点的圆圈会按其结果在地图上勾出轮廓，轮廓除颜色外，虚线样式也不相同。选择“<strong>所选节点</strong>”只测试在地图上选中的节点；所选的其他任何内容会被计数，但不被测试。“<strong>停止</strong>”结束运行，并保留已经完成的节点。消防流量、关键性和需水量缩放三项分析一次只能运行一项。</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='有单独所需消防流量的节点将改按�
 $ec_lang['lpn_ff_required_node_tip']='该特定节点根据其所服务用地性质，按您的消防规范或消防部门要求所需的消防流量。留空则按“消防流量分析”框中的数值对该节点进行测试。';
 $ec_lang['lpn_ff_residual']='需维持的余压';
 $ec_lang['lpn_ff_residual_tip']='节点在提供消防流量的同时必须维持的压力。AWWA M31 和 NFPA 291 采用 20 psi（140 kPa）。';
-$ec_lang['lpn_ff_design']='设计校核（对系统的影响）';
 $ec_lang['lpn_ff_design_tip']='这是一个独立的问题：在该处抽取该流量后，是否有其他节点的压力低于最小压力，或有管道的流速超过流速限值？此校核不需要额外计算。';
 $ec_lang['lpn_ff_design_off']='无';
 $ec_lang['lpn_ff_design_all']='全部';
 $ec_lang['lpn_ff_design_selected']='所选';
-$ec_lang['lpn_ff_design_no_selection']='设计校核范围已设置为“所选”，但目前未选中任何元件。请在地图上选中元件，或选择“全部”。';
 $ec_lang['lpn_ff_minpressure']='系统允许的最低压力';
-$ec_lang['lpn_ff_minpressure_tip']='当某个节点正在抽取其消防流量时，若其他节点的压力低于此值，则报告为设计问题。';
 $ec_lang['lpn_ff_maxvelocity']='允许的最高流速';
-$ec_lang['lpn_ff_maxvelocity_tip']='当抽取消防流量时，若某条管道的流速超过此值，则报告为设计问题。';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='另有 {n} 个受影响';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='还有 {n} 个节点未显示。';
 $ec_lang['lpn_ff_rows_more_links']='还有 {n} 条连接线未显示。';
-$ec_lang['lpn_ff_design_none']='依次抽取各受测节点的消防流量时，设计校核范围内没有任何部位超出限值。';
 $ec_lang['lpn_ff_design_off_note']='本次运行未检查对系统其他部位的影响。';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

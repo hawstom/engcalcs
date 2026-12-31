@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='በስልክ ላይ';
 $ec_lang['lpn_guide_bx_phone_def']='<p>በ640 px ወይም ከዚያ ባነሰ ስፋት፣ የተተከለ ሳጥን ሁልጊዜ በራስ-ሰር የሚደበቅ ትር ነው፣ በካርታው ላይም እንደ ፓነል ይከፈታል። ምንም አይቆለፍም። ያልተተከለ ሳጥን መስኮቱን ይሞላል።</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='ከእያንዳንዱ መገናኛ የሚጠየቀው';
-$ec_lang['lpn_guide_ff_asks_def']='<p>እያንዳንዱ የተፈተነ መገናኛ ሁለት ፈተናዎች ያገኛል፣ በማያ ገጹ ላይ ባለው የጊዜ ደረጃ እና በተከፈተው ሁኔታ ውስጥ በመረቡ ቅጂ ላይ። የመጀመሪያው ቀሪ ግፊቱን እየያዘ መገናኛው ምን ያህል ፍሰት ማድረስ እንደሚችል ይጠይቃል። በመገናኛው ላይ ፍሰት ይወሰዳል፣ ተደጋጋሚ መፍትሄዎችም ከ10000 gpm ጣሪያ ድረስ ያጠባሉታል። በጣሪያው ላይም ቀሪ ግፊቱን የሚይዝ መገናኛ ከጣሪያው በላይ እንደሚያደርስ ሪፖርት ይደረጋል። ሁለተኛው ፈተና፣ የንድፍ ማረጋገጫ፣ በመገናኛው ላይ የሚያስፈልገውን ፍሰት ይወስዳል፣ በስፋቱ ውስጥ ያለ ሌላ መገናኛ ከ<strong>የሚፈቀድ ዝቅተኛ የስርዓት ግፊት</strong> በታች ይወድቃል ወይም በስፋቱ ውስጥ ያለ ቧንቧ ከ<strong>የሚፈቀድ ከፍተኛ ፍጥነት</strong> በላይ ይሮጣል ወይ ብሎም ይጠይቃል። ስፋቱ <strong>ምንም</strong> ሲሆን የንድፍ ማረጋገጫ አይደረግም።</p><p>የራሱ <strong>የሚያስፈልግ የእሳት ፍሰት</strong> ንብረት ያለው መገናኛ በዚያ ዋጋ ይፈተናል፣ ሌሎቹ መገናኛዎች ሁሉ በሳጥኑ ውስጥ ባለው ዋጋ።</p>';
 $ec_lang['lpn_guide_ff_result_term']='ውጤቶቹን ማንበብ';
 $ec_lang['lpn_guide_ff_marks_term']='ቀለበቶች፣ አቁም እና በአንድ ጊዜ አንድ ትንተና';
 $ec_lang['lpn_guide_ff_marks_def']='<p>ከሩጫ በኋላ፣ የእያንዳንዱ የተፈተነ መገናኛ ክብ በውጤቱ መሠረት በካርታው ላይ ይከበባል፣ ከበቦቹም በቀለም ብቻ ሳይሆን በመስመር ዘይቤም ይለያያሉ። በካርታው ላይ የተመረጡትን መገናኛዎች ብቻ ለመፈተን <strong>የተመረጡ መገናኛዎች</strong>ን ይምረጡ፤ የተመረጠ ሌላ ማንኛውም ነገር ይቆጠራል እና አይፈተንም። <strong>አቁም</strong> ሩጫን ያቆማል እና ቀድሞ የተጠናቀቁትን መገናኛዎች ይይዛል። ከእሳት ፍሰት፣ ወሳኝነት እና የፍላጎት ማመጣጠኛ ትንተናዎች አንዱ ብቻ በአንድ ጊዜ ይሮጣል።</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='የራሳቸው የሚያስፈልግ የእሳ
 $ec_lang['lpn_ff_required_node_tip']='ለሚያገለግለው የመሬት አጠቃቀም በዚህ መገናኛ ላይ የሚያስፈልገው የእሳት ፍሰት፣ ከሚመለከተው የእሳት ደንብ ወይም የእሳት ባለስልጣን። መገናኛውን በእሳት ፍሰት ትንተና ሳጥን ውስጥ ካለው ዋጋ ጋር ለመፈተን ባዶ ይተዉት።';
 $ec_lang['lpn_ff_residual']='የሚያዝ ቀሪ ግፊት';
 $ec_lang['lpn_ff_residual_tip']='የእሳት ፍሰቱን እያደረሰ መገናኛው አሁንም መያዝ ያለበት ግፊት። AWWA M31 እና NFPA 291 20 psi (140 kPa) ይጠቀማሉ።';
-$ec_lang['lpn_ff_design']='የንድፍ ምርመራ (በስርዓቱ ላይ ያለው ተጽዕኖ)';
 $ec_lang['lpn_ff_design_tip']='መገናኛው ፍሰቱን ማድረስ ይችል እንደሆነ ከሚለው የተለየ ጥያቄ፦ ያ ፍሰት እዚያ ሲሳብ፣ ሌላ መገናኛ ከዝቅተኛ ግፊቱ በታች ይወርዳል ወይስ ማንኛውም ቧንቧ የፍጥነት ገደቡን ያልፋል? ይህ ምርመራ ምንም ተጨማሪ ስሌት አይጠይቅም።';
 $ec_lang['lpn_ff_design_off']='ምንም';
 $ec_lang['lpn_ff_design_all']='ሁሉም';
 $ec_lang['lpn_ff_design_selected']='የተመረጡት';
-$ec_lang['lpn_ff_design_no_selection']='የንድፍ ምርመራው ወሰን ወደ የተመረጡት ተቀናብሯል፣ ነገር ግን ምንም ንብረት አልተመረጠም። በካርታው ላይ ንብረቶችን ይምረጡ ወይም ሁሉም ይምረጡ።';
 $ec_lang['lpn_ff_minpressure']='የሚፈቀድ ዝቅተኛ የስርዓት ግፊት';
-$ec_lang['lpn_ff_minpressure_tip']='ሌላ መገናኛ የእሳት ፍሰቱን እየሳበ ሳለ ከዚህ በታች የሚወርድ መገናኛ እንደ ንድፍ ችግር ይነገራል።';
 $ec_lang['lpn_ff_maxvelocity']='የሚፈቀድ ከፍተኛ ፍጥነት';
-$ec_lang['lpn_ff_maxvelocity_tip']='የእሳት ፍሰት እየተሳበ ከዚህ በላይ የሚሮጥ ቧንቧ እንደ ንድፍ ችግር ይነገራል።';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='እና {n} ተጨማሪ የተነኩ';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} ተጨማሪ መገናኛዎች አልታዩም።';
 $ec_lang['lpn_ff_rows_more_links']='ያልታዩ አገናኞች፦ {n}።';
-$ec_lang['lpn_ff_design_none']='የእያንዳንዱ የተፈተነ መገናኛ የእሳት ፍሰት በተራ ሲሳብ፣ በንድፍ ምርመራው ወሰን ውስጥ ከገደቡ ያለፈ ምንም ነገር የለም።';
 $ec_lang['lpn_ff_design_off_note']='በዚህ ሩጫ ላይ በስርዓቱ ቀሪ ክፍል ላይ ያለው ተጽዕኖ አልተፈተነም።';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

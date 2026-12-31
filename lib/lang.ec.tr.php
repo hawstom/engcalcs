@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='Bir telefonda';
 $ec_lang['lpn_guide_bx_phone_def']='<p>640 px veya daha darda yerleştirilmiş bir kutu her zaman bir otomatik gizle sekmesidir ve haritanın üzerinde bir panel olarak açılır. Hiçbir şey sabitlenmez. Yerleştirilmemiş bir kutu pencereyi doldurur.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Her düğümden ne istenir';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Sınanan her düğüm, şebekenin ekrandaki zaman adımında ve açık senaryodaki bir kopyası üzerinde iki sınav alır. Birincisi, düğümün kalıntı basıncı korurken ne kadar debi verebileceğini sorar. Düğümden bir debi çekilir ve tekrarlanan çözümler onu daraltır; üst sınır 10000 gpm\'e eşittir. Üst sınırda hâlâ kalıntı basıncı koruyan bir düğüm, üst sınırdan fazlasını verdiği şeklinde bildirilir. İkinci sınav, tasarım denetimi, düğümden gereken debiyi çeker ve kapsamındaki başka bir düğümün <strong>İzin verilen en düşük sistem basıncının</strong> altına düşüp düşmediğini ya da kapsamındaki herhangi bir borunun <strong>İzin verilen en yüksek hızın</strong> üstünde çalışıp çalışmadığını sorar. Kapsamı <strong>Yok</strong> olduğunda tasarım denetimi yapılmaz.</p><p>Kendi <strong>Gereken yangın debisi</strong> özelliği olan bir düğüm bu değere göre, diğer her düğüm ise kutudaki değere göre sınanır.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Sonuçları okuma';
 $ec_lang['lpn_guide_ff_marks_term']='Halkalar, Durdur ve aynı anda tek bir analiz';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Bir çalıştırmadan sonra, sınanan her düğümün çemberi haritada sonucuna göre dış çizgiyle çevrilir ve çizgiler renkte olduğu kadar kesik deseninde de farklıdır. Yalnızca haritada seçili düğümleri sınamak için <strong>Seçili düğümler</strong>\'i seçin; seçili olan başka her şey sayılır ve sınanmaz. <strong>Durdur</strong> bir çalıştırmayı bitirir ve tamamlanmış düğümleri korur. Yangın debisi, kritiklik ve talep ölçekleme analizlerinden yalnızca biri aynı anda çalışır.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Kendi gereken yangın debisini taşıyan düğ�
 $ec_lang['lpn_ff_required_node_tip']='Bu düğümün hizmet ettiği arazi kullanımı için yangın yönetmeliğinizin veya itfaiye teşkilatınızın istediği yangın debisi. Boş bırakırsanız düğüm, Yangın debisi analizi kutusundaki sayıya karşı sınanır.';
 $ec_lang['lpn_ff_residual']='Korunacak kalıntı basınç';
 $ec_lang['lpn_ff_residual_tip']='Düğümün, yangın debisini sağlarken hâlâ koruması gereken basınç. AWWA M31 ve NFPA 291, 20 psi (140 kPa) kullanır.';
-$ec_lang['lpn_ff_design']='Tasarım kontrolü (sistem üzerindeki etki)';
 $ec_lang['lpn_ff_design_tip']='Düğümün debiyi sağlayıp sağlayamayacağından ayrı bir soru: orada o debi çekilirken başka bir şey asgari basıncının altına düşer mi veya hız sınırını aşar mı? Bunu kontrol etmeyi seçmek ek bir hesaplamaya mal olmaz.';
 $ec_lang['lpn_ff_design_off']='Yok';
 $ec_lang['lpn_ff_design_all']='Tümü';
 $ec_lang['lpn_ff_design_selected']='Seçili';
-$ec_lang['lpn_ff_design_no_selection']='Tasarım kontrolü Seçili olarak ayarlı, ama hiçbir öğe seçili değil. Öğeleri seçin veya Tümü seçeneğini seçin.';
 $ec_lang['lpn_ff_minpressure']='İzin verilen en düşük sistem basıncı';
-$ec_lang['lpn_ff_minpressure_tip']='Başka bir düğüm yangın debisini çekerken bunun altına düşen bir düğüm, tasarım sorunu olarak bildirilir.';
 $ec_lang['lpn_ff_maxvelocity']='İzin verilen en yüksek hız';
-$ec_lang['lpn_ff_maxvelocity_tip']='Bir yangın debisi çekilirken bunun üzerinde çalışan bir boru, tasarım sorunu olarak bildirilir.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='ve {n} tane daha etkilendi';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='{n} düğüm daha gösterilmiyor.';
 $ec_lang['lpn_ff_rows_more_links']='{n} hat daha gösterilmiyor.';
-$ec_lang['lpn_ff_design_none']='Sınanan her düğümün yangın debisi sırayla çekildiğinde, tasarım kontrolü kapsamındaki hiçbir şey sınırlarını aşmadı.';
 $ec_lang['lpn_ff_design_off_note']='Bu çalışmada sistemin geri kalanı üzerindeki etki kontrol edilmedi.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

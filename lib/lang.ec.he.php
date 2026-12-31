@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='בטלפון';
 $ec_lang['lpn_guide_bx_phone_def']='<p>ברוחב של 640 px או פחות, תיבה עגונה היא תמיד לשונית הסתרה אוטומטית, והיא נפתחת כלוח מעל המפה. שום דבר אינו מוצמד. תיבה שאינה עגונה ממלאת את החלון.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='מה נשאל לגבי כל צומת';
-$ec_lang['lpn_guide_ff_asks_def']='<p>כל צומת שנבדק מקבל שתי בדיקות, על עותק של הרשת בצעד הזמן שעל המסך ובתרחיש הפתוח. הראשונה שואלת כמה ספיקה הצומת יכול לספק תוך שהוא שומר על הלחץ השארי. ספיקה נמשכת בצומת, ופתרונות חוזרים מצמצמים אותה, עד תקרה השווה ל-10000 gpm. צומת ששומר עדיין על הלחץ השארי בתקרה מדווח כמספק יותר מהתקרה. הבדיקה השנייה, בדיקת התכן, מושכת את הספיקה הנדרשת בצומת ושואלת אם צומת אחר בתחום שלו יורד מתחת לערך <strong>הלחץ הנמוך ביותר המותר במערכת</strong>, או אם צינור בתחום שלו פועל מעל <strong>המהירות הגבוהה ביותר המותרת</strong>. בדיקת התכן אינה נעשית כשהתחום שלה הוא <strong>ללא</strong>.</p><p>צומת עם מאפיין <strong>ספיקת כיבוי אש נדרשת</strong> משלו נבדק מול הערך הזה, וכל צומת אחר מול הערך שבתיבה.</p>';
 $ec_lang['lpn_guide_ff_result_term']='קריאת התוצאות';
 $ec_lang['lpn_guide_ff_marks_term']='טבעות, עצירה וניתוח אחד בכל פעם';
 $ec_lang['lpn_guide_ff_marks_def']='<p>לאחר הרצה, העיגול של כל צומת שנבדק מוקף במפה לפי התוצאה שלו, וקווי המתאר נבדלים בדגם הקו ולא רק בצבע. בחרו <strong>צמתי החיבור שנבחרו</strong> כדי לבדוק רק את הצמתים שנבחרו במפה; כל דבר אחר שנבחר נספר ואינו נבדק. <strong>עצירה</strong> מסיימת הרצה ושומרת את הצמתים שכבר הסתיימו. רק אחד מניתוח ספיקת כיבוי האש, ניתוח הקריטיות וקנה המידה לדרישות רץ בכל פעם.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='צמתים שיש להם ספיקת כיבוי 
 $ec_lang['lpn_ff_required_node_tip']='ספיקת כיבוי האש הנדרשת בצומת זה לשימוש הקרקע שהוא משרת, לפי קוד הכיבוי הרלוונטי או רשות הכיבוי. השאירו ריק כדי לבדוק את הצומת מול הערך בתיבה "כיבוי אש: ניתוח ספיקה".';
 $ec_lang['lpn_ff_residual']='לחץ שארי לשמירה';
 $ec_lang['lpn_ff_residual_tip']='הלחץ שהצומת חייב עדיין להחזיק בעוד הוא מספק את ספיקת כיבוי האש. AWWA M31 ו-NFPA 291 משתמשים ב-20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='בדיקת תכן (השפעה על המערכת)';
 $ec_lang['lpn_ff_design_tip']='שאלה נפרדת מהשאלה אם הצומת יכול לספק את הספיקה: כשהספיקה הזו נשאבת שם, האם צומת אחר יורד מתחת ללחץ המזערי שלו או צינור כלשהו חורג ממגבלת המהירות שלו? בדיקה זו אינה דורשת חישוב נוסף.';
 $ec_lang['lpn_ff_design_off']='ללא';
 $ec_lang['lpn_ff_design_all']='הכול';
 $ec_lang['lpn_ff_design_selected']='הנבחרים';
-$ec_lang['lpn_ff_design_no_selection']='היקף בדיקת התכן מוגדר לנבחרים, אך לא נבחרו נכסים. בחרו נכסים על המפה או בחרו באפשרות כולם.';
 $ec_lang['lpn_ff_minpressure']='הלחץ הנמוך ביותר המותר במערכת';
-$ec_lang['lpn_ff_minpressure_tip']='צומת שיורד מתחת לזה בעוד צומת אחר שואב את ספיקת כיבוי האש שלו מדווח כבעיית תכן.';
 $ec_lang['lpn_ff_maxvelocity']='המהירות הגבוהה ביותר המותרת';
-$ec_lang['lpn_ff_maxvelocity_tip']='צינור הפועל מעל זה בעוד ספיקת כיבוי אש נשאבת מדווח כבעיית תכן.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='ועוד {n} מושפעים';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='עוד {n} צמתים אינם מוצגים.';
 $ec_lang['lpn_ff_rows_more_links']='עוד {n} קישורים אינם מוצגים.';
-$ec_lang['lpn_ff_design_none']='כאשר ספיקת כיבוי האש של כל צומת שנבדק נשאבת בתורה, אף נכס בהיקף בדיקת התכן לא חרג ממגבלותיו.';
 $ec_lang['lpn_ff_design_off_note']='ההשפעה על שאר המערכת לא נבדקה בהרצה זו.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

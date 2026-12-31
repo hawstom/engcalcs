@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='فون پر';
 $ec_lang['lpn_guide_bx_phone_def']='<p>640 px یا اس سے تنگ پر، ڈاک شدہ باکس ہمیشہ ایک خودکار چھپنے والا ٹیب ہوتا ہے، اور وہ نقشے کے اوپر ایک پینل کے طور پر کھلتا ہے۔ کچھ بھی جما کر نہیں رکھا جاتا۔ جو باکس ڈاک نہ ہو وہ ونڈو بھر دیتا ہے۔</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='ہر جنکشن سے کیا پوچھا جاتا ہے';
-$ec_lang['lpn_guide_ff_asks_def']='<p>ہر آزمائے گئے جنکشن کے دو ٹیسٹ ہوتے ہیں، نیٹ ورک کی ایک کاپی پر، اسکرین پر دکھائے گئے ٹائم اسٹیپ پر اور کھلے ہوئے منظرنامے میں۔ پہلا پوچھتا ہے کہ جنکشن بقایا دباؤ برقرار رکھتے ہوئے کتنا بہاؤ دے سکتا ہے۔ جنکشن پر ایک بہاؤ نکالا جاتا ہے، اور بار بار حل اسے تنگ کرتے ہیں، 10000 gpm کے برابر بالائی حد تک۔ جو جنکشن بالائی حد پر بھی بقایا دباؤ برقرار رکھے اسے بالائی حد سے زیادہ بہاؤ دینے والا رپورٹ کیا جاتا ہے۔ دوسرا ٹیسٹ، ڈیزائن کی جانچ، جنکشن پر درکار بہاؤ نکالتا ہے اور پوچھتا ہے کہ کیا اس کی حد میں کوئی دوسرا جنکشن <strong>نظام میں اجازت شدہ کم ترین دباؤ</strong> سے نیچے آتا ہے، یا اس کی حد میں کوئی پائپ <strong>اجازت شدہ زیادہ سے زیادہ رفتار</strong> سے اوپر چلتا ہے۔ جب اس کی حد <strong>کوئی نہیں</strong> ہو تو ڈیزائن کی جانچ نہیں کی جاتی۔</p><p>جس جنکشن کی اپنی <strong>درکار فائر فلو</strong> خاصیت ہو اسے اسی قدر کے مقابل آزمایا جاتا ہے، اور ہر دوسرے جنکشن کو باکس کی قدر کے مقابل۔</p>';
 $ec_lang['lpn_guide_ff_result_term']='نتائج پڑھنا';
 $ec_lang['lpn_guide_ff_marks_term']='حلقے، روکیں، اور ایک وقت میں ایک تجزیہ';
 $ec_lang['lpn_guide_ff_marks_def']='<p>رن کے بعد، ہر آزمائے گئے جنکشن کے دائرے کا خاکہ نقشے پر اس کے نتیجے کے مطابق بنتا ہے، اور خاکے رنگ کے ساتھ ڈیش کے نمونے میں بھی مختلف ہوتے ہیں۔ صرف نقشے پر منتخب جنکشنز کو آزمانے کے لیے <strong>منتخب جنکشنز</strong> چنیں؛ جو کچھ اور منتخب ہو اسے گنا جاتا ہے اور آزمایا نہیں جاتا۔ <strong>روکیں</strong> رن ختم کرتا ہے اور مکمل ہو چکے جنکشنز کو رکھتا ہے۔ فائر فلو، نازکی، اور اسکیلنگ طلب کے تجزیوں میں سے ایک وقت میں صرف ایک چلتا ہے۔</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='جو جنکشنز اپنا درکار فائر 
 $ec_lang['lpn_ff_required_node_tip']='اس جنکشن پر درکار فائر فلو، اس زمین کے استعمال کے لیے جس کی یہ خدمت کرتا ہے، قابل اطلاق فائر کوڈ یا فائر اتھارٹی کے مطابق۔ جنکشن کو فائر فلو تجزیہ خانے کی قدر کے مقابل جانچنے کے لیے اسے خالی چھوڑیں۔';
 $ec_lang['lpn_ff_residual']='برقرار رکھنے کے لیے بقایا دباؤ';
 $ec_lang['lpn_ff_residual_tip']='فائر فلو دیتے ہوئے جنکشن کو جو دباؤ برقرار رکھنا چاہیے۔ AWWA M31 اور NFPA 291 میں 20 psi (140 kPa) استعمال ہوتا ہے۔';
-$ec_lang['lpn_ff_design']='ڈیزائن جانچ (نظام پر اثر)';
 $ec_lang['lpn_ff_design_tip']='جنکشن بہاؤ دے سکتا ہے یا نہیں، اس سے الگ ایک سوال: وہاں وہ بہاؤ کھینچنے پر کیا کوئی اور جنکشن اپنے کم از کم دباؤ سے نیچے گرتا ہے یا کوئی پائپ اپنی رفتار کی حد سے بڑھتا ہے؟ اس جانچ کے لیے کوئی اضافی حساب درکار نہیں۔';
 $ec_lang['lpn_ff_design_off']='کوئی نہیں';
 $ec_lang['lpn_ff_design_all']='سب';
 $ec_lang['lpn_ff_design_selected']='منتخب';
-$ec_lang['lpn_ff_design_no_selection']='ڈیزائن جانچ کا دائرہ منتخب پر مقرر ہے، لیکن کوئی عنصر منتخب نہیں۔ نقشے پر عناصر منتخب کریں یا سب چنیں۔';
 $ec_lang['lpn_ff_minpressure']='نظام میں اجازت شدہ کم ترین دباؤ';
-$ec_lang['lpn_ff_minpressure_tip']='جو جنکشن اس سے نیچے گر جائے جب کوئی دوسرا اپنا فائر فلو کھینچ رہا ہو، اسے ڈیزائن مسئلے کے طور پر رپورٹ کیا جاتا ہے۔';
 $ec_lang['lpn_ff_maxvelocity']='اجازت شدہ زیادہ سے زیادہ رفتار';
-$ec_lang['lpn_ff_maxvelocity_tip']='جو پائپ فائر فلو کھینچے جانے کے دوران اس سے اوپر چلے، اسے ڈیزائن مسئلے کے طور پر رپورٹ کیا جاتا ہے۔';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='اور {n} مزید متاثر';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='نہ دکھائے گئے جنکشنز: {n}۔';
 $ec_lang['lpn_ff_rows_more_links']='نہ دکھائے گئے لنکس: {n}۔';
-$ec_lang['lpn_ff_design_none']='ہر جانچے گئے جنکشن کا فائر فلو باری باری کھینچنے پر، ڈیزائن جانچ کے دائرے میں کوئی چیز اپنی حدوں میں ناکام نہیں ہوئی۔';
 $ec_lang['lpn_ff_design_off_note']='اس رن میں باقی نظام پر اثر نہیں جانچا گیا۔';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

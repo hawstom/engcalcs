@@ -115,6 +115,12 @@ async function main() {
 		ok('there is no line about the run under the table, Runs being a column', !shape.notes.some((p) => /solved the whole network/.test(p)), shape.notes.join(' | ').slice(0, 200));
 		const arias = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report thead tr:nth-child(2) th .lpn-ff-sortarrow')).map((b) => b.getAttribute('aria-label')));
 		ok('the sixteen sort buttons have distinct names, the two How many others fail? told apart by their neighbours', arias.length === 16 && new Set(arias).size === 16 && /Lowest system pressure/.test(arias[8]) && /Highest system velocity/.test(arias[11]), arias.slice(8, 12).join(' | '));
+		const nf = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).map((tr) => [tr.children[0].textContent.trim(), tr.children[3].textContent.trim(), tr.children[12].textContent.trim()]));
+		const geq = nf.filter((x) => x[2].indexOf('\u2265') === 0);
+		ok('where nothing fails up to the junction\'s own available flow the cell reads \u2265 and that flow, never a dash', geq.length > 0 && geq.every((x) => x[2] === '\u2265 ' + x[1]) && nf.every((x) => x[2] !== '\u2013' || x[1] === '\u2013' || /Static failed/.test(x[1])), JSON.stringify(geq.slice(0, 3)));
+		console.log('   first \u2265 rows: ' + JSON.stringify(geq.slice(0, 4)));
+		const nfIdx = nf.findIndex((x) => x[0].replace(/^\D*/, '') === '139');
+		console.log('   N139 Highest flow with no system failures: ' + JSON.stringify(nf[nfIdx]));
 		const verdict = await P.evaluate(() => { const c = document.querySelector('#lpn_ff_report tbody tr td:nth-child(6)'); return [c.textContent.trim(), (c.querySelector('[title]') || c).title]; });
 		ok('the verdict leads with a mark and the whole cell is the tip target', /^[\u2713\u26A0] /.test(verdict[0]) && verdict[1].length > 20, JSON.stringify(verdict));
 		const rowOf = (id) => P.evaluate((i) => { const r = Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).find((tr) => tr.firstElementChild.textContent.trim().replace(/^\D*/, '') === i); return r ? Array.from(r.children).map((c) => c.textContent.trim()) : null; }, id);

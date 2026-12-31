@@ -333,6 +333,9 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	ok('the Highest flow with no system failures heading carries its tip, which never says Available flow',
 		limTh && /largest flow drawn at the test junction/.test(PC.lpn_ff_col_nofail_tip) && !/available flow/i.test(PC.lpn_ff_col_nofail_tip),
 		limTh ? 'found' : 'no element carries it');
+	// Tom, 2026-12-29: "Design" for a system check "makes no sense to me". Only his own heading, Design limit, keeps the word.
+	const designWords = Object.keys(PC).filter((k) => /^lpn_(ff|guide_ff)_/.test(k) && typeof PC[k] === 'string' && /design (check|issue)/i.test(PC[k]));
+	ok('no fire flow string calls the system check a design check or a design issue', designWords.length === 0, designWords.join(', '));
 	ok('the summary counts the two failure modes and the clean junctions',
 		SUMMARY_RE.test(report));
 	ok('the ISO credit limit is said behind the box\'s `?`, in this project\'s flow unit, and not in the report',

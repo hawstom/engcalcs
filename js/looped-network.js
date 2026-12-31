@@ -87605,7 +87605,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				['all', pc.lpn_ff_design_all || 'All'],
 				['selected', pc.lpn_ff_design_selected || 'Selected']
 			], ffDesignScope(ask.design));
-			ffRow(host, pc.lpn_ff_design || 'Design check (effect on system)', pc.lpn_ff_design_tip,
+			ffRow(host, pc.lpn_ff_design || 'System effect check', pc.lpn_ff_design_tip,
 				boxes.design, '');
 
 			boxes.minPressure = ffInput(ask.minPressure);
@@ -87793,14 +87793,15 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// **THE HIGHEST FLOW WITH NO SYSTEM FAILURES** (Tom, 2026-12-29). Filled only when another junction falls under the lowest
 	// system pressure allowed, or a pipe runs over the highest velocity allowed, below the flow this junction can deliver at its
 	// minimum pressure; `rec.limit` and `rec.limitChecked` come from js/lpn-fireflow.js. The element that fails first is not
-	// named: his layout has the flow alone. A dash says the question was asked and nothing fails.
+	// named: his layout has the flow alone. A ≥ and the available flow say the question was asked and nothing failed up to it.
 	function ffNoFailCell(row, rec) {
 		var pc = EngCalcs.pageConfig || {}, C = EngCalcs.lpnFireFlowCodes || {};
 		if (!rec.limitChecked) {
 			ffCell(row, rec.code === C.BELOW_AT_REST ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked'));
 			return;
 		}
-		ffCell(row, rec.limit ? ffQty(rec.limit.flow, 'lpn_u_flow') : FF_DASH);
+		// nothing failed up to the flow this junction can deliver at its minimum pressure: said as that flow with a ≥, never a dash that reads as no data
+		ffCell(row, rec.limit ? ffQty(rec.limit.flow, 'lpn_u_flow') : (rec.available === undefined ? FF_DASH : (rec.atLeast ? '' : '≥ ') + ffAvailableText(rec)));
 	}
 	// **EVERY ID IN THE FIRE-FLOW TABLE GOES TO ITS ELEMENT** -- the same go-to as a Find result or
 	// a Tables pin (findGoTo(), which never replaces a selection being built). A button dressed as
@@ -87865,7 +87866,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'sysVel': return ef && ef.fast ? ef.fast.velocity : undefined;
 		case 'sysVelId': return ef && ef.fast ? ef.fast.id : undefined;
 		case 'sysVelN': return ef && ef.links.length ? ef.links.length : undefined;
-		case 'noFail': return rec.limit ? rec.limit.flow : undefined;
+		case 'noFail': return rec.limit ? rec.limit.flow : (rec.limitChecked && typeof rec.available === 'number' ? rec.available : undefined);
 		case 'limit': return ef ? ffLimitText(rec) : undefined;
 		case 'runs': return rec.solves;
 		case 'modes': return ffModesText(rec);
@@ -88093,7 +88094,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			});
 			if (!anyEffect) {
 				ffEl('p', 'lpn-ff-note', pc.lpn_ff_design_none ||
-					'With each tested junction’s fire flow drawn in turn, nothing in the design check scope failed its limits.', host);
+					'With each tested junction’s fire flow drawn in turn, nothing in the system effect check scope failed its limits.', host);
 			}
 			// what no fire is counted against, said once, each with its reading with no fire and the step it was read at (Tom, 2026-12-21)
 			var restT = set.at && typeof set.at.t === 'number' ? set.at.t : (typeof fireFlowRunT === 'number' ? fireFlowRunT : null),
@@ -88136,7 +88137,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			[pc.lpn_ff_col_sysvel || 'Highest system velocity', pc.lpn_ff_col_sysvel_tip || 'The highest velocity in any pipe with the Required fire flow drawn at the test junction. A pipe already above the Highest velocity allowed with no fire flow drawn is left out.', true, null, null, gSys],
 			[pc.lpn_ff_col_sysvel_at || 'At which pipe', pc.lpn_ff_col_sysvel_at_tip || 'The pipe that has the Highest system velocity.', true, null, null, gSys],
 			[pc.lpn_ff_col_others_fail || 'How many others fail?', pc.lpn_ff_col_sysvel_fail_tip || 'The number of pipes that run above the Highest velocity allowed with the Required fire flow drawn at the test junction. A pipe already above it with no fire flow drawn is not counted.', true, null, null, gSys, pc.lpn_ff_col_sysvel || 'Highest system velocity'],
-			[pc.lpn_ff_col_nofail || 'Highest flow with no system failures', pc.lpn_ff_col_nofail_tip || 'The largest flow drawn at the test junction before any other junction falls below the Lowest system pressure allowed or any pipe runs above the Highest velocity allowed. A dash means nothing fails at any flow the test junction can deliver while it holds the Minimum acceptable pressure.', true, null, null, gSum],
+			[pc.lpn_ff_col_nofail || 'Highest flow with no system failures', pc.lpn_ff_col_nofail_tip || 'The largest flow drawn at the test junction before any other junction falls below the Lowest system pressure allowed or any pipe runs above the Highest velocity allowed. A value with ≥ means no other junction or pipe failed at any flow up to the flow the test junction can deliver while it holds the Minimum acceptable pressure.', true, null, null, gSum],
 			[pc.lpn_ff_col_limit || 'Design limit', pc.lpn_ff_col_limit_tip || 'Which limit the other junctions and pipes exceeded with the Required fire flow drawn at the test junction: Pressure, Velocity, or Pressure and velocity. A dash means none was exceeded.', true, null, null, gSum],
 			[pc.lpn_ff_col_solves || 'Runs', pc.lpn_ff_col_solves_tip || 'The number of times the whole network was solved to test this junction.', true, null, null, gSum],
 			[pc.lpn_ff_col_failmodes || 'Failure modes', pc.lpn_ff_col_failmodes_tip || 'None: the junction passes both tests. Fire flow: the Available flow at minimum pressure is less than the Required fire flow. System: with the Required fire flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire flow drawn. Fire flow, System: both.', true, null, null, gSum]
@@ -88377,7 +88378,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			if (!design.nodes.length && !design.links.length) {
 				clearFireFlowRun(true);
 				analysisRefused(document.getElementById('lpn_ff_report'), pc.lpn_ff_design_no_selection ||
-					'The design check scope is set to Selected, but no assets are selected. Select assets on the map or choose All.');
+					'The system effect check scope is set to Selected, but no assets are selected. Select assets on the map or choose All.');
 				return;
 			}
 			design.minPressure = minPressure > 0 ? minPressure : 0;

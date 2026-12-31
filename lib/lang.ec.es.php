@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='En un teléfono';
 $ec_lang['lpn_guide_bx_phone_def']='<p>Con 640 px o menos de ancho, un cuadro acoplado es siempre una pestaña de ocultación automática, y se abre como un panel sobre el mapa. Nada queda fijo. Un cuadro que no está acoplado ocupa toda la ventana.</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='Qué se pide de cada nudo';
-$ec_lang['lpn_guide_ff_asks_def']='<p>Cada nudo probado se somete a dos pruebas, sobre una copia de la red en el paso de tiempo que está en pantalla y en el escenario abierto. La primera pregunta cuánto caudal puede entregar el nudo mientras mantiene la presión residual. Se extrae un caudal en el nudo, y cálculos repetidos lo van acotando, hasta un tope igual a 10000 gpm. Un nudo que aún mantiene la presión residual en el tope se informa como que entrega más que el tope. La segunda prueba, la verificación de diseño, extrae el caudal requerido en el nudo y pregunta si algún otro nudo de su alcance cae por debajo de la <strong>Presión mínima permitida en el sistema</strong>, o si alguna tubería de su alcance supera la <strong>Velocidad máxima permitida</strong>. La verificación de diseño no se hace cuando su alcance es <strong>Ninguno</strong>.</p><p>Un nudo con su propia propiedad <strong>Caudal contra incendios requerido</strong> se prueba con ese valor, y todos los demás nudos con el valor del cuadro.</p>';
 $ec_lang['lpn_guide_ff_result_term']='Cómo leer los resultados';
 $ec_lang['lpn_guide_ff_marks_term']='Anillos, Detener y un análisis a la vez';
 $ec_lang['lpn_guide_ff_marks_def']='<p>Después de un cálculo, el círculo de cada nudo probado se delinea en el mapa según su resultado, y los contornos difieren en el patrón de trazos además del color. Elija <strong>Nudos seleccionados</strong> para probar solo los nudos seleccionados en el mapa; todo lo demás que esté seleccionado se cuenta y no se prueba. <strong>Detener</strong> termina un cálculo y conserva los nudos ya terminados. Solo uno de los análisis de caudal contra incendios, criticidad y escalado de demanda se ejecuta a la vez.</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='Los nudos con un caudal contra incendios requer
 $ec_lang['lpn_ff_required_node_tip']='El caudal contra incendios requerido en este nudo para el uso del suelo que atiende, según el código de incendios aplicable o la autoridad de bomberos. Déjelo en blanco para probar el nudo contra el valor del cuadro Caudal contra incendios.';
 $ec_lang['lpn_ff_residual']='Presión residual a mantener';
 $ec_lang['lpn_ff_residual_tip']='La presión que el nudo debe seguir manteniendo mientras entrega el caudal contra incendios. AWWA M31 y NFPA 291 usan 20 psi (140 kPa).';
-$ec_lang['lpn_ff_design']='Verificación de diseño (efecto en el sistema)';
 $ec_lang['lpn_ff_design_tip']='Una pregunta aparte de si el nudo puede entregar el caudal: con ese caudal extraído allí, ¿algún otro nudo cae por debajo de su presión mínima o alguna tubería excede su límite de velocidad? Esta verificación no requiere cálculo adicional.';
 $ec_lang['lpn_ff_design_off']='Ninguna';
 $ec_lang['lpn_ff_design_all']='Todos';
 $ec_lang['lpn_ff_design_selected']='Seleccionados';
-$ec_lang['lpn_ff_design_no_selection']='El alcance de la verificación de diseño está fijado en Seleccionados, pero no hay elementos seleccionados. Seleccione elementos en el mapa o elija Todos.';
 $ec_lang['lpn_ff_minpressure']='Presión mínima permitida en el sistema';
-$ec_lang['lpn_ff_minpressure_tip']='Un nudo que cae por debajo de esto mientras otro extrae su caudal contra incendios se reporta como un problema de diseño.';
 $ec_lang['lpn_ff_maxvelocity']='Velocidad máxima permitida';
-$ec_lang['lpn_ff_maxvelocity_tip']='Una tubería que funciona por encima de esto mientras se extrae un caudal contra incendios se reporta como un problema de diseño.';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='y {n} más afectados';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='Nudos no mostrados: {n}.';
 $ec_lang['lpn_ff_rows_more_links']='Líneas no mostradas: {n}.';
-$ec_lang['lpn_ff_design_none']='Con el caudal contra incendios de cada nudo probado extraído por turno, nada dentro del alcance de la verificación de diseño falló sus límites.';
 $ec_lang['lpn_ff_design_off_note']='El efecto en el resto del sistema no se verificó en este cálculo.';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,

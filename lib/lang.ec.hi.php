@@ -1093,7 +1093,6 @@ $ec_lang['lpn_guide_bx_phone_term']='फ़ोन पर';
 $ec_lang['lpn_guide_bx_phone_def']='<p>640 px या उससे संकरी चौड़ाई पर, डॉक किया गया बॉक्स हमेशा एक ऑटो-हाइड टैब होता है, और वह मानचित्र के ऊपर एक पैनल के रूप में खुलता है। कुछ भी पिन नहीं होता। जो बॉक्स डॉक नहीं है वह पूरी विंडो भर देता है।</p>';
 // The Fire flow analysis chapter (Task 785), in the entry for its box. Held by dev/lpn-spike/user-guide-fireflow-harness.js.
 $ec_lang['lpn_guide_ff_asks_term']='हर जंक्शन से क्या पूछा जाता है';
-$ec_lang['lpn_guide_ff_asks_def']='<p>हर परखे गए जंक्शन के दो परीक्षण होते हैं, नेटवर्क की एक प्रति पर, स्क्रीन पर दिख रहे समय चरण पर और खुले परिदृश्य में। पहला पूछता है कि अवशिष्ट दाब बनाए रखते हुए जंक्शन कितना प्रवाह दे सकता है। जंक्शन पर एक प्रवाह लगाया जाता है, और बार-बार हल करके उसे सीमित किया जाता है, 10000 gpm के बराबर एक ऊपरी सीमा तक। जो जंक्शन ऊपरी सीमा पर भी अवशिष्ट दाब बनाए रखता है उसे ऊपरी सीमा से अधिक देने वाला बताया जाता है। दूसरा परीक्षण, डिज़ाइन जाँच, जंक्शन पर आवश्यक प्रवाह लगाता है और पूछता है कि क्या उसके दायरे का कोई अन्य जंक्शन <strong>अनुमत न्यूनतम प्रणाली दाब</strong> से नीचे जाता है, या उसके दायरे का कोई पाइप <strong>अनुमत अधिकतम वेग</strong> से ऊपर चलता है। जब उसका दायरा <strong>कोई नहीं</strong> है तब डिज़ाइन जाँच नहीं की जाती।</p><p>जिस जंक्शन का अपना <strong>आवश्यक फायर फ्लो</strong> गुण है उसे उसी मान के विरुद्ध परखा जाता है, और हर अन्य जंक्शन को बॉक्स के मान के विरुद्ध।</p>';
 $ec_lang['lpn_guide_ff_result_term']='परिणाम पढ़ना';
 $ec_lang['lpn_guide_ff_marks_term']='वलय, रोकें, और एक समय में एक विश्लेषण';
 $ec_lang['lpn_guide_ff_marks_def']='<p>रन के बाद, जाँचे गए हर जंक्शन का वृत्त मानचित्र पर उसके परिणाम के अनुसार रेखांकित होता है, और रेखाएँ रंग के साथ-साथ डैश पैटर्न में भी भिन्न होती हैं। केवल मानचित्र पर चयनित जंक्शनों को जाँचने के लिए <strong>चयनित जंक्शन</strong> चुनें; बाकी जो भी चयनित है वह गिना जाता है और जाँचा नहीं जाता। <strong>रोकें</strong> रन को समाप्त करता है और जो जंक्शन पूरे हो चुके हैं उन्हें रखता है। फायर फ्लो, क्रांतिकता और माँग स्केलिंग विश्लेषणों में से एक समय में केवल एक चलता है।</p>';
@@ -4458,16 +4457,12 @@ $ec_lang['lpn_ff_required_own']='जिन जंक्शनों का अ�
 $ec_lang['lpn_ff_required_node_tip']='इस जंक्शन पर, जिस भूमि-उपयोग की यह सेवा करता है उसके लिए आवश्यक फायर फ्लो, लागू अग्नि संहिता या अग्नि प्राधिकरण से। इसे खाली छोड़ने पर जंक्शन का परीक्षण फायर फ्लो विश्लेषण बॉक्स के मान से होता है।';
 $ec_lang['lpn_ff_residual']='बनाए रखने के लिए अवशिष्ट दाब';
 $ec_lang['lpn_ff_residual_tip']='वह दाब जो जंक्शन को फायर फ्लो देते समय भी बनाए रखना होता है। AWWA M31 और NFPA 291, 20 psi (140 kPa) उपयोग करते हैं।';
-$ec_lang['lpn_ff_design']='डिज़ाइन जाँच (सिस्टम पर असर)';
 $ec_lang['lpn_ff_design_tip']='यह उस प्रश्न से अलग है कि जंक्शन प्रवाह दे सकता है या नहीं: वहाँ वह प्रवाह खींचे जाने पर, क्या कोई अन्य जंक्शन अपने न्यूनतम दाब से नीचे जाता है या कोई पाइप अपनी वेग सीमा से अधिक होता है? इस जाँच के लिए किसी अतिरिक्त गणना की आवश्यकता नहीं है।';
 $ec_lang['lpn_ff_design_off']='कोई नहीं';
 $ec_lang['lpn_ff_design_all']='सभी';
 $ec_lang['lpn_ff_design_selected']='चयनित';
-$ec_lang['lpn_ff_design_no_selection']='डिज़ाइन जाँच का दायरा चयनित पर सेट है, पर कोई तत्व चयनित नहीं है। तत्व चुनें या सभी विकल्प चुनें।';
 $ec_lang['lpn_ff_minpressure']='अनुमत न्यूनतम प्रणाली दाब';
-$ec_lang['lpn_ff_minpressure_tip']='एक जंक्शन जो इससे नीचे चला जाता है जबकि कोई दूसरा अपना फायर फ्लो खींच रहा है, उसे डिज़ाइन समस्या के रूप में रिपोर्ट किया जाता है।';
 $ec_lang['lpn_ff_maxvelocity']='अनुमत अधिकतम वेग';
-$ec_lang['lpn_ff_maxvelocity_tip']='फायर फ्लो खींचे जाने के दौरान इससे ऊपर चलने वाला पाइप डिज़ाइन समस्या के रूप में रिपोर्ट किया जाता है।';
 // HOW HYDRANT LOSSES ARE ACCOUNTED FOR, STATED IN THE INTERFACE rather than left to be assumed
 // (Tom, 2026-08-25: "I want to be very explicit and transparent... about how we account if at all
 // for hydrant losses beyond the node."). IT LEADS WITH THE METHOD, NOT WITH THE ABSENCE: Tom read
@@ -4549,7 +4544,6 @@ $ec_lang['lpn_ff_more']='और {n} और प्रभावित';
 // agree with one noun and would have been wrong at the other call site.
 $ec_lang['lpn_ff_rows_more']='नहीं दिखाए गए जंक्शन: {n}।';
 $ec_lang['lpn_ff_rows_more_links']='नहीं दिखाए गए लिंक: {n}।';
-$ec_lang['lpn_ff_design_none']='प्रत्येक परीक्षित जंक्शन का फायर फ्लो बारी-बारी से खींचे जाने पर, डिज़ाइन जाँच के दायरे में कुछ भी अपनी सीमा पर विफल नहीं हुआ।';
 $ec_lang['lpn_ff_design_off_note']='इस रन में सिस्टम के बाकी हिस्से पर असर की जाँच नहीं की गई।';
 // **WHY IT IS SAID AND NEVER APPLIED, in Tom's words (2026-09-02), and the reason is the MODEL, not
 // the arithmetic:** *"These models are not always fine-grained. They don't represent every pipe,
