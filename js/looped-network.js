@@ -15144,6 +15144,7 @@ var EngCalcs = EngCalcs || {};
 	// Properties and every statistic keep the magnitude and the arrow.
 	var graphSignedFlow = false;
 	// A link's flow on a map label: signed when Settings > Map > Show > Show negative flow is checked, else shownFlow()'s magnitude.
+	// (Extrema stay on magnitudes: the "highest" mark goes to the largest flow in either direction.)
 	function labelFlow(q) { return scnSetting('showNegativeFlow') === true ? q : shownFlow(q); }
 	// Runs fn with a link's flow read signed (the Time series graphs, the Tables' Flow columns, the Full report).
 	function signedFlowRead(fn, on) {
@@ -40135,17 +40136,23 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				rows: frames.map(function (f, i) {
 					return [EngCalcs.lpnFormatTime ? EngCalcs.lpnFormatTime(f.t) : String(f.t)].concat(series.map(function (s) {
 						var p = s.points[i];
-						return p && p.y !== undefined ? String(plainRound(p.y, 2)) : '';
+						if (!p || p.y === undefined) { return ''; }
+						// A categorical field (a link's status) is copied as the words the legend shows, not its code.
+						var cat = (COLOR_CATEGORIES[group] || {})[field], w = null;
+						if (cat) { cat.forEach(function (c) { if (c.value === p.y) { w = pc[c.key] || c.text; } }); }
+						return w !== null ? w : String(plainRound(p.y, 2));
 					}));
 				})
 			}]
 		};
 	}
 	function tsCopyData(btn) {
-		var frames = EngCalcs.lpnTimeRunFrames ? EngCalcs.lpnTimeRunFrames() : [], series, d;
-		if (!frames.length) { return; }
+		var pc = EngCalcs.pageConfig || {}, note = document.getElementById('lpn_ts_note'),
+			frames = EngCalcs.lpnTimeRunFrames ? EngCalcs.lpnTimeRunFrames() : [], series, d;
+		// Said, not ignored: the notice the tab already shows for the same two states.
+		if (!frames.length) { if (note) { note.textContent = tsWaitingText(pc); } return; }
 		series = tsSeries(frames);
-		if (!series.length) { return; }
+		if (!series.length) { if (note) { note.textContent = pc.lpn_ts_none || 'Nothing to graph yet. Select elements on the map and click Add selected.'; } return; }
 		d = tsDataBlock(frames, series, tsGroup(), tsField());
 		reportCopyHtml({ title: '', fb: d.title }, btn, d.blocks);
 	}
@@ -68850,7 +68857,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		negFlowInput.type = 'checkbox'; negFlowInput.checked = scnSetting('showNegativeFlow') === true;
 		negFlowInput.addEventListener('change', function () {
 			settings.showNegativeFlow = negFlowInput.checked;
-			relayoutLabels(); saveToStorage();
+			saveToStorage(); requestLabelRefresh();
 		});
 		setboxTag(row(showBody, pc.lpn_settings_show_negative_flow || 'Show negative flow', negFlowInput,
 			pc.lpn_settings_show_negative_flow_tip), [['settings', 'showNegativeFlow']]);
@@ -86329,7 +86336,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Both dimensionless, so they use rawLine()/plainRound() like Length, not displayRound().
 			roughness: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(effective(l, 'roughness'), ld.roughness) : undefined; })),
 			km: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(pipeK(l), ld.km) : undefined; })),
-			flow: fieldExtrema(doc.links.map(function (l) { return (lastSolveResult && !linkResultHeld(l)) ? displayRound(labelFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow) : undefined; })),
+			flow: fieldExtrema(doc.links.map(function (l) { return (lastSolveResult && !linkResultHeld(l)) ? displayRound(Math.abs(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow) : undefined; })),
 			velocity: fieldExtrema(doc.links.map(function (l) { return (l.type !== 'pump' && lastSolveResult && !linkResultHeld(l)) ? displayRound(lastSolveResult.velocities[l.id], resultUnit('velocity'), ld.velocity) : undefined; })),
 			// Pipes and valves only: a pump's number is the head it adds, a different quantity, and
 			// would otherwise win the "highest head loss" badge (Tom, 2026-10-02: "Yes, pumps left
@@ -93506,7 +93513,10 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	}
 	function reportCopyHtml(spec, btn, given) {
 		var blocks = given || reportBlocksFor(spec), html = reportHtmlText(spec, blocks), pc = EngCalcs.pageConfig || {},
-			was = btn.textContent, plain = reportPlainText(spec, blocks);
+			plain = reportPlainText(spec, blocks), was;
+		// The label is saved once: a second click while "Copied" shows must not take "Copied" for the label.
+		if (btn.dataset.ecLabel === undefined) { btn.dataset.ecLabel = btn.textContent; }
+		was = btn.dataset.ecLabel;
 		function done(okay) {
 			if (!okay) { return; }
 			btn.textContent = pc.lpn_time_run_report_copied || 'Copied';

@@ -2040,7 +2040,8 @@
 	 * The label says what happened and goes back on its own, so nothing has to be dismissed.
 	 */
 	function copyText(text, btn) {
-		var was = btn.textContent;
+		if (btn.dataset.ecLabel === undefined) { btn.dataset.ecLabel = btn.textContent; }
+		var was = btn.dataset.ecLabel;
 		function done(okay) {
 			btn.textContent = okay ? strings().reportCopied : was;
 			if (okay) {

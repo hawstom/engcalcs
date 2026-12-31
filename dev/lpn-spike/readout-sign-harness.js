@@ -37,7 +37,7 @@ const L = loadLoopedNetwork(
 	"\t\tsegAngles: function (id) { return segmentMidpoints(linkById(id)).map(function (m) { return m.angle; }); },\n" +
 	"\t\tsymbolFactor: symbolFactor, arrowFactor: arrowFactor,\n" +
 	"\t\tsettings: function () { return settings; },\n" +
-	"\t\tpaneTables: paneTables, paneSheetData: paneSheetData, fullReportRows: fullReportRows, fullReportBlocks: fullReportBlocks, fullReportCsvText: fullReportCsvText, serialize: serializeProject,\n" +
+	"\t\tpaneTables: paneTables, paneSheetData: paneSheetData, fullReportRows: fullReportRows, fullReportBlocks: fullReportBlocks, linkLabelFieldLines: linkLabelFieldLines, assemblyLabelBlockSrc: String(assemblyLabelBlock), wellLabelBlockSrc: String(wellLabelBlock), fullReportCsvText: fullReportCsvText, serialize: serializeProject,\n" +
 	"\t\tbuildLayers: function () { svg = document.getElementById('lpn_canvas');\n" +
 	"\t\t\tworld = el('g', {}, svg);\n" +
 	"\t\t\tbackdropLayer = el('g', {}, world); gridLayer = el('g', {}, world);\n" +
@@ -229,6 +229,11 @@ ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.7
 	const tr = L.arrowTransforms(back.id).filter(function (t) { return t !== null; });
 	ok('on: the arrow still points the way the water runs', tr.length > 0, JSON.stringify(tr));
 	ok('the setting is saved with the project', L.serialize().settings.showNegativeFlow === true);
+	// Assembly and well label blocks build their link rows with the same linkLabelFieldLines(), so they follow the tick.
+	ok('assembly and well label blocks read flow through linkLabelFieldLines()', /linkLabelFieldLines\(/.test(L.assemblyLabelBlockSrc) && /linkLabelFieldLines\(/.test(L.wellLabelBlockSrc));
+	L.settings().showNegativeFlow = true;
+	const fl = L.linkLabelFieldLines(back, L.labelSettings(), null).filter(function (x) { return x.field === 'flow'; })[0];
+	ok('on: that shared function gives the reversed pipe a negative flow line', fl && /-\d/.test(fl.text), fl && fl.text);
 	L.settings().showNegativeFlow = false;
 	L.refreshLabelText();
 	ok('off again: the magnitude returns', reversed.every(function (l) { return L.linkLabel(l.id).some(function (t) { return parseFloat(numberPart(t)) > 0; }); }));

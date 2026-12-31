@@ -106,6 +106,30 @@ async function main() {
 		ok('...and checking it is stored with the project settings', negStored);
 		await a.page.evaluate(() => { window.__box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); });
 		await a.settle(300);
+		// The drawn map label of a reversed pipe, read from the page itself (no harness-side refresh call).
+		const flowName = await a.lang('lpn_result_flow');
+		const tickFlowLabel = await a.page.evaluate((n) => {
+			const leaves = Array.from(document.querySelectorAll('#lpn_settings_box *')).filter((e) => e.children.length === 0 && (e.textContent || '').trim() === n);
+			for (const leaf of leaves) {
+				let row = leaf; while (row && !row.querySelector('input[type="checkbox"]')) { row = row.parentElement; }
+				const cb = row && row.querySelector('input[type="checkbox"]');
+				if (cb && !cb.checked && /Link|Pipe|Flow/.test(row.parentElement ? row.parentElement.textContent : '')) { cb.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); return true; }
+			}
+			return false;
+		}, flowName);
+		await a.settle(2000);
+		const flowLabels = () => a.page.evaluate(() => Array.from(document.querySelectorAll('text.lpn-lbl')).map((t) => t.textContent || '').filter((t) => /Q=/.test(t) && !/^N\d/.test(t)));
+		const neg = (l) => l.some((t) => /Q=\s*-\d/.test(t)), pos = (l) => l.some((t) => /Q=\s*\d/.test(t));
+		const before = await flowLabels();
+		ok('Flow is on the map labels, positive, with the tick off', tickFlowLabel && pos(before) && !neg(before), JSON.stringify(before.slice(0, 4)));
+		await a.page.evaluate(() => { window.__box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); });
+		await a.settle(2000);
+		const onL = await flowLabels();
+		ok('checking Show negative flow prints a reversed pipe\'s flow negative on the drawn map', neg(onL), JSON.stringify(onL.slice(0, 4)));
+		await a.page.evaluate(() => { window.__box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); });
+		await a.settle(2000);
+		const offL = await flowLabels();
+		ok('unchecking it returns every flow label to positive', pos(offL) && !neg(offL), JSON.stringify(offL.slice(0, 4)));
 
 		// ---- 2. Delivered demand ----
 		const names = [await a.lang('lpn_result_delivered_demand'), await a.lang('lpn_result_demand_deficit')];
@@ -178,6 +202,26 @@ async function main() {
 			const dots = await b.page.evaluate(() => Array.from(document.querySelectorAll('#lpn_ts_chart .lpn-ts-dot[data-reading]')).map((d) => d.getAttribute('data-reading').trim().split(/\s+/)));
 			const plotted = dots.filter((d) => d[0] === '10');
 			ok('a copied value is the graph\'s own number (junction 10, every step)', plotted.length === frames && plotted.every((d, i) => Math.abs(parseFloat(d[d.length - 1]) - parseFloat(body[i][1])) < 1e-9), plotted.slice(0, 2).join('|') + ' vs ' + body.slice(0, 2).map((r) => r[1]).join(','));
+			// A second click while "Copied" shows must not leave "Copied" as the label.
+			await b.page.evaluate(() => { const e = document.getElementById('lpn_ts_copy'); e.click(); e.click(); });
+			await b.settle(2500);
+			ok('after a double click the button reads Copy data again', (await b.page.evaluate(() => document.getElementById('lpn_ts_copy').textContent)) === copyLabel);
+			// A link's Status is copied as the legend's words, and the title is the axis's own label.
+			await b.page.evaluate(() => { const g = document.getElementById('lpn_ts_group'); g.value = 'link'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+			await b.settle(500);
+			await b.page.evaluate(() => { const g = document.getElementById('lpn_ts_quantity'); g.value = 'status'; g.dispatchEvent(new Event('change', { bubbles: true })); });
+			const lh = await (await b.page.$('#lpn_canvas .lpn-link-hit[data-link="10"]')).boundingBox();
+			await b.page.mouse.click(lh.x + lh.width / 2, lh.y + lh.height / 2);
+			await b.settle(400);
+			await b.page.evaluate(() => document.getElementById('lpn_ts_add').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+			await b.settle(800);
+			await b.page.evaluate(() => { document.getElementById('lpn_ts_copy').click(); });
+			await b.settle(800);
+			const st = await b.page.evaluate(() => navigator.clipboard.readText());
+			const stLines = st.split('\n');
+			const closedWord = await b.lang('lpn_result_status_closed');
+			const openWord = await b.lang('lpn_result_status_open');
+			ok('a Status series is copied as words (Open), not codes', stLines.length > 3 && stLines.slice(2).every((l) => l.split('\t')[1] === openWord || l.split('\t')[1] === closedWord), stLines.slice(0, 4).join(' | '));
 			ok('no uncaught page errors (Copy data)', b.errors.length === 0, b.errors.join('\n'));
 		}
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.join('\n'));
