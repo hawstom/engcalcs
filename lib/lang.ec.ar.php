@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='الملتقى';
 $ec_lang['lpn_ff_col_static']='الضغط الساكن';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='الضغط عند هذا الملتقى قبل سحب أي تدفق حريق، مع استمرار طلبات النظام الاعتيادية. لا يُغلق شيء لقياسه، فهذا ليس ضغطاً عند تدفق صفري للنظام؛ إنه الضغط نفسه الذي تظهره الخريطة عند هذا الملتقى. يسمّي كل من AWWA M31 وNFPA 291 هذه القراءة الضغط الساكن، وهي حيث يبدأ اختبار تدفق الحريق.';
-$ec_lang['lpn_ff_col_available']='التدفق المتاح';
-$ec_lang['lpn_ff_col_required']='التدفق المطلوب';
-$ec_lang['lpn_ff_col_residual']='المتبقي المحفوظ';
-$ec_lang['lpn_ff_col_atrequired']='الضغط عند المطلوب';
 $ec_lang['lpn_ff_col_limit']='حد التصميم';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='فشل الضغط الساكن، فلم يُف
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='الحريق';
-$ec_lang['lpn_ff_mode_design']='التصميم';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='بلا';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='تُقرأ أدنى الضغوط قبل أن ي
 $ec_lang['lpn_ff_at_step']='اختُبر عند خطوة التقرير {time}.';
 $ec_lang['lpn_ff_at_minp']='اختُبر عند {time}، وهي خطوة التقرير ذات أدنى ضغط بين الملتقيات المختبَرة.';
 $ec_lang['lpn_ff_at_all']='الأسوأ من بين {n} خطوة تقرير. يعرض كل صف الخطوة ذات أدنى تدفق متاح لذلك الملتقى.';
-$ec_lang['lpn_ff_col_more']='عدد الأخرى';
 $ec_lang['lpn_crit_col_unserved_peak']='أكبر طلب غير مخدوم';
 $ec_lang['lpn_file_import_dxfnet']='ملف DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='أنشئ مشروعاً جديداً من ملف DXF صدّرته هذه الصفحة. تُقرأ الكتل والخطوط المتعددة القطع على الطبقات التي تبدأ بـ C-WATR-MODL- مع سماتها. وما عدا ذلك في الرسم يُدرج ولا يُقرأ.';

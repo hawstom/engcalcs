@@ -1,4 +1,4 @@
-// FIRE FLOW RESULTS TABLE: TWO GROUPS OF COLUMNS, A DIVIDER, THE RESULT SECOND, THE RUN COST UNDER IT.
+// FIRE FLOW RESULTS TABLE: THREE BANDS (Fire flow, System effect at fire flow, Summary), TWO DIVIDERS, TOM'S HEADINGS.
 //   node dev/lpn-spike/fireflow-groups-browser-harness.js
 // (it takes /tmp/engcalcs-browser.lock itself; never wrap it in that lock).
 //
@@ -87,36 +87,40 @@ async function main() {
 		const note = noteIdx >= 0 ? text.slice(noteIdx, noteIdx + 400) : '';
 		ok('the four junctions already below the limit with no fire drawn are listed (10, 20, 40, 50)', noteIdx >= 0 && /\(4\)/.test(note) && ['10 (', '20 (', '40 (', '50 ('].every((s) => note.indexOf(s) >= 0), note.slice(0, 200));
 
-		console.log('\n2. The head, the Result, the run line');
+		console.log('\n2. The head and the rows');
 		const shape = await P.evaluate(() => {
 			const t = document.querySelector('#lpn_ff_report table.lpn-ff-table'), rows = Array.from(t.querySelectorAll('thead tr'));
 			const txt = (th) => th.textContent.replace(/\s*\?$/, '').trim().replace(/\s*\([^)]*\)$/, '');
 			return { n: rows.length, tier: Array.from(rows[0].children).map((th) => [txt(th), th.colSpan]),
-				mid: Array.from(rows[1].children).map((th) => [txt(th), th.colSpan, th.rowSpan]), sub: Array.from(rows[2].children).map(txt),
+				mid: Array.from(rows[1].children).map((th) => [txt(th), th.colSpan, th.rowSpan]),
 				cells: Array.from(t.querySelectorAll('tbody tr')).map((r) => Array.from(r.children).reduce((n, c) => n + c.colSpan, 0)),
-				note: Array.from(document.querySelectorAll('#lpn_ff_report p')).map((p) => p.textContent.trim()), tableBeforeNote: (() => {
-					const ps = Array.from(document.querySelectorAll('#lpn_ff_report p.lpn-ff-note')), last = ps[ps.length - 1];
-					return !!last && !!(t.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING); })() };
+				notes: Array.from(document.querySelectorAll('#lpn_ff_report p.lpn-ff-note')).map((p) => p.textContent.trim()) };
 		});
-		const gF = await lg('lpn_ff_group_fire'), gE = await lg('lpn_ff_group_effect');
-		ok('three head rows', shape.n === 3, String(shape.n));
-		ok('the group row holds "' + gF + '" over 7 columns and "' + gE + '" over 7', JSON.stringify(shape.tier) === JSON.stringify([[gF, 7], [gE, 7]]), JSON.stringify(shape.tier));
-		ok('the head spans as many columns as every body row does (14, spanned cells counted)', shape.cells.every((n) => n === 14) && shape.tier.reduce((n, x) => n + x[1], 0) === 14, JSON.stringify(Array.from(new Set(shape.cells))));
+		const gF = await lg('lpn_alt_cat_fireflow'), gS = await lg('lpn_ff_band_system'), gU = await lg('lpn_ff_band_summary');
+		ok('two head rows', shape.n === 2, String(shape.n));
+		ok('the band row holds "' + gF + '" over 6 columns, "' + gS + '" over 6 and "' + gU + '" over 4', JSON.stringify(shape.tier) === JSON.stringify([[gF, 6], [gS, 6], [gU, 4]]), JSON.stringify(shape.tier));
+		ok('the head spans as many columns as every body row does (16, spanned cells counted)', shape.cells.every((n) => n === 16) && shape.tier.reduce((n, x) => n + x[1], 0) === 16, JSON.stringify(Array.from(new Set(shape.cells))));
 		const midNames = shape.mid.map((x) => x[0]);
-		const want = [await lg('lpn_ff_col_junction'), await lg('lpn_ff_col_modes'), await lg('lpn_ff_col_static'), await lg('lpn_ff_col_required'),
-			await lg('lpn_ff_col_available'), await lg('lpn_ff_col_residual'), await lg('lpn_ff_col_atrequired'), await lg('lpn_ff_col_limited'),
-			await lg('lpn_ff_col_affected'), await lg('lpn_ff_col_more'), await lg('lpn_ff_col_limit')];
-		ok('the headings are in the new order with Result second', JSON.stringify(midNames) === JSON.stringify(want), JSON.stringify(midNames));
-		const tips = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report thead th')).reduce((o, th) => { o[th.textContent.replace(/\s*\?$/, '').trim()] = th.title || (th.querySelector('[title]') || {}).title || ''; return o; }, {}));
-		ok('Result carries its tip', tips['Result'] === await lg('lpn_ff_col_modes_tip') && tips['Result'].length > 40, tips['Result']);
-		ok('How many others carries its tip', tips['How many others'] === await lg('lpn_ff_col_more_tip') && tips['How many others'].length > 40, tips['How many others']);
-		const n60 = await P.evaluate(() => { const r = Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).find((tr) => tr.firstElementChild.textContent.trim().replace(/^\D*/, '') === '60'); return r ? r.children[12].textContent.trim() : null; });
-		ok('N60 How many others reads a dash, not a blank', n60 === '\u2013', JSON.stringify(n60));
-		ok('Result is the second heading', midNames[1] === 'Result');
-		ok('there is no Runs column', midNames.indexOf('Runs') < 0 && shape.sub.indexOf('Runs') < 0);
-		const cost = (await lg('lpn_ff_cost')).replace('{solves}', '');
-		const costLine = shape.note.find((p) => p.indexOf(cost.trim().split(' ')[0]) === 0 && /\d+/.test(p) && p.indexOf('solved') > 0) || '';
-		ok('the run solved the network N times, said once in a line under the table', /^This run solved the whole network \d+ times\.$/.test(costLine) && shape.tableBeforeNote, costLine);
+		const want = [];
+		for (const k of ['lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp', 'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at',
+			'lpn_ff_col_others_fail', 'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes']) { want.push(await lg(k)); }
+		ok('the headings are Tom\'s, in his order', JSON.stringify(midNames) === JSON.stringify(want), JSON.stringify(midNames));
+		const tipKeys = ['test', 'static', 'minp', 'availmin', 'passfail', 'syslow', 'syslow_at', 'syslow_fail', 'sysvel', 'sysvel_at', 'sysvel_fail', 'nofail', 'limit', 'solves', 'failmodes'];
+		const tips = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report thead tr:nth-child(2) th')).map((th) => (th.querySelector('.ec-help') || {}).title || th.title || ''));
+		const wantTips = [];
+		for (const k of tipKeys) { wantTips.push(await lg('lpn_ff_col_' + k + (k === 'static' ? '' : '') + '_tip')); }
+		wantTips.splice(4, 0, await lg('lpn_ff_required_tip'));
+		ok('every heading shows a ? with its own tip', tips.length === 16 && tips.every((t, i) => t && t === wantTips[i]), tips.map((t) => t.slice(0, 20)).join(' | '));
+		ok('the Highest flow with no system failures tip never says Available flow', !/available flow/i.test(tips[12]), tips[12]);
+		ok('there is no line about the run under the table, Runs being a column', !shape.notes.some((p) => /solved the whole network/.test(p)), shape.notes.join(' | ').slice(0, 200));
+		const rowOf = (id) => P.evaluate((i) => { const r = Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).find((tr) => tr.firstElementChild.textContent.trim().replace(/^\D*/, '') === i); return r ? Array.from(r.children).map((c) => c.textContent.trim()) : null; }, id);
+		for (const id of ['143', '139', '60', '10']) { console.log('   N' + id + ': ' + JSON.stringify(await rowOf(id))); }
+		const n60 = await rowOf('60'), n10 = await rowOf('10');
+		ok('N60: pressure count reads a dash (not a blank) and one pipe runs over the velocity limit', n60 && n60[8] === '\u2013' && n60[11] === '1' && n60[13] === 'Velocity', JSON.stringify(n60));
+		ok('N10 (already below the limit with no fire drawn) fails its own test', n10 && n10[5] === 'Fail', JSON.stringify(n10));
+		const passIdx = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).map((tr) => [tr.children[5].textContent.trim(), tr.children[15].textContent.trim()]));
+		ok('Pass/Fail agrees with Failure modes on every row: Fail exactly when the modes name Fire flow',
+			passIdx.every((x) => (x[0] === 'Fail') === /^Fire flow/.test(x[1])), JSON.stringify(passIdx.filter((x) => (x[0] === 'Fail') !== /^Fire flow/.test(x[1])).slice(0, 3)));
 
 		console.log('\n3. The group row and the divider, in each theme');
 		for (const theme of ['light', 'dark', 'hc', 'desktop']) {
@@ -132,10 +136,10 @@ async function main() {
 					dvHead: dv.filter((e) => e.tagName === 'TH').length, dvBody: dv.filter((e) => e.tagName === 'TD').length,
 					dvWidth: dv.map((e) => cs(e).borderLeftWidth + ' ' + cs(e).borderLeftStyle).filter((v, i, x) => x.indexOf(v) === i), bodyBox: bodyCell ? box(bodyCell) : null };
 			});
-			ok(theme + ': both groups are drawn with a width and a height', g.n === 2 && g.boxes.every((b) => b[0] > 0 && b[1] > 0), JSON.stringify(g.boxes));
+			ok(theme + ': the three bands are drawn with a width and a height', g.n === 3 && g.boxes.every((b) => b[0] > 0 && b[1] > 0), JSON.stringify(g.boxes));
 			ok(theme + ': the group row is tinted, apart from the body (' + g.bg[0] + ')', g.bg.every((c) => c !== 'rgba(0, 0, 0, 0)' && c !== g.plainBg), g.bg.join(' / ') + ' vs ' + g.plainBg);
 			ok(theme + ': a 2 px rule under the span, heads centred', g.rule.every((r) => r === '2px solid') && g.align.every((x) => x === 'center'), g.rule.join(' / '));
-			ok(theme + ': the divider is 2 px on the heads and on every body row', g.dvHead >= 2 && g.dvBody >= 92 && g.dvWidth.length === 1 && g.dvWidth[0] === '2px solid' && g.bodyBox && g.bodyBox[0] > 0, JSON.stringify([g.dvHead, g.dvBody, g.dvWidth]));
+			ok(theme + ': the dividers (two) are 2 px on the band and heading cells and on every body row', g.dvHead === 4 && g.dvBody >= 92 && g.dvWidth.length === 1 && g.dvWidth[0] === '2px solid' && g.bodyBox && g.bodyBox[0] > 0, JSON.stringify([g.dvHead, g.dvBody, g.dvWidth]));
 		}
 		await P.evaluate(() => document.documentElement.removeAttribute('data-theme'));
 

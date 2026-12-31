@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Чвор';
 $ec_lang['lpn_ff_col_static']='Статички притисак';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Притисак на овом чвору пре него што се повуче било какав противпожарни проток, док уобичајене потрошње система још увек раде. Ништа се не искључује да би се ово измерило, па ово није притисак система при нултом протоку; то је исти притисак који мапа приказује на овом чвору. И AWWA M31 и NFPA 291 називају ово очитавање статичким притиском, и ту почиње тест противпожарног протока.';
-$ec_lang['lpn_ff_col_available']='Расположиви проток';
-$ec_lang['lpn_ff_col_required']='Потребан проток';
-$ec_lang['lpn_ff_col_residual']='Одржани резидуал';
-$ec_lang['lpn_ff_col_atrequired']='Притисак при потребном протоку';
 $ec_lang['lpn_ff_col_limit']='Пројектна граница';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Статички није прошао, па �
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Пожар';
-$ec_lang['lpn_ff_mode_design']='Пројекат';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Ништа';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Најнижи притисци се читај
 $ec_lang['lpn_ff_at_step']='Испитано у извештајном кораку {time}.';
 $ec_lang['lpn_ff_at_minp']='Испитано у {time}, извештајном кораку са најнижим притиском међу испитиваним чворовима.';
 $ec_lang['lpn_ff_at_all']='Најгоре од {n} извештајних корака. Сваки ред приказује корак са најмањим расположивим протоком за тај чвор.';
-$ec_lang['lpn_ff_col_more']='Колико осталих';
 $ec_lang['lpn_crit_col_unserved_peak']='Највећа непокривена потрошња';
 $ec_lang['lpn_file_import_dxfnet']='DXF датотека…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Направите нови пројекат из DXF датотеке коју је извезла ова страница. Блокови и полилиније на слојевима који почињу са C-WATR-MODL- читају се са својим атрибутима. Све остало на цртежу је наведено и не чита се.';

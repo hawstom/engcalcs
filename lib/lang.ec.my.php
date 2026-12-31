@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='ဆက်စပ်နေရာ';
 $ec_lang['lpn_ff_col_static']='တည်ငြိမ်ဖိအား';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='မီးငြိမ်းသတ်ရေးစီးနှုန်း မဆွဲယူမီ၊ စနစ်၏ ပုံမှန် လိုအင်များ ဆက်လည်ပတ်နေဆဲ ဤဆက်စပ်နေရာရှိ ဖိအား။ ၎င်းကို တိုင်းတာရန် မည်သည့်အရာမျှ ပိတ်ထားခြင်း မရှိသောကြောင့်၊ ၎င်းသည် စနစ်အတွက် စီးဆင်းမှုသုည ဖိအား မဟုတ်ပါ - ၎င်းသည် မြေပုံက ဤဆက်စပ်နေရာတွင် ပြသနေသော ဖိအားပင် ဖြစ်သည်။ AWWA M31 နှင့် NFPA 291 နှစ်ခုစလုံးက ဤဖတ်ချက်ကို static pressure ဟု ခေါ်ဆိုပြီး၊ မီးငြိမ်းသတ်ရေးစီးနှုန်း စမ်းသပ်မှု တစ်ခု၏ အစပြု နေရာ ဖြစ်သည်။';
-$ec_lang['lpn_ff_col_available']='ရနိုင်သော စီးနှုန်း';
-$ec_lang['lpn_ff_col_required']='လိုအပ်သော စီးနှုန်း';
-$ec_lang['lpn_ff_col_residual']='ကျန်ရှိဖိအား';
-$ec_lang['lpn_ff_col_atrequired']='လိုအပ်သည့်စီးနှုန်းတွင် ဖိအား';
 $ec_lang['lpn_ff_col_limit']='ဒီဇိုင်း ကန့်သတ်ချက်';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='တည်ငြိမ်ဖိအား မအ
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='မီး';
-$ec_lang['lpn_ff_mode_design']='ဒီဇိုင်း';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='မရှိ';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='အနိမ့်ဆုံး ဖိအား�
 $ec_lang['lpn_ff_at_step']='အစီရင်ခံချိန်အဆင့် {time} တွင် စမ်းသပ်ခဲ့သည်။';
 $ec_lang['lpn_ff_at_minp']='စမ်းသပ်သော ဆက်စပ်နေရာများအကြား အနိမ့်ဆုံး ဖိအားရှိ အစီရင်ခံချိန်အဆင့် {time} တွင် စမ်းသပ်ခဲ့သည်။';
 $ec_lang['lpn_ff_at_all']='အစီရင်ခံချိန်အဆင့် {n} ခုအနက် အဆိုးဆုံး။ တန်းတစ်ခုစီသည် ထိုဆက်စပ်နေရာအတွက် အနိမ့်ဆုံး ရရှိနိုင်သော စီးနှုန်းရှိ အဆင့်ကို ပြသည်။';
-$ec_lang['lpn_ff_col_more']='အခြား အရေအတွက်';
 $ec_lang['lpn_crit_col_unserved_peak']='မဖြည့်ဆည်းနိုင်သော အကြီးဆုံး လိုအင်';
 $ec_lang['lpn_file_import_dxfnet']='DXF ဖိုင်…';
 $ec_lang['lpn_file_import_dxfnet_tip']='ဤစာမျက်နှာက ထုတ်ယူခဲ့သော DXF ဖိုင်မှ စီမံကိန်းသစ်တစ်ခု ဖန်တီးပါ။ C-WATR-MODL- ဖြင့် စသော အလွှာများရှိ ဘလောက်များနှင့် ပိုလီလိုင်းများကို ၎င်းတို့၏ ဂုဏ်ရည်များနှင့်အတူ ဖတ်သည်။ ပုံဆွဲထဲရှိ အခြားအရာမည်သည့်အရာကို စာရင်းပြပြီး မဖတ်ပါ။';

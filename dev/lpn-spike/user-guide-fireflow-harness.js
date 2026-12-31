@@ -5,7 +5,7 @@
 //   1. Every interface name the chapter quotes is the language file's own.
 //   2. The entry has the box's paragraphs and the chapter's four terms.
 //   3. The example is performed: Analyze, Fire flow analysis, Run, with the box as it opens; the table
-//      and the summary hold the chapter's numbers, cell for cell, and the 144 solves.
+//      and the summary hold the chapter's numbers, cell for cell, and the 184 solves.
 //   4. The columns are the ones the chapter lists, in its order; a dash stands where there is no
 //      number; the circles are outlined by result with different dash patterns; Selected junctions
 //      tests only the selection and counts what else is selected.
@@ -22,18 +22,18 @@ const NAME = 'user-guide-fireflow-harness';
 U.takeBrowserLock(NAME, 'EC_UGFF_LOCKED');
 
 const TERMS = ['lpn_guide_ff_asks_term', 'lpn_guide_ff_result_term', 'lpn_guide_ff_marks_term', 'lpn_dur_option', 'lpn_guide_scn_example_term'];
-// The headings row, in the chapter's order (the group row above it and the sub-headings below it are not listed here).
-const COLS = ['lpn_ff_col_junction', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired', 'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit'];
+// The headings row, in the chapter's order (the band row above it is not listed here).
+const COLS = ['lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp', 'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at', 'lpn_ff_col_others_fail', 'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes'];
 async function main() {
 	const env = require(path.join(L.REPO, 'dev', 'browser-pass', 'lib', 'env.js'));
 	const { chromium } = require(path.join(L.REPO, 'dev', 'browser-pass', 'node_modules', 'playwright-core'));
 	console.log('\n1. Every interface name the chapter quotes is the language file\'s');
 	checkQuotes({
 		lpn_guide_ff_asks_def: ['lpn_ff_required', 'lpn_ff_minpressure', 'lpn_ff_maxvelocity', 'lpn_ff_design_off'],
-		lpn_guide_ff_result_def: ['lpn_ff_group_fire', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required', 'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired', 'lpn_ff_group_effect', 'lpn_ff_col_limited', 'lpn_ff_minpressure', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit'],
+		lpn_guide_ff_result_def: ['lpn_alt_cat_fireflow', 'lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp', 'lpn_ff_residual', 'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_pass', 'lpn_ff_fail', 'lpn_ff_band_system', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at', 'lpn_ff_col_others_fail', 'lpn_ff_minpressure', 'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_maxvelocity', 'lpn_ff_band_summary', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes', 'lpn_ff_mode_none', 'lpn_alt_cat_fireflow', 'lpn_ff_mode_system'],
 		lpn_guide_ff_marks_def: ['lpn_ff_selected', 'lpn_ff_stop'],
 		lpn_guide_ff_dur_def: ['lpn_dur_option', 'lpn_when', 'lpn_ff_required', 'lpn_dur_start', 'lpn_dur_length', 'lpn_ff_residual'],
-		lpn_guide_ff_example_def: ['lpn_menu_project', 'lpn_analyze_menu', 'lpn_ff_calculate']
+		lpn_guide_ff_example_def: ['lpn_menu_project', 'lpn_analyze_menu', 'lpn_ff_calculate', 'lpn_ff_col_solves']
 	});
 	ok('the example names the menu row without its ellipsis', plain(enString('lpn_guide_ff_example_def')).indexOf(enString('lpn_ff_menu').replace(/…$/, '')) >= 0);
 	await env.startServer();
@@ -62,27 +62,27 @@ async function main() {
 		const waitTable = async () => { await a.waitFor(() => P.evaluate(() => !!document.querySelector('#lpn_ff_report table')), 'ff table', 120000); await settle(1200); };
 		await clickRun();
 		await waitTable();
-		// The head is three rows: the two groups, the headings (Available flow limited by and Worst effect on others are groups over their sub-columns), and the sub-headings.
+		// The head is two rows: the three bands, and the headings.
 		// `head` is the headings row (the chapter's column list); `start` is each one's first column in the body rows' cells.
-		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => t.textContent.trim().replace(/\s*\([^)]*\)$/, '').replace(/ \?$/, '')),
+		const rep = await P.evaluate(() => ({ head: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => t.textContent.trim().replace(/ \?$/, '').replace(/\s*\([^)]*\)$/, '')),
 			start: (() => { let c = 0; return Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(2) th')).map((t) => { const at = c; c += t.colSpan || 1; return at; }); })(),
-			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(3) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
+			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(3) th')).map((t) => t.textContent.trim()), bands: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(1) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
 		const ex = plain(enString('lpn_guide_ff_example_def'));
 		const byJ = {}; rep.rows.forEach((r) => { byJ[r[0]] = r; });
 		const idx = {}; for (const k of COLS) { idx[k] = rep.start[rep.head.indexOf(await T(k))]; }
 		ok('nine junctions were tested', rep.rows.length === 9, String(rep.rows.length));
-		const n32 = byJ.N32, n31 = byJ.N31, n12 = byJ.N12;
-		ok('Junction N32: static ' + n32[idx.lpn_ff_col_static] + ', ' + n32[idx.lpn_ff_col_atrequired] + ' at ' + n32[idx.lpn_ff_col_required] + ', available ' + n32[idx.lpn_ff_col_available] + ', failing the fire flow',
-			[n32[idx.lpn_ff_col_static], n32[idx.lpn_ff_col_atrequired], n32[idx.lpn_ff_col_required], n32[idx.lpn_ff_col_available]].every((v) => ex.indexOf(v) >= 0) && n32[idx.lpn_ff_col_modes] === enString('lpn_ff_mode_fire'), JSON.stringify(n32));
-		ok('Junction N31 delivers ' + n31[idx.lpn_ff_col_available] + ' and N12 ' + n12[idx.lpn_ff_col_available], ex.indexOf(n31[idx.lpn_ff_col_available]) >= 0 && ex.indexOf(n12[idx.lpn_ff_col_available].replace(/^.* (\d+)$/, '$1 gpm')) >= 0 && n12[idx.lpn_ff_col_available].indexOf('10000') >= 0, JSON.stringify([n31, n12]));
-		const solves = (enString('lpn_ff_cost').match(/\{solves\}/), (enString('lpn_ff_cost')));
-		ok('the run solves the whole network 144 times, and the chapter says so', rep.text.indexOf(enString('lpn_ff_cost').replace('{solves}', '144')) >= 0 && ex.indexOf('144 times') >= 0, rep.text.slice(0, 200));
+		const n32 = byJ.N32, n31 = byJ.N31, n12 = byJ.N12, at = (r, k) => r[idx[k]];
+		ok('Junction N32: static ' + at(n32, 'lpn_ff_col_static') + ', required ' + at(n32, 'lpn_ff_required') + ', available ' + at(n32, 'lpn_ff_col_availmin') + ', failing the fire flow',
+			[at(n32, 'lpn_ff_col_static'), at(n32, 'lpn_ff_required'), at(n32, 'lpn_ff_col_availmin')].every((v) => ex.indexOf(v) >= 0) && at(n32, 'lpn_ff_col_passfail') === enString('lpn_ff_fail') && at(n32, 'lpn_ff_col_failmodes') === enString('lpn_alt_cat_fireflow'), JSON.stringify(n32));
+		ok('Junction N31 delivers ' + at(n31, 'lpn_ff_col_availmin') + ' and N12 ' + at(n12, 'lpn_ff_col_availmin'), ex.indexOf(at(n31, 'lpn_ff_col_availmin')) >= 0 && ex.indexOf(at(n12, 'lpn_ff_col_availmin').replace(/^.* (\d+)$/, '$1 gpm')) >= 0 && at(n12, 'lpn_ff_col_availmin').indexOf('10000') >= 0, JSON.stringify([n31, n12]));
+		const runsSum = rep.rows.reduce((n, r) => n + (parseInt(at(r, 'lpn_ff_col_solves'), 10) || 0), 0);
+		ok('the Runs column adds up to 184 solves of the whole network, and the chapter says so', runsSum === 184 && ex.indexOf('184 solves') >= 0, String(runsSum));
 		ok('the summary counts eight passed and one failed, as the chapter says (eight of the nine pass; N32 fails)', rep.text.indexOf(enString('lpn_ff_summary').replace('{clean}', '8').replace('{fire}', '1').replace('{design}', '0')) >= 0 && ex.indexOf('Eight of') >= 0);
 		ok('the time step shown is 0:00, as the chapter says', /Time step: 0:00/.test(rep.text) && ex.indexOf('0:00') >= 0);
 
 		console.log('\n4. Columns, rings, and the selection');
 		ok('the columns are the ones the chapter lists, in its order', JSON.stringify(rep.head) === JSON.stringify(await Promise.all(COLS.map(T))), JSON.stringify(rep.head));
-		ok('...and the two groups of sub-columns are Available flow limited by (two) and Worst effect on others (three), which the chapter explains', rep.subs.length === 5 && rep.start[rep.head.indexOf(await T('lpn_ff_col_more'))] - rep.start[rep.head.indexOf(await T('lpn_ff_col_affected'))] === 3, JSON.stringify(rep.subs));
+		ok('...and there are no sub-headings, and the chapter names three bands', rep.subs.length === 0 && rep.bands.length === 3, JSON.stringify([rep.subs, rep.bands]));
 		const dashes = await P.evaluate(() => {
 			const q = (c) => { const e = document.querySelector('#lpn_canvas circle.' + c); return e ? getComputedStyle(e).strokeDasharray : null; };
 			return { pass: q('lpn-ff-pass'), fail: q('lpn-ff-fail'), nPass: document.querySelectorAll('#lpn_canvas .lpn-ff-pass').length, nFail: document.querySelectorAll('#lpn_canvas .lpn-ff-fail').length };

@@ -1,7 +1,7 @@
 {
     "description": "sha1 of each lang.ec.en.php $ec_lang value as of the last full translation sync. Maintained by detect_english_drift.php --update. A current-vs-manifest hash mismatch means that key's English changed and translations may be stale. Do not hand-edit.",
     "updated": "2026-12-23",
-    "count": 3520,
+    "count": 3511,
     "partial_updates": [
         {
             "date": "2026-08-08",
@@ -7978,16 +7978,9 @@
         "lpn_ff_atleast": "66d8fb7180913c0fbd06d8060e9022e28b68780b",
         "lpn_ff_calculate": "b1b392607deaf29a7e81453e069b7c07a32a6b18",
         "lpn_ff_clear": "e7654bbcceb3b6ef2ff743bacedd45bdc8ca101a",
-        "lpn_ff_col_affected": "2abe6c4f35efef2f824164be85964223d3fc1dc9",
-        "lpn_ff_col_atrequired": "42176a0b7864cb492ac3226aca71df6fd204be4c",
-        "lpn_ff_col_available": "8398522dd489b334989df953b80f4370bec72b9a",
         "lpn_ff_col_hour": "b7d5389b8ea3f30e98542e9bb00b2b7e6986b68a",
         "lpn_ff_col_junction": "e4f6c05840cecf544ec74b542c80584accfbc5ad",
         "lpn_ff_col_limit": "e9985fc969ce8906cc5b7b99b6d0b8f4858b122a",
-        "lpn_ff_col_modes": "7e129e0a6410eaa78c07f81e89d3494f25bbf467",
-        "lpn_ff_col_more": "fb5f8b51a1c777387d057ec4cdb711ff54f4c7a0",
-        "lpn_ff_col_required": "54d48bc9ce65e8f36ce40581ae7d744340d357bf",
-        "lpn_ff_col_residual": "ebfac473d5fea7372ff87e6780ced2e207d6b0c6",
         "lpn_ff_col_static": "fb040f8ab9972f0a7c26e0a13ff4d1fe6abd10f6",
         "lpn_ff_col_static_tip": "750b8cb67135b7ad7d30428424e07d5c5573f534",
         "lpn_ff_cost": "66a71c4168e7cc8bbefcd582a492c268d145138e",
@@ -8015,8 +8008,6 @@
         "lpn_ff_menu_tip": "4b9970b5b8a0c8680f9dcda6425bd0ff97a003c9",
         "lpn_ff_minpressure": "2fcb79e3c616c951dbc30e315e5d819359e59663",
         "lpn_ff_minpressure_tip": "6df411591066e8cf1f7f55c230c2e228a40418ac",
-        "lpn_ff_mode_design": "59b035367211a9382930b2a4c13637dbc33c4f32",
-        "lpn_ff_mode_fire": "78baebfcb4b52665d7e8a9c7826c47b0fa2439f6",
         "lpn_ff_mode_none": "6eef6648406c333a4035cd5e60d0bf2ecf2606d7",
         "lpn_ff_more": "e38929f98513d39f8651b51211b6fa25513cd919",
         "lpn_ff_no_junctions": "fbc08158d07470605a079277a97ab3d821f0fd49",
@@ -14230,18 +14221,6 @@
             "words": 2,
             "ends_sentence": false
         },
-        "lpn_ff_col_affected": {
-            "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_atrequired": {
-            "words": 4,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_available": {
-            "words": 2,
-            "ends_sentence": false
-        },
         "lpn_ff_col_hour": {
             "words": 4,
             "ends_sentence": false
@@ -14251,22 +14230,6 @@
             "ends_sentence": false
         },
         "lpn_ff_col_limit": {
-            "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_modes": {
-            "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_more": {
-            "words": 3,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_required": {
-            "words": 2,
-            "ends_sentence": false
-        },
-        "lpn_ff_col_residual": {
             "words": 2,
             "ends_sentence": false
         },
@@ -14377,14 +14340,6 @@
         "lpn_ff_minpressure_tip": {
             "words": 20,
             "ends_sentence": true
-        },
-        "lpn_ff_mode_design": {
-            "words": 1,
-            "ends_sentence": false
-        },
-        "lpn_ff_mode_fire": {
-            "words": 1,
-            "ends_sentence": false
         },
         "lpn_ff_mode_none": {
             "words": 1,

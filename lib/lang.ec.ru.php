@@ -4520,10 +4520,6 @@ $ec_lang['lpn_ff_col_junction']='Узел';
 $ec_lang['lpn_ff_col_static']='Статическое давление';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Давление в этом узле до отбора какого-либо противопожарного расхода, при обычных расходах отбора системы, продолжающих действовать. Для его измерения ничего не отключается, поэтому это не давление при нулевом расходе по всей системе; это то же давление, что карта показывает в этом узле. И AWWA M31, и NFPA 291 называют это значение статическим давлением, и именно с него начинается испытание на противопожарный расход.';
-$ec_lang['lpn_ff_col_available']='Располагаемый расход';
-$ec_lang['lpn_ff_col_required']='Требуемый расход';
-$ec_lang['lpn_ff_col_residual']='Остаточное давление';
-$ec_lang['lpn_ff_col_atrequired']='Давление при требуемом расходе';
 $ec_lang['lpn_ff_col_limit']='Предел проекта';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4540,8 +4536,6 @@ $ec_lang['lpn_ff_static_failed']='Статическое давление не �
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Пожар';
-$ec_lang['lpn_ff_mode_design']='Проект';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Нет';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5137,7 +5131,6 @@ $ec_lang['lpn_crit_empty_note']='Наименьшие давления чита�
 $ec_lang['lpn_ff_at_step']='Проверено на шаге отчёта {time}.';
 $ec_lang['lpn_ff_at_minp']='Проверено в {time}, на шаге отчёта с наименьшим давлением среди проверяемых узлов.';
 $ec_lang['lpn_ff_at_all']='Худший случай из {n} шагов отчёта. Каждая строка показывает для своего узла шаг с наименьшим располагаемым расходом.';
-$ec_lang['lpn_ff_col_more']='Сколько ещё';
 $ec_lang['lpn_crit_col_unserved_peak']='Наибольший неудовлетворённый расход';
 $ec_lang['lpn_file_import_dxfnet']='Файл DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Создать новый проект из файла DXF, экспортированного с этой страницы. Блоки и полилинии на слоях, названия которых начинаются с C-WATR-MODL-, считываются вместе с их атрибутами. Всё остальное на чертеже перечисляется и не считывается.';

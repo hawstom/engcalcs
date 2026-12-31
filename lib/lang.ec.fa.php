@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='گره';
 $ec_lang['lpn_ff_col_static']='فشار استاتیک';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='فشار در این گره پیش از برداشت هر جریان آتش‌نشانی، درحالی‌که مصرف‌های معمولی سیستم هنوز در جریان‌اند. برای اندازه‌گیری آن چیزی بسته نمی‌شود، پس این فشار در دبی صفر برای کل سیستم نیست؛ همان فشاری است که نقشه در این گره نشان می‌دهد. هر دوی AWWA M31 و NFPA 291 این خوانش را فشار استاتیک می‌نامند، و همان‌جاست که یک آزمون جریان آتش‌نشانی آغاز می‌شود.';
-$ec_lang['lpn_ff_col_available']='دبی موجود';
-$ec_lang['lpn_ff_col_required']='دبی موردنیاز';
-$ec_lang['lpn_ff_col_residual']='باقی‌ماندهٔ نگه‌داشته';
-$ec_lang['lpn_ff_col_atrequired']='فشار در دبی موردنیاز';
 $ec_lang['lpn_ff_col_limit']='حد طراحی';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='استاتیک رد شد، پس بررسی ن�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='آتش‌نشانی';
-$ec_lang['lpn_ff_mode_design']='طراحی';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='هیچ‌کدام';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='کمترین فشارها پیش از خالی 
 $ec_lang['lpn_ff_at_step']='آزموده‌شده در گام گزارش {time}.';
 $ec_lang['lpn_ff_at_minp']='آزموده‌شده در {time}، گام گزارش با کمترین فشار میان گره‌های آزموده‌شده.';
 $ec_lang['lpn_ff_at_all']='بدترین از {n} گام گزارش. هر ردیف گامی را نشان می‌دهد که برای آن گره کمترین دبی در دسترس را دارد.';
-$ec_lang['lpn_ff_col_more']='چند مورد دیگر';
 $ec_lang['lpn_crit_col_unserved_peak']='بزرگ‌ترین مصرف تأمین‌نشده';
 $ec_lang['lpn_file_import_dxfnet']='فایل DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='یک پروژهٔ تازه از یک فایل DXF که این صفحه برون‌بری کرده می‌سازد. بلوک‌ها و چندخط‌ها در لایه‌هایی که با C-WATR-MODL- آغاز می‌شوند با ویژگی‌هایشان خوانده می‌شوند. هر چیز دیگر در ترسیم فهرست می‌شود و خوانده نمی‌شود.';

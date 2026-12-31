@@ -102,7 +102,7 @@ function synthetic() {
 	check(!!note && /N10 \(-?[\d.]+ psi\)/.test(note) && /N20 \(12\.57 psi\)/.test(note) && /N40 \(5\.68 psi\)/.test(note) && /N50 \(10\.18 psi\)/.test(note), note);
 	check(!!note && / at 0:00,/.test(note), 'and it names the time step');
 	head('4. The tips come from pageConfig');
-	check(/largest flow at which this junction still holds its residual pressure/.test(PC.lpn_ff_col_limited_tip) && /which can be less than the available flow/.test(PC.lpn_ff_col_limited_tip), 'Available flow limited by tip defines Available flow as residual-only and says the limit can be below it');
+	check(/largest flow drawn at the test junction/.test(PC.lpn_ff_col_nofail_tip) && !/available flow/i.test(PC.lpn_ff_col_nofail_tip), 'Highest flow with no system failures tip defines the flow by the system checks and never says Available flow');
 	check(/tab-separated/.test(PC.lpn_report_copy_html_tip) && /word processor/.test(PC.lpn_report_copy_html_tip), 'Copy HTML tip says formatted table vs tab-separated text');
 	console.log(failures ? '\n' + failures + ' FAILED' : '\nall ok');
 	process.exit(failures ? 1 : 0);

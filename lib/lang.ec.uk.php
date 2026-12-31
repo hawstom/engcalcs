@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Вузол';
 $ec_lang['lpn_ff_col_static']='Статичний тиск';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Тиск у цьому вузлі до відбору будь-якої витрати на пожежогасіння, коли звичайні витрати споживання системи ще працюють. Ніщо не перекривається для його вимірювання, тож це не тиск за нульової витрати для системи; це той самий тиск, який карта показує в цьому вузлі. І AWWA M31, і NFPA 291 називають це значення статичним тиском, і саме з нього починається випробування витрати на пожежогасіння.';
-$ec_lang['lpn_ff_col_available']='Доступна витрата';
-$ec_lang['lpn_ff_col_required']='Потрібна витрата';
-$ec_lang['lpn_ff_col_residual']='Залишковий тиск';
-$ec_lang['lpn_ff_col_atrequired']='Тиск при потрібній витраті';
 $ec_lang['lpn_ff_col_limit']='Межа проєкту';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Статичний тиск не пройшо�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Пожежа';
-$ec_lang['lpn_ff_mode_design']='Проєкт';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Немає';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Найнижчі тиски зчитуютьс�
 $ec_lang['lpn_ff_at_step']='Перевірено на кроці звіту {time}.';
 $ec_lang['lpn_ff_at_minp']='Перевірено о {time}, на кроці звіту з найнижчим тиском серед перевірених вузлів.';
 $ec_lang['lpn_ff_at_all']='Найгірший з {n} кроків звіту. Кожен рядок показує крок із найменшою доступною витратою для цього вузла.';
-$ec_lang['lpn_ff_col_more']='Скільки ще';
 $ec_lang['lpn_crit_col_unserved_peak']='Найбільше непокрите споживання';
 $ec_lang['lpn_file_import_dxfnet']='Файл DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Створити новий проєкт із файлу DXF, який експортувала ця сторінка. Блоки й полілінії на шарах, назви яких починаються з C-WATR-MODL-, зчитуються з їхніми атрибутами. Усе інше в кресленні перелічується і не зчитується.';

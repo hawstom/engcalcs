@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Joncțiune';
 $ec_lang['lpn_ff_col_static']='Presiune statică';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Presiunea la această joncțiune înainte de a se prelua orice debit de incendiu, cu cerințele obișnuite ale sistemului încă în funcțiune. Nimic nu este oprit pentru a o măsura, deci aceasta nu este o presiune la debit zero pentru sistem; este aceeași presiune pe care harta o arată la această joncțiune. Atât AWWA M31, cât și NFPA 291 numesc această citire presiune statică, iar de aici pornește un test de debit de incendiu.';
-$ec_lang['lpn_ff_col_available']='Debit disponibil';
-$ec_lang['lpn_ff_col_required']='Debit necesar';
-$ec_lang['lpn_ff_col_residual']='Reziduală menținută';
-$ec_lang['lpn_ff_col_atrequired']='Presiune la debit necesar';
 $ec_lang['lpn_ff_col_limit']='Limită de proiectare';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Statică eșuată, deci neverificat';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Incendiu';
-$ec_lang['lpn_ff_mode_design']='Proiectare';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Niciunul';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Cele mai mici presiuni sunt citite înainte ca 
 $ec_lang['lpn_ff_at_step']='Testat la pasul de raportare {time}.';
 $ec_lang['lpn_ff_at_minp']='Testat la {time}, pasul de raportare cu cea mai mică presiune dintre joncțiunile testate.';
 $ec_lang['lpn_ff_at_all']='Cel mai defavorabil dintre {n} pași de raportare. Fiecare rând arată pasul cu cel mai mic debit disponibil pentru acea joncțiune.';
-$ec_lang['lpn_ff_col_more']='Câte altele';
 $ec_lang['lpn_crit_col_unserved_peak']='Cea mai mare cerință neservită';
 $ec_lang['lpn_file_import_dxfnet']='Fișier DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Creați un proiect nou dintr-un fișier DXF exportat de această pagină. Blocurile și polilinii de pe straturile care încep cu C-WATR-MODL- sunt citite cu atributele lor. Orice altceva din desen este listat și nu este citit.';

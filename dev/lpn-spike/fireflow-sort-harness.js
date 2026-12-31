@@ -70,9 +70,8 @@ function links(el) {
 }
 function click(b) { ((b._listeners && b._listeners.click) || []).forEach((f) => f({})); }
 
-// The sortable headings in COLUMN order. The head is three rows deep (a group row, the headings, and the
-// sub-headings of Available flow limited by and Worst effect on others), so each heading is found by the
-// column its arrow sorts (`_lpnFfSortCol`) and a group heading, which has no arrow, is skipped.
+// The sortable headings in COLUMN order. The head is two rows deep (the band row, then the headings), so each heading is found by the
+// column its arrow sorts (`_lpnFfSortCol`) and a band heading, which has no arrow, is skipped.
 function heads(el) {
 	const out = [];
 	(function walk(x) {
@@ -105,26 +104,26 @@ const idOrder = () => rows(byId.lpn_ff_report).map((tds) => links(tds[0])[0].tex
 	const byId2 = {}; set.results.forEach((r) => { byId2[r.id] = r; });
 	L.rebuildFireFlowReport();
 	const hs = heads(byId.lpn_ff_report);
-	ok('every heading carries a sort arrow', hs.length === 14 && hs.every((h) => arrowOf(h) && cls(arrowOf(h)).indexOf('lpn-pane-sortarrow') >= 0), hs.length);
+	ok('every heading carries a sort arrow', hs.length === 16 && hs.every((h) => arrowOf(h) && cls(arrowOf(h)).indexOf('lpn-pane-sortarrow') >= 0), hs.length);
 	ok('...a button, so Tab reaches it', hs.every((h) => arrowOf(h).type === 'button'));
 	ok('no column is marked sorted before one is pressed', hs.every((h) => cls(arrowOf(h)).indexOf('active') < 0));
 
-	console.log('\n--- a number column: Available flow ---');
+	console.log('\n--- a number column: Available flow at minimum pressure ---');
 	const avail = (ids) => ids.map((t) => byId2[t.replace(/^[^J]*/, '')].available);
-	press(4);
+	press(3);
 	let a = avail(idOrder());
 	const nums = a.filter((v) => typeof v === 'number' && isFinite(v));
 	ok('the first press sorts ascending, numerically', nums.every((v, i) => i === 0 || nums[i - 1] <= v), JSON.stringify(a));
 	ok('...blanks last', a.slice(nums.length).every((v) => !(typeof v === 'number' && isFinite(v))));
-	let h4 = arrowOf(heads(byId.lpn_ff_report)[4]);
+	let h4 = arrowOf(heads(byId.lpn_ff_report)[3]);
 	ok('...and the arrow says so (shown, pointing up)', cls(h4).indexOf('lpn-pane-sortarrow-active') >= 0 && cls(h4).indexOf('desc') < 0, cls(h4));
 	ok('...and it kept the keyboard\'s focus across the rebuild', global.document.activeElement === h4);
-	press(4);
+	press(3);
 	a = avail(idOrder());
 	const nums2 = a.filter((v) => typeof v === 'number' && isFinite(v));
 	ok('the second press sorts descending', nums2.every((v, i) => i === 0 || nums2[i - 1] >= v), JSON.stringify(a));
 	ok('...blanks still last', a.slice(nums2.length).every((v) => !(typeof v === 'number' && isFinite(v))));
-	h4 = arrowOf(heads(byId.lpn_ff_report)[4]);
+	h4 = arrowOf(heads(byId.lpn_ff_report)[3]);
 	ok('...and the arrow points down', cls(h4).indexOf('lpn-pane-sortarrow-desc') >= 0);
 
 	console.log('\n--- the text column: Junction ---');
@@ -132,10 +131,10 @@ const idOrder = () => rows(byId.lpn_ff_report).map((tds) => links(tds[0])[0].tex
 	const ids = idOrder().map((t) => bare('node', t));
 	const want = ids.slice().sort((x, y) => x.localeCompare(y, undefined, { numeric: true }));
 	ok('Junction sorts by ID, naturally', JSON.stringify(ids) === JSON.stringify(want), JSON.stringify(ids));
-	ok('...and the other column\'s arrow is no longer marked', cls(arrowOf(heads(byId.lpn_ff_report)[4])).indexOf('active') < 0);
+	ok('...and the other column\'s arrow is no longer marked', cls(arrowOf(heads(byId.lpn_ff_report)[3])).indexOf('active') < 0);
 
 	console.log('\n--- every column sorts ---');
-	for (let c = 0; c < 14; c++) {
+	for (let c = 0; c < 16; c++) {
 		const before = JSON.stringify(idOrder());
 		press(c); const up = idOrder();
 		press(c); const down = idOrder();
@@ -146,13 +145,13 @@ const idOrder = () => rows(byId.lpn_ff_report).map((tds) => links(tds[0])[0].tex
 	console.log('\n--- blanks go last both ways (records with no answer) ---');
 	const recs = [{ id: 'A', available: 5, state: 'pass' }, { id: 'B', state: 'error' }, { id: 'C', available: 1, state: 'pass' },
 		{ id: 'D', available: NaN, state: 'error' }, { id: 'E', available: 30, state: 'pass' }];
-	ok('ascending: numbers low to high, then the blanks', L.sortIds(recs, 4, 1).join() === 'C,A,E,B,D', L.sortIds(recs, 4, 1).join());
-	ok('descending: numbers high to low, then the blanks', L.sortIds(recs, 4, -1).join() === 'E,A,C,B,D', L.sortIds(recs, 4, -1).join());
+	ok('ascending: numbers low to high, then the blanks', L.sortIds(recs, 3, 1).join() === 'C,A,E,B,D', L.sortIds(recs, 3, 1).join());
+	ok('descending: numbers high to low, then the blanks', L.sortIds(recs, 3, -1).join() === 'E,A,C,B,D', L.sortIds(recs, 3, -1).join());
 	ok('10 sorts after 9, not before 2', L.sortIds([{ id: 'x', available: 10, state: 'pass' }, { id: 'y', available: 9, state: 'pass' },
-		{ id: 'z', available: 2, state: 'pass' }], 4, 1).join() === 'z,y,x');
+		{ id: 'z', available: 2, state: 'pass' }], 3, 1).join() === 'z,y,x');
 
 	console.log('\n--- the links still go where they say after a sort ---');
-	press(4);
+	press(3);
 	L.clearSel();
 	const r0 = rows(byId.lpn_ff_report)[0];
 	const l0 = links(r0[0])[0];

@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='ថ្នាំង';
 $ec_lang['lpn_ff_col_static']='សម្ពាធថេរ';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='សម្ពាធនៅថ្នាំងនេះមុនពេលលំហូរពន្លត់អគ្គីភ័យណាមួយត្រូវបានទាញយក ខណៈតម្រូវការធម្មតារបស់ប្រព័ន្ធនៅតែដំណើរការ។ គ្មានអ្វីត្រូវបានបិទដើម្បីវាស់វាទេ ដូច្នេះនេះមិនមែនជាសម្ពាធលំហូរសូន្យសម្រាប់ប្រព័ន្ធទេ វាជាសម្ពាធដូចគ្នានឹងអ្វីដែលផែនទីបង្ហាញនៅថ្នាំងនេះ។ AWWA M31 និង NFPA 291 ទាំងពីរហៅការអានតម្លៃនេះថាសម្ពាធថេរ ហើយវាជាកន្លែងដែលការធ្វើតេស្តលំហូរពន្លត់អគ្គីភ័យចាប់ផ្ដើម។';
-$ec_lang['lpn_ff_col_available']='លំហូរដែលអាចមាន';
-$ec_lang['lpn_ff_col_required']='លំហូរដែលត្រូវការ';
-$ec_lang['lpn_ff_col_residual']='សម្ពាធសល់ដែលបានរក្សា';
-$ec_lang['lpn_ff_col_atrequired']='សម្ពាធនៅលំហូរដែលត្រូវការ';
 $ec_lang['lpn_ff_col_limit']='ដែនកំណត់រចនា';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='សម្ពាធថេរបរាជ័យ 
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='អគ្គីភ័យ';
-$ec_lang['lpn_ff_mode_design']='រចនា';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='គ្មាន';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='សម្ពាធទាបបំផុតត�
 $ec_lang['lpn_ff_at_step']='បានសាកល្បងនៅជំហានរាយការណ៍ {time}។';
 $ec_lang['lpn_ff_at_minp']='បានសាកល្បងនៅ {time} ជំហានរាយការណ៍ដែលមានសម្ពាធទាបបំផុតក្នុងចំណោមថ្នាំងដែលបានសាកល្បង។';
 $ec_lang['lpn_ff_at_all']='អាក្រក់បំផុតក្នុងចំណោម {n} ជំហានរាយការណ៍។ ជួរដេកនីមួយៗបង្ហាញជំហានដែលមានលំហូរដែលអាចមានទាបបំផុតសម្រាប់ថ្នាំងនោះ។';
-$ec_lang['lpn_ff_col_more']='ចំនួនផ្សេងទៀត';
 $ec_lang['lpn_crit_col_unserved_peak']='តម្រូវការមិនបានបម្រើធំបំផុត';
 $ec_lang['lpn_file_import_dxfnet']='ឯកសារ DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='បង្កើតគម្រោងថ្មីពីឯកសារ DXF ដែលទំព័រនេះបាននាំចេញ។ ប្លុក និងបន្ទាត់ច្រើនចំណុចលើស្រទាប់ដែលចាប់ផ្ដើមដោយ C-WATR-MODL- ត្រូវបានអានជាមួយគុណលក្ខណៈរបស់ពួកវា។ អ្វីផ្សេងទៀតក្នុងគំនូរត្រូវបានរាយ ហើយមិនត្រូវបានអានទេ។';

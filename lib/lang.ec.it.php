@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Nodo';
 $ec_lang['lpn_ff_col_static']='Pressione statica';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='La pressione a questo nodo prima che venga prelevata qualunque portata antincendio, con le richieste ordinarie del sistema ancora attive. Non viene chiuso nulla per misurarla, quindi questa non è una pressione a portata zero per il sistema; è la stessa pressione che la mappa mostra a questo nodo. AWWA M31 e NFPA 291 chiamano entrambi questa lettura la pressione statica, ed è da lì che parte una prova di portata antincendio.';
-$ec_lang['lpn_ff_col_available']='Portata disponibile';
-$ec_lang['lpn_ff_col_required']='Portata richiesta';
-$ec_lang['lpn_ff_col_residual']='Residua mantenuta';
-$ec_lang['lpn_ff_col_atrequired']='Pressione alla portata richiesta';
 $ec_lang['lpn_ff_col_limit']='Limite di progetto';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Pressione statica insufficiente, quindi non ve
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Antincendio';
-$ec_lang['lpn_ff_mode_design']='Progetto';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Nessuno';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Le pressioni minime sono lette prima che una va
 $ec_lang['lpn_ff_at_step']='Verificato al passo di rapporto {time}.';
 $ec_lang['lpn_ff_at_minp']='Verificato alle {time}, il passo di rapporto con la pressione minima tra i nodi verificati.';
 $ec_lang['lpn_ff_at_all']='Il peggiore di {n} passi di rapporto. Ogni riga mostra il passo con la portata disponibile più bassa per quel nodo.';
-$ec_lang['lpn_ff_col_more']='Quanti altri';
 $ec_lang['lpn_crit_col_unserved_peak']='Massima richiesta non servita';
 $ec_lang['lpn_file_import_dxfnet']='File DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Crea un nuovo progetto da un file DXF esportato da questa pagina. I blocchi e le polilinee sui layer che iniziano con C-WATR-MODL- vengono letti con i loro attributi. Tutto il resto nel disegno viene elencato e non letto.';

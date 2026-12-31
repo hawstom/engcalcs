@@ -183,7 +183,7 @@ async function main() {
 		await waitReport('#lpn_crit_report');
 		const lg = async (k) => (await a.lang(k)).trim();
 		const L = { peak: await lg('lpn_crit_col_unserved_peak'), lowP: await lg('bpn_p_min'), empty: await lg('lpn_crit_col_empty'),
-			highV: await lg('lpn_scncmp_col_maxvelocity'), worst: await lg('lpn_ff_col_affected'), more: await lg('lpn_ff_col_more'),
+			highV: await lg('lpn_scncmp_col_maxvelocity'),
 			flow: await lg('lpn_result_flow'), time: await lg('lpn_full_col_time'), junction: await lg('lpn_ff_col_junction'),
 			pressure: await lg('lpn_result_pressure'), velocity: await lg('lpn_result_velocity'), link: await lg('lpn_ds_col_link'),
 			tank: await lg('lpn_time_tank'), asset: await lg('lpn_crit_col_asset') };
@@ -219,16 +219,35 @@ async function main() {
 		const fbtns = await page.$$('#lpn_ff_controls button.lpn-ff-run');
 		for (const b of fbtns) { if (((await b.textContent()) || '').trim() === runLabel) { await b.click(); break; } }
 		await waitReport('#lpn_ff_report');
-		// Three rows on screen (the two groups, the headings, the sub-headings); in a copy, a print or the CSV a column's heading carries its whole path.
-		const gE = await lg('lpn_ff_group_effect'), gF = await lg('lpn_ff_group_fire'), lim = await lg('lpn_ff_col_limited');
-		const ff = await checkBox('Fire flow', 'lpn_ff_box', 'lpn_ff', [
-			[gE + ': ' + lim, [L.junction, L.flow]],
-			[gE + ': ' + L.worst, [L.asset, L.pressure, L.velocity]]
-		], sentence, 'lpn_ff_title', { screen: [[lim, [L.junction, L.flow]], [L.worst, [L.asset, L.pressure, L.velocity]]],
-			out: [[gF, 7], [gE, 7], [lim, 2], [L.worst, 3]] });
-		const wp = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.pressure).test(h)), wa = ff.head.findIndex((h) => new RegExp('^' + gE + ': ' + L.worst + ': ' + L.asset).test(h));
-		ok('Fire flow: a junction\'s worst effect is an asset and a pressure in its own columns', ff.csv.slice(1).some((r) => r[wa] && /^-?\d+(\.\d+)?$/.test(r[wp])), (ff.csv.find((r) => r[wp]) || []).join('|'));
-		ok('Fire flow: the Worst effect pressure heading carries (psi)', /\(psi\)/.test(ff.head[wp]), ff.head[wp]);
+		// Two head rows on screen (Tom's three bands, then his headings); in a copy, a print or the CSV a heading carries its band: "Band: Heading".
+		const gF = await lg('lpn_alt_cat_fireflow'), gE = await lg('lpn_ff_band_system'), gU = await lg('lpn_ff_band_summary'), bands = [[gF, 6], [gE, 6], [gU, 4]];
+		const stat = await lg('lpn_ff_col_static'), syslow = await lg('lpn_ff_col_syslow'), nofail = await lg('lpn_ff_col_nofail'), modes = await lg('lpn_ff_col_failmodes');
+		console.log('\n--- Fire flow ---');
+		const scr = await page.evaluate(() => { const t = document.querySelector('#lpn_ff_box .lpn-popover-body table.lpn-ff-table'), rows = Array.from(t.querySelectorAll('thead tr'));
+			return { n: rows.length, tier: Array.from(rows[0].children).map((th) => [th.textContent.trim(), th.colSpan]), cols: t.querySelector('tbody tr').children.length,
+				cells: Array.from(t.querySelectorAll('tbody td')).map((td) => td.textContent.trim()) }; });
+		ok('Fire flow: the screen table has a two-row head with the three bands spanning 6, 6 and 4', scr.n === 2 && JSON.stringify(scr.tier) === JSON.stringify(bands), JSON.stringify(scr.tier));
+		ok('Fire flow: the head spans as many columns as a body row has cells (' + scr.cols + ')', scr.cols === 16);
+		ok('Fire flow: no cell on screen is a sentence', !scr.cells.some((c) => sentence.test(c)), scr.cells.filter((c) => sentence.test(c))[0]);
+		await page.evaluate(() => { window.__clip = null; });
+		await page.click('#lpn_ff_copyhtml');
+		await a.settle(300);
+		const clip = await page.evaluate(() => window.__clip), html = (clip && clip['text/html']) || '', thead = (/<thead>([\s\S]*?)<\/thead>/.exec(html) || [])[1] || '';
+		ok('Fire flow: Copy table HTML has a thead of two <tr>', (thead.match(/<tr>/g) || []).length === 2, thead.slice(0, 120));
+		bands.forEach(([g, n]) => ok('Fire flow: ...colspan="' + n + '" over "' + g + '"', new RegExp('<th colspan="' + n + '"[^>]*>' + g + '</th>').test(thead)));
+		ok('Fire flow: ...the dividers are drawn in the copy', /<th[^>]*border-left:2px solid/.test(thead) && /<td[^>]*border-left:2px solid/.test(html));
+		ok('Fire flow: ...the plain-text copy has "Band: Heading" headings for all three bands', !!clip && [gF + ': ' + stat, gE + ': ' + syslow, gU + ': ' + nofail, gU + ': ' + modes].every((h) => clip['text/plain'].indexOf(h) >= 0), clip && clip['text/plain'].split('\n')[0].slice(0, 200));
+		await page.click('#lpn_ff_print');
+		await a.settle(200);
+		const pr = await page.evaluate(() => { const t = document.querySelector('#lpn_print_area table'); if (!t) { return null; } const rows = Array.from(t.querySelectorAll('thead tr'));
+			return { n: rows.length, all: rows.flatMap((r) => Array.from(r.children).map((th) => [th.textContent.trim(), th.colSpan])), divider: !!document.querySelector('#lpn_print_area .lpn-ff-divider') }; });
+		ok('Fire flow: Print report has a two-row head with the three bands spanning, and carries the dividers', !!pr && pr.n === 2 && bands.every(([g, n]) => pr.all.some((x) => x[0] === g && x[1] === n)) && pr.divider, JSON.stringify(pr && pr.all.slice(0, 4)));
+		await page.evaluate(() => { const b = document.getElementById('lpn_print_area'); if (b) { b.remove(); } document.body.classList.remove('lpn-printing-table'); });
+		const dl = page.waitForEvent('download', { timeout: 10000 }).catch(() => null);
+		await page.click('#lpn_ff_csv');
+		const f = await dl, csv = f ? parseCsv(fs.readFileSync(await f.path(), 'utf8')) : [], head = csv[0] || [];
+		ok('Fire flow: the CSV has one header row, "Band: Heading", and as many cells in every row', csv.length > 1 && /\d/.test(csv[1].join('')) && csv.every((r) => r.length === head.length) && head.some((h) => h.indexOf(gF + ': ' + stat) === 0) && head.some((h) => h.indexOf(gU + ': ' + modes) === 0), head.join(' | ').slice(0, 300));
+		ok('Fire flow: a junction\'s system effect is a pressure and a junction in their own columns', csv.slice(1).some((r) => /^-?\d+(\.\d+)?$/.test(r[head.findIndex((h) => h.indexOf(gE + ': ' + syslow) === 0)])));
 		await closeBox('lpn_ff_box');
 
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.slice(0, 2).join(' | '));

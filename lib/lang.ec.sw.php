@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Muunganiko';
 $ec_lang['lpn_ff_col_static']='Shinikizo tuli';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Shinikizo kwenye muunganiko huu kabla ya mtiririko wowote wa moto kutolewa, huku mahitaji ya kawaida ya mfumo bado yakiendelea. Hakuna kinachozimwa ili kukipima, hivyo hili si shinikizo la mtiririko-sifuri kwa mfumo; ni shinikizo lile lile ambalo ramani inaonyesha kwenye muunganiko huu. AWWA M31 na NFPA 291 zote mbili huita usomaji huu shinikizo tuli, na ndipo jaribio la mtiririko wa moto linapoanzia.';
-$ec_lang['lpn_ff_col_available']='Mtiririko unaopatikana';
-$ec_lang['lpn_ff_col_required']='Mtiririko unaohitajika';
-$ec_lang['lpn_ff_col_residual']='Lililobaki';
-$ec_lang['lpn_ff_col_atrequired']='Shinikizo kwa mtiririko unaohitajika';
 $ec_lang['lpn_ff_col_limit']='Kikomo cha kubuni';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Tuli ilishindwa, hivyo haikukaguliwa';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Moto';
-$ec_lang['lpn_ff_mode_design']='Kubuni';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Hakuna';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Shinikizo la chini kabisa husomwa kabla ya tank
 $ec_lang['lpn_ff_at_step']='Imejaribiwa katika hatua ya kuripoti {time}.';
 $ec_lang['lpn_ff_at_minp']='Imejaribiwa saa {time}, hatua ya kuripoti yenye shinikizo la chini kabisa kati ya miunganiko iliyojaribiwa.';
 $ec_lang['lpn_ff_at_all']='Hali mbaya zaidi kati ya hatua {n} za kuripoti. Kila safu mlalo inaonyesha hatua yenye mtiririko wa chini kabisa unaopatikana kwa muunganiko huo.';
-$ec_lang['lpn_ff_col_more']='Ngapi zingine';
 $ec_lang['lpn_crit_col_unserved_peak']='Mahitaji makubwa zaidi yasiyohudumiwa';
 $ec_lang['lpn_file_import_dxfnet']='Faili la DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Unda mradi mpya kutoka faili la DXF ambalo ukurasa huu ulihamisha. Vizuizi na polilaini zilizo kwenye tabaka zinazoanza na C-WATR-MODL- husomwa pamoja na sifa zake. Chochote kingine kwenye mchoro huorodheshwa na hakisomwi.';

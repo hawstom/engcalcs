@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='সংযোগস্থল';
 $ec_lang['lpn_ff_col_static']='স্থির চাপ';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='কোনো অগ্নিনির্বাপণ প্রবাহ টানার আগে এই সংযোগস্থলে চাপ, সিস্টেমের সাধারণ চাহিদা তখনও চলমান অবস্থায়। এটি মাপার জন্য কিছু বন্ধ করা হয় না, তাই এটি সিস্টেমের জন্য শূন্য-প্রবাহ চাপ নয়; এটি সেই একই চাপ যা মানচিত্র এই সংযোগস্থলে দেখায়। AWWA M31 ও NFPA 291 উভয়ই এই পাঠকে স্থির চাপ বলে, এবং এখান থেকেই একটি অগ্নিনির্বাপণ প্রবাহ পরীক্ষা শুরু হয়।';
-$ec_lang['lpn_ff_col_available']='উপলভ্য প্রবাহ';
-$ec_lang['lpn_ff_col_required']='প্রয়োজনীয় প্রবাহ';
-$ec_lang['lpn_ff_col_residual']='অবশিষ্ট চাপ';
-$ec_lang['lpn_ff_col_atrequired']='প্রয়োজনীয় প্রবাহে চাপ';
 $ec_lang['lpn_ff_col_limit']='ডিজাইন সীমা';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='স্থির চাপ ব্যর্থ, 
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='অগ্নি';
-$ec_lang['lpn_ff_mode_design']='ডিজাইন';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='নেই';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='সর্বনিম্ন চাপ ট্য
 $ec_lang['lpn_ff_at_step']='প্রতিবেদন ধাপ {time}-এ পরীক্ষা করা হয়েছে।';
 $ec_lang['lpn_ff_at_minp']='{time}-এ পরীক্ষা করা হয়েছে, পরীক্ষিত সংযোগস্থলগুলোর মধ্যে সর্বনিম্ন চাপের প্রতিবেদন ধাপ।';
 $ec_lang['lpn_ff_at_all']='{n}টি প্রতিবেদন ধাপের মধ্যে সবচেয়ে খারাপ। প্রতিটি সারি সেই সংযোগস্থলের সর্বনিম্ন প্রাপ্য প্রবাহের ধাপ দেখায়।';
-$ec_lang['lpn_ff_col_more']='আরও কতগুলি';
 $ec_lang['lpn_crit_col_unserved_peak']='সবচেয়ে বড় অসরবরাহকৃত চাহিদা';
 $ec_lang['lpn_file_import_dxfnet']='DXF ফাইল…';
 $ec_lang['lpn_file_import_dxfnet_tip']='এই পৃষ্ঠা যে DXF ফাইল রপ্তানি করেছে তা থেকে একটি নতুন প্রকল্প তৈরি করুন। C-WATR-MODL- দিয়ে শুরু হওয়া স্তরের ব্লক ও পলিলাইন তাদের অ্যাট্রিবিউটসহ পড়া হয়। অঙ্কনের অন্য সবকিছু তালিকাভুক্ত করা হয় এবং পড়া হয় না।';

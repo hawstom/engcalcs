@@ -302,21 +302,19 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// columns, and it must survive any of the ten being reworded.
 	// The order after Tom's 2026-12-29 redesign: two groups, the Result second, and the group of system effects after the divider.
 	// (read in the document's order: the group row first, then the headings row)
-	const wantOrder = ['lpn_ff_group_fire', 'lpn_ff_group_effect', 'lpn_ff_col_junction', 'lpn_ff_col_modes', 'lpn_ff_col_static', 'lpn_ff_col_required',
-		'lpn_ff_col_available', 'lpn_ff_col_residual', 'lpn_ff_col_atrequired',
-		'lpn_ff_col_limited', 'lpn_ff_col_affected', 'lpn_ff_col_more', 'lpn_ff_col_limit']
+	const wantOrder = ['lpn_alt_cat_fireflow', 'lpn_ff_band_system', 'lpn_ff_band_summary', 'lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp',
+		'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at', 'lpn_ff_col_others_fail',
+		'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes']
 		.map(function (k) { return PC[k]; });
 	let cursor = -1, inOrder = true;
 	wantOrder.forEach(function (h) {
-		const at = report.indexOf(h);
+		const at = report.indexOf(h, cursor + 1);   // How many others fail? stands twice
 		ok('the table has a "' + h + '" column', at >= 0);
 		if (at < cursor) { inOrder = false; }
 		cursor = at;
 	});
 	ok('...and they appear in exactly that order', inOrder, wantOrder.join(' | '));
-	// Task 840: Worst effect is a compound heading over four columns (asset, pressure, velocity, more
-	// affected), so the head has nine plain headings, the group, and the four under it, and the Limited by group with its two (junction, flow): sixteen columns, seventeen head cells.
-	ok('and it is eighteen head cells: the two groups, eleven headings under them (the Limited by and Worst effect groups among them), and the sub-columns of those two (two and three)', headCells(byId.lpn_ff_report) === 18,
+	ok('and it is nineteen head cells: the three bands and sixteen headings under them', headCells(byId.lpn_ff_report) === 19,
 		String(headCells(byId.lpn_ff_report)));
 	// **STATIC PRESSURE DISCLOSES WHICH ZERO IT MEANS.** Tom, 2026-09-02: *"Zero flow from this
 	// hydrant? Zero flow in the system?"* -- and he had read the numbers as though it were the
@@ -324,18 +322,16 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// running, which is AWWA M31's and NFPA 291's own definition, and measured on the Elm Street
 	// example the value equals the map's pressure at that junction to the last bit. A heading that
 	// does not say so leaves a reader to guess, so the tip is asserted rather than trusted.
-	const staticTh = headWithText(byId.lpn_ff_report, PC.lpn_ff_col_static);
-	ok('the Static pressure heading carries its definition', !!(staticTh && staticTh.title),
-		staticTh ? String(staticTh.title).slice(0, 40) : 'no such heading');
-	// ...and that it is THE definition, not some other tip: the whole of lpn_ff_col_static_tip.
-	ok('...and it is the tip written for this column',
-		!!(staticTh && staticTh.title === PC.lpn_ff_col_static_tip),
-		staticTh ? staticTh.title : '');
-	// **THE LIMIT CAN BE BELOW THE AVAILABLE FLOW** (Tom, 2026-12-22: N139 passes yet says it is limited by N15). The heading's tip says so, and says what passing is.
 	const withTitle = (e, t) => (e.title === t) || (e.children || []).some((c) => withTitle(c, t));
-	const limTh = withTitle(byId.lpn_ff_report, PC.lpn_ff_col_limited_tip);
-	ok('the Available flow limited by heading carries the tip written for it, which says the limit can be less than the available flow and what a pass is',
-		limTh && /which can be less than the available flow/.test(PC.lpn_ff_col_limited_tip) && /A junction passes when, at its required flow/.test(PC.lpn_ff_col_limited_tip),
+	// Every heading shows its `?` (Tom, 2026-12-29), so the tip sits on the glyph's label, not on the th.
+	ok('the Static pressure heading carries its definition, the whole of lpn_ff_col_static_tip', withTitle(byId.lpn_ff_report, PC.lpn_ff_col_static_tip));
+	ok('every one of the sixteen headings carries its own tip behind a ?',
+		['test', 'static', 'minp', 'availmin', 'passfail', 'syslow', 'syslow_at', 'syslow_fail', 'sysvel', 'sysvel_at', 'sysvel_fail', 'nofail', 'limit', 'solves', 'failmodes']
+			.every((k) => withTitle(byId.lpn_ff_report, PC['lpn_ff_col_' + k + '_tip'])) && withTitle(byId.lpn_ff_report, PC.lpn_ff_required_tip));
+	// **THE HIGHEST FLOW WITH NO SYSTEM FAILURES NEVER SAYS "AVAILABLE FLOW"** (Tom, 2026-12-29: "Is 'available' where this junction or the entire system holds its pressure?").
+	const limTh = withTitle(byId.lpn_ff_report, PC.lpn_ff_col_nofail_tip);
+	ok('the Highest flow with no system failures heading carries its tip, which never says Available flow',
+		limTh && /largest flow drawn at the test junction/.test(PC.lpn_ff_col_nofail_tip) && !/available flow/i.test(PC.lpn_ff_col_nofail_tip),
 		limTh ? 'found' : 'no element carries it');
 	ok('the summary counts the two failure modes and the clean junctions',
 		SUMMARY_RE.test(report));
@@ -344,14 +340,14 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// The table has a heading row plus one row per junction, capped -- the example is well under
 	// the cap, so every junction is printed.
 	ok('the table prints one row per tested junction, plus the heading',
-		rowCount(byId.lpn_ff_report) === set.results.length + 3,
-		rowCount(byId.lpn_ff_report) + ' rows for ' + set.results.length + ' junctions (three head rows)');
+		rowCount(byId.lpn_ff_report) === set.results.length + 2,
+		rowCount(byId.lpn_ff_report) + ' rows for ' + set.results.length + ' junctions (two head rows)');
 	// The design half is on the SAME row now, so a junction that pulled something down says so
 	// beside its own flow rather than in a second table further down.
 	const pulled = set.results.filter(r => r.effects && (r.effects.nodes.length || r.effects.links.length));
 	ok('a junction that pulled something down names it on its own row',
 		pulled.length > 0 && pulled.every(r => report.indexOf(r.id) >= 0) &&
-		report.indexOf(PC.lpn_ff_col_affected) >= 0 && report.indexOf('drops to') < 0,
+		report.indexOf(PC.lpn_ff_col_syslow) >= 0 && report.indexOf('drops to') < 0,
 		pulled.length + ' junctions with an effect');
 
 	// **NOT CHECKED IS NOT THE SAME AS NOTHING FOUND** (found 2026-09-02 from Tom's question about
@@ -401,7 +397,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 	// is exclusive -- js/lpn-fireflow.js returns FAIL before it looks at the effects -- so a junction
 	// that missed its fire flow AND pulled its neighbours down used to be printed "Failing" beside a
 	// Drawdowns cell full of the design failure the verdict never mentioned.
-	const modeCells = rowNthCells(byId.lpn_ff_report, 1);
+	const modeCells = rowNthCells(byId.lpn_ff_report, 15);
 	ok('every row names its failure modes',
 		modeCells.length === set.results.length,
 		modeCells.length + ' cells for ' + set.results.length + ' rows');
@@ -412,7 +408,7 @@ const SUMMARY_RE = new RegExp(PC.lpn_ff_summary
 		!(r.available >= r.required) && r.effects && (r.effects.nodes.length || r.effects.links.length));
 	// The example is chosen so one junction fails both; if it ever does not, this tests nothing.
 	ok('a junction that failed BOTH names both, which the old single verdict could not',
-		bothModes.length > 0 && modeCells.indexOf('Fire, Design') >= 0, bothModes.length + ' failed both; ' + JSON.stringify(modeCells));
+		bothModes.length > 0 && modeCells.indexOf('Fire flow, System') >= 0, bothModes.length + ' failed both; ' + JSON.stringify(modeCells));
 
 	console.log('\n--- a cell with no number shows a dash, never a zero ---');
 	// A residual no junction in this network can hold with nothing drawn: every record comes back

@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Entnahmeknoten';
 $ec_lang['lpn_ff_col_static']='Statischer Druck';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Der Druck an diesem Knoten, bevor überhaupt Löschwasser entnommen wird, während der normale Verbrauch des Systems weiterläuft. Zur Messung wird nichts abgesperrt, daher ist dies kein Druck bei null Durchfluss für das System; es ist derselbe Druck, den die Karte an diesem Knoten zeigt. AWWA M31 und NFPA 291 nennen diesen Messwert beide den Ruhedruck, und dort beginnt eine Löschwasserprüfung.';
-$ec_lang['lpn_ff_col_available']='Verfügbare Menge';
-$ec_lang['lpn_ff_col_required']='Erforderliche Menge';
-$ec_lang['lpn_ff_col_residual']='Gehaltener Restdruck';
-$ec_lang['lpn_ff_col_atrequired']='Druck bei Bedarf';
 $ec_lang['lpn_ff_col_limit']='Grenzwert';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Statisch fehlgeschlagen, daher nicht geprüft'
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Löschwasser';
-$ec_lang['lpn_ff_mode_design']='System';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Keine';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Niedrigste Drücke werden vor dem Leerwerden ei
 $ec_lang['lpn_ff_at_step']='Geprüft beim Berichtsschritt {time}.';
 $ec_lang['lpn_ff_at_minp']='Geprüft bei {time}, dem Berichtsschritt mit dem niedrigsten Druck unter den geprüften Entnahmeknoten.';
 $ec_lang['lpn_ff_at_all']='Ungünstigster von {n} Berichtsschritten. Jede Zeile zeigt den Schritt mit dem niedrigsten verfügbaren Durchfluss für diesen Entnahmeknoten.';
-$ec_lang['lpn_ff_col_more']='Wie viele weitere';
 $ec_lang['lpn_crit_col_unserved_peak']='Größte nicht gedeckte Entnahme';
 $ec_lang['lpn_file_import_dxfnet']='DXF-Datei…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Ein neues Projekt aus einer DXF-Datei anlegen, die diese Seite exportiert hat. Die Blöcke und Polylinien auf Layern, die mit C-WATR-MODL- beginnen, werden mit ihren Attributen gelesen. Alles andere in der Zeichnung wird aufgelistet und nicht gelesen.';

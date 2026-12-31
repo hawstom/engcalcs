@@ -465,7 +465,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			} else {
 				r.state = STATES.PASS;
 			}
-			if (!ctx.design || ctx.limitOff || !(r.available > 0) || !ctx.design.nodes.length) { return r; }
+			if (!ctx.design || ctx.limitOff || !(r.available > 0) || !(ctx.design.nodes.length || ctx.design.links.length)) { return r; }
 			// a solve that throws or is refused in the limit search leaves the limit out and the junction's own answer as it was
 			return limitSearch(r).then(function () { r.solves = solves; return r; },
 				function () { delete r.limit; delete r.limitChecked; r.solves = solves; return r; });
@@ -478,13 +478,16 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// `rec.limit` is { id, flow, pressure } only when a neighbour gives out BELOW the available
 		// flow, so a junction limited by itself has none. The flow is the largest KNOWN to hold,
 		// as the available flow is; the id is the lowest junction at the smallest flow known to
-		// break it. Junction pressure only: a pipe over its velocity limit is not a junction.
+		// break it. A pipe over its velocity limit also ends it (`id` is then the pipe). The search stops at the available flow, so a flow
+		// above the junction's own minimum pressure is never reported: no `limit` means nothing fails up to the available flow.
 		// Monotone in flow, as the available flow's own search assumes.
 		function limitSearch(r) {
 			var lo = 0, hi = r.available, hiViol = null, tol = ctx.flowTol * maxFlow, w0, cap;
 			function viol(p) {
-				var e = ctx.sideEffects(p.result, node.id, baseline).nodes, w = null;
-				e.forEach(function (x) { if (!w || x.pressure < w.pressure) { w = x; } });
+				var e = ctx.sideEffects(p.result, node.id, baseline), w = null;
+				e.nodes.forEach(function (x) { if (!w || x.pressure < w.pressure) { w = x; } });
+				// a pipe over its velocity limit ends the flow too, when no junction does (Tom, 2026-12-29: Highest flow with no system failures)
+				if (!w) { e.links.forEach(function (x) { if (!w || x.velocity > w.velocity) { w = x; } }); }
 				return w;
 			}
 			// a midpoint the solver will not settle is moved a little, twice, as the available
@@ -500,7 +503,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// Stop is honoured here too: a stopped junction keeps its own answer and no limit
 				if (ctx.shouldStop && ctx.shouldStop()) { return Promise.resolve(); }
 				if (hi - lo <= tol) {
-					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure }; }
+					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure, velocity: hiViol.velocity }; }
 					r.limitChecked = true;
 					return Promise.resolve();
 				}
@@ -626,13 +629,17 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			// limit, counts against it. Net3 at 0:00 has four junctions under 20 psi at rest, and
 			// before this every other junction of its 92 read "design" because of them.
 			sideEffects: function (result, testedId, skip) {
-				var out = { nodes: [], links: [] }, j, id, p, v;
+				// `low` and `fast` are the lowest pressure among the other junctions in scope and the highest velocity in any pipe in
+				// scope, whether or not either is past its limit (the elements left out as already outside it with no fire excepted,
+				// as they are from the lists): the System effect at fire flow columns read them from this one solve.
+				var out = { nodes: [], links: [], low: null, fast: null }, j, id, p, v;
 				if (!result || !result.pressures) { return out; }
 				for (j = 0; j < design.nodes.length; j++) {
 					id = design.nodes[j];
 					if (id === testedId) { continue; }
 					if (skip && skip.nodes[id]) { continue; }
 					p = result.pressures[id];
+					if (typeof p === 'number' && isFinite(p) && (!out.low || p < out.low.pressure)) { out.low = { id: id, pressure: p }; }
 					if (typeof p === 'number' && isFinite(p) && p < design.minPressure) {
 						out.nodes.push({ id: id, pressure: p });
 					}
@@ -641,6 +648,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 					id = design.links[j];
 					if (skip && skip.links[id]) { continue; }
 					v = result.velocities ? result.velocities[id] : undefined;
+					if (typeof v === 'number' && isFinite(v) && (!out.fast || v > out.fast.velocity)) { out.fast = { id: id, velocity: v }; }
 					if (typeof v === 'number' && isFinite(v) && v > design.maxVelocity) {
 						out.links.push({ id: id, velocity: v });
 					}

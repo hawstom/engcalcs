@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Jonction';
 $ec_lang['lpn_ff_col_static']='Pression statique';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='La pression à cette jonction avant tout prélèvement de débit d\'incendie, avec les demandes ordinaires du réseau toujours en cours. Rien n\'est coupé pour la mesurer, donc ce n\'est pas une pression à débit nul pour le réseau ; c\'est la même pression que celle affichée sur la carte à cette jonction. AWWA M31 et NFPA 291 appellent tous deux cette valeur la pression statique, et c\'est là que commence un essai de débit d\'incendie.';
-$ec_lang['lpn_ff_col_available']='Débit disponible';
-$ec_lang['lpn_ff_col_required']='Débit requis';
-$ec_lang['lpn_ff_col_residual']='Résiduelle maintenue';
-$ec_lang['lpn_ff_col_atrequired']='Pression au débit requis';
 $ec_lang['lpn_ff_col_limit']='Limite de conception';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Échec en statique, donc non vérifié';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Incendie';
-$ec_lang['lpn_ff_mode_design']='Conception';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Aucun';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Les pressions les plus basses sont lues avant q
 $ec_lang['lpn_ff_at_step']='Testé au pas de rapport {time}.';
 $ec_lang['lpn_ff_at_minp']='Testé à {time}, le pas de rapport de pression la plus basse parmi les jonctions testées.';
 $ec_lang['lpn_ff_at_all']='Pire cas de {n} pas de rapport. Chaque ligne montre le pas du plus faible débit disponible pour cette jonction.';
-$ec_lang['lpn_ff_col_more']='Combien d\'autres';
 $ec_lang['lpn_crit_col_unserved_peak']='Plus grande demande non desservie';
 $ec_lang['lpn_file_import_dxfnet']='Fichier DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Crée un nouveau projet à partir d\'un fichier DXF exporté par cette page. Les blocs et polylignes sur les calques dont le nom commence par C-WATR-MODL- sont lus avec leurs attributs. Tout le reste du dessin est listé et non lu.';

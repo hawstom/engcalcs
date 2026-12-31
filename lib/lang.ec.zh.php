@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='节点';
 $ec_lang['lpn_ff_col_static']='静态压力';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='该节点在抽取任何消防流量之前的压力，系统正常需水仍在运行。测量时未关闭任何设备，因此这并非零流量压力；它与地图上该节点显示的压力相同。AWWA M31 和 NFPA 291 均将此读数称为静态压力，也是消防流量测试的起点。';
-$ec_lang['lpn_ff_col_available']='可提供流量';
-$ec_lang['lpn_ff_col_required']='所需流量';
-$ec_lang['lpn_ff_col_residual']='实际余压';
-$ec_lang['lpn_ff_col_atrequired']='所需流量下的压力';
 $ec_lang['lpn_ff_col_limit']='设计限值';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='静态压力未达标，因此未检查';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='消防';
-$ec_lang['lpn_ff_mode_design']='设计';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='无';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='最低压力在水箱放空之前读取。低�
 $ec_lang['lpn_ff_at_step']='在报告时间步 {time} 测试。';
 $ec_lang['lpn_ff_at_minp']='在 {time} 测试，即受测节点中压力最低的报告时间步。';
 $ec_lang['lpn_ff_at_all']='{n} 个报告时间步中最不利的一步。每行显示该节点可用流量最低的那一步。';
-$ec_lang['lpn_ff_col_more']='其余数量';
 $ec_lang['lpn_crit_col_unserved_peak']='最大未供应需水量';
 $ec_lang['lpn_file_import_dxfnet']='DXF 文件…';
 $ec_lang['lpn_file_import_dxfnet_tip']='根据本页面导出的 DXF 文件创建新项目。图层名以 C-WATR-MODL- 开头的块和多段线会连同其属性一起读取。图中的其他内容会被列出，但不读取。';

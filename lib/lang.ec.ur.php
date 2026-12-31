@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='جنکشن';
 $ec_lang['lpn_ff_col_static']='جامد دباؤ';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='کوئی فائر فلو کھینچے جانے سے پہلے اس جنکشن پر دباؤ، جبکہ نظام کی معمول کی طلبیں اب بھی چل رہی ہیں۔ اسے ناپنے کے لیے کچھ بھی بند نہیں کیا جاتا، اس لیے یہ نظام کے لیے صفر بہاؤ کا دباؤ نہیں؛ یہ وہی دباؤ ہے جو نقشہ اس جنکشن پر دکھاتا ہے۔ AWWA M31 اور NFPA 291 دونوں اس ریڈنگ کو جامد دباؤ کہتے ہیں، اور یہیں سے فائر فلو ٹیسٹ شروع ہوتا ہے۔';
-$ec_lang['lpn_ff_col_available']='دستیاب بہاؤ';
-$ec_lang['lpn_ff_col_required']='درکار بہاؤ';
-$ec_lang['lpn_ff_col_residual']='برقرار رکھا گیا بقایا دباؤ';
-$ec_lang['lpn_ff_col_atrequired']='درکار بہاؤ پر دباؤ';
 $ec_lang['lpn_ff_col_limit']='ڈیزائن حد';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='جامد ناکام، اس لیے جانچا �
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='فائر';
-$ec_lang['lpn_ff_mode_design']='ڈیزائن';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='کوئی نہیں';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='سب سے کم دباؤ ٹینک کے خالی 
 $ec_lang['lpn_ff_at_step']='رپورٹنگ مرحلہ {time} پر آزمایا گیا۔';
 $ec_lang['lpn_ff_at_minp']='{time} پر آزمایا گیا، جو آزمائے گئے جنکشنز میں سب سے کم دباؤ والا رپورٹنگ مرحلہ ہے۔';
 $ec_lang['lpn_ff_at_all']='{n} رپورٹنگ مراحل میں سے بدترین۔ ہر قطار اس جنکشن کے لیے سب سے کم دستیاب بہاؤ والا مرحلہ دکھاتی ہے۔';
-$ec_lang['lpn_ff_col_more']='کتنے دوسرے';
 $ec_lang['lpn_crit_col_unserved_peak']='نہ پہنچائی گئی سب سے بڑی طلب';
 $ec_lang['lpn_file_import_dxfnet']='DXF فائل…';
 $ec_lang['lpn_file_import_dxfnet_tip']='اس صفحے سے برآمد کی گئی DXF فائل سے نیا پراجیکٹ بنائیں۔ C-WATR-MODL- سے شروع ہونے والی پرتوں کے بلاکس اور پولی لائنز ان کی ایٹریبیوٹس کے ساتھ پڑھی جاتی ہیں۔ ڈرائنگ میں باقی سب کچھ درج کیا جاتا ہے اور پڑھا نہیں جاتا۔';

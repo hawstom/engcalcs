@@ -4,6 +4,9 @@
         "bpn_demand_mult",
         "bpn_p_min"
     ],
+    "questionLabelKeys": [
+        "lpn_ff_col_others_fail"
+    ],
     "xrefPhrases": [
         "Replace and Undo",
         "Example on Net1",
@@ -906,6 +909,10 @@
             {
                 "key": "lpn_ff_calculate",
                 "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_solves",
+                "bold": 1
             }
         ],
         "lpn_guide_ff_marks_def": [
@@ -920,27 +927,83 @@
         ],
         "lpn_guide_ff_result_def": [
             {
+                "key": "lpn_alt_cat_fireflow",
+                "bold": 3
+            },
+            {
+                "key": "lpn_ff_col_test",
+                "bold": 1
+            },
+            {
                 "key": "lpn_ff_col_static",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_required",
+                "key": "lpn_ff_col_minp",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_atrequired",
+                "key": "lpn_ff_residual",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_available",
+                "key": "lpn_ff_col_availmin",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_residual",
+                "key": "lpn_ff_required",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_affected",
+                "key": "lpn_ff_col_passfail",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_pass",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_fail",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_band_system",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_syslow",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_syslow_at",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_others_fail",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ff_col_sysvel",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_sysvel_at",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_minpressure",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ff_maxvelocity",
+                "bold": 2
+            },
+            {
+                "key": "lpn_ff_band_summary",
+                "bold": 1
+            },
+            {
+                "key": "lpn_ff_col_nofail",
                 "bold": 1
             },
             {
@@ -948,44 +1011,20 @@
                 "bold": 1
             },
             {
-                "key": "lpn_ff_col_modes",
+                "key": "lpn_ff_col_solves",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_group_fire",
+                "key": "lpn_ff_col_failmodes",
                 "bold": 1
-            },
-            {
-                "key": "lpn_ff_group_effect",
-                "bold": 1
-            },
-            {
-                "key": "lpn_ff_col_limited",
-                "bold": 1
-            },
-            {
-                "key": "lpn_ff_col_more",
-                "bold": 1
-            },
-            {
-                "key": "lpn_ff_minpressure",
-                "bold": 1
-            },
-            {
-                "key": "lpn_ff_mode_fire",
-                "bold": 2
-            },
-            {
-                "key": "lpn_ff_mode_design",
-                "bold": 2
             },
             {
                 "key": "lpn_ff_mode_none",
                 "bold": 1
             },
             {
-                "key": "lpn_ff_maxvelocity",
-                "bold": 1
+                "key": "lpn_ff_mode_system",
+                "bold": 2
             }
         ],
         "lpn_guide_find_examples_def": [

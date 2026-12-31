@@ -6694,7 +6694,7 @@ html[dir="rtl"] .lpn-guide-chev { transform: scaleX(-1); }
 /* 58rem, not 52: the Limited by group (Junction, Flow) costs the table 110 px at its narrowest (907 px,
    was about 795), and a first-open box that scrolls sideways is the failure Tom named. */
 .lpn-ffbox { width: min(52rem, 94vw); }
-#lpn_ff_box.lpn-ffbox { width: min(58rem, 94vw); }
+#lpn_ff_box.lpn-ffbox { width: min(60rem, 94vw); }
 /* ---- THE SCENARIO MANAGER (stage 6): a narrow docked tree, one tab per category ----------------
    Rows are plain divs with a depth indent. A drop BETWEEN two rows draws a line (reorder); a drop ON a
    row paints the whole row (re-parent), so the two read as different things. */

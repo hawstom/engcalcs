@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Nudo';
 $ec_lang['lpn_ff_col_static']='Presión estática';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='La presión en este nudo antes de solicitar cualquier caudal contra incendios, con las demandas normales del sistema aún activas. No se cierra nada para medirla, así que esta no es una presión a caudal cero para el sistema; es la misma presión que muestra el mapa en este nudo. Tanto AWWA M31 como NFPA 291 llaman a esta lectura la presión estática, y es donde comienza una prueba de caudal contra incendios.';
-$ec_lang['lpn_ff_col_available']='Caudal disponible';
-$ec_lang['lpn_ff_col_required']='Caudal requerido';
-$ec_lang['lpn_ff_col_residual']='Residual mantenida';
-$ec_lang['lpn_ff_col_atrequired']='Presión al caudal requerido';
 $ec_lang['lpn_ff_col_limit']='Límite de diseño';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Falló en estático, así que no se verificó'
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Incendio';
-$ec_lang['lpn_ff_mode_design']='Diseño';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Ninguno';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Las presiones más bajas se leen antes de que s
 $ec_lang['lpn_ff_at_step']='Probado en el paso de informe {time}.';
 $ec_lang['lpn_ff_at_minp']='Probado a las {time}, el paso de informe con la presión más baja entre los nudos probados.';
 $ec_lang['lpn_ff_at_all']='El peor de {n} pasos de informe. Cada fila muestra el paso con el menor caudal disponible para ese nudo.';
-$ec_lang['lpn_ff_col_more']='Cuántos otros';
 $ec_lang['lpn_crit_col_unserved_peak']='Mayor demanda no atendida';
 $ec_lang['lpn_file_import_dxfnet']='Archivo DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Cree un proyecto nuevo a partir de un archivo DXF que exportó esta página. Se leen con sus atributos los bloques y las polilíneas de las capas que comienzan con C-WATR-MODL-. Cualquier otra cosa del dibujo se enumera y no se lee.';

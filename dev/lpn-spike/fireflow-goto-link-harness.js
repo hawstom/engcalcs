@@ -3,8 +3,8 @@
 //   node dev/lpn-spike/fireflow-goto-link-harness.js
 //
 // Runs a real sweep on the built-in example and reads the rendered report: every row's Junction
-// cell holds a go-to link naming that junction (with the label prefix), the Worst-effect cell's id
-// is a link too, and clicking one is the same go-to a Find result is -- it selects when nothing is
+// cell holds a go-to link naming that junction (with the label prefix), the At which junction and At which pipe cells' ids
+// are links too, and clicking one is the same go-to a Find result is -- it selects when nothing is
 // selected, and never replaces a selection set that is standing.
 //
 // Copyright 2009 Thomas Gail Haws
@@ -73,8 +73,7 @@ function click(b) { ((b._listeners && b._listeners.click) || []).forEach((f) => 
 	L.wireFireFlowBox();
 	L.runSolve();
 	L.openFireFlowBox();
-	// A demanding flow and design check on, so some junctions pull others down and the Worst-effect
-	// column names somebody.
+	// A demanding flow and design check on, so some junctions pull others down.
 	L.setAsk('required', '3000');
 	L.setAsk('design', 'all');
 	await L.runFireFlowSweep();
@@ -90,14 +89,14 @@ function click(b) { ((b._listeners && b._listeners.click) || []).forEach((f) => 
 	ok('...naming its junction with the node label prefix',
 		set.results.every((r) => shownIds.indexOf('NODE-' + r.id) >= 0), JSON.stringify(shownIds.slice(0, 4)));
 	ok('...and each carries the Go to on map tip', firstLinks.every((l) => l[0].title === PC.lpn_goto_on_map), firstLinks[0][0].title);
-	const effectLinks = body.map((tds) => links(tds[9])).filter((l) => l.length);
-	const withEffects = set.results.filter((r) => r.effects && (r.effects.nodes.length || r.effects.links.length)).length;
-	ok('every Worst-effect cell that names an element names it as a link', effectLinks.length === withEffects && withEffects > 0,
-		effectLinks.length + ' / ' + withEffects);
-	const limitLinks = body.map((tds) => links(tds[7])).filter((l) => l.length);
-	const withLimit = set.results.filter((r) => r.limit).length;
-	ok('every junction named as the first to give out is a link, with the label prefix', limitLinks.length === withLimit && limitLinks.every((l) => l[0].textContent.indexOf('NODE-') === 0),
-		limitLinks.length + ' / ' + withLimit);
+	// the "At which junction" cell (8th) and the "At which pipe" cell (11th) name the element with the lowest pressure and the highest velocity
+	const lowLinks = body.map((tds) => links(tds[7])).filter((l) => l.length), fastLinks = body.map((tds) => links(tds[10])).filter((l) => l.length);
+	const withLow = set.results.filter((r) => r.effects && r.effects.low).length, withFast = set.results.filter((r) => r.effects && r.effects.fast).length;
+	ok('every At which junction cell that names a junction names it as a link, with the label prefix', lowLinks.length === withLow && withLow > 0 && lowLinks.every((l) => l[0].textContent.indexOf('NODE-') === 0),
+		lowLinks.length + ' / ' + withLow);
+	ok('every At which pipe cell that names a pipe names it as a link', fastLinks.length === withFast && withFast > 0, fastLinks.length + ' / ' + withFast);
+	const effectLinks = lowLinks.concat(fastLinks);
+	ok('the Highest flow with no system failures cell holds a flow, not a link', body.every((tds) => links(tds[12]).length === 0));
 
 	console.log('\n--- clicking one is the ordinary go-to ---');
 	L.clearSel();
@@ -114,7 +113,7 @@ function click(b) { ((b._listeners && b._listeners.click) || []).forEach((f) => 
 	L.clearSel();
 	click(eLink);
 	const sel = L.selectedRefs();
-	ok('a Worst-effect link goes to the element it names', sel.length === 1 && eLink.textContent.indexOf(sel[0].id) >= 0,
+	ok('an At which junction link goes to the element it names', sel.length === 1 && eLink.textContent.indexOf(sel[0].id) >= 0,
 		eLink.textContent + ' -> ' + JSON.stringify(sel));
 
 	if (fails) { console.log('\n' + fails + ' fire-flow go-to check(s) FAILED'); process.exit(1); }

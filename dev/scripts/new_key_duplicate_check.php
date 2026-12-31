@@ -24,6 +24,7 @@ foreach (glob($root . '/lib/lang.ec.??.php') as $f) {
 }
 
 $allow = [
+    'lpn_ff_mode_system'       => 'a Failure modes value in the fire flow table; the same word as the Theme choice means something else',
     'lpn_file_import_msx'      => 'menu row, command ID',
     'lpn_gis_menu'             => 'menu row; the form button keeps the bare Add layer',
     'lpn_gis_add'              => 'form button; the menu row carries the ellipsis',

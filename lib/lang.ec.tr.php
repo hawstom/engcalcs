@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Düğüm';
 $ec_lang['lpn_ff_col_static']='Statik basınç';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Herhangi bir yangın debisi çekilmeden önce, sistemin olağan talepleri hâlâ çalışırken bu düğümdeki basınç. Ölçmek için hiçbir şey kapatılmaz, bu yüzden bu sistem için sıfır debili bir basınç değildir; haritanın bu düğümde gösterdiği basınçla aynıdır. AWWA M31 ve NFPA 291\'in ikisi de bu okumaya statik basınç der ve bir yangın debisi testi buradan başlar.';
-$ec_lang['lpn_ff_col_available']='Mevcut debi';
-$ec_lang['lpn_ff_col_required']='Gereken debi';
-$ec_lang['lpn_ff_col_residual']='Korunan kalıntı';
-$ec_lang['lpn_ff_col_atrequired']='Gereken debideki basınç';
 $ec_lang['lpn_ff_col_limit']='Tasarım sınırı';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Statik başarısız oldu, bu yüzden kontrol e
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Yangın';
-$ec_lang['lpn_ff_mode_design']='Tasarım';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Yok';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='En düşük basınçlar bir depo boşalmadan ö
 $ec_lang['lpn_ff_at_step']='{time} raporlama adımında sınandı.';
 $ec_lang['lpn_ff_at_minp']='{time} anında sınandı; bu, sınanan düğümler arasında en düşük basıncın olduğu raporlama adımıdır.';
 $ec_lang['lpn_ff_at_all']='{n} raporlama adımının en kötüsü. Her satır, o düğüm için en düşük kullanılabilir debinin olduğu adımı gösterir.';
-$ec_lang['lpn_ff_col_more']='Kaç tane daha';
 $ec_lang['lpn_crit_col_unserved_peak']='Karşılanmayan en büyük talep';
 $ec_lang['lpn_file_import_dxfnet']='DXF dosyası…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Bu sayfanın dışa aktardığı bir DXF dosyasından yeni bir proje oluşturun. C-WATR-MODL- ile başlayan katmanlardaki bloklar ve çoklu çizgiler öznitelikleriyle birlikte okunur. Çizimdeki başka her şey listelenir ve okunmaz.';

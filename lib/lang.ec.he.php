@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='צומת';
 $ec_lang['lpn_ff_col_static']='לחץ סטטי';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='הלחץ בצומת זה לפני שנשאבה ספיקת כיבוי אש כלשהי, כשדרישות המערכת הרגילות עדיין פועלות. שום דבר אינו נסגר כדי למדוד אותו, כך שזה אינו לחץ בספיקת אפס עבור המערכת; זה אותו לחץ שהמפה מציגה בצומת זה. גם AWWA M31 וגם NFPA 291 קוראים לקריאה זו הלחץ הסטטי, וזו נקודת ההתחלה של בדיקת ספיקת כיבוי אש.';
-$ec_lang['lpn_ff_col_available']='ספיקה זמינה';
-$ec_lang['lpn_ff_col_required']='ספיקה נדרשת';
-$ec_lang['lpn_ff_col_residual']='שארי מוחזק';
-$ec_lang['lpn_ff_col_atrequired']='לחץ בספיקה הנדרשת';
 $ec_lang['lpn_ff_col_limit']='מגבלת תכן';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='לחץ סטטי נכשל, ולכן לא נבד
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='אש';
-$ec_lang['lpn_ff_mode_design']='תכן';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='ללא';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='הלחצים הנמוכים ביותר נקרא
 $ec_lang['lpn_ff_at_step']='נבדק בצעד הדיווח {time}.';
 $ec_lang['lpn_ff_at_minp']='נבדק בשעה {time}, צעד הדיווח עם הלחץ הנמוך ביותר בין הצמתים שנבדקו.';
 $ec_lang['lpn_ff_at_all']='הגרוע מבין {n} צעדי דיווח. כל שורה מציגה את הצעד עם הספיקה הזמינה הנמוכה ביותר עבור אותו צומת.';
-$ec_lang['lpn_ff_col_more']='כמה נוספים';
 $ec_lang['lpn_crit_col_unserved_peak']='הדרישה הגדולה ביותר שלא סופקה';
 $ec_lang['lpn_file_import_dxfnet']='קובץ DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='יצירת פרויקט חדש מקובץ DXF שהעמוד הזה ייצא. הבלוקים והפוליליינים בשכבות שמתחילות ב-C-WATR-MODL- נקראים עם התכונות שלהם. כל דבר אחר בשרטוט מפורט ואינו נקרא.';

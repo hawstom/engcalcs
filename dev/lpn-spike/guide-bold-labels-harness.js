@@ -48,7 +48,7 @@ function universe(t) {
 		if (!(/^lpn_/.test(k) || SPECFILE.extraLabelKeys.indexOf(k) >= 0)) { return; }
 		if (/^lpn_(guide_|notes_|hotkeys_)/.test(k)) { return; }   // the manual's own texts, headings included, are not interface labels
 		if (k !== 'lpn_menu_help' && /_(tip|help|intro|body|msg|note|hint|warn|text)$|^lpn_msg/.test(k)) { return; }
-		if (/[<>{}]|\.$|:$|\?$/u.test(v) && !/…$/u.test(v)) { return; }
+		if (/[<>{}]|\.$|:$|\?$/u.test(v) && !/…$/u.test(v) && !(SPECFILE.questionLabelKeys || []).includes(k)) { return; }
 		if (v !== v.trim()) { return; }
 		const n = Array.from(v).length;
 		if (n < 2 || n > 45 || /^[\p{Ll}\d(]/u.test(v)) { return; }

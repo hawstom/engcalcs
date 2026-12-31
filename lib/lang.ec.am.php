@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='መገናኛ';
 $ec_lang['lpn_ff_col_static']='ስታቲክ ግፊት';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='ምንም የእሳት ፍሰት ከመሳብ በፊት፣ የስርዓቱ መደበኛ ፍላጎቶች እየሮጡ ባሉበት፣ በዚህ መገናኛ ላይ ያለው ግፊት። ይህን ለመለካት ምንም ነገር አይዘጋም፣ ስለዚህ ይህ ለስርዓቱ የዜሮ-ፍሰት ግፊት አይደለም፤ ካርታው በዚህ መገናኛ ላይ የሚያሳየው ተመሳሳይ ግፊት ነው። AWWA M31 እና NFPA 291 ሁለቱም ይህን ንባብ ስታቲክ ግፊት ብለው ይጠሩታል፣ የእሳት ፍሰት ምርመራም የሚጀምረው እዚህ ነው።';
-$ec_lang['lpn_ff_col_available']='የሚገኝ ፍሰት';
-$ec_lang['lpn_ff_col_required']='የሚያስፈልግ ፍሰት';
-$ec_lang['lpn_ff_col_residual']='የተያዘ ቀሪ ግፊት';
-$ec_lang['lpn_ff_col_atrequired']='በሚያስፈልገው ፍሰት ላይ ያለ ግፊት';
 $ec_lang['lpn_ff_col_limit']='የንድፍ ገደብ';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='ስታቲኩ አልተሳካም፣ ስለዚ�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='እሳት';
-$ec_lang['lpn_ff_mode_design']='ንድፍ';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='ምንም';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='ዝቅተኛ ግፊቶች ታንክ ከመድ�
 $ec_lang['lpn_ff_at_step']='በሪፖርት ደረጃ {time} ተፈትኗል።';
 $ec_lang['lpn_ff_at_minp']='በ{time} ተፈትኗል፣ ከተፈተኑት መገናኛዎች መካከል ዝቅተኛው ግፊት ያለበት የሪፖርት ደረጃ።';
 $ec_lang['lpn_ff_at_all']='ከ{n} የሪፖርት ደረጃዎች የከፋው። እያንዳንዱ ረድፍ ለዚያ መገናኛ ዝቅተኛው ተገኝ ፍሰት ያለበትን ደረጃ ያሳያል።';
-$ec_lang['lpn_ff_col_more']='ሌሎች ስንት';
 $ec_lang['lpn_crit_col_unserved_peak']='ከፍተኛው ያልተሟላ ፍላጎት';
 $ec_lang['lpn_file_import_dxfnet']='የDXF ፋይል…';
 $ec_lang['lpn_file_import_dxfnet_tip']='ይህ ገጽ ከላከው የDXF ፋይል አዲስ ፕሮጀክት ይፍጠሩ። በC-WATR-MODL- በሚጀምሩ ንብርብሮች ላይ ያሉ ብሎኮችና ፖሊላይኖች ከባህሪያቸው ጋር ይነበባሉ። በሥዕሉ ላይ ያለ ሌላ ማንኛውም ነገር ይዘረዘራል እንጂ አይነበብም።';

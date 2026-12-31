@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='جنکشن';
 $ec_lang['lpn_ff_col_static']='ثابت فشار';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='دې جنکشن کې فشار مخکې له دې چې کوم اور بهاو راایستل شي، پداسې حال کې چې سیسټم عادي غوښتنې لا هم چلیږي. دلته د اندازه کولو لپاره هیڅ شی نه بندیږي، نو دا د سیسټم لپاره صفر-بهاو فشار نه دی؛ دا هماغه فشار دی چې نقشه یې دې جنکشن کې ښیي. AWWA M31 او NFPA 291 دواړه دا لوستنه پاتې فشار بولي، او دا هغه ځای دی چیرې چې د اور بهاو ازموینه پیل کیږي.';
-$ec_lang['lpn_ff_col_available']='شتون لرونکی بهاو';
-$ec_lang['lpn_ff_col_required']='اړین بهاو';
-$ec_lang['lpn_ff_col_residual']='وساتل شوی پاتې فشار';
-$ec_lang['lpn_ff_col_atrequired']='د اړین بهاو پر فشار';
 $ec_lang['lpn_ff_col_limit']='د ډیزاین حد';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='ثابت پاتې راغلی، نو چک شو�
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='اور';
-$ec_lang['lpn_ff_mode_design']='ډیزاین';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='هیڅ یو';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='ټیټ ترین فشارونه مخکې له د
 $ec_lang['lpn_ff_at_step']='په راپور ګام {time} کې ازمویل شوی.';
 $ec_lang['lpn_ff_at_minp']='په {time} کې ازمویل شوی، هغه راپور ګام چې د ازمول شویو جنکشنونو ترمنځ ټیټ ترین فشار لري.';
 $ec_lang['lpn_ff_at_all']='د {n} راپور ګامونو بد ترین. هر قطار د هغه جنکشن لپاره هغه ګام ښیي چې لږترلږه شته بهاو لري.';
-$ec_lang['lpn_ff_col_more']='د نورو شمېر';
 $ec_lang['lpn_crit_col_unserved_peak']='ترټولو لویه ونه رسول شوې غوښتنه';
 $ec_lang['lpn_file_import_dxfnet']='د DXF فایل…';
 $ec_lang['lpn_file_import_dxfnet_tip']='له DXF فایل نه نوې پروژه جوړه کړئ چې دې پاڼې صادر کړی. هغه بلاکونه او څو کرښې چې په C-WATR-MODL- پیلیدونکو طبقو کې دي د خپلو صفتونو سره لوستل کیږي. په انځور کې هر بل څه لیست کیږي او نه لوستل کیږي.';

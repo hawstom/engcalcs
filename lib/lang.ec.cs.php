@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Uzel';
 $ec_lang['lpn_ff_col_static']='Statický tlak';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Tlak u tohoto uzlu, než se odebere jakýkoli požární průtok, přičemž běžné odběry systému stále probíhají. K jeho zjištění se nic neuzavírá, takže to není tlak systému při nulovém průtoku; je to stejný tlak, jaký mapa u tohoto uzlu ukazuje. AWWA M31 i NFPA 291 tuto hodnotu nazývají statický tlak, a je to místo, kde zkouška požárního průtoku začíná.';
-$ec_lang['lpn_ff_col_available']='Dostupný průtok';
-$ec_lang['lpn_ff_col_required']='Požadovaný průtok';
-$ec_lang['lpn_ff_col_residual']='Udržený zbytkový tlak';
-$ec_lang['lpn_ff_col_atrequired']='Tlak při požadovaném průtoku';
 $ec_lang['lpn_ff_col_limit']='Návrhový limit';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Statický tlak neuspěl, proto nekontrolováno
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Požár';
-$ec_lang['lpn_ff_mode_design']='Návrh';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Žádný';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Nejnižší tlaky se čtou před vyprázdnění
 $ec_lang['lpn_ff_at_step']='Testováno v kroku hlášení {time}.';
 $ec_lang['lpn_ff_at_minp']='Testováno v {time}, kroku hlášení s nejnižším tlakem mezi testovanými uzly.';
 $ec_lang['lpn_ff_at_all']='Nejhorší z {n} kroků hlášení. Každý řádek ukazuje krok s nejnižším dostupným průtokem pro daný uzel.';
-$ec_lang['lpn_ff_col_more']='Kolik dalších';
 $ec_lang['lpn_crit_col_unserved_peak']='Největší nedodaný odběr';
 $ec_lang['lpn_file_import_dxfnet']='Soubor DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Vytvoří nový projekt ze souboru DXF, který exportovala tato stránka. Bloky a lomené čáry na hladinách začínajících C-WATR-MODL- se čtou spolu se svými atributy. Cokoli jiného ve výkresu se vypíše a nečte se.';

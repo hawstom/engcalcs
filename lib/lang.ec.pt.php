@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Junção';
 $ec_lang['lpn_ff_col_static']='Pressão estática';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='A pressão nesta junção antes de qualquer vazão de incêndio ser retirada, com as demandas normais do sistema ainda em funcionamento. Nada é fechado para medi-la, então esta não é uma pressão de vazão zero para o sistema; é a mesma pressão que o mapa mostra nesta junção. Tanto a AWWA M31 quanto a NFPA 291 chamam esta leitura de pressão estática, e é onde um teste de vazão de incêndio começa.';
-$ec_lang['lpn_ff_col_available']='Vazão disponível';
-$ec_lang['lpn_ff_col_required']='Vazão exigida';
-$ec_lang['lpn_ff_col_residual']='Residual mantido';
-$ec_lang['lpn_ff_col_atrequired']='Pressão na vazão exigida';
 $ec_lang['lpn_ff_col_limit']='Limite de projeto';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Estática falhou, não verificado';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Incêndio';
-$ec_lang['lpn_ff_mode_design']='Projeto';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Nenhum';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='As menores pressões são lidas antes de um tan
 $ec_lang['lpn_ff_at_step']='Testado no passo do relatório {time}.';
 $ec_lang['lpn_ff_at_minp']='Testado às {time}, o passo do relatório com a menor pressão entre as junções testadas.';
 $ec_lang['lpn_ff_at_all']='Pior de {n} passos do relatório. Cada linha mostra o passo com a menor vazão disponível para aquela junção.';
-$ec_lang['lpn_ff_col_more']='Quantos outros';
 $ec_lang['lpn_crit_col_unserved_peak']='Maior demanda não atendida';
 $ec_lang['lpn_file_import_dxfnet']='Arquivo DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Cria um novo projeto a partir de um arquivo DXF que esta página exportou. Os blocos e polilinhas nas camadas que começam com C-WATR-MODL- são lidos com seus atributos. Qualquer outra coisa no desenho é listada e não é lida.';

@@ -87773,58 +87773,47 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		ffEl('p', 'lpn-ff-summary lpn-ff-caveat', tpl.replace('{n}', String(nIds.length || lIds.length)).replace('{nodes}', String(nIds.length))
 			.replace('{links}', String(lIds.length)).replace('{clean}', String(set.modes.strict)), host);
 	}
+	// The fire flow test on its own: Pass when the junction holds its minimum pressure at the required flow (Tom, 2026-12-29).
+	function ffFireFails(rec) { return rec.available === undefined || !(rec.available >= rec.required); }
+	function ffPassFailText(rec) {
+		var pc = EngCalcs.pageConfig || {};
+		return ffFireFails(rec) ? (pc.lpn_ff_fail || 'Fail') : (pc.lpn_ff_pass || 'Pass');
+	}
+	// None, Fire flow, System, or Fire flow, System (Tom, 2026-12-29: "Design" for a system check "makes no sense to me").
 	function ffModesText(rec) {
 		var pc = EngCalcs.pageConfig || {}, modes = [];
-		if (rec.available === undefined || !(rec.available >= rec.required)) {
-			modes.push(pc.lpn_ff_mode_fire || 'Fire');
-		}
-		if (rec.effects && (rec.effects.nodes.length || rec.effects.links.length)) {
-			modes.push(pc.lpn_ff_mode_design || 'Design');
-		}
-		// A word rather than a blank: a blank in this column would read as "not tested", which is
-		// the very confusion the rest of this row was just cleaned of.
+		if (ffFireFails(rec)) { modes.push(pc.lpn_alt_cat_fireflow || 'Fire flow'); }
+		if (rec.effects && (rec.effects.nodes.length || rec.effects.links.length)) { modes.push(pc.lpn_ff_mode_system || 'System'); }
+		// A word rather than a blank: a blank in this column would read as "not tested".
 		return modes.length ? modes.join(', ') : (pc.lpn_ff_mode_none || 'None');
 	}
-	// **THE WORST THING THIS JUNCTION PULLED DOWN** -- the competitor's "Critical Asset". Their
-	// column names one element, so ours does too, and the rest are counted rather than listed: a
-	// junction that starves half a town does not need half a town printed against its name.
-	//
-	// A STARVED JUNCTION OUTRANKS A FAST PIPE, and that is a judgement rather than an arithmetic:
-	// the two cannot be compared numerically (a pressure against a velocity), and a customer with no
-	// water is the more serious of the two. Within a kind it is the lowest pressure, or the highest
-	// velocity.
-	function ffCriticalText(rec) {
-		var parts = ffCriticalParts(rec);
-		return parts.plain !== undefined ? parts.plain : parts.idText;
+	// **THE SYSTEM EFFECT AT FIRE FLOW, IN SIX CELLS** (Tom, 2026-12-29, his layout): with the required flow drawn at the test
+	// junction, the lowest pressure among the other junctions, which junction, how many fall below the limit; the highest
+	// velocity in any pipe, which pipe, how many exceed the limit. Read from the one solve (`rec.effects`, js/lpn-fireflow.js).
+	// A run with the system check off, or a record with no readings, says so in one cell across the six.
+	function ffSystemCells(row, rec) {
+		var pc = EngCalcs.pageConfig || {}, ef = rec.effects, td;
+		if (!ef) { ffCell(row, pc.lpn_ff_not_checked || 'Not checked').colSpan = 6; return; }
+		function pair(item, kind, unitId, key) {
+			ffCell(row, item ? ffQty(item[key], unitId) : FF_DASH);
+			td = ffCell(row, item ? '' : FF_DASH, 'lpn-rpt-id');
+			if (item) { ffGotoLink(td, kind, item.id, labelPrefixFor(kind, 'id') + item.id); }
+		}
+		pair(ef.low, 'node', 'lpn_u_pressure', 'pressure');
+		ffCell(row, ef.nodes.length ? String(ef.nodes.length) : FF_DASH);
+		pair(ef.fast, 'link', 'lpn_u_velocity', 'velocity');
+		ffCell(row, ef.links.length ? String(ef.links.length) : FF_DASH);
 	}
-	// **THE WORST-EFFECT CELL IS SPLIT INTO ITS PARTS** (Task 840; Tom, 2026-10-27: "split the sentence
-	// into two columns with a compound heading"): the asset, its pressure, its velocity, the step it
-	// was read at (only when the report shows every step) and how many more were affected. The asset
-	// is a go-to link (Tom, 2026-09-28: *"In fire flow analysis, can every node have a hyperlink to
-	// go to it?"*). A junction records its pressure, a link its velocity; the other cell is blank.
-	function ffCriticalCells(row, rec, allSteps) {
-		var parts = ffCriticalParts(rec), td, when = typeof rec.designT === 'number' ? rec.designT : rec.t;
-		td = ffCell(row, parts.plain !== undefined ? parts.plain : '', 'lpn-rpt-id');
-		if (parts.plain === undefined) { ffGotoLink(td, parts.kind, parts.id, parts.idText); }
-		ffCell(row, parts.plain === undefined && parts.kind === 'node' ? ffQty(parts.value, 'lpn_u_pressure') : '');
-		ffCell(row, parts.plain === undefined && parts.kind === 'link' ? ffQty(parts.value, 'lpn_u_velocity') : '');
-		if (allSteps) { ffCell(row, parts.plain === undefined && typeof when === 'number' ? dsTimeText(when) : ''); }
-		ffCell(row, parts.extra > 0 ? String(parts.extra) : FF_DASH);
-	}
-	// **THE JUNCTION THAT GIVES OUT FIRST, AND THE FLOW AT WHICH IT DOES** (Tom, 2026-12-21, after the
-	// audit: "Yes. Good research and initiative."; WaterGEMS's system pressure limit). Filled only
-	// when another junction falls under the design minimum pressure below this junction's available
-	// flow; `rec.limit` and `rec.limitChecked` come from js/lpn-fireflow.js. A run with the design check off never asked,
-	// and says so in one cell across the two columns, as the other design columns do.
-	function ffLimitedCells(row, rec) {
-		var pc = EngCalcs.pageConfig || {}, C = EngCalcs.lpnFireFlowCodes || {}, td;
-		// a dash says the question was asked and nobody falls below; anything else says it was not asked
+	// **THE HIGHEST FLOW WITH NO SYSTEM FAILURES** (Tom, 2026-12-29). Filled only when another junction falls under the lowest
+	// system pressure allowed, or a pipe runs over the highest velocity allowed, below the flow this junction can deliver at its
+	// minimum pressure; `rec.limit` and `rec.limitChecked` come from js/lpn-fireflow.js. The element that fails first is not
+	// named: his layout has the flow alone. A dash says the question was asked and nothing fails.
+	function ffNoFailCell(row, rec) {
+		var pc = EngCalcs.pageConfig || {}, C = EngCalcs.lpnFireFlowCodes || {};
 		if (!rec.limitChecked) {
-			ffCell(row, rec.code === C.BELOW_AT_REST ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked')).colSpan = 2;
+			ffCell(row, rec.code === C.BELOW_AT_REST ? (pc.lpn_ff_static_failed || 'Static failed, so not checked') : (pc.lpn_ff_not_checked || 'Not checked'));
 			return;
 		}
-		td = ffCell(row, rec.limit ? '' : FF_DASH, 'lpn-rpt-id');
-		if (rec.limit) { ffGotoLink(td, 'node', rec.limit.id, labelPrefixFor('node', 'id') + rec.limit.id); }
 		ffCell(row, rec.limit ? ffQty(rec.limit.flow, 'lpn_u_flow') : FF_DASH);
 	}
 	// **EVERY ID IN THE FIRE-FLOW TABLE GOES TO ITS ELEMENT** -- the same go-to as a Find result or
@@ -87840,36 +87829,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		parent.appendChild(b);
 		return b;
 	}
-	function ffCriticalParts(rec) {
-		var pc = EngCalcs.pageConfig || {}, worst = null, kind = '', extra, value, j, e;
-		// **NOT CHECKED AND NOTHING FOUND ARE DIFFERENT FACTS AND USED TO DRAW IDENTICALLY.**
-		// (Found 2026-09-02 from Tom's question about which cells a design row should blank.) A
-		// dash here meant *we looked and found nothing*, which is good news, AND *we never looked*,
-		// which is not news at all. Same shape as the EPANET bridge swearing a run converged: a
-		// plausible cell nobody can tell from a measured one.
-		//
-		// **WHEN `rec.effects` IS ACTUALLY ABSENT, measured rather than reasoned:** when the design
-		// half was not requested for the run, and on a record that errored out before the design
-		// readings were taken. It is NOT absent on a failing junction -- js/lpn-fireflow.js takes
-		// the design readings at the required flow `whether or not the junction passes`, and its own
-		// comment beside that line says the opposite and is wrong. All six junctions in
-		// dev/lpn-spike/fireflow-box-harness.js carry effects, two of them failing.
-		if (!rec.effects) { return { plain: pc.lpn_ff_not_checked || 'Not checked' }; }
-		for (j = 0; j < rec.effects.nodes.length; j++) {
-			e = rec.effects.nodes[j];
-			if (!worst || e.pressure < worst.pressure) { worst = e; kind = 'node'; }
-		}
-		if (!worst) {
-			for (j = 0; j < rec.effects.links.length; j++) {
-				e = rec.effects.links[j];
-				if (!worst || e.velocity > worst.velocity) { worst = e; kind = 'link'; }
-			}
-		}
-		if (!worst) { return { plain: FF_DASH }; }
-		value = labelPrefixFor(kind, 'id') + worst.id;
-		extra = rec.effects.nodes.length + rec.effects.links.length - 1;
-		return { idText: value, kind: kind, id: worst.id, value: kind === 'node' ? worst.pressure : worst.velocity, extra: extra };
-	}
 	// **WHICH CRITERION THE JUNCTION BROKE**, which is as far as we can honestly go towards the
 	// competitor's "Design constraint". Two of their columns have no answer in this result set and
 	// are deliberately absent rather than invented:
@@ -87880,7 +87839,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	//     the required flow, not what was binding at the available one.
 	function ffLimitText(rec) {
 		var pc = EngCalcs.pageConfig || {}, n, l;
-		// Same distinction as ffCriticalText(): no effects means the design question was never asked
+		// No effects means the design question was never asked
 		// here, not that it was asked and answered "nothing".
 		if (!rec.effects) { return pc.lpn_ff_not_checked || 'Not checked'; }
 		n = rec.effects.nodes.length; l = rec.effects.links.length;
@@ -87906,26 +87865,27 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	// or the largest of anything. `null` is the reading order ffSorted() gives, until a heading is
 	// clicked. Kept for the page load, like the criteria in the boxes above it.
 	var ffSortState = { col: null, dir: 1 };
-	// The columns in the order drawn; the Worst-effect group's Time and the last step column appear
+	// The columns in the order drawn; the last step column appears
 	// only when the report shows every step (set by rebuildFireFlowReport).
-	var ffColKeys = ['id', 'modes', 'static', 'required', 'available', 'residual', 'atreq', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel', 'wMore', 'limit'];
+	var ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail', 'sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN', 'noFail', 'limit', 'runs', 'modes'];
 	function ffSortKey(rec, col) {
-		var w;
+		var ef = rec.effects;
 		switch (ffColKeys[col]) {
 		case 'id': return rec.id;
 		case 'static': return rec.staticPressure;
-		case 'required': return rec.required;
-		case 'atreq': return rec.pressureAtRequired;
+		case 'minp': return rec.residual;
 		case 'available': return rec.available;
-		case 'residual': return rec.residualAt;
-		case 'limId': return rec.limit ? rec.limit.id : undefined;
-		case 'limFlow': return rec.limit ? rec.limit.flow : undefined;
-		case 'wAsset': return rec.effects ? ffCriticalText(rec) : undefined;
-		case 'wPress': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.kind === 'node' ? w.value : undefined;
-		case 'wVel': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.kind === 'link' ? w.value : undefined;
-		case 'wTime': return rec.effects ? (typeof rec.designT === 'number' ? rec.designT : rec.t) : undefined;
-		case 'wMore': w = rec.effects ? ffCriticalParts(rec) : null; return w && w.extra > 0 ? w.extra : undefined;
-		case 'limit': return rec.effects ? ffLimitText(rec) : undefined;
+		case 'required': return rec.required;
+		case 'passfail': return rec.state === (EngCalcs.lpnFireFlowStates || {}).ERROR ? undefined : ffPassFailText(rec);
+		case 'sysLow': return ef && ef.low ? ef.low.pressure : undefined;
+		case 'sysLowId': return ef && ef.low ? ef.low.id : undefined;
+		case 'sysLowN': return ef ? ef.nodes.length : undefined;
+		case 'sysVel': return ef && ef.fast ? ef.fast.velocity : undefined;
+		case 'sysVelId': return ef && ef.fast ? ef.fast.id : undefined;
+		case 'sysVelN': return ef ? ef.links.length : undefined;
+		case 'noFail': return rec.limit ? rec.limit.flow : undefined;
+		case 'limit': return ef ? ffLimitText(rec) : undefined;
+		case 'runs': return rec.solves;
 		case 'modes': return ffModesText(rec);
 		case 'hour': return rec.t;
 		}
@@ -88169,45 +88129,36 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 
 		ffEl('div', 'lpn-ff-head', pc.lpn_ff_report_all || 'Every junction tested', host);
-		ffColKeys = ['id', 'modes', 'static', 'required', 'available', 'residual', 'atreq', 'limId', 'limFlow', 'wAsset', 'wPress', 'wVel']
-			.concat(allSteps ? ['wTime'] : []).concat(['wMore', 'limit']).concat(allSteps ? ['hour'] : []);
+		ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail', 'sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN',
+			'noFail', 'limit', 'runs', 'modes'].concat(allSteps ? ['hour'] : []);
 		sorted = ffSortResults(set.results);
 		shown = sorted.slice(0, FF_MAX_ROWS);
-		// **THE ORDER IS THE ORDER A PERSON READS THE ANSWER IN** (Tom, 2026-09-02, once the
-		// terminology stopped fighting him: *"Now that the terminology is recognizable, more of my
-		// intuition is available, and I would like to try the following results column order"*).
-		// What the code ASKS FOR comes first, then what the system CAN GIVE, then the collateral.
-		//
-		// **THE AVAILABLE/RESIDUAL PAIRING SURVIVES THE MOVE and is the same rule as before.** Tom,
-		// 2026-09-01: *"the Residual held column should immediately follow Available flow"* -- they
-		// are ONE reading, a flow and the pressure the junction still held while delivering it, and
-		// an available flow with no residual beside it is a number without its condition. Required
-		// and its own pressure are the same kind of pair and now sit the same way.
-		// **TWO GROUPS, THE VERDICT SECOND** (Tom, 2026-12-29: the table was "very confusing and unconvincing"; Mary: InfoWater
-		// and WaterGEMS put a PASS/FAIL verdict beside the required and available flow). The first group is the fire flow
-		// at this junction, the second its effect on the rest of the system, a 2 px divider between them; "fire flow" names
-		// the draw applied, never the Available flow or the Required flow, which are named as flows.
-		var worstG = pc.lpn_ff_col_affected || 'Worst effect on others', limG = pc.lpn_ff_col_limited || 'Available flow limited by', limTip = pc.lpn_ff_col_limited_tip || 'Available flow is the largest flow at which this junction still holds its residual pressure. As the flow drawn here is raised, this column shows the junction that first falls below the Lowest system pressure allowed, and the flow at which it does, which can be less than the available flow. A junction passes when, at its required flow, it holds its residual pressure, no other junction falls below that pressure, and no pipe runs above the Highest velocity allowed. A dash means no other junction falls below that pressure before this junction reaches its available flow.',
-			gFire = pc.lpn_ff_group_fire || 'Fire flow at this junction', gEffect = pc.lpn_ff_group_effect || 'Effect on the rest of the system';
-		// [heading, tip, tip shown, sub-group, sub-group tip, top group]
+		// **THREE BANDS, IN THE ORDER OF TOM'S OWN LAYOUT** (Tom, 2026-12-29, ~/tom-files/2026-12-29/Fire-flow-layout.html): Fire
+		// flow is the test at this junction alone, System effect at fire flow is what the required flow does to the rest of the
+		// system, and Summary is the highest flow with no system failures, the limit broken, the runs and the failure modes. The
+		// Minimum acceptable pressure is the yardstick for the Available flow beside it, which is why the column stays although it
+		// is an input. A heavy divider starts each band after the first.
+		var gFire = pc.lpn_alt_cat_fireflow || 'Fire flow', gSys = pc.lpn_ff_band_system || 'System effect at fire flow', gSum = pc.lpn_ff_band_summary || 'Summary',
+			failHead = pc.lpn_ff_col_others_fail || 'How many others fail?';
+		// [heading, tip, tip shown, sub-group, sub-group tip, top band]
 		body = ffTable(host, [
-			[pc.lpn_ff_col_junction || 'Junction', null, false, null, null, gFire],
-			[pc.lpn_ff_col_modes || 'Result', pc.lpn_ff_col_modes_tip || 'Fire: the available flow is less than the required flow. Design: with the required flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire drawn. Fire, Design: both. None: the junction passes.', false, null, null, gFire],
-			[pc.lpn_ff_col_static || 'Static pressure',
-				pc.lpn_ff_col_static_tip || 'The pressure at this junction before any fire flow is drawn, with the system’s ordinary demands still running. Nothing is shut off to measure it, so this is not a zero-flow pressure for the system; it is the same pressure the map shows at this junction. AWWA M31 and NFPA 291 both call this reading the static pressure, and it is where a fire flow test starts.', false, null, null, gFire],
-			[pc.lpn_ff_col_required || 'Required flow', null, false, null, null, gFire],
-			[pc.lpn_ff_col_available || 'Available flow', null, false, null, null, gFire],
-			[pc.lpn_ff_col_residual || 'Residual held', null, false, null, null, gFire],
-			[pc.lpn_ff_col_atrequired || 'Pressure at required flow', null, false, null, null, gFire],
-			[pc.lpn_ff_col_junction || 'Junction', null, false, limG, limTip, gEffect],
-			[pc.lpn_result_flow || 'Flow', null, false, limG, null, gEffect],
-			[pc.lpn_crit_col_asset || 'Asset', null, false, worstG, null, gEffect],
-			[pc.lpn_result_pressure || 'Pressure', null, false, worstG, null, gEffect],
-			[pc.lpn_result_velocity || 'Velocity', null, false, worstG, null, gEffect]
-		].concat(allSteps ? [[pc.lpn_full_col_time || 'Time (hr)', null, false, worstG, null, gEffect]] : []).concat([
-			[pc.lpn_ff_col_more || 'How many others', pc.lpn_ff_col_more_tip || 'The number of other junctions and pipes affected, beyond the one shown in Worst effect on others: junctions that fall below the Lowest system pressure allowed and pipes that run above the Highest velocity allowed with the required flow drawn here. The tested junction, and anything already outside its limit with no fire drawn, is not counted.', false, null, null, gEffect],
-			[pc.lpn_ff_col_limit || 'Design limit', null, false, null, null, gEffect]
-		]).concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gEffect]] : []));
+			[pc.lpn_ff_col_test || 'Test junction', pc.lpn_ff_col_test_tip || 'The junction that draws the fire flow. Each junction tested takes its turn, on top of its existing demand.', true, null, null, gFire],
+			[pc.lpn_ff_col_static || 'Static pressure', pc.lpn_ff_col_static_tip || 'The pressure at this junction before any fire flow is drawn, with the system’s ordinary demands still running. Nothing is shut off to measure it, so this is not a zero-flow pressure for the system; it is the same pressure the map shows at this junction. AWWA M31 and NFPA 291 both call this reading the static pressure, and it is where a fire flow test starts.', true, null, null, gFire],
+			[pc.lpn_ff_col_minp || 'Minimum acceptable pressure', pc.lpn_ff_col_minp_tip || 'The pressure the test junction must still hold while it delivers the fire flow, set as Residual pressure to hold in the Fire flow analysis box. It is the yardstick for Available flow at minimum pressure.', true, null, null, gFire],
+			[pc.lpn_ff_col_availmin || 'Available flow at minimum pressure', pc.lpn_ff_col_availmin_tip || 'The largest flow the test junction can deliver while it still holds the Minimum acceptable pressure. A junction that still holds it at the search ceiling shows more than the ceiling.', true, null, null, gFire],
+			[pc.lpn_ff_required || 'Required fire flow', pc.lpn_ff_required_tip || 'The flow required at a hydrant by the applicable fire code or fire authority. Each junction is tested against this value unless a required fire flow is entered for that junction.', true, null, null, gFire],
+			[pc.lpn_ff_col_passfail || 'Pass/Fail', pc.lpn_ff_col_passfail_tip || 'Pass when the Available flow at minimum pressure is at least the Required fire flow. Fail when it is less, or when the junction is already below the Minimum acceptable pressure with no fire flow drawn.', true, null, null, gFire],
+			[pc.lpn_ff_col_syslow || 'Lowest system pressure', pc.lpn_ff_col_syslow_tip || 'The lowest pressure among the other junctions with the Required fire flow drawn at the test junction. A junction already below the Lowest system pressure allowed with no fire flow drawn is left out.', true, null, null, gSys],
+			[pc.lpn_ff_col_syslow_at || 'At which junction', pc.lpn_ff_col_syslow_at_tip || 'The junction that has the Lowest system pressure.', true, null, null, gSys],
+			[failHead, pc.lpn_ff_col_syslow_fail_tip || 'The number of other junctions that fall below the Lowest system pressure allowed with the Required fire flow drawn at the test junction. A junction already below it with no fire flow drawn is not counted.', true, null, null, gSys],
+			[pc.lpn_ff_col_sysvel || 'Highest system velocity', pc.lpn_ff_col_sysvel_tip || 'The highest velocity in any pipe with the Required fire flow drawn at the test junction. A pipe already above the Highest velocity allowed with no fire flow drawn is left out.', true, null, null, gSys],
+			[pc.lpn_ff_col_sysvel_at || 'At which pipe', pc.lpn_ff_col_sysvel_at_tip || 'The pipe that has the Highest system velocity.', true, null, null, gSys],
+			[pc.lpn_ff_col_others_fail || 'How many others fail?', pc.lpn_ff_col_sysvel_fail_tip || 'The number of pipes that run above the Highest velocity allowed with the Required fire flow drawn at the test junction. A pipe already above it with no fire flow drawn is not counted.', true, null, null, gSys],
+			[pc.lpn_ff_col_nofail || 'Highest flow with no system failures', pc.lpn_ff_col_nofail_tip || 'The largest flow drawn at the test junction before any other junction falls below the Lowest system pressure allowed or any pipe runs above the Highest velocity allowed. A dash means nothing fails at any flow the test junction can deliver while it holds the Minimum acceptable pressure.', true, null, null, gSum],
+			[pc.lpn_ff_col_limit || 'Design limit', pc.lpn_ff_col_limit_tip || 'Which limit the other junctions and pipes exceeded with the Required fire flow drawn at the test junction: Pressure, Velocity, or Pressure and velocity. A dash means none was exceeded.', true, null, null, gSum],
+			[pc.lpn_ff_col_solves || 'Runs', pc.lpn_ff_col_solves_tip || 'The number of times the whole network was solved to test this junction.', true, null, null, gSum],
+			[pc.lpn_ff_col_failmodes || 'Failure modes', pc.lpn_ff_col_failmodes_tip || 'None: the junction passes both tests. Fire flow: the Available flow at minimum pressure is less than the Required fire flow. System: with the Required fire flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire flow drawn. Fire flow, System: both.', true, null, null, gSum]
+		].concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gSum]] : []));
 		shown.forEach(function (rec) {
 			var tr = ffEl('tr', 'lpn-ff-' + rec.state, null, body);
 			// **THE ID WEARS THE USER'S OWN LABEL PREFIX** (Tom, 2026-09-02: *"we need to apply here
@@ -88215,31 +88166,20 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// labelPrefixFor(), so an id printed here without it is the same element under a second
 			// name -- and this table exists to send somebody to those elements.
 			ffGotoLink(ffCell(tr, '', 'lpn-rpt-id'), 'node', rec.id, labelPrefixFor('node', 'id') + rec.id);
-			ffCell(tr, ffModesText(rec));
 			ffCell(tr, ffMaybeQty(rec.staticPressure, 'lpn_u_pressure'));
+			ffCell(tr, ffMaybeQty(rec.residual, 'lpn_u_pressure'));
+			ffCell(tr, ffAvailableText(rec));
 			ffCell(tr, rec.required === undefined ? FF_DASH : ffQty(rec.required, 'lpn_u_flow'));
-			// **ONE SENTENCE SPANS THE THREE COLUMNS IT WOULD OTHERWISE REPEAT** (Tom, 2026-10-27: "Static
-			// failed, so not checked" in three adjacent cells wasted width and height). Each of the three
-			// still counts as a column in a copy and the CSV (reportDomBlocksOf()); the sort reads records.
-			// It stops at the group divider: the two Limited by columns say the same in a cell of their own.
-			var atReq = ffQtyOrWhy(rec, rec.pressureAtRequired, 'lpn_u_pressure'), avail = ffAvailableText(rec),
-				resid = ffQtyOrWhy(rec, rec.residualAt, 'lpn_u_pressure'), why = pc.lpn_ff_static_failed || 'Static failed, so not checked';
-			if (atReq === why && avail === why && resid === why) {
-				ffCell(tr, why).colSpan = 3;
-				if (rec.code === (EngCalcs.lpnFireFlowCodes || {}).BELOW_AT_REST) { ffCell(tr, why).colSpan = 2; } else { ffLimitedCells(tr, rec); }
-			} else {
-				ffCell(tr, avail); ffCell(tr, resid); ffCell(tr, atReq);
-				ffLimitedCells(tr, rec);
-			}
-			ffCriticalCells(tr, rec, allSteps);
+			ffCell(tr, rec.state === (EngCalcs.lpnFireFlowStates || {}).ERROR ? FF_DASH : ffPassFailText(rec));
+			ffSystemCells(tr, rec);
+			ffNoFailCell(tr, rec);
 			ffCell(tr, ffLimitText(rec));
+			ffCell(tr, rec.solves === undefined ? FF_DASH : String(rec.solves));
+			ffCell(tr, ffModesText(rec));
 			if (allSteps) { ffCell(tr, typeof rec.t === 'number' ? dsTimeText(rec.t) : FF_DASH); }
 			ffMarkDivider(tr, body._lpnDividerAt);
 		});
 		ffMoreLine(host, sorted.length - shown.length);
-		// the cost of the run, once, under the table (it was a Runs column of the same number on every row)
-		ffEl('p', 'lpn-ff-note', (pc.lpn_ff_cost || 'This run solved the whole network {solves} times.')
-			.replace('{solves}', String(set.solves)), host);
 	}
 
 	// ---- THE RUN'S OWN DIALOG ---------------------------------------------------------------------

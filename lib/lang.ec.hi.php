@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='जंक्शन';
 $ec_lang['lpn_ff_col_static']='स्थिर दाब';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='किसी फायर फ्लो के लिए पानी निकाले जाने से पहले इस जंक्शन पर दाब, जबकि सिस्टम की सामान्य माँगें अभी भी चल रही हों। इसे मापने के लिए कुछ भी बंद नहीं किया जाता, इसलिए यह सिस्टम के लिए शून्य-प्रवाह वाला दाब नहीं है; यह वही दाब है जो मानचित्र इस जंक्शन पर दिखाता है। AWWA M31 और NFPA 291 दोनों इस रीडिंग को स्थिर दाब कहते हैं, और यहीं से एक फायर फ्लो परीक्षण शुरू होता है।';
-$ec_lang['lpn_ff_col_available']='उपलब्ध प्रवाह';
-$ec_lang['lpn_ff_col_required']='आवश्यक प्रवाह';
-$ec_lang['lpn_ff_col_residual']='बनाए रखा अवशिष्ट';
-$ec_lang['lpn_ff_col_atrequired']='आवश्यक प्रवाह पर दाब';
 $ec_lang['lpn_ff_col_limit']='डिज़ाइन सीमा';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='स्थिर विफल, इसलिए 
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='अग्नि';
-$ec_lang['lpn_ff_mode_design']='डिज़ाइन';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='कोई नहीं';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='सबसे कम दाब टैंक ख�
 $ec_lang['lpn_ff_at_step']='रिपोर्टिंग चरण {time} पर परखा गया।';
 $ec_lang['lpn_ff_at_minp']='{time} पर परखा गया, वह रिपोर्टिंग चरण जिसमें परखे गए जंक्शनों में सबसे कम दाब है।';
 $ec_lang['lpn_ff_at_all']='{n} रिपोर्टिंग चरणों में सबसे खराब। हर पंक्ति उस जंक्शन के लिए सबसे कम उपलब्ध प्रवाह वाला चरण दिखाती है।';
-$ec_lang['lpn_ff_col_more']='कितने अन्य';
 $ec_lang['lpn_crit_col_unserved_peak']='सबसे बड़ी अपूर्ण माँग';
 $ec_lang['lpn_file_import_dxfnet']='DXF फ़ाइल…';
 $ec_lang['lpn_file_import_dxfnet_tip']='इस पृष्ठ द्वारा निर्यात की गई DXF फ़ाइल से नया प्रोजेक्ट बनाएँ। C-WATR-MODL- से शुरू होने वाली परतों के ब्लॉक और पॉलीलाइनें उनके गुणों के साथ पढ़ी जाती हैं। ड्राइंग में बाकी सब कुछ सूचीबद्ध किया जाता है और पढ़ा नहीं जाता।';

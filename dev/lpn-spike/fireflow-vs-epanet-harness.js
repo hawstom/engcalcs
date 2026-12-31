@@ -238,10 +238,11 @@ async function compare(label, file, dir, engineName, asks, opts) {
 				if (refLimited) { W.nLimited++; }
 				if (Math.abs((c ? c.q : 0) - req) > 1e-5 && flagged !== refLimited && Object.keys(nearNodes).length === 0) { bad.push(id + ': design issue flagged ' + flagged + ', EPANET limited by another junction ' + refLimited); }
 			}
-			// THE JUNCTION THAT GIVES OUT FIRST (rec.limit): the largest flow up to the available at which no other junction that held the
-			// minimum with no fire falls under it, by an independent bisection, and the junction EPANET has under the minimum just above it
+			// THE JUNCTION OR PIPE THAT GIVES OUT FIRST (rec.limit): the largest flow up to the available at which no other junction that held the
+			// minimum with no fire falls under it and no pipe runs over the velocity limit, by an independent bisection, and the junction EPANET has under the minimum just above it
 			if (b.q > FLOW_TOL && !rec.floorHeld) {
-				const okOthers = (r) => ref.J.every((n) => n.id === id || restLow[n.id] || r.pressures[n.id] >= minP);
+				const okOthers = (r) => ref.J.every((n) => n.id === id || restLow[n.id] || r.pressures[n.id] >= minP)
+					&& Object.keys(r.velocities).every((l) => r.velocities[l] <= maxV + 1e-4 || r0.velocities[l] > maxV - 1e-4);   // a pipe over its velocity limit ends the flow too
 				const cl = bisect(ref, id, b.atCeiling ? ceiling : b.q, okOthers);
 				// a neighbour that gives out within the search's own bracket of the available flow is the same flow, as far as the page can tell
 				if (cl && Object.keys(nearNodes).length === 0 && (cl.atCeiling || cl.q < b.q - FLOW_TOL * 1.01 || rec.limit)) {
@@ -251,9 +252,10 @@ async function compare(label, file, dir, engineName, asks, opts) {
 						W.nLimit++;
 						const dL = cl.q - rec.limit.flow;
 						W.limFlow = Math.max(W.limFlow, Math.abs(dL));
-						if (dL > FLOW_TOL * 1.01 || dL < -FLOW_TOL * 0.01 - 1e-9) { bad.push(id + ': neighbour gives out at ' + (cl.q / GPM).toFixed(2) + ' gpm, page ' + (rec.limit.flow / GPM).toFixed(2)); }
+						// each bisection stops within one bracket of the true limit, so the two agree within two
+						if (dL > FLOW_TOL * 2.01 || dL < -FLOW_TOL * 0.01 - 1e-9) { bad.push(id + ': neighbour gives out at ' + (cl.q / GPM).toFixed(2) + ' gpm, page ' + (rec.limit.flow / GPM).toFixed(2)); }
 						const above = ref.solve(id, cl.q + 2 * FLOW_TOL);
-						if (above && !(above.pressures[rec.limit.id] < minP + PTOL)) { bad.push(id + ': page names ' + rec.limit.id + ' as the first to give out, EPANET holds it at ' + above.pressures[rec.limit.id].toFixed(3) + ' m (min ' + minP.toFixed(3) + ')'); }
+						if (above && !(above.pressures[rec.limit.id] < minP + PTOL || above.velocities[rec.limit.id] > maxV - 1e-3)) { bad.push(id + ': page names ' + rec.limit.id + ' as the first to give out, EPANET holds it at ' + (above.pressures[rec.limit.id] === undefined ? 'velocity ' + above.velocities[rec.limit.id] : above.pressures[rec.limit.id].toFixed(3)) + ' m (min ' + minP.toFixed(3) + ')'); }
 					}
 				}
 			}

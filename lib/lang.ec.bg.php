@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Възел';
 $ec_lang['lpn_ff_col_static']='Статично налягане';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Налягането в този възел, преди да е изтеглено каквото и да е противопожарно водно количество, докато обичайните потребности на системата все още работят. Нищо не се спира, за да се измери, затова това не е налягане при нулево водно количество за системата; то е същото налягане, което картата показва в този възел. И AWWA M31, и NFPA 291 наричат това отчитане статично налягане, и то е мястото, откъдето започва изпитването на противопожарно водно количество.';
-$ec_lang['lpn_ff_col_available']='Налично количество';
-$ec_lang['lpn_ff_col_required']='Изисквано количество';
-$ec_lang['lpn_ff_col_residual']='Задържано остатъчно';
-$ec_lang['lpn_ff_col_atrequired']='Налягане при изисквано количество';
 $ec_lang['lpn_ff_col_limit']='Проектна граница';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Статичното не издържа, за
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Пожар';
-$ec_lang['lpn_ff_mode_design']='Проект';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Няма';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Най-ниските налягания се �
 $ec_lang['lpn_ff_at_step']='Изпитано при стъпка на отчитане {time}.';
 $ec_lang['lpn_ff_at_minp']='Изпитано в {time}, стъпката на отчитане с най-ниско налягане сред изпитваните възли.';
 $ec_lang['lpn_ff_at_all']='Най-лошото от {n} стъпки на отчитане. Всеки ред показва стъпката с най-малко налично водно количество за този възел.';
-$ec_lang['lpn_ff_col_more']='Колко други';
 $ec_lang['lpn_crit_col_unserved_peak']='Най-голяма неудовлетворена потребност';
 $ec_lang['lpn_file_import_dxfnet']='Файл DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Създайте нов проект от файл DXF, експортиран от тази страница. Блоковете и полилиниите на слоеве, започващи с C-WATR-MODL-, се четат със своите атрибути. Всичко друго в чертежа е изброено и не се чете.';

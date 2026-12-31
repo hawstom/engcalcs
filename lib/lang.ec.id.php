@@ -4521,10 +4521,6 @@ $ec_lang['lpn_ff_col_junction']='Simpul';
 $ec_lang['lpn_ff_col_static']='Tekanan statis';
 // Edited by TGH 2026-09-07
 $ec_lang['lpn_ff_col_static_tip']='Tekanan pada simpul ini sebelum debit kebakaran mana pun diambil, dengan kebutuhan biasa sistem masih berjalan. Tidak ada yang dimatikan untuk mengukurnya, sehingga ini bukan tekanan debit nol untuk sistem; ini adalah tekanan yang sama seperti yang ditampilkan peta pada simpul ini. AWWA M31 dan NFPA 291 keduanya menyebut pembacaan ini tekanan statis, dan di sinilah sebuah uji debit kebakaran dimulai.';
-$ec_lang['lpn_ff_col_available']='Debit tersedia';
-$ec_lang['lpn_ff_col_required']='Debit diperlukan';
-$ec_lang['lpn_ff_col_residual']='Sisa dipertahankan';
-$ec_lang['lpn_ff_col_atrequired']='Tekanan pada debit diperlukan';
 $ec_lang['lpn_ff_col_limit']='Batas desain';
 // **THE CELL THAT SAYS THE QUESTION WAS NEVER ASKED.** A junction that cannot deliver the required
 // flow is never checked for what it would pull down, because the design question is not asked at a
@@ -4541,8 +4537,6 @@ $ec_lang['lpn_ff_static_failed']='Statis gagal, sehingga tidak diperiksa';
 // *"What if we call it Failure modes and it can have two words, Fire and Design?"*). The two are
 // independent: a junction can fail to deliver its fire flow AND pull its neighbours down, and the
 // old single verdict could only name one of them.
-$ec_lang['lpn_ff_mode_fire']='Kebakaran';
-$ec_lang['lpn_ff_mode_design']='Desain';
 // Nothing went wrong. A word, not a blank: a blank in this column would read as "not tested".
 $ec_lang['lpn_ff_mode_none']='Tidak ada';
 // Which criterion the junction broke while drawing the required flow. A junction that broke nothing
@@ -5138,7 +5132,6 @@ $ec_lang['lpn_crit_empty_note']='Tekanan terendah dibaca sebelum tangki kosong. 
 $ec_lang['lpn_ff_at_step']='Diuji pada langkah pelaporan {time}.';
 $ec_lang['lpn_ff_at_minp']='Diuji pada {time}, langkah pelaporan dengan tekanan terendah di antara simpul yang diuji.';
 $ec_lang['lpn_ff_at_all']='Terburuk dari {n} langkah pelaporan. Setiap baris menunjukkan langkah dengan debit tersedia terendah untuk simpul itu.';
-$ec_lang['lpn_ff_col_more']='Berapa lainnya';
 $ec_lang['lpn_crit_col_unserved_peak']='Kebutuhan tidak terlayani terbesar';
 $ec_lang['lpn_file_import_dxfnet']='Berkas DXF…';
 $ec_lang['lpn_file_import_dxfnet_tip']='Buat proyek baru dari berkas DXF yang diekspor halaman ini. Blok dan polyline pada layer yang diawali C-WATR-MODL- dibaca beserta atributnya. Hal lain dalam gambar didaftar dan tidak dibaca.';
