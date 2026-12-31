@@ -68739,14 +68739,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			showBody = minorGroup(mapBody2, pc.lpn_pane_manage_cols_show || 'Show'),
 			thematicBody = minorGroup(mapBody2, pc.lpn_settings_grp_thematic || 'Thematic'),
 			fadeBody = thematicBody;
-		var sizeInput = document.createElement('input');
-		sizeInput.type = 'number'; sizeInput.className = 'lpn-digit';
-		sizeInput.step = '1'; sizeInput.min = '1'; sizeInput.value = settings.textSize;
-		sizeInput.addEventListener('change', function () {
-			if (+sizeInput.value > 0) { settings.textSize = +sizeInput.value; refreshFontSizes(); saveToStorage(); }
-			else { sizeInput.value = settings.textSize; }
-		});
-		setboxTag(row(sizeBody, pc.lpn_settings_text_size || 'Text size (pixels)', sizeInput), [['settings', 'textSize']]);
 		// THREE INDEPENDENT PIXEL SIZES, and no units selector anywhere (Task 331). The "Text size
 		// units" map/screen dropdown is gone with map-unit sizing itself, and the old "Symbol size
 		// (relative to text)" multiplier is gone with the coupling that forced it -- a symbol size
@@ -68777,18 +68769,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			else { lwInput.value = settings.linkWidth; }
 		});
 		setboxTag(row(sizeBody, pc.lpn_settings_link_width || 'Link line width (pixels)', lwInput), [['settings', 'linkWidth']]);
-		// **FLOW-DIRECTION ARROWS** (Tom, 2026-09-01). Built exactly like maskLabels and
-		// alignPipeLabels two rows below -- a bare checkbox through row(), reading `settings`,
-		// writing `settings`, then one apply function and saveToStorage(). It sits with the link
-		// drawing controls rather than in the label cluster because an arrow is drawn on the pipe.
-		var arrowInput = document.createElement('input');
-		arrowInput.type = 'checkbox'; arrowInput.checked = showArrows();
-		arrowInput.addEventListener('change', function () {
-			settings.showArrows = arrowInput.checked;
-			applyShowArrows(); saveToStorage();
-		});
-		setboxTag(row(showBody, pc.lpn_settings_show_arrows || 'Flow direction arrows', arrowInput,
-			pc.lpn_settings_show_arrows_tip), [['settings', 'showArrows']]);
 		// Arrow size: blank follows the symbol size (75% of it), a number is the arrow's own pixels.
 		var arrowSizeInput = document.createElement('input');
 		arrowSizeInput.type = 'number'; arrowSizeInput.className = 'lpn-digit';
@@ -68802,8 +68782,28 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			arrowSizeInput.placeholder = String(Math.round(arrowSizePx() * 10) / 10);
 			applyShowArrows(); saveToStorage();
 		});
-		setboxTag(row(showBody, pc.lpn_settings_arrow_size || 'Arrow size (pixels)', arrowSizeInput,
+		setboxTag(row(sizeBody, pc.lpn_settings_arrow_size || 'Arrow size (pixels)', arrowSizeInput,
 			pc.lpn_settings_arrow_size_tip), [['settings', 'arrowSize']]);
+		var sizeInput = document.createElement('input');
+		sizeInput.type = 'number'; sizeInput.className = 'lpn-digit';
+		sizeInput.step = '1'; sizeInput.min = '1'; sizeInput.value = settings.textSize;
+		sizeInput.addEventListener('change', function () {
+			if (+sizeInput.value > 0) { settings.textSize = +sizeInput.value; refreshFontSizes(); saveToStorage(); }
+			else { sizeInput.value = settings.textSize; }
+		});
+		setboxTag(row(sizeBody, pc.lpn_settings_text_size || 'Text size (pixels)', sizeInput), [['settings', 'textSize']]);
+		// **FLOW-DIRECTION ARROWS** (Tom, 2026-09-01). Built exactly like maskLabels and
+		// alignPipeLabels two rows below -- a bare checkbox through row(), reading `settings`,
+		// writing `settings`, then one apply function and saveToStorage(). It sits with the link
+		// drawing controls rather than in the label cluster because an arrow is drawn on the pipe.
+		var arrowInput = document.createElement('input');
+		arrowInput.type = 'checkbox'; arrowInput.checked = showArrows();
+		arrowInput.addEventListener('change', function () {
+			settings.showArrows = arrowInput.checked;
+			applyShowArrows(); saveToStorage();
+		});
+		setboxTag(row(showBody, pc.lpn_settings_show_arrows || 'Flow direction arrows', arrowInput,
+			pc.lpn_settings_show_arrows_tip), [['settings', 'showArrows']]);
 		// Task 329, and it ships OFF: aligned-vs-horizontal is a visual judgement, and turning it on
 		// by default would be making that judgement for the user rather than offering it to them.
 		var alignInput = document.createElement('input');

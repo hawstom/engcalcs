@@ -67,6 +67,14 @@ async function main() {
 		const box = await rowInput(sizeLabel);
 		ok('Settings has an Arrow size box, blank, showing the default as its hint', box && box.type === 'number' && box.v === '' && +box.ph > 0, JSON.stringify(box));
 		ok('the hint is the default arrow length, as drawn', box && base.every((v) => Math.abs(v - +box.ph) < 0.06 * +box.ph), box && box.ph + ' vs ' + base[0]);
+		const sizeOrder = await a.page.evaluate((l) => {
+			const row = Array.from(document.querySelectorAll('.lpn-set-row')).find((r) => (r.textContent || '').indexOf(l) >= 0);
+			return Array.from(row.parentNode.querySelectorAll(':scope > .lpn-set-row')).map((r) => (r.textContent || '').trim());
+		}, symLabel);
+		const wantOrder = ['lpn_settings_symbol_size', 'lpn_settings_link_width', 'lpn_settings_arrow_size', 'lpn_settings_text_size', 'lpn_settings_text_halo'];
+		const wantTxt = [];
+		for (const k2 of wantOrder) { wantTxt.push(await a.lang(k2)); }
+		ok('Map > Size lists Symbol, Link, Arrow, Text, Halo in that order', wantTxt.every((t, i) => (sizeOrder[i] || '').indexOf(t) === 0) && sizeOrder.length === 5, JSON.stringify(sizeOrder));
 		await rowInput(sizeLabel);
 		await type('20');
 		const big = await arrowScales();
