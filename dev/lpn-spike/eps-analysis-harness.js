@@ -247,7 +247,7 @@ async function sweepSelected(ids, when, extra) {
 			'untouched boxes: start 0:00, duration 24 h (the simulation length), the whole run judged over 25 steps');
 		// refused by name, with nothing run
 		const noteNow = () => { const k = (n) => (n && (n.childNodes || n.children)) || []; const t = (n) => (!n ? '' : (k(n).length ? k(n).map(t).join('') : String(n.textContent || n._text || ''))); return t(byId.lpn_crit_report); };
-		for (const [v, msg] of [['', 'Enter the outage duration in hours.'], ['0', 'An outage of 0 hours tests nothing.'], ['0.0', 'An outage of 0 hours tests nothing.'], ['abc', 'Outage duration must be a number of hours greater than 0.'], ['-2', 'Outage duration must be a number of hours greater than 0.']]) {
+		for (const [v, msg] of [['', 'Enter the outage duration in hours.'], ['abc', 'Outage duration must be a number of hours, 0 or more.'], ['-2', 'Outage duration must be a number of hours, 0 or more.']]) {
 			L.critSet('epsHours', v);
 			const rr = await L.runcrit();
 			check(rr === null && L.critRun() === null && noteNow().indexOf(msg) >= 0, `duration "${v}" is refused with: ${msg}`);
@@ -391,7 +391,35 @@ async function sweepSelected(ids, when, extra) {
 			'the whole run: "Each pipe, pump, or valve was out from 0:00 to 55:00 (55 h), the whole simulation. Pressures were judged at every reporting step in that time."');
 		L.critSet('epsStart', '50:00');
 		L.critSet('epsHours', '0');
-		check((await L.runcrit()) === null, '0 hours is refused on Net2 as well');
+		// a 0-hour outage: accepted. Run the intact network to S, then each link out and one solve at that instant, every tank a source,
+		// the tank at its level at S; equal to a single-step solve of the same link out, with the tanks at the unbroken run's levels at S.
+		{
+			L.critSet('epsStart', '6:00'); L.critSet('epsHours', '0'); L.critSet('scope', 'selected');
+			L.setSelectionList([{ kind: 'link', id: pick.id }]);
+			const z = await L.runcrit();
+			check(!!z && z.ok && z.window.instant === true && z.window.start === 21600 && z.window.end === 21600 && z.outageHours === 0 && z.byId[pick.id].run.steps === 1, '0 hours from 6:00 is accepted: one step judged (' + (z && z.byId[pick.id].run.steps) + ')');
+			check(noteText().indexOf('Each pipe, pump, or valve went out at 6:00 and the network was solved at that instant only, so tank drawdown and later changes were not tested.') >= 0, 'the 0-hour note: "Each pipe, pump, or valve went out at 6:00 and the network was solved at that instant only, ..."');
+			check(noteText().indexOf('A tank counts as a source until it empties') < 0, 'the tank-drawdown note is not shown for 0 hours');
+			check(!z.byId[pick.id].run.emptyAt, 'a 0-hour run does not test a tank emptying');
+			// the one-step reading: the page's own snapshot at 6:00 (tank at the unbroken run's 6:00 level, pattern demands and controls as then), the
+			// link out, every tank a source, one solve. The snapshot itself sits 0.02 m from the run's frame on Net2, so it is held to 0.05 m;
+			// the exact check is the independent EPANET run with the link closed by a timed control, which is what the sweep is.
+			const unb = await L.analysisRun();
+			const lv = unb.frames.find((f) => f.t === 21600).levels;
+			const m1 = L.analysisModelAt(21600, EC.lpnTimeFrameResult(unb, 21600));
+			m1.links = m1.links.filter((l) => l.id !== pick.id);
+			m1.time = Object.assign({}, m1.time, { times: Object.assign({}, m1.time.times, { duration: 0 }) });
+			const single = await EC.lpnEpanetRun(m1, {});
+			const lo1 = Math.min(...m1.nodes.filter((n) => n.type === 'junction').map((n) => single.frames[0].pressures[n.id]));
+			check(Math.abs(z.byId[pick.id].run.lowest.pressure - lo1) < 0.05, `0 hours at 6:00: lowest pressure ${z.byId[pick.id].run.lowest.pressure.toFixed(4)} m; a one-step solve of the same link out with the tank at its 6:00 level (${lv[tank.id].toFixed(3)} m, not ${tank.level} m at 0:00) says ${lo1.toFixed(4)} m`);
+			const mT = L.assembleModel();
+			mT.time = Object.assign({}, mT.time, { times: Object.assign({}, mT.time.times, { duration: 21600 }), controls: (mT.time.controls || []).concat([{ link: pick.id, condition: { kind: 'time', seconds: 21600 }, action: { status: 'closed' } }]) });
+			const rT = await EC.lpnEpanetRun(mT, {}), fT = rT.frames.find((f) => f.t === 21600);
+			const loT = Math.min(...mT.nodes.filter((n) => n.type === 'junction').map((n) => fT.pressures[n.id]));
+			check(Math.abs(z.byId[pick.id].run.lowest.pressure - loT)< 1e-3, `0 hours at 6:00 equals EPANET run to 6:00 with the link closed there by a timed control: ${loT.toFixed(5)} m`);
+			check(Math.abs(lv[tank.id] - tank.level) > 1e-6, 'the tank level at 6:00 differs from 0:00, so the equality above needs the evolved level');
+			L.critSet('scope', 'all');
+		}
 		{
 			const noteNow = () => noteText();
 			const T2 = L.getDoc().times || (L.getDoc().time && L.getDoc().time.times);

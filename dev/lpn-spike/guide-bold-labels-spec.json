@@ -341,8 +341,16 @@
                 "bold": 1
             },
             {
-                "key": "lpn_crit_when_run",
+                "key": "lpn_crit_when",
                 "bold": 1
+            },
+            {
+                "key": "lpn_crit_when_now",
+                "bold": 1
+            },
+            {
+                "key": "lpn_crit_when_run",
+                "bold": 2
             },
             {
                 "key": "lpn_crit_start",

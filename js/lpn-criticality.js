@@ -250,7 +250,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 	 *   startSeconds a whole run only: the time, in seconds into the run, at which each outage BEGINS. Each case runs
 	 *                from 0:00 on the network as the project states it, with the broken link taken out at that time
 	 *                (closed by a timed control on a connector in series with it), and every reporting step from then
-	 *                to the end of the outage is judged, the step at the end too. `outageHours` blank or 0: to the end of the run. A window
+	 *                to the end of the outage is judged, the step at the end too. `outageHours` omitted: to the end of the run; exactly 0: the instant at the start only (one step, every tank a source, no tank emptying tested). A window
 	 *                that ends after the run's own end extends the run (the patterns repeat). `solve` is called with
 	 *                a model whose `time.times.duration` is the end of the window. Omitted: the older reading, the
 	 *                first N hours of the run's frames.
@@ -273,6 +273,10 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			yieldTo = opts.yield || defaultYield,
 			hours = (typeof opts.outageHours === 'number' && isFinite(opts.outageHours) && opts.outageHours > 0) ? opts.outageHours : 0,
 			horizon = hours > 0 ? hours * 3600 : Infinity,
+			// A 0-HOUR OUTAGE (Tom, 2026-12-30: "An instantaneous outage tests a lot of things"): with a start, `outageHours` of exactly 0 is
+			// the instant itself, the window the one step at the start. The run is the same as any window's, so the tanks are at the levels
+			// the unbroken run gives them then and all count as sources; only what a tank does afterwards is not tested.
+			instant = typeof opts.startSeconds === 'number' && opts.startSeconds >= 0 && opts.outageHours === 0,
 			// WHERE A WHOLE RUN'S OUTAGE BEGINS (Tom, 2026-12-22: "I assume that we want the break to begin at the time in
 			// question and to continue from then for the specified duration"). `startSeconds` is the time step on screen.
 			// Null: the legacy reading, the judgement clipped to `outageHours` from the run's first frame.
@@ -305,6 +309,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		}
 		model.links.forEach(function (l) { linkById[l.id] = l; });
 		simEnd = (model.time && model.time.times && model.time.times.duration > 0) ? model.time.times.duration : 0;
+		if (instant) { horizon = 0; }
 		if (start !== null && horizon !== Infinity) { windowEnd = start + horizon; }
 		model.nodes.forEach(function (n) {
 			if (n.type === 'junction') {
@@ -348,6 +353,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			return frames.filter(function (f) { return f.t - t0 <= horizon; });
 		}
 		var windowed = start !== null || horizon !== Infinity;
+		// a tank's emptying is not tested at one instant
+		function emptyOf(fr, m, exclude) { return instant ? null : tankEmptyAt(fr, m, exclude); }
 		// WHERE A WHOLE RUN'S OUTAGE BEGINS: every run starts at 0:00 on the network as the project states it, so tanks,
 		// pumps, valves, settings, rules, quality and mixing are exactly what the intact run had at the start time, in
 		// either engine, with nothing copied from a report frame. The broken link is taken out AT the start time.
@@ -461,9 +468,9 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// a tank already at its minimum at the window's first frame was emptied before the outage: it is not this outage's
 				// doing, and it must not stop the reading at that first frame
 				m.nodes.forEach(function (n) {
-					if (n.type === 'tank' && fr.length && tankEmptyAt([fr[0]], { nodes: [n] }, null)) { already[n.id] = true; }
+					if (n.type === 'tank' && fr.length && emptyOf([fr[0]], { nodes: [n] }, null)) { already[n.id] = true; }
 				});
-				emptied = tankEmptyAt(fr, m, already);
+				emptied = emptyOf(fr, m, already);
 				for (i = 0; i < fr.length; i++) {
 					f = fr[i];
 					if (emptied && f.t >= emptied.t && i > 0) { break; }
@@ -479,7 +486,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		}
 		function runDigest(r, m, skip) {
 			var fr = clip(r.frames), out = { steps: fr.length, lowest: null, belowSeconds: 0, emptyAt: null, stoppedAt: null }, i, j, f, any, p;
-			out.emptyAt = tankEmptyAt(fr, m, baseEmpty);
+			out.emptyAt = emptyOf(fr, m, baseEmpty);
 			if (r.stopped && !(start !== null ? r.stopped.t > windowEnd : (r.stopped.t - (r.frames && r.frames.length ? r.frames[0].t : 0)) > horizon)) {
 				out.stoppedAt = r.stopped.t;
 				if (!out.emptyAt && r.stopped.tank && !baseEmpty[r.stopped.tank]) {
@@ -713,11 +720,11 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 			if (r.frames) {
 				baseFrames = clip(r.frames);
 				(function () {
-					var e = tankEmptyAt(baseFrames, base, null);
+					var e = emptyOf(baseFrames, base, null);
 					if (e) { baseEmpty[e.id] = true; }
 					// every tank empty in the intact run, not only the first
 					base.nodes.forEach(function (n) {
-						if (n.type === 'tank' && tankEmptyAt(baseFrames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
+						if (n.type === 'tank' && emptyOf(baseFrames, { nodes: [n] }, null)) { baseEmpty[n.id] = true; }
 					});
 					baseRun = runDigest(r, base, Object.keys(baseNoSource));
 					baseRun.times = baseFrames.map(function (f) { return f.t; });
@@ -748,7 +755,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 						end: horizon !== Infinity ? windowEnd : Math.max(simEnd, start),
 						simEnd: simEnd,
 						steps: baseRun ? baseRun.times : [],
-						extended: horizon !== Infinity && simEnd > 0 && windowEnd > simEnd
+						extended: horizon !== Infinity && simEnd > 0 && windowEnd > simEnd,
+						instant: instant
 					},
 					baselineNoSupply: baseNoSupply,
 					baselineBelow: Object.keys(baseBelow).length,

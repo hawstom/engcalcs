@@ -617,8 +617,15 @@ function openNet1() {
 			})();
 			ok('connector for method ' + method + ': head loss at 0.5 m3/s is ' + hl.toExponential(2) + ' m, under 1 mm', isFinite(hl) && Math.abs(hl) < 1e-3, hl);
 		}
-		const q2 = await win(0, 8 * 3600);
+		const q2 = await win(undefined, 8 * 3600);
 		ok('blank duration: from 8:00 to the end of the simulation at 10:00 (3 steps), not extended', q2.window.end === 36000 && q2.byId.AB.run.steps === 3 && !q2.window.extended, JSON.stringify(q2.window));
+		// 0 hours with a start: the instant. One step judged, no tank emptying tested, the window is the start itself.
+		seen.length = 0;
+		const q0 = await win(0, 6 * 3600);
+		ok('0 hours from 6:00: the window is 6:00 to 6:00, marked instant, one step judged', q0.window.start === 21600 && q0.window.end === 21600 && q0.window.instant === true && q0.byId.AB.run.steps === 1 && q0.outageHours === 0, JSON.stringify(q0.window));
+		ok('0 hours: the case runs only to 6:00 with the connector closing at 6:00', seen[1].dur === 21600 && seen[1].ctl === '10800,28800,21600', JSON.stringify(seen[1]));
+		ok('0 hours: the tank drawn down by 6:00 (level 0 in this fake) is not reported as emptying', q0.byId.AB.run.emptyAt === null && q0.baselineEmpty.length === 0, JSON.stringify(q0.byId.AB.run));
+		ok('a positive duration is not instant', q.window.instant === false);
 		const q3 = await win(5, 8 * 3600);
 		ok('begins at 8:00, lasts 5 hours: ends at 13:00 past the 10:00 end, so the run is extended and says so', q3.window.end === 46800 && q3.window.extended === true && q3.byId.AB.run.steps === 6, JSON.stringify(q3.window));
 

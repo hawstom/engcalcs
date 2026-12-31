@@ -158,7 +158,7 @@ async function main() {
 			ok('"' + v + '" in the box is refused: ' + (await a.lang(msgKey)), t.indexOf(await a.lang(msgKey)) >= 0, t.slice(0, 120));
 		};
 		await refuse(durIdx, '', 'lpn_crit_outage_blank');
-		await refuse(durIdx, '0', 'lpn_crit_outage_zero');
+		await refuse(durIdx, 'abc', 'lpn_crit_outage_bad');
 		await setBox(durIdx, '24'); await refuse(startIdx, 'later', 'lpn_crit_start_bad');
 		await setBox(startIdx, '6:00');
 		const afterStart = await inputs();
@@ -168,6 +168,16 @@ async function main() {
 		await waitDone('#lpn_crit_report', 'the 6:00 to 8:00 extended period answer');
 		const note2 = await reportText();
 		ok('the note for 6:00, 2 hours: Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). ... 6:00, 7:00 and 8:00.', note2.indexOf('Each pipe, pump, or valve was out from 6:00 to 8:00 (2 h). Pressures were judged at every reporting step in that time: 6:00, 7:00 and 8:00.') >= 0, note2.slice(0, 300));
+		// Analysis type: its own label, its two options, a tip; and a 0-hour outage that is accepted and says what it tested
+		const whenLabel = await a.lang('lpn_crit_when');
+		const optNow = await a.page.$$eval(critWhen + ' option', (os) => os.map((o) => o.textContent.trim()));
+		ok('the dropdown is labelled "' + whenLabel + '", not "Reporting step tested", with options Single time step and Extended period', whenLabel === 'Analysis type' && optNow.join('|') === 'Single time step|Extended period' && (await labelsOf()).some((t) => t.indexOf('Analysis type') === 0) && !(await labelsOf()).some((t) => t.indexOf('Reporting step tested') === 0), JSON.stringify(optNow));
+		await setBox(durIdx, '0');
+		await pressRun('#lpn_crit_controls', runLabel);
+		await waitDone('#lpn_crit_report', 'the 0-hour answer');
+		const note0 = await reportText();
+		ok('a 0-hour outage is accepted and says it was solved at that instant only', note0.indexOf('Each pipe, pump, or valve went out at 6:00 and the network was solved at that instant only, so tank drawdown and later changes were not tested.') >= 0 && note0.indexOf(await a.lang('lpn_crit_outage_bad')) < 0, note0.slice(0, 300));
+		await setBox(durIdx, '2');
 		await setBox(startIdx, '0:00'); await setBox(durIdx, '24');
 		await pressRun('#lpn_crit_controls', runLabel);
 		await waitDone('#lpn_crit_report', 'the whole-run Criticality answer');

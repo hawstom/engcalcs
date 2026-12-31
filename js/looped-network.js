@@ -88876,11 +88876,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// **THE WHOLE RUN, ONLY WHERE THE PROJECT HAS A CLOCK** (Task 578).
 		if (analysisCanRun()) {
 			when = ffSelect([
-				['now', pc.lpn_when_now || 'The reporting step on screen'],
+				['now', pc.lpn_crit_when_now || 'Single time step'],
 				['run', pc.lpn_crit_when_run || 'Extended period']
 			], critAsk.when || 'now');
 			when.addEventListener('change', function () { critAsk.when = when.value; buildCriticalityControls(); });
-			ffRow(host, pc.lpn_when || 'Reporting step tested', null, when, '');
+			ffRow(host, pc.lpn_crit_when || 'Analysis type', pc.lpn_crit_when_tip, when, '');
 		}
 		skip = document.createElement('input');
 		skip.type = 'checkbox';
@@ -88893,7 +88893,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			minP, unitLabel('lpn_u_pressure'));
 		// **ONE TIME STEP: HOW LONG A TANK MUST SUPPLY.** 0 (or blank): every tank counts. N hours: only if it holds water that long.
 		// **EXTENDED PERIOD: WHEN THE OUTAGE STARTS AND HOW LONG IT LASTS** (Tom, 2026-12-29: the defaults are the whole simulation;
-		// a blank or 0 duration is refused by name). The duration follows the start until somebody types in it.
+		// a blank duration is refused by name; 0 is the instant at the start). The duration follows the start until somebody types in it.
 		if (critWhen() === 'run') {
 			outageStart = ffInput(critAsk.epsStart);
 			outageStart.addEventListener('change', function () { critAsk.epsStart = outageStart.value; if (critAsk.epsHours === null) { outage.value = critEpsDefaultHours(); } });
@@ -89008,7 +89008,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// timed control closes it at the start, and the last step is the one at the end of the window.
 			steps = set.window.steps || [];
 			whole = set.window.start === 0 && !set.window.extended && set.window.end === set.window.simEnd;
-			if (whole) {
+			if (set.window.instant) {
+				text = pc.lpn_crit_run_note_instant || 'Each pipe, pump, or valve went out at {start} and the network was solved at that instant only, so tank drawdown and later changes were not tested.';
+			} else if (whole) {
 				text = pc.lpn_crit_run_note_toend || 'Each pipe, pump, or valve was out from {start} to {end} ({hours} h), the whole simulation. Pressures were judged at every reporting step in that time.';
 			} else {
 				text = (steps.length <= 6
@@ -89025,7 +89027,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ffEl('p', 'lpn-ff-note', (pc.lpn_crit_run_note_extended || 'The simulation lasts {sim}, so it was extended to {end} to cover the outage. The patterns repeat, as in EPANET.')
 					.replace('{sim}', dsTimeText(set.window.simEnd)).replace('{end}', dsTimeText(set.window.end)), host);
 			}
-			ffEl('p', 'lpn-ff-note', pc.lpn_crit_run_tank || 'A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.', host);
+			if (!set.window.instant) { ffEl('p', 'lpn-ff-note', pc.lpn_crit_run_tank || 'A tank counts as a source until it empties. Before the outage begins, the network runs with nothing broken, so each tank starts the outage at its level then.', host); }
 		} else {
 			ffEl('p', 'lpn-ff-note', !(set.outageHours > 0)
 				? (pc.lpn_crit_outage_unlimited || 'Tank must supply for 0 hours, so every tank counts as a source.')
@@ -89117,10 +89119,11 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				ffCell(tr, lo ? labelPrefixFor('node', 'id') + lo.id : (rn ? '' : FF_DASH), 'lpn-rpt-id');
 				ffCell(tr, lo ? ffQty(lo.pressure, 'lpn_u_pressure') : '');
 				ffCell(tr, lo ? dsTimeText(lo.t) : '');
-				ffCell(tr, rn ? String(+(rn.belowSeconds / 3600).toFixed(1)) : FF_DASH);
+				ffCell(tr, rn && !set.window.instant ? String(+(rn.belowSeconds / 3600).toFixed(1)) : FF_DASH);
 				if (anyStop) { ffCell(tr, rn && typeof rn.stoppedAt === 'number' ? dsTimeText(rn.stoppedAt) : ''); }
-				ffCell(tr, rn && rn.emptyAt ? labelPrefixFor('node', 'id') + rn.emptyAt.id : '', 'lpn-rpt-id');
-				ffCell(tr, rn && rn.emptyAt ? dsTimeText(rn.emptyAt.t) : '');
+				// a 0-hour outage does not test a tank's emptying: a dash, as for any value a row does not have
+				ffCell(tr, set.window && set.window.instant ? FF_DASH : (rn && rn.emptyAt ? labelPrefixFor('node', 'id') + rn.emptyAt.id : ''), 'lpn-rpt-id');
+				ffCell(tr, set.window && set.window.instant ? FF_DASH : (rn && rn.emptyAt ? dsTimeText(rn.emptyAt.t) : ''));
 			}
 		});
 		ffMoreLine(host, sorted.length - shown.length, true);
@@ -89164,8 +89167,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				refusal = (pc.lpn_crit_start_step || 'The outage start must be a whole number of pattern time steps ({step} each) after 0:00, so that the demand of any area cut off stops at the moment the pipe closes.').replace('{step}', dsTimeText(((effectiveTimes() || {}).patternStep) > 0 ? effectiveTimes().patternStep : 3600));
 			}
 			else if (critEpsHoursValue() === '') { refusal = pc.lpn_crit_outage_blank || 'Enter the outage duration in hours.'; }
-			else if (isNaN(critEpsHoursValue())) { refusal = pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours greater than 0.'; }
-			else if (critEpsHoursValue() === 0) { refusal = pc.lpn_crit_outage_zero || 'An outage of 0 hours tests nothing.'; }
+			else if (isNaN(critEpsHoursValue())) { refusal = pc.lpn_crit_outage_bad || 'Outage duration must be a number of hours, 0 or more.'; }
 		} else if (isNaN(critOutageValue())) { refusal = pc.lpn_crit_supply_bad || 'Tank supply time must be a number of hours, 0 or more.'; }
 		if (refusal) {
 			clearCriticalityRun(true);
