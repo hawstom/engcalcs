@@ -3912,6 +3912,8 @@ $ec_lang['lpn_settings_link_width']='Link line width (pixels)';
 // setting travels with the project.
 $ec_lang['lpn_settings_show_arrows']='Flow direction arrows';
 $ec_lang['lpn_settings_show_arrows_tip']='Draw an arrow on each pipe showing which way the water is running. The arrows appear after a run, and turning them off leaves the results unchanged.';
+$ec_lang['lpn_settings_show_negative_flow']='Show negative flow';
+$ec_lang['lpn_settings_show_negative_flow_tip']='Print each link\'s flow label with its sign, negative when the water runs from the end node to the start node, as EPANET reports it. Unchecked, the label is positive and the arrow shows the direction.';
 $ec_lang['lpn_settings_arrow_size']='Arrow size (pixels)';
 $ec_lang['lpn_settings_arrow_size_tip']='The length of each flow direction arrow. Leave it blank to size the arrow from the symbol size.';
 $ec_lang['lpn_settings_align_labels']='Draw link labels along the link line';

@@ -8271,7 +8271,7 @@ var EngCalcs = EngCalcs || {};
 	// (leader-angle-harness.js counts the leader snap's) does not count this table.
 	[['presentation', ['textSize', 'symbolSize', 'linkWidth', 'symbolOpacity', 'symbolCapMultiple',
 		'symbolCapPercentile', 'labelMaxWidth', 'alignPipeLabels', 'labelFlipLeftOfVertical',
-		'maskLabels', 'textHalo', 'showArrows', 'arrowSize', 'leaderSnapDeg', 'legendPosition', 'basemapStyle', 'backdropOpacity',
+		'maskLabels', 'textHalo', 'showArrows', 'showNegativeFlow', 'arrowSize', 'leaderSnapDeg', 'legendPosition', 'basemapStyle', 'backdropOpacity',
 		'colorNodeField', 'colorLinkField', 'colorRampNode', 'colorRampLink', 'colorClassesNode',
 		'colorClassesLink', 'colorReverseNode', 'colorReverseLink', 'colorBreaks', 'colorModes',
 		'colorLegendPosition', 'contourShow', 'contourFill', 'contourLines', 'contourLabels', 'contourOpacity',
@@ -9971,6 +9971,9 @@ var EngCalcs = EngCalcs || {};
 			// merges a saved object ON TOP of these defaults -- so a project saved before this key
 			// existed comes back with arrows on, with no migration step.
 			showArrows: true,
+			// **A MAP LABEL'S FLOW IS POSITIVE UNLESS THIS IS TICKED** (Tom, 2026-12-30, for Maurizio). Off is what the page has
+			// always drawn, with the arrow carrying the direction; on, the label reads the signed value the Tables pane shows.
+			showNegativeFlow: false,
 			// **THE LEADER ANGLE SNAP IS OFF UNTIL SOMEBODY ASKS FOR IT** (ROADMAP Task 408). Tom
 			// asked for a snap that is the user's choice and never forced, and a feature that
 			// arrives switched on has made the choice for them -- every existing drawing would have
@@ -15140,6 +15143,8 @@ var EngCalcs = EngCalcs || {};
 	// those two stay as they are). Set only around a graph read by graphValueOf(); the map, Tables,
 	// Properties and every statistic keep the magnitude and the arrow.
 	var graphSignedFlow = false;
+	// A link's flow on a map label: signed when Settings > Map > Show > Show negative flow is checked, else shownFlow()'s magnitude.
+	function labelFlow(q) { return scnSetting('showNegativeFlow') === true ? q : shownFlow(q); }
 	// Runs fn with a link's flow read signed (the Time series graphs, the Tables' Flow columns, the Full report).
 	function signedFlowRead(fn, on) {
 		var was = graphSignedFlow;
@@ -32852,7 +32857,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		linkWidth: 'lpn_settings_link_width', symbolOpacity: 'lpn_settings_symbol_opacity',
 		velocityLimit: 'lpn_settings_velocity_limit', labelMaxWidth: 'lpn_settings_label_max_width', alignPipeLabels: 'lpn_settings_align_labels',
 		labelFlipLeftOfVertical: 'lpn_settings_readability_bias', maskLabels: 'lpn_settings_mask_labels', textHalo: 'lpn_settings_text_halo',
-		showArrows: 'lpn_settings_show_arrows', arrowSize: 'lpn_settings_arrow_size', leaderSnapDeg: 'lpn_settings_leader_snap',
+		showArrows: 'lpn_settings_show_arrows', showNegativeFlow: 'lpn_settings_show_negative_flow', arrowSize: 'lpn_settings_arrow_size', leaderSnapDeg: 'lpn_settings_leader_snap',
 		legendPosition: 'lpn_settings_legend_position', basemapStyle: 'lpn_settings_basemap_style',
 		backdropOpacity: 'lpn_settings_backdrop_opacity', colorNodeField: 'lpn_settings_color_node_field',
 		colorLinkField: 'lpn_settings_color_link_field', colorRampNode: 'lpn_settings_color_ramp',
@@ -68804,6 +68809,14 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		});
 		setboxTag(row(showBody, pc.lpn_settings_show_arrows || 'Flow direction arrows', arrowInput,
 			pc.lpn_settings_show_arrows_tip), [['settings', 'showArrows']]);
+		var negFlowInput = document.createElement('input');
+		negFlowInput.type = 'checkbox'; negFlowInput.checked = scnSetting('showNegativeFlow') === true;
+		negFlowInput.addEventListener('change', function () {
+			settings.showNegativeFlow = negFlowInput.checked;
+			relayoutLabels(); saveToStorage();
+		});
+		setboxTag(row(showBody, pc.lpn_settings_show_negative_flow || 'Show negative flow', negFlowInput,
+			pc.lpn_settings_show_negative_flow_tip), [['settings', 'showNegativeFlow']]);
 		// Task 329, and it ships OFF: aligned-vs-horizontal is a visual judgement, and turning it on
 		// by default would be making that judgement for the user rather than offering it to them.
 		var alignInput = document.createElement('input');
@@ -86144,7 +86157,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				if (ls.link.diameter) { lines.push(affix('link', 'diameter', rawLine(effective(l, 'diameter'), ex.diameter, ld.diameter))); }
 			}
 			if (lastSolveResult && !linkResultHeld(l) && lastSolveResult.flows[l.id] !== undefined) {
-				if (ls.link.flow) { lines.push(affix('link', 'flow', numLine(shownFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ex.flow, ld.flow))); }
+				if (ls.link.flow) { lines.push(affix('link', 'flow', numLine(labelFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ex.flow, ld.flow))); }
 				// Velocity is meaningless for a pump (no diameter -- see renderLinkFields() above).
 				if (ls.link.velocity && l.type !== 'pump') { lines.push(affix('link', 'velocity', numLine(lastSolveResult.velocities[l.id], resultUnit('velocity'), ex.velocity, ld.velocity))); }
 				if (ls.link.headloss) { lines.push(affix('link', 'headloss', numLine(shownHeadloss(l, lastSolveResult.headlosses[l.id]), resultUnit('elevhead'), ex.headloss, ld.headloss), l)); }
@@ -86279,7 +86292,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			// Both dimensionless, so they use rawLine()/plainRound() like Length, not displayRound().
 			roughness: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(effective(l, 'roughness'), ld.roughness) : undefined; })),
 			km: fieldExtrema(doc.links.map(function (l) { return l.type === 'pipe' ? plainRound(pipeK(l), ld.km) : undefined; })),
-			flow: fieldExtrema(doc.links.map(function (l) { return (lastSolveResult && !linkResultHeld(l)) ? displayRound(shownFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow) : undefined; })),
+			flow: fieldExtrema(doc.links.map(function (l) { return (lastSolveResult && !linkResultHeld(l)) ? displayRound(labelFlow(lastSolveResult.flows[l.id]), resultUnit('flow'), ld.flow) : undefined; })),
 			velocity: fieldExtrema(doc.links.map(function (l) { return (l.type !== 'pump' && lastSolveResult && !linkResultHeld(l)) ? displayRound(lastSolveResult.velocities[l.id], resultUnit('velocity'), ld.velocity) : undefined; })),
 			// Pipes and valves only: a pump's number is the head it adds, a different quantity, and
 			// would otherwise win the "highest head loss" badge (Tom, 2026-10-02: "Yes, pumps left

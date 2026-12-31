@@ -94,6 +94,17 @@ async function main() {
 		ok('the hint follows a changed Symbol size', Math.abs(+box2.ph - 2 * +box.ph) < 0.2, box.ph + ' -> ' + box2.ph);
 		await rowInput(symLabel); await type(sym.v);
 
+		// ---- 1b. Show negative flow ----
+		const negLabel = await a.lang('lpn_settings_show_negative_flow');
+		const negBox = await rowInput(negLabel);
+		ok('Settings Map > Show has a Show negative flow check box, unchecked', negBox && negBox.type === 'checkbox', JSON.stringify(negBox));
+		await a.page.evaluate(() => { window.__box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); });
+		await a.settle(800);
+		const negStored = await a.page.evaluate(() => Object.keys(localStorage).some((k) => /^lpn_/.test(k) && /"showNegativeFlow":true/.test(localStorage.getItem(k) || '')));
+		ok('...and checking it is stored with the project settings', negStored);
+		await a.page.evaluate(() => { window.__box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })); });
+		await a.settle(300);
+
 		// ---- 2. Delivered demand ----
 		const names = [await a.lang('lpn_result_delivered_demand'), await a.lang('lpn_result_demand_deficit')];
 		const hasRows = () => a.page.evaluate((ns) => ns.map((n) => Array.from(document.querySelectorAll('#lpn_settings_box *'))

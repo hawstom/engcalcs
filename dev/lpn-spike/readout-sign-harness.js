@@ -204,8 +204,27 @@ ok('blank again: back to 75% of the symbol size', Math.abs(L.arrowFactor() - 0.7
 		pump.cells.length > 0 && pump.cells.every(function (r) { return /^\d/.test(r[pf]); }), JSON.stringify(pump.cells.map(function (r) { return r[pf]; })));
 	const rep = L.fullReportRows().filter(function (r) { return r.group === 'link' && r.id === back.id; })[0];
 	ok('the Full report carries the same sign', rep && rep.flow < 0, rep && rep.flow);
-	// The map still shows the magnitude (Tom has not decided what the map shows).
+	// With Show negative flow off (the default) the map shows the magnitude, and the arrow carries the direction.
 	ok('the map label of the same pipe is still a magnitude', L.linkLabel(back.id).every(function (t) { return !/^[^0-9]*-\d/.test(t); }));
+}
+
+// ---- 7. SHOW NEGATIVE FLOW (Tom, 2026-12-30, for Maurizio): a project setting; the map label reads the signed value ----
+{
+	ok('Show negative flow is off by default', L.settings().showNegativeFlow === false);
+	L.settings().showNegativeFlow = true;
+	L.refreshLabelText();
+	const flowTxt = function (l) { return L.linkLabel(l.id).filter(function (t) { return /-?\d/.test(t); }).join('/'); };
+	const revNeg = reversed.every(function (l) { return L.linkLabel(l.id).some(function (t) { return /^[^0-9]*-\d/.test(t) || /^-\d/.test(numberPart(t)); }); });
+	ok('on: a pipe that runs end to start has a negative flow on its map label', reversed.length > 0 && revNeg, reversed.map(function (l) { return flowTxt(l); }).join('  '));
+	const fwd2 = pipes.filter(function (l) { return raw.flows[l.id] > 0; });
+	ok('on: a forward pipe is still positive', fwd2.every(function (l) { return !L.linkLabel(l.id).some(function (t) { return /^-\d/.test(numberPart(t)); }); }));
+	doc.links.forEach(function (l) { L.updateArrow(l.id); });
+	const tr = L.arrowTransforms(back.id).filter(function (t) { return t !== null; });
+	ok('on: the arrow still points the way the water runs', tr.length > 0, JSON.stringify(tr));
+	ok('the setting is saved with the project', L.serialize().settings.showNegativeFlow === true);
+	L.settings().showNegativeFlow = false;
+	L.refreshLabelText();
+	ok('off again: the magnitude returns', reversed.every(function (l) { return L.linkLabel(l.id).some(function (t) { return parseFloat(numberPart(t)) > 0; }); }));
 }
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nall passed');
