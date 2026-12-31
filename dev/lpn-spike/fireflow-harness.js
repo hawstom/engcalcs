@@ -418,6 +418,10 @@ function starveModel() {
 		ok('the limit was searched for A, and not for C, which failed at rest', one.byId.A.limitChecked === true && sh.byId.C.limitChecked === undefined);
 		const whole = await EC.lpnFireFlowSweepSteps({ solve: nativeSolve, junctions: ['A', 'B', 'C'], required: gpm(100), residual: residual,
 			design: designAll, yield: noYield, steps: [{ t: 0, build: () => shortModel }, { t: 3600, build: () => shortModel }] });
+		ok('a whole run\'s Runs add up every step\'s solves: the rows total the run\'s own count, and each row exceeds one step\'s',
+			whole.results.reduce((n, r) => n + r.solves, 0) === whole.solves && whole.byId.A.solves > one.byId.A.solves,
+			whole.results.map((r) => r.solves).join('+') + ' against ' + whole.solves);
+		ok('the limit names what ended it: a junction (kind node), here B', whole.byId.A.limit && whole.byId.A.limit.kind === 'node');
 		ok('a whole run keeps the lowest limit over its steps, the same B at the same flow',
 			whole.byId.A.limit && whole.byId.A.limit.id === 'B' && Math.abs(whole.byId.A.limit.flow - sh.byId.A.limit.flow) <= gpm(1.5) && whole.byId.A.limitChecked === true,
 			JSON.stringify(whole.byId.A.limit));

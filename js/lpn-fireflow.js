@@ -478,7 +478,8 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		// `rec.limit` is { id, flow, pressure } only when a neighbour gives out BELOW the available
 		// flow, so a junction limited by itself has none. The flow is the largest KNOWN to hold,
 		// as the available flow is; the id is the lowest junction at the smallest flow known to
-		// break it. A pipe over its velocity limit also ends it (`id` is then the pipe). The search stops at the available flow, so a flow
+		// break it. A pipe over its velocity limit also ends it: `limit.id` is then a PIPE id and `limit.kind` is 'link' ('node' for a junction).
+		// Every consumer reads only `limit.flow` (the table cell, the sort, the every-step minimum `limits[id]` and `limitFloorFor`). The search stops at the available flow, so a flow
 		// above the junction's own minimum pressure is never reported: no `limit` means nothing fails up to the available flow.
 		// Monotone in flow, as the available flow's own search assumes.
 		function limitSearch(r) {
@@ -503,7 +504,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 				// Stop is honoured here too: a stopped junction keeps its own answer and no limit
 				if (ctx.shouldStop && ctx.shouldStop()) { return Promise.resolve(); }
 				if (hi - lo <= tol) {
-					if (hiViol) { r.limit = { id: hiViol.id, flow: lo, pressure: hiViol.pressure, velocity: hiViol.velocity }; }
+					if (hiViol) { r.limit = { id: hiViol.id, kind: hiViol.velocity !== undefined ? 'link' : 'node', flow: lo, pressure: hiViol.pressure, velocity: hiViol.velocity }; }
 					r.limitChecked = true;
 					return Promise.resolve();
 				}
@@ -814,7 +815,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		var opts = options || {},
 			steps = opts.steps || [],
 			nJ = (opts.junctions || []).length,
-			worst = {}, order = [], floors = {}, limits = {}, limChecked = {}, strictDirty = {}, designRec = {}, modes = { fire: 0, design: 0, clean: 0, strict: 0 },
+			worst = {}, order = [], floors = {}, limits = {}, limChecked = {}, strictDirty = {}, designRec = {}, solvesBy = {}, modes = { fire: 0, design: 0, clean: 0, strict: 0 },
 			atRest = { nodes: {}, links: {} }, solves = 0, stopped = false, stepsDone = 0, residual, maxFlow, design = null, requested = nJ;
 
 		function bump(rec, sign) {
@@ -826,6 +827,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 		}
 		function consider(r) {
 			var w = worst[r.id], replace = false, br, bw;
+			solvesBy[r.id] = (solvesBy[r.id] || 0) + (r.solves || 0);
 			if (!w) { replace = true; }
 			else {
 				br = badness(r); bw = badness(w);
@@ -883,7 +885,7 @@ var EngCalcs = (typeof require === 'function' && typeof module !== 'undefined')
 
 		return runStep(0).then(function () {
 			var results = order.map(function (id) {
-				var w = worst[id], d = designRec[id], c, lim = limits[id];
+				var w = Object.assign({}, worst[id], { solves: solvesBy[id] }), d = designRec[id], c, lim = limits[id];   // Runs: every step's solves, not the worst step's alone
 				// the lowest limit over the steps, kept only where it is under the available flow reported
 				if (limChecked[id] && w.available !== undefined) {
 					w = Object.assign({}, w);

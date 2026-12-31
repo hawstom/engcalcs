@@ -30,7 +30,7 @@ async function main() {
 	console.log('\n1. Every interface name the chapter quotes is the language file\'s');
 	checkQuotes({
 		lpn_guide_ff_asks_def: ['lpn_ff_required', 'lpn_ff_minpressure', 'lpn_ff_maxvelocity', 'lpn_ff_design_off'],
-		lpn_guide_ff_result_def: ['lpn_alt_cat_fireflow', 'lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp', 'lpn_ff_residual', 'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_pass', 'lpn_ff_fail', 'lpn_ff_band_system', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at', 'lpn_ff_col_others_fail', 'lpn_ff_minpressure', 'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_maxvelocity', 'lpn_ff_band_summary', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes', 'lpn_ff_mode_none', 'lpn_alt_cat_fireflow', 'lpn_ff_mode_system'],
+		lpn_guide_ff_result_def: ['lpn_alt_cat_fireflow', 'lpn_ff_col_test', 'lpn_ff_col_static', 'lpn_ff_col_minp', 'lpn_ff_residual', 'lpn_ff_col_availmin', 'lpn_ff_required', 'lpn_ff_col_passfail', 'lpn_ff_band_system', 'lpn_ff_col_syslow', 'lpn_ff_col_syslow_at', 'lpn_ff_col_others_fail', 'lpn_ff_minpressure', 'lpn_ff_col_sysvel', 'lpn_ff_col_sysvel_at', 'lpn_ff_col_others_fail', 'lpn_ff_maxvelocity', 'lpn_ff_band_summary', 'lpn_ff_col_nofail', 'lpn_ff_col_limit', 'lpn_ff_col_solves', 'lpn_ff_col_failmodes', 'lpn_ff_mode_none', 'lpn_alt_cat_fireflow', 'lpn_ff_mode_system'],
 		lpn_guide_ff_marks_def: ['lpn_ff_selected', 'lpn_ff_stop'],
 		lpn_guide_ff_dur_def: ['lpn_dur_option', 'lpn_when', 'lpn_ff_required', 'lpn_dur_start', 'lpn_dur_length', 'lpn_ff_residual'],
 		lpn_guide_ff_example_def: ['lpn_menu_project', 'lpn_analyze_menu', 'lpn_ff_calculate', 'lpn_ff_col_solves']
@@ -69,7 +69,7 @@ async function main() {
 			subs: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(3) th')).map((t) => t.textContent.trim()), bands: Array.from(document.querySelectorAll('#lpn_ff_report table thead tr:nth-child(1) th')).map((t) => t.textContent.trim()), rows: Array.from(document.querySelectorAll('#lpn_ff_report table tbody tr')).map((r) => Array.from(r.cells).map((c) => c.textContent.trim())), text: document.getElementById('lpn_ff_report').innerText.replace(/\s+/g, ' ') }));
 		const ex = plain(enString('lpn_guide_ff_example_def'));
 		const byJ = {}; rep.rows.forEach((r) => { byJ[r[0]] = r; });
-		const idx = {}; for (const k of COLS) { idx[k] = rep.start[rep.head.indexOf(await T(k))]; }
+		const idx = {}; COLS.forEach((k, i) => { if (idx[k] === undefined) { idx[k] = rep.start[i]; } });   // by position: two headings read How many others fail?
 		ok('nine junctions were tested', rep.rows.length === 9, String(rep.rows.length));
 		const n32 = byJ.N32, n31 = byJ.N31, n12 = byJ.N12, at = (r, k) => r[idx[k]];
 		ok('Junction N32: static ' + at(n32, 'lpn_ff_col_static') + ', required ' + at(n32, 'lpn_ff_required') + ', available ' + at(n32, 'lpn_ff_col_availmin') + ', failing the fire flow',

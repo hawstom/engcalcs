@@ -959,14 +959,6 @@
                 "bold": 1
             },
             {
-                "key": "lpn_ff_pass",
-                "bold": 1
-            },
-            {
-                "key": "lpn_ff_fail",
-                "bold": 1
-            },
-            {
                 "key": "lpn_ff_band_system",
                 "bold": 1
             },

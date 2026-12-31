@@ -124,6 +124,9 @@ async function main() {
 		const rows = await a.page.$$eval('#lpn_ff_report tbody tr', (trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent.trim())));
 		const col = h.indexOf(hourHead);
 		ok('every row names a step, such as 7:00', rows.length > 0 && rows.every((r) => /^\d+:\d\d/.test(r[col])), JSON.stringify(rows.slice(0, 2)));
+		const ffTimeHead = (await a.lang('lpn_full_col_time')).trim(), lv = await leaves('#lpn_ff_report'), sysBand = (await a.lang('lpn_ff_band_system')).trim();
+		ok('with every step shown, a time cell starts the System effect band', lv[6] && lv[6].text.indexOf(ffTimeHead) === 0 && lv[6].group === sysBand && lv[5].group !== sysBand, JSON.stringify(lv.slice(5, 8)));
+		ok('...and each row names the step its system effect was read at, such as 7:00', rows.every((r) => /^\d+:\d\d/.test(r[6])), JSON.stringify(rows.slice(0, 2).map((r) => r[6])));
 		const report = await txt('#lpn_ff_report');
 		const lead = (await a.lang('lpn_ff_at_all')).split('{n}')[0];
 		ok('the report says it is the worst of the reporting steps', report.indexOf(lead) >= 0, report.slice(0, 160));

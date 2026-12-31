@@ -113,14 +113,18 @@ async function main() {
 		ok('every heading shows a ? with its own tip', tips.length === 16 && tips.every((t, i) => t && t === wantTips[i]), tips.map((t) => t.slice(0, 20)).join(' | '));
 		ok('the Highest flow with no system failures tip never says Available flow', !/available flow/i.test(tips[12]), tips[12]);
 		ok('there is no line about the run under the table, Runs being a column', !shape.notes.some((p) => /solved the whole network/.test(p)), shape.notes.join(' | ').slice(0, 200));
+		const arias = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report thead tr:nth-child(2) th .lpn-ff-sortarrow')).map((b) => b.getAttribute('aria-label')));
+		ok('the sixteen sort buttons have distinct names, the two How many others fail? told apart by their neighbours', arias.length === 16 && new Set(arias).size === 16 && /Lowest system pressure/.test(arias[8]) && /Highest system velocity/.test(arias[11]), arias.slice(8, 12).join(' | '));
+		const verdict = await P.evaluate(() => { const c = document.querySelector('#lpn_ff_report tbody tr td:nth-child(6)'); return [c.textContent.trim(), (c.querySelector('[title]') || c).title]; });
+		ok('the verdict leads with a mark and the whole cell is the tip target', /^[\u2713\u26A0] /.test(verdict[0]) && verdict[1].length > 20, JSON.stringify(verdict));
 		const rowOf = (id) => P.evaluate((i) => { const r = Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).find((tr) => tr.firstElementChild.textContent.trim().replace(/^\D*/, '') === i); return r ? Array.from(r.children).map((c) => c.textContent.trim()) : null; }, id);
 		for (const id of ['143', '139', '60', '10']) { console.log('   N' + id + ': ' + JSON.stringify(await rowOf(id))); }
 		const n60 = await rowOf('60'), n10 = await rowOf('10');
 		ok('N60: pressure count reads a dash (not a blank) and one pipe runs over the velocity limit', n60 && n60[8] === '\u2013' && n60[11] === '1' && n60[13] === 'Velocity', JSON.stringify(n60));
-		ok('N10 (already below the limit with no fire drawn) fails its own test', n10 && n10[5] === 'Fail', JSON.stringify(n10));
+		ok('N10 (already below the limit with no fire drawn) fails its own test', n10 && n10[5] === '\u26A0 Fail', JSON.stringify(n10));
 		const passIdx = await P.evaluate(() => Array.from(document.querySelectorAll('#lpn_ff_report tbody tr')).map((tr) => [tr.children[5].textContent.trim(), tr.children[15].textContent.trim()]));
 		ok('Pass/Fail agrees with Failure modes on every row: Fail exactly when the modes name Fire flow',
-			passIdx.every((x) => (x[0] === 'Fail') === /^Fire flow/.test(x[1])), JSON.stringify(passIdx.filter((x) => (x[0] === 'Fail') !== /^Fire flow/.test(x[1])).slice(0, 3)));
+			passIdx.every((x) => (x[0] === '\u26A0 Fail') === /^Fire flow/.test(x[1])), JSON.stringify(passIdx.filter((x) => (x[0] === '\u26A0 Fail') !== /^Fire flow/.test(x[1])).slice(0, 3)));
 
 		console.log('\n3. The group row and the divider, in each theme');
 		for (const theme of ['light', 'dark', 'hc', 'desktop']) {
@@ -131,7 +135,7 @@ async function main() {
 				const cs = (e) => getComputedStyle(e), box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
 				const bodyCell = document.querySelector('#lpn_ff_report tbody td.lpn-ff-divider');
 				const plain = document.querySelector('#lpn_ff_report tbody td');
-				return { n: tiers.length, boxes: tiers.map(box), bg: tiers.map((e) => cs(e).backgroundColor), plainBg: cs(plain).backgroundColor,
+				return { rows: document.querySelectorAll('#lpn_ff_report tbody tr').length, n: tiers.length, boxes: tiers.map(box), bg: tiers.map((e) => cs(e).backgroundColor), plainBg: cs(plain).backgroundColor,
 					rule: tiers.map((e) => cs(e).borderBottomWidth + ' ' + cs(e).borderBottomStyle), align: tiers.map((e) => cs(e).textAlign),
 					dvHead: dv.filter((e) => e.tagName === 'TH').length, dvBody: dv.filter((e) => e.tagName === 'TD').length,
 					dvWidth: dv.map((e) => cs(e).borderLeftWidth + ' ' + cs(e).borderLeftStyle).filter((v, i, x) => x.indexOf(v) === i), bodyBox: bodyCell ? box(bodyCell) : null };
@@ -139,7 +143,7 @@ async function main() {
 			ok(theme + ': the three bands are drawn with a width and a height', g.n === 3 && g.boxes.every((b) => b[0] > 0 && b[1] > 0), JSON.stringify(g.boxes));
 			ok(theme + ': the group row is tinted, apart from the body (' + g.bg[0] + ')', g.bg.every((c) => c !== 'rgba(0, 0, 0, 0)' && c !== g.plainBg), g.bg.join(' / ') + ' vs ' + g.plainBg);
 			ok(theme + ': a 2 px rule under the span, heads centred', g.rule.every((r) => r === '2px solid') && g.align.every((x) => x === 'center'), g.rule.join(' / '));
-			ok(theme + ': the dividers (two) are 2 px on the band and heading cells and on every body row', g.dvHead === 4 && g.dvBody >= 92 && g.dvWidth.length === 1 && g.dvWidth[0] === '2px solid' && g.bodyBox && g.bodyBox[0] > 0, JSON.stringify([g.dvHead, g.dvBody, g.dvWidth]));
+			ok(theme + ': the dividers (two) are 2 px on the band and heading cells and on every body row', g.dvHead === 4 && g.dvBody === 2 * g.rows && g.dvWidth.length === 1 && g.dvWidth[0] === '2px solid' && g.bodyBox && g.bodyBox[0] > 0, JSON.stringify([g.dvHead, g.dvBody, g.dvWidth]));
 		}
 		await P.evaluate(() => document.documentElement.removeAttribute('data-theme'));
 

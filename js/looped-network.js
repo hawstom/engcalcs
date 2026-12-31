@@ -87719,20 +87719,6 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function ffMaybeQty(si, unitId) {
 		return (typeof si === 'number' && isFinite(si)) ? ffQty(si, unitId) : FF_DASH;
 	}
-	// **A JUNCTION THAT FAILED BEFORE THE TEST BEGAN SAYS SO, IN WORDS** (Tom, 2026-09-02: *"I agree
-	// that a word or two is better."*). Where the residual is already unmet with nothing drawn,
-	// js/lpn-fireflow.js returns before probing at the required flow -- so the available flow, the
-	// residual at it and the pressure at the required flow were never measured, and a dash was
-	// carrying that fact alone. It is the same distinction the Drawdowns column just learned: not
-	// measured is not the same as measured and empty.
-	function ffQtyOrWhy(rec, si, unitId) {
-		var pc = EngCalcs.pageConfig || {}, C = EngCalcs.lpnFireFlowCodes || {};
-		if (typeof si === 'number' && isFinite(si)) { return ffQty(si, unitId); }
-		if (rec.code === C.BELOW_AT_REST) {
-			return pc.lpn_ff_static_failed || 'Static failed, so not checked';
-		}
-		return FF_DASH;
-	}
 	// **WHAT WENT WRONG, NAMED, AND THE TWO ARE INDEPENDENT** (Tom, 2026-09-02: *"What if we call it
 	// Failure modes and it can have two words, Fire and Design?"*).
 	//
@@ -87777,7 +87763,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	function ffFireFails(rec) { return rec.available === undefined || !(rec.available >= rec.required); }
 	function ffPassFailText(rec) {
 		var pc = EngCalcs.pageConfig || {};
-		return ffFireFails(rec) ? (pc.lpn_ff_fail || 'Fail') : (pc.lpn_ff_pass || 'Pass');
+		return ffFireFails(rec) ? (pc.lpn_ff_fail || '⚠ Fail') : (pc.lpn_ff_pass || '✓ Pass');
 	}
 	// None, Fire flow, System, or Fire flow, System (Tom, 2026-12-29: "Design" for a system check "makes no sense to me").
 	function ffModesText(rec) {
@@ -87829,14 +87815,9 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		parent.appendChild(b);
 		return b;
 	}
-	// **WHICH CRITERION THE JUNCTION BROKE**, which is as far as we can honestly go towards the
-	// competitor's "Design constraint". Two of their columns have no answer in this result set and
-	// are deliberately absent rather than invented:
-	//   * their "Fire flow design" is the largest flow that still satisfies the DESIGN criteria. Ours
-	//     is the Limited by group (rec.limit): the junction that gives out first and its flow, found
-	//     by a second bisection in js/lpn-fireflow.js (2026-12-21).
-	//   * their notion of a constraint being ACTIVE at the answer is not ours: we know what broke at
-	//     the required flow, not what was binding at the available one.
+	// **WHICH CRITERION WAS EXCEEDED** with the required flow drawn at the test junction: Pressure, Velocity, or both. A dash
+	// says the system check was made and nothing was exceeded; `Not checked` says it was never asked. The flow at which a
+	// system failure first appears is its own column (ffNoFailCell()).
 	function ffLimitText(rec) {
 		var pc = EngCalcs.pageConfig || {}, n, l;
 		// No effects means the design question was never asked
@@ -87867,7 +87848,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 	var ffSortState = { col: null, dir: 1 };
 	// The columns in the order drawn; the last step column appears
 	// only when the report shows every step (set by rebuildFireFlowReport).
-	var ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail', 'sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN', 'noFail', 'limit', 'runs', 'modes'];
+	var ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail', 'sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN', 'noFail', 'limit', 'runs', 'modes'];   // with every step shown, 'sysTime' stands before 'sysLow' and 'hour' ends
 	function ffSortKey(rec, col) {
 		var ef = rec.effects;
 		switch (ffColKeys[col]) {
@@ -87877,12 +87858,13 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		case 'available': return rec.available;
 		case 'required': return rec.required;
 		case 'passfail': return rec.state === (EngCalcs.lpnFireFlowStates || {}).ERROR ? undefined : ffPassFailText(rec);
+		case 'sysTime': return rec.effects ? (typeof rec.designT === 'number' ? rec.designT : rec.t) : undefined;
 		case 'sysLow': return ef && ef.low ? ef.low.pressure : undefined;
 		case 'sysLowId': return ef && ef.low ? ef.low.id : undefined;
-		case 'sysLowN': return ef ? ef.nodes.length : undefined;
+		case 'sysLowN': return ef && ef.nodes.length ? ef.nodes.length : undefined;   // a dash (none) sorts last, as every blank does
 		case 'sysVel': return ef && ef.fast ? ef.fast.velocity : undefined;
 		case 'sysVelId': return ef && ef.fast ? ef.fast.id : undefined;
-		case 'sysVelN': return ef ? ef.links.length : undefined;
+		case 'sysVelN': return ef && ef.links.length ? ef.links.length : undefined;
 		case 'noFail': return rec.limit ? rec.limit.flow : undefined;
 		case 'limit': return ef ? ffLimitText(rec) : undefined;
 		case 'runs': return rec.solves;
@@ -87929,7 +87911,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			head = ffEl('thead', null, null, table),
 			hrTop = headings.some(function (h) { return typeof h !== 'string' && h && h[5]; }) ? ffEl('tr', null, null, head) : null,
 			hr = ffEl('tr', null, null, head),
-			hr2 = null, lastGroup = null, lastGth = null, lastTop = null, lastTopTh = null, dividerAt = -1, body;
+			hr2 = null, lastGroup = null, lastGth = null, lastTop = null, lastTopTh = null, dividers = [], body;
 		// **A TOP TIER OVER THE WHOLE TABLE** (Tom, 2026-12-29: "Would a vertical divider between fire flow
 		// analysis and system check help?"): a heading's sixth member names the group it sits under, every
 		// leaf under one. The group's cell spans its consecutive columns in a row of its own, and the first
@@ -87949,19 +87931,19 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		// column heading that does not say so leaves the reader to pick.
 		headings.forEach(function (h, i) {
 			var text = h, tip = null, shown = false, help, glyph, th, arrow, pc = EngCalcs.pageConfig || {}, on = sortState.col === i;
-			var group = null, groupTip = null, gth, cell = hr, top = null;
-			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; top = h[5] || null; }
+			var group = null, groupTip = null, gth, cell = hr, top = null, qual = '';
+			if (h && h.length >= 2 && typeof h !== 'string') { text = h[0]; tip = h[1]; shown = h[2]; group = h[3] || null; groupTip = h[4] || null; top = h[5] || null; qual = h[6] || ''; }
 			if (top) {
 				if (top !== lastTop) {
 					lastTopTh = ffEl('th', 'lpn-ff-grouphead lpn-ff-tierhead' + (lastTop ? ' lpn-ff-divider' : ''), top, hrTop);
 					lastTopTh.colSpan = 1;
 				} else { lastTopTh.colSpan += 1; }
-				if (lastTop && top !== lastTop) { dividerAt = i; }
+				if (lastTop && top !== lastTop) { dividers.push(i); }
 			}
 			lastTop = top;
 			if (group) {
 				if (group !== lastGroup) {
-					gth = lastGth = ffEl('th', 'lpn-ff-grouphead' + (dividerAt === i ? ' lpn-ff-divider' : ''), group, hr);
+					gth = lastGth = ffEl('th', 'lpn-ff-grouphead' + (dividers.indexOf(i) >= 0 ? ' lpn-ff-divider' : ''), group, hr);
 					gth.colSpan = 1;
 					// a group heading may carry the visible `?` too, as a labelled heading does (a title alone never shows on touch)
 					if (groupTip) {
@@ -87972,7 +87954,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				cell = hr2;
 			}
 			lastGroup = group;
-			th = ffEl('th', 'lpn-ff-sortable' + (dividerAt === i ? ' lpn-ff-divider' : ''), text, cell);
+			th = ffEl('th', 'lpn-ff-sortable' + (dividers.indexOf(i) >= 0 ? ' lpn-ff-divider' : ''), text, cell);
 			if (hr2 && !group) { th.rowSpan = 2; }
 			if (tip) { th.title = tip; }
 			// A third member says the tip must be SEEN: the `?` the labels carry, because a `title`
@@ -87997,7 +87979,7 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			arrow.className = 'lpn-pane-sortarrow lpn-ff-sortarrow' + (on ? ' lpn-pane-sortarrow-active' : '') +
 				(on && sortState.dir < 0 ? ' lpn-pane-sortarrow-desc' : '');
 			arrow.title = (on && sortState.dir > 0) ? (pc.lpn_pane_sort_desc || 'Sort descending') : (pc.lpn_pane_sort_asc || 'Sort ascending');
-			arrow.setAttribute('aria-label', arrow.title + ': ' + text);
+			arrow.setAttribute('aria-label', arrow.title + ': ' + text + (qual ? ' (' + qual + ')' : ''));   // two headings read How many others fail?; the neighbouring heading tells them apart
 			arrow._lpnFfSortCol = i;
 			arrow.addEventListener('click', function (ev) {
 				if (ev && ev.stopPropagation) { ev.stopPropagation(); }
@@ -88008,17 +87990,16 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			th.addEventListener('click', function () { sortBy(i); });
 		});
 		body = ffEl('tbody', null, null, table);
-		body._lpnDividerAt = dividerAt;
+		body._lpnDividerAt = dividers;
 		return body;
 	}
-	// The group divider on a body row: the cell that STARTS at column `at` (a cell spanning columns
+	// The band dividers on a body row: each cell that STARTS at a column in `ats` (a cell spanning columns
 	// is counted by its span), so the line is drawn the whole height of the table.
-	function ffMarkDivider(tr, at) {
+	function ffMarkDivider(tr, ats) {
 		var c = 0, i, td;
-		if (at < 0) { return; }
 		for (i = 0; i < tr.children.length; i++) {
 			td = tr.children[i];
-			if (c === at) { td.className = (td.className ? td.className + ' ' : '') + 'lpn-ff-divider'; return; }
+			if (ats.indexOf(c) >= 0) { td.className = (td.className ? td.className + ' ' : '') + 'lpn-ff-divider'; }
 			c += td.colSpan || 1;
 		}
 	}
@@ -88129,8 +88110,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		}
 
 		ffEl('div', 'lpn-ff-head', pc.lpn_ff_report_all || 'Every junction tested', host);
-		ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail', 'sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN',
-			'noFail', 'limit', 'runs', 'modes'].concat(allSteps ? ['hour'] : []);
+		ffColKeys = ['id', 'static', 'minp', 'available', 'required', 'passfail'].concat(allSteps ? ['sysTime'] : [])
+			.concat(['sysLow', 'sysLowId', 'sysLowN', 'sysVel', 'sysVelId', 'sysVelN', 'noFail', 'limit', 'runs', 'modes']).concat(allSteps ? ['hour'] : []);
 		sorted = ffSortResults(set.results);
 		shown = sorted.slice(0, FF_MAX_ROWS);
 		// **THREE BANDS, IN THE ORDER OF TOM'S OWN LAYOUT** (Tom, 2026-12-29, ~/tom-files/2026-12-29/Fire-flow-layout.html): Fire
@@ -88148,17 +88129,18 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			[pc.lpn_ff_col_availmin || 'Available flow at minimum pressure', pc.lpn_ff_col_availmin_tip || 'The largest flow the test junction can deliver while it still holds the Minimum acceptable pressure. A junction that still holds it at the search ceiling shows more than the ceiling.', true, null, null, gFire],
 			[pc.lpn_ff_required || 'Required fire flow', pc.lpn_ff_required_tip || 'The flow required at a hydrant by the applicable fire code or fire authority. Each junction is tested against this value unless a required fire flow is entered for that junction.', true, null, null, gFire],
 			[pc.lpn_ff_col_passfail || 'Pass/Fail', pc.lpn_ff_col_passfail_tip || 'Pass when the Available flow at minimum pressure is at least the Required fire flow. Fail when it is less, or when the junction is already below the Minimum acceptable pressure with no fire flow drawn.', true, null, null, gFire],
+		].concat(allSteps ? [[pc.lpn_full_col_time || 'Time (hr)', pc.lpn_ff_col_systime_tip || 'The reporting step at which the system effect was read: the first step at which the required fire flow drawn here pushed another junction or pipe past its limit, or else the step of lowest available flow.', true, null, null, gSys]] : []).concat([
 			[pc.lpn_ff_col_syslow || 'Lowest system pressure', pc.lpn_ff_col_syslow_tip || 'The lowest pressure among the other junctions with the Required fire flow drawn at the test junction. A junction already below the Lowest system pressure allowed with no fire flow drawn is left out.', true, null, null, gSys],
 			[pc.lpn_ff_col_syslow_at || 'At which junction', pc.lpn_ff_col_syslow_at_tip || 'The junction that has the Lowest system pressure.', true, null, null, gSys],
-			[failHead, pc.lpn_ff_col_syslow_fail_tip || 'The number of other junctions that fall below the Lowest system pressure allowed with the Required fire flow drawn at the test junction. A junction already below it with no fire flow drawn is not counted.', true, null, null, gSys],
+			[failHead, pc.lpn_ff_col_syslow_fail_tip || 'The number of other junctions that fall below the Lowest system pressure allowed with the Required fire flow drawn at the test junction. A junction already below it with no fire flow drawn is not counted.', true, null, null, gSys, pc.lpn_ff_col_syslow || 'Lowest system pressure'],
 			[pc.lpn_ff_col_sysvel || 'Highest system velocity', pc.lpn_ff_col_sysvel_tip || 'The highest velocity in any pipe with the Required fire flow drawn at the test junction. A pipe already above the Highest velocity allowed with no fire flow drawn is left out.', true, null, null, gSys],
 			[pc.lpn_ff_col_sysvel_at || 'At which pipe', pc.lpn_ff_col_sysvel_at_tip || 'The pipe that has the Highest system velocity.', true, null, null, gSys],
-			[pc.lpn_ff_col_others_fail || 'How many others fail?', pc.lpn_ff_col_sysvel_fail_tip || 'The number of pipes that run above the Highest velocity allowed with the Required fire flow drawn at the test junction. A pipe already above it with no fire flow drawn is not counted.', true, null, null, gSys],
+			[pc.lpn_ff_col_others_fail || 'How many others fail?', pc.lpn_ff_col_sysvel_fail_tip || 'The number of pipes that run above the Highest velocity allowed with the Required fire flow drawn at the test junction. A pipe already above it with no fire flow drawn is not counted.', true, null, null, gSys, pc.lpn_ff_col_sysvel || 'Highest system velocity'],
 			[pc.lpn_ff_col_nofail || 'Highest flow with no system failures', pc.lpn_ff_col_nofail_tip || 'The largest flow drawn at the test junction before any other junction falls below the Lowest system pressure allowed or any pipe runs above the Highest velocity allowed. A dash means nothing fails at any flow the test junction can deliver while it holds the Minimum acceptable pressure.', true, null, null, gSum],
 			[pc.lpn_ff_col_limit || 'Design limit', pc.lpn_ff_col_limit_tip || 'Which limit the other junctions and pipes exceeded with the Required fire flow drawn at the test junction: Pressure, Velocity, or Pressure and velocity. A dash means none was exceeded.', true, null, null, gSum],
 			[pc.lpn_ff_col_solves || 'Runs', pc.lpn_ff_col_solves_tip || 'The number of times the whole network was solved to test this junction.', true, null, null, gSum],
 			[pc.lpn_ff_col_failmodes || 'Failure modes', pc.lpn_ff_col_failmodes_tip || 'None: the junction passes both tests. Fire flow: the Available flow at minimum pressure is less than the Required fire flow. System: with the Required fire flow drawn here, another junction falls below the Lowest system pressure allowed or a pipe runs above the Highest velocity allowed, unless it was already outside its limit with no fire flow drawn. Fire flow, System: both.', true, null, null, gSum]
-		].concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gSum]] : []));
+		]).concat(allSteps ? [[pc.lpn_ff_col_hour || 'Step of lowest flow', null, false, null, null, gSum]] : []));
 		shown.forEach(function (rec) {
 			var tr = ffEl('tr', 'lpn-ff-' + rec.state, null, body);
 			// **THE ID WEARS THE USER'S OWN LABEL PREFIX** (Tom, 2026-09-02: *"we need to apply here
@@ -88170,7 +88152,12 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 			ffCell(tr, ffMaybeQty(rec.residual, 'lpn_u_pressure'));
 			ffCell(tr, ffAvailableText(rec));
 			ffCell(tr, rec.required === undefined ? FF_DASH : ffQty(rec.required, 'lpn_u_flow'));
-			ffCell(tr, rec.state === (EngCalcs.lpnFireFlowStates || {}).ERROR ? FF_DASH : ffPassFailText(rec));
+			var pfCell = ffCell(tr, rec.state === (EngCalcs.lpnFireFlowStates || {}).ERROR ? FF_DASH : ffPassFailText(rec)), pfWords = pfCell.textContent;
+			if (pfWords !== FF_DASH) {   // the whole verdict is the tip target: a span holds it, not the cell
+				pfCell.textContent = '';
+				ffEl('span', null, pfWords, pfCell).title = ffFireFails(rec) ? (pc.lpn_ff_fail_tip || 'The Available flow at minimum pressure is less than the Required fire flow, or the junction is already below the Minimum acceptable pressure with no fire flow drawn.') : (pc.lpn_ff_pass_tip || 'The Available flow at minimum pressure is at least the Required fire flow.');
+			}
+			if (allSteps) { ffCell(tr, rec.effects && typeof (typeof rec.designT === 'number' ? rec.designT : rec.t) === 'number' ? dsTimeText(typeof rec.designT === 'number' ? rec.designT : rec.t) : FF_DASH); }
 			ffSystemCells(tr, rec);
 			ffNoFailCell(tr, rec);
 			ffCell(tr, ffLimitText(rec));
