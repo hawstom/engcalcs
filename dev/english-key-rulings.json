@@ -6888,9 +6888,9 @@
             "answer": "OK."
         },
         "lpn_scnres_flow_tip": {
-            "on": "The sign of a flow is the solver's internal direction sign. It has no use outside the solver except to show here whether a flow changed direction between scenarios.",
-            "ruled": "2026-10-20",
-            "answer": "Edited."
+            "on": "A positive flow runs from the start node of the element to its end node and a negative flow runs the other way, so a change of sign between scenarios shows a reversal.",
+            "ruled": "2026-12-30",
+            "answer": "OK."
         },
         "lpn_scnres_none": {
             "on": "Check at least one result to show.",
