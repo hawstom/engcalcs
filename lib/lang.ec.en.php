@@ -1176,6 +1176,8 @@ $ec_lang['lpn_guide_map_letters_def']='<p>W starts <strong>Zoom Window</strong>,
 // The Tables chapter (Task 785): terms after the two ruled key tables. Held by dev/lpn-spike/user-guide-tables-harness.js.
 $ec_lang['lpn_guide_tbl_tabs_term']='The tabs';
 $ec_lang['lpn_guide_tbl_tabs_def']='<p>To open the pane, click the <strong>Bottom panel</strong> button or choose <strong>Water</strong>, <strong>Tables</strong>. Its tabs, left to right, are <strong>Junctions</strong>, <strong>Reservoirs</strong>, <strong>Tanks</strong>, <strong>Pipes</strong>, <strong>Pumps</strong>, <strong>Valves</strong>, Text, <strong>Customers</strong>, <strong>Shapes</strong>, <strong>Settings</strong>, <strong>Scenarios</strong>, <strong>Time series</strong>, <strong>Profile</strong>, <strong>Frequency</strong>, and <strong>Flow balance</strong>. The <strong>Scenarios</strong> tab is shown when <strong>Basic mode</strong> is cleared. Column width, order, and visibility are kept in this browser, not in the project.</p>';
+$ec_lang['lpn_guide_tbl_ts_term']='The Time series tab';
+$ec_lang['lpn_guide_tbl_ts_def']='<p>The <strong>Time series</strong> tab graphs the results for one or more elements over an extended period simulation. Select elements on the map and click <strong>Add selected</strong>. Click <strong>Copy data</strong> to copy the plotted elements at every reporting time as a table, with the times down the rows and one column for each element. The quantity and its unit are stated once above the table. A flow is signed, negative when the water runs from the end node to the start node.</p>';
 $ec_lang['lpn_guide_tbl_cell_term']='Selecting, entering, and editing a cell';
 $ec_lang['lpn_guide_tbl_cell_def']='<p>A cell is in one of three states. While it is only selected, the arrow keys move from cell to cell, and Ctrl+Z is the <strong>Undo</strong> of the project. Typing a character over a selected cell starts an entry: the typed text replaces the value, and an arrow key commits it and moves to the next cell. F2 or a double-click opens the cell to edit it: the caret is in the value, and the arrow keys move the caret. In an entry and in an edit, Ctrl+Z undoes the typing. Esc cancels the entry or edit and leaves the cell selected.</p>';
 $ec_lang['lpn_guide_tbl_fill_term']='Filling, filters, and scenarios';
@@ -2158,6 +2160,8 @@ $ec_lang['lpn_ts_add']='Add selected';
 // Said out loud rather than ignored: a button that does nothing cannot be told from a broken one.
 $ec_lang['lpn_ts_add_none']='Nothing found to add.';
 $ec_lang['lpn_ts_clear']='Remove all';
+$ec_lang['lpn_ts_copy']='Copy data';
+$ec_lang['lpn_ts_copy_tip']='Copy the plotted elements at every reporting time as a table, with the times down the rows and one column for each element. The quantity and its unit are stated once above the table. A flow is signed, negative when the water runs from the end node to the start node.';
 $ec_lang['lpn_ts_chip_tip']='Take {id} off the graph';
 $ec_lang['lpn_ts_none']='Nothing to graph yet. Select elements on the map and click Add selected.';
 // The run belongs to EPANET alone, so this is also what a page whose engine is unreachable lands

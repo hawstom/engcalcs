@@ -2033,6 +2033,7 @@ echoHeader("EngCalcsApp", $html_title,
 	<dt><?=$ec_lang['lpn_notes_6_term']?></dt><dd><?=$ec_lang['lpn_notes_6_def']?></dd>
 	<dt><?=$ec_lang['lpn_notes_7_term']?></dt><dd><?=$ec_lang['lpn_notes_7_def']?></dd>
 	<dt><?=$ec_lang['lpn_guide_tbl_tabs_term']?></dt><dd><?=$ec_lang['lpn_guide_tbl_tabs_def']?></dd>
+	<dt><?=$ec_lang['lpn_guide_tbl_ts_term']?></dt><dd><?=$ec_lang['lpn_guide_tbl_ts_def']?></dd>
 	<dt><?=$ec_lang['lpn_guide_tbl_cell_term']?></dt><dd><?=$ec_lang['lpn_guide_tbl_cell_def']?></dd>
 	<dt><?=$ec_lang['lpn_guide_tbl_fill_term']?></dt><dd><?=$ec_lang['lpn_guide_tbl_fill_def']?></dd>
 </dl>
@@ -2631,6 +2632,8 @@ EngCalcs.pageConfig = {
 	lpn_ts_add: <?=json_encode($ec_lang['lpn_ts_add'])?>,
 	lpn_ts_add_none: <?=json_encode($ec_lang['lpn_ts_add_none'])?>,
 	lpn_ts_clear: <?=json_encode($ec_lang['lpn_ts_clear'])?>,
+	lpn_ts_copy: <?=json_encode($ec_lang['lpn_ts_copy'])?>,
+	lpn_ts_copy_tip: <?=json_encode($ec_lang['lpn_ts_copy_tip'])?>,
 	lpn_ts_chip_tip: <?=json_encode($ec_lang['lpn_ts_chip_tip'])?>,
 	lpn_ts_none: <?=json_encode($ec_lang['lpn_ts_none'])?>,
 	lpn_ts_no_frames: <?=json_encode($ec_lang['lpn_ts_no_frames'])?>,

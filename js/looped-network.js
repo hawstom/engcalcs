@@ -40109,8 +40109,45 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 				rebuildTsForm(); renderTimeSeries();
 			});
 			box.appendChild(btn);
+			// **ELEMENTS IN THE COLUMNS, TIMES DOWN THE ROWS** (Maurizio, via Tom, 2026-12-30), for a spreadsheet's own chart or a report table.
+			btn = document.createElement('button');
+			btn.type = 'button';
+			btn.id = 'lpn_ts_copy';
+			btn.className = 'lpn-profile-edit ec-help';
+			btn.textContent = pc.lpn_ts_copy || 'Copy data';
+			btn.title = pc.lpn_ts_copy_tip;
+			btn.addEventListener('click', function () { tsCopyData(btn); });
+			box.appendChild(btn);
 		}
 		initTipsIn(box);
+	}
+	// What the graph plots, as a table: a Time column, then one column per plotted element, one row per reporting step. The values are
+	// the graph's own (tsSeries(): signed flow, the units strip, two decimals as the readout prints them), a missing value is a blank
+	// cell, and the quantity and its unit are stated once, in the title line the report copies lead with. It goes out the way a report
+	// box's copy does (reportCopyHtml(): the HTML table and the tab-separated text together).
+	function tsDataBlock(frames, series, group, field) {
+		var pc = EngCalcs.pageConfig || {}, unit = colorFieldUnitText(group, field);
+		return {
+			title: colorFieldLabel(group, field) + (unit ? ' (' + unit + ')' : ''),
+			blocks: [{
+				heads: [pc.lpn_ts_axis_time || 'Elapsed time'].concat(series.map(function (s) { return s.id; })),
+				ids: [false].concat(series.map(function () { return true; })),
+				rows: frames.map(function (f, i) {
+					return [EngCalcs.lpnFormatTime ? EngCalcs.lpnFormatTime(f.t) : String(f.t)].concat(series.map(function (s) {
+						var p = s.points[i];
+						return p && p.y !== undefined ? String(plainRound(p.y, 2)) : '';
+					}));
+				})
+			}]
+		};
+	}
+	function tsCopyData(btn) {
+		var frames = EngCalcs.lpnTimeRunFrames ? EngCalcs.lpnTimeRunFrames() : [], series, d;
+		if (!frames.length) { return; }
+		series = tsSeries(frames);
+		if (!series.length) { return; }
+		d = tsDataBlock(frames, series, tsGroup(), tsField());
+		reportCopyHtml({ title: '', fb: d.title }, btn, d.blocks);
 	}
 	// **THE SELECTION IS THE GESTURE, because the reader already has it.** This page has had
 	// multi-select since Task 266, so "which assets" needs no picker of its own: choose them on the
@@ -93467,8 +93504,8 @@ setboxTag(		row(pc.lpn_settings_color_key_position || 'Color legend position',
 		return reportTitleLine(spec) + '\n' + blocks.filter(function (b) { return b.heads; })
 			.map(function (b) { return EngCalcs.lpnTableTsv(reportFlatHeads(b, b.heads), b.rows); }).join('\n');
 	}
-	function reportCopyHtml(spec, btn) {
-		var blocks = reportBlocksFor(spec), html = reportHtmlText(spec, blocks), pc = EngCalcs.pageConfig || {},
+	function reportCopyHtml(spec, btn, given) {
+		var blocks = given || reportBlocksFor(spec), html = reportHtmlText(spec, blocks), pc = EngCalcs.pageConfig || {},
 			was = btn.textContent, plain = reportPlainText(spec, blocks);
 		function done(okay) {
 			if (!okay) { return; }

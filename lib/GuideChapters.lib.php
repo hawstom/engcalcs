@@ -31,7 +31,7 @@ function ecGuideChapters() {
         'using' => array('title' => 'lpn_guide_using_heading', 'intro' => array(), 'terms' => array('lpn_guide_keys', 'lpn_guide_use')),
         'map' => array('title' => 'lpn_hotkeys_map_heading', 'intro' => array(), 'terms' => array('lpn_hotkeys_map', 'lpn_guide_map_undo', 'lpn_guide_map_del', 'lpn_guide_map_esc', 'lpn_guide_map_letters')),
         'snip' => array('page' => false, 'title' => 'lpn_hotkeys_snip_heading', 'intro' => array(), 'terms' => array('lpn_hotkeys_snip')),
-        'tables' => array('title' => 'lpn_hotkeys_tables_heading', 'intro' => array(), 'terms' => array('lpn_notes_6', 'lpn_notes_7', 'lpn_guide_tbl_tabs', 'lpn_guide_tbl_cell', 'lpn_guide_tbl_fill')),
+        'tables' => array('title' => 'lpn_hotkeys_tables_heading', 'intro' => array(), 'terms' => array('lpn_notes_6', 'lpn_notes_7', 'lpn_guide_tbl_tabs', 'lpn_guide_tbl_ts', 'lpn_guide_tbl_cell', 'lpn_guide_tbl_fill')),
         'about' => array('title' => 'lpn_guide_about_heading', 'intro' => array(), 'terms' => array('lpn_notes_1', 'lpn_notes_2')),
         'notes' => array('page' => false, 'title' => 'lpn_help_notes', 'intro' => array(), 'terms' => array('lpn_notes_3', 'lpn_notes_5', 'lpn_notes_color', 'lpn_notes_engine', 'lpn_guide_nt_example')),
         'find' => array('title' => 'lpn_find_title', 'intro' => array('lpn_guide_text_find_popup'), 'terms' => array('lpn_guide_find_query', 'lpn_guide_find_examples', 'lpn_guide_find_results', 'lpn_guide_find_replace', 'lpn_guide_find_notes')),

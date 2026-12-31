@@ -4,6 +4,8 @@
 //    at that many pixels, is saved in the project, and blank again restores the drawing.
 // 2. Under the demand driven model the Labels list has no Delivered demand or Demand deficit; choose Pressure driven
 //    and both rows appear, and a ticked Delivered demand prints "Qd=" on a junction's map label.
+// 3. Map > Size order and Show negative flow (Settings), and the Time series graph's Copy data: the clipboard text and
+//    HTML hold the plotted elements across and the reporting steps down, with the graph's own numbers.
 'use strict';
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
@@ -129,6 +131,55 @@ async function main() {
 		await a.settle(2500);
 		const lbl = await a.page.evaluate(() => Array.from(document.querySelectorAll('text.lpn-lbl')).map((t) => t.textContent || '').filter((t) => /Qd=/.test(t)));
 		ok('a junction label prints Qd= with a number once Delivered demand is ticked', lbl.length > 0 && /Qd=\s*-?\d/.test(lbl[0]), JSON.stringify(lbl.slice(0, 2)));
+		// ---- 3. Time series graph: Copy data ----
+		// Two junctions' pressure over Net1's extended period run; the copy has the times down the rows and the elements across.
+		{
+			const b = await Session.open(browser, 'flow-display-ts', { viewport: { width: 1500, height: 950 }, permissions: ['clipboard-read', 'clipboard-write'] });
+			await b.goto('Looped-Network.php');
+			await b.page.evaluate(() => { const c = document.getElementById('ec-consent'); if (c) { c.remove(); } });
+			await b.openExampleCard(await b.lang('lpn_ex_net1_title'));
+			await b.settle(1500);
+			await b.page.evaluate(() => { EngCalcs.lpnTimeRunNow(); });
+			await b.waitFor(() => b.page.evaluate(() => EngCalcs.lpnTimeRunState().frames > 1), 'EPS frames', 120000);
+			const hit = async (id, shift) => {
+				const bb = await (await b.page.$('.lpn-node-hit[data-node="' + id + '"]')).boundingBox();
+				if (shift) { await b.page.keyboard.down('Shift'); }
+				await b.page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+				if (shift) { await b.page.keyboard.up('Shift'); }
+				await b.settle(400);
+			};
+			await hit('10'); await hit('11', true);
+			await b.toolbarClick(await b.lang('lpn_pane_toggle'));
+			await b.settle(500);
+			await b.page.evaluate(() => document.getElementById('lpn_pane_tab_timeseries').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+			await b.settle(800);
+			await b.page.evaluate(() => document.getElementById('lpn_ts_add').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+			await b.settle(800);
+			const copyLabel = await b.lang('lpn_ts_copy');
+			const btn = await b.page.evaluate(() => { const e = document.getElementById('lpn_ts_copy'); return e ? { text: e.textContent, title: e.title || e.getAttribute('data-bs-original-title') || e.getAttribute('data-ec-tip') || e.getAttribute('aria-label') || '' } : null; });
+			ok('the Time series box has a Copy data button with a tip', btn && btn.text === copyLabel && btn.title === await b.lang('lpn_ts_copy_tip'), JSON.stringify(btn));
+			await b.page.evaluate(() => { document.getElementById('lpn_ts_copy').click(); });
+			await b.settle(800);
+			const clip = await b.page.evaluate(async () => {
+				const items = await navigator.clipboard.read(), out = { types: [] };
+				for (const it of items) {
+					for (const t of it.types) { out.types.push(t); if (t === 'text/plain') { out.text = await (await it.getType(t)).text(); } if (t === 'text/html') { out.html = await (await it.getType(t)).text(); } }
+				}
+				return out;
+			});
+			const lines = String(clip.text || '').split('\n'), rows = lines.map((l) => l.split('\t'));
+			const headIx = rows.findIndex((r) => r.length === 3 && r[1] === '10' && r[2] === '11');
+			ok('the copy is plain text and an HTML table', clip.types.indexOf('text/plain') >= 0 && /<table/.test(clip.html || ''), clip.types.join(','));
+			ok('the title line states the quantity and its unit once; the header row is Elapsed time, then one column per element', headIx === 1 && lines[0].indexOf(await b.lang('lpn_result_pressure')) >= 0 && rows[headIx][0] === await b.lang('lpn_ts_axis_time'), JSON.stringify(lines.slice(0, 3)));
+			const frames = await b.page.evaluate(() => EngCalcs.lpnTimeRunFrames().length);
+			const body = rows.slice(headIx + 1).filter((r) => r.length === 3);
+			ok('one row per reporting step', frames > 1 && body.length === frames, body.length + ' rows, ' + frames + ' steps');
+			ok('the times read h:mm, starting at 0:00', body[0][0] === '0:00' && body.every((r) => /^\d+:\d\d$/.test(r[0])), body.slice(0, 3).map((r) => r[0]).join(' '));
+			const dots = await b.page.evaluate(() => Array.from(document.querySelectorAll('#lpn_ts_chart .lpn-ts-dot[data-reading]')).map((d) => d.getAttribute('data-reading').trim().split(/\s+/)));
+			const plotted = dots.filter((d) => d[0] === '10');
+			ok('a copied value is the graph\'s own number (junction 10, every step)', plotted.length === frames && plotted.every((d, i) => Math.abs(parseFloat(d[d.length - 1]) - parseFloat(body[i][1])) < 1e-9), plotted.slice(0, 2).join('|') + ' vs ' + body.slice(0, 2).map((r) => r[1]).join(','));
+			ok('no uncaught page errors (Copy data)', b.errors.length === 0, b.errors.join('\n'));
+		}
 		ok('no uncaught page errors', a.errors.length === 0, a.errors.join('\n'));
 	} finally { await browser.close(); env.stopServer(); }
 	console.log(fails ? '\n' + fails + ' flow display check(s) FAILED' : '\nFlow display harness: all checks passed.');
