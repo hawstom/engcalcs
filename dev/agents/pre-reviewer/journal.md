@@ -5380,3 +5380,14 @@ SPECULATION: Tom may still ask why the manual says "cannot be blank or 0" withou
 - OBSERVED: es page: group heads, Result, strict/at-rest sentences, tip, Copy table are English (stale translations dropped by design). 
 - OBSERVED: harnesses pass: user-guide-fireflow, fireflow-groups-browser, fireflow-box, goto-link.
 - NOT CHECKED: mutation of new harness checks; Stop button in limit search; Copy table on the other seven boxes (shared code path REPORT_TOOL_BOXES); real print dialog; Net1 "144 times" figure in manual only via harness.
+
+## 2026-12-31 feat/criticality-outage (a97f1ed83..cab51bd11) -- Perry
+
+OBSERVED (ran in a real headless browser on Net1 gpm, branch tree):
+- Analysis type / Single time step / Extended period present; default is Single time step; "Reporting step tested" gone from Criticality (still in Fire flow and Demand scaling).
+- Extended 6:00 + 0 h: accepted; note "went out at 6:00 ... solved at that instant only"; Hours below minimum and Tank empties (tank, time) show dashes. 6:00+2 h note lists 6:00, 7:00 and 8:00. Blank refused ("Enter the outage duration in hours."), "abc" refused ("... 0 or more."). 6:30 refused (Net1 pattern step is 2:00). 0:00 + 55 extends, note correct. No page errors.
+- Harnesses passed: eps-analysis-browser, criticality, user-guide-criticality, eps-analysis.
+- Not done: mutation check of the new harness assertions; the tooltip pop-up itself (read from the language file, not rendered).
+- Negative duration ("-1") is refused (regex rejects the minus sign).
+
+SPECULATION: Tom's "Time of breakage / Analysis start time" concern is half answered: the label no longer implies a long outage on static conditions, but in Single time step the box still does not say which time is tested (it is "the reporting step on screen", set outside the box), and the Tank must supply for (hours) box is still a duration applied to static conditions.

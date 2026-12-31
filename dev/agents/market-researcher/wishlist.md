@@ -648,3 +648,7 @@ Wish: get one licensed WaterGEMS screenshot of the Properties grid for a pipe (c
 
 ## 2026-12-22 additions (fire flow exclusions; criticality outage default)
 - Add (rank ~mid): read Bentley EPS criticality help page (reachable copy) and InfoWater criticality docs for the exact duration/time-horizon field; check KYPipe fire flow docs and AWWA M31 text for baseline-violation handling.
+
+## 2026-12-30 additions (fire flow vendor wording)
+- Add (rank mid): a person with a WaterGEMS or InfoWater licence screenshots the Fire Flow results FlexTable, to confirm the exact System limit column label and whether velocity limits Available in WaterGEMS.
+- Add (rank low): read Bentley wiki pages 2614 and 23089 through a login, to quote the "Available" definition. About ten minutes.
