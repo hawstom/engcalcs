@@ -550,7 +550,8 @@ else
 	sh "$DIR/check_all_stamp.sh" record "$START_TREE" "$EC_CHECK_SLOT" "$RUN_LOG"
 fi
 echo ""
-echo "Not covered here, and worth knowing: rc's Robinson coefficients are still unverified (the"
-echo "paper is paywalled), and nothing above reads code for design or logic errors."
+echo "Not covered here, and worth knowing: rc's steep-slope (10-40%) D50 constants and its n and"
+echo "mantle-velocity constants are unverified (dev/audits/rc-vs-published-2027-01-01.md), and"
+echo "nothing above reads code for design or logic errors."
 echo "/code-review covers that, is billed, and only a human can start it."
 exit 0
