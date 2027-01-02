@@ -5370,6 +5370,84 @@
             },
             "source": "dev/terms.md",
             "uniqueness_group": 4
+        },
+        "control set": {
+            "term": "control set",
+            "concept": "control-set",
+            "plain": "named collection, group, or bundle of controls and rules that a run uses",
+            "definition": "A named collection of a project's controls and rules. A run uses one control set, and a scenario chooses which. Every project has at least one. \"Set\" here means a group kept together under one name.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "control set"
+            },
+            "source": "dev/terms.md"
+        },
+        "drawdown": {
+            "term": "drawdown",
+            "concept": "drawdown",
+            "plain": "fall, drop, or lowering of the water level in a well below its resting level while pumping",
+            "definition": "How far the water level in a well falls below the static water level when the well is pumped. It grows with the pumping rate. A drawdown curve gives it at each flow.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "drawdown"
+            },
+            "source": "dev/terms.md"
+        },
+        "drawdown valve": {
+            "term": "drawdown valve",
+            "concept": "drawdown-valve",
+            "plain": "valve, or stand-in valve, that takes away the head the drawdown costs between the groundwater and the pump",
+            "definition": "The valve in a Well that sits between the groundwater reservoir and the pump node. Its head loss follows the drawdown curve, so the head at the pump node is the static water level less the drawdown at that flow.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "drawdown valve"
+            },
+            "source": "dev/terms.md"
+        },
+        "virtual pipe": {
+            "term": "virtual pipe",
+            "concept": "virtual-pipe",
+            "plain": "pipe of no length that only joins, connects, or ties two nodes together",
+            "definition": "A pipe with zero length, volume, travel time, velocity and head loss, which joins two nodes at the same head. \"Virtual\" means it stands for a connection that is not a physical pipe.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "virtual pipe"
+            },
+            "source": "dev/terms.md"
+        },
+        "element": {
+            "term": "element",
+            "concept": "element",
+            "plain": "anything a user places on the map",
+            "definition": "Anything a user places on the map: a junction, reservoir, tank, pipe, pump, valve, Customer, or Text. The nodes and links are the network elements, the ones the hydraulic solution is computed on. A Customer is an element whose demand is given to a network element, as with Bentley's customer meter element. A Text is an element that carries no hydraulics.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "element"
+            },
+            "source": "dev/terms.md"
+        },
+        "explode": {
+            "term": "explode",
+            "concept": "explode",
+            "plain": "separate, dissolve, disassemble, or deconstruct an assembly into its ordinary elements",
+            "definition": "Separate an assembly into its ordinary elements, as a CAD explode does.",
+            "symbol": "",
+            "context": "",
+            "translation_notes": "",
+            "translations": {
+                "en": "explode"
+            },
+            "source": "dev/terms.md"
         }
     }
 }
