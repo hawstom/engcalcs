@@ -2402,6 +2402,7 @@ $ec_lang['lpn_wtg_export_scn_unreadable']='its network could not be read.';
 $ec_lang['lpn_wtg_export_scn_name']='its name is already used by a scenario or an alternative in the file.';
 $ec_lang['lpn_wtg_export_scn_layout']='the template file has no rows for it to copy, so there is nowhere to write it.';
 $ec_lang['lpn_wtg_export_scn_unsupported']='it differs from Base in properties this export does not write: {value}.';
+$ec_lang['lpn_wtg_export_scn_no_compute']='The program that opens this file will not compute scenario {scenario}: tank {tank} holds water from {min} to {max} ft, and a control or rule tests its water depth at {value} ft, outside that range.';
 $ec_lang['lpn_wtg_export_scn_rule']='A scenario is written only where it differs from Base in pipe diameter, pipe roughness, junction elevation, or junction demand.';
 $ec_lang['lpn_wtg_export_scn_autolength']='it changes junction elevation, and the lengths of pipes that follow the drawing ({value}) change with it. Type those lengths to write this scenario.';
 $ec_lang['lpn_wtg_export_scn_what_auto_length']='Length of pipes that follow the drawing';

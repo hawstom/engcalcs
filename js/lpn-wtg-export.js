@@ -65,6 +65,9 @@ const IN_TO_FT = 1 / 12;
 // demand row, with the unit conversion and the column each is stored in. The Base writer and the scenario writer both read these.
 const PIPE_DIAMETER = { table: 'IdahoPipe_Physical_Data', column: 'Physical_PipeDiameter', toStored: (inches) => inches * IN_TO_FT };
 const PIPE_ROUGHNESS = { table: 'IdahoPipe_Physical_Data', column: 'Physical_HazenWilliamsC' };   // the same row as the diameter (Hazen-Williams only: any other head loss method is refused)
+const PIPE_LENGTH = { table: 'BaseLink_Physical_Data', column: 'Physical_UserDefinedLength' };   // feet; the pipe's Physical rows of the diameter's alternative (every Base pipe is written user-defined)
+const PIPE_MINOR = { table: 'IdahoPipe_Physical_Data', columns: ['Physical_CompositeMinorLoss', 'Physical_CalculatedMinorLossCoefficient'] };   // the diameter's row; the Base writer states one number in both
+const TANK_SIZE = { table: 'ConventionalTank_Physical_Data' };   // a tank's diameter (and area), and minimum and maximum elevation, in the Physical alternative (TGH-1's child T-1 holds a whole copy with another diameter)
 const NODE_ELEVATION = { table: 'BaseIdahoNode_Physical_Data', column: 'Physical_NodeElevation' };   // a junction's, in the Physical alternative, in feet
 const DEMAND_FLOW = { table: 'IdahoDemandNode_Demand_DemandCollection', column: 'DemandCollection_BaseFlow', toStored: (gpm, mult) => gpm * (mult === undefined ? 1 : mult) * GPM_TO_CFS };
 // A junction's demand rows, in the order it states them (row 0 is its own demand, the rest are `extraDemands`); a row that
@@ -1032,10 +1035,11 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			return out;
 		};
 		// Per kind of element (a pipe's rows and a junction's are different tables), per alternative.
-		const plans = { pipe: {}, junction: {} };
+		const plans = { pipe: {}, junction: {}, tank: {} };
 		plans.pipe[physAlt] = copyPlan(proto.pipe, physAlt);
 		plans.junction[physAlt] = copyPlan(proto.junction, physAlt);
 		plans.junction[demandAlt] = copyPlan(proto.junction, demandAlt);
+		plans.tank[physAlt] = tankPhysAlt === physAlt ? copyPlan(proto.tank, physAlt) : [];
 		const typeOfAlt = { };
 		typeOfAlt[physAlt] = 4; typeOfAlt[demandAlt] = 20;
 		// Names are compared without regard to case, against every scenario AND every alternative label the project holds.
@@ -1074,6 +1078,9 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 			if (ov.diameters.length) { needs.push(['pipe', physAlt, PIPE_DIAMETER.table]); }
 			if (ov.roughness.length) { needs.push(['pipe', physAlt, PIPE_ROUGHNESS.table]); }
 			if (ov.elevations.length) { needs.push(['junction', physAlt, NODE_ELEVATION.table]); }
+			if (ov.lengths.length) { needs.push(['pipe', physAlt, PIPE_LENGTH.table]); }
+			if (ov.minors.length) { needs.push(['pipe', physAlt, PIPE_MINOR.table]); }
+			if (ov.tanks.length) { needs.push(['tank', physAlt, TANK_SIZE.table]); }
 			if (ov.demands.length) { needs.push(['junction', demandAlt, DEMAND_FLOW.table]); }
 			const missing = needs.find((nd) => !holds(nd[0], nd[1], nd[2]));
 			if (missing) {
@@ -1097,7 +1104,7 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 				local[parentAlt] = id;
 				return id;
 			}
-			const pAlt = (ov.diameters.length || ov.roughness.length || ov.elevations.length) ? childAlt(physAlt) : null, dAlt = ov.demands.length ? childAlt(demandAlt) : null;
+			const pAlt = (ov.diameters.length || ov.roughness.length || ov.elevations.length || ov.lengths.length || ov.minors.length || ov.tanks.length) ? childAlt(physAlt) : null, dAlt = ov.demands.length ? childAlt(demandAlt) : null;
 			const sid = newId();
 			modeling(sid, 2, name);
 			insert(db, 'HMIScenario', { ScenarioID: sid, ParentID: baseScen, IsDeleted: 0, DomainDataSetID: 1 });
@@ -1122,6 +1129,22 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 				copyOnce('pipe', e, physAlt, pAlt);
 				db.run('UPDATE ' + PIPE_ROUGHNESS.table + ' SET ' + PIPE_ROUGHNESS.column + ' = ? WHERE DomainElementID = ? AND AlternativeID = ?', [d.c, e, pAlt]);
 			});
+			ov.lengths.forEach((d) => {
+				const e = pipeElId[d.id];
+				copyOnce('pipe', e, physAlt, pAlt);
+				db.run('UPDATE ' + PIPE_LENGTH.table + ' SET Physical_IsUserDefinedLength = 1, ' + PIPE_LENGTH.column + ' = ? WHERE DomainElementID = ? AND AlternativeID = ?', [d.feet, e, pAlt]);
+			});
+			ov.minors.forEach((d) => {
+				const e = pipeElId[d.id];
+				copyOnce('pipe', e, physAlt, pAlt);
+				db.run('UPDATE ' + PIPE_MINOR.table + ' SET ' + PIPE_MINOR.columns.map((c) => c + ' = ?').join(', ') + ' WHERE DomainElementID = ? AND AlternativeID = ?', PIPE_MINOR.columns.map(() => d.k).concat([e, pAlt]));
+			});
+			ov.tanks.forEach((d) => {
+				const e = elId['n:' + d.id];
+				copyOnce('tank', e, physAlt, pAlt);
+				db.run('UPDATE ' + TANK_SIZE.table + ' SET CircularTankSectionType_TankDiameter = ?, NonCircularTankSectionType_TankAverageArea = ?, Physical_TankMinimumElevation = ?, Physical_TankMaximumElevation = ? WHERE DomainElementID = ? AND AlternativeID = ?',
+					[d.diameter, Math.PI * d.diameter * d.diameter / 4, d.elev + d.minLevel, d.elev + d.maxLevel, e, pAlt]);
+			});
 			ov.elevations.forEach((d) => {
 				const e = elId['n:' + d.id];
 				copyOnce('junction', e, physAlt, pAlt);
@@ -1136,9 +1159,9 @@ function writeWtgBody(SQL, templateBytes, parsed, schedule, opts, hold) {
 				});
 			});
 			scenTally.scenarios++;
-			rec.written = true; rec.id = sid; rec.pipeDiameters = ov.diameters.length; rec.junctionDemands = ov.demands.length; rec.pipeRoughness = ov.roughness.length; rec.junctionElevations = ov.elevations.length;
+			rec.written = true; rec.id = sid; rec.pipeDiameters = ov.diameters.length; rec.junctionDemands = ov.demands.length; rec.pipeRoughness = ov.roughness.length; rec.junctionElevations = ov.elevations.length; rec.pipeLengths = ov.lengths.length; rec.pipeMinorLosses = ov.minors.length; rec.tanks = ov.tanks.length;
 			(report.addedScenarios = report.addedScenarios || []).push(sid);
-			carried('scenario ' + name + ' (child of Base): ' + ov.diameters.length + ' pipe diameter' + (ov.diameters.length === 1 ? '' : 's') + ', ' + ov.roughness.length + ' pipe roughness value' + (ov.roughness.length === 1 ? '' : 's') + ', ' + ov.elevations.length + ' junction elevation' + (ov.elevations.length === 1 ? '' : 's') + ', ' + ov.demands.length + ' junction demand' + (ov.demands.length === 1 ? '' : 's') + ' overridden');
+			carried('scenario ' + name + ' (child of Base): ' + ov.diameters.length + ' pipe diameter' + (ov.diameters.length === 1 ? '' : 's') + ', ' + ov.roughness.length + ' pipe roughness value' + (ov.roughness.length === 1 ? '' : 's') + ', ' + ov.elevations.length + ' junction elevation' + (ov.elevations.length === 1 ? '' : 's') + ', ' + ov.demands.length + ' junction demand' + (ov.demands.length === 1 ? '' : 's') + ', ' + ov.lengths.length + ' pipe length' + (ov.lengths.length === 1 ? '' : 's') + ', ' + ov.minors.length + ' pipe minor loss' + (ov.minors.length === 1 ? '' : 'es') + ', ' + ov.tanks.length + ' tank size' + (ov.tanks.length === 1 ? '' : 's') + ' overridden');
 			report.candidateWritten = (report.candidateWritten || 0) + 1;
 		});
 		Object.keys(plans).forEach((k) => { Object.keys(plans[k]).forEach((a) => { plans[k][a].forEach((pl) => { pl.st.free(); }); }); });
@@ -1566,7 +1589,7 @@ function energyNotWritten(lines, patternIds) {
  * differs is scope 'auto_length' (the elevation is the override; the length is its consequence, and no length override is written).
  */
 function scenarioOverrides(base, scen, autoLengthIds) {
-	const out = { diameters: [], roughness: [], elevations: [], demands: [], unsupported: [] }, bad = {};
+	const out = { diameters: [], roughness: [], elevations: [], demands: [], lengths: [], minors: [], tanks: [], unsupported: [] }, bad = {};
 	const meta = {};
 	const flag = (what, id, m) => { (bad[what] = bad[what] || []).push(id); if (!meta[what]) { meta[what] = m || { scope: 'property' }; } };
 	const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -1588,6 +1611,15 @@ function scenarioOverrides(base, scen, autoLengthIds) {
 	(base.nodes || []).forEach((a) => { const b = (scen.nodes || []).find((x) => x.id === a.id); if (b && a.elev !== b.elev) { elevMoved[a.id] = 1; } });
 	(base.links || []).forEach((l) => { if (l.type !== 'pipe') { pumpValveEnds[l.from] = 1; pumpValveEnds[l.to] = 1; } });
 	each(base.nodes, scen.nodes, (a, b) => {
+		if (a.type === 'tank' && b.type === 'tank') {
+			// Diameter, minimum and maximum level are one row of the tank's Physical alternative; a volume curve states its own
+			// section rows, so a tank with one is not changed here. The tank's elevation and initial level stay refused (keysDiffer).
+			const sized = a.diameter !== b.diameter || a.minLevel !== b.minLevel || a.maxLevel !== b.maxLevel;
+			if (sized && (a.volCurve || b.volCurve)) { flag('tank volume-curve tank diameter or level', a.id, { scope: 'property', field: 'diameter', type: 'tank' }); }
+			else if (sized && a.elev === b.elev) { out.tanks.push({ id: a.id, diameter: b.diameter, minLevel: b.minLevel, maxLevel: b.maxLevel, elev: b.elev }); }
+			keysDiffer('tank', a.id, without(a, sized ? ['diameter', 'minLevel', 'maxLevel'] : []), without(b, sized ? ['diameter', 'minLevel', 'maxLevel'] : []));
+			return;
+		}
 		if (a.type !== 'junction' || b.type !== 'junction') { keysDiffer(a.type, a.id, without(a, []), without(b, [])); return; }
 		const ra = rowsOfNode(a), rb = rowsOfNode(b);
 		const norm = (n) => Object.assign(without(n, ['demand', 'extraDemands', 'elev']), { extra: (n.extraDemands || []).map((d) => without(d, ['base'])) });
@@ -1603,7 +1635,10 @@ function scenarioOverrides(base, scen, autoLengthIds) {
 			// A length that follows the drawing moves with an end's elevation: named as that, not as a length override.
 			const lenAuto = a.length !== b.length && autoIds[a.id] && (elevMoved[a.from] || elevMoved[a.to]);
 			if (lenAuto) { flag('length of a pipe that follows the drawing', a.id, { scope: 'auto_length' }); }
-			keysDiffer('pipe', a.id, without(a, lenAuto ? ['diameter', 'roughness', 'length'] : ['diameter', 'roughness']), without(b, lenAuto ? ['diameter', 'roughness', 'length'] : ['diameter', 'roughness']));
+			const drop = ['diameter', 'roughness', 'length', 'k'];
+			keysDiffer('pipe', a.id, without(a, drop), without(b, drop));
+			if (a.length !== b.length && !lenAuto) { out.lengths.push({ id: a.id, feet: b.length }); }
+			if ((a.k || 0) !== (b.k || 0)) { out.minors.push({ id: a.id, k: b.k || 0 }); }
 			if (a.diameter !== b.diameter) { out.diameters.push({ id: a.id, inches: b.diameter }); }
 			if (a.roughness !== b.roughness) { out.roughness.push({ id: a.id, c: b.roughness }); }
 		} else {
@@ -1635,6 +1670,28 @@ function judgeScenario(base, s) {
 	s.parsed = sp;
 	const ov = scenarioOverrides(base, sp, s.autoLengthIds);
 	return { reason: ov.unsupported.length ? (ov.unsupported.every((u) => u.scope === 'auto_length') ? 'autolength' : 'unsupported') : '', ov: ov };
+}
+
+/**
+ * Tank-level thresholds a tank's range of water depth excludes. WaterGEMS REFUSES TO COMPUTE a scenario whose tank minimum or
+ * maximum level lies on the wrong side of a control's tank-level threshold ("Tank control condition is outside tank operating
+ * range"; Tom, 2026-12-22: "No. There are no results."). Reads the tank-level controls and the rules the writer writes.
+ * `parsed` is the lpnInpParse() of one scenario's network. Returns [{ tank, min, max, value }], one per tank and threshold.
+ * A threshold equal to a limit is inside (the one case no save has shown).
+ */
+function tankRangeProblems(parsed) {
+	const out = [], tanks = {};
+	(parsed.nodes || []).forEach((n) => { if (n.type === 'tank') { tanks[n.id] = n; } });
+	const seen = {};
+	const test = (node, value) => {
+		const t = tanks[node];
+		if (!t || typeof value !== 'number' || !(value < t.minLevel || value > t.maxLevel) || seen[node + ' ' + value]) { return; }
+		seen[node + ' ' + value] = 1;
+		out.push({ tank: node, min: t.minLevel, max: t.maxLevel, value: value });
+	};
+	(parsed.controls || []).forEach((c) => { const k = c.condition || {}; if (k.kind === 'node' && (k.cmp === 'below' || k.cmp === 'above')) { test(k.node, k.value); } });
+	carriableRules(parsed).written.forEach((r) => { (r.conds || []).forEach((k) => { test(k.node, k.value); }); });
+	return out;
 }
 
 function plan(doc, opts) {
@@ -1833,6 +1890,7 @@ async function build(planned, o) {
 
 EngCalcs.lpnWtgExportPlan = plan;
 EngCalcs.lpnWtgScenarioJudge = judgeScenario;
+EngCalcs.lpnWtgTankRange = tankRangeProblems;
 // The scenario and alternative labels the template already holds (lower case), so the plan can say a name is taken before the box opens.
 EngCalcs.lpnWtgTakenLabels = async function () {
 	const tpl = templateInjected || await loadTemplate();
