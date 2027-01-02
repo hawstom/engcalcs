@@ -3116,3 +3116,12 @@ Tom's idea, quoted by the caller: a box so a user's own AI agent can ask for, an
 - OBSERVED: criticality-outage lib/lang.ec.en.php:5114,5122,5126-5127 (start = screen step, blank/0 = to end; note counts steps). fireflow-design js/looped-network.js:88160-88195: columns are grouped "Limited by" (Junction, Flow) and "Worst effect" (Asset, Pressure, Velocity, [Time], How many others); Residual held = pressure at available flow.
 - SPECULATION: "whole run" expected = outage from 0:00 (start of simulation) for a stated duration; a sweep of start times is a separate, N-times-costlier study. A literal zero should mean zero; snapshot-mode tank requirement 0 h = any tank counts is literally true.
 - I DO NOT KNOW: whether WaterGEMS Criticality has a start-time input; whether the step at outage end counts as open or closed in the built code.
+
+
+## 2026-12-30 - Sue: criticality timing wording, "Whole run", zero-hour outage
+- CITED (fetched): InfoWater Pro Pipe Break help has ONE timing input, Rupture Time ("Select Time"); before it the pipe operates normally; default time zero; no duration field on that page. https://help.autodesk.com/cloudhelp/ENU/INFWP-UserGuide/files/GUID-BA90C76B-EF29-40A7-B646-0AD5712E32A7.htm
+- CITED (search summary): Autodesk blog "How to find critical pipe bursts": burst start = time of each pipe's minimum upstream pressure, end = start + 1 h, vary 1-3 h. https://www.autodesk.com/blogs/water/2020/11/06/how-to-find-critical-pipe-bursts/ ; Protector tutorial evaluates at 06:00.
+- CITED (search summary): Bentley "Running a Criticality Analysis" and Critical Valves page: duration comes from the scenario's EPS; no separate start-time field found. https://communities.bentley.com/products/hydraulics___hydrology/w/hydraulics_and_hydrology__wiki/4615/running-a-criticality-analysis
+- OBSERVED: on feat/criticality-outage the criticality box offers only 'now' and 'run' (looped-network.js:88878-88880, label lpn_crit_when_run 'Extended period'). lpn_when_run 'The whole run' survives ONLY in the Demand scale box (looped-network.js:89356). Fire flow box has now/hour/minp/all/dur (87546-87552). Zero refused at lpn_crit_outage_zero (lang 5125) while lpn-criticality.js:247 already treats 0 as "no limit".
+- SPECULATION: a zero-hour outage = snapshot at the start time with tanks as sources.
+- I DO NOT KNOW: whether WaterGEMS or InfoWater accept a zero duration.
