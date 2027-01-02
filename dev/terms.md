@@ -828,4 +828,9 @@ Tree, parent, child and inherit are the words of a family tree. Use the everyday
 - English: element
 - id: `element`
 - Definition: Anything a user places on the map: a junction, reservoir, tank, pipe, pump, valve, Customer, or Text. The nodes and links are the network elements, the ones the hydraulic solution is computed on. A Customer is an element whose demand is given to a network element, as with Bentley's customer meter element. A Text is an element that carries no hydraulics.
-- Draft: for Tom to edit (Draft for Tom, 2026-12-30)
+
+### Separate, dissolve, disassemble, or deconstruct an assembly into its ordinary elements
+
+- English: explode
+- id: `explode`
+- Definition: Separate an assembly into its ordinary elements, as a CAD explode does.
