@@ -5380,3 +5380,29 @@ SPECULATION: Tom may still ask why the manual says "cannot be blank or 0" withou
 - OBSERVED: es page: group heads, Result, strict/at-rest sentences, tip, Copy table are English (stale translations dropped by design). 
 - OBSERVED: harnesses pass: user-guide-fireflow, fireflow-groups-browser, fireflow-box, goto-link.
 - NOT CHECKED: mutation of new harness checks; Stop button in limit search; Copy table on the other seven boxes (shared code path REPORT_TOOL_BOXES); real print dialog; Net1 "144 times" figure in manual only via harness.
+
+## 2026-12-31 feat/criticality-outage (a97f1ed83..cab51bd11) -- Perry
+
+OBSERVED (ran in a real headless browser on Net1 gpm, branch tree):
+- Analysis type / Single time step / Extended period present; default is Single time step; "Reporting step tested" gone from Criticality (still in Fire flow and Demand scaling).
+- Extended 6:00 + 0 h: accepted; note "went out at 6:00 ... solved at that instant only"; Hours below minimum and Tank empties (tank, time) show dashes. 6:00+2 h note lists 6:00, 7:00 and 8:00. Blank refused ("Enter the outage duration in hours."), "abc" refused ("... 0 or more."). 6:30 refused (Net1 pattern step is 2:00). 0:00 + 55 extends, note correct. No page errors.
+- Harnesses passed: eps-analysis-browser, criticality, user-guide-criticality, eps-analysis.
+- Not done: mutation check of the new harness assertions; the tooltip pop-up itself (read from the language file, not rendered).
+- Negative duration ("-1") is refused (regex rejects the minus sign).
+
+SPECULATION: Tom's "Time of breakage / Analysis start time" concern is half answered: the label no longer implies a long outage on static conditions, but in Single time step the box still does not say which time is tested (it is "the reporting step on screen", set outside the box), and the Tank must supply for (hours) box is still a duration applied to static conditions.
+
+# Perry, feat/fireflow-design, commits a634e20db + fd0f8f06d (2026-12-31)
+OBSERVED (Net3 gpm US, defaults, headless Chromium on branch tree): table 3 bands 6/6/4, 16 headings in Tom's order; summary 85/5/3; N143 Pass 1069>=1000, highest 624, System; N139 None 1585; N60 992 Velocity; N10 Static failed Fail. Dividers 188 cells, 2px, all 4 themes; Copy HTML+text carry band (text prefixes "Band: heading"); print has 2 divider heads.
+OBSERVED: leftover visitor-facing "Design": box label "Design check (effect on system)", 2 tips "design issue", error and none-notes "design check scope", manual lpn_guide_ff_asks_def "design check", column "Design limit" (Tom's own layout word).
+OBSERVED: column ? are name tips only; box-corner ? lands on #guide/box-lpn_ff_box.
+Not checked: how themes LOOK (dark screenshot via data-theme attr showed dark text on dark in the whole box, likely my attribute not the real theme switch), branch harnesses not mutation-tested.
+
+## 2026-12-31 feat/flow-display (after 6f69bad9b) -- Perry
+OBSERVED (real Chromium, php -S of the worktree, Net1 + Net3 gpm gallery cards):
+- Settings Map > Size order Symbol, Link, Arrow, Text, Halo; Arrow size 20 -> every arrow 20.0 px; blank -> default 10.2 (builder harness all green; I re-ran it).
+- Show negative flow: Net1 L110 Q=766.2 -> Q=-766.2 on tick, back on untick; arrows' transforms identical on/off (13 arrows). Net3: 31 of 119 labels negative on, 0 off. Stored in project (showNegativeFlow:true) and survives reload.
+- Exports signed (tick-independent): Full report on-screen/CSV/Copy HTML (46 negative cells, L110 -766.18), TS Copy data (110 column -766.18, -748.58...), scenario results (copy -766.18; 110: -766.2 / +88.7), GeoJSON via node harness (flowrate<0, 81 checks).
+- Copy data: title line "Net1 ... - Base - Flow (gpm) - date", header "Elapsed time<TAB>ids", rows 0:00.. one per step; double click ends on "Copy data".
+COULD NOT DRIVE: GeoJSON download and Tables-pane Ctrl+C in my headless script (file picker stub); relied on builder's node harnesses (pass).
+SPECULATION: with the tick on, the sign widens a label so the fitter sheds the id/velocity (Net3 "L40Q=460.3V=0.0" -> "Q=-460.3").
